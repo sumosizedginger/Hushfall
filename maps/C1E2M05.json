@@ -416,11 +416,6 @@
    "at": [6, 20]
   },
   {
-   "type": "prop",
-   "kind": "cradle",
-   "at": [9, 20]
-  },
-  {
    "type": "pickup",
    "kind": "health_small",
    "at": [13, 20]

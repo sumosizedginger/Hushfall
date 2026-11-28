@@ -65,7 +65,7 @@ FUN.platform({ search: { region: [46, 23, 57, 34], lane: laneOf('C1E2M05') }, w:
 
 // OPENING (outside review 2026-11-27: the Annex and the Grafting Floor opened on the same room). The Annex says HUSH: the door wall plain corrugated
 // metal (the aisle's resin paper stood behind everything), a dimmer room, and cradles, a sleeper in each, down the first sightline
-L.rect([10, 19, 10, 22], 'K'); L.rect([10, 24, 10, 25], 'K'); L.put(5, 19, 'n'); L.putAll('O', [[7, 21], [9, 20]]);   // one low lantern for the north lamp, two cradles (the first look: three and a cool lamp blew a white spot on the back wall)
+L.rect([10, 19, 10, 22], 'K'); L.rect([10, 24, 10, 25], 'K'); L.put(5, 19, 'n'); L.put(7, 21, 'O');   // one low lantern for the north lamp, ONE cradle in the eyeline (three, then two, lit the far wall hot green: each cradle carries a teal light)
 const layers = L.layers();
 
 const MAP = {
