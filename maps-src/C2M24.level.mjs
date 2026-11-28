@@ -42,7 +42,10 @@ enemy('hivecantor', CX, CZ, EAST, { group: 'cantor', summons: [[CX - 14, CZ - 14
 // light: lamps round the top tier (under the dome), lanterns at the podium's corners, lamps in the halls
 for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, x = Math.round(CX + Math.cos(a) * 14.8), z = Math.round(CZ + Math.sin(a) * 14.8); put({ type: 'prop', kind: 'lamp', at: [x, z] }); }
 for (const [dx, dz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) put({ type: 'prop', kind: 'lantern', at: [CX + dx, CZ + dz] });
-for (const [x, z] of [[12, CZ - 6], [12, CZ + 6], [26, CZ - 6], [26, CZ + 6], [CX + 18, CZ - 1], [CX + 21, CZ + 1], [CX - 18, CZ - 1]]) put({ type: 'prop', kind: 'lamp', at: [x, z] });
+for (const [x, z] of [[12, CZ - 6], [12, CZ + 6], [CX + 18, CZ - 1], [CX + 21, CZ + 1], [CX - 18, CZ - 1]]) put({ type: 'prop', kind: 'lamp', at: [x, z] });
+// the eye to the bowl (outside review 2026-11-27: a hall lamp near the ceiling was the brightest thing in the opening, the choir a dim speck): the two
+// mid-hall lamps are lanterns now, and two lanterns light the bowl's threshold
+for (const [x, z] of [[26, CZ - 6], [26, CZ + 6], [35, CZ - 2], [35, CZ + 2]]) put({ type: 'prop', kind: 'lantern', at: [x, z] });
 // the start hall's caches and the heal stations on the top tier (a boss map: every box on the ground)
 const AMMO = ['ammo_flare', 'ammo_shell', 'ammo_rivet', 'ammo_bolt', 'ammo_cell', 'ammo_round', 'ammo_rocket'];
 AMMO.forEach((k, i) => { P.P(k, 9 + i * 3, CZ - 5); P.P(k, 9 + i * 3, CZ + 5); });

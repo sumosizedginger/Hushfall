@@ -63,6 +63,9 @@ FUN.bypass({ from: [50, 14], to: [61, 15] });          // a service passage: a f
 FUN.platform({ search: { region: [46, 23, 57, 34], lane: laneOf('C1E2M05') }, w: 3, d: 3 });          // a raised nurse's station in the last ward
 // ---- end PT-081 fun pass ----
 
+// OPENING (outside review 2026-11-27: the Annex and the Grafting Floor opened on the same room). The Annex says HUSH: the door wall plain corrugated
+// metal (the aisle's resin paper stood behind everything), a dimmer room, and cradles, a sleeper in each, down the first sightline
+L.rect([10, 19, 10, 22], 'K'); L.rect([10, 24, 10, 25], 'K'); L.put(5, 19, 'n'); L.putAll('O', [[7, 21], [9, 20]]);   // one low lantern for the north lamp, two cradles (the first look: three and a cool lamp blew a white spot on the back wall)
 const layers = L.layers();
 
 const MAP = {
@@ -122,4 +125,5 @@ ENC.apply(MAP);
 MAP.entities.push({ type: 'pickup', kind: 'armor_vest', at: [22, 22] }, { type: 'pickup', kind: 'health_large', at: [34, 22] });
 // ---- end PT-076
 FUN.apply(MAP);                                                                                  // PT-081: the fun pass joins the map
+
 export default MAP;

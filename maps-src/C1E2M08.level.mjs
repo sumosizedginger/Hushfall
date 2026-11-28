@@ -66,6 +66,9 @@ floorBorder(L, [[43,40],[43,17],[30,14],[56,14],[57,28],[30,28],[6,29]], 'f', 't
 floorBorder(L, [[17,29]], 'g', 'j');
 // ---- end G3 room accents ----
 
+// OPENING (outside review 2026-11-27): the Grafting Floor says HUNT: the door wall plain metal, and a feeder hose that drops from the airlock ceiling
+// and runs into the door; on the far side a second one runs from the door to a hanging cradle. The line is feeding something, before any line of text
+L.rect([10, 26, 10, 30], 'K'); L.rect([10, 32, 10, 32], 'K');
 const layers = L.layers();
 
 const MAP = {
@@ -128,4 +131,6 @@ MAP.drops = { scale: 1.3, keep: [[0, 0, 999, 999]] };          // the boss map k
 MAP.entities.push({ type: 'pickup', kind: 'armor_vest', at: [46, 20] }, { type: 'pickup', kind: 'health_large', at: [46, 40] });
 // ---- end PT-076
 FUN.apply(MAP);                                                                                  // PT-081: the fun pass joins the map
+// the feeder hoses (appended: no id shifts; nothing to bump into)
+MAP.entities.push({ type: 'prop', kind: 'feedpipe', at: [6, 31], yaw: 0, len: 6.6 }, { type: 'prop', kind: 'feedpipe', at: [15, 31], yaw: Math.PI, len: 8.6 });
 export default MAP;

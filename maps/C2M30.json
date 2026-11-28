@@ -251,6 +251,11 @@
    "at": [103, 10]
   },
   {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [21, 12]
+  },
+  {
    "type": "pickup",
    "kind": "oil",
    "at": [67, 19]

@@ -1663,6 +1663,7 @@ export const PROPS = {
   cart: { radius: 0.85, blocksCell: true }, // handcart / luggage trolley
   sack: { radius: 0.45, blocksCell: false }, // grain / salt sacks
   cradle: { radius: 0, blocksCell: false }, // a Vael cradle: a captive hung from the ceiling (nothing to bump into)
+  feedpipe: { radius: 0, blocksCell: false }, // a grafting line's feeder hose: drops from the ceiling and runs `len` m along the floor at `yaw` (2026-11-27)
   rope: { radius: 0.3, blocksCell: false }, // coil of rope
   table: { radius: 0.8, blocksCell: true },
   shelf: { radius: 0.7, blocksCell: true, blocksSight: true },

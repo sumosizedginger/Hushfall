@@ -49,7 +49,7 @@ for (const [id, kind] of shots) {
   await T(`t.newGame('normal', 3, { mapId: '${id}' })`);
   await T('t.clearOverlays()');
   const m = await page.evaluate(`fetch('/maps/${id}.json').then((r) => r.json())`);
-  const e = m.entities.find((q) => q.type === 'enemy' && q.kind === kind);
+  const e = m.entities.find((q) => (q.type === 'enemy' || q.type === 'pickup') && q.kind === kind); // a pickup too (2026-11-27: the ammo cartons)
   if (!e) {
     console.log(id, kind, 'no such creature');
     continue;

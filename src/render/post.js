@@ -7,7 +7,8 @@ import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
  * outer ring at w2 strength; values closer than `enough` (sRGB luma) are pushed apart, darkening the background by up to `dark` or lightening it by
  * up to `light` (lighter is gentler: a bright rim round a dark body reads as a glow if it is strong). Every number is a first guess, unseen.
  */
-export const SEP = Object.freeze({ r1: 2, r2: 4, w2: 0.55, enough: 0.22, dark: 0.4, light: 0.22 });
+// (2026-11-27 first look: a 4 px ring read as a blotchy box; a thin knock-out band reads as drawn)
+export const SEP = Object.freeze({ r1: 1.25, r2: 2.5, w2: 0.45, enough: 0.22, dark: 0.42, light: 0.3 });
 const f1 = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 /** the node twin of the shader's counter-change: the multiplier on a background pixel of luma bgL next to a creature of luma figL, ring weight w */
 export function sepPush(bgL, figL, w = 1, on = 1) {

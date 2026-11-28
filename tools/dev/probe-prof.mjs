@@ -83,8 +83,20 @@ for (const id of ids) {
       if (!window.__rafOn) {
         window.__rafOn = true;
         let last = performance.now();
+        // every frame over 60 ms is logged with the shader-program count before and after it, the creatures awake and the effects alive
+        // (2026-11-27, the outside review's 499.9 ms Glass Steppe gap: is a long frame a program compiled on first sight?)
+        window.__long = window.__long ?? [];
         const loop = (now) => {
-          window.__frames.push(now - last);
+          const d = now - last, tt = window.__GAME_TEST__;
+          window.__frames.push(d);
+          let pc = -1;
+          try { pc = tt.gl().programs; } catch {}
+          if (d > 60) {
+            let awake = -1;
+            try { awake = tt.view().world.enemies.filter((e) => e.state !== 'idle' && e.state !== 'dead').length; } catch {}
+            window.__long.push({ t: +(now / 1000).toFixed(2), ms: +d.toFixed(1), programsBefore: window.__pc, programsAfter: pc, awake });
+          }
+          window.__pc = pc;
           last = now;
           requestAnimationFrame(loop);
         };
@@ -98,7 +110,7 @@ for (const id of ids) {
       await page.evaluate(() => {
         window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ShiftLeft', bubbles: true }));
       }); // the page's own unlock listener (a synthetic event: no real key is pressed)
-    await new Promise((r) => setTimeout(r, 2500)); // warm-up: shaders, the first rigs
+    await new Promise((r) => setTimeout(r, Number(process.env.WARM ?? 2500))); // warm-up: shaders, the first rigs (WARM=0: measure the arrival itself)
     if (process.env.HUNT)
       await page.evaluate(() => {
         const t = window.__GAME_TEST__,
@@ -123,19 +135,23 @@ for (const id of ids) {
       }); // FIRE=1: the trigger is held (effects, projectiles, drops, debris)
     await page.evaluate(() => {
       window.__frames.length = 0;
+      window.__long = [];
+      window.__t0 = performance.now() / 1000;
     });
-    await client.send('Profiler.start');
+    // NOPROF=1: no sampling profiler (2026-11-27: starting it froze the page for up to half a second, the long frame the review measured)
+    if (!process.env.NOPROF) await client.send('Profiler.start');
     await new Promise((r) => setTimeout(r, SECONDS * 1000));
-    const { profile } = await client.send('Profiler.stop');
+    const { profile } = process.env.NOPROF ? { profile: { nodes: [{ id: 1, callFrame: { functionName: '(idle)', url: '', lineNumber: 0 } }], samples: [], timeDeltas: [] } } : await client.send('Profiler.stop');
     const fr = await page.evaluate(() => {
       clearInterval(window.__turn);
       const t = window.__GAME_TEST__;
       t.release('forward');
       t.release('fire');
-      const f = window.__frames.slice();
+      const f = window.__frames.slice(), long = (window.__long ?? []).map((q) => ({ ...q, t: +(q.t - window.__t0).toFixed(2) }));
       const st = t.state();
       return {
         f,
+        long,
         tick: st.tick,
         explored: st.explored,
         enemies: st.enemies.length,
@@ -181,7 +197,9 @@ for (const id of ids) {
       .map(([k, v]) => ({ fn: k, ms: Math.round(v / 1000), pct: +((100 * v) / total).toFixed(1) }));
     const sorted = fr.f.slice().sort((a, b) => a - b),
       pct = (p) => +(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] ?? 0).toFixed(1);
-    results.maps[id] = {
+    const key = results.maps[id] ? id + '#2' : id; // the same map twice: cold, then repeat
+    results.maps[key] = {
+      long: fr.long,
       frames: fr.f.length,
       fps: +(fr.f.length / SECONDS).toFixed(1),
       gapP50: pct(0.5),
@@ -199,7 +217,7 @@ for (const id of ids) {
       top,
       inclTop,
     };
-    const r = results.maps[id];
+    const r = results.maps[key];
     console.log(
       `${id}: ${r.frames} frames in ${SECONDS} s (${r.fps} fps)  gap p50 ${r.gapP50} p90 ${r.gapP90} p99 ${r.gapP99} max ${r.gapMax} ms  >100ms ${r.over100}  ticks ${r.ticks}  audio ${r.audio.state} played ${r.audio.played} dropped ${r.audio.dropped}  GC ${r.gcMs} ms`,
     );

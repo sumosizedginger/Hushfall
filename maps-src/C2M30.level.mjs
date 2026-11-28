@@ -25,6 +25,8 @@ L.g[SEC.panel[1]][SEC.panel[0]] = 'S';
 put({ type: 'prop', kind: 'pillar', at: [13, CZ - 2] }); put({ type: 'prop', kind: 'pillar', at: [13, CZ + 2] });
 put({ type: 'prop', kind: 'pew', at: [31, CZ + 2] }); put({ type: 'prop', kind: 'organ', at: [49, CZ - 2] }); put({ type: 'prop', kind: 'lantern', at: [67, CZ + 2] });
 put({ type: 'prop', kind: 'lamppost', at: [85, CZ - 2] }); put({ type: 'prop', kind: 'lantern', at: [103, CZ - 3] });
+// a warm lantern on the first threshold (outside review 2026-11-27: the eye should reach the way on before the bare brick; nothing to bump into)
+put({ type: 'prop', kind: 'lantern', at: [21, CZ - 1] });
 P.P('oil', SEC.cells[1][0], SEC.cells[1][1]);
 L.put(8, CZ, '@');
 put({ type: 'exit', dest: 'next', at: [109, CZ], locked: true });

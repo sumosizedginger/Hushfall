@@ -2,15 +2,15 @@
   "mapId": "C2M24",
   "mapVersion": 3,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "3170b69",
+  "codeVersion": "e0da316",
   "dirtyTree": true,
   "dirtySource": false,
-  "mapSha": "7e7e085d913b35d0",
+  "mapSha": "99963ba8548a1fb4",
   "assetVersion": "13c28db8754bc179",
-  "engineSha": "d5fdbd129e7fbe02",
+  "engineSha": "27d999a3a4f2f29d",
   "sources": {
-    "engine": "d5fdbd129e7fbe02",
-    "render": "8cfae7900c37e950",
+    "engine": "27d999a3a4f2f29d",
+    "render": "13556aa37b655e62",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -140,7 +140,7 @@
       "Π",
       "t"
     ],
-    "props": 32,
+    "props": 34,
     "secrets": 2,
     "cells": 5220,
     "gates": 0,
@@ -588,7 +588,7 @@
       {
         "name": "this map's real-game evidence ran on THIS map file (sha matches)",
         "ok": false,
-        "detail": "validation/browser/C2M24.json: 66122136011dad5e vs 7e7e085d913b35d0"
+        "detail": "validation/browser/C2M24.json: 66122136011dad5e vs 99963ba8548a1fb4"
       },
       {
         "name": "this map's real-game evidence ran on THIS map's route files",

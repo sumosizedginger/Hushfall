@@ -31,13 +31,13 @@
   "##########RggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
   "##########RggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
   "##KKKKKKKKRggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
-  "##KfffffffRggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
-  "##KfffffffRggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
-  "##KfffffffRggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
-  "##KfffffffRggggggggggggggggggggggggggggggggggDffffffYYYYYffffffY########",
+  "##KfffffffKggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
+  "##KfffffffKggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
+  "##KfffffffKggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
+  "##KfffffffKggggggggggggggggggggggggggggggggggDffffffYYYYYffffffY########",
   "##KfffffffDggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
-  "##KfffffffRggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
-  "##KfffffffRggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
+  "##KfffffffKggggggggggggggggggggggggggggggggggYffffffYYYYYffffffY########",
+  "##KfffffffKggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
   "##KKKKKKKKRggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
   "##########RggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
   "##########RggggggggggRRggggggggggRRggggggggggYfffffffffffffffffY########",
@@ -376,7 +376,7 @@
   },
   {
    "type": "prop",
-   "kind": "lamp",
+   "kind": "lantern",
    "at": [5, 19]
   },
   {
@@ -416,6 +416,11 @@
    "at": [6, 20]
   },
   {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [9, 20]
+  },
+  {
    "type": "pickup",
    "kind": "health_small",
    "at": [13, 20]
@@ -444,6 +449,11 @@
    "type": "pickup",
    "kind": "health_small",
    "at": [60, 20]
+  },
+  {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [7, 21]
   },
   {
    "type": "enemy",

@@ -47,6 +47,31 @@ export function makeSack() {
   }
   return g;
 }
+/**
+ * A feeder hose of the grafting line (outside review 2026-11-27: "the machinery explains what feeds the Mother before the objective names it"):
+ * it drops from the ceiling (`drop` metres above the floor), bends, and runs `len` metres along +x on the floor, ribbed every 0.36 m, a thin
+ * sick-green line of what it carries along its back, a clamp at the bend and a coupling at the end. Nothing to bump into (a hose you step over).
+ */
+export function makeFeedPipe(len = 6, drop = 3.6) {
+  const g = new THREE.Group(),
+    R = 0.2,
+    hose = lam({ color: 0x24302a }),
+    rib = lam({ color: 0x3e4a3a }),
+    brass = lam({ color: 0x8a6a34 }),
+    feed = bas({ color: 0x7fbf4a });
+  const run = new THREE.Mesh(new THREE.CylinderGeometry(R, R, len, 9).rotateZ(Math.PI / 2).translate(len / 2 + R, R, 0), hose);
+  const riser = new THREE.Mesh(new THREE.CylinderGeometry(R, R, drop - R * 2, 9).translate(0, drop / 2 + R, 0), hose);
+  const bend = new THREE.Mesh(new THREE.TorusGeometry(R * 1.6, R, 7, 10, Math.PI / 2).rotateY(Math.PI).translate(R * 1.6, R * 2.6, 0), hose);
+  bend.rotation.set(0, 0, 0);
+  g.add(run, riser, bend);
+  for (let x = R * 2.5; x < len; x += 0.36) g.add(new THREE.Mesh(new THREE.TorusGeometry(R * 1.04, 0.035, 4, 10).rotateY(Math.PI / 2).translate(x, R, 0), rib));
+  for (let y = R * 3; y < drop - 0.2; y += 0.36) g.add(new THREE.Mesh(new THREE.TorusGeometry(R * 1.04, 0.035, 4, 10).rotateX(Math.PI / 2).translate(0, y, 0), rib));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(len - R * 2, 0.035, 0.05).translate(len / 2 + R * 1.5, R * 2 + 0.01, 0), feed));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, drop - R * 4, 0.035).translate(-R - 0.01, drop / 2 + R, 0), feed));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(R * 1.35, R * 1.35, 0.22, 9).rotateZ(Math.PI / 2).translate(len + R * 0.7, R, 0), brass));
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(R * 1.3, R * 1.3, 0.18, 9).translate(0, drop - 0.12, 0), brass));
+  return g;
+}
 export function makeRope() {
   const g = new THREE.Group(),
     m = lam({ color: 0x8a7a52 });

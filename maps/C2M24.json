@@ -564,16 +564,6 @@
   {
    "type": "prop",
    "kind": "lamp",
-   "at": [26, 22]
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [26, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
    "at": [72, 27]
   },
   {
@@ -585,6 +575,26 @@
    "type": "prop",
    "kind": "lamp",
    "at": [36, 27]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [26, 22]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [26, 34]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [35, 26]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [35, 30]
   },
   {
    "type": "pickup",

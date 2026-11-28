@@ -34,7 +34,7 @@ import {
   makeCrane,
   makeTower,
 } from './models.js';
-import { makeCart, makeSack, makeCradle, makeRope, makeTable, makeShelf, makeLantern, makeBellNode, makeSwitchPanel } from './models_g2.js';
+import { makeCart, makeSack, makeCradle, makeRope, makeTable, makeShelf, makeLantern, makeBellNode, makeSwitchPanel, makeFeedPipe } from './models_g2.js';
 import { makePew, makeOrgan, makeVat, makeLoomString } from './models_e3d.js';
 import { makeLighter } from './models_e4.js';
 import {
@@ -836,6 +836,10 @@ export function buildLevel(map, tex, opts = {}) {
       r.light.position.set(p.x, cy - 1.8, p.z);
       group.add(r.light);
       lights.push(r.light);
+    } else if (p.kind === 'feedpipe') {
+      m = makeFeedPipe(p.len ?? 6, Math.max(1, cy - fy));
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'bellnode') {
       m = makeBellNode();
       m.position.set(p.x, fy, p.z);
@@ -942,6 +946,9 @@ export function buildLevel(map, tex, opts = {}) {
     lights.push(r.light);
     exitViews.set(e.id, r);
   }
+  // (accents.js is generated: a lamp whose spill outshone the way on is softened HERE, by hand. Outside review 2026-11-27, the Unrung Gate: its blue
+  // post lit the bare brick brighter than the door ahead; k scales its power, reach its range in metres)
+  const ACCENT_DIM = { C2M30: { k: 0.4, reach: 9 } };
   // A8 accent lamps (accents.js): a lamp of the other temperature where a place had only one; drawn here, never in the sim's map, so routes are
   // untouched. A lamp hangs from a low roof; under the sky or a high roof it stands on a post.
   for (const a of ACCENTS[map.id] ?? []) {
@@ -952,6 +959,12 @@ export function buildLevel(map, tex, opts = {}) {
     const r = a.kind === 'lamp' ? makeLamp(ce(acx, acz), a.tint) : makeLampPost(a.tint);
     r.group.position.set(ax, a.kind === 'lamp' ? ce(acx, acz) : afy, az);
     r.light.position.set(ax, a.kind === 'lamp' ? ce(acx, acz) - 0.9 : afy + 3.2, az);
+    const dim = ACCENT_DIM[map.id];
+    if (dim) {
+      r.light.intensity *= dim.k;
+      r.light.distance = dim.reach;
+      r.light.userData.base = (r.light.userData.base ?? r.light.intensity) * dim.k;
+    }
     group.add(r.group);
     group.add(r.light);
     lights.push(r.light);
