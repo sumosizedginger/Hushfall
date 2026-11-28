@@ -1704,7 +1704,7 @@ try {
   await new Promise((res) => setTimeout(res, 6000));
   perf = await T('t.perf()');
   gl = await T('t.gl()');
-  console.log('perf (SwiftShader, 1280x720):', JSON.stringify(perf), JSON.stringify(gl));
+  console.log(`perf (${process.env.GPU ? 'GPU' : 'SwiftShader'}, 1280x720):`, JSON.stringify(perf), JSON.stringify(gl));
   check('real-time loop runs frames without exceptions', perf.frames > 20, `frames=${perf.frames} avg=${perf.avgMs.toFixed(1)}ms`);
   check(
     'no frame stall of 3 s or more in the real-time sample (frame times are UNCLAMPED; software GL, so not a smoothness claim)',
@@ -1768,7 +1768,7 @@ check('no uncaught exceptions or console errors', errors.length === 0, errors.sl
         ),
         gate2Routes: g2,
         mapVersion: JSON.parse(fs.readFileSync(path.join(root, 'maps/C1E1M01.json'), 'utf8')).version,
-        env: 'headless Chrome 154, SwiftShader software GL, 1280x720',
+        env: `headless Chrome 154, ${process.env.GPU ? 'the real graphics card (GPU=1)' : 'SwiftShader software GL'}, 1280x720`,
         checks,
         errors,
         perf,
