@@ -840,6 +840,7 @@ export function buildLevel(map, tex, opts = {}) {
       m = makeFeedPipe(p.len ?? 6, Math.max(1, cy - fy));
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
+      m.traverse((o) => (o.userData.dressing = true)); // a hose lying on the floor, stepped through: not ground (floor truth)
     } else if (p.kind === 'bellnode') {
       m = makeBellNode();
       m.position.set(p.x, fy, p.z);

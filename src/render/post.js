@@ -21,7 +21,7 @@ export function sepPush(bgL, figL, w = 1, on = 1) {
   return 1 + (m - 1) * on;
 }
 /** ?sep=0: the picture without the counter-change (to compare) */
-const SEP_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sep') === '0' ? 0 : 1;
+export const SEP_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sep') === '0' ? 0 : 1;
 
 const vert = /* glsl */ `
 varying vec2 vUv;

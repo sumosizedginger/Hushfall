@@ -701,3 +701,17 @@ FIXED:
 - THE CHECK: `placement: a key is not a long walk back from its door` in the map lint (`keyFaults` in `src/engine/doorways.js`: over 80 cells on foot, or over 40 with the key in the first half of the road). The Bell Tower was the only one of 19 locked doors it flags. `add-key-hunt.mjs` no longer looks further than 30 cells from the door. `tests/keys-findable.test.js`.
 - The pause page: a long gun name ran into the next column (the owner's screenshot); it now wraps inside its own.
 NOT VERIFIED: not seen in a browser or played. Whether the alcove reads as a place to look, and how the marks look, are the owner's to judge.
+
+## PT-088 · the outside review of 2026-11-27, acted on · FIXED-IN-CODE (awaiting the owner)
+From `design/audits/HUSHFALL_PLAY_AND_ART_REVIEW_2026-11-27.md` (an outside reviewer, frames and the sim only, no live play). What changed and what to try, in the order you meet it:
+- MARROW QUAY: pick up the scattergun in the gun shed. A Tollbearer is waiting in the shed now (it stood out on the quay). Did you reach for the shells, and why?
+- ANY MAP, with the scattergun empty: name the box you want before you reach it. Shells stand up (three red posts out of a tall green carton with a pale band); flares lie flat (a long low brick). The HUD shows the same outline beside the count.
+- GLASS STEPPE and MARROW QUAY at 15 to 22 m: is the creature easier to pick out of the background? A thin band of the opposite value now sits just outside its outline when it would blend in. Load the page with `?sep=0` to see the old picture. If it ever looks like a glow or a smudge, say so.
+- THE CRADLE ANNEX and THE GRAFTING FLOOR: the openings are two rooms now (sleepers hung down the sightline, cold and quiet / a feeder hose running into the door). Cover the objective: can you tell which is which?
+- THE RIME VAULT: take the valves in any order; the line at the top should always be right.
+- THE HIVE-SONG APPROACH: take the brass key late (after three minutes) and walk back east: two groups now, one at each crossing, never five at once.
+- A NEW PROFILE: pick up a second gun or a mod during a fight. The tip about it should come once things are quiet, not be lost.
+- CHOIR OF ONE: from the entrance, where does the eye go? Two lanterns light the bowl's door. The objective says where to go, then whom to shoot.
+- THE UNRUNG GATE: the bright patch on the right wall is softer and a warm lantern sits on the far threshold. Does the door catch your eye sooner?
+- NOT DONE: Harmonic Gardens' walk back (tried five ways, each one broke the map's Hard fights: needs a redesign). The Choir's brightest spot is still a ceiling lantern bay.
+VERIFIED: every map changed passes verify-map; the suite; frames seen on the GPU (openings, ammo boxes, creatures at 15 and 22 m, off and on). NOT VERIFIED: played with a mouse, heard.

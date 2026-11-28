@@ -23,3 +23,14 @@ test('the shader holds the same numbers, only behind the creature, and only for 
   for (const v of [SEP.dark, SEP.light, SEP.enough]) assert.ok(code.includes(String(v)), `shader carries ${v}`);
   assert.ok(code.indexOf('uSep > 0.0') < code.indexOf('if (uOutline > 0.5)'), 'the push is laid before the ink, so the outline stays on top');
 });
+
+test('the 16 taps run only while a living hostile is near and not behind the eye (software GL: 1.5x the frame time when always on)', async () => {
+  const { hostileAhead } = await import('../src/render/view.js');
+  const cam = { position: { x: 0, z: 0 }, rotation: { y: 0 } }; // facing -z
+  const w = (enemies) => ({ enemies });
+  assert.equal(hostileAhead(w([]), cam), false, 'no creature: off');
+  assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: -20, state: 'chase' }]), cam), true, 'one ahead: on');
+  assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: 20, state: 'chase' }]), cam), false, 'behind: off');
+  assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: -60, state: 'chase' }]), cam), false, 'far: off');
+  assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: -10, state: 'dead', dead: 1 }]), cam), false, 'a corpse: off');
+});

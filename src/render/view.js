@@ -23,7 +23,7 @@ import { markEntity, RIM } from './entityflag.js';
 import { buildLevel } from './levelmesh.js';
 import { mergeStatic } from './merge.js';
 import { debrisFloor, spawnGround } from './debris.js';
-import { PostPass } from './post.js';
+import { PostPass, SEP_ON } from './post.js';
 import { lightWeights } from './lightbudget.js';
 import { hazeFor, glowFor, easeHaze } from './haze.js';
 import { SUN_SHADOW, placeSun, setupSunShadow, setSunShadow } from './sunshadow.js';
@@ -414,7 +414,7 @@ export class GameView {
     this.post.resize(internalW, Math.max(90, Math.round((internalW * h) / w)), w, h);
   }
   /**
-   * FREEZE F11 (the quality governor's second rung, game/quality.js): 0 = everything; 1 hides the creatures' contact shadows and the marks on the
+   * FREEZE F11 (the quality governor's second rung, game/quality.js): 0 = everything; 1 hides the creatures' contact shadows, the counter-change and the marks on the
    * floors; 2 also lights only the nearest FX_LIGHTS lamps (a one-time shader recompile, then a shorter light loop).
    * Render only: nothing here is read by the simulation.
    */
@@ -1944,6 +1944,9 @@ export class GameView {
       }
       this.post.setHaze(easeHaze(this._haze, this._hazeWant, dt), this._glow);
     }
+    // the counter-change (post.js) samples 16 taps round every level pixel: only on frames where a hostile can be on screen, and it is the first
+    // thing the quality governor's effects rung drops (software GL measured 2026-11-28: about 1.5x the frame time with it on everywhere)
+    this.post.uniforms.uSep.value = SEP_ON && (this.fxLevel ?? 0) < 1 && hostileAhead(w, this.cam) ? 1 : 0;
     // look polish 1: the weapon into its own crisp target
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
   }
@@ -2117,4 +2120,17 @@ export class GameView {
     this.scene.clear();
     this.weaponScene.clear();
   }
+}
+
+/** a living hostile within 48 m and not behind the eye (cheap and generous: a false yes only costs the 16 taps) */
+export function hostileAhead(w, cam) {
+  const fx = -Math.sin(cam.rotation.y),
+    fz = -Math.cos(cam.rotation.y);
+  for (const e of w.enemies) {
+    if (ENEMIES[e.kind]?.peaceful || (e.state === 'dead' && e.dead >= 1)) continue;
+    const dx = e.x - cam.position.x,
+      dz = e.z - cam.position.z;
+    if (dx * dx + dz * dz < 48 * 48 && dx * fx + dz * fz > -3) return true;
+  }
+  return false;
 }

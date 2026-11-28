@@ -16,22 +16,24 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     g.applyMatrix4(m.matrixWorld);
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    let b = buckets.get(m.material);
-    if (!b) buckets.set(m.material, (b = []));
-    b.push(g);
+    const key = m.userData.dressing ? `d:${m.material.uuid}` : m.material; // floor dressing stays tagged (floor truth)
+    let b = buckets.get(key);
+    if (!b) buckets.set(key, (b = { material: m.material, dressing: !!m.userData.dressing, geoms: [] }));
+    b.geoms.push(g);
   }
   for (const m of meshes) {
     m.parent?.remove(m);
     if (disposeSources) m.geometry.dispose();
   }
   const out = [];
-  for (const [material, geoms] of buckets) {
+  for (const { material, dressing, geoms } of buckets.values()) {
     const merged = mergeGeometries(geoms, false);
     geoms.forEach((g) => g.dispose());
     if (!merged) continue;
     const mesh = new THREE.Mesh(merged, material);
     mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = cull;
+    if (dressing) mesh.userData.dressing = true;
     out.push(mesh);
     root.add(mesh);
   }

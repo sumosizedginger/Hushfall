@@ -246,7 +246,7 @@ try {
   const sw = await T('t.state()');
   check(
     'real 2 key switches to the scattergun and the HUD follows',
-    sw.player.weapon === 'scattergun' && (await text('hud-ammo-label')) === 'SHELLS' && (await text('hud-ammo')) === '10',
+    sw.player.weapon === 'scattergun' && /(^| )SHELLS$/.test(await text('hud-ammo-label')) && (await text('hud-ammo')) === '10',
     `weapon=${sw.player.weapon} label=${await text('hud-ammo-label')} ammo=${await text('hud-ammo')}`,
   );
   await page.mouse.click(640, 360);
