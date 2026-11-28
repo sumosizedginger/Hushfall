@@ -10,8 +10,7 @@
 // The world's own functions come in through `ctx`: `freeHeading(prefer)` -> a heading in radians or null, `headingOpen(a)`, `moveAt(a, k)` -> true if
 // it moved (k = share of its speed).
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
-const TAU = Math.PI * 2,
-  wrap = (a) => DM.atan2(DM.sin(a), DM.cos(a)),
+const wrap = (a) => DM.atan2(DM.sin(a), DM.cos(a)),
   clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 export function runAway(ctx, keep, settle = 2.5, maxT = 4) {
   const { e, def, dt, sees, dist, freeHeading, headingOpen, moveAt } = ctx;
@@ -55,5 +54,3 @@ export function runAway(ctx, keep, settle = 2.5, maxT = 4) {
   if (go) e.phase += dt * def.gait * (0.6 + 0.4 * k);
   return true;
 }
-export const _wrap = wrap,
-  _TAU = TAU;

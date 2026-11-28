@@ -104,3 +104,19 @@ Moved to `D:\Doom_archive\2026-11-10\tools-dev\`: one-task tools in `tools/dev` 
 | `shoot-melee.mjs` | stills of a finished task (PT-013 melee) |
 
 Kept although a strict reading of the rule would move them: the general-purpose tools listed on the "More standing tools" line of `AGENTS.md` (route runners, map editors, the squeeze, contact sheets, perf and Chrome probes, `build-range.mjs`, which builds the shipped TRAINING yard), and `shoot-outlines.mjs`, which the ink-mask debug mode in `src/render/post.js` and the dev hook exist for. `src/render/tonecurve.js` still names `probe-tone.mjs` in a comment about where its numbers came from; it stays as it is because an edit to `src` stales the evidence. `tools/dev` holds 135 files.
+
+## 2026-11-28: finished one-time tools (the dead-code pass)
+
+A scan of the whole import graph (every file, every import, every mention) found no dead file in `src/`; these four tools had each run ONCE, their
+results are baked into the shipped maps, and nothing runs them (they are named only in comments and the changelog). They moved, unchanged, to
+`D:\Doom_archive\2026-11-28\tools-dev\` (and stay in git history):
+
+| What | Lines | What it did |
+|---|---|---|
+| `tools/dev/story-pass-3.mjs` | 766 | the story revision pass of PT-071 R18 (every edit a row with its reason); `story-pass-4.mjs` copies its machinery, does not import it |
+| `tools/dev/reshape-m01.mjs` | 74 | the PT-021 one-time transform of `maps/C1E1M01.json` (rooms that are not boxes) |
+| `tools/dev/rebuild-m01.mjs` | 33 | the PT-052 roster change to Marrow Quay, made once on its JSON |
+| `tools/dev/fun-m01.mjs` | 81 | the PT-081 second secret (the rope store) on Marrow Quay, made once |
+
+Restore one: copy it back to `tools/dev/`. Also removed from `src/` (no reference anywhere, by name): `loadLine` (ammoloads.js), `isLit` (beams.js),
+`MELEE_SLOT` (defs.js), `_wrap` / `_TAU` (reposition.js), `disposeAirViews` (airfx.js: the view frees the air views with the rest of the scene).

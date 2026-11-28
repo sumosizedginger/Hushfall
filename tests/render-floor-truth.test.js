@@ -52,12 +52,75 @@ function surfaceBelow(root, x, fromY, z) {
   }
   return null;
 }
+/**
+ * the same answer as surfaceBelow, fast (2026-11-28: the full audit cast 1.2 million rays, each against every triangle of the merged level: 18 of
+ * the suite's 19 minutes). Built once per configuration: every triangle of an opaque, visible-material, non-dressing mesh whose face looks up
+ * (world normal y > 0.5, the same test) is binned by the 2 m cells its xz box touches; a query takes the highest such surface at or below fromY.
+ * Front-side materials are hit from above only when the face looks up, which is exactly the set kept here.
+ */
+function floorIndex(root, cell = 2) {
+  root.updateMatrixWorld(true);
+  const bins = new Map(),
+    a = new THREE.Vector3(),
+    b = new THREE.Vector3(),
+    c = new THREE.Vector3(),
+    n = new THREE.Vector3(),
+    e1 = new THREE.Vector3(),
+    e2 = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material;
+    if (Array.isArray(m) || m?.transparent || m?.visible === false || o.userData?.dressing) return;
+    const pos = o.geometry.attributes.position,
+      idx = o.geometry.index,
+      tris = idx ? idx.count / 3 : pos.count / 3;
+    for (let t = 0; t < tris; t++) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3,
+        i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1,
+        i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      a.fromBufferAttribute(pos, i0).applyMatrix4(o.matrixWorld);
+      b.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld);
+      c.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld);
+      n.crossVectors(e1.subVectors(b, a), e2.subVectors(c, a));
+      const len = n.length();
+      if (len < 1e-12 || n.y / len <= 0.5) continue;
+      const tri = [a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z];
+      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / cell),
+        x1 = Math.floor(Math.max(a.x, b.x, c.x) / cell),
+        z0 = Math.floor(Math.min(a.z, b.z, c.z) / cell),
+        z1 = Math.floor(Math.max(a.z, b.z, c.z) / cell);
+      for (let i = x0; i <= x1; i++)
+        for (let j = z0; j <= z1; j++) {
+          const k = i * 100003 + j;
+          let l = bins.get(k);
+          if (!l) bins.set(k, (l = []));
+          l.push(tri);
+        }
+    }
+  });
+  return (x, fromY, z) => {
+    const l = bins.get(Math.floor(x / cell) * 100003 + Math.floor(z / cell));
+    let best = null;
+    for (const t of l ?? []) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = t;
+      const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+      if (Math.abs(d) < 1e-14) continue;
+      const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d,
+        v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d,
+        w = 1 - u - v;
+      if (u < -1e-9 || v < -1e-9 || w < -1e-9) continue;
+      const y = u * ay + v * by + w * cy;
+      if (y <= fromY + 1e-9 && (best === null || y > best)) best = y;
+    }
+    return best;
+  };
+}
 const nearProp = (map, x, z) =>
   map.props.some((p) => Math.hypot(p.x - x, p.z - z) < (PROPS[p.kind]?.radius ?? 0) + 1.0) ||
   [...map.doors.values()].some((d) => Math.abs((d.cx + 0.5) * map.cell - x) < 2.2 && Math.abs((d.cz + 0.5) * map.cell - z) < 2.2);
 
 /** every walkable, non-sector cell: the drawn floor under each sample vs the sim's floor; returns { n, bad[] } */
-function judgeStatic(map, lv, w, shift = 0) {
+function judgeStatic(map, lv, w, shift = 0, below = floorIndex(lv.group)) {
   lv.group.updateMatrixWorld(true);
   const bad = [];
   let n = 0;
@@ -70,7 +133,7 @@ function judgeStatic(map, lv, w, shift = 0) {
           z = (cz + 0.5) * map.cell + oz;
         if (nearProp(map, x, z)) continue;
         const sim = floorAt(w, x, z),
-          drawn = surfaceBelow(lv.group, x, sim + 0.6, z);
+          drawn = below(x, sim + 0.6, z);
         n++;
         if (drawn === null || Math.abs(drawn - shift - sim) > TOL)
           bad.push(`${map.id} cell ${cx},${cz}: sim floor ${sim.toFixed(2)}, drawn ${drawn === null ? 'none' : (drawn - shift).toFixed(2)}`);
@@ -162,4 +225,25 @@ test('pickups stand on the sim ground, and a pickup on a moving floor rides it (
   w.sectors[0].target = car.high;
   step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0 });
   assert.ok(Math.abs(it.y - car.high) < TOL, `the pickup rides the car up: y ${it.y}, deck ${car.high}`);
+});
+
+test("the fast floor index gives the ray cast's answer, sample for sample (it replaced it in the full audit; a flat map, heights, sky, a tide)", () => {
+  for (const id of ['C1E1M01', 'C1E4M07', 'C2M21', 'C2M28']) {
+    const map = load(id),
+      lv = buildLevel(map, stubTex()),
+      below = floorIndex(lv.group);
+    let n = 0;
+    for (let cz = 0; cz < map.h; cz += 3)
+      for (let cx = 0; cx < map.w; cx += 3)
+        for (const [ox, oz] of OFFSETS) {
+          const x = (cx + 0.5) * map.cell + ox,
+            z = (cz + 0.5) * map.cell + oz,
+            y0 = 30,
+            ray = surfaceBelow(lv.group, x, y0, z),
+            fast = below(x, y0, z);
+          n++;
+          assert.ok(ray === null ? fast === null : fast !== null && Math.abs(ray - fast) < 1e-4, `${id} ${x},${z}: ray ${ray}, index ${fast}`);
+        }
+    assert.ok(n > 300, `${id}: ${n} samples`);
+  }
 });

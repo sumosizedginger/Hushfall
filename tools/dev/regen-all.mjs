@@ -9,8 +9,9 @@
 // are plain node. A step that fails does not stop the rest (the summary says which failed);
 // `--from=<n>` resumes at step n, `--only=<n>` runs one, `--skip-tests` leaves out step 5. Run it from a clean commit: the evidence is stamped with
 // the sources it ran against.
-//   node tools/dev/regen-all.mjs <logDir> [--from=N] [--only=N] [--skip-tests] [--maps=ID,ID]
-import { spawnSync } from 'node:child_process';
+//   node tools/dev/regen-all.mjs <logDir> [--from=N] [--only=N] [--skip-tests] [--maps=ID,ID] [--jobs=N] [--changed]
+import { spawn, spawnSync } from 'node:child_process';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -84,24 +85,55 @@ if (want(2)) {
   );
 }
 if (want(3)) {
+  // 2026-11-28: the 68 verify-map runs are independent (each writes only validation/maps/<ID>.json), so they run JOBS at a time (default: half the
+  // machine's threads; 14 min one by one on a 20-thread i7). --changed skips a map whose evidence validate already calls current (AGENT_VERIFIED
+  // in validation/campaign.json after a fresh validate): for a day's loop, never for a release regeneration.
   fs.mkdirSync(path.join(logDir, 'verify'), { recursive: true });
-  const failed = [];
-  for (const id of MAPS) {
-    const r = node(path.join(logDir, 'verify', id + '.log'), path.join(root, 'tools/verify-map.mjs'), id);
-    const t = fs.readFileSync(path.join(logDir, 'verify', id + '.log'), 'utf8');
-    const fails = t.split('\n').filter((l) => l.startsWith('FAIL')),
-      ok = succeeded(r) && !fails.length;
-    if (!ok)
-      failed.push(
-        `${id} (${childFailure(r)}; ${fails.length} FAIL: ${fails
-          .slice(0, 2)
-          .map((l) => l.slice(5, 70))
-          .join(' | ')})`,
-      );
-    process.stdout.write(`verify ${id} ${ok ? 'ok' : 'FAIL'} [${stamp()}]\n`);
+  const JOBS = Math.max(1, Number(flag('jobs') ?? Math.floor(os.availableParallelism() / 2)));
+  let todo = MAPS;
+  if (args.includes('--changed')) {
+    node(path.join(logDir, '3-pre-validate.log'), path.join(root, 'tools/validate.mjs'), '--no-bundles');
+    const per = JSON.parse(fs.readFileSync(path.join(root, 'validation/campaign.json'), 'utf8')).perMap ?? {};
+    todo = MAPS.filter((id) => per[id] !== 'AGENT_VERIFIED');
+    process.stdout.write(`verify --changed: ${MAPS.length - todo.length} current, ${todo.length} to run\n`);
   }
+  const failed = [],
+    queue = [...todo];
+  const one = (id) =>
+    new Promise((res) => {
+      const ch = spawn(process.execPath, [path.join(root, 'tools/verify-map.mjs'), id], { cwd: root });
+      try {
+        if (ch.pid) os.setPriority(ch.pid, os.constants.priority.PRIORITY_LOW); // the machine-load rule: the owner's own programs come first
+      } catch {
+        /* a platform without priorities runs it at normal priority */
+      }
+      let out = '';
+      ch.stdout.on('data', (d) => (out += d));
+      ch.stderr.on('data', (d) => (out += d));
+      ch.on('error', (e) => res({ id, r: { status: null, error: e }, out }));
+      ch.on('close', (status, signal) => res({ id, r: { status, signal }, out }));
+    });
+  await Promise.all(
+    Array.from({ length: Math.min(JOBS, queue.length) }, async () => {
+      while (queue.length) {
+        const { id, r, out } = await one(queue.shift());
+        fs.writeFileSync(path.join(logDir, 'verify', id + '.log'), out);
+        const fails = out.split('\n').filter((l) => l.startsWith('FAIL')),
+          ok = succeeded(r) && !fails.length;
+        if (!ok)
+          failed.push(
+            `${id} (${childFailure(r)}; ${fails.length} FAIL: ${fails
+              .slice(0, 2)
+              .map((l) => l.slice(5, 70))
+              .join(' | ')})`,
+          );
+        process.stdout.write(`verify ${id} ${ok ? 'ok' : 'FAIL'} [${stamp()}]\n`);
+      }
+    }),
+  );
+  failed.sort();
   summary.push(
-    `3 verify-map [${stamp()}]: ${outcome(!failed.length)}; ${MAPS.length} maps, ${failed.length} failed${failed.length ? ':\n     ' + failed.join('\n     ') : ''}`,
+    `3 verify-map [${stamp()}]: ${outcome(!failed.length)}; ${todo.length} maps (${JOBS} at a time${todo.length < MAPS.length ? `, ${MAPS.length - todo.length} current and skipped` : ''}), ${failed.length} failed${failed.length ? ':\n     ' + failed.join('\n     ') : ''}`,
   );
 }
 if (want(4)) {

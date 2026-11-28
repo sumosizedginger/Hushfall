@@ -185,7 +185,6 @@ export const WEAPON_ORDER = ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', '
  */
 export const SLOT_KEYS = ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'melee', 'carbine', 'linethrower', 'fork', 'mortar'];
 export const MELEE_ORDER = ['fists', 'boathook', 'marlinspike', 'mallet', 'axe', 'chainsaw'];
-export const MELEE_SLOT = SLOT_KEYS.indexOf('melee'); // the slot index of the melee slot (0-based: key 6)
 /** every weapon id in one stable order (save sorting, the HUD) */
 export const ALL_WEAPONS = [...WEAPON_ORDER, ...MELEE_ORDER];
 /**

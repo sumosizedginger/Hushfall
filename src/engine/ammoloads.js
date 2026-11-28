@@ -3,7 +3,7 @@
 // on a creature (`e.ignT`, `e.chillT`, `e.brittle`). The sim (world.js) calls these from the firing code and ticks the statuses; nothing here touches
 // the world's random stream or its event queue, and every field is LAZY: a world that never meets a load never
 // creates one, so it is byte-for-byte what it was (tools/dev/route-fingerprint.mjs proves it). Not the falling LOADS of loads.js.
-import { AMMO_LOADS, AMMO_LOAD_ORDER, WEAPONS } from './defs.js';
+import { AMMO_LOADS, AMMO_LOAD_ORDER } from './defs.js';
 
 /** how many units of a load a shot spends: 1, or `cost[gun]` (the penetrator: two rounds a shot for the rivet driver and the carbine) */
 export const loadCost = (id, gun) => AMMO_LOADS[id]?.cost?.[gun] ?? 1;
@@ -109,9 +109,3 @@ export function applyLoadHit(e, id, wet) {
   }
   return null;
 }
-/** the sentence the HUD and the Journal use for a load */
-export const loadLine = (id) => {
-  const L = AMMO_LOADS[id],
-    g = L.guns.map((k) => WEAPONS[k]?.name ?? k).join(', ');
-  return `${L.name}: ${id === 'slag' ? 'sets them alight' : id === 'rime' ? 'chills, and the next hit lands harder' : 'double on plate, through one more body'}. For the ${g}.`;
-};

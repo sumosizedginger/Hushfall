@@ -3,6 +3,7 @@ import child from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { syncBuiltinESMExports } from 'node:module';
+import { EventEmitter } from 'node:events';
 
 const scenario = process.env.HUSHFALL_REGEN_SCENARIO;
 const read = fs.readFileSync;
@@ -60,5 +61,20 @@ child.spawnSync = (command, args) => {
   if (scenario === 'missing-test-totals' && step === 5) output = 'interrupted before totals\n';
   if (scenario === 'verify-fail-line' && step === 3) output = 'FAIL controlled gate failure\n';
   return { status: 0, stdout: output, stderr: '' };
+};
+// the verify-map step runs its children in parallel through spawn (2026-11-28): the same controlled outcomes, delivered as a child process's events
+const fakeSync = child.spawnSync;
+child.spawn = (command, args, opts) => {
+  const r = fakeSync(command, args, opts),
+    ch = new EventEmitter();
+  ch.stdout = new EventEmitter();
+  ch.stderr = new EventEmitter();
+  setImmediate(() => {
+    if (r.error) return ch.emit('error', r.error);
+    if (r.stdout) ch.stdout.emit('data', r.stdout);
+    if (r.stderr) ch.stderr.emit('data', r.stderr);
+    ch.emit('close', r.status, r.signal ?? null);
+  });
+  return ch;
 };
 syncBuiltinESMExports();

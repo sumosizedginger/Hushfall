@@ -96,5 +96,3 @@ export function traceBeams(map, rots = {}, doorOpen = /** @type {(cx: number, cz
 }
 /** the next rotation of a mirror (a quarter step clockwise) */
 export const nextRot = (rot) => (rot + 1) % 4;
-/** is `id` lit in this trace? */
-export const isLit = (trace, id) => trace.lit.includes(id);

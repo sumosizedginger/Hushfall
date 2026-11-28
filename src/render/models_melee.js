@@ -138,7 +138,9 @@ export function arm(M, sleeve, r = 0.04, upper = 0.5, fore = 0.5) {
         dd = d.length();
       } // out of reach: the body leans into it
       d.divideScalar(dd);
-      const a = (upper * upper - fore * fore + dd * dd) / (2 * dd),
+      // (clamped: a hand nearer the shoulder than |upper - fore| cannot be folded to, and the unclamped elbow stretched the upper arm; found by
+      // tests/properties.test.js P20, 2026-11-28; every shipped arm has two equal bones, where it cannot happen)
+      const a = Math.max(-upper, Math.min(upper, (upper * upper - fore * fore + dd * dd) / (2 * dd))),
         h = Math.sqrt(Math.max(0, upper * upper - a * a));
       p.set(...pole);
       p.addScaledVector(d, -p.dot(d));

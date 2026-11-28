@@ -130,12 +130,3 @@ export function updateLoadView(lv, L, time) {
     lv.glow.material.opacity = 0;
   }
 }
-export function disposeAirViews(views) {
-  for (const v of views)
-    v.group.traverse((o) => {
-      if (o.isMesh) {
-        o.geometry.dispose();
-        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m.dispose());
-      }
-    });
-}
