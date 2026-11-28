@@ -2,6 +2,26 @@
 import * as THREE from 'three';
 import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
 
+/**
+ * counter-change round hostile creatures (see the shader): rings at r1 and r2 internal pixels (at 480 wide; scaled with the internal width), the
+ * outer ring at w2 strength; values closer than `enough` (sRGB luma) are pushed apart, darkening the background by up to `dark` or lightening it by
+ * up to `light` (lighter is gentler: a bright rim round a dark body reads as a glow if it is strong). Every number is a first guess, unseen.
+ */
+export const SEP = Object.freeze({ r1: 2, r2: 4, w2: 0.55, enough: 0.22, dark: 0.4, light: 0.22 });
+const f1 = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
+/** the node twin of the shader's counter-change: the multiplier on a background pixel of luma bgL next to a creature of luma figL, ring weight w */
+export function sepPush(bgL, figL, w = 1, on = 1) {
+  const diff = figL - bgL,
+    a = Math.abs(diff),
+    lo = SEP.enough * 0.5,
+    t = Math.min(1, Math.max(0, (a - lo) / (SEP.enough - lo))),
+    need = 1 - t * t * (3 - 2 * t);
+  const m = diff >= 0 ? 1 - SEP.dark * need * w : 1 + SEP.light * need * w;
+  return 1 + (m - 1) * on;
+}
+/** ?sep=0: the picture without the counter-change (to compare) */
+const SEP_ON = typeof location !== 'undefined' && new URLSearchParams(location.search).get('sep') === '0' ? 0 : 1;
+
 const vert = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
@@ -14,7 +34,7 @@ uniform float uWeapon;
 uniform vec4 uHit[4];          // look polish 10 (hitdir.js): where blows came from: (sin, cos) of the bearing from straight ahead, strength, half-width in radians
 uniform vec3 uShadowTint, uLightTint, uHostile;
 uniform float uShoulder, uShoulderPre;          // the tone shoulder (src/render/tonecurve.js is its node twin: never edit one without the other)
-uniform float uSat, uExposure, uNear, uFar, uLevels, uEdgeLo, uEdgeHi, uCreaseLo, uCreaseHi, uClassic, uOutline, uPaint, uDamage, uDebug, uFrost;
+uniform float uSat, uExposure, uNear, uFar, uLevels, uEdgeLo, uEdgeHi, uCreaseLo, uCreaseHi, uClassic, uOutline, uPaint, uDamage, uDebug, uFrost, uSep;
 ${HAZE_UNIFORMS}
 varying vec2 vUv;
 
@@ -46,6 +66,29 @@ void main() {
   vec3 col = paint(toSRGB(shoulder(texture2D(tColor, vUv).rgb * uExposure)), p1, p2);
   // haze: far surfaces fade toward the place's far colour (haze.js builds this from its numbers; hazeAt is its node twin)
 ${HAZE_GLSL}
+
+  // COUNTER-CHANGE (outside review 2026-11-27: "the scenery upstages the threat"): the level just BEHIND a hostile creature is pushed away from
+  // the creature's own value (darker behind a light body, lighter behind a dark one), only as much as the two are too alike; a body that already
+  // stands out changes nothing. Two flat rings (near, then fainter), so it reads as a painted band, not an airbrushed glow. sepPush is its node twin.
+  if (uSep > 0.0 && texture2D(tColor, vUv).a > 0.5) {
+    vec3 lumaS = vec3(0.299, 0.587, 0.114);
+    float sc = uRes.x / 480.0, sw = 0.0, figL = 0.0, sn = 0.0, figZ = 0.0;
+    for (int ring = 0; ring < 2; ring++) {
+      float rr = (ring == 0 ? ${f1(SEP.r1)} : ${f1(SEP.r2)}) * sc, rw = ring == 0 ? 1.0 : ${f1(SEP.w2)};
+      for (int k = 0; k < 8; k++) {
+        float ang = float(k) * 0.78539816;
+        vec2 o = vec2(cos(ang), sin(ang)) * rr / uRes;
+        vec4 s = texture2D(tColor, vUv + o);
+        if (s.a < 0.15) { sw = max(sw, rw); figL += dot(toSRGB(shoulder(s.rgb * uExposure)), lumaS); figZ = max(figZ, invZ(vUv + o)); sn += 1.0; }
+      }
+    }
+    if (sn > 0.0) {
+      float diff = figL / sn - dot(col, lumaS);
+      float need = 1.0 - smoothstep(${f1(SEP.enough * 0.5)}, ${f1(SEP.enough)}, abs(diff));
+      float m = diff >= 0.0 ? 1.0 - ${f1(SEP.dark)} * need * sw : 1.0 + ${f1(SEP.light)} * need * sw;
+      col = min(col * mix(1.0, m, step(invZ(vUv), figZ) * uSep), vec3(1.0));    // only what is BEHIND the creature (a crate in front keeps its paint)
+    }
+  }
 
   if (uOutline > 0.5) {
     vec2 px = 1.0 / uRes;
@@ -145,6 +188,7 @@ export class PostPass {
       uDamage: { value: 0 },
       uDebug: { value: 0 },
       uFrost: { value: 0 },
+      uSep: { value: SEP_ON },
       tWeapon: { value: null },
       uWRes: { value: new THREE.Vector2(1, 1) },
       uWeapon: { value: 0 },

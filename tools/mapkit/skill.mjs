@@ -83,7 +83,7 @@ export function applySkill(map, side = readSidecar(map.id)) {
   (side.ambush ?? []).forEach((a, i) =>
     map.triggers.push({
       id: 'skill-' + i,
-      when: a.when ?? 'enter', // a key hunt's walk back may wait for the key: ["key:brass", "time:175"]
+      when: a.when ?? 'enter', // a key hunt's walk back may wait for the key: ["key:brass", "enter"] (never a clock: two clocks on one key fired two waves in one step, C2M17, 2026-11-27)
       at: [...a.at],
       radius: a.radius ?? 3,
       do: a.spawn.map((s) => ({ spawn: { kind: s.kind, at: [...s.at], hunt: true } })),

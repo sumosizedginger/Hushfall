@@ -62,7 +62,23 @@ test('melee when one is close; ammunition when the gun runs low; switching on a 
   const gun = world();
   gun.player.weapons = ['flare', 'scattergun'];
   assert.equal(nextHint({ world: gun, events: [{ type: 'weapon_pickup', kind: 'scattergun' }], seen, keyOf }).id, 'switch');
-  assert.notEqual(nextHint({ world: gun, events: [{ type: 'weapon_pickup', kind: 'mod_choke' }], seen, keyOf }).id, 'switch', 'a mod is not a gun');
+  const modOnly = world();
+  modOnly.player.mods = { flare: 'mod_choke' };
+  assert.notEqual(nextHint({ world: modOnly, seen, keyOf })?.id, 'switch', 'a mod is not a gun');
+});
+
+test('a gun or a mod found while another tip is up is still taught later (outside review 2026-11-27: the lesson rode one step of events)', () => {
+  const gun = world();
+  gun.player.weapons = ['flare', 'scattergun'];
+  // no pickup event on this step: the shell was busy when it happened, and the tip still comes once the slot is free
+  assert.equal(nextHint({ world: gun, events: [], seen: { aim: true }, keyOf }).id, 'switch');
+  assert.deepEqual(nextHint({ world: gun, down: new Set(['weapon2']), seen: { aim: true }, keyOf }), { id: 'switch', silent: true }, 'already switching: no lecture');
+  const fists = world();
+  fists.player.weapons = ['flare', 'fists'];
+  assert.notEqual(nextHint({ world: fists, seen: { aim: true }, keyOf })?.id, 'switch', 'fists are not a second gun');
+  const mod = world();
+  mod.player.mods = { flare: 'mod_choke' };
+  assert.equal(nextHint({ world: mod, events: [], seen: { aim: true, guard: true }, keyOf }).id, 'mod');
 });
 
 test('the peaceful Vael are named before the player shoots one; a peaceful one never counts as a foe', () => {

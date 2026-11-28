@@ -20,6 +20,8 @@ const PIXEL_LABEL = {
   960: '960: sharp pixels',
 };
 const AMMO_LABEL = { flare: 'FLARES', shell: 'SHELLS', rivet: 'RIVETS', bolt: 'BOLTS', cell: 'CELLS', round: 'ROUNDS', rocket: 'ROCKETS' };
+// the pickup's outline beside its count (outside review 2026-11-27): shells stand (three posts), flares lie (one flat bar), so the box you run at matches the HUD
+const AMMO_GLYPH = { shell: '▌▌▌ ', flare: '▬ ' };
 /** how long the HUD names a new line in the Log before it steps aside (the count stays for the Journal) */
 export const UNREAD_SHOW_MS = 8000;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
@@ -1004,7 +1006,7 @@ export class UI {
       ? 'ENGINE HEAT'
       : noAmmo
         ? 'NO AMMO NEEDED'
-        : (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) + (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
+        : (AMMO_GLYPH[wd.ammo] ?? '') + (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) + (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
     $('hud-ammo').parentElement.classList.toggle('low', (!noAmmo && have === 0) || stalled || (!!wd.saw && (p.saw?.heat ?? 0) > 0.75));
     {
       const ld = $('hud-load'),

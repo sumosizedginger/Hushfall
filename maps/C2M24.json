@@ -301,7 +301,7 @@
      "wake": "cantor"
     },
     {
-     "objective": "The choir is up and the conductor is awake: silence the singers, then break it"
+     "objective": "Silence the singers to weaken the conductor. Its ring comes back"
     },
     {
      "cinematic": "hive-cantor"
@@ -1165,7 +1165,7 @@
    "phase": -3
   }
  ],
- "objective": "Cross the start hall to the bowl. The conductor takes a twentieth of what you hit it with while the choir sings: break the choir. Its ring is low",
+ "objective": "Cross the hall to the choir",
  "entryLoadout": {
   "hp": 100,
   "armor": 50,

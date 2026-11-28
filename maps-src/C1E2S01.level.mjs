@@ -41,6 +41,22 @@ console.log('C1E2S01 shape:', S.report.bays, 'bays,', S.report.corners, 'corners
 
 const layers = L.layers();
 
+// one trigger per set of valves held (seven sets): each fires once, the moment the player holds exactly that set
+function valveTriggers() {
+  const V = [['brass', 'A', 'north west'], ['iron', 'B', 'north east'], ['bell', 'C', 'south']];
+  const out = [];
+  for (let mask = 1; mask < 8; mask++) {
+    const held = V.filter((_, i) => mask & (1 << i)), left = V.filter((_, i) => !(mask & (1 << i)));
+    const when = V.map(([k], i) => (mask & (1 << i) ? `key:${k}` : `not:key:${k}`));
+    const got = held.map(([, n]) => n).join(held.length === 2 ? ' and ' : ', ');
+    const objective = !left.length
+      ? 'All three valves are yours. The lever by the vault door, east of the hall'
+      : `Valve${held.length > 1 ? 's' : ''} ${got} taken. ${left.length === 1 ? 'One' : 'Two'} left: ${left.map(([, n, w]) => `${n} ${w}`).join(', ')}`;
+    out.push({ id: `valves-${held.map(([, n]) => n.toLowerCase()).join('')}`, when, do: [{ objective }] });
+  }
+  return out;
+}
+
 const MAP = {
   // the opening (design/OPENING_VIEWS.md O4, 2026-11-16): Episode 2's nine starts all stared dead-on at the door; turned 15 degrees so the door sits off-centre
   id: 'C1E2S01', name: 'The Rime Vault', version: 4, startFacing: -1.83, ceilingHeight: 3.4, par: { time: 240 },
@@ -64,11 +80,8 @@ const MAP = {
     { id: 'research', at: [37, 16], radius: 3, speaker: 'WARDEN LOG', text: 'SEVEN YEARS BEFORE THE KILNS WERE LIT. THE HUM IN THE CHALK IS NOT GEOLOGY: IT HAS A RHYTHM. THE PANS ARE A COVER. THE BEDS UNDER THEM ARE A RECEIVER. WE WERE TOLD TO STOP ASKING.' },
     { id: 'cold', at: [41, 16], radius: 3, speaker: 'WARDEN LOG', text: 'THEY DO NOT LIKE COLD. IT SLOWS THE HUSH. IF YOU ARE READING THIS, KEEP IT COLD, AND KEEP THE BELLS COLDER.' },
   ],
-  triggers: [
-    { id: 'valve-a', when: 'key:brass', do: [{ objective: 'Valve A taken. Two to go: north east, and south' }] },
-    { id: 'valve-b', when: 'key:iron', do: [{ objective: 'Valve B taken. One to go' }] },
-    { id: 'valve-c', when: 'key:bell', do: [{ objective: 'All three valves are yours. The lever by the vault door, east of the hall' }] },
-  ],
+  // the objective says what the player HOLDS, in any order (outside review 2026-11-27: the old three lines assumed A, B, C and lied in five of six orders)
+  triggers: valveTriggers(),
   quality: { safe: true, enemies: [0, 0], botSeconds: [15, 300], mechanics: ['switches', 'triggers', 'keys>=3'], skins: 3,
     scaleClass: 'COMPRESSION', introduces: 'the Wardens research vault: the first plain statement of what the Works is for, behind three coolant valves and a lever (puzzle-lite, no enemies)' },
 };

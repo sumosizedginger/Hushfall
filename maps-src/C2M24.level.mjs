@@ -68,7 +68,7 @@ const MAP = {
   entryLoadout: { hp: 100, armor: 50, ammo: { flare: 28, shell: 24, rivet: 200, bolt: 24, cell: 70, round: 60, rocket: 8 }, weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'carbine'] },
   intro: { title: 'CHOIR OF ONE', lines: ['A bowl of seats, nine singers, one conductor over the podium.', 'Everything in the Hive keeps time to it.'] },
   outro: 'The conductor stopped in the middle of a bar and the lights on the ribs went still. For the first time in this country nothing is keeping time.',
-  objective: 'Cross the start hall to the bowl. The conductor takes a twentieth of what you hit it with while the choir sings: break the choir. Its ring is low',
+  objective: 'Cross the hall to the choir', // a destination, not the shield's arithmetic (outside review 2026-11-27; the numbers stay in the gate's message and the Journal)
   ...L.layers(),
   secrets: [{ id: 'alcove', panel: SEC.panel, cells: SEC.cells }],
   groups: [], pulses,
@@ -87,7 +87,7 @@ const MAP = {
     msg('exit', EXIT[0] - 3, EXIT[1], 3, 'INES', 'A corridor, straight, at the height of the top tier. At the far end the air is cold, and nothing in it is keeping time.'),
   ],
   triggers: [
-    { id: 'enter', when: 'enter', at: [CX - 18, CZ], radius: 4, do: [{ wake: 'choir' }, { wake: 'cantor' }, { objective: 'The choir is up and the conductor is awake: silence the singers, then break it' }, { cinematic: 'hive-cantor' }] },
+    { id: 'enter', when: 'enter', at: [CX - 18, CZ], radius: 4, do: [{ wake: 'choir' }, { wake: 'cantor' }, { objective: 'Silence the singers to weaken the conductor. Its ring comes back' }, { cinematic: 'hive-cantor' }] },
     { id: 'half', when: 'hp:cantor<0.5', do: [{ objective: 'Phase two: a ring every bar and Choristers from the dome' }, { message: 'half' }, { shake: 1.2 }] },
     { id: 'down', when: 'dead:cantor', do: [{ exit: { set: 'unlock' } }, { beatOff: true }, { objective: 'The conductor is down and the beat has stopped. The way east is open' }, { message: 'dead' }] },
   ],

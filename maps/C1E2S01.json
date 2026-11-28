@@ -145,26 +145,90 @@
  "secrets": [],
  "triggers": [
   {
-   "id": "valve-a",
-   "when": "key:brass",
+   "id": "valves-a",
+   "when": [
+    "key:brass",
+    "not:key:iron",
+    "not:key:bell"
+   ],
    "do": [
     {
-     "objective": "Valve A taken. Two to go: north east, and south"
+     "objective": "Valve A taken. Two left: B north east, C south"
     }
    ]
   },
   {
-   "id": "valve-b",
-   "when": "key:iron",
+   "id": "valves-b",
+   "when": [
+    "not:key:brass",
+    "key:iron",
+    "not:key:bell"
+   ],
    "do": [
     {
-     "objective": "Valve B taken. One to go"
+     "objective": "Valve B taken. Two left: A north west, C south"
     }
    ]
   },
   {
-   "id": "valve-c",
-   "when": "key:bell",
+   "id": "valves-ab",
+   "when": [
+    "key:brass",
+    "key:iron",
+    "not:key:bell"
+   ],
+   "do": [
+    {
+     "objective": "Valves A and B taken. One left: C south"
+    }
+   ]
+  },
+  {
+   "id": "valves-c",
+   "when": [
+    "not:key:brass",
+    "not:key:iron",
+    "key:bell"
+   ],
+   "do": [
+    {
+     "objective": "Valve C taken. Two left: A north west, B north east"
+    }
+   ]
+  },
+  {
+   "id": "valves-ac",
+   "when": [
+    "key:brass",
+    "not:key:iron",
+    "key:bell"
+   ],
+   "do": [
+    {
+     "objective": "Valves A and C taken. One left: B north east"
+    }
+   ]
+  },
+  {
+   "id": "valves-bc",
+   "when": [
+    "not:key:brass",
+    "key:iron",
+    "key:bell"
+   ],
+   "do": [
+    {
+     "objective": "Valves B and C taken. One left: A north west"
+    }
+   ]
+  },
+  {
+   "id": "valves-abc",
+   "when": [
+    "key:brass",
+    "key:iron",
+    "key:bell"
+   ],
    "do": [
     {
      "objective": "All three valves are yours. The lever by the vault door, east of the hall"

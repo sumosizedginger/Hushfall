@@ -91,7 +91,7 @@
   {
    "when": [
     "key:brass",
-    "time:186"
+    "enter"
    ],
    "at": [
     127,
@@ -148,7 +148,7 @@
   {
    "when": [
     "key:brass",
-    "time:171"
+    "enter"
    ],
    "at": [
     110,

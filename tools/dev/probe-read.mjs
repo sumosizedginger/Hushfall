@@ -5,6 +5,7 @@
 //   tell = pixels the windup adds over the plain creature (d > 40 of 765); tellStep = their mean brightness step; peak = the largest.
 // The pointer lock is refused and counted (must be 0). ONE headless-Chrome job.
 //   GPU=1 powershell -File tools/dev/low.ps1 <log> tools/dev/probe-read.mjs <out.json> [MAP ...]
+//   QUERY=sep=0 loads the page with that query (2026-11-27: the counter-change off, to compare)
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import fs from 'node:fs';
@@ -69,7 +70,7 @@ await refuseLock(page);
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
 await page.setViewport({ width: 1280, height: 720 });
-await page.goto(`http://localhost:${server.config.server.port}/`, { waitUntil: 'domcontentloaded', timeout: 0 });
+await page.goto(`http://localhost:${server.config.server.port}/${process.env.QUERY ? "?" + process.env.QUERY : ""}`, { waitUntil: 'domcontentloaded', timeout: 0 });
 await page.waitForFunction('window.__GAME_TEST__ && window.__GAME_TEST__.ready', { timeout: 180000 });
 await page.evaluate("window.__GAME_TEST__.setSetting('autoQuality', false)");
 const T = (code) => page.evaluate(`(() => { const t = window.__GAME_TEST__; return ${code}; })()`);

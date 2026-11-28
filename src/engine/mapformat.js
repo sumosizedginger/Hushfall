@@ -1047,8 +1047,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
     if (!t.id || trIds.has(t.id)) err(`${tag}: missing or duplicate id`);
     trIds.add(t.id);
     const whens = Array.isArray(t.when) ? t.when : [t.when]; // a list of conditions is an AND (the Hollow Stair: all four levers)
-    if (Array.isArray(t.when) && (t.when.length < 2 || t.when.some((q) => q === 'enter' || q === 'start')))
-      err(`${tag}: a list of conditions needs two or more of key: dead: msg: time: sector: lit:`);
+    if (Array.isArray(t.when) && (t.when.length < 2 || t.when.some((q) => q === 'start') || t.when.every((q) => q === 'enter'))) // enter may join (C2M17)
+      err(`${tag}: a list of conditions needs two or more of key: dead: msg: time: sector: lit: (enter may join them)`);
     for (const wn0 of whens.map((q) => String(q ?? ''))) {
       const neg = wn0.startsWith('not:'),
         // 'not:<condition>' is the opposite of any condition that is not a position or the start (a seed that ripens unless its bell is dead:

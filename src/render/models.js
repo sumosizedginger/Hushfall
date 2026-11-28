@@ -457,26 +457,39 @@ export function makePickup(kind, tex, weaponTex, gunTex) {
     strap.position.y = 0.16 * s;
     g.add(strap);
   } else if (kind === 'ammo_flare') {
-    const box = M(new THREE.BoxGeometry(0.44, 0.24, 0.3), 1);
-    box.position.y = 0.14;
+    // SHAPE FIRST (outside review 2026-11-27: at play size the two cartons were one yellow lump). Flares: a long, LOW slab, the sticks lying
+    // lengthwise with red striker caps at both ends: reads as a flat bar, never as posts
+    const box = M(new THREE.BoxGeometry(0.62, 0.12, 0.26), 1);
+    box.position.y = 0.07;
     g.add(box);
     for (let i = -1; i <= 1; i++) {
-      const shell = M(new THREE.CylinderGeometry(0.045, 0.045, 0.2, 6), 3);
-      shell.rotation.z = Math.PI / 2;
-      shell.position.set(0, 0.3, i * 0.09);
-      g.add(shell);
+      const stick = M(new THREE.CylinderGeometry(0.04, 0.04, 0.52, 6), 3);
+      stick.rotation.z = Math.PI / 2;
+      stick.position.set(0, 0.17, i * 0.085);
+      g.add(stick);
+      for (const s of [-1, 1]) {
+        const cap = M(new THREE.CylinderGeometry(0.043, 0.043, 0.05, 6), 4);
+        cap.rotation.z = Math.PI / 2;
+        cap.position.set(s * 0.285, 0.17, i * 0.085);
+        g.add(cap);
+      }
     }
   } else if (kind === 'ammo_shell') {
-    const box = M(new THREE.BoxGeometry(0.4, 0.2, 0.28), 1);
-    box.position.y = 0.12;
+    // shells: a short, TALL carton (green-grey, not the flares' brown) with three red hulls standing out of it, a clear notch between each
+    // (4 cm at 0.12 spacing; they were 1 cm and merged into one red tab), brass heads, and one broad pale band across the face, the HUD's mark
+    const box = M(new THREE.BoxGeometry(0.34, 0.2, 0.2), 2);
+    box.position.y = 0.1;
     g.add(box);
+    const band = M(new THREE.BoxGeometry(0.345, 0.06, 0.205), 5);
+    band.position.y = 0.11;
+    g.add(band);
     for (let i = -1; i <= 1; i++) {
-      const shell = M(new THREE.CylinderGeometry(0.04, 0.04, 0.16, 6), 4);
-      shell.position.set(i * 0.09, 0.3, 0);
-      g.add(shell);
-      const cap = M(new THREE.CylinderGeometry(0.042, 0.042, 0.04, 6), 3);
-      cap.position.set(i * 0.09, 0.22, 0);
-      g.add(cap);
+      const hull = M(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 6), 4);
+      hull.position.set(i * 0.12, 0.27, 0);
+      g.add(hull);
+      const head = M(new THREE.CylinderGeometry(0.044, 0.044, 0.035, 6), 3);
+      head.position.set(i * 0.12, 0.385, 0);
+      g.add(head);
     }
   } else if (kind === 'weapon_scattergun') {
     const gun = makeScattergun(weaponTex || tex, gunTex, { hands: false }).group;

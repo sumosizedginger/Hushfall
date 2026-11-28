@@ -399,7 +399,7 @@
    "id": "skill-2",
    "when": [
     "key:brass",
-    "time:186"
+    "enter"
    ],
    "at": [127, 25],
    "radius": 2,
@@ -453,7 +453,7 @@
    "id": "skill-4",
    "when": [
     "key:brass",
-    "time:171"
+    "enter"
    ],
    "at": [110, 30],
    "radius": 2,

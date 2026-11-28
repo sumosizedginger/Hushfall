@@ -38,9 +38,10 @@ export const HINTS = [
   },
   {
     id: 'switch',
-    when: ({ world, events }) =>
-      (world.player.weapons?.length ?? 0) >= 2 &&
-      events.some((e) => e.type === 'weapon_pickup' && !String(e.kind).startsWith('mod_') && !MELEE_ORDER.includes(e.kind)),
+    // from what the player CARRIES, not the pickup's one-step event (outside review 2026-11-27: a gun found while another tip was up, or inside the
+    // 20 s between tips, was never explained); a player who already presses a weapon key is marked silently
+    known: ({ down }) => [...down].some((a) => /^weapon(\d+|Last|Next|Prev)$/.test(a)),
+    when: ({ world }) => (world.player.weapons ?? []).filter((w) => !isMelee(w)).length >= 2,
     text: (k) => `A new gun. The bar at the bottom shows what you carry: ${k('weapon1')} to ${k('weapon10')} pick one, ${k('weaponLast')} swaps back.`,
   },
   {
@@ -100,7 +101,7 @@ export const HINTS = [
   },
   {
     id: 'mod',
-    when: ({ events }) => events.some((e) => e.type === 'weapon_pickup' && String(e.kind).startsWith('mod_')),
+    when: ({ world }) => Object.keys(world.player.mods ?? {}).length > 0, // what the player owns, so a busy moment only delays it (2026-11-27)
     text: (k) => `A mod stays with the gun for good. ${k('map')} opens the Journal: Items says what it does.`,
   },
   {
