@@ -1,31 +1,31 @@
 {
   "mapId": "C2M17",
-  "when": "2026-11-19T16:09:26.016Z",
-  "commit": "5b47a16",
+  "when": "2026-11-28T15:22:01.330Z",
+  "commit": "8be2cfd",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
     "gl": "SwiftShader (software GL)",
     "note": "NOT a real-GPU measurement"
   },
-  "mapSha": "f9b2854e0c1e2894",
+  "mapSha": "a7a2501b77ee15e6",
   "routesSha": "bf1efed184b28000",
   "sources": {
-    "engine": "c22fda04da583133",
-    "render": "a8b7fc9149f2840f",
-    "game": "96ca72446d14a739",
+    "engine": "27d999a3a4f2f29d",
+    "render": "76f1aeb14ca3c2f3",
+    "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
     "verifier": "eccb2f9ca83a6499",
-    "probes": "3c74d5082cccc5b5"
+    "probes": "96bfee47940b0f01"
   },
   "routes": {
     "main": {
       "ok": true,
-      "ticks": 11847,
-      "hash": "e23bc7d2",
-      "nodeTicks": 11847,
-      "nodeHash": "e23bc7d2",
+      "ticks": 11964,
+      "hash": "0fea3d16",
+      "nodeTicks": 11964,
+      "nodeHash": "0fea3d16",
       "agree": true,
       "kills": 68,
       "secrets": 0,
@@ -33,10 +33,10 @@
     },
     "secret": {
       "ok": true,
-      "ticks": 12952,
-      "hash": "4fe9bdbb",
-      "nodeTicks": 12952,
-      "nodeHash": "4fe9bdbb",
+      "ticks": 12977,
+      "hash": "e2258a89",
+      "nodeTicks": 12977,
+      "nodeHash": "e2258a89",
       "agree": true,
       "kills": 68,
       "secrets": 2,
@@ -92,22 +92,22 @@
     {
       "name": "real-game route C2M17.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=11847 policy=standing wall=6s"
+      "detail": "status=complete failed=null ticks=11964 policy=standing wall=6s"
     },
     {
       "name": "real-game route C2M17.main: browser sim == Node sim (ticks + state hash)",
       "ok": true,
-      "detail": "browser 11847/e23bc7d2 vs node 11847/e23bc7d2"
+      "detail": "browser 11964/0fea3d16 vs node 11964/0fea3d16"
     },
     {
       "name": "real-game route C2M17.secret: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=12952 policy=standing wall=6s"
+      "detail": "status=complete failed=null ticks=12977 policy=standing wall=6s"
     },
     {
       "name": "real-game route C2M17.secret: browser sim == Node sim (ticks + state hash)",
       "ok": true,
-      "detail": "browser 12952/4fe9bdbb vs node 12952/4fe9bdbb"
+      "detail": "browser 12977/e2258a89 vs node 12977/e2258a89"
     },
     {
       "name": "render truth: every SLEEPING enemy (merged mesh) of every shipped map is drawn where the sim stands it, on its floor",
@@ -155,5 +155,5 @@
       "detail": ""
     }
   ],
-  "wallSeconds": 30
+  "wallSeconds": 28
 }

@@ -1,23 +1,23 @@
 {
   "mapId": "C2M30",
-  "when": "2026-11-19T16:14:04.810Z",
-  "commit": "5b47a16",
+  "when": "2026-11-28T15:26:40.082Z",
+  "commit": "8be2cfd",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
     "gl": "SwiftShader (software GL)",
     "note": "NOT a real-GPU measurement"
   },
-  "mapSha": "14f006b0c0757560",
+  "mapSha": "6b50ae25507bd592",
   "routesSha": "6738d1b0008c5b73",
   "sources": {
-    "engine": "c22fda04da583133",
-    "render": "a8b7fc9149f2840f",
-    "game": "96ca72446d14a739",
+    "engine": "27d999a3a4f2f29d",
+    "render": "76f1aeb14ca3c2f3",
+    "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
     "verifier": "eccb2f9ca83a6499",
-    "probes": "3c74d5082cccc5b5"
+    "probes": "96bfee47940b0f01"
   },
   "routes": {
     "main": {

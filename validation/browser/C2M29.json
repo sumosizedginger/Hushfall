@@ -1,7 +1,7 @@
 {
   "mapId": "C2M29",
-  "when": "2026-11-19T16:14:01.898Z",
-  "commit": "5b47a16",
+  "when": "2026-11-28T15:26:37.165Z",
+  "commit": "8be2cfd",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,13 +11,13 @@
   "mapSha": "0c7ce265a98fee27",
   "routesSha": "a835642394b52dec",
   "sources": {
-    "engine": "c22fda04da583133",
-    "render": "a8b7fc9149f2840f",
-    "game": "96ca72446d14a739",
+    "engine": "27d999a3a4f2f29d",
+    "render": "76f1aeb14ca3c2f3",
+    "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
     "verifier": "eccb2f9ca83a6499",
-    "probes": "3c74d5082cccc5b5"
+    "probes": "96bfee47940b0f01"
   },
   "routes": {
     "main": {
@@ -62,7 +62,7 @@
       "raised": 8,
       "violations": 0,
       "deepest": 0,
-      "highest": 0.23
+      "highest": 0.229
     },
     "matrix": {
       "rows": 69,
@@ -122,7 +122,7 @@
     {
       "name": "render truth: every AWAKE enemy (chasing, attacking, lunging, charging) of every shipped map is drawn on its floor",
       "ok": true,
-      "detail": "18 rows (8 on raised floors), 0 violations, deepest 0 m, highest 0.23 m; two samples of all 9 enemies: true"
+      "detail": "18 rows (8 on raised floors), 0 violations, deepest 0 m, highest 0.229 m; two samples of all 9 enemies: true"
     },
     {
       "name": "render truth: every kind in every pose (stride, windups, crouch, dash, stagger, death blend, resurrection) on its highest and lowest floor stays inside the ground band",

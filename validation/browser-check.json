@@ -1,14 +1,14 @@
 {
-  "when": "2026-11-19T15:53:09.694Z",
-  "commit": "5b47a16",
+  "when": "2026-11-28T15:05:46.293Z",
+  "commit": "8be2cfd",
   "sources": {
-    "engine": "c22fda04da583133",
-    "render": "a8b7fc9149f2840f",
-    "game": "96ca72446d14a739",
+    "engine": "27d999a3a4f2f29d",
+    "render": "76f1aeb14ca3c2f3",
+    "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
     "verifier": "eccb2f9ca83a6499",
-    "probes": "3c74d5082cccc5b5"
+    "probes": "96bfee47940b0f01"
   },
   "renderGround": {
     "band": {
@@ -28,7 +28,7 @@
         "raised": 1474,
         "violations": 0,
         "deepest": -0.02,
-        "highest": 0.229
+        "highest": 0.23
       },
       "matrix": {
         "rows": 8356,
@@ -363,9 +363,9 @@
     }
   },
   "dirtySource": false,
-  "mapSha": "393d5bf3feab7f55",
+  "mapSha": "3b640d854f0c0908",
   "mapShas": {
-    "C1E1M01": "393d5bf3feab7f55",
+    "C1E1M01": "3b640d854f0c0908",
     "C1E1M02": "c977b890a12c8a89",
     "C1E1M03": "0347b33f021d3ed7",
     "C1E1M04": "bf98ba69d618d8dc",
@@ -468,7 +468,7 @@
     }
   },
   "mapVersion": 9,
-  "env": "headless Chrome 154, SwiftShader software GL, 1280x720",
+  "env": "headless Chrome 154, the real graphics card (GPU=1), 1280x720",
   "checks": [
     {
       "name": "title screen shown at startup",
@@ -538,7 +538,7 @@
     {
       "name": "holding a real W key moves the player (live input)",
       "ok": true,
-      "detail": "moved 6.26 m"
+      "detail": "moved 6.16 m"
     },
     {
       "name": "real mouse click fires the flare cannon (ammo consumed)",
@@ -548,7 +548,7 @@
     {
       "name": "firing plays the flare cannon sound through the live audio engine",
       "ok": true,
-      "detail": "played=32 last=toll_soft,toll_soft,wheeze_windup,hurt,strike,wheeze_windup,radio,step_plank,step_plank,step_plank,flare_fire,step_plank"
+      "detail": "played=33 last=toll_soft,wheeze_windup,hurt,strike,wheeze_windup,radio,toll_soft,step_plank,step_plank,step_plank,flare_fire,step_plank"
     },
     {
       "name": "Escape pauses (live)",
@@ -563,7 +563,7 @@
     {
       "name": "holding real Shift+W sprints faster than W alone",
       "ok": true,
-      "detail": "walk 4.13 m, sprint 6.76 m, ratio 1.64"
+      "detail": "walk 4.13 m, sprint 6.55 m, ratio 1.59"
     },
     {
       "name": "firing is blocked while sprinting (real click during real sprint)",
@@ -583,7 +583,7 @@
     {
       "name": "real 2 key switches to the scattergun and the HUD follows",
       "ok": true,
-      "detail": "weapon=scattergun label=SHELLS ammo=10"
+      "detail": "weapon=scattergun label=▌▌▌ SHELLS ammo=10"
     },
     {
       "name": "real click fires the scattergun (one shell, its own sound)",
@@ -648,17 +648,17 @@
     {
       "name": "bot completes the canonical route in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=4664"
+      "detail": "status=complete failed=null ticks=4550"
     },
     {
       "name": "browser sim == Node sim (tick count)",
       "ok": true,
-      "detail": "browser 4664 vs node 4664"
+      "detail": "browser 4550 vs node 4550"
     },
     {
       "name": "browser sim == Node sim (state hash)",
       "ok": true,
-      "detail": "browser 3e063e99 vs node 3e063e99"
+      "detail": "browser aff2117b vs node aff2117b"
     },
     {
       "name": "every enemy killed, key held",
@@ -668,12 +668,12 @@
     {
       "name": "the route was audible: many sounds played incl. explosion, key, door, death, footsteps",
       "ok": true,
-      "detail": "played=280 distinct(last40)=bell_charge,flare_fire,flare_boom,burn_start,toll_shot,kill_tick,enemy_die,step_stone,pickup_ammo,hurt,shot_impact,creak,gaunt_screech,pickup_health,door_open,step_outdoor,step_plank,pump,toll_alert,weapon_switch,door_close,bell_alert,toll_soft,radio,pickup_key,hit_tick,impact,scatter_fire,case_drop,impact_wood,level_complete"
+      "detail": "played=277 distinct(last40)=kill_tick,enemy_die,shot_impact,step_stone,flare_fire,step_outdoor,flare_boom,burn_start,gaunt_lunge,pickup_ammo,door_open,gaunt_screech,creak,hurt,pump,step_plank,radio,toll_alert,bell_charge,weapon_switch,door_close,bell_alert,toll_shot,toll_soft,pickup_key,hit_tick,impact_wood,enemy_hit,scatter_fire,case_drop,impact,pickup_health,level_complete"
     },
     {
       "name": "intermission screen shows end-level statistics",
       "ok": true,
-      "detail": "Kills18 / 18Items3 / 13Secrets0 / 2Time1:17 (par 5:00)Damage taken28DifficultyNormal"
+      "detail": "Kills18 / 18Items2 / 13Secrets0 / 2Time1:15 (par 5:00)Damage taken31DifficultyNormal"
     },
     {
       "name": "intermission shows a rank (S/A/B/C) and the Locker with one row per upgrade track",
@@ -683,7 +683,7 @@
     {
       "name": "the earned salvage and a record for this map are in the progress state",
       "ok": true,
-      "detail": "{\"salvage\":1,\"upgrades\":{\"ammo\":0,\"armor\":0},\"records\":{\"C1E1M01\":{\"rank\":\"B\",\"score\":0.75,\"time\":77.73333333333333,\"kills\":18,\"secrets\":0,\"paid\":1}},\"statsPt\":3,\"bestiary\":[\"tollbearer\",\"gaunt\",\"bellhand\"],\"record\":{\"C1E1M01\":[\"pier-start\",\"hut-log\",\"pier-tower\",\"plaza\",\"shed-manifest\",\"warehouse-cradles\",\"rope-store-hint\",\"dock\"]},\"recordAt\":{\"C1E1M01\":{\"pier-start\":[2,6,16],\"hut-log\":[5,7,20],\"pier-tower\":[12,9,17],\"plaza\":[13,17,17],\"shed-manifest\":[38,22,8],\"warehouse-cradles\":[59,43,14],\"rope-store-hint\":[64,38,9],\"dock\":[76,39,27]}},\"found\":{\"C1E1M01\":[[\"ammo_flare\",14,18,17],[\"ammo_flare\",25,22,20],[\"ammo_flare\",31,29,20],[\"health_small\",33,29,12],[\"weapon_scattergun\",38,22,6],[\"ammo_flare\",59,43,12],[\"key_brass\",63,35,9],[\"ammo_flare\",71,36,22],[\"ammo_flare\",71,36,22],[\"ammo_flare\",72,37,22],[\"health_large\",74,41,24]]}}"
+      "detail": "{\"salvage\":1,\"upgrades\":{\"ammo\":0,\"armor\":0},\"records\":{\"C1E1M01\":{\"rank\":\"B\",\"score\":0.75,\"time\":75.83333333333333,\"kills\":18,\"secrets\":0,\"paid\":1}},\"statsPt\":3,\"bestiary\":[\"tollbearer\",\"gaunt\",\"bellhand\"],\"record\":{\"C1E1M01\":[\"pier-start\",\"hut-log\",\"pier-tower\",\"plaza\",\"shed-manifest\",\"warehouse-cradles\",\"rope-store-hint\",\"dock\"]},\"recordAt\":{\"C1E1M01\":{\"pier-start\":[2,6,16],\"hut-log\":[5,7,20],\"pier-tower\":[12,9,17],\"plaza\":[13,17,17],\"shed-manifest\":[36,22,8],\"warehouse-cradles\":[58,43,14],\"rope-store-hint\":[62,38,9],\"dock\":[74,39,27]}},\"found\":{\"C1E1M01\":[[\"ammo_flare\",14,18,17],[\"ammo_flare\",21,24,20],[\"ammo_flare\",29,29,15],[\"weapon_scattergun\",36,22,6],[\"ammo_flare\",37,22,6],[\"ammo_flare\",38,23,6],[\"key_brass\",61,35,9],[\"ammo_flare\",69,36,22],[\"ammo_shell\",69,36,22],[\"ammo_shell\",70,37,22],[\"health_large\",73,41,24]]}}"
     },
     {
       "name": "buying in the Locker spends salvage and raises the tier",
@@ -693,7 +693,7 @@
     {
       "name": "the Locker never spends below zero and stops at the last tier",
       "ok": true,
-      "detail": "{\"salvage\":1,\"upgrades\":{\"ammo\":1,\"armor\":5},\"records\":{\"C1E1M01\":{\"rank\":\"B\",\"score\":0.75,\"time\":77.73333333333333,\"kills\":18,\"secrets\":0,\"paid\":1}},\"record\":{\"C1E1M01\":[\"pier-start\",\"hut-log\",\"pier-tower\",\"plaza\",\"shed-manifest\",\"warehouse-cradles\",\"rope-store-hint\",\"dock\"]},\"statsPt\":3,\"recordAt\":{\"C1E1M01\":{\"pier-start\":[2,6,16],\"hut-log\":[5,7,20],\"pier-tower\":[12,9,17],\"plaza\":[13,17,17],\"shed-manifest\":[38,22,8],\"warehouse-cradles\":[59,43,14],\"rope-store-hint\":[64,38,9],\"dock\":[76,39,27]}},\"found\":{\"C1E1M01\":[[\"ammo_flare\",14,18,17],[\"ammo_flare\",25,22,20],[\"ammo_flare\",31,29,20],[\"health_small\",33,29,12],[\"weapon_scattergun\",38,22,6],[\"ammo_flare\",59,43,12],[\"key_brass\",63,35,9],[\"ammo_flare\",71,36,22],[\"ammo_flare\",71,36,22],[\"ammo_flare\",72,37,22],[\"health_large\",74,41,24]]},\"bestiary\":[\"tollbearer\",\"gaunt\",\"bellhand\"]}"
+      "detail": "{\"salvage\":1,\"upgrades\":{\"ammo\":1,\"armor\":5},\"records\":{\"C1E1M01\":{\"rank\":\"B\",\"score\":0.75,\"time\":75.83333333333333,\"kills\":18,\"secrets\":0,\"paid\":1}},\"record\":{\"C1E1M01\":[\"pier-start\",\"hut-log\",\"pier-tower\",\"plaza\",\"shed-manifest\",\"warehouse-cradles\",\"rope-store-hint\",\"dock\"]},\"statsPt\":3,\"recordAt\":{\"C1E1M01\":{\"pier-start\":[2,6,16],\"hut-log\":[5,7,20],\"pier-tower\":[12,9,17],\"plaza\":[13,17,17],\"shed-manifest\":[36,22,8],\"warehouse-cradles\":[58,43,14],\"rope-store-hint\":[62,38,9],\"dock\":[74,39,27]}},\"found\":{\"C1E1M01\":[[\"ammo_flare\",14,18,17],[\"ammo_flare\",21,24,20],[\"ammo_flare\",29,29,15],[\"weapon_scattergun\",36,22,6],[\"ammo_flare\",37,22,6],[\"ammo_flare\",38,23,6],[\"key_brass\",61,35,9],[\"ammo_flare\",69,36,22],[\"ammo_shell\",69,36,22],[\"ammo_shell\",70,37,22],[\"health_large\",73,41,24]]},\"bestiary\":[\"tollbearer\",\"gaunt\",\"bellhand\"]}"
     },
     {
       "name": "Gate 2 flow: the intermission Next button loads C1E1M02 and play resumes",
@@ -723,7 +723,7 @@
     {
       "name": "Gate 2 real-game route C1E1M02.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=7595 policy=standing wall=9s"
+      "detail": "status=complete failed=null ticks=7595 policy=standing wall=10s"
     },
     {
       "name": "Gate 2 real-game route C1E1M02.main: browser sim == Node sim (ticks + state hash)",
@@ -733,7 +733,7 @@
     {
       "name": "Gate 2 real-game route C1E1M02.secret: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=9007 policy=standing wall=8s"
+      "detail": "status=complete failed=null ticks=9007 policy=standing wall=9s"
     },
     {
       "name": "Gate 2 real-game route C1E1M02.secret: browser sim == Node sim (ticks + state hash)",
@@ -743,7 +743,7 @@
     {
       "name": "Gate 2 real-game route C1E1M03.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=10753 policy=standing wall=11s"
+      "detail": "status=complete failed=null ticks=10753 policy=standing wall=14s"
     },
     {
       "name": "Gate 2 real-game route C1E1M03.main: browser sim == Node sim (ticks + state hash)",
@@ -753,7 +753,7 @@
     {
       "name": "Gate 2 real-game route C1E1M04.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=8496 policy=standing wall=10s"
+      "detail": "status=complete failed=null ticks=8496 policy=standing wall=13s"
     },
     {
       "name": "Gate 2 real-game route C1E1M04.main: browser sim == Node sim (ticks + state hash)",
@@ -763,7 +763,7 @@
     {
       "name": "Gate 2 real-game route C1E1M04.secret: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=6496 policy=standing wall=8s"
+      "detail": "status=complete failed=null ticks=6496 policy=standing wall=7s"
     },
     {
       "name": "Gate 2 real-game route C1E1M04.secret: browser sim == Node sim (ticks + state hash)",
@@ -773,7 +773,7 @@
     {
       "name": "Gate 2 real-game route C1E1M05.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=8406 policy=standing wall=9s"
+      "detail": "status=complete failed=null ticks=8406 policy=standing wall=10s"
     },
     {
       "name": "Gate 2 real-game route C1E1M05.main: browser sim == Node sim (ticks + state hash)",
@@ -783,7 +783,7 @@
     {
       "name": "Gate 2 real-game route C1E1M06.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=6681 policy=standing wall=11s"
+      "detail": "status=complete failed=null ticks=6681 policy=standing wall=9s"
     },
     {
       "name": "Gate 2 real-game route C1E1M06.main: browser sim == Node sim (ticks + state hash)",
@@ -813,7 +813,7 @@
     {
       "name": "Gate 2 real-game route C1E1S01.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=2677 policy=standing wall=2s"
+      "detail": "status=complete failed=null ticks=2677 policy=standing wall=3s"
     },
     {
       "name": "Gate 2 real-game route C1E1S01.main: browser sim == Node sim (ticks + state hash)",
@@ -858,7 +858,7 @@
     {
       "name": "render truth: every AWAKE enemy (chasing, attacking, lunging, charging) of every shipped map is drawn on its floor",
       "ok": true,
-      "detail": "4860 rows (1474 on raised floors), 0 violations, deepest -0.02 m, highest 0.229 m; two samples of all 2430 enemies: true"
+      "detail": "4860 rows (1474 on raised floors), 0 violations, deepest -0.02 m, highest 0.23 m; two samples of all 2430 enemies: true"
     },
     {
       "name": "render truth: every kind in every pose (stride, windups, crouch, dash, stagger, death blend, resurrection) on its highest and lowest floor stays inside the ground band",
@@ -913,7 +913,7 @@
     {
       "name": "one burst of the lamp in the live game spends one cell, jumps down a line of three bodies (each hit, each for less), draws its lightning and lights the level",
       "ok": true,
-      "detail": "cells 29, hp 78,85,89, arc segments 22, lamp light 6.1"
+      "detail": "cells 29, hp 78,85,89, arc segments 22, lamp light 5.4"
     },
     {
       "name": "picking up the mortar equips it: key 0 on the HUD, ROCKETS on the ammo label, a toast that names it, 6 rockets in the sim",
@@ -933,12 +933,12 @@
     {
       "name": "spore beds in the live game: blooming = bright with mist and it burns, dormant = dim, no mist, no damage",
       "ok": true,
-      "detail": "bloom {\"bed\":0.9400000000000001,\"mist\":0.4793943794290459,\"mistVisible\":true} hp 96; asleep {\"bed\":0.16,\"mist\":0,\"mistVisible\":false} hp 80 -> 80"
+      "detail": "bloom {\"bed\":0.9400000000000001,\"mist\":0.4821037586490725,\"mistVisible\":true} hp 96; asleep {\"bed\":0.16,\"mist\":0,\"mistVisible\":false} hp 80 -> 80"
     },
     {
       "name": "the Weeping Mother weeps in the live game: a tear is drawn in the air while the sim has one, then a pool, flat on the floor, at the place the sim put it",
       "ok": true,
-      "detail": "in the air {\"v\":1,\"s\":1}, pools [{\"opacity\":0.6167628898252464,\"scale\":1.8,\"x\":88.00000000000053,\"y\":0.06,\"z\":57.99999999999989}], sim [{\"x\":88.00000000000053,\"z\":57.99999999999989,\"r\":1.8,\"life\":5.16666666666667}]"
+      "detail": "in the air {\"v\":1,\"s\":1}, pools [{\"opacity\":0.6386000457423501,\"scale\":1.8,\"x\":88.00000000000053,\"y\":0.06,\"z\":57.99999999999989}], sim [{\"x\":88.00000000000053,\"z\":57.99999999999989,\"r\":1.8,\"life\":5.16666666666667}]"
     },
     {
       "name": "the Weeping Mother broods in the live game: her sacs swell on the view while the sim swells, then two Gaunts stand beside her",
@@ -988,7 +988,7 @@
     {
       "name": "debris over a raised floor (M02 gallery, 3 m) stops at that floor, not at world zero (no chip sinks more than a frame's travel below it)",
       "ok": true,
-      "detail": "187 samples, lowest chip 0.052 m relative to its floor, remaining after 0.64 s: 0"
+      "detail": "193 samples, lowest chip 0.093 m relative to its floor, remaining after 0.64 s: 0"
     },
     {
       "name": "outlines: enemy bodies keep the original ink (ink inside a Tollbearer and a Bellhand is within 15% of the original pass; the corner ink is for the level only)",
@@ -1028,17 +1028,17 @@
     {
       "name": "render budget: every vantage (asleep AND all-awake) is within 25% of the recorded baseline for draw calls and triangles",
       "ok": true,
-      "detail": "{\"pier\":[235,233,56450,54794],\"plaza\":[215,214,53608,52008],\"warehouse\":[120,121,34794,34380],\"plaza-all-awake\":[459,458,53608,52008],\"warehouse-all-awake\":[167,168,34842,34428],\"m03-market\":[232,227,80124,76806],\"m03-market-all-awake\":[705,694,81788,77462],\"m05-terrace\":[147,133,64494,59526],\"m05-terrace-all-awake\":[380,357,66918,60438],\"m06-quay\":[225,212,80584,77292],\"m06-quay-all-awake\":[725,703,83008,78204],\"m07-atrium\":[265,260,82928,78028],\"m08-chamber\":[298,328,85134,82372],\"m08-chamber-all-awake\":[580,607,85970,82704]}"
+      "detail": "{\"pier\":[235,233,56450,54794],\"plaza\":[215,214,53608,52008],\"warehouse\":[120,121,34794,34380],\"plaza-all-awake\":[459,458,53608,52008],\"warehouse-all-awake\":[167,168,34842,34428],\"m03-market\":[232,227,80124,76806],\"m03-market-all-awake\":[705,694,81788,77462],\"m05-terrace\":[147,133,64494,59526],\"m05-terrace-all-awake\":[380,357,66918,60438],\"m06-quay\":[225,212,80584,77292],\"m06-quay-all-awake\":[725,703,83008,78204],\"m07-atrium\":[271,260,83072,78028],\"m08-chamber\":[321,328,85626,82372],\"m08-chamber-all-awake\":[603,607,86462,82704]}"
     },
     {
       "name": "render budget: draw calls and triangles stay modest at the heaviest vantage points",
       "ok": true,
-      "detail": "{\"pier\":{\"calls\":235,\"triangles\":56450,\"geometries\":1345,\"textures\":163,\"programs\":39},\"plaza\":{\"calls\":215,\"triangles\":53608,\"geometries\":1345,\"textures\":163,\"programs\":39},\"warehouse\":{\"calls\":120,\"triangles\":34794,\"geometries\":1345,\"textures\":163,\"programs\":39},\"plaza-all-awake\":{\"calls\":459,\"triangles\":53608,\"geometries\":1582,\"textures\":163,\"programs\":39},\"warehouse-all-awake\":{\"calls\":167,\"triangles\":34842,\"geometries\":1582,\"textures\":163,\"programs\":39},\"m03-market\":{\"calls\":232,\"triangles\":80124,\"geometries\":1421,\"textures\":163,\"programs\":40},\"m03-market-all-awake\":{\"calls\":705,\"triangles\":81788,\"geometries\":1832,\"textures\":163,\"programs\":41},\"m05-terrace\":{\"calls\":147,\"triangles\":64494,\"geometries\":1353,\"textures\":163,\"programs\":36},\"m05-terrace-all-awake\":{\"calls\":380,\"triangles\":66918,\"geometries\":1503,\"textures\":163,\"programs\":37},\"m06-quay\":{\"calls\":225,\"triangles\":80584,\"geometries\":1474,\"textures\":163,\"programs\":40},\"m06-quay-all-awake\":{\"calls\":725,\"triangles\":83008,\"geometries\":1899,\"textures\":163,\"programs\":40},\"m07-atrium\":{\"calls\":265,\"triangles\":82928,\"geometries\":1425,\"textures\":163,\"programs\":38},\"m08-chamber\":{\"calls\":298,\"triangles\":85134,\"geometries\":1442,\"textures\":163,\"programs\":40},\"m08-chamber-all-awake\":{\"calls\":580,\"triangles\":85970,\"geometries\":1709,\"textures\":163,\"programs\":40}}"
+      "detail": "{\"pier\":{\"calls\":235,\"triangles\":56450,\"geometries\":1652,\"textures\":163,\"programs\":39},\"plaza\":{\"calls\":215,\"triangles\":53608,\"geometries\":1652,\"textures\":163,\"programs\":39},\"warehouse\":{\"calls\":120,\"triangles\":34794,\"geometries\":1652,\"textures\":163,\"programs\":39},\"plaza-all-awake\":{\"calls\":459,\"triangles\":53608,\"geometries\":1889,\"textures\":163,\"programs\":39},\"warehouse-all-awake\":{\"calls\":167,\"triangles\":34842,\"geometries\":1889,\"textures\":163,\"programs\":39},\"m03-market\":{\"calls\":232,\"triangles\":80124,\"geometries\":1728,\"textures\":163,\"programs\":40},\"m03-market-all-awake\":{\"calls\":705,\"triangles\":81788,\"geometries\":2139,\"textures\":163,\"programs\":41},\"m05-terrace\":{\"calls\":147,\"triangles\":64494,\"geometries\":1660,\"textures\":163,\"programs\":36},\"m05-terrace-all-awake\":{\"calls\":380,\"triangles\":66918,\"geometries\":1810,\"textures\":163,\"programs\":37},\"m06-quay\":{\"calls\":225,\"triangles\":80584,\"geometries\":1787,\"textures\":163,\"programs\":40},\"m06-quay-all-awake\":{\"calls\":725,\"triangles\":83008,\"geometries\":2212,\"textures\":163,\"programs\":40},\"m07-atrium\":{\"calls\":271,\"triangles\":83072,\"geometries\":1738,\"textures\":163,\"programs\":38},\"m08-chamber\":{\"calls\":321,\"triangles\":85626,\"geometries\":1784,\"textures\":163,\"programs\":40},\"m08-chamber-all-awake\":{\"calls\":603,\"triangles\":86462,\"geometries\":2051,\"textures\":163,\"programs\":40}}"
     },
     {
       "name": "render budget ceilings: <= 350 draw calls asleep, <= 900 with every enemy awake (a crowd of 25+ awake rigs in view is the worst case)",
       "ok": true,
-      "detail": "{\"pier\":235,\"plaza\":215,\"warehouse\":120,\"plaza-all-awake\":459,\"warehouse-all-awake\":167,\"m03-market\":232,\"m03-market-all-awake\":705,\"m05-terrace\":147,\"m05-terrace-all-awake\":380,\"m06-quay\":225,\"m06-quay-all-awake\":725,\"m07-atrium\":265,\"m08-chamber\":298,\"m08-chamber-all-awake\":580}"
+      "detail": "{\"pier\":235,\"plaza\":215,\"warehouse\":120,\"plaza-all-awake\":459,\"warehouse-all-awake\":167,\"m03-market\":232,\"m03-market-all-awake\":705,\"m05-terrace\":147,\"m05-terrace-all-awake\":380,\"m06-quay\":225,\"m06-quay-all-awake\":725,\"m07-atrium\":271,\"m08-chamber\":321,\"m08-chamber-all-awake\":603}"
     },
     {
       "name": "looking at a closed door within reach shows how to open it",
@@ -1168,7 +1168,7 @@
     {
       "name": "the hand lantern in the live game: out, its light is off and the gauge shows the oil; lit, the light is on, the gauge says LIT and the oil burns",
       "ok": true,
-      "detail": "out {\"lamp\":{\"on\":false,\"oil\":45},\"light\":{\"intensity\":0,\"k\":0},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"45\",\"label\":\"OIL · L\"}}; lit {\"lamp\":{\"on\":true,\"oil\":43.966666666666725},\"light\":{\"intensity\":17.14319802721557,\"k\":0.9999950197005882},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"44\",\"label\":\"OIL · LIT\"}}"
+      "detail": "out {\"lamp\":{\"on\":false,\"oil\":45},\"light\":{\"intensity\":0,\"k\":0},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"45\",\"label\":\"OIL · L\"}}; lit {\"lamp\":{\"on\":true,\"oil\":43.966666666666725},\"light\":{\"intensity\":16.86346744997483,\"k\":0.9999957761879928},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"44\",\"label\":\"OIL · LIT\"}}"
     },
     {
       "name": "chimes in the live game: a struck chime flares (drawn bigger than a quiet one), and the tree playing lights one of its fruit and its light",
@@ -1193,17 +1193,17 @@
     {
       "name": "no GPU leak across 12 level restarts (geometries/textures stable)",
       "ok": true,
-      "detail": "geometries 1340->1340, textures 163->163, programs 39->39"
+      "detail": "geometries 1647->1647, textures 163->163, programs 39->39"
     },
     {
       "name": "real-time loop runs frames without exceptions",
       "ok": true,
-      "detail": "frames=900 avg=33.0ms"
+      "detail": "frames=900 avg=33.5ms"
     },
     {
       "name": "no frame stall of 3 s or more in the real-time sample (frame times are UNCLAMPED; software GL, so not a smoothness claim)",
       "ok": true,
-      "detail": "worst 750 ms, p95 20 ms"
+      "detail": "worst 733 ms, p95 33 ms"
     },
     {
       "name": "no uncaught exceptions or console errors",
@@ -1214,12 +1214,12 @@
   "errors": [],
   "perf": {
     "frames": 900,
-    "avgMs": 32.98155555555558,
-    "p95Ms": 19.5,
-    "worstMs": 749.9000000000233
+    "avgMs": 33.50133333333341,
+    "p95Ms": 33.20000000006985,
+    "worstMs": 733.4000000000233
   },
   "gl": {
-    "geometries": 1382,
+    "geometries": 1689,
     "textures": 163,
     "calls": 1,
     "triangles": 2,

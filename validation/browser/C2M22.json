@@ -1,7 +1,7 @@
 {
   "mapId": "C2M22",
-  "when": "2026-11-19T16:11:36.835Z",
-  "commit": "5b47a16",
+  "when": "2026-11-28T15:24:08.685Z",
+  "commit": "8be2cfd",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,13 +11,13 @@
   "mapSha": "2762be323a1a661d",
   "routesSha": "adfc57391fbf58d0",
   "sources": {
-    "engine": "c22fda04da583133",
-    "render": "a8b7fc9149f2840f",
-    "game": "96ca72446d14a739",
+    "engine": "27d999a3a4f2f29d",
+    "render": "76f1aeb14ca3c2f3",
+    "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
     "verifier": "eccb2f9ca83a6499",
-    "probes": "3c74d5082cccc5b5"
+    "probes": "96bfee47940b0f01"
   },
   "routes": {
     "main": {
@@ -198,5 +198,5 @@
       "detail": ""
     }
   ],
-  "wallSeconds": 23
+  "wallSeconds": 24
 }
