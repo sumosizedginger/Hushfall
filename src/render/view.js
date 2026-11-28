@@ -1945,8 +1945,8 @@ export class GameView {
       this.post.setHaze(easeHaze(this._haze, this._hazeWant, dt), this._glow);
     }
     // the counter-change (post.js) samples 16 taps round every level pixel: only on frames where a hostile can be on screen, and it is the first
-    // thing the quality governor's effects rung drops (software GL measured 2026-11-28: about 1.5x the frame time with it on everywhere)
-    this.post.uniforms.uSep.value = SEP_ON && (this.fxLevel ?? 0) < 1 && hostileAhead(w, this.cam) ? 1 : 0;
+    // thing the quality governor's effects rung drops (software GL measured 2026-11-28: about 1.5x the frame time with it on everywhere, so it is off there)
+    this.post.uniforms.uSep.value = SEP_ON && !this.post.software && (this.fxLevel ?? 0) < 1 && hostileAhead(w, this.cam) ? 1 : 0;
     // look polish 1: the weapon into its own crisp target
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
   }

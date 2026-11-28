@@ -74,8 +74,9 @@ ${HAZE_GLSL}
   if (uSep > 0.0 && texture2D(tColor, vUv).a > 0.5) {
     vec3 lumaS = vec3(0.299, 0.587, 0.114);
     float sc = uRes.x / 480.0, sw = 0.0, figL = 0.0, sn = 0.0, figZ = 0.0;
-    for (int ring = 0; ring < 2; ring++) {
-      float rr = (ring == 0 ? ${f1(SEP.r1)} : ${f1(SEP.r2)}) * sc, rw = ring == 0 ? 1.0 : ${f1(SEP.w2)};
+    for (int ring = 0; ring < 2; ring++) {             // the OUTER ring first: a pixel with no creature in it skips the inner 8 taps (half the cost)
+      if (ring == 1 && sn == 0.0) break;
+      float rr = (ring == 0 ? ${f1(SEP.r2)} : ${f1(SEP.r1)}) * sc, rw = ring == 0 ? ${f1(SEP.w2)} : 1.0;
       for (int k = 0; k < 8; k++) {
         float ang = float(k) * 0.78539816;
         vec2 o = vec2(cos(ang), sin(ang)) * rr / uRes;
@@ -162,9 +163,22 @@ export const WEAPON_DENSITY = 2;
  */
 export const GRADE_K = 1.5; // 1/z units per pixel at 480 px wide: about 40% / 80% of a floor-wall corner seen from eye height
 
+/** a renderer name that means the CPU is drawing (no graphics card: SwiftShader, llvmpipe, Windows' basic adapter): costly extras stay off there */
+export const softwareRenderer = (name) => /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name ?? '');
+function rendererName(renderer) {
+  try {
+    const gl = renderer.getContext(),
+      ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  } catch {
+    return '';
+  }
+}
+
 export class PostPass {
   constructor(renderer, paperTex, near, far) {
     this.renderer = renderer;
+    this.software = softwareRenderer(rendererName(renderer)); // the counter-change is off on software GL (view.js; measured 2026-11-28)
     this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.uniforms = {

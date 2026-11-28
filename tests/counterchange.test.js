@@ -34,3 +34,12 @@ test('the 16 taps run only while a living hostile is near and not behind the eye
   assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: -60, state: 'chase' }]), cam), false, 'far: off');
   assert.equal(hostileAhead(w([{ kind: 'tollbearer', x: 0, z: -10, state: 'dead', dead: 1 }]), cam), false, 'a corpse: off');
 });
+
+test('software GL (no graphics card) is recognised, so the counter-change stays off there; real cards are not', async () => {
+  const { softwareRenderer } = await import('../src/render/post.js');
+  for (const n of ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)', 'llvmpipe (LLVM 15.0.7, 256 bits)', 'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)'])
+    assert.ok(softwareRenderer(n), n);
+  for (const n of ['ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti Direct3D11 vs_5_0 ps_5_0, D3D11)', 'Apple M2', 'AMD Radeon RX 6700 XT', '']) assert.equal(softwareRenderer(n), false, n);
+  const code = POST_FRAG.replace(/\/\/[^\n]*/g, '');
+  assert.match(code, /if \(ring == 1 && sn == 0\.0\) break;/, 'the outer ring is the gate: no creature there, no inner taps');
+});
