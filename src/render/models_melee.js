@@ -205,20 +205,58 @@ const lathe = (M, cell, prof, sides = 10) =>
  * a hand closed round a haft (the haft runs through it along y; the boxes of the first two versions read as 2x4s): four bare fingers, each a ring
  * round the haft that is open on the player's side, the linen-wrapped back of the hand closing that side, and a thumb along the haft
  */
-export const glove = (M) => {
+export const glove = (M, { trigger = false } = {}) => {
   const g = new THREE.Group(),
     back = M(sphere(0.05, 8, 6), 8);
   back.scale.set(1.0, 0.95, 0.85);
   back.position.set(0, 0, 0.03);
   g.add(back);
-  for (let i = -1.5; i <= 1.5; i++) {
+  // model art brief 2026-11-28 ("four evenly spaced finger rings"): the four fingers differ: the middle one the thickest and widest, the little one
+  // smaller and tucked lower, each turned a little further round the haft than the one above (a staggered knuckle line, not a coil)
+  const SIZE = [1.0, 1.06, 1.0, 0.86],
+    TUBE = [0.0125, 0.0132, 0.0125, 0.0108],
+    TURN = [0, 0.05, 0.1, 0.17],
+    DROP = [0, 0, 0.001, 0.004];
+  for (let n = 0; n < 4; n++) {
+    const y = (1.5 - n) * 0.0225 - DROP[n]; // n = 0 is the index finger, at the top of the grip
+    if (trigger && n === 0) {
+      // a gun's grip hand: the index finger OFF the grip, laid straight along the frame toward the trigger (hand space +x is toward the muzzle)
+      const f = new THREE.Group();
+      f.position.set(0.03, y + 0.004, 0.024); // (hand +z = the back of the hand = the gun's right side: a right index lies along the right of the frame)
+      const seg = M(new THREE.CylinderGeometry(0.0112, 0.0124, 0.05, 6), 9);
+      seg.rotation.z = -Math.PI / 2;
+      seg.position.x = 0.025;
+      f.add(seg);
+      const tip = M(sphere(0.0118, 6, 4), 9);
+      tip.position.x = 0.052;
+      f.add(tip);
+      const kn = M(sphere(0.0135, 6, 4), 9);
+      f.add(kn);
+      g.add(f);
+      continue;
+    }
     const ring = new THREE.Group(),
-      tor = M(new THREE.TorusGeometry(0.041, 0.0125, 5, 12, Math.PI * 1.55), 9);
+      tor = M(new THREE.TorusGeometry(0.041 * SIZE[n], TUBE[n], 5, 12, Math.PI * 1.55), 9);
     tor.rotation.x = Math.PI / 2;
     ring.add(tor);
-    ring.rotation.y = -0.725 * Math.PI;
-    ring.position.y = i * 0.0225;
+    ring.rotation.y = -0.725 * Math.PI + TURN[n];
+    ring.position.y = y;
     g.add(ring);
+  }
+  if (trigger) {
+    // the thumb wrapped ACROSS the top of the grip to the far side (it used to stand straight up the haft)
+    const th = new THREE.Group();
+    th.position.set(0.032, 0.052, 0.022);
+    th.rotation.set(0, 0, 0);
+    const seg = M(new THREE.CylinderGeometry(0.014, 0.0155, 0.06, 6), 9);
+    seg.rotation.x = -Math.PI / 2;
+    seg.position.z = -0.03;
+    th.add(seg);
+    const tip = M(sphere(0.0148, 6, 4), 9);
+    tip.position.z = -0.062;
+    th.add(tip);
+    g.add(th);
+    return g;
   }
   const thumb = M(new THREE.CylinderGeometry(0.015, 0.013, 0.07, 6), 9);
   thumb.position.set(0.042, 0.03, 0.03);
@@ -247,6 +285,9 @@ export function makeFists(tex) {
     a.add(wrap); // the linen hand-wrap
     const hand = new THREE.Group();
     hand.position.z = -len - 0.13;
+    hand.scale.setScalar(1.12); // a closed fist is smaller than the open hand it replaced: give back its presence
+    // (model art brief 2026-11-28) a guard fist: rolled thumb-side UP about the forearm, the palms toward each other, the thumb over the knuckles
+    hand.rotation.z = -side * 1.0;
     a.add(hand);
     // a rounded wrapped back of the hand, a row of FOUR knuckles with the fingers curled under, a thumb laid across them, and cord bands on the wrap
     const back = M(sphere(0.062, 10, 7), 8);
@@ -256,34 +297,46 @@ export function makeFists(tex) {
     const bridge = M(new THREE.BoxGeometry(0.1, 0.05, 0.05), 8);
     bridge.position.set(0, -0.004, -0.06);
     hand.add(bridge); // the wrap carried over the knuckles
-    const lens = [0.052, 0.064, 0.06, 0.047];
+    // model art brief 2026-11-28 ("in the Steppe frame they look like two open palms"): the old fingers ran FORWARD and tilted UP (+0.35 about x
+    // points -z toward +y), the thumbs stuck out sideways. A closed fist: a staggered knuckle ridge (the middle knuckle proudest), each finger curled
+    // DOWN from its knuckle and its tip tucked back under the palm, the thumb laid ACROSS the front of the curled fingers.
+    const ridge = [0.0, 0.006, 0.004, -0.004],
+      lens = [0.034, 0.038, 0.036, 0.03];
     for (let i = 0; i < 4; i++) {
-      // each finger: a knuckle, a segment that runs forward and a tip that curls down under the palm
-      const x = (i - 1.5) * 0.028,
-        kn = M(sphere(0.0185, 6, 5), 9);
-      kn.position.set(x, 0.006, -0.088);
+      const x = (i - 1.5) * 0.028 * side, // the index finger (i = 0) on the thumb's side
+        z0 = -0.088 - ridge[i],
+        kn = M(sphere(0.0195, 6, 5), 9);
+      kn.position.set(x, 0.008, z0);
       hand.add(kn);
-      const fg = new THREE.Group();
-      fg.position.set(x, 0.0, -0.092);
-      fg.rotation.x = 0.35;
-      const seg = M(new THREE.CylinderGeometry(0.0155, 0.017, lens[i], 6), 9);
+      const fg = new THREE.Group(); // the first joint, from the knuckle: straight down and a little back
+      fg.position.set(x, -0.004, z0 - 0.004);
+      fg.rotation.x = -1.75;
+      const seg = M(new THREE.CylinderGeometry(0.0158, 0.0172, lens[i], 6), 9);
       seg.rotation.x = Math.PI / 2;
       seg.position.z = -lens[i] / 2;
       fg.add(seg);
-      const tip = M(sphere(0.0165, 6, 4), 9);
-      tip.position.set(0, -0.012, -lens[i] - 0.004);
-      fg.add(tip);
+      const mid = new THREE.Group(); // the second joint folds the tip back toward the palm
+      mid.position.z = -lens[i];
+      mid.rotation.x = -1.2;
+      const seg2 = M(new THREE.CylinderGeometry(0.0145, 0.0158, 0.026, 6), 9);
+      seg2.rotation.x = Math.PI / 2;
+      seg2.position.z = -0.013;
+      mid.add(seg2);
+      const tip = M(sphere(0.0148, 6, 4), 9);
+      tip.position.z = -0.027;
+      mid.add(tip);
+      fg.add(mid);
       hand.add(fg);
     }
-    const thumb = new THREE.Group();
-    thumb.position.set(-side * 0.052, -0.006, -0.06);
-    thumb.rotation.set(0.15, side * 0.9, side * 0.1);
-    const tseg = M(new THREE.CylinderGeometry(0.0165, 0.02, 0.085, 6), 9);
+    const thumb = new THREE.Group(); // from the heel of the hand on its own side, across the front of the curled index and middle fingers
+    thumb.position.set(-side * 0.05, -0.03, -0.085);
+    thumb.rotation.set(0.25, -side * 1.25, 0);
+    const tseg = M(new THREE.CylinderGeometry(0.0165, 0.02, 0.06, 6), 9);
     tseg.rotation.x = Math.PI / 2;
-    tseg.position.z = -0.04;
+    tseg.position.z = -0.03;
     thumb.add(tseg);
-    const ttip = M(sphere(0.0175, 6, 4), 9);
-    ttip.position.z = -0.085;
+    const ttip = M(sphere(0.0172, 6, 4), 9);
+    ttip.position.z = -0.062;
     thumb.add(ttip);
     hand.add(thumb);
     for (const z of [-len - 0.075, -len + 0.005]) {

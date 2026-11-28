@@ -6,6 +6,7 @@
 // owner's mouse stops reaching the screen while my Chrome jobs run (PT-011).
 // node tools/dev/rast-weapon.mjs <out.png> <weapon|all> [--ads=1] [--sprint=0] [--w=930] [--legacy] weapons: flare scattergun rivet harpoon arc
 //   --zoom=1.6 --dx=-0.1 --dy=0.25 --dz=0 --yaw=0.4 move / scale / turn the rig to inspect its hands and its far side (PT-021)
+//   --pump=0.09 the scattergun's fore-end racked back (the elbow follows, the shoulder stays: 2026-11-28)
 //   --gs=0.5 --dist=0.2 override the rig's aim scale and the eye-to-rear-sight distance (experiments)
 //   --legacy draws the pose view.js used before the sight-line pose (to compare with the owner's screenshots)
 // MELEE (PT-013): weapons fists boathook marlinspike mallet axe; --swing=<jab|heavy|bash|id> --u=<0..1> (how far through the swing) or --t=<seconds
@@ -79,6 +80,10 @@ function render(name) {
     sp = SPR;
   if (flags.gs) rig.adsScale = Number(flags.gs);
   if (flags.dist) rig.adsDist = Number(flags.dist);
+  if (flags.pump != null && rig.pump) {
+    rig.pump.position.z = Number(flags.pump);
+    rig.pumpArm?.(rig.pump.position.z);
+  } // --pump=0..0.09: the fore-end racked back (the view's travel), the elbow re-solved as view.js does
   let pose;
   if (rig.melee) {
     const kind = flags.swing ?? (name === 'fists' ? 'jab' : name),

@@ -157,14 +157,24 @@ export function makeScattergun(tex, gunTex, o = {}) {
   grip.position.set(0, -0.125, 0.14);
   grip.rotation.x = 0.3;
   g.add(grip);
+  let pumpArm = null;
   if (o.hands !== false) {
     fist(K, g, { at: [0.0, -0.125, 0.14], rot: [0.3, PI / 2, 0], shoulder: [0.3, -0.85, 0.95], pole: [0.5, -1, 0.2] });
-    fist(K, pump, { at: [0.0, -0.058, -0.26], rot: [PI / 2, 0, 0], shoulder: [-0.38, -0.8, 0.45], pole: [-0.5, -1, 0.1] });
+    // model art brief 2026-11-28: the front HAND rides the pump, its ARM stays on the gun (it used to ride the pump too, shoulder and all, so the
+    // whole upper arm slid with the fore-end); the view re-solves the elbow from the fixed shoulder to the hand each time the pump moves
+    const FRONT = { at: [0.0, -0.058, -0.26], shoulder: [-0.38, -0.8, 0.45], pole: [-0.5, -1, 0.1] },
+      front = fist(K, pump, { ...FRONT, rot: [PI / 2, 0, 0], armParent: g });
+    let lastZ = 0;
+    pumpArm = (z) => {
+      if (Math.abs(z - lastZ) < 1e-4) return;
+      lastZ = z;
+      front.arm.aim(FRONT.shoulder, [FRONT.at[0], FRONT.at[1], FRONT.at[2] + z], FRONT.pole);
+    };
   }
   const flash = new THREE.Group();
   flash.position.z = -0.78;
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.16, 0xffa030, 0xfff0c0, { blades: 8, cone: 0.6, wide: 1.5 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump, adsY: -0.048, sleeveMat: K.sleeveMat, sights };
+  return { group: g, flash, pump, pumpArm, adsY: -0.048, sleeveMat: K.sleeveMat, sights };
 }

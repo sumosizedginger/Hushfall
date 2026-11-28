@@ -45,10 +45,10 @@ test('every gun draws from its own set of materials: no two guns share their sig
   assert.equal(new Set(Object.values(sets).map(key)).size, 5, 'five different material sets');
 });
 
-test('the guns carry hands: eight finger rings (two fists of four), a forearm sleeve each in the fading sleeve material; a gun on the ground (hands: false) carries none', () => {
+test('the guns carry hands: seven finger rings (the grip hand closes three round the grip and lays its index finger along the frame, 2026-11-28), a forearm sleeve each in the fading sleeve material; a gun on the ground (hands: false) carries none', () => {
   for (const [k, make] of Object.entries(MAKERS)) {
     const rig = make(null, null);
-    assert.equal(fingers(rig.group), 8, k + ': two fists');
+    assert.equal(fingers(rig.group), 7, k + ': two hands (4 rings + 3 and a trigger finger)');
     let sleeves = 0;
     rig.group.traverse((o) => {
       if (o.isMesh && o.material === rig.sleeveMat && o.geometry.attributes.position.count > 300) sleeves++;

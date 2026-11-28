@@ -105,8 +105,8 @@ export function lathe(K, cell, prof, sides = 20, m) {
  * solved ONCE here: the gun carries it. Everything is in the gun's space, which the view scales (about 0.7), so sizes are authored 1/0.7 larger than
  * a hand: `k`.
  */
-export function fist(K, parent, { at, rot, shoulder, pole, k = 1.35, armParent = parent, thumb = 1 }) {
-  const h = glove(K.H);
+export function fist(K, parent, { at, rot, shoulder, pole, k = 1.35, armParent = parent, thumb = 1, trigger = shoulder[0] > 0 }) {
+  const h = glove(K.H, { trigger }); // the right hand holds the grip: its index finger rests along the frame, its thumb across (2026-11-28)
   h.scale.set(k * thumb, k, k);
   h.position.set(...at);
   h.rotation.set(...rot);

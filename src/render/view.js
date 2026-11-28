@@ -1905,6 +1905,7 @@ export class GameView {
     if (rig.pump) {
       const ph = 0.9 - this.pumpT;
       rig.pump.position.z = ph > 0.3 && ph < 0.7 ? Math.sin((Math.PI * (ph - 0.3)) / 0.4) * 0.09 : 0;
+      rig.pumpArm?.(rig.pump.position.z); // the elbow follows the hand; the shoulder stays on Ines (models_guns.js)
     } // fore-end slides back and forward after a shot
     this.pumpT = Math.max(0, this.pumpT - dt);
     if (chg > 0) this.lastCharge = chg;
