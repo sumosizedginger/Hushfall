@@ -1,7 +1,7 @@
 {
   "mapId": "C2M05",
-  "when": "2026-11-28T15:17:40.504Z",
-  "commit": "8be2cfd",
+  "when": "2026-11-29T00:46:24.337Z",
+  "commit": "b5809fa",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,8 +11,8 @@
   "mapSha": "4d5ae48eddf0168e",
   "routesSha": "09783bac5beb0c67",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -29,7 +29,7 @@
       "agree": true,
       "kills": 48,
       "secrets": 0,
-      "wallSeconds": 4
+      "wallSeconds": 5
     },
     "secret": {
       "ok": true,
@@ -40,7 +40,7 @@
       "agree": true,
       "kills": 48,
       "secrets": 2,
-      "wallSeconds": 4
+      "wallSeconds": 5
     }
   },
   "hud": {
@@ -92,7 +92,7 @@
     {
       "name": "real-game route C2M05.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=10012 policy=standing wall=4s"
+      "detail": "status=complete failed=null ticks=10012 policy=standing wall=5s"
     },
     {
       "name": "real-game route C2M05.main: browser sim == Node sim (ticks + state hash)",
@@ -102,7 +102,7 @@
     {
       "name": "real-game route C2M05.secret: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=10784 policy=standing wall=4s"
+      "detail": "status=complete failed=null ticks=10784 policy=standing wall=5s"
     },
     {
       "name": "real-game route C2M05.secret: browser sim == Node sim (ticks + state hash)",
@@ -155,5 +155,5 @@
       "detail": ""
     }
   ],
-  "wallSeconds": 23
+  "wallSeconds": 25
 }

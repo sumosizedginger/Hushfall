@@ -1,105 +1,105 @@
 {
-  "when": "2026-11-28T15:05:06.290Z",
+  "when": "2026-11-29T00:34:05.418Z",
   "map": "C1E1M01 + Gate 2 vantages (m03/m05/m06/m07/m08)",
   "note": "counts from renderer.info at fixed vantage points; NOT frame timings",
   "budget": {
     "pier": {
-      "calls": 235,
-      "triangles": 56450,
-      "geometries": 1652,
-      "textures": 163,
-      "programs": 39
-    },
-    "plaza": {
-      "calls": 215,
-      "triangles": 53608,
-      "geometries": 1652,
-      "textures": 163,
-      "programs": 39
-    },
-    "warehouse": {
-      "calls": 120,
-      "triangles": 34794,
-      "geometries": 1652,
-      "textures": 163,
-      "programs": 39
-    },
-    "plaza-all-awake": {
-      "calls": 459,
-      "triangles": 53608,
-      "geometries": 1889,
-      "textures": 163,
-      "programs": 39
-    },
-    "warehouse-all-awake": {
-      "calls": 167,
-      "triangles": 34842,
-      "geometries": 1889,
-      "textures": 163,
-      "programs": 39
-    },
-    "m03-market": {
       "calls": 232,
-      "triangles": 80124,
-      "geometries": 1728,
-      "textures": 163,
-      "programs": 40
-    },
-    "m03-market-all-awake": {
-      "calls": 705,
-      "triangles": 81788,
-      "geometries": 2139,
-      "textures": 163,
-      "programs": 41
-    },
-    "m05-terrace": {
-      "calls": 147,
-      "triangles": 64494,
-      "geometries": 1660,
-      "textures": 163,
-      "programs": 36
-    },
-    "m05-terrace-all-awake": {
-      "calls": 380,
-      "triangles": 66918,
-      "geometries": 1810,
-      "textures": 163,
+      "triangles": 53990,
+      "geometries": 1650,
+      "textures": 161,
       "programs": 37
     },
-    "m06-quay": {
-      "calls": 225,
-      "triangles": 80584,
-      "geometries": 1787,
-      "textures": 163,
-      "programs": 40
+    "plaza": {
+      "calls": 212,
+      "triangles": 51148,
+      "geometries": 1650,
+      "textures": 161,
+      "programs": 37
     },
-    "m06-quay-all-awake": {
-      "calls": 725,
-      "triangles": 83008,
-      "geometries": 2212,
-      "textures": 163,
-      "programs": 40
+    "warehouse": {
+      "calls": 117,
+      "triangles": 32334,
+      "geometries": 1650,
+      "textures": 161,
+      "programs": 37
     },
-    "m07-atrium": {
-      "calls": 271,
-      "triangles": 83072,
-      "geometries": 1738,
-      "textures": 163,
+    "plaza-all-awake": {
+      "calls": 456,
+      "triangles": 51148,
+      "geometries": 1887,
+      "textures": 161,
+      "programs": 37
+    },
+    "warehouse-all-awake": {
+      "calls": 164,
+      "triangles": 32382,
+      "geometries": 1887,
+      "textures": 161,
+      "programs": 37
+    },
+    "m03-market": {
+      "calls": 229,
+      "triangles": 74180,
+      "geometries": 1712,
+      "textures": 161,
       "programs": 38
     },
+    "m03-market-all-awake": {
+      "calls": 702,
+      "triangles": 75844,
+      "geometries": 2123,
+      "textures": 161,
+      "programs": 39
+    },
+    "m05-terrace": {
+      "calls": 144,
+      "triangles": 56914,
+      "geometries": 1656,
+      "textures": 161,
+      "programs": 34
+    },
+    "m05-terrace-all-awake": {
+      "calls": 377,
+      "triangles": 59338,
+      "geometries": 1806,
+      "textures": 161,
+      "programs": 35
+    },
+    "m06-quay": {
+      "calls": 222,
+      "triangles": 74544,
+      "geometries": 1785,
+      "textures": 161,
+      "programs": 38
+    },
+    "m06-quay-all-awake": {
+      "calls": 722,
+      "triangles": 76968,
+      "geometries": 2210,
+      "textures": 161,
+      "programs": 38
+    },
+    "m07-atrium": {
+      "calls": 268,
+      "triangles": 77704,
+      "geometries": 1734,
+      "textures": 161,
+      "programs": 36
+    },
     "m08-chamber": {
-      "calls": 321,
-      "triangles": 85626,
-      "geometries": 1784,
-      "textures": 163,
-      "programs": 40
+      "calls": 318,
+      "triangles": 79962,
+      "geometries": 1777,
+      "textures": 161,
+      "programs": 38
     },
     "m08-chamber-all-awake": {
-      "calls": 603,
-      "triangles": 86462,
-      "geometries": 2051,
-      "textures": 163,
-      "programs": 40
+      "calls": 600,
+      "triangles": 80798,
+      "geometries": 2044,
+      "textures": 161,
+      "programs": 38
     }
   }
 }

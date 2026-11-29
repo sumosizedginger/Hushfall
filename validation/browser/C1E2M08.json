@@ -1,7 +1,7 @@
 {
   "mapId": "C1E2M08",
-  "when": "2026-11-28T15:11:20.865Z",
-  "commit": "8be2cfd",
+  "when": "2026-11-29T00:40:13.601Z",
+  "commit": "b5809fa",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,8 +11,8 @@
   "mapSha": "cc7f1b39e9f8b310",
   "routesSha": "443b07a8cbc83d53",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -160,5 +160,5 @@
       "detail": ""
     }
   ],
-  "wallSeconds": 20
+  "wallSeconds": 19
 }

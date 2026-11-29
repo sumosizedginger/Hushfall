@@ -1,7 +1,7 @@
 {
   "mapId": "C2M17",
-  "when": "2026-11-28T15:22:01.330Z",
-  "commit": "8be2cfd",
+  "when": "2026-11-29T00:50:48.884Z",
+  "commit": "b5809fa",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,8 +11,8 @@
   "mapSha": "a7a2501b77ee15e6",
   "routesSha": "bf1efed184b28000",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",

@@ -1,7 +1,7 @@
 {
   "mapId": "C2M08",
-  "when": "2026-11-28T15:18:41.323Z",
-  "commit": "8be2cfd",
+  "when": "2026-11-29T00:47:27.231Z",
+  "commit": "b5809fa",
   "dirtySource": false,
   "env": {
     "browser": "headless Chrome",
@@ -11,8 +11,8 @@
   "mapSha": "7751b9e392eef968",
   "routesSha": "96d2e2a10318a0eb",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -40,7 +40,7 @@
       "agree": true,
       "kills": 33,
       "secrets": 2,
-      "wallSeconds": 3
+      "wallSeconds": 4
     }
   },
   "hud": {
@@ -187,7 +187,7 @@
     {
       "name": "real-game route C2M08.secret: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=7400 policy=standing wall=3s"
+      "detail": "status=complete failed=null ticks=7400 policy=standing wall=4s"
     },
     {
       "name": "real-game route C2M08.secret: browser sim == Node sim (ticks + state hash)",
@@ -240,5 +240,5 @@
       "detail": ""
     }
   ],
-  "wallSeconds": 20
+  "wallSeconds": 21
 }

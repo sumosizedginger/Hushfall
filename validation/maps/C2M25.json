@@ -2,15 +2,15 @@
   "mapId": "C2M25",
   "mapVersion": 4,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "8be2cfd",
+  "codeVersion": "b5809fa",
   "dirtyTree": true,
   "dirtySource": false,
   "mapSha": "5df5571e72776fc8",
   "assetVersion": "13c28db8754bc179",
-  "engineSha": "27d999a3a4f2f29d",
+  "engineSha": "dc27d10ff7f8a398",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -304,8 +304,8 @@
   },
   "browser": {
     "file": "validation/browser/C2M25.json",
-    "when": "2026-11-28T15:25:03.588Z",
-    "commit": "8be2cfd",
+    "when": "2026-11-29T00:53:46.261Z",
+    "commit": "b5809fa",
     "mapSha": "5df5571e72776fc8",
     "routesSha": "3f85be24e83a15c1",
     "passed": 13,
@@ -313,8 +313,8 @@
     "allPassed": true,
     "shared": {
       "file": "validation/browser-check.json",
-      "when": "2026-11-28T15:05:46.293Z",
-      "commit": "8be2cfd",
+      "when": "2026-11-29T00:34:44.323Z",
+      "commit": "b5809fa",
       "passed": 148,
       "total": 148
     }

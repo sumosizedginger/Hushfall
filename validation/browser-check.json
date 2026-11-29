@@ -1,9 +1,9 @@
 {
-  "when": "2026-11-28T15:05:46.293Z",
-  "commit": "8be2cfd",
+  "when": "2026-11-29T00:34:44.323Z",
+  "commit": "b5809fa",
   "sources": {
-    "engine": "27d999a3a4f2f29d",
-    "render": "76f1aeb14ca3c2f3",
+    "engine": "dc27d10ff7f8a398",
+    "render": "c60c828995f1d0a5",
     "game": "5d8cd87fc60ec830",
     "audio": "7fdb82de394b5a5b",
     "assets": "13c28db8754bc179",
@@ -503,7 +503,7 @@
     {
       "name": "real click on Normal starts a game and the live loop advances the sim",
       "ok": true,
-      "detail": "mode=playing tick=26"
+      "detail": "mode=playing tick=25"
     },
     {
       "name": "a fresh run shows the level title card",
@@ -548,7 +548,7 @@
     {
       "name": "firing plays the flare cannon sound through the live audio engine",
       "ok": true,
-      "detail": "played=33 last=toll_soft,wheeze_windup,hurt,strike,wheeze_windup,radio,toll_soft,step_plank,step_plank,step_plank,flare_fire,step_plank"
+      "detail": "played=32 last=toll_soft,toll_soft,wheeze_windup,hurt,strike,wheeze_windup,radio,step_plank,step_plank,step_plank,flare_fire,step_plank"
     },
     {
       "name": "Escape pauses (live)",
@@ -563,7 +563,7 @@
     {
       "name": "holding real Shift+W sprints faster than W alone",
       "ok": true,
-      "detail": "walk 4.13 m, sprint 6.55 m, ratio 1.59"
+      "detail": "walk 4.24 m, sprint 6.61 m, ratio 1.56"
     },
     {
       "name": "firing is blocked while sprinting (real click during real sprint)",
@@ -598,7 +598,7 @@
     {
       "name": "real Tab opens the Journal on its Map page, pauses the game, the automap paints, and it shows only what has been explored",
       "ok": true,
-      "detail": "visible=true painted=230400 explored=146 exits=0"
+      "detail": "visible=true painted=230400 explored=148 exits=0"
     },
     {
       "name": "Tab again closes the Journal and the game runs on",
@@ -668,7 +668,7 @@
     {
       "name": "the route was audible: many sounds played incl. explosion, key, door, death, footsteps",
       "ok": true,
-      "detail": "played=277 distinct(last40)=kill_tick,enemy_die,shot_impact,step_stone,flare_fire,step_outdoor,flare_boom,burn_start,gaunt_lunge,pickup_ammo,door_open,gaunt_screech,creak,hurt,pump,step_plank,radio,toll_alert,bell_charge,weapon_switch,door_close,bell_alert,toll_shot,toll_soft,pickup_key,hit_tick,impact_wood,enemy_hit,scatter_fire,case_drop,impact,pickup_health,level_complete"
+      "detail": "played=273 distinct(last40)=flare_fire,flare_boom,burn_start,kill_tick,enemy_die,shot_impact,step_stone,step_outdoor,toll_soft,gaunt_lunge,pickup_ammo,door_open,gaunt_screech,creak,hurt,pump,step_plank,toll_alert,bell_charge,weapon_switch,door_close,bell_alert,radio,toll_shot,pickup_key,hit_tick,impact_wood,enemy_hit,scatter_fire,case_drop,impact,pickup_health,level_complete"
     },
     {
       "name": "intermission screen shows end-level statistics",
@@ -723,7 +723,7 @@
     {
       "name": "Gate 2 real-game route C1E1M02.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=7595 policy=standing wall=10s"
+      "detail": "status=complete failed=null ticks=7595 policy=standing wall=9s"
     },
     {
       "name": "Gate 2 real-game route C1E1M02.main: browser sim == Node sim (ticks + state hash)",
@@ -753,7 +753,7 @@
     {
       "name": "Gate 2 real-game route C1E1M04.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=8496 policy=standing wall=13s"
+      "detail": "status=complete failed=null ticks=8496 policy=standing wall=12s"
     },
     {
       "name": "Gate 2 real-game route C1E1M04.main: browser sim == Node sim (ticks + state hash)",
@@ -783,7 +783,7 @@
     {
       "name": "Gate 2 real-game route C1E1M06.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=6681 policy=standing wall=9s"
+      "detail": "status=complete failed=null ticks=6681 policy=standing wall=11s"
     },
     {
       "name": "Gate 2 real-game route C1E1M06.main: browser sim == Node sim (ticks + state hash)",
@@ -793,7 +793,7 @@
     {
       "name": "Gate 2 real-game route C1E1M07.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=10390 policy=standing wall=10s"
+      "detail": "status=complete failed=null ticks=10390 policy=standing wall=11s"
     },
     {
       "name": "Gate 2 real-game route C1E1M07.main: browser sim == Node sim (ticks + state hash)",
@@ -803,7 +803,7 @@
     {
       "name": "Gate 2 real-game route C1E1M08.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=10298 policy=standing wall=11s"
+      "detail": "status=complete failed=null ticks=10298 policy=standing wall=12s"
     },
     {
       "name": "Gate 2 real-game route C1E1M08.main: browser sim == Node sim (ticks + state hash)",
@@ -813,7 +813,7 @@
     {
       "name": "Gate 2 real-game route C1E1S01.main: completes in the browser",
       "ok": true,
-      "detail": "status=complete failed=null ticks=2677 policy=standing wall=3s"
+      "detail": "status=complete failed=null ticks=2677 policy=standing wall=2s"
     },
     {
       "name": "Gate 2 real-game route C1E1S01.main: browser sim == Node sim (ticks + state hash)",
@@ -913,7 +913,7 @@
     {
       "name": "one burst of the lamp in the live game spends one cell, jumps down a line of three bodies (each hit, each for less), draws its lightning and lights the level",
       "ok": true,
-      "detail": "cells 29, hp 78,85,89, arc segments 22, lamp light 5.4"
+      "detail": "cells 29, hp 78,85,89, arc segments 22, lamp light 5.5"
     },
     {
       "name": "picking up the mortar equips it: key 0 on the HUD, ROCKETS on the ammo label, a toast that names it, 6 rockets in the sim",
@@ -933,12 +933,12 @@
     {
       "name": "spore beds in the live game: blooming = bright with mist and it burns, dormant = dim, no mist, no damage",
       "ok": true,
-      "detail": "bloom {\"bed\":0.9400000000000001,\"mist\":0.4821037586490725,\"mistVisible\":true} hp 96; asleep {\"bed\":0.16,\"mist\":0,\"mistVisible\":false} hp 80 -> 80"
+      "detail": "bloom {\"bed\":0.9400000000000001,\"mist\":0.47919459956508115,\"mistVisible\":true} hp 96; asleep {\"bed\":0.16,\"mist\":0,\"mistVisible\":false} hp 80 -> 80"
     },
     {
       "name": "the Weeping Mother weeps in the live game: a tear is drawn in the air while the sim has one, then a pool, flat on the floor, at the place the sim put it",
       "ok": true,
-      "detail": "in the air {\"v\":1,\"s\":1}, pools [{\"opacity\":0.6386000457423501,\"scale\":1.8,\"x\":88.00000000000053,\"y\":0.06,\"z\":57.99999999999989}], sim [{\"x\":88.00000000000053,\"z\":57.99999999999989,\"r\":1.8,\"life\":5.16666666666667}]"
+      "detail": "in the air {\"v\":1,\"s\":1}, pools [{\"opacity\":0.6933834924264793,\"scale\":1.8,\"x\":88.00000000000053,\"y\":0.06,\"z\":57.99999999999989}], sim [{\"x\":88.00000000000053,\"z\":57.99999999999989,\"r\":1.8,\"life\":5.16666666666667}]"
     },
     {
       "name": "the Weeping Mother broods in the live game: her sacs swell on the view while the sim swells, then two Gaunts stand beside her",
@@ -988,7 +988,7 @@
     {
       "name": "debris over a raised floor (M02 gallery, 3 m) stops at that floor, not at world zero (no chip sinks more than a frame's travel below it)",
       "ok": true,
-      "detail": "193 samples, lowest chip 0.093 m relative to its floor, remaining after 0.64 s: 0"
+      "detail": "190 samples, lowest chip 0.056 m relative to its floor, remaining after 0.64 s: 0"
     },
     {
       "name": "outlines: enemy bodies keep the original ink (ink inside a Tollbearer and a Bellhand is within 15% of the original pass; the corner ink is for the level only)",
@@ -1028,17 +1028,17 @@
     {
       "name": "render budget: every vantage (asleep AND all-awake) is within 25% of the recorded baseline for draw calls and triangles",
       "ok": true,
-      "detail": "{\"pier\":[235,233,56450,54794],\"plaza\":[215,214,53608,52008],\"warehouse\":[120,121,34794,34380],\"plaza-all-awake\":[459,458,53608,52008],\"warehouse-all-awake\":[167,168,34842,34428],\"m03-market\":[232,227,80124,76806],\"m03-market-all-awake\":[705,694,81788,77462],\"m05-terrace\":[147,133,64494,59526],\"m05-terrace-all-awake\":[380,357,66918,60438],\"m06-quay\":[225,212,80584,77292],\"m06-quay-all-awake\":[725,703,83008,78204],\"m07-atrium\":[271,260,83072,78028],\"m08-chamber\":[321,328,85626,82372],\"m08-chamber-all-awake\":[603,607,86462,82704]}"
+      "detail": "{\"pier\":[232,233,53990,54794],\"plaza\":[212,214,51148,52008],\"warehouse\":[117,121,32334,34380],\"plaza-all-awake\":[456,458,51148,52008],\"warehouse-all-awake\":[164,168,32382,34428],\"m03-market\":[229,227,74180,76806],\"m03-market-all-awake\":[702,694,75844,77462],\"m05-terrace\":[144,133,56914,59526],\"m05-terrace-all-awake\":[377,357,59338,60438],\"m06-quay\":[222,212,74544,77292],\"m06-quay-all-awake\":[722,703,76968,78204],\"m07-atrium\":[268,260,77704,78028],\"m08-chamber\":[318,328,79962,82372],\"m08-chamber-all-awake\":[600,607,80798,82704]}"
     },
     {
       "name": "render budget: draw calls and triangles stay modest at the heaviest vantage points",
       "ok": true,
-      "detail": "{\"pier\":{\"calls\":235,\"triangles\":56450,\"geometries\":1652,\"textures\":163,\"programs\":39},\"plaza\":{\"calls\":215,\"triangles\":53608,\"geometries\":1652,\"textures\":163,\"programs\":39},\"warehouse\":{\"calls\":120,\"triangles\":34794,\"geometries\":1652,\"textures\":163,\"programs\":39},\"plaza-all-awake\":{\"calls\":459,\"triangles\":53608,\"geometries\":1889,\"textures\":163,\"programs\":39},\"warehouse-all-awake\":{\"calls\":167,\"triangles\":34842,\"geometries\":1889,\"textures\":163,\"programs\":39},\"m03-market\":{\"calls\":232,\"triangles\":80124,\"geometries\":1728,\"textures\":163,\"programs\":40},\"m03-market-all-awake\":{\"calls\":705,\"triangles\":81788,\"geometries\":2139,\"textures\":163,\"programs\":41},\"m05-terrace\":{\"calls\":147,\"triangles\":64494,\"geometries\":1660,\"textures\":163,\"programs\":36},\"m05-terrace-all-awake\":{\"calls\":380,\"triangles\":66918,\"geometries\":1810,\"textures\":163,\"programs\":37},\"m06-quay\":{\"calls\":225,\"triangles\":80584,\"geometries\":1787,\"textures\":163,\"programs\":40},\"m06-quay-all-awake\":{\"calls\":725,\"triangles\":83008,\"geometries\":2212,\"textures\":163,\"programs\":40},\"m07-atrium\":{\"calls\":271,\"triangles\":83072,\"geometries\":1738,\"textures\":163,\"programs\":38},\"m08-chamber\":{\"calls\":321,\"triangles\":85626,\"geometries\":1784,\"textures\":163,\"programs\":40},\"m08-chamber-all-awake\":{\"calls\":603,\"triangles\":86462,\"geometries\":2051,\"textures\":163,\"programs\":40}}"
+      "detail": "{\"pier\":{\"calls\":232,\"triangles\":53990,\"geometries\":1650,\"textures\":161,\"programs\":37},\"plaza\":{\"calls\":212,\"triangles\":51148,\"geometries\":1650,\"textures\":161,\"programs\":37},\"warehouse\":{\"calls\":117,\"triangles\":32334,\"geometries\":1650,\"textures\":161,\"programs\":37},\"plaza-all-awake\":{\"calls\":456,\"triangles\":51148,\"geometries\":1887,\"textures\":161,\"programs\":37},\"warehouse-all-awake\":{\"calls\":164,\"triangles\":32382,\"geometries\":1887,\"textures\":161,\"programs\":37},\"m03-market\":{\"calls\":229,\"triangles\":74180,\"geometries\":1712,\"textures\":161,\"programs\":38},\"m03-market-all-awake\":{\"calls\":702,\"triangles\":75844,\"geometries\":2123,\"textures\":161,\"programs\":39},\"m05-terrace\":{\"calls\":144,\"triangles\":56914,\"geometries\":1656,\"textures\":161,\"programs\":34},\"m05-terrace-all-awake\":{\"calls\":377,\"triangles\":59338,\"geometries\":1806,\"textures\":161,\"programs\":35},\"m06-quay\":{\"calls\":222,\"triangles\":74544,\"geometries\":1785,\"textures\":161,\"programs\":38},\"m06-quay-all-awake\":{\"calls\":722,\"triangles\":76968,\"geometries\":2210,\"textures\":161,\"programs\":38},\"m07-atrium\":{\"calls\":268,\"triangles\":77704,\"geometries\":1734,\"textures\":161,\"programs\":36},\"m08-chamber\":{\"calls\":318,\"triangles\":79962,\"geometries\":1777,\"textures\":161,\"programs\":38},\"m08-chamber-all-awake\":{\"calls\":600,\"triangles\":80798,\"geometries\":2044,\"textures\":161,\"programs\":38}}"
     },
     {
       "name": "render budget ceilings: <= 350 draw calls asleep, <= 900 with every enemy awake (a crowd of 25+ awake rigs in view is the worst case)",
       "ok": true,
-      "detail": "{\"pier\":235,\"plaza\":215,\"warehouse\":120,\"plaza-all-awake\":459,\"warehouse-all-awake\":167,\"m03-market\":232,\"m03-market-all-awake\":705,\"m05-terrace\":147,\"m05-terrace-all-awake\":380,\"m06-quay\":225,\"m06-quay-all-awake\":725,\"m07-atrium\":271,\"m08-chamber\":321,\"m08-chamber-all-awake\":603}"
+      "detail": "{\"pier\":232,\"plaza\":212,\"warehouse\":117,\"plaza-all-awake\":456,\"warehouse-all-awake\":164,\"m03-market\":229,\"m03-market-all-awake\":702,\"m05-terrace\":144,\"m05-terrace-all-awake\":377,\"m06-quay\":222,\"m06-quay-all-awake\":722,\"m07-atrium\":268,\"m08-chamber\":318,\"m08-chamber-all-awake\":600}"
     },
     {
       "name": "looking at a closed door within reach shows how to open it",
@@ -1168,7 +1168,7 @@
     {
       "name": "the hand lantern in the live game: out, its light is off and the gauge shows the oil; lit, the light is on, the gauge says LIT and the oil burns",
       "ok": true,
-      "detail": "out {\"lamp\":{\"on\":false,\"oil\":45},\"light\":{\"intensity\":0,\"k\":0},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"45\",\"label\":\"OIL · L\"}}; lit {\"lamp\":{\"on\":true,\"oil\":43.966666666666725},\"light\":{\"intensity\":16.86346744997483,\"k\":0.9999957761879928},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"44\",\"label\":\"OIL · LIT\"}}"
+      "detail": "out {\"lamp\":{\"on\":false,\"oil\":45},\"light\":{\"intensity\":0,\"k\":0},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"45\",\"label\":\"OIL · L\"}}; lit {\"lamp\":{\"on\":true,\"oil\":43.966666666666725},\"light\":{\"intensity\":16.854910261064326,\"k\":0.9999964056071188},\"model\":true,\"hud\":{\"shown\":true,\"oil\":\"44\",\"label\":\"OIL · LIT\"}}"
     },
     {
       "name": "chimes in the live game: a struck chime flares (drawn bigger than a quiet one), and the tree playing lights one of its fruit and its light",
@@ -1193,17 +1193,17 @@
     {
       "name": "no GPU leak across 12 level restarts (geometries/textures stable)",
       "ok": true,
-      "detail": "geometries 1647->1647, textures 163->163, programs 39->39"
+      "detail": "geometries 1645->1645, textures 161->161, programs 37->37"
     },
     {
       "name": "real-time loop runs frames without exceptions",
       "ok": true,
-      "detail": "frames=900 avg=33.5ms"
+      "detail": "frames=900 avg=33.1ms"
     },
     {
       "name": "no frame stall of 3 s or more in the real-time sample (frame times are UNCLAMPED; software GL, so not a smoothness claim)",
       "ok": true,
-      "detail": "worst 733 ms, p95 33 ms"
+      "detail": "worst 750 ms, p95 19 ms"
     },
     {
       "name": "no uncaught exceptions or console errors",
@@ -1214,16 +1214,16 @@
   "errors": [],
   "perf": {
     "frames": 900,
-    "avgMs": 33.50133333333341,
-    "p95Ms": 33.20000000006985,
-    "worstMs": 733.4000000000233
+    "avgMs": 33.07399999999998,
+    "p95Ms": 19.099999999976717,
+    "worstMs": 750.0999999999767
   },
   "gl": {
-    "geometries": 1689,
-    "textures": 163,
+    "geometries": 1687,
+    "textures": 161,
     "calls": 1,
     "triangles": 2,
-    "programs": 40
+    "programs": 38
   },
   "note": "perf numbers are software-GL and are NOT a performance claim"
 }
