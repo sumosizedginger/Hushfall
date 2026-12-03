@@ -76,8 +76,8 @@ button:focus,summary:focus,input:focus,select:focus{outline:none;border-color:va
 #comms{position:fixed;left:16px;top:calc(var(--obj-b,0px) + 14px);width:min(560px,46vw);background:#0b0d12ee;border:1px solid var(--slate);border-left:3px solid var(--teal);padding:9px 15px;font-size:clamp(15px,1.85vh,21px);line-height:1.4;pointer-events:none;z-index:3;text-shadow:1px 1px 0 #000}          /* look polish 8: top left under the objective, never over the gun, in type you can read at a glance */
 #comms b{display:block;color:var(--teal);letter-spacing:.16em;font-size:clamp(11px,1.3vh,14px);font-weight:700;margin-bottom:3px}#comms span{color:var(--paper)}
 #comms.note{border-left-color:var(--bronze)}#comms.note b{color:var(--bronze)}
-#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3;animation:cardfade 6.5s ease forwards;text-shadow:2px 2px 0 #000}
-#card::before{content:"";position:absolute;left:0;right:0;top:50%;height:min(48vh,400px);transform:translateY(-50%);z-index:-1;background:linear-gradient(transparent,#000c 28%,#000c 72%,transparent)}      /* a dark band behind the two lines so they read on a bright ground */
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3;animation:cardfade 4.2s ease forwards;text-shadow:2px 2px 0 #000}
+#card::before{content:"";position:absolute;left:0;right:0;top:50%;height:min(30vh,250px);transform:translateY(-50%);z-index:-1;background:linear-gradient(transparent,#000b 30%,#000b 70%,transparent)}      /* a dark band behind the two lines so they read on a bright ground */
 #pickup-card{--card:var(--brass);position:fixed;left:50%;bottom:24%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(560px,92vw);padding:10px 20px 10px 12px;background:#0d0f14ee;border:1px solid var(--slate);border-left:4px solid var(--card);pointer-events:none;opacity:0;z-index:3;text-shadow:1px 1px 0 #000}
 #pickup-card.show{animation:pcard 2.6s ease forwards}
 #pickup-card i{display:block;width:46px;height:46px;color:var(--card);flex:none}#pickup-card svg{width:100%;height:100%;display:block}
@@ -97,7 +97,7 @@ button:focus,summary:focus,input:focus,select:focus{outline:none;border-color:va
 #journal-items .item{margin:8px 0 12px}#journal-items .item p,#journal-items p.help{margin:2px 0 0 calc(2ch + 12px);color:#b7c8c4;line-height:1.4;font-size:0.93em}#journal-items .item .meta{display:block;margin:2px 0 0 calc(2ch + 12px);color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-items .role{color:var(--bronze);letter-spacing:.1em;font-size:0.79em;text-transform:uppercase;margin-left:6px}#journal-items .item.minor{margin:3px 0}#journal-items .item.minor .row{margin:2px 0}
 #hud .stat.logn b{color:var(--teal)}
 #card h1{font-size:46px;margin:0 0 10px;letter-spacing:.4em;padding:6px .2em 4px .6em;background:#07080ce6;color:#f1e8d4;text-shadow:3px 3px 0 #000}#card div{color:var(--paper);font-size:16px;letter-spacing:.06em;margin:3px 0}
-@keyframes cardfade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes cardfade{0%{opacity:0}14%{opacity:1}58%{opacity:1}100%{opacity:0;visibility:hidden}}
 #objective{position:fixed;left:16px;top:12px;max-width:min(560px,46vw);font-size:clamp(15px,1.75vh,20px);font-weight:600;color:#d4e0dc;background:#0b0d12d0;border-left:3px solid var(--bronze);padding:4px 10px;pointer-events:none;text-shadow:1px 1px 0 #000}
 #objective:empty{display:none}
 #range-hud{position:fixed;left:16px;bottom:150px;max-width:min(460px,46vw);font-size:12px;line-height:1.5;white-space:pre;color:#c4d4d0;background:#0d0f14c8;border-left:3px solid var(--teal);padding:6px 10px;pointer-events:none;text-shadow:1px 1px 0 #000;z-index:2}

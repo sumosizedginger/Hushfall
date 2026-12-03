@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { atlas, makeRigGrounder } from './models.js';
+import { hitTint } from './hitflash.js';
 
 /**
  * LatheGeometry faces OUTWARD only for a profile that ASCENDS in y (a crown-first profile built an inside-out shell: the first bells looked like
@@ -458,8 +459,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     } // into a dash, across a side-step (the view measures it, render only)
     ground();
     opts.afterGround?.(p, J, R);
-    const f = p.flash || 0;
-    mat.emissive.setRGB(0.7 * f, 0.55 * f, 0.4 * f);
+    mat.emissive.setRGB(...hitTint(p.flash));
   }
   return { root, rig, pose: posed, mat, glow, amber, echoes, J, merged };
 }

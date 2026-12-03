@@ -838,7 +838,7 @@ export class UI {
     c.style.animation = 'none';
     void c.offsetWidth;
     c.style.animation = '';
-    this.comq.blockUntil(performance.now() + 6300);
+    this.comq.blockUntil(performance.now() + 4300);
     this.pumpComms();
   }
   clearOverlays() {

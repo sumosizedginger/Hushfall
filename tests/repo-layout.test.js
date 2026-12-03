@@ -11,6 +11,8 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ROOT_ALLOWED = new Set([
   '.claude',
+  '.github',
+  'README.md',
   '.prettierrc.json',
   'eslint.config.mjs',
   'tsconfig.json',

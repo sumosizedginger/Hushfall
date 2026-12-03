@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 
 import { atlas } from './atlasuv.js';
+import { hitTint } from './hitflash.js';
 export { atlas }; // (it lives in atlasuv.js so the gun and melee modules need not import this file)
 
 // Shared, cached materials for STATIC props so they can be merged into one draw call per material (see render/merge.js).
@@ -317,7 +318,7 @@ export function makeTollbearer(atlasTex, variant = 'tollbearer') {
     const d = ease(clamp01(p.dead));
     rig.rotation.x = -d * 1.5 + (p.dead > 0.85 ? Math.sin((p.dead - 0.85) * 40) * 0.02 : 0);
     ground();
-    mat.emissive.setRGB(0.7 * p.flash, 0.55 * p.flash, 0.4 * p.flash);
+    mat.emissive.setRGB(...hitTint(p.flash));
   }
   return { root, rig, pose, mat };
 }
@@ -710,7 +711,7 @@ export function makeGaunt(atlasTex) {
     const d = ease(clamp01(p.dead));
     rig.rotation.z = d * 1.5;
     ground(); // a crouch, a leap or the death roll must never bury a claw or a shoulder
-    mat.emissive.setRGB(0.7 * p.flash, 0.55 * p.flash, 0.4 * p.flash);
+    mat.emissive.setRGB(...hitTint(p.flash));
   }
   return { root, rig, pose, mat };
 }
