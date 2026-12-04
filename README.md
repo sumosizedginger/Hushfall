@@ -28,4 +28,4 @@ npm run verify     # validate + full suite + build
 
 ## Licence
 
-Proprietary, all rights reserved (see `LICENSE`, `THIRD_PARTY_NOTICES.md`).
+Two parts (see `LICENSE`, `THIRD_PARTY_NOTICES.md`): the **code** (`src/`, `tools/`, `tests/`, build files) is MIT, so use it for anything, including your own game. The **game and its assets** (painted art, maps, story and lore, sound design, the name HUSHFALL) are all rights reserved.

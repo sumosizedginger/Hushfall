@@ -1,6 +1,6 @@
 # Third-party notices
 
-Hushfall is a proprietary game (see LICENSE). This file lists the third-party software that SHIPS inside a build of it, and reproduces the licence each one requires. Everything else the game is made of (its code, maps, painted art, synthesized audio and text) is original to the project: no stock, downloaded or generated art, no sampled audio, no classic-game assets.
+Hushfall's code is MIT and its game content and assets are all rights reserved (see LICENSE). This file lists the third-party software that SHIPS inside a build of it, and reproduces the licence each one requires. Everything else the game is made of (its code, maps, painted art, synthesized audio and text) is original to the project: no stock, downloaded or generated art, no sampled audio, no classic-game assets.
 
 ## What ships
 

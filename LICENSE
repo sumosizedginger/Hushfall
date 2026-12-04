@@ -1,12 +1,45 @@
 HUSHFALL
 
-Copyright (c) 2026 Joseph R Long. All rights reserved.
+Copyright (c) 2026 Joseph R Long.
 
-This is a proprietary work. The game, its source code, its maps, its painted art, its audio and its text are original to this project and are not licensed for copying, modification,
-redistribution or commercial use except under a written agreement with the copyright holder. Permission to play a build the copyright holder has published is given by the terms
-of the place it was published (a store page, a download page); nothing here widens it.
+This repository has two parts under two licences.
 
+PART 1. THE CODE: MIT LICENSE
+-----------------------------
+This covers the program code and its tooling:
+  src/            the engine, renderer, audio synthesis code and game shell
+  tools/          build, bake, check and development tools
+  tests/          the test suite
+  .github/        the workflows
+  index.html, pad.html, vite.config.js, package.json, package-lock.json, README.md
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this code and its associated files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+PART 2. THE GAME AND ITS ASSETS: ALL RIGHTS RESERVED
+----------------------------------------------------
+The game as a creative work is NOT covered by the MIT licence above. All rights are reserved on:
+  assets/                       the painted art and every baked picture and texture
+  maps/, maps-src/, maps-dev/   the levels
+  routes/, validation/          the level routes and their evidence
+  design/ and the root design documents (GAME_VISION.md, ART_BIBLE.md, CAMPAIGN_MANIFEST.json, PRODUCTION_LOG.md and the like)
+  the story, lore, characters, creature designs, level names, text and dialogue, wherever they appear, including inside the code files
+  the sound design and music, and any audio the game produces
+  the name HUSHFALL, its logo, and its store and promotional material
+
+You may not copy, redistribute, sell or build a derivative game from these without a written agreement with the copyright holder. You may read them, and you may run the
+published build as its publisher allows. Using the MIT code to make your own, different game is welcome; bring your own art, levels, story and name.
+
+THIRD PARTY
+-----------
 The third-party software that ships inside the game is listed in THIRD_PARTY_NOTICES.md and stays under its own licence, which that file reproduces.
 
-(DRAFT, written by the builder as a placeholder: it is not legal advice and has not been read by a lawyer. The owner decides the real terms: workstream M, item M2 and M10 of
+(DRAFT, written by the builder: it is not legal advice and has not been read by a lawyer. The owner decides the final terms: workstream M, items M2 and M10 of
 design/COMMERCIAL_AND_USAGE_PLAN.md.)

@@ -3,7 +3,7 @@
 //   node tools/dev/license-audit.mjs [--json]
 // It checks, from package-lock.json and the installed packages: (1) every PRODUCTION dependency (not marked dev in the lock) carries a permissive
 // licence; (2) THIRD_PARTY_NOTICES.md names every one of them with its version;
-// (3) package.json says UNLICENSED (proprietary) and a LICENSE file exists; (4) nothing in src/ imports a dev-only package (p5, p5.brush, pngjs,
+// (3) package.json says SEE LICENSE IN LICENSE (MIT code, reserved assets; or UNLICENSED) and a LICENSE file exists; (4) nothing in src/ imports a dev-only package (p5, p5.brush, pngjs,
 // puppeteer, vite): the baker and the tools may, the shipped game may not; (5) index.html, look.html and pad.html load nothing from a CDN or a font
 // host.
 // Exit code 1 if any check fails. `auditLicences(root)` is the same thing as data, for tests/licences.test.js.
@@ -49,7 +49,7 @@ export function auditLicences(root) {
   }
   if (notices == null) problems.push('THIRD_PARTY_NOTICES.md is missing');
   const pkg = JSON.parse(read(path.join(root, 'package.json')));
-  if (pkg.license !== 'UNLICENSED') problems.push(`package.json licence is ${JSON.stringify(pkg.license)}; a proprietary game says UNLICENSED`);
+  if (pkg.license !== 'SEE LICENSE IN LICENSE' && pkg.license !== 'UNLICENSED') problems.push(`package.json licence is ${JSON.stringify(pkg.license)}; the split licence says "SEE LICENSE IN LICENSE" (or UNLICENSED)`);
   if (!fs.existsSync(path.join(root, 'LICENSE'))) problems.push('LICENSE is missing');
   const walk = (d) =>
     fs

@@ -34,7 +34,7 @@
   },
   "keywords": [],
   "author": "Joseph R Long",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "dependencies": {
     "sql.js": "1.14.2",
