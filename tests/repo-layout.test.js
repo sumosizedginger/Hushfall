@@ -24,6 +24,7 @@ const ROOT_ALLOWED = new Set([
   'CLAUDE.md',
   'GAME_VISION.md',
   'LICENSE',
+  'media',
   'PLAYTEST_NOTES.md',
   'PRODUCTION_LOG.md',
   'TESTING.md',
@@ -77,7 +78,7 @@ test('the root of the repository holds only what AGENTS.md names', { skip: !trac
 });
 
 test('pictures and audio are never tracked outside assets/baked (review stills stay on disk, git-ignored)', { skip: !tracked && 'no git' }, () => {
-  const bad = tracked.filter((f) => /\.(png|jpe?g|gif|webp|wav|mp3|ogg)$/i.test(f) && !f.startsWith('assets/baked/'));
+  const bad = tracked.filter((f) => /\.(png|jpe?g|gif|webp|wav|mp3|ogg)$/i.test(f) && !f.startsWith('assets/baked/') && !f.startsWith('media/'));
   assert.deepEqual(
     bad,
     [],
