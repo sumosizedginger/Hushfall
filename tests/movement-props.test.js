@@ -49,6 +49,20 @@ test('a sprint-hop clears a crate; a walker is stopped by it', () => {
   assert.ok(w2.player.x < CRATE_X, 'a crate still blocks a walker: ' + w2.player.x);
 });
 
+test('a hop onto a crate lands ON it (y = its top), you can walk across the top, and walking off drops you to the floor', () => {
+  const w = world(11.5);
+  let perched = 0;
+  for (let i = 0; i < 70; i++) {
+    step(w, idle({ move: [0, 0.5], jump: i === 0 }));
+    if (!w.player.air && Math.abs(w.player.y - 1.1) < 1e-9) perched++;
+  }
+  drainEvents(w);
+  assert.ok(perched > 5, 'stood on the crate for a while: ' + perched + ' ticks');
+  for (let i = 0; i < 120; i++) step(w, idle({ move: [0, 0.5] }));
+  assert.equal(w.player.y, 0, 'walked off the far side and dropped to the floor');
+  assert.equal(blockedCircle(w, w.player.x, w.player.z, PLAYER.radius, w.player), false);
+});
+
 test('a short hop at the crate never leaves the body stuck inside it', () => {
   for (const x0 of [9.5, 10.2, 10.8, 11.2]) {
     const w = world(x0);

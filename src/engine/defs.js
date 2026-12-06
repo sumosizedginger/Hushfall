@@ -43,7 +43,7 @@ export const PLAYER = {
 export const MOVE = {
   jump: { vy: 7.5, g: 20, steer: 0.55, climb: 0.4, buffer: 0.12, landSlow: 1 },
   crouch: { eye: 1.0, blend: 0.12, speed: 0.55, room: 1.9, aimDrop: 0.9 },
-  slide: { time: 1.2, eye: 0.85, cooldown: 0.8, minSpeed: 7, endSpeed: 0.5 },
+  slide: { time: 1.2, eye: 0.85, cooldown: 0, minSpeed: 7, endSpeed: 0.5 },
 };
 /** the eye's height above sea level: standing, crouched or sliding (`p.duck` is lazy: metres the eye has dropped) */
 export const eyeY = (p) => p.y + PLAYER.eye - (p.duck || 0);

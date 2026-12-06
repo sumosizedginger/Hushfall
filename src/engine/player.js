@@ -30,7 +30,7 @@ import {
 import { patchAt } from './enemies.js';
 import { turnMirror } from './place.js';
 import { activateSwitch, updateSectors } from './script.js';
-import { blockedCircle, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
+import { blockedCircle, perchTop, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt } from './terrain.js';
 import * as DM from './dmath.js';
 
@@ -380,7 +380,7 @@ function airMove(w, p, sx, sf, fx, fz, rx, rz, dt, goalF = 0, goalS = 0) {
     y = Math.max(y0, roof);
     A.vy = 0;
   }
-  const ground = groundAt(w, p.x, p.z, PLAYER.radius);
+  const ground = Math.max(groundAt(w, p.x, p.z, PLAYER.radius), perchTop(w, p.x, p.z, y0, PLAYER.radius));
   if (A.jump && y < ground && A.vy > 0) y = ground; // mounting a ledge a jump may climb: the feet come up onto it
   if (over && y <= ground + 0.05) {
     p.y = y;
@@ -470,7 +470,8 @@ export function advanceClocks(w, cmd, dt) {
   if (map.dark) w.lit = playerLit(w);
   if (map.cars.length && !p.air) carryRider(w, p, dt); // a car carries what stands on it, before anything else moves
   updateSectors(w, dt);
-  if (!p.air) p.y = groundAt(w, p.x, p.z, PLAYER.radius); // moving floors carry whoever stands on them (a body in the air keeps its own height)
+  // moving floors carry whoever stands on them (a body in the air keeps its own height); a hop's perch on a low prop stays
+  if (!p.air) p.y = Math.max(groundAt(w, p.x, p.z, PLAYER.radius), perchTop(w, p.x, p.z, p.y, PLAYER.radius));
   if (w.sectors.length) for (const it of w.pickups) it.y = floorAt(w, it.x, it.z); // ...and whatever lies on them (audit A22)
 }
 
@@ -623,7 +624,7 @@ export function movePlayer(w, cmd, diff, dt) {
     fwdSpeed = speed * (p.sprinting ? PLAYER.sprintMult : 1);
   let landed = false;
   if (p.air)
-    landed = airMove(w, p, sx, sf, fx, fz, rx, rz, dt, fwdSpeed, speed); // a vent has thrown the player (low gravity, a little steering), or a hop
+    landed = airMove(w, p, sx, sf, fx, fz, rx, rz, dt, fwdSpeed, speed) === true; // a vent has thrown the player (low gravity, a little steering), or a hop
   else if (p.slide) slideMove(w, p, dt, fxSpeed(fxc));
   else {
     const ag = fxc && FX[fxc].grip != null ? a * FX[fxc].grip : a; // a drift floor has almost no grip (FX.d): the same pull, a tenth of the rate

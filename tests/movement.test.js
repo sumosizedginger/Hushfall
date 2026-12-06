@@ -188,12 +188,10 @@ test('slide: sprint, then crouch: the speed is kept, the line is straight, it ea
   assert.ok(Math.max(...speeds) <= Math.max(v0, CAP) + 1e-6, 'never faster than it began');
   assert.ok(speeds.every((s, i) => i === 0 || s <= speeds[i - 1] + 1e-9), 'only slows');
   assert.ok(Math.abs(w.player.z - z0) < 1e-6, 'straight: no sideways drift');
-  assert.ok(w.player.slideCd > 0, 'the cooldown has begun');
+  assert.ok(!(w.player.slideCd > 0), 'no cooldown: a slide chainer may slide again');
+  run(w, 90, () => SPRINT());
   step(w, SPRINT({ crouch: true, crouchEdge: true }));
-  assert.ok(!w.player.slide, 'cooldown: no second slide at once');
-  run(w, Math.ceil(MOVE.slide.cooldown / TICK) + 2, () => SPRINT());
-  step(w, SPRINT({ crouch: true, crouchEdge: true }));
-  assert.ok(w.player.slide, 'ready again after the cooldown');
+  assert.ok(w.player.slide, 'a second slide begins as soon as the sprint is back');
 });
 
 test('a slide needs speed, ends on a wall, on letting go, and into a jump', () => {
