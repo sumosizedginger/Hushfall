@@ -3,9 +3,9 @@
 Status, honestly: IMPLEMENTED in the sim, view, audio, input, pad and settings. TESTED in node only (tests/movement.test.js, hop-skips.test.js, loads.test.js, plus the old route fingerprints). NOTHING has been felt, seen or heard in a browser. All numbers are first guesses and live in one block, `MOVE` in `src/engine/defs.js`.
 
 ## What it does (plain words)
-- **Hop** (Space, pad button 0): a small jump, 0.9 m high, 0.6 s in the air. You keep the speed you left with and steer a little (55% of ground control). It climbs a ledge up to 1.0 m (a walk climbs 0.6). Press it a hair early and it still fires on landing (0.12 s buffer). Space no longer opens doors; Use is E (pad button 2).
+- **Hop** (Space, pad button 0): a jump 1.4 m high, 0.75 s in the air; it clears crates, tables, carts, barrels and pews. You keep the speed you left with and steer a little (55% of ground control). It climbs a ledge up to 1.0 m (a walk climbs 0.6). Press it a hair early and it still fires on landing (0.12 s buffer). Space no longer opens doors; Use is E (pad button 2).
 - **Crouch** (Ctrl or C, pad button 1; a "crouch toggle" setting exists): eye drops to 1.0 m, walk speed x0.55, and enemies aim lower at you (the aim drops 0.9 of the way). If a low roof is above you, you stay crouched until there is room (1.9 m).
-- **Slide** (crouch while sprinting at 7+ m/s): a straight, 0.75 s skid that starts at your sprint speed and eases to a crouched walk; 0.6 s cooldown. Landing a hop while holding crouch turns into a slide. Speed is never above the sprint, so it is a handling tool, not a speed hack.
+- **Slide** (crouch while sprinting at 7+ m/s): a straight, 1.2 s skid that starts at your sprint speed, holds it, then drops to a crouched walk; 0.8 s cooldown. Landing a hop while holding crouch turns into a slide. Speed is never above the sprint, so it is a handling tool, not a speed hack.
 - Hop is refused on maps with void or vents (their arcs use the same air state): 11 maps today (six in Episode 4, five in Campaign 2).
 - A player who never presses these keys has none of this in their save or hash (lazy state): 28 route runs over 14 maps matched the old fingerprints exactly.
 

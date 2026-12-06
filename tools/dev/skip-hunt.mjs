@@ -19,11 +19,11 @@ export function huntMap(map, id = map.id) {
   if (map.hasVoid || map.vents.length > 0) return { id, skipped: map.hasVoid ? 'void' : 'vents', keys: [], skips: [], extraCells: 0, extraThings: [], walkExit: true, hopExit: true };
   const keys = [...new Set(map.entities.filter((e) => e.type === 'pickup' && PICKUPS[e.kind]?.key).map((e) => PICKUPS[e.kind].key))];
   const walk = analyseReach(map),
-    hop = analyseReach(map, { step: HOP });
+    hop = analyseReach(map, { step: HOP, hopProps: true });
   const skips = [];
   for (const k of keys) {
     const w = analyseReach(map, { deny: new Set([k]) }),
-      h = analyseReach(map, { step: HOP, deny: new Set([k]) });
+      h = analyseReach(map, { step: HOP, hopProps: true, deny: new Set([k]) });
     if (!w.exitReachable && h.exitReachable) skips.push(k);
   }
   const was = new Set(walk.unreachable.map((u) => u.type + ':' + u.kind + ':' + u.at));

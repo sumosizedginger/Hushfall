@@ -115,8 +115,11 @@ export function blockedCircle(w, x, z, r, self = null) {
     !fly &&
     !over &&
     anyPropNear(w.map, 'solid', x, z, r, (p) => {
-      const pr = PROPS[p.kind].radius;
-      return (x - p.x) ** 2 + (z - p.z) ** 2 < (r + pr) ** 2;
+      const def = PROPS[p.kind],
+        pr = def.radius;
+      if ((x - p.x) ** 2 + (z - p.z) ** 2 >= (r + pr) ** 2) return false;
+      // a hop passes over a low prop (a crate, a table) while the feet are above its top
+      return !(def.hop && self?.air?.jump && self.y >= groundAt(w, p.x, p.z, 0) + def.hop);
     })
   )
     return true;

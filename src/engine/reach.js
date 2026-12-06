@@ -9,7 +9,7 @@ import { carLinks } from './cars.js';
  */
 export function analyseReach(map, opts = {}) {
   const STEPH = opts.step ?? STEP;
-  const blocked = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])));
+  const blocked = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell && !(opts.hopProps && PROPS[p.kind].hop)).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])));
   const keys = new Set(),
     reach = new Set();
   // heights a cell can have: a sector cell may be at either end of its travel; anything else has one static height

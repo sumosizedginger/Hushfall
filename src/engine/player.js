@@ -21,6 +21,7 @@ import {
   MOVE,
   PITCH_LIMIT,
   PLAYER,
+  PROPS,
   SLOT_KEYS,
   TICK,
   VACUUM,
@@ -530,7 +531,7 @@ function slideMove(w, p, dt, fxMult) {
     vEnd = PLAYER.speed * MOVE.crouch.speed;
   Sd.t += dt;
   const u = Math.max(0, 1 - Sd.t / S.time),
-    v = (vEnd + (Sd.v0 - vEnd) * u * Math.sqrt(u)) * fxMult,
+    v = (vEnd + (Sd.v0 - vEnd) * Math.sqrt(u)) * fxMult,
     x0 = p.x,
     z0 = p.z;
   p.vx = Sd.dx * v;
@@ -539,6 +540,30 @@ function slideMove(w, p, dt, fxMult) {
   if (w.map.hasCurrent) flowPush(w, p, PLAYER.radius, dt);
   if (w.map.vents.length || w.map.hasVoid) groundAir(w, p, dt);
   if (p.air || Sd.t >= S.time || Math.hypot(p.x - x0, p.z - z0) < v * dt * 0.4) endSlide(p);
+}
+
+/** a hop that came down inside a low prop (it cleared the top, then the arc ended early): slide the body out, away from the prop's centre */
+function unstickFromProps(w, p) {
+  const r = PLAYER.radius;
+  for (let i = 0; i < 6 && blockedCircle(w, p.x, p.z, r, p); i++) {
+    let best = null,
+      bd = Infinity;
+    for (const q of w.map.props) {
+      const pr = PROPS[q.kind].radius;
+      if (!(pr > 0)) continue;
+      const d = Math.hypot(p.x - q.x, p.z - q.z);
+      if (d < r + pr && d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    if (!best) return;
+    const need = PLAYER.radius + PROPS[best.kind].radius + 0.02 - bd,
+      ux = bd > 1e-6 ? (p.x - best.x) / bd : -DM.sin(p.yaw),
+      uz = bd > 1e-6 ? (p.z - best.z) / bd : -DM.cos(p.yaw);
+    p.x += ux * need;
+    p.z += uz * need;
+  }
 }
 
 /** look, stance (sights, guard, sprint) and walking: everything that decides where the player is this tick */
@@ -608,6 +633,7 @@ export function movePlayer(w, cmd, diff, dt) {
     if (w.map.hasCurrent) flowPush(w, p, PLAYER.radius, dt); // the current carries you
     if (w.map.vents.length || w.map.hasVoid) groundAir(w, p, dt);
   }
+  if (landed) unstickFromProps(w, p);
   // landing from a hop with the crouch key and the sprint held: straight into a slide (a dive)
   if (landed && p.hp > 0 && cmd.crouch && cmd.sprint && sf >= PLAYER.sprintMinForward && !(p.slideCd > 0) && Math.hypot(p.vx, p.vz) >= MOVE.slide.minSpeed) startSlide(w, p);
   if (fxc !== p.fx) {

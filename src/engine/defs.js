@@ -33,7 +33,7 @@ export const PLAYER = {
 /**
  * THE MOVEMENT KIT (design/MOVEMENT_PLAN.md): a hop, a crouch and a slide. Every number is an unplayed first guess; the standing rules stay as they
  * were (a step is STEP, a drop is any distance). Lazy: a player who never presses jump or crouch has none of this in their state.
- *  jump  : `vy` and `g` make a hop of vy^2 / 2g = 0.9 m (0.6 s in the air). `steer`: how much of the ground's pull the air keeps (a body in the air
+ *  jump  : `vy` and `g` make a hop of vy^2 / 2g = 1.4 m (0.75 s in the air; clears the props that carry a `hop` height). `steer`: how much of the ground's pull the air keeps (a body in the air
  *          keeps the speed it left with; it never goes faster than the sprint). `climb`: how much higher than a step a jump may mount (a ledge up to
  *          STEP + climb). `buffer`: a press this long before landing still counts. Not allowed where the floor is a void or a vent plate throws you.
  *  crouch: the eye drops to `eye` over `blend` s; walking speed x `speed`; no sprint. Standing again needs room (`room` m above the feet).
@@ -41,9 +41,9 @@ export const PLAYER = {
  *          `cooldown` s after it ends before the next. `minSpeed`: slower than this is a crouch, not a slide.
  */
 export const MOVE = {
-  jump: { vy: 6, g: 20, steer: 0.55, climb: 0.4, buffer: 0.12, landSlow: 1 },
+  jump: { vy: 7.5, g: 20, steer: 0.55, climb: 0.4, buffer: 0.12, landSlow: 1 },
   crouch: { eye: 1.0, blend: 0.12, speed: 0.55, room: 1.9, aimDrop: 0.9 },
-  slide: { time: 0.75, eye: 0.85, cooldown: 0.6, minSpeed: 7, endSpeed: 0.5 },
+  slide: { time: 1.2, eye: 0.85, cooldown: 0.8, minSpeed: 7, endSpeed: 0.5 },
 };
 /** the eye's height above sea level: standing, crouched or sliding (`p.duck` is lazy: metres the eye has dropped) */
 export const eyeY = (p) => p.y + PLAYER.eye - (p.duck || 0);
@@ -1668,27 +1668,27 @@ for (const id of AMMO_LOAD_ORDER)
 
 // radius > 0 means a solid circular collider; blocksCell marks props that make a whole 2 m cell impassable for pathing.
 export const PROPS = {
-  crate: { radius: 0.78, blocksCell: true },
+  crate: { radius: 0.78, blocksCell: true, hop: 1.1 },
   crate2: { radius: 0.78, blocksCell: true, blocksSight: true }, // two stacked crates
   stall: { radius: 0.95, blocksCell: true }, // fish-market stall with an awning
   bollard: { radius: 0.22, blocksCell: false }, // mooring post
-  barrel: { radius: 0.5, blocksCell: false },
+  barrel: { radius: 0.5, blocksCell: false, hop: 0.9 },
   pillar: { radius: 0.62, blocksCell: true, blocksSight: true },
   lamppost: { radius: 0.3, blocksCell: false },
   lamp: { radius: 0, blocksCell: false },
   pod: { radius: 0, blocksCell: false },
   // Gate 2 set dressing
-  cart: { radius: 0.85, blocksCell: true }, // handcart / luggage trolley
+  cart: { radius: 0.85, blocksCell: true, hop: 1.0 }, // handcart / luggage trolley
   sack: { radius: 0.45, blocksCell: false }, // grain / salt sacks
   cradle: { radius: 0, blocksCell: false }, // a Vael cradle: a captive hung from the ceiling (nothing to bump into)
   feedpipe: { radius: 0, blocksCell: false }, // a grafting line's feeder hose: drops from the ceiling and runs `len` m along the floor at `yaw` (2026-11-27)
   rope: { radius: 0.3, blocksCell: false }, // coil of rope
-  table: { radius: 0.8, blocksCell: true },
+  table: { radius: 0.8, blocksCell: true, hop: 0.9 },
   shelf: { radius: 0.7, blocksCell: true, blocksSight: true },
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
   bellnode: { radius: 0.7, blocksCell: false }, // decor twin of the boss ring nodes
   // Episode 3, Batches D and E: the second half's own furniture
-  pew: { radius: 0.85, blocksCell: true }, // a church pew: 1.2 m of cover (rounds stop on it, creatures see over it)
+  pew: { radius: 0.85, blocksCell: true, hop: 1.2 }, // a church pew: 1.2 m of cover (rounds stop on it, creatures see over it)
   organ: { radius: 1.0, blocksCell: true, blocksSight: true }, // an organ case of pipes: a wall of bronze
   vat: { radius: 1.0, blocksCell: true }, // the Foundry's green-lit cauldron
   // the Loom's string frame: posts and taut gold cables (you walk through the cables' gap; the posts are thin)

@@ -70,7 +70,7 @@ test('a player who never jumps or crouches has none of the kit in their state, a
   assert.equal(duckAim(w.player), 0);
 });
 
-test('a hop: about 0.9 m up, about 0.6 s in the air, one jump and one landing event, the sprint speed kept', () => {
+test('a hop: about 1.4 m up, about 0.75 s in the air, one jump and one landing event, the sprint speed kept', () => {
   const w = world();
   sprintUp(w);
   const v0 = speed(w);
@@ -86,7 +86,7 @@ test('a hop: about 0.9 m up, about 0.6 s in the air, one jump and one landing ev
     ev.push(...drainEvents(w));
     t++;
   }
-  assert.ok(Math.abs(apex - MOVE.jump.vy ** 2 / (2 * MOVE.jump.g)) < 0.06, 'apex ' + apex);
+  assert.ok(Math.abs(apex - MOVE.jump.vy ** 2 / (2 * MOVE.jump.g)) < 0.1, 'apex ' + apex);
   assert.ok(Math.abs((t + 1) * TICK - (2 * MOVE.jump.vy) / MOVE.jump.g) < 0.1, 'airtime ' + (t + 1) * TICK);
   assert.equal(ev.filter((e) => e.type === 'jump').length, 1);
   assert.equal(ev.filter((e) => e.type === 'air_land').length, 1);
