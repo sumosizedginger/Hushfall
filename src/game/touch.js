@@ -64,6 +64,16 @@ export const TOUCH_LAYOUT = [
 ];
 /** every action the layout can press is one InputState knows (a test holds this) */
 export const TOUCH_ACTIONS = TOUCH_LAYOUT.map((b) => b.action);
+/**
+ * how a hint names an action for a player on the touch controls: "the AIM button". Actions with no button of their own (the numbered weapon keys,
+ * the next or last weapon) are reached through the GUNS button; anything else falls back to the action's own name.
+ */
+export function touchName(action) {
+  const b = TOUCH_LAYOUT.find((x) => x.action === action);
+  if (b) return b.id === 'pause' ? 'the pause button' : `the ${b.label} button`;
+  if (/^weapon/.test(action)) return 'the GUNS button';
+  return action;
+}
 
 /**
  * The layout in pixels for a screen. `safe` = the notch and home-bar insets in pixels { left, right, top, bottom }. A button is kept fully on the

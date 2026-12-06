@@ -2,10 +2,13 @@
 // actually has.
 import { prettyCode } from './bindings.js';
 import { padGlyph } from './gamepad.js';
+import { touchName } from './touch.js';
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1); // "The MAP button opens..." at the start of a sentence
 
 /** { bindings, padBindings, family, pad } -> one short paragraph: where the objective is, what Tab opens, how to pause */
-export function firstRunLine({ bindings = {}, padBindings = {}, family = 'xbox', pad = false } = {}) {
-  const k = pad ? (a) => padGlyph(padBindings[a]?.[0], family) : (a) => prettyCode(bindings[a]?.[0]);
+export function firstRunLine({ bindings = {}, padBindings = {}, family = 'xbox', pad = false, touch = false } = {}) {
+  const k = touch ? (a) => cap(touchName(a)) : pad ? (a) => padGlyph(padBindings[a]?.[0], family) : (a) => prettyCode(bindings[a]?.[0]);
   return `The line at the top is what to do next. ${k('map')} opens the Journal: the map, what you have read, and what each thing you pick up is for. ${k('pause')} pauses.`;
 }
 

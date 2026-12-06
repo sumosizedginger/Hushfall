@@ -240,7 +240,7 @@ const ui = new UI({
     g.afterTraining = thenPlay;
     startLevel({ mapId: 'TRAINING', difficulty: 'normal', seed: 1 });
   },
-  keyOf: (a) => keyNamer({ bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: g.padActive })(a),
+  keyOf: (a) => keyNamer(naming())(a),
   buyUpgrade: (track) => buyUpgrade(track),
   buyMod: (id) => buyModTier(id),
   continueGame: () => {
@@ -677,7 +677,7 @@ function showHint(events) {
   // one lesson at a time: at least 20 s of play between two (a hint the player already knows is marked without a word, at any time)
   const t = g.world.time,
     spaced = !(t - (g.hintAt ?? -99) < 20 && t >= (g.hintAt ?? -99));
-  const h = nextHint({ world: g.world, events, firing: g.input.down.has('fire'), down: g.input.down, seen: settings.hintsSeen, keyOf: ui.h.keyOf });
+  const h = nextHint({ world: g.world, events, firing: g.input.down.has('fire'), down: g.input.down, seen: settings.hintsSeen, keyOf: keyNamer(naming()) });
   if (!h || (!h.silent && !spaced)) return;
   settings.hintsSeen = { ...settings.hintsSeen, [h.id]: true };
   saveSettings(storage, settings);
@@ -857,7 +857,7 @@ function startLevel({
       legend,
       firstRun: first,
       mapId: g.mapId,
-      firstLine: first ? firstRunLine({ bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: g.padActive }) : '',
+      firstLine: first ? firstRunLine(naming()) : '',
     });
     if (card) ui.controls(card, 4000, first ? 24000 : 16000);
     if (first) {
@@ -1255,6 +1255,20 @@ function requestLock(fromClick = false) {
   } // a script-driven browser never asks for the pointer lock (it can hide and confine the real cursor; see lockpolicy.js)
   g.lockClick = fromClick;
   askLock(canvas, settings.rawMouse !== false, lockDenied);
+}
+
+/**
+ * what the player is playing with right now, for every text that names a control: the touch controls while they are up, the pad while it is the
+ * last thing used, otherwise the keyboard and mouse. The hints, the first-run line and the Use prompts all ask this one place.
+ */
+function naming() {
+  const touch = !!g.touchOn;
+  return { bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: !touch && !!g.padActive, touch };
+}
+/** the Use control's short name for a prompt: [E], [A] or [USE] */
+function useName() {
+  const n = naming();
+  return n.touch ? 'USE' : n.pad ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0]);
 }
 
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
@@ -2043,14 +2057,14 @@ function rangePanel() {
  */
 function doorPrompt(w) {
   const t = useTarget(w);
-  if (t?.mirrorId) return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] turn the mirror`;
+  if (t?.mirrorId) return `[${useName()}] turn the mirror`;
   if (t?.chimeProp)
     // a chime or the tree
-    return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
+    return `[${useName()}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
   if (t?.interlock && t.target === 0 && t.open <= 0.05 && lockBusy(w, t))
     return t.want
       ? 'The airlock is cycling: it opens by itself'
-      : `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] the airlock is cycling: it opens by itself when the air has settled`;
+      : `[${useName()}] the airlock is cycling: it opens by itself when the air has settled`;
   if (t?.breath && !t.secret) return t.open > 0.05 ? '' : 'It opens when the ship breathes in';
   if (t?.soundlock && !t.secret && t.target !== 1 && t.open <= 0.05 && w.noise && w.time - w.noise.t < t.soundlock.quiet)
     return 'The lock is listening: be quiet';
@@ -2060,7 +2074,7 @@ function doorPrompt(w) {
       t.key,
       keyMarks(w, g.keysAsked).some((m) => m.key === t.key),
     );
-  return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] open`;
+  return `[${useName()}] open`;
 }
 resize();
 ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
