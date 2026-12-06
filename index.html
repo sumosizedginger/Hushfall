@@ -8,6 +8,8 @@ html,body{margin:0;height:100%;background:#07080c;overflow:hidden;color:var(--pa
 canvas{display:block;width:100vw;height:100vh}
 #automap{position:fixed;inset:0;pointer-events:none;z-index:4}
 .hidden{display:none!important}
+#obs-panel{max-width:min(760px,92vw)}#obs-headline{font:700 20px/1.2 var(--serif);letter-spacing:.14em;color:var(--teal);margin:6px 0 4px}.obs-cols{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}.obs-cols>div{flex:1 1 260px}.obs-cols h3{margin:0 0 6px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}.obs-cols ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}button.obs-yes{border-left-color:var(--teal);background:linear-gradient(90deg,#3fffe03a,transparent 90%);color:var(--teal);font-weight:700}
+
 /* a cross of four ticks round a centre dot, near white with a dark outline, so it reads on bright and dark ground alike. src/game/crosshair.js sets data-style and the variables --xc (colour), --xk (size factor) and --xo (opacity) from the player's settings; sizes are in vh, so it does not shrink on a big screen. The states below keep their meanings on the new shape. */
 #cross{--c:var(--xc,#f4f1e8);--k:var(--xk,1);--th:max(2px,calc(.28vh*var(--k)));--tick:max(6px,calc(.9vh*var(--k)));--sp0:max(3px,calc(.42vh*var(--k)));--sp:var(--sp0);--dot:var(--th);--glow:0 0 0 transparent;position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(2*(var(--sp) + var(--tick)));height:calc(2*(var(--sp) + var(--tick)));transform:translate(-50%,-50%);pointer-events:none;opacity:var(--xo,.95);background:linear-gradient(var(--c),var(--c)) 50% 0/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 50% 100%/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 0 50%/var(--tick) var(--th) no-repeat,linear-gradient(var(--c),var(--c)) 100% 50%/var(--tick) var(--th) no-repeat,radial-gradient(circle closest-side,var(--c) 92%,transparent 100%) 50% 50%/var(--dot) var(--dot) no-repeat;filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(var(--glow))}
 #cross[data-style=cross]{--dot:0px}
@@ -320,6 +322,18 @@ body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}
 <div id="screen-crash" class="screen hidden"><div class="panel"><h2>SOMETHING BROKE</h2><div class="sub" id="crash-text"></div><pre id="crash-detail"></pre><button id="btn-crash-title">Back to the title</button><button id="btn-crash-copy">Copy the report</button></div></div>
 <div id="screen-journal" class="screen hidden map"><div id="journal-bar"><button id="btn-journal-map" class="on">Map</button><button id="btn-journal-objectives">Objectives</button><button id="btn-journal-log">Log <b id="journal-new"></b></button><button id="btn-journal-items">Items</button><button id="btn-journal-bestiary">Bestiary</button><span id="journal-title"></span><button id="btn-journal-close">Close (Tab)</button></div><div id="journal-objectives" class="jpage hidden"></div><div id="journal-log" class="jpage hidden"><div id="journal-list"></div><button id="btn-journal-record">The whole Record</button></div><div id="journal-items" class="jpage hidden"></div><div id="journal-bestiary" class="jpage hidden"></div></div>
 
+<div id="screen-observatory" class="screen hidden">
+  <div class="panel" id="obs-panel" role="dialog" aria-labelledby="obs-title">
+    <h2 id="obs-title"></h2>
+    <div id="obs-headline"></div>
+    <div class="sub" id="obs-lead"></div>
+    <div class="obs-cols"><div><h3>What is shared</h3><ul id="obs-sent"></ul></div><div><h3>What is never collected</h3><ul id="obs-never"></ul></div></div>
+    <p class="sub" id="obs-honest"></p>
+    <button id="btn-obs-yes" class="obs-yes"></button>
+    <button id="btn-obs-no"></button>
+    <p class="sub" id="obs-change"></p>
+  </div>
+</div>
 <div id="screen-title" class="screen hidden">
   <img id="title-art" alt=""><div class="rings"></div>
   <div class="panel">
@@ -495,6 +509,8 @@ SOFTWARE.</pre></div></details>
     </div>
     <div class="set-tab" data-tab="gameplay">
       <label>A one-line hint the first time something new matters <input id="set-hints" type="checkbox"></label>
+      <label>Share anonymous play data to help improve HUSHFALL (no personal data is collected) <input id="set-observatory" type="checkbox"></label>
+      <div class="sub" id="obs-setting-note"></div>
       <label>Keep a play log on this device (nothing is sent: you export it and send it yourself) <input id="set-playlog" type="checkbox"></label>
       <div class="row" id="playlog-row"><button id="btn-playlog-export">Export play log</button><button id="btn-playlog-copy">Copy</button><button id="btn-playlog-clear">Clear play log</button></div><div class="sub" id="playlog-note"></div>
       <label>Tab opens the Journal and pauses (off: a live map over the game) <input id="set-journalpause" type="checkbox"></label>

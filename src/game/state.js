@@ -84,6 +84,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     playlog: loadLog(storage),
     attempt: 0,
     attemptLogged: true,
+    attemptShared: true, // the anonymous summary of this attempt has gone to observatory.js (once per attempt)
     survey: null,
     stats: undefined,
     statsOff: undefined,

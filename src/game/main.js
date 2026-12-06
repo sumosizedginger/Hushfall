@@ -40,6 +40,7 @@ import { referenceRows } from './stats/schema.js';
 import { statsHtml, runCardHtml, deathLine } from './stats/page.js';
 import { seenKinds, bestiaryPage } from './bestiary.js';
 import { captionFor } from './captions.js';
+import { GameObservatory } from './observatory.js';
 import { firstRunLine, controlsCard } from './firstrun.js';
 import { creditsLines, creditsHeight, creditsState } from './credits.js';
 import { loadLog, saveLog, clearLog, addLevel, addSurvey, exportText, describe, addCrash } from './playlog.js';
@@ -83,6 +84,8 @@ const storage = (() => {
   }
 })();
 const store = new SaveStore(storage);
+const observatory = new GameObservatory({ storage, endpoint: import.meta.env.VITE_OBSERVATORY_URL || '', build: import.meta.env.VITE_OBSERVATORY_BUILD || 'web' });
+
 const { settings, notes: settingsNotes } = loadSettings(storage);
 
 const audio = new AudioEngine(settings);
@@ -235,6 +238,16 @@ const ui = new UI({
   keyOf: (a) => keyNamer({ bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: g.padActive })(a),
   buyUpgrade: (track) => buyUpgrade(track),
   buyMod: (id) => buyModTier(id),
+  obsEnabled: () => observatory.enabled,
+  obsSharing: () => observatory.sharing,
+  obsAnswer: async (yes) => {
+    await observatory.answer(yes);
+    ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
+  },
+  obsToggle: async (yes) => {
+    if (yes) await observatory.answer(true);
+    else await observatory.stop();
+  },
   continueGame: () => {
     g.replay = false;
     const r = loadFirstSave();
@@ -414,6 +427,7 @@ function applyComfort() {
 
 /* * one finished attempt at a map goes into the play log, if the player turned the log on (never twice for one attempt) */
 function logAttempt(outcome) {
+  shareAttempt(outcome);
   if (!settings.playLog || !g.world || g.attemptLogged) return;
   g.attemptLogged = true;
   const w = g.world,
@@ -434,6 +448,27 @@ function logAttempt(outcome) {
   });
   saveLog(storage, g.playlog);
   ui.playlogNote(describe(g.playlog));
+}
+/* * the anonymous summary of one finished attempt, only if the player said Yes (observatory.js decides; a No or no answer sends nothing) */
+function shareAttempt(outcome) {
+  if (!observatory.sharing || !g.world || g.attemptShared) return;
+  g.attemptShared = true;
+  const w = g.world,
+    p = w.player,
+    st = w.stats ?? {};
+  observatory.attempt({
+    map: g.mapId,
+    difficulty: g.difficulty,
+    outcome,
+    seconds: w.time,
+    kills: st.kills,
+    damageTaken: st.damageTaken,
+    secrets: st.secrets,
+    items: st.items,
+    deathAt: outcome === 'dead' ? [Math.floor(p.x / w.map.cell), Math.floor(p.z / w.map.cell)] : null,
+    frames: g.hist.stats(renderWidth()),
+    attempt: g.attempt,
+  });
 }
 function logMeta() {
   try {
@@ -780,6 +815,7 @@ function startLevel({
   }
   g.attempt++;
   g.attemptLogged = false;
+  g.attemptShared = false;
   g.hist.reset();
   g.survey = null; // a new attempt for the play log
   g.mode = 'playing';
@@ -1960,7 +1996,11 @@ function doorPrompt(w) {
   return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] open`;
 }
 resize();
-ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
+if (observatory.needsAsk) ui.show('observatory');
+else {
+  ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
+  observatory.flush();
+}
 // the next frame is scheduled BEFORE the body runs: no throw can end the page loop (errorlog.js)
 const frame = guardedFrame({ body: frameBody, schedule: (f) => requestAnimationFrame(f), onCrash: crash }).frame;
 requestAnimationFrame(frame);

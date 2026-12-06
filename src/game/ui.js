@@ -27,6 +27,7 @@ export const UNREAD_SHOW_MS = 8000;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
 import { describeNext, TRACKS, modRows, ammoCap } from '../engine/progress.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
+import { copy as obsCopy } from './observatory.js';
 import { ACTION_LABELS, SLOTS, prettyCode, legendText } from './bindings.js';
 import { PAD_ACTIONS, padGlyph } from './gamepad.js';
 import { ACTIONS } from '../engine/input.js';
@@ -117,6 +118,19 @@ export class UI {
       e.target.value = '';
       if (f) this.h.statsImport(f);
     };
+    $('obs-title').textContent = obsCopy.title;
+    $('obs-headline').textContent = obsCopy.headline;
+    $('obs-lead').textContent = obsCopy.lead;
+    $('obs-sent').innerHTML = obsCopy.sent.map((t) => `<li>${t}</li>`).join('');
+    $('obs-never').innerHTML = obsCopy.never.map((t) => `<li>${t}</li>`).join('');
+    $('obs-honest').textContent = obsCopy.honest;
+    $('btn-obs-yes').textContent = obsCopy.yes;
+    $('btn-obs-no').textContent = obsCopy.no;
+    $('obs-change').textContent = obsCopy.change;
+    $('obs-setting-note').textContent = obsCopy.lead + ' ' + obsCopy.change;
+    $('btn-obs-yes').onclick = () => this.h.obsAnswer(true);
+    $('btn-obs-no').onclick = () => this.h.obsAnswer(false);
+    $('set-observatory').onchange = (e) => this.h.obsToggle(e.target.checked);
     $('btn-record').onclick = () => this.h.openRecord('pause');
     $('btn-record-title').onclick = () => this.h.openRecord('title');
     $('btn-credits-title').onclick = () => this.h.openCredits();
@@ -369,6 +383,10 @@ export class UI {
     $('set-fov-val').textContent = fovLabel(v, a);
   }
   syncSettings(s) {
+    const obsOn = !!this.h.obsEnabled?.();
+    $('set-observatory').checked = !!this.h.obsSharing?.();
+    $('set-observatory').closest('label').style.display = obsOn ? '' : 'none';
+    $('obs-setting-note').style.display = obsOn ? '' : 'none';
     $('set-playlog').checked = !!s.playLog;
     $('set-autoquality').checked = s.autoQuality !== false;
     $('set-textsize').value = s.textSize ?? 'normal';
@@ -464,6 +482,7 @@ export class UI {
     this.shownAt = performance.now();
     if (!name) return;
     $('screen-' + name).classList.remove('hidden');
+    if (name === 'observatory') $('btn-obs-yes').focus();
     if (name === 'title') {
       $('btn-continue').style.display = data.canContinue ? '' : 'none';
       $('btn-continue').textContent = (data.canContinue && this.h.continueLabel?.()) || 'Continue';
