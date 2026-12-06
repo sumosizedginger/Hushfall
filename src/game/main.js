@@ -759,6 +759,16 @@ addEventListener('keydown', () => (g.lastInput = 'key'), { capture: true });
     else await goFullscreen(window);
     $id('btn-fullscreen').textContent = document.fullscreenElement ? 'Leave fullscreen' : 'Play fullscreen';
   };
+  // on a phone or tablet, the first tap on a title-screen button also goes fullscreen and sideways (a browser only allows it inside a tap)
+  if (plan.touchDevice && plan.fullscreenButton)
+    $id('screen-title').addEventListener(
+      'click',
+      (e) => {
+        if (document.fullscreenElement || e.target.closest?.('#btn-fullscreen') || !e.target.closest?.('button')) return;
+        goFullscreen(window);
+      },
+      { capture: true },
+    );
   document.addEventListener('fullscreenchange', () => {
     $id('btn-fullscreen').textContent = document.fullscreenElement ? 'Leave fullscreen' : 'Play fullscreen';
     resize();

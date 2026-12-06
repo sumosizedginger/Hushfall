@@ -307,6 +307,14 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #a2hs-hint{max-width:430px;margin:10px 0;padding:10px 14px;border:1px solid var(--bronze);background:#0009;line-height:1.45;font-size:13px}#a2hs-hint button{width:auto;padding:3px 12px;margin:8px 0 0;font-size:.88em}
 #touch-ui{position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none}
 #touch-ui.on{pointer-events:auto}
+/* the game picture never zooms or pans under a finger (Chrome's "force enable zoom" ignores user-scalable=no; touch-action still holds) */
+#c,#touch-ui,#hud,#minimap{touch-action:none}
+/* a phone held sideways is ~350 px tall: the title column scrolls instead of running off the bottom edge (2026-12-06, the owner's S24) */
+@media (pointer:coarse),(max-height:520px){#screen-title{align-items:flex-start}#screen-title .panel{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-self:stretch;padding:10px 0 calc(16px + var(--sa-b))}}
+/* desktop-only text is hidden while the touch controls are up: the key legend and the pointer-lock line */
+body.touch-ui #controls-card,body.touch-ui #hint{display:none!important}
+@media (pointer:coarse) and (hover:none){#screen-title .legend{display:none}}
+body.touch-ui #minimap{width:clamp(80px,26vh,140px);top:calc(52px + var(--sa-t))}
 #touch-ui .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d0aa;background:#0d0f14;color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 clamp(9px,1.7vh,14px)/1 var(--ui);letter-spacing:.08em;text-shadow:1px 1px 0 #000;transform:translate(-50%,-50%);opacity:var(--tk-op,.6);pointer-events:none}
 #touch-ui .tb.down{background:#123030;border-color:var(--teal);color:var(--teal);opacity:1}
 #touch-ui .tb.latched{border-color:var(--bronze);color:var(--bronze);opacity:1}
