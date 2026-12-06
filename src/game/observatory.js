@@ -9,9 +9,25 @@ import { emptyConsent, grant, withdraw, anyGranted, POLICY } from '../../observa
 import { compress } from '../../observatory/replay/codec.js';
 
 export const OBS_KEY = 'hushfall.observatory';
+export const AGREE_KEY = 'hushfall.agreement';
+/** bump when the terms change: every player is asked again (the data choice is only re-asked if it is itself undecided or its policy changed) */
+export const TERMS_VERSION = '2026-12-06.1';
 
 /** the words the consent screen and the settings row show. One place, so the tests can hold them to the truth. */
 export const copy = {
+  termsTitle: 'BEFORE YOU PLAY',
+  termsHead: 'TERMS OF PLAY',
+  terms: [
+    'HUSHFALL is free to play for yourself, in this browser.',
+    'The code is open source (MIT). The game itself, its maps, art, sound and story, belong to their maker: do not sell or re-upload them as your own.',
+    'It is provided as it is, with no promise it is free of bugs. Saves and settings stay on your device.',
+    'There is no account, no advertising and nothing to buy.',
+  ],
+  termsNote: 'Your privacy: NO PERSONAL DATA IS COLLECTED. There is no account, and the game does not ask who you are.',
+  declined: 'HUSHFALL cannot be played without agreeing to these terms. Change your mind any time: press Agree.',
+  agree: 'Agree and play',
+  decline: 'I do not agree',
+  dataHead: 'ONE OPTIONAL CHOICE',
   title: 'HELP IMPROVE HUSHFALL',
   headline: 'NO PERSONAL DATA IS COLLECTED.',
   lead: 'Only anonymous numbers about how a map went, used for one thing: making the game better.',
@@ -30,10 +46,27 @@ export const copy = {
   ],
   honest:
     'Like any website, the network that delivers a page can see that you connected. HUSHFALL itself does not record that, and the numbers above carry nothing that points to you. Choose either way and the game plays exactly the same.',
-  yes: 'Yes, share anonymous play data',
-  no: 'No thanks',
+  yes: 'Agree and play, and share anonymous play data',
+  no: 'Agree and play, without sharing',
   change: 'You can change your mind at any time in Settings > Gameplay. Turning it off deletes what was waiting to be sent and the random number that grouped your plays.',
 };
+
+/** has this player agreed to the CURRENT terms? (a missing, unreadable or older record means no) */
+export function hasAgreed(storage) {
+  try {
+    return JSON.parse(storage?.getItem(AGREE_KEY) ?? 'null')?.version === TERMS_VERSION;
+  } catch {
+    return false;
+  }
+}
+export function saveAgreement(storage, now = new Date().toISOString()) {
+  try {
+    storage?.setItem(AGREE_KEY, JSON.stringify({ version: TERMS_VERSION, at: now.slice(0, 10) }));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /** a consent record in storage -> { consent, decided }. Anything unreadable is "not decided, nothing granted". */
 export function loadObservatory(storage) {

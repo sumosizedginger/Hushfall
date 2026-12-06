@@ -40,7 +40,7 @@ import { referenceRows } from './stats/schema.js';
 import { statsHtml, runCardHtml, deathLine } from './stats/page.js';
 import { seenKinds, bestiaryPage } from './bestiary.js';
 import { captionFor } from './captions.js';
-import { GameObservatory } from './observatory.js';
+import { GameObservatory, hasAgreed, saveAgreement } from './observatory.js';
 import { firstRunLine, controlsCard } from './firstrun.js';
 import { creditsLines, creditsHeight, creditsState } from './credits.js';
 import { loadLog, saveLog, clearLog, addLevel, addSurvey, exportText, describe, addCrash } from './playlog.js';
@@ -240,9 +240,11 @@ const ui = new UI({
   buyMod: (id) => buyModTier(id),
   obsEnabled: () => observatory.enabled,
   obsSharing: () => observatory.sharing,
-  obsAnswer: async (yes) => {
-    await observatory.answer(yes);
+  obsAgree: async (share) => {
+    saveAgreement(storage);
+    if (share !== null && observatory.needsAsk) await observatory.answer(share === true);
     ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
+    observatory.flush();
   },
   obsToggle: async (yes) => {
     if (yes) await observatory.answer(true);
@@ -1996,7 +1998,7 @@ function doorPrompt(w) {
   return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] open`;
 }
 resize();
-if (observatory.needsAsk) ui.show('observatory');
+if (!hasAgreed(storage) || observatory.needsAsk) ui.show('observatory', { ask: observatory.needsAsk });
 else {
   ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
   observatory.flush();

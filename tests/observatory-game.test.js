@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { GameObservatory, summaryOf, copy, loadObservatory, localQueueStorage, OBS_KEY } from '../src/game/observatory.js';
+import { GameObservatory, summaryOf, copy, loadObservatory, localQueueStorage, OBS_KEY, hasAgreed, saveAgreement, AGREE_KEY, TERMS_VERSION } from '../src/game/observatory.js';
 import { decompress } from '../observatory/replay/codec.js';
 import { handle, resetForTests } from '../observatory/worker/src/handler.js';
 
@@ -133,16 +133,37 @@ test('the words: NO PERSONAL DATA IS COLLECTED is the headline, the lists are ho
   assert.match(copy.change, /Settings/);
   const html = fs.readFileSync('index.html', 'utf8'),
     ui = fs.readFileSync('src/game/ui.js', 'utf8');
-  for (const id of ['screen-observatory', 'obs-headline', 'btn-obs-yes', 'btn-obs-no', 'set-observatory']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['screen-observatory', 'obs-headline', 'obs-terms', 'btn-obs-yes', 'btn-obs-no', 'btn-obs-agree', 'btn-obs-decline', 'set-observatory']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /class="obs-yes"/);
-  assert.match(ui, /btn-obs-yes'\)\.focus\(\)/, 'Yes has the focus, so Enter is the one-click answer');
+  assert.match(ui, /\$\(ask \? 'btn-obs-yes' : 'btn-obs-agree'\)\.focus\(\)/, 'the agreeing answer has the focus, so Enter is the one-click answer');
   assert.ok(html.indexOf('id="btn-obs-yes"') < html.indexOf('id="btn-obs-no"'));
 });
 
 test('main.js asks before the title, only when enabled, and shares only through observatory.attempt', () => {
   const m = fs.readFileSync('src/game/main.js', 'utf8');
-  assert.match(m, /if \(observatory\.needsAsk\) ui\.show\('observatory'\)/);
+  assert.match(m, /if \(!hasAgreed\(storage\) \|\| observatory\.needsAsk\) ui\.show\('observatory'/);
   assert.match(m, /if \(!observatory\.sharing/);
   assert.equal((m.match(/observatory\.attempt\(/g) || []).length, 1);
   assert.match(m, /VITE_OBSERVATORY_URL \|\| ''/, 'dormant unless the build names an endpoint');
+});
+
+test('the terms gate: not agreed means asked; agreeing is remembered per terms version; an older version asks again; junk means not agreed', () => {
+  const st = fakeStorage();
+  assert.equal(hasAgreed(st), false);
+  saveAgreement(st, '2026-12-06T10:00:00Z');
+  assert.equal(hasAgreed(st), true);
+  assert.deepEqual(JSON.parse(st.getItem(AGREE_KEY)), { version: TERMS_VERSION, at: '2026-12-06' }, 'a version and a DAY, nothing else');
+  st.setItem(AGREE_KEY, JSON.stringify({ version: 'old', at: '2020-01-01' }));
+  assert.equal(hasAgreed(st), false);
+  for (const bad of ['{nope', 'null', '5']) (st.m.set(AGREE_KEY, bad), assert.equal(hasAgreed(st), false));
+});
+
+test('the two parts are separate: the terms are required, the data choice is not tied to them (declining sharing still lets you play)', () => {
+  const m = fs.readFileSync('src/game/main.js', 'utf8'),
+    ui = fs.readFileSync('src/game/ui.js', 'utf8');
+  assert.match(m, /obsAgree: async \(share\) =>[\s\S]*?saveAgreement\(storage\);[\s\S]*?ui\.show\('title'/, 'both buttons that agree go on to the title');
+  assert.match(ui, /btn-obs-no'\)\.onclick = \(\) => this\.h\.obsAgree\(false\)/);
+  assert.doesNotMatch(ui, /btn-obs-decline'\)\.onclick[^;]*obsAgree/, 'declining the terms never reaches the title');
+  assert.match(copy.termsNote, /NO PERSONAL DATA IS COLLECTED/);
+  assert.match(copy.no, /without sharing/);
 });
