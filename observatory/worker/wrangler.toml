@@ -1,0 +1,14 @@
+# Mirrors what is deployed on Cloudflare (the Worker was created through the Cloudflare API on 2026-12-06; see DEPLOYED.json).
+# Free plan only. No secrets live here: this Worker has NO admin endpoints and needs none (the owner talks to D1 through Cloudflare's own authentication).
+name = "hushfall-observatory"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://sumosizedginger.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hushfall-observatory"
+database_id = "ddfbb34e-0564-4307-8121-bd55816320a2"

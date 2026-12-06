@@ -1,0 +1,9 @@
+{
+  "worker": "hushfall-observatory",
+  "url": "https://hushfall-observatory.hushfall.workers.dev",
+  "d1": { "name": "hushfall-observatory", "id": "ddfbb34e-0564-4307-8121-bd55816320a2" },
+  "deployedAt": "2026-12-06",
+  "normalizedBundleSha256": "b3c230f231191e62467b3f430f506bda4963c5fdc45a4ffe07dce5f6a32d0038",
+  "how": "sha256 of dist/worker.js with block comments, line comments and all whitespace removed; the same normalisation applied to Cloudflare's stored copy gave the same hash",
+  "plan": "Workers Free, D1 Free. No R2, no KV, no paid binding."
+}

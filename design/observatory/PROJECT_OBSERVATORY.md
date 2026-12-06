@@ -11,22 +11,20 @@ played, so the game can be balanced from real play, bugs can be replayed exactly
 The game keeps working if every part of it is switched off. Cloudflare's free tier is a temporary mailbox; the permanent copy lives on the
 owner's own computer.
 
-## Where we are (2026-12-05)
+## Where we are (2026-12-06)
 
 | Phase | What | Status |
 |---|---|---|
-| 0 | Audit of the repo, privacy promises, Cloudflare account and free-tier limits | **DONE**: `IMPLEMENTATION_AUDIT.md`, `ZERO_BUDGET_POLICY.md` |
-| 0 | Risk register and threat model | **DONE (draft)**: `SECURITY_AND_THREAT_MODEL.md` |
-| 0 | Proof that a recorded command stream replays to the same world | **TESTED in node** on 3 maps (probe, below); the test file comes with phase 1 |
-| 1 | Data contract v1 (batch envelope, recording format, consent record) | PROPOSED, designed in `ARCHITECTURE.md` |
-| 1 | Recorder + replayer + divergence report (`observatory/`), pure, no network | PROPOSED, next |
-| 2 | Consent screens and settings, local queue, upload client | PROPOSED, needs decision 1 below |
-| 3 | Worker + D1 (separate project, `observatory/worker/`), local emulation tests | PROPOSED |
-| 4 | Archive tool, dataset exports, dashboard, agent reports | PROPOSED |
-| 5 | Provision on Cloudflare, deploy the game with the SDK | **NOT AUTHORISED**: needs the owner's yes |
+| 0 | Audit, privacy promises, Cloudflare account and free-tier limits, risk register | **DONE**: `IMPLEMENTATION_AUDIT.md`, `ZERO_BUDGET_POLICY.md`, `SECURITY_AND_THREAT_MODEL.md` |
+| 1 | Recording codec (lossless), recorder, deterministic replayer, divergence locator (`observatory/replay`, `adapters`) | **IMPLEMENTED + TESTED in node**: `tests/observatory-replay.test.js`, 9 tests, 3 maps replay exactly |
+| 3 | Ingestion Worker + D1 schema (`observatory/worker`) | **IMPLEMENTED + TESTED**: `tests/observatory-worker.test.js`, 17 tests incl. adversarial cases; three safeguards mutation-checked |
+| 3 | Provisioned on Cloudflare Free (Worker, D1, workers.dev address) and smoke-tested live | **DONE 2026-12-06**: `CLOUD_DEPLOYMENT.md` |
+| 2 | Consent screens, settings, local queue, uploader; the hook lines in `src/game/main.js` | PROPOSED, **next** (decisions below are settled) |
+| 2 | One real browser recording replayed in node (proves cross-engine determinism) | PROPOSED; needs a Chrome job and the owner's named yes |
+| 4 | Archive tool (`obs:sync`), dataset exports, dashboard, agent reports | PROPOSED |
+| 5 | Ship the SDK in the public game | **NOT AUTHORISED** until the consent screens exist and the owner says so |
 
-Nothing has been created on Cloudflare. Nothing under `src/` has been changed. The account is empty (no Workers, no D1 databases) and the
-connection cannot read billing (403 on subscriptions), so it cannot be used to turn on a paid plan by accident.
+Nothing under `src/` has been changed. The public game does not call the Worker.
 
 ## The proof that makes the replay half possible
 
@@ -44,20 +42,20 @@ a browser replays in node, or in another browser. The sim uses `dmath.js` to kee
 otherwise, so it should hold, but it is unproven until a real browser recording is replayed. That is the first test of phase 2.
 A human's commands are noisier than a bot's, so the real size and compression ratio are unknown until a human session is recorded.
 
-## Decisions I need from the owner (in order; the first one blocks the most)
+## Decisions (settled by the owner, 2026-12-06)
 
-1. **Consent and the existing promise.** HUSHFALL currently tells players it sends nothing anywhere (`index.html`, `design/store/AGE_RATING.md`,
-   `design/store/TESTERS.md`, the play-log setting). Shipping this changes that sentence, so every one of those must change on the same day,
-   and the existing local play log must never be uploaded retroactively (it is not: separate store, separate key). Do you accept that the
-   first-run screen asks the question, defaulting to NO on all three tiers?
-2. **Commercial tier gating.** My recommendation: build all three tiers, but ship the third (commercial licensing of recordings) switched off
-   by a remote flag and a build flag until a qualified lawyer has read `PRIVACY_AND_CONSENT.md`. Reasons: you will be selling behavioural data
-   of people who may be minors in many countries (COPPA, GDPR Art. 8 and the UK Children's Code are the first things a lawyer will raise), and
-   the game has a teen rating. Collection for tiers 1 and 2 can start sooner. OK?
-3. **Age handling.** Recommendation: tier 3 is offered only after an explicit "I am 18 or older" confirmation; below that, tiers 1 and 2 only,
-   and tier 2 only where the region's digital-consent age is met (default: ask for 16+ for tier 2 until a lawyer says otherwise). OK?
-4. **Provisioning.** Creating one Worker and one D1 database on the free plan is reversible and costs $0. I will not do it until you say so.
-5. **Where the permanent archive lives.** Default proposed: `D:\HushfallObservatory\` (outside the repo so data can never be committed).
+1. **Consent default.** The owner asked for default-yes. A pre-ticked box, or collecting before any click, is not valid consent (GDPR, ePrivacy and
+   the brief's own rule), so the build does this instead: the first-run screen asks in plain words and the **"Yes, share"** button is the highlighted
+   primary choice (one click, nothing to find); nothing is collected, queued or sent until that click, and "No thanks" is equally visible and costs the
+   player nothing. Tiers are separate: one Yes covers `basic` and `research`; `commercial` is never offered while its flag is off. Withdrawal is one
+   click in Settings. Dropping this to silent opt-out would also change the sentence the game tells players, and I will not do that without being told twice.
+2. **Commercial tier.** Built, switched OFF (`commercialEnabled = '0'` in D1, and the client never offers it). For now the data is the owner's own
+   research data. Turning it on later needs the lawyer review in `PRIVACY_AND_CONSENT.md`.
+3. **Age gate.** None, by the owner's decision: nothing personal is collected, everything is anonymous. Caveat recorded for the later legal review:
+   anonymous is not the same as non-personal under GDPR/COPPA (a persistent random contributor id plus behaviour can count), so the contributor id is
+   rotatable, never derived from the device, and the commercial tier stays off. No age question is asked in v1.
+4. **Provisioning.** Done: see `CLOUD_DEPLOYMENT.md`.
+5. **Archive location.** `D:\HushfallObservatory\` (outside the repo).
 
 ## Commands (they exist when their phase lands; none exist yet)
 

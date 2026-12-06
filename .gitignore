@@ -23,3 +23,11 @@ review/visual/
 review/art assets to refine/
 # Art Gate 0 evidence (2026-10-31): pictures and the capture tools' index files, regenerated on demand (design/ART_GATE0_EVIDENCE.md)
 review/art-gate0/
+
+# PROJECT OBSERVATORY: never commit player data, secrets or local archives
+observatory/**/.dev.vars
+observatory/**/*.sqlite
+observatory/**/*.sqlite3
+observatory/**/*.obs
+observatory/archive/
+observatory/**/.wrangler/
