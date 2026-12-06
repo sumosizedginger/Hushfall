@@ -243,12 +243,14 @@ const ui = new UI({
   obsAgree: async (share) => {
     saveAgreement(storage);
     if (share !== null && observatory.needsAsk) await observatory.answer(share === true);
+    ui.syncSettings(settings);
     ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
     observatory.flush();
   },
   obsToggle: async (yes) => {
     if (yes) await observatory.answer(true);
     else await observatory.stop();
+    ui.syncSettings(settings);
   },
   continueGame: () => {
     g.replay = false;

@@ -164,6 +164,6 @@ test('the two parts are separate: the terms are required, the data choice is not
   assert.match(m, /obsAgree: async \(share\) =>[\s\S]*?saveAgreement\(storage\);[\s\S]*?ui\.show\('title'/, 'both buttons that agree go on to the title');
   assert.match(ui, /btn-obs-no'\)\.onclick = \(\) => this\.h\.obsAgree\(false\)/);
   assert.doesNotMatch(ui, /btn-obs-decline'\)\.onclick[^;]*obsAgree/, 'declining the terms never reaches the title');
-  assert.match(copy.termsNote, /NO PERSONAL DATA IS COLLECTED/);
+  assert.match(copy.headline, /NO PERSONAL DATA IS COLLECTED/);
   assert.match(copy.no, /without sharing/);
 });

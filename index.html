@@ -8,7 +8,7 @@ html,body{margin:0;height:100%;background:#07080c;overflow:hidden;color:var(--pa
 canvas{display:block;width:100vw;height:100vh}
 #automap{position:fixed;inset:0;pointer-events:none;z-index:4}
 .hidden{display:none!important}
-#obs-panel{max-width:min(760px,92vw)}#obs-headline{font:700 20px/1.2 var(--serif);letter-spacing:.14em;color:var(--teal);margin:6px 0 4px}.obs-cols{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}.obs-cols>div{flex:1 1 260px}.obs-cols h3{margin:0 0 6px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}.obs-cols ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}#obs-panel h3{margin:10px 0 4px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}#obs-terms{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}#obs-declined{color:var(--brass)}button.obs-yes{border-left-color:var(--teal);background:linear-gradient(90deg,#3fffe03a,transparent 90%);color:var(--teal);font-weight:700}
+#obs-panel{max-width:min(760px,92vw)}#obs-actions{position:sticky;bottom:-26px;margin:8px -34px -26px;padding:8px 34px 14px;background:#0c0f14;border-top:1px solid #2e3a3c}#obs-headline{font:700 20px/1.2 var(--serif);letter-spacing:.14em;color:var(--teal);margin:6px 0 4px}.obs-cols{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}.obs-cols>div{flex:1 1 260px}.obs-cols h3{margin:0 0 6px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}.obs-cols ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}#obs-panel h3{margin:10px 0 4px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}#obs-terms{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}#obs-declined{color:var(--brass)}button.obs-yes{border-left-color:var(--teal);background:linear-gradient(90deg,#3fffe03a,transparent 90%);color:var(--teal);font-weight:700}
 
 /* a cross of four ticks round a centre dot, near white with a dark outline, so it reads on bright and dark ground alike. src/game/crosshair.js sets data-style and the variables --xc (colour), --xk (size factor) and --xo (opacity) from the player's settings; sizes are in vh, so it does not shrink on a big screen. The states below keep their meanings on the new shape. */
 #cross{--c:var(--xc,#f4f1e8);--k:var(--xk,1);--th:max(2px,calc(.28vh*var(--k)));--tick:max(6px,calc(.9vh*var(--k)));--sp0:max(3px,calc(.42vh*var(--k)));--sp:var(--sp0);--dot:var(--th);--glow:0 0 0 transparent;position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(2*(var(--sp) + var(--tick)));height:calc(2*(var(--sp) + var(--tick)));transform:translate(-50%,-50%);pointer-events:none;opacity:var(--xo,.95);background:linear-gradient(var(--c),var(--c)) 50% 0/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 50% 100%/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 0 50%/var(--tick) var(--th) no-repeat,linear-gradient(var(--c),var(--c)) 100% 50%/var(--tick) var(--th) no-repeat,radial-gradient(circle closest-side,var(--c) 92%,transparent 100%) 50% 50%/var(--dot) var(--dot) no-repeat;filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(var(--glow))}
@@ -335,12 +335,14 @@ body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}
       <div class="obs-cols"><div><h3>What is shared</h3><ul id="obs-sent"></ul></div><div><h3>What is never collected</h3><ul id="obs-never"></ul></div></div>
       <p class="sub" id="obs-honest"></p>
     </div>
-    <button id="btn-obs-yes" class="obs-yes"></button>
-    <button id="btn-obs-no"></button>
-    <button id="btn-obs-agree" class="obs-yes"></button>
-    <button id="btn-obs-decline"></button>
-    <p class="sub" id="obs-declined"></p>
     <p class="sub" id="obs-change"></p>
+    <div id="obs-actions">
+      <button id="btn-obs-yes" class="obs-yes"></button>
+      <button id="btn-obs-no"></button>
+      <button id="btn-obs-agree" class="obs-yes"></button>
+      <button id="btn-obs-decline"></button>
+      <p class="sub" id="obs-declined"></p>
+    </div>
   </div>
 </div>
 <div id="screen-title" class="screen hidden">

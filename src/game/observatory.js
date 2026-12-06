@@ -23,7 +23,7 @@ export const copy = {
     'It is provided as it is, with no promise it is free of bugs. Saves and settings stay on your device.',
     'There is no account, no advertising and nothing to buy.',
   ],
-  termsNote: 'Your privacy: NO PERSONAL DATA IS COLLECTED. There is no account, and the game does not ask who you are.',
+  termsNote: 'There is no account, and the game never asks who you are.',
   declined: 'HUSHFALL cannot be played without agreeing to these terms. Change your mind any time: press Agree.',
   agree: 'Agree and play',
   decline: 'I do not agree',
