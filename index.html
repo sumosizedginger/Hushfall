@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0d0f14">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HUSHFALL">
 <link rel="icon" href="data:,"><title>HUSHFALL</title>
 <style>
 :root{--ink:#0d0f14;--slate:#2b3a3f;--teal:#3fffe0;--bronze:#d9a04c;--oil:#c9a227;--paper:#e8e2d0;--red:#b8322a;--brass:#7a6232;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}          /* look polish 8: the reading face is a condensed sans the system already has (no font file ships) */
@@ -295,6 +299,32 @@ body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}
 #survey{margin-top:12px;text-align:left}#survey h3{margin:0 0 6px}#survey .q{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;font-size:13px;color:#c4d4d0}#survey .q span{flex:1}#survey .q button{padding:2px 9px;font-size:12px;margin:0 0 0 4px}#survey .q button.on{background:var(--brass);color:#07080c}#survey-note{width:100%;margin-top:6px;box-sizing:border-box;background:#0d0f14;color:#c4d4d0;border:1px solid var(--slate);padding:5px 8px;font:inherit;font-size:12px}#testers-box{max-width:430px;margin-top:8px;font-size:12px;color:#9fb4b0}#testers-box p{margin:6px 0}
 #screen-credits{background:#05060a;overflow:hidden;cursor:pointer}#credits-roll{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;will-change:transform}#credits-roll div{overflow:hidden;white-space:nowrap}#credits-roll .c-title{font-size:48px;letter-spacing:.24em;color:var(--brass);font-weight:700}#credits-roll .c-role{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}#credits-roll .c-name{font-size:19px;color:#e6efec}#credits-roll .c-text{font-size:15px;color:#c4d4d0}#credits-roll .c-small{font-size:13px;color:#8fa6a2;white-space:normal}#credits-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#5c716d}
 #saved-line{margin:0 0 14px;line-height:1.45}
+/* PHONES AND TABLETS (design/MOBILE_PLAN.md). Generic on purpose: any new full-screen panel (a consent or terms screen, say) that uses .screen/.panel picks all of this up. */
+:root{--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-action:manipulation;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+#btn-fullscreen{margin-top:8px}
+#a2hs-hint{max-width:430px;margin:10px 0;padding:10px 14px;border:1px solid var(--bronze);background:#0009;line-height:1.45;font-size:13px}#a2hs-hint button{width:auto;padding:3px 12px;margin:8px 0 0;font-size:.88em}
+#touch-ui{position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none}
+#touch-ui.on{pointer-events:auto}
+#touch-ui .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d0aa;background:#0d0f14;color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 clamp(9px,1.7vh,14px)/1 var(--ui);letter-spacing:.08em;text-shadow:1px 1px 0 #000;transform:translate(-50%,-50%);opacity:var(--tk-op,.6);pointer-events:none}
+#touch-ui .tb.down{background:#123030;border-color:var(--teal);color:var(--teal);opacity:1}
+#touch-ui .tb.latched{border-color:var(--bronze);color:var(--bronze);opacity:1}
+#touch-ui .tb[data-id=fire]{border-color:#e0583aaa}
+#touch-ui .stick{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d066;background:#0d0f1466;transform:translate(-50%,-50%);display:none;pointer-events:none}
+#touch-ui .stick.knob{background:#e8e2d055;border-color:#e8e2d0aa}
+body.touch-ui #cross-note{top:calc(50% + 24px)}
+/* with fingers on both sides of the picture the health, armour and ammunition bar sits in the middle, smaller, between the thumbs */
+body.touch-ui #hud{left:calc(var(--sa-l) + 24%);right:calc(var(--sa-r) + 24%);padding:4px 6px calc(4px + var(--sa-b));gap:4px 8px;justify-content:center}
+body.touch-ui #hud .stat{min-width:0;padding:2px 8px 2px 6px}
+body.touch-ui #hud .stat b{font-size:clamp(18px,4.4vh,28px)}
+body.touch-ui #hud .stat small{font-size:clamp(8px,2vh,11px)}
+body.touch-ui #hud #hud-weapons,body.touch-ui #hud .side{display:none}
+body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
+@media (pointer:coarse){button,.set-tab-btn,select,input[type=checkbox]{min-height:44px}input[type=checkbox]{min-width:44px}input[type=range]{min-height:32px}.panel label{padding:4px 0}}
+@media (max-height:520px){.panel{padding-top:10px;padding-bottom:10px}h1,h2{margin-top:2px;margin-bottom:4px}.screen .sub{margin-bottom:8px}#screen-title h1{font-size:clamp(34px,11vh,70px)}#screen-title .sub{margin:6px 0 12px}#screen-title #difficulty-note{min-height:0}#screen-title .legend{margin-top:10px}}
+@media (max-width:760px){.panel{max-width:96vw}#screen-title{padding-left:calc(4vw + var(--sa-l));padding-right:calc(4vw + var(--sa-r))}.set-tabs{gap:3px}.set-tab-btn{padding:6px 6px;font-size:.84em}}
+.screen{padding-left:var(--sa-l);padding-right:var(--sa-r);padding-top:var(--sa-t);padding-bottom:var(--sa-b)}
 </style></head>
 <body data-screen="">
 <canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="charge"><i></i></div>
@@ -302,6 +332,7 @@ body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}
 <div id="range-hud" class="hidden"></div>
 <div id="captions" class="hidden"></div>
 <div id="cine" class="hidden"><div id="cine-top"></div><div id="cine-bottom"></div><div id="cine-sub"><b id="cine-who"></b><span id="cine-text"></span></div><div id="cine-fade"></div><div id="cine-hint">Enter or Esc to skip</div></div>
+<div id="touch-ui"></div>
 <div id="hud" class="hidden">
   <div class="stat"><b id="hud-hp">100</b><small>HEALTH</small></div>
   <div class="stat"><b id="hud-armor">0</b><small>ARMOR</small></div>
@@ -333,6 +364,8 @@ body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}
     <button id="btn-again">Again, on Hard, with the guns you finished with</button>
     <button id="btn-maps">Maps you have finished</button>
     <button id="btn-training">Training yard</button>
+    <button id="btn-fullscreen" class="hidden">Play fullscreen</button>
+    <div id="a2hs-hint" class="hidden"><span id="a2hs-text"></span><br><button id="btn-a2hs-ok">Got it</button></div>
     <button id="btn-credits-title">Credits</button>
     <details id="testers-box"><summary>For testers</summary><p>This is a release candidate, and nobody outside its maker has played it end to end: the numbers are first guesses and you are the first real test of them. Play a few maps on a difficulty you are comfortable with; why you stopped is the most useful thing you can tell us.</p><p>Settings has an opt-in <b>play log</b> kept on this device only (which maps, how each ended, how long, damage taken, how smoothly it ran, and five optional answers after each map). Nothing is sent: when you are done press <b>Export play log</b> and send the file to whoever gave you this link. A crash shows a Copy button: paste what it copies.</p></details>
     <details id="credits-box"><summary>Credits and licences</summary><div class="credits"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesized, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
@@ -458,6 +491,12 @@ SOFTWARE.</pre></div></details>
       <label>Aim assist <input id="set-padassist" type="range" min="0" max="1" step="0.05"></label>
       <label>Vibration <input id="set-padvib" type="checkbox"></label>
       <label>Button symbols <select id="set-padglyph"><option value="auto">Automatic</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
+      <label>On-screen touch controls <select id="set-touchui"><option value="auto">Automatic (on a phone or tablet)</option><option value="on">Always on</option><option value="off">Off</option></select></label>
+      <label>Touch button size <input id="set-touchsize" type="range" min="0.6" max="1.6" step="0.05"></label>
+      <label>Touch button opacity <input id="set-touchopacity" type="range" min="0.2" max="1" step="0.05"></label>
+      <label>Touch look speed <input id="set-touchlook" type="range" min="0.3" max="3" step="0.05"></label>
+      <label>Invert touch look Y <input id="set-touchinvert" type="checkbox"></label>
+      <label>Left-handed layout (stick on the right) <input id="set-touchhand" type="checkbox"></label>
       <details id="pad-box"><summary>Controller buttons (click one, then press a button on the pad)</summary><div id="padcontrols" class="rows"></div><button id="btn-reset-pad">Reset controller buttons to default</button><div class="note" id="pad-note"></div></details>
       <button class="set-defaults" data-tab="mouse">Defaults for Mouse and pad</button>
     </div>

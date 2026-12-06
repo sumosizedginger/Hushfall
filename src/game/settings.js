@@ -3,6 +3,7 @@ import { DEFAULT_BINDINGS, ACTIONS } from '../engine/input.js';
 import { PAD_SETTINGS, defaultPadBindings, sanitizePadBindings } from './gamepad.js';
 import { defaultCrosshair, sanitizeCrosshair } from './crosshair.js';
 import { sanitizeMinimap } from './minimap.js';
+import { TOUCH_SETTINGS, sanitizeTouch } from './touch.js';
 
 export const SETTINGS_VERSION = 1;
 export const RESOLUTIONS = [320, 400, 480, 640, 800, 960]; // (960 is the sharp option the owner asked for; 480 stays the default)
@@ -28,6 +29,7 @@ export const defaultSettings = () => ({
   cinematics: 'once', // the story scenes (cinematics.js): once (the first time) | always | off
   gamepad: { ...PAD_SETTINGS },
   padBindings: defaultPadBindings(), // the controller (gamepad.js)
+  touch: { ...TOUCH_SETTINGS }, // the on-screen controls of a phone or tablet (touch.js): when, size, opacity, look speed, invert, left-handed
   playLog: false, // the opt-in play log (playlog.js): off unless the player turns it on; nothing is ever sent
   autoQuality: true, // step the render width down by itself when the frame time stays high (quality.js), and back up when it is quiet
   textSize: 'normal', // the HUD's text: normal | large | larger
@@ -119,6 +121,7 @@ export function sanitizeSettings(raw) {
     };
   }
   s.padBindings = sanitizePadBindings(raw.padBindings);
+  s.touch = sanitizeTouch(raw.touch); // an older save has none: the defaults
   s.playLog = raw.playLog === true;
   s.autoQuality = raw.autoQuality !== false;
   s.textSize = ['normal', 'large', 'larger'].includes(raw.textSize) ? raw.textSize : d.textSize;
@@ -177,7 +180,7 @@ export const fovLabel = (vertical, aspect) => `${Math.round(vertical)}° tall, $
 /** the settings by tab, for the panel and its Defaults buttons (a test holds every control of the panel to a tab) */
 export const SETTINGS_TABS = {
   controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
-  mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad'] },
+  mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad', 'touch'] },
   video: { label: 'Video', keys: ['fov', 'headBob', 'brightness', 'internalWidth', 'autoQuality', 'outline', 'paint', 'gore'] },
   audio: { label: 'Audio', keys: ['masterVolume', 'sfxVolume', 'musicVolume', 'hitMarks'] },
   access: { label: 'Accessibility', keys: ['crosshair', 'textSize', 'reducedMotion', 'reduceFlashes', 'palette', 'captions', 'captionSize', 'captionPlate'] },

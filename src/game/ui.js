@@ -219,6 +219,17 @@ export class UI {
     $('set-padvib').onchange = (e) => this.h.setPadSetting('vibration', e.target.checked);
     $('set-padglyph').onchange = (e) => this.h.setPadSetting('glyphs', e.target.value);
     $('btn-reset-pad').onclick = () => this.h.resetPadBindings();
+    // the touch controls (touch.js): one object setting, written whole
+    const touchSet = (k, v) => {
+      this.tch = { ...(this.tch ?? {}), [k]: v };
+      this.h.setSetting('touch', this.tch);
+    };
+    $('set-touchui').onchange = (e) => touchSet('ui', e.target.value);
+    $('set-touchsize').oninput = (e) => touchSet('size', Number(e.target.value));
+    $('set-touchopacity').oninput = (e) => touchSet('opacity', Number(e.target.value));
+    $('set-touchlook').oninput = (e) => touchSet('lookSens', Number(e.target.value));
+    $('set-touchinvert').onchange = (e) => touchSet('invertY', e.target.checked);
+    $('set-touchhand').onchange = (e) => touchSet('leftHanded', e.target.checked);
     $('set-outline').onchange = (e) => this.h.setSetting('outline', e.target.checked);
     $('set-paint').onchange = (e) => this.h.setSetting('paint', e.target.checked);
   }
@@ -415,6 +426,13 @@ export class UI {
     $('set-padassist').value = G.assist;
     $('set-padvib').checked = G.vibration;
     $('set-padglyph').value = G.glyphs;
+    const T = (this.tch = { ...s.touch });
+    $('set-touchui').value = T.ui;
+    $('set-touchsize').value = T.size;
+    $('set-touchopacity').value = T.opacity;
+    $('set-touchlook').value = T.lookSens;
+    $('set-touchinvert').checked = T.invertY;
+    $('set-touchhand').checked = T.leftHanded;
   }
   /** interactive remap list: one row per action, two clickable slots each. `capturing` = {action, slot} highlights the slot awaiting a key. */
   syncBindings(b, capturing = null, note = '') {
