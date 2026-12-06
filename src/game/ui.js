@@ -197,6 +197,7 @@ export class UI {
     $('set-res').onchange = (e) => this.h.setSetting('internalWidth', Number(e.target.value));
     $('set-aimtoggle').onchange = (e) => this.h.setSetting('aimToggle', e.target.checked);
     $('set-sprinttoggle').onchange = (e) => this.h.setSetting('sprintToggle', e.target.checked);
+    $('set-crouchtoggle').onchange = (e) => this.h.setSetting('crouchToggle', e.target.checked);
     $('set-wheelslow').onchange = (e) => this.h.setSetting('wheelSlow', e.target.checked);
     $('set-wheeltoggle').onchange = (e) => this.h.setSetting('wheelToggle', e.target.checked);
     $('set-playlog').onchange = (e) => this.h.setSetting('playLog', e.target.checked);
@@ -413,6 +414,7 @@ export class UI {
     $('set-res').value = s.internalWidth;
     $('set-aimtoggle').checked = s.aimToggle;
     $('set-sprinttoggle').checked = s.sprintToggle;
+    $('set-crouchtoggle').checked = s.crouchToggle;
     $('set-outline').checked = s.outline;
     $('set-paint').checked = s.paint;
     $('set-wheelslow').checked = s.wheelSlow;

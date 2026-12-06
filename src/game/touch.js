@@ -57,6 +57,8 @@ export const TOUCH_LAYOUT = [
   { id: 'load', action: 'load', kind: 'tap', label: 'LOAD', ox: 0.6, oy: 0.12, r: 0.06 },
   { id: 'lamp', action: 'lamp', kind: 'tap', label: 'LAMP', ox: 0.6, oy: 0.28, r: 0.06 },
   { id: 'sprint', action: 'sprint', kind: 'latch', label: 'RUN', ox: 0.1, oy: 0.5, r: 0.065, side: 'move' },
+  { id: 'jump', action: 'jump', kind: 'tap', label: 'JUMP', ox: 0.1, oy: 0.68, r: 0.07 },
+  { id: 'crouch', action: 'crouch', kind: 'hold', label: 'DUCK', ox: 0.1, oy: 0.7, r: 0.065, side: 'move' },
   { id: 'pause', action: 'pause', kind: 'tap', label: 'II', ox: 0.07, oy: 0.07, r: 0.05, edge: 't' },
   { id: 'map', action: 'map', kind: 'tap', label: 'MAP', ox: 0.2, oy: 0.07, r: 0.05, edge: 't' },
 ];

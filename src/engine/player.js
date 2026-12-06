@@ -18,8 +18,10 @@ import {
   LOCK,
   LOWG,
   MELEE_ORDER,
+  MOVE,
   PITCH_LIMIT,
   PLAYER,
+  PROPS,
   SLOT_KEYS,
   TICK,
   VACUUM,
@@ -28,7 +30,7 @@ import {
 import { patchAt } from './enemies.js';
 import { turnMirror } from './place.js';
 import { activateSwitch, updateSectors } from './script.js';
-import { blockedCircle, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
+import { blockedCircle, perchTop, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt } from './terrain.js';
 import * as DM from './dmath.js';
 
@@ -341,17 +343,30 @@ function voidFall(w, p) {
 }
 
 /** one tick of a body in low gravity: the launch velocity plus steering, the arc, a ceiling, the landing (or the void) */
-function airMove(w, p, sx, sf, fx, fz, rx, rz, dt) {
+function airMove(w, p, sx, sf, fx, fz, rx, rz, dt, goalF = 0, goalS = 0) {
   const A = p.air,
     m = w.map,
     steer = PLAYER.speed * LOWG.steer,
     k = Math.min(1, dt * PLAYER.accel * LOWG.steer);
   A.t += dt;
   p.ventCd = Math.max(0, (p.ventCd ?? 0) - dt);
-  A.sx += ((fx * sf + rx * sx) * steer - A.sx) * k;
-  A.sz += ((fz * sf + rz * sx) * steer - A.sz) * k;
-  p.vx = A.bx + A.sx;
-  p.vz = A.bz + A.sz;
+  if (A.jump) {
+    // a hop: the body keeps the speed it left with and is pulled toward what the sticks ask (never past the sprint)
+    const kj = Math.min(1, dt * PLAYER.accel * MOVE.jump.steer),
+      cap = PLAYER.speed * PLAYER.sprintMult;
+    p.vx += (fx * sf * goalF + rx * sx * goalS - p.vx) * kj;
+    p.vz += (fz * sf * goalF + rz * sx * goalS - p.vz) * kj;
+    const sp = Math.hypot(p.vx, p.vz);
+    if (sp > cap) {
+      p.vx *= cap / sp;
+      p.vz *= cap / sp;
+    }
+  } else {
+    A.sx += ((fx * sf + rx * sx) * steer - A.sx) * k;
+    A.sz += ((fz * sf + rz * sx) * steer - A.sz) * k;
+    p.vx = A.bx + A.sx;
+    p.vz = A.bz + A.sz;
+  }
   const y0 = p.y;
   // (walls and ledges higher than the body stop it; tryMove puts p.y on the ground: the height below is the body's own)
   tryMove(w, p, p.vx * dt, p.vz * dt, PLAYER.radius);
@@ -360,12 +375,13 @@ function airMove(w, p, sx, sf, fx, fz, rx, rz, dt) {
     m.hasVoid && m.kind(Math.floor(p.x / m.cell), Math.floor(p.z / m.cell)) === 'void' && !(m.cars.length && carDeckY(m, w.time, p.x, p.z) > -Infinity);
   A.vy -= (over && A.vy < 0 && y0 < A.low ? LOWG.voidFallG : A.g) * dt;
   let y = y0 + A.vy * dt;
-  const roof = ceilingAt(w, p.x, p.z) - PLAYER.eye - 0.3;
+  const roof = ceilingAt(w, p.x, p.z) - PLAYER.eye - 0.3 + (p.duck || 0);
   if (A.vy > 0 && y > roof) {
     y = Math.max(y0, roof);
     A.vy = 0;
   }
-  const ground = groundAt(w, p.x, p.z, PLAYER.radius);
+  const ground = Math.max(groundAt(w, p.x, p.z, PLAYER.radius), perchTop(w, p.x, p.z, y0, PLAYER.radius));
+  if (A.jump && y < ground && A.vy > 0) y = ground; // mounting a ledge a jump may climb: the feet come up onto it
   if (over && y <= ground + 0.05) {
     p.y = y;
     return voidFall(w, p);
@@ -374,10 +390,12 @@ function airMove(w, p, sx, sf, fx, fz, rx, rz, dt) {
     const speed = Math.abs(A.vy);
     p.y = ground;
     delete p.air;
-    p.vx *= 0.35;
-    p.vz *= 0.35;
+    if (!A.jump) {
+      p.vx *= 0.35;
+      p.vz *= 0.35;
+    }
     emit(w, 'air_land', { x: p.x, z: p.z, speed });
-    return;
+    return true; // landed
   }
   p.y = y;
   if (A.t > LOWG.maxAir) {
@@ -452,8 +470,101 @@ export function advanceClocks(w, cmd, dt) {
   if (map.dark) w.lit = playerLit(w);
   if (map.cars.length && !p.air) carryRider(w, p, dt); // a car carries what stands on it, before anything else moves
   updateSectors(w, dt);
-  if (!p.air) p.y = groundAt(w, p.x, p.z, PLAYER.radius); // moving floors carry whoever stands on them (a body in the air keeps its own height)
+  // moving floors carry whoever stands on them (a body in the air keeps its own height); a hop's perch on a low prop stays
+  if (!p.air) p.y = Math.max(groundAt(w, p.x, p.z, PLAYER.radius), perchTop(w, p.x, p.z, p.y, PLAYER.radius));
   if (w.sectors.length) for (const it of w.pickups) it.y = floorAt(w, it.x, it.z); // ...and whatever lies on them (audit A22)
+}
+
+/*
+ * THE MOVEMENT KIT: crouch, slide and jump (defs.js MOVE; design/MOVEMENT_PLAN.md). All of its state is lazy (`p.duck`, `p.slide`, `p.slideCd`,
+ * `p.jumpBuf`, and `p.air.jump`): a player who never presses jump or crouch never gets a field, so a route that does not use them plays out exactly
+ * as it did before the kit existed.
+ */
+/** is there room over the feet to stand up (a crouched body under a low roof stays crouched) */
+function standRoom(w, p) {
+  return ceilingAt(w, p.x, p.z) - p.y >= MOVE.crouch.room;
+}
+/** a hop is refused where the floor is a void or a vent plate throws you: those maps are built around the arc */
+const noHop = (map) => map.hasVoid || map.vents.length > 0;
+function startSlide(w, p) {
+  const sp = Math.hypot(p.vx, p.vz) || 1;
+  p.slide = { t: 0, dx: p.vx / sp, dz: p.vz / sp, v0: Math.min(sp, PLAYER.speed * PLAYER.sprintMult) };
+  p.sprinting = false;
+  p.recover = 0; // a slide is not a sprint: the gun is ready
+  emit(w, 'slide', { x: p.x, z: p.z });
+}
+function endSlide(p) {
+  delete p.slide;
+  p.slideCd = MOVE.slide.cooldown;
+}
+function startHop(w, p) {
+  const J = MOVE.jump;
+  p.air = { vy: J.vy, g: J.g, bx: 0, bz: 0, sx: 0, sz: 0, t: 0, low: p.y - 0.4, jump: true };
+  if (p.slide) endSlide(p);
+  p.jumpBuf = 0;
+  emit(w, 'jump', { x: p.x, z: p.z });
+}
+/** this tick's crouch, slide start and jump; called after `p.sprinting` is known. Does nothing at all for a player who has not used them */
+function moveKit(w, p, cmd, dt) {
+  if (!(cmd.crouch || cmd.jump || p.duck !== undefined || p.slide || p.jumpBuf > 0 || p.slideCd > 0)) return;
+  const C = MOVE.crouch,
+    S = MOVE.slide,
+    alive = p.hp > 0;
+  if (p.slideCd > 0) p.slideCd = Math.max(0, p.slideCd - dt);
+  if (p.jumpBuf > 0) p.jumpBuf = Math.max(0, p.jumpBuf - dt);
+  const grounded = !p.air;
+  if (grounded && alive && !p.slide && cmd.crouchEdge && p.sprinting && !(p.slideCd > 0) && Math.hypot(p.vx, p.vz) >= S.minSpeed) startSlide(w, p);
+  if (p.slide && (!cmd.crouch || !alive)) endSlide(p); // let go of the key: stand up with the speed you have
+  if (grounded && (cmd.crouch || p.slide)) p.sprinting = false; // crouched you walk (in the air the sprint carries: a dive)
+  if (cmd.jump && !grounded) p.jumpBuf = MOVE.jump.buffer;
+  if ((cmd.jump || p.jumpBuf > 0) && grounded && alive && !noHop(w.map) && standRoom(w, p)) startHop(w, p);
+  const target = p.slide ? PLAYER.eye - S.eye : cmd.crouch || !standRoom(w, p) ? PLAYER.eye - C.eye : 0,
+    d = p.duck || 0;
+  if (d !== target) {
+    const step = ((PLAYER.eye - S.eye) / C.blend) * dt;
+    p.duck = d < target ? Math.min(target, d + step) : Math.max(target, d - step);
+  } else if (p.duck === undefined) p.duck = 0;
+}
+/** a slide: a straight line at the speed it began with, easing down to a crouched walk; ends in time, on a wall, on a jump or when the key is let go */
+function slideMove(w, p, dt, fxMult) {
+  const Sd = p.slide,
+    S = MOVE.slide,
+    vEnd = PLAYER.speed * MOVE.crouch.speed;
+  Sd.t += dt;
+  const u = Math.max(0, 1 - Sd.t / S.time),
+    v = (vEnd + (Sd.v0 - vEnd) * Math.sqrt(u)) * fxMult,
+    x0 = p.x,
+    z0 = p.z;
+  p.vx = Sd.dx * v;
+  p.vz = Sd.dz * v;
+  tryMove(w, p, p.vx * dt, p.vz * dt, PLAYER.radius);
+  if (w.map.hasCurrent) flowPush(w, p, PLAYER.radius, dt);
+  if (w.map.vents.length || w.map.hasVoid) groundAir(w, p, dt);
+  if (p.air || Sd.t >= S.time || Math.hypot(p.x - x0, p.z - z0) < v * dt * 0.4) endSlide(p);
+}
+
+/** a hop that came down inside a low prop (it cleared the top, then the arc ended early): slide the body out, away from the prop's centre */
+function unstickFromProps(w, p) {
+  const r = PLAYER.radius;
+  for (let i = 0; i < 6 && blockedCircle(w, p.x, p.z, r, p); i++) {
+    let best = null,
+      bd = Infinity;
+    for (const q of w.map.props) {
+      const pr = PROPS[q.kind].radius;
+      if (!(pr > 0)) continue;
+      const d = Math.hypot(p.x - q.x, p.z - q.z);
+      if (d < r + pr && d < bd) {
+        bd = d;
+        best = q;
+      }
+    }
+    if (!best) return;
+    const need = PLAYER.radius + PROPS[best.kind].radius + 0.02 - bd,
+      ux = bd > 1e-6 ? (p.x - best.x) / bd : -DM.sin(p.yaw),
+      uz = bd > 1e-6 ? (p.z - best.z) / bd : -DM.cos(p.yaw);
+    p.x += ux * need;
+    p.z += uz * need;
+  }
 }
 
 /** look, stance (sights, guard, sprint) and walking: everything that decides where the player is this tick */
@@ -496,7 +607,8 @@ export function movePlayer(w, cmd, diff, dt) {
   p.guard = clamp(p.guard + ((guardHeld ? 1 : -1) * dt) / GUARD.raise, 0, 1);
   // (the tuning-fork's beam is Aim too: holding it ends a sprint, as the sights do, or a held Shift would silence the beam)
   p.sprinting = !!cmd.sprint && sf >= PLAYER.sprintMinForward && !aimHeld && !guardHeld && !(tool && cmd.aim) && p.swingT < 0;
-  if (wasSprinting && !p.sprinting) p.recover = PLAYER.sprintRecover;
+  moveKit(w, p, cmd, dt);
+  if (wasSprinting && !p.sprinting && !p.slide) p.recover = PLAYER.sprintRecover;
   p.recover = Math.max(0, p.recover - dt);
   p.ads = clamp(p.ads + ((aimHeld ? 1 : -1) * dt) / PLAYER.adsTime, 0, 1);
   p.sprint = clamp(p.sprint + ((p.sprinting ? 1 : -1) * dt) / PLAYER.sprintBlendTime, 0, 1);
@@ -507,10 +619,13 @@ export function movePlayer(w, cmd, diff, dt) {
       (1 - (1 - PLAYER.adsMoveMult) * p.ads) *
       (1 - 0.3 * p.guard) *
       (p.graftT > 0 ? 1 - GRAFT.slow : 1) *
-      (p.saw && WEAPONS[p.weapon].saw ? 1 - WEAPONS[p.weapon].saw.slow * p.saw.spin : 1),
+      (p.saw && WEAPONS[p.weapon].saw ? 1 - WEAPONS[p.weapon].saw.slow * p.saw.spin : 1) *
+      (1 - (1 - MOVE.crouch.speed) * (p.air ? 0 : Math.min(1, (p.duck || 0) / (PLAYER.eye - MOVE.crouch.eye)))),
     fwdSpeed = speed * (p.sprinting ? PLAYER.sprintMult : 1);
+  let landed = false;
   if (p.air)
-    airMove(w, p, sx, sf, fx, fz, rx, rz, dt); // a vent has thrown the player: low gravity, a little steering
+    landed = airMove(w, p, sx, sf, fx, fz, rx, rz, dt, fwdSpeed, speed) === true; // a vent has thrown the player (low gravity, a little steering), or a hop
+  else if (p.slide) slideMove(w, p, dt, fxSpeed(fxc));
   else {
     const ag = fxc && FX[fxc].grip != null ? a * FX[fxc].grip : a; // a drift floor has almost no grip (FX.d): the same pull, a tenth of the rate
     p.vx += (fx * sf * fwdSpeed + rx * sx * speed - p.vx) * ag;
@@ -519,6 +634,9 @@ export function movePlayer(w, cmd, diff, dt) {
     if (w.map.hasCurrent) flowPush(w, p, PLAYER.radius, dt); // the current carries you
     if (w.map.vents.length || w.map.hasVoid) groundAir(w, p, dt);
   }
+  if (landed) unstickFromProps(w, p);
+  // landing from a hop with the crouch key and the sprint held: straight into a slide (a dive)
+  if (landed && p.hp > 0 && cmd.crouch && cmd.sprint && sf >= PLAYER.sprintMinForward && !(p.slideCd > 0) && Math.hypot(p.vx, p.vz) >= MOVE.slide.minSpeed) startSlide(w, p);
   if (fxc !== p.fx) {
     if (fxc) emit(w, 'wade', { kind: fxc });
     p.fx = fxc;

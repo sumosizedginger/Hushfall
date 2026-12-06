@@ -1,7 +1,7 @@
 // Terrain queries for the sim: floor height (static per cell, or a moving sector), ceiling, floor effects.
 // Everything takes the world `w` because sector heights are sim state. A map with no terrain layers and no sectors is "flat": every
 // query short-circuits to 0, so Gate 1 maps and frozen test fixtures behave exactly as before.
-import { STEP, FX, LOWG, TIDE } from './defs.js';
+import { STEP, FX, LOWG, TIDE, MOVE } from './defs.js';
 import { sporeOnAt } from './breath.js';
 import { tideLevel } from './tide.js';
 import { carDeckY } from './cars.js';
@@ -50,8 +50,10 @@ export function groundAt(w, x, z, r) {
 export function tooHigh(w, o, x, z, r) {
   const m = w.map;
   if (isFlat(m)) return false;
-  const S = m.cell,
-    y0 = o.y ?? 0;
+  const S = m.cell;
+  let y0 = o.y ?? 0;
+  // a hop may mount a ledge only a little more than a step high, however high the arc has carried the feet (defs.js MOVE.jump.climb)
+  if (o.air?.jump) y0 = Math.min(y0, groundAt(w, o.x, o.z, r) + MOVE.jump.climb);
   const cars = m.cars.length;
   for (const [dx, dz] of [
     [0, 0],

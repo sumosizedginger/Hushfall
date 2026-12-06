@@ -348,6 +348,7 @@ const ui = new UI({
     if (k === 'aimToggle') g.input.setToggle('aim', v);
     if (k === 'fireToggle') g.input.setToggle('fire', v);
     if (k === 'sprintToggle') applySprintToggle();
+    if (k === 'crouchToggle') g.input.setToggle('crouch', v);
     if (k === 'touch') {
       g.touch.setSettings(v);
       touchUi.layout();
@@ -391,6 +392,7 @@ const ui = new UI({
 });
 g.input.setToggle('aim', settings.aimToggle);
 applySprintToggle();
+g.input.setToggle('crouch', settings.crouchToggle);
 function commitBindings(b, note = '') {
   g.input.setBindings(b);
   settings.bindings = JSON.parse(JSON.stringify(g.input.bindings));

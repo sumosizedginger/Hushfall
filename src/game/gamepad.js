@@ -39,7 +39,9 @@ export const PAD_DEFAULTS = {
   fire: ['Pad7'],
   aim: ['Pad6'],
   sprint: ['Pad10'],
-  use: ['Pad0'],
+  jump: ['Pad0'],
+  crouch: ['Pad1'],
+  use: ['Pad2'],
   melee: ['Pad11'],
   weaponLast: ['Pad3'],
   weaponNext: ['Pad5'],
@@ -48,8 +50,8 @@ export const PAD_DEFAULTS = {
   weapon2: ['Pad12'],
   weapon3: ['Pad15'],
   weapon4: ['Pad13'],
-  lamp: ['Pad1'],
-  load: ['Pad2'],
+  lamp: ['Pad17'],
+  load: [],
   map: ['Pad8'],
   pause: ['Pad9'],
 };
@@ -58,6 +60,8 @@ export const PAD_ACTIONS = [
   'fire',
   'aim',
   'sprint',
+  'jump',
+  'crouch',
   'use',
   'melee',
   'weaponLast',
@@ -255,7 +259,7 @@ export function sanitizePadBindings(raw) {
 /** the controls reminder for a pad, in the glyphs of its family */
 export function padLegend(bindings, family = 'xbox') {
   const g = (a) => (bindings[a]?.length ? padGlyph(bindings[a][0], family) : '—');
-  return `Move L-stick · Look R-stick · Fire ${g('fire')} · Aim / Guard ${g('aim')} · Use ${g('use')} · Sprint ${g('sprint')} · Quick melee ${g('melee')} · Weapons ${g('weaponPrev')} ${g('weaponNext')} · Last weapon ${g('weaponLast')} (hold: wheel) · Map ${g('map')} · Pause ${g('pause')}`;
+  return `Move L-stick · Look R-stick · Fire ${g('fire')} · Aim / Guard ${g('aim')} · Use ${g('use')} · Sprint ${g('sprint')} · Jump ${g('jump')} · Crouch / slide ${g('crouch')} · Quick melee ${g('melee')} · Weapons ${g('weaponPrev')} ${g('weaponNext')} · Last weapon ${g('weaponLast')} (hold: wheel) · Map ${g('map')} · Pause ${g('pause')}`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- aim assist

@@ -60,8 +60,8 @@ test('the standard layout the module assumes, and the default bindings of the pl
       PAD_DEFAULTS.pause,
       PAD_DEFAULTS.map,
     ],
-    [['Pad7'], ['Pad6'], ['Pad0'], ['Pad11'], ['Pad10'], ['Pad3'], ['Pad9'], ['Pad8']],
-    'R2/RT fire, L2/LT aim, Cross/A use, R3 melee, L3 sprint, Triangle/Y last weapon, Options/Menu pause, Create/View map',
+    [['Pad7'], ['Pad6'], ['Pad2'], ['Pad11'], ['Pad10'], ['Pad3'], ['Pad9'], ['Pad8']],
+    'R2/RT fire, L2/LT aim, Square/X use (Cross/A is jump, Circle/B crouch and slide), R3 melee, L3 sprint, Triangle/Y last weapon, Options/Menu pause, Create/View map',
   );
   assert.deepEqual(
     [PAD_DEFAULTS.weapon1, PAD_DEFAULTS.weapon2, PAD_DEFAULTS.weapon3, PAD_DEFAULTS.weapon4],
@@ -121,12 +121,12 @@ test('a pad poll: button edges become actions once, held buttons do not repeat, 
   const d = new PadDevice();
   let o = d.poll(snap({ 0: 1, 3: 1 }), 1 / 60);
   assert.deepEqual(o.pressed.sort(), ['Pad0', 'Pad3']);
-  assert.deepEqual(o.actions.pressed.sort(), ['use', 'weaponLast']);
+  assert.deepEqual(o.actions.pressed.sort(), ['jump', 'weaponLast']);
   assert.ok(o.active);
   o = d.poll(snap({ 0: 1, 3: 1 }), 1 / 60);
   assert.deepEqual(o.pressed, [], 'held: no new edge');
   o = d.poll(snap({ 3: 1 }), 1 / 60);
-  assert.deepEqual(o.actions.released, ['use']);
+  assert.deepEqual(o.actions.released, ['jump']);
   o = d.poll(null, 1 / 60);
   assert.equal(o.connected, false);
   assert.deepEqual(o.actions.released, ['weaponLast'], 'unplugged: what it held is released');
@@ -167,9 +167,11 @@ test('glyphs: DualSense (vendor 054c) reads as PlayStation, an Xbox pad as Xbox,
   const ps = padLegend(PAD_DEFAULTS, 'ps'),
     xb = padLegend(PAD_DEFAULTS, 'xbox');
   assert.match(ps, /Fire R2/);
-  assert.match(ps, /Use ✕/);
+  assert.match(ps, /Jump ✕/);
+  assert.match(ps, /Use □/);
   assert.match(xb, /Fire RT/);
-  assert.match(xb, /Use A/);
+  assert.match(xb, /Jump A/);
+  assert.match(xb, /Use X/);
   assert.match(ps, /hold: wheel/);
 });
 test('rebinding a pad button: the code is taken from whoever had it, Pause keeps a button, bad input is refused, stored garbage is repaired', () => {
@@ -182,7 +184,7 @@ test('rebinding a pad button: the code is taken from whoever had it, Pause keeps
   const nopause = applyPadRebind(b, 'fire', 'Pad9');
   assert.equal(nopause.ok, false, 'taking the only Pause button is refused');
   assert.match(nopause.reason, /Pause/);
-  assert.equal(applyPadRebind(b, 'jump', 'Pad1').ok, false);
+  assert.equal(applyPadRebind(b, 'teleport', 'Pad1').ok, false);
   assert.equal(applyPadRebind(b, 'use', 'KeyE').ok, false);
   assert.equal(applyPadRebind(b, 'use', 'Pad99').ok, false);
   assert.deepEqual(b, defaultPadBindings(), 'never mutates its input');
