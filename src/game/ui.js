@@ -395,9 +395,11 @@ export class UI {
   }
   syncSettings(s) {
     const obsOn = !!this.h.obsEnabled?.();
-    $('set-observatory').checked = !!this.h.obsSharing?.();
-    $('set-observatory').closest('label').style.display = obsOn ? '' : 'none';
-    $('obs-setting-note').style.display = obsOn ? '' : 'none';
+    if ($('set-observatory')) $('set-observatory').checked = !!this.h.obsSharing?.();
+    const row = $('set-observatory')?.closest?.('label'),
+      note = $('obs-setting-note');
+    if (row) row.style.display = obsOn ? '' : 'none';
+    if (note) note.style.display = obsOn ? '' : 'none';
     $('set-playlog').checked = !!s.playLog;
     $('set-autoquality').checked = s.autoQuality !== false;
     $('set-textsize').value = s.textSize ?? 'normal';
