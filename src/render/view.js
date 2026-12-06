@@ -971,7 +971,7 @@ export class GameView {
     // camera (interpolated)
     const speed = Math.hypot(p.vx, p.vz),
       bob = Math.sin(p.bob * 2) * 0.035 * Math.min(1, speed / PLAYER.speed) * C.bob;
-    let eye = PLAYER.eye + bob,
+    let eye = PLAYER.eye - (p.duck || 0) + bob,
       roll = 0;
     if (w.status === 'dead') {
       this.deadT = Math.min(1, this.deadT + dt / 0.8);

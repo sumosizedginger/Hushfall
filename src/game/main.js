@@ -340,6 +340,7 @@ const ui = new UI({
     if (k === 'aimToggle') g.input.setToggle('aim', v);
     if (k === 'fireToggle') g.input.setToggle('fire', v);
     if (k === 'sprintToggle') g.input.setToggle('sprint', v);
+    if (k === 'crouchToggle') g.input.setToggle('crouch', v);
     if (k === 'masterVolume' || k === 'sfxVolume' || k === 'musicVolume') audio.applySettings(settings);
     if (k === 'internalWidth') {
       g.governor.reset(v);
@@ -379,6 +380,7 @@ const ui = new UI({
 });
 g.input.setToggle('aim', settings.aimToggle);
 g.input.setToggle('sprint', settings.sprintToggle);
+g.input.setToggle('crouch', settings.crouchToggle);
 function commitBindings(b, note = '') {
   g.input.setBindings(b);
   settings.bindings = JSON.parse(JSON.stringify(g.input.bindings));

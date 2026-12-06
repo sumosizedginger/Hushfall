@@ -955,6 +955,18 @@ export const SFX = {
     tone(c, out, t + 0.05, { type: 'sine', f0: 700, f1: 180, a: 0.02, d: 0.9, gain: 0.08 });
     return 1.2;
   },
+  hop(c, out, t, o) {
+    // a push off the floor: a short scuff and a breath of cloth
+    noise(c, out, t, { dur: 0.12, a: 0.004, gain: 0.1, type: 'bandpass', f0: 700, f1: 1400, q: 0.8, off: o.r() });
+    tone(c, out, t, { type: 'sine', f0: 190, f1: 260, a: 0.004, d: 0.1, gain: 0.05 });
+    return 0.2;
+  },
+  slide_scrape(c, out, t, o) {
+    // boots and a knee over the deck: a long dry rasp that falls away as the speed does
+    noise(c, out, t, { dur: 0.75, a: 0.02, gain: 0.16, type: 'highpass', f0: 2400, f1: 900, off: o.r() });
+    noise(c, out, t, { dur: 0.6, a: 0.01, gain: 0.1, type: 'bandpass', f0: 500, f1: 220, q: 0.7, off: o.r() });
+    return 0.8;
+  },
   air_land(c, out, t, o) {
     // boots on a deck after a long fall: a dull ring of plate, a scuff
     thump(c, out, t, 120, 45, 0.18, 0.5);

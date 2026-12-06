@@ -17,6 +17,8 @@ export const ACTION_LABELS = {
   aim: 'Aim down sights',
   sprint: 'Sprint',
   use: 'Use / open',
+  jump: 'Jump',
+  crouch: 'Crouch (sprint, then crouch: slide)',
   weapon1: 'Weapon 1',
   weapon2: 'Weapon 2',
   weapon3: 'Weapon 3',
@@ -42,7 +44,7 @@ export function legendText(b) {
   const k = (a) => prettyCode(b[a]?.[0]);
   // every slot of defs.js, the mortar's 0 included
   const weapons = SLOT_KEYS.map((s, i) => k('weapon' + (i + 1)) + (s === 'melee' ? ' (melee)' : '')).join(' ');
-  return `Move ${['forward', 'left', 'back', 'right'].map(k).join('')} · Look mouse · Fire ${k('fire')} · Aim ${k('aim')} · Sprint ${k('sprint')} · Use ${k('use')} · Weapons ${weapons} / wheel · Quick melee ${k('melee')} · Last weapon ${k('weaponLast')} (hold: wheel) · Map ${k('map')} · Pause ${k('pause')}`;
+  return `Move ${['forward', 'left', 'back', 'right'].map(k).join('')} · Look mouse · Fire ${k('fire')} · Aim ${k('aim')} · Sprint ${k('sprint')} · Jump ${k('jump')} · Crouch / slide ${k('crouch')} · Use ${k('use')} · Weapons ${weapons} / wheel · Quick melee ${k('melee')} · Last weapon ${k('weaponLast')} (hold: wheel) · Map ${k('map')} · Pause ${k('pause')}`;
 }
 /** Escape cancels a capture and is how browsers release the mouse, so it cannot be assigned to an action. */
 export const RESERVED = new Set(['Escape']);

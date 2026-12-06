@@ -30,6 +30,25 @@ export const PLAYER = {
   adsTime: 0.14, // s to bring the weapon up to the sights
   adsMoveMult: 0.55, // movement speed at full aim
 };
+/**
+ * THE MOVEMENT KIT (design/MOVEMENT_PLAN.md): a hop, a crouch and a slide. Every number is an unplayed first guess; the standing rules stay as they
+ * were (a step is STEP, a drop is any distance). Lazy: a player who never presses jump or crouch has none of this in their state.
+ *  jump  : `vy` and `g` make a hop of vy^2 / 2g = 0.9 m (0.6 s in the air). `steer`: how much of the ground's pull the air keeps (a body in the air
+ *          keeps the speed it left with; it never goes faster than the sprint). `climb`: how much higher than a step a jump may mount (a ledge up to
+ *          STEP + climb). `buffer`: a press this long before landing still counts. Not allowed where the floor is a void or a vent plate throws you.
+ *  crouch: the eye drops to `eye` over `blend` s; walking speed x `speed`; no sprint. Standing again needs room (`room` m above the feet).
+ *  slide : sprint, then crouch: the body keeps its speed in a straight line for `time` s, easing down to a crouched walk; the eye is `eye`; guns work.
+ *          `cooldown` s after it ends before the next. `minSpeed`: slower than this is a crouch, not a slide.
+ */
+export const MOVE = {
+  jump: { vy: 6, g: 20, steer: 0.55, climb: 0.4, buffer: 0.12, landSlow: 1 },
+  crouch: { eye: 1.0, blend: 0.12, speed: 0.55, room: 1.9, aimDrop: 0.9 },
+  slide: { time: 0.75, eye: 0.85, cooldown: 0.6, minSpeed: 7, endSpeed: 0.5 },
+};
+/** the eye's height above sea level: standing, crouched or sliding (`p.duck` is lazy: metres the eye has dropped) */
+export const eyeY = (p) => p.y + PLAYER.eye - (p.duck || 0);
+/** how much lower enemies aim at a ducked player */
+export const duckAim = (p) => (p.duck || 0) * MOVE.crouch.aimDrop;
 // Camera constants shared by the view and the sensitivity scaling (view-only; the sim never reads FOV).
 export const VIEW = { fov: 70, adsFov: 46, sprintFovKick: 5 };
 export const PITCH_LIMIT = 1.3; // radians up or down the view can tilt (the sim holds it; the view draws a pending look inside it)

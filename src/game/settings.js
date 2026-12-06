@@ -17,6 +17,7 @@ export const defaultSettings = () => ({
   paint: true,
   aimToggle: false,
   sprintToggle: false,
+  crouchToggle: false, // press to crouch, press to stand (the movement kit)
   fov: 70,
   brightness: 1,
   bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)),
@@ -72,6 +73,7 @@ export function sanitizeSettings(raw) {
   s.paint = raw.paint !== false;
   s.aimToggle = raw.aimToggle === true;
   s.sprintToggle = raw.sprintToggle === true;
+  s.crouchToggle = raw.crouchToggle === true;
   // bindings are repaired per action: a missing/invalid action falls back to its default, custom ones are kept
   if (raw.bindings && typeof raw.bindings === 'object') {
     const fixed = [];
@@ -176,7 +178,7 @@ export const fovAcross = (vertical, aspect) => Math.round((2 * Math.atan(Math.ta
 export const fovLabel = (vertical, aspect) => `${Math.round(vertical)}° tall, ${fovAcross(vertical, aspect)}° across`;
 /** the settings by tab, for the panel and its Defaults buttons (a test holds every control of the panel to a tab) */
 export const SETTINGS_TABS = {
-  controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
+  controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'crouchToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
   mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad'] },
   video: { label: 'Video', keys: ['fov', 'headBob', 'brightness', 'internalWidth', 'autoQuality', 'outline', 'paint', 'gore'] },
   audio: { label: 'Audio', keys: ['masterVolume', 'sfxVolume', 'musicVolume', 'hitMarks'] },
