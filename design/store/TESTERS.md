@@ -15,7 +15,7 @@ After each map, if the play log is on, the screen asks five things (all optional
 5. Did it drag?
 
 ## The play log (off by default)
-Settings has **Keep a play log on this device**. When it is on, the game writes down, on your device only, which maps you played, how each ended and how long it took, how much damage you took, how smoothly it ran (frame times and the render width), your browser's graphics card name, and your answers to the five questions. It contains no name, no email and nothing that identifies you. **Nothing is sent anywhere.** When you are done, press **Export play log**: you get a small text file. Read it if you like; send it to the person who gave you this link. **Clear play log** deletes it.
+Settings has **Keep a play log on this device**. When it is on, the game writes down, on your device only, which maps you played, how each ended and how long it took, how much damage you took, how smoothly it ran (frame times and the render width), your browser's graphics card name, and your answers to the five questions. It contains no name, no email and nothing that identifies you. **The play log itself sends nothing.** (Separately, if this build shows a "Help improve HUSHFALL" screen, saying Yes shares only anonymous play numbers, no personal data, and you can turn it off in Settings.) When you are done, press **Export play log**: you get a small text file. Read it if you like; send it to the person who gave you this link. **Clear play log** deletes it.
 
 ## What is known and not done (do not report these)
 - The second half of the computer opponent, a credits roll, painted cutscenes (the story scenes are short camera moves), full colour-blind palettes.

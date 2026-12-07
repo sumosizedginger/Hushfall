@@ -27,6 +27,7 @@ export const UNREAD_SHOW_MS = 8000;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
 import { describeNext, TRACKS, modRows, ammoCap } from '../engine/progress.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
+import { copy as obsCopy } from './observatory.js';
 import { ACTION_LABELS, SLOTS, prettyCode, legendText } from './bindings.js';
 import { PAD_ACTIONS, padGlyph } from './gamepad.js';
 import { ACTIONS } from '../engine/input.js';
@@ -117,6 +118,30 @@ export class UI {
       e.target.value = '';
       if (f) this.h.statsImport(f);
     };
+    $('obs-termshead').textContent = obsCopy.termsHead;
+    $('obs-terms').innerHTML = obsCopy.terms.map((t) => `<li>${t}</li>`).join('');
+    $('obs-termsnote').textContent = obsCopy.termsNote;
+    $('obs-datahead').textContent = obsCopy.dataHead;
+    $('btn-obs-agree').textContent = obsCopy.agree;
+    $('btn-obs-decline').textContent = obsCopy.decline;
+    $('obs-declined').textContent = '';
+    $('btn-obs-agree').onclick = () => this.h.obsAgree(null);
+    $('btn-obs-decline').onclick = () => {
+      $('obs-declined').textContent = obsCopy.declined;
+      this.h.obsDecline?.();
+    };
+    $('obs-headline').textContent = obsCopy.headline;
+    $('obs-lead').textContent = obsCopy.lead;
+    $('obs-sent').innerHTML = obsCopy.sent.map((t) => `<li>${t}</li>`).join('');
+    $('obs-never').innerHTML = obsCopy.never.map((t) => `<li>${t}</li>`).join('');
+    $('obs-honest').textContent = obsCopy.honest;
+    $('btn-obs-yes').textContent = obsCopy.yes;
+    $('btn-obs-no').textContent = obsCopy.no;
+    $('obs-change').textContent = obsCopy.change;
+    $('obs-setting-note').textContent = obsCopy.lead + ' ' + obsCopy.change;
+    $('btn-obs-yes').onclick = () => this.h.obsAgree(true);
+    $('btn-obs-no').onclick = () => this.h.obsAgree(false);
+    $('set-observatory').onchange = (e) => this.h.obsToggle(e.target.checked);
     $('btn-record').onclick = () => this.h.openRecord('pause');
     $('btn-record-title').onclick = () => this.h.openRecord('title');
     $('btn-credits-title').onclick = () => this.h.openCredits();
@@ -381,6 +406,12 @@ export class UI {
     $('set-fov-val').textContent = fovLabel(v, a);
   }
   syncSettings(s) {
+    const obsOn = !!this.h.obsEnabled?.();
+    if ($('set-observatory')) $('set-observatory').checked = !!this.h.obsSharing?.();
+    const row = $('set-observatory')?.closest?.('label'),
+      note = $('obs-setting-note');
+    if (row) row.style.display = obsOn ? '' : 'none';
+    if (note) note.style.display = obsOn ? '' : 'none';
     $('set-playlog').checked = !!s.playLog;
     $('set-autoquality').checked = s.autoQuality !== false;
     $('set-textsize').value = s.textSize ?? 'normal';
@@ -484,6 +515,15 @@ export class UI {
     this.shownAt = performance.now();
     if (!name) return;
     $('screen-' + name).classList.remove('hidden');
+    if (name === 'observatory') {
+      const ask = !!data.ask;
+      $('obs-termstitle').textContent = obsCopy.termsTitle;
+      $('obs-declined').textContent = '';
+      $('obs-headline').textContent = obsCopy.headline;
+      for (const id of ['obs-data', 'btn-obs-yes', 'btn-obs-no', 'obs-change']) $(id).classList.toggle('hidden', !ask);
+      for (const id of ['btn-obs-agree']) $(id).classList.toggle('hidden', ask);
+      $(ask ? 'btn-obs-yes' : 'btn-obs-agree').focus();
+    }
     if (name === 'title') {
       $('btn-continue').style.display = data.canContinue ? '' : 'none';
       $('btn-continue').textContent = (data.canContinue && this.h.continueLabel?.()) || 'Continue';

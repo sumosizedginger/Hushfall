@@ -26,6 +26,7 @@ const ROOT_ALLOWED = new Set([
   'LICENSE',
   'media',
   'public',
+  'observatory',
   'PLAYTEST_NOTES.md',
   'PRODUCTION_LOG.md',
   'TESTING.md',

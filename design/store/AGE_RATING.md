@@ -20,7 +20,7 @@ A likely rating by the content alone: a teen rating (for example PEGI 12 or 16, 
 
 ## Privacy, as the game stands
 
-- The game runs entirely in the player's browser. It sends nothing anywhere: no analytics, no telemetry, no account, no server of its own.
+- The game runs entirely in the player's browser. It has no account and no advertising. A build that includes the Observatory asks once, on first run, whether to share anonymous play numbers (how a map went and how smoothly it ran) to help improve the game; nothing is sent before the player says Yes, no personal data is collected (no name, email, IP address, location or device id), and it can be turned off at any time in Settings. A build without an Observatory endpoint sends nothing anywhere.
 - It keeps settings, saves, the Record and (only if the player turns it on) a play log in the browser's local storage on that device. A player clears it by clearing the site's data, or with the Clear button beside the play log setting.
 - The **play log** is off by default. When on, it keeps, on the device, what a tester would tell the developer: which maps were played on which difficulty, how each ended, how long it took, damage taken, the frame times it saw and the render width it used, the browser's graphics renderer name, and the answers to five optional questions. It contains no name, no address and no identifier that links it to a person (a random session number only). Nothing leaves the device unless the player presses **Export play log** and sends the file themselves. See `design/store/TESTERS.md`.
 - The three.js library is bundled into the game; the build loads nothing from another site (`npm run licences` and `npm run check-dist` check the pages for it).

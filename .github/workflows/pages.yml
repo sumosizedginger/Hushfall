@@ -26,6 +26,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # PROJECT OBSERVATORY (design/observatory/): the opt-in telemetry endpoint. Without it the game ships with no consent screen and sends
+          # nothing. The Worker only accepts this site's origin (ALLOWED_ORIGINS in observatory/worker/wrangler.toml).
+          VITE_OBSERVATORY_URL: https://hushfall-observatory.hushfall.workers.dev
+          VITE_OBSERVATORY_BUILD: web
       - run: npm run check-dist
       - uses: actions/upload-pages-artifact@v3
         with:
