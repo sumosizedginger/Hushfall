@@ -58,8 +58,31 @@ export const defaultSettings = () => ({
 });
 const clamp = (x, a, b, d) => (Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : d);
 
+/*
+ * 1.0.1, the movement kit: settings saved by 1.0.0 hold Space on Use (keyboard) and A / Cross on Use (pad), so the new Jump found its default taken
+ * and got no key at all (the owner, 2026-12-07: "Jump is not working"). For settings saved before the kit (no `jump` stored), every control the
+ * player never changed (still equal to its 1.0.0 default) is forgotten here, so it takes the 1.0.1 default; a control they changed stays theirs.
+ */
+const OLD_KEYS = { use: ['KeyE', 'Space'] };
+const OLD_PAD = { use: ['Pad0'], lamp: ['Pad1'], load: ['Pad2'] };
+const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((c, i) => c === b[i]);
+export function fromBeforeMovementKit(raw) {
+  if (!raw || typeof raw !== 'object') return raw;
+  const out = { ...raw };
+  const forget = (stored, old) => {
+    if (!stored || typeof stored !== 'object' || 'jump' in stored) return stored;
+    const next = { ...stored };
+    for (const [a, v] of Object.entries(old)) if (same(next[a], v)) delete next[a];
+    return next;
+  };
+  out.bindings = forget(raw.bindings, OLD_KEYS);
+  out.padBindings = forget(raw.padBindings, OLD_PAD);
+  return out;
+}
+
 /** Validate + repair a parsed object field by field. Returns {settings, notes[]}. */
-export function sanitizeSettings(raw) {
+export function sanitizeSettings(raw0) {
+  const raw = fromBeforeMovementKit(raw0);
   const d = defaultSettings(),
     notes = [];
   if (!raw || raw.version !== SETTINGS_VERSION) return { settings: d, notes: [`settings version ${raw?.version} not supported; defaults used`] };
