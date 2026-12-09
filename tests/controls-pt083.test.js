@@ -216,3 +216,13 @@ test('C6: a click that lands between two ticks fires on the next tick, at any fr
     assert.ok(ticks > at, hz + ' Hz: a tick ran');
   }
 });
+
+test('a refused pointer lock is not final for a person: a later click asks again (an outside playtest, 2026-12-09)', async () => {
+  const { retryLock, LOCK_RETRY_MS } = await import('../src/game/lockpolicy.js');
+  assert.equal(retryLock({ failed: false, now: 9e9, deniedAt: 0 }), false, 'nothing refused: the normal path asks');
+  assert.equal(retryLock({ failed: true, now: 1000, deniedAt: 1000 - LOCK_RETRY_MS + 1 }), false, 'still inside the refusal window');
+  assert.equal(retryLock({ failed: true, now: 1000, deniedAt: 1000 - LOCK_RETRY_MS }), true, 'the window passed: ask again');
+  assert.equal(retryLock({ failed: true, now: 1000 }), true, 'never refused by a click (no time recorded): ask');
+  assert.equal(retryLock({ failed: true, automated: true, now: 9e9, deniedAt: 0 }), false, 'a script-driven browser never asks');
+  assert.equal(retryLock({ failed: true, touchUi: true, now: 9e9, deniedAt: 0 }), false, 'a finger never asks');
+});

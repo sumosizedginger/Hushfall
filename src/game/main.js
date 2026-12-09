@@ -8,7 +8,7 @@ import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, ending
 import { GameView } from '../render/view.js';
 import { createWorld, step, drainEvents, useTarget, carryOver } from '../engine/world.js';
 import { lockBusy } from '../engine/airlock.js';
-import { automated, askLock } from './lockpolicy.js';
+import { automated, askLock, retryLock } from './lockpolicy.js';
 import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, IOS_HINT } from './mobile.js';
 import { TouchDevice } from './touch.js';
 import { TouchUI } from './touchui.js';
@@ -1281,14 +1281,15 @@ function quickLoad() {
 }
 function lockDenied() {
   // browsers refuse a re-lock for ~1 s after Esc: that must not disable the mouse for the whole session
+  g.lockDeniedAt = performance.now();
   if (g.lockClick) g.lockDenials = (g.lockDenials || 0) + 1;
   if ((g.lockDenials || 0) >= 2) {
-    g.lockFailed = true;
-    ui.setPointerHint('Pointer lock is unavailable here: hold a mouse button and drag to look');
+    g.lockFailed = true; // not final: a later click asks again (retryLock), and a granted lock clears it
+    ui.setPointerHint('The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment');
   } else ui.setPointerHint('Click the game to capture the mouse');
 }
-function requestLock(fromClick = false) {
-  if (g.lockFailed) return;
+function requestLock(fromClick = false, retry = false) {
+  if (g.lockFailed && !retry) return;
   if (!lockWanted({ automated: automated(), touchUi: g.touchOn })) {
     if (automated()) g.lockFailed = true; // (a finger never asks for the lock either, but it must not disable the mouse for later)
     return;
@@ -1409,6 +1410,7 @@ document.addEventListener('pointerlockchange', () => {
   g.locked = document.pointerLockElement === canvas;
   if (g.locked) {
     g.lockDenials = 0;
+    g.lockFailed = false;
     ui.setPointerHint('');
   } else if (g.mode === 'playing') pause();
 });
@@ -1420,6 +1422,8 @@ canvas.addEventListener('mousedown', (e) => {
     requestLock(true);
     return;
   }
+  if (!g.locked && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt }))
+    requestLock(true, true); // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
   if (g.wheel.open) return; // the wheel owns the mouse while it is open
   g.padActive = false;
   dragging = true;

@@ -280,7 +280,7 @@ test("the pointer-lock policy: a script-driven browser never asks for the lock, 
     hook = fs.readFileSync(path.join(ROOT, 'src/game/testhook.js'), 'utf8');
   assert.match(
     main,
-    /function requestLock\(fromClick = false\) \{\s*if \(g\.lockFailed\) return;\s*if \(automated\(\)\) \{ g\.lockFailed = true; return; \}/,
+    /function requestLock\(fromClick = false, retry = false\) \{\s*if \(g\.lockFailed && !retry\) return;\s*if \(!lockWanted\(\{ automated: automated\(\), touchUi: g\.touchOn \}\)\) \{\s*if \(automated\(\)\) g\.lockFailed = true;/,
     'requestLock refuses in an automated browser before it touches the canvas',
   );
   const newGame = hook.slice(hook.indexOf('newGame('), hook.indexOf('app.startLevel('));

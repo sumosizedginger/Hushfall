@@ -44,6 +44,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     lockFailed: false,
     lockClick: undefined,
     lockDenials: undefined,
+    lockDeniedAt: undefined, // when the browser last refused the lock (performance.now), so a later click can ask again (retryLock)
     aimToggleOn: undefined,
     capture: null,
     capturePad: undefined,
