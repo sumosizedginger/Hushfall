@@ -77,3 +77,13 @@ test('a script that names a media file which is not in dist is a problem, and a 
   assert.equal(p.length, 1);
   assert.match(p[0], /assets\/app\.js names the file assets\/lost-Ab12\.png, which is not in dist/);
 });
+
+test('a link a person follows and the canonical address load nothing; an outside script or stylesheet is still refused (search tags, 2026-12-12)', () => {
+  const head =
+    '<!doctype html><link rel="canonical" href="https://example.com/game/"><a href="https://github.com/x/y">source</a>' +
+    '<script type="module" src="./assets/app.js"></script>';
+  assert.deepEqual(problemsOf({ 'index.html': head, 'assets/app.js': '' }), []);
+  const bad = problemsOf({ 'index.html': head + '<script src="https://cdn.example.com/x.js"></script><link rel="stylesheet" href="//cdn.example.com/s.css">', 'assets/app.js': '' });
+  assert.equal(bad.length, 2, bad.join('; '));
+  assert.ok(bad.every((p) => p.includes('outside address')));
+});

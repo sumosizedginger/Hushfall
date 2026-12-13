@@ -4,7 +4,17 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HUSHFALL">
-<link rel="icon" href="data:,"><title>HUSHFALL</title>
+<link rel="icon" href="data:,"><title>HUSHFALL: a free old-school FPS in your browser</title>
+<!-- search engines and link previews (Google, Discord, Reddit, X): what the page is, its picture, and the game as structured data -->
+<meta name="description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.">
+<link rel="canonical" href="https://sumosizedginger.github.io/Hushfall/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="HUSHFALL"><meta property="og:title" content="HUSHFALL: a free old-school FPS in your browser">
+<meta property="og:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.">
+<meta property="og:url" content="https://sumosizedginger.github.io/Hushfall/"><meta property="og:image" content="https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png"><meta property="og:image:alt" content="HUSHFALL: a painted quay at sunset">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HUSHFALL: a free old-school FPS in your browser">
+<meta name="twitter:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download."><meta name="twitter:image" content="https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"HUSHFALL","url":"https://sumosizedginger.github.io/Hushfall/","image":"https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png","description":"HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.","genre":["First-person shooter","Retro shooter"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"sumosizedginger","url":"https://github.com/sumosizedginger"},"sameAs":["https://github.com/sumosizedginger/Hushfall"]}</script>
 <style>
 :root{--ink:#0d0f14;--slate:#2b3a3f;--teal:#3fffe0;--bronze:#d9a04c;--oil:#c9a227;--paper:#e8e2d0;--red:#b8322a;--brass:#7a6232;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}          /* look polish 8: the reading face is a condensed sans the system already has (no font file ships) */
 *{box-sizing:border-box}
@@ -339,6 +349,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 .screen{padding-left:var(--sa-l);padding-right:var(--sa-r);padding-top:var(--sa-t);padding-bottom:var(--sa-b)}
 </style></head>
 <body data-screen="">
+<noscript><main style="padding:40px;max-width:720px"><h1>HUSHFALL</h1><p>HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.</p><p>Alien invaders graft captured people into a silent zombie army; fight through two campaigns to end it. Keyboard and mouse or a gamepad. HUSHFALL needs JavaScript and WebGL to run.</p><p><a href="https://github.com/sumosizedginger/Hushfall" style="color:#3fffe0">Source code and screenshots on GitHub</a></p></main></noscript>
 <canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="charge"><i></i></div>
 <canvas id="minimap"></canvas><div id="toasts"></div><div id="pickup-card"></div><div id="comms" class="hidden"><b id="comms-who"></b><span id="comms-text"></span></div><div id="card" class="hidden"><h1 id="card-title"></h1><div id="card-lines"></div></div><div id="hint"></div><div id="objective"></div><div id="boss" class="hidden"><b id="boss-name"></b><div id="boss-bar"><i id="boss-fill"></i></div><small id="boss-note"></small></div><div id="use-hint" class="hidden"></div><div id="tips" class="hidden"></div><div id="controls-card" class="hidden"></div>
 <div id="range-hud" class="hidden"></div>
