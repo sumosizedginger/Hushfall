@@ -1,5 +1,7 @@
 # HUSHFALL: everything left to do (written 2026-11-14)
 
+> **2026-12-21, the owner: no store release.** Hushfall stays free on GitHub Pages. Skip every store item below (pricing, store account, store page, trailer, age rating); the rest still counts.
+
 One list of what stands between the game as it is and a store release. Each item says who does it, where its instructions are, and whether it needs a browser job (which always needs the owner's named yes). The visual work has its own handoff (`design/VISUAL_AWE_HANDOFF.md`) and is only summarised here.
 
 Sources: `design/OPUS_HANDOFF.md` (sessions), `design/ASSESSMENT_2026-11-10.md` (the change list by id), `design/VISUAL_AWE_PLAN.md`, `design/RELEASE_QUALITY_PLAN.md` (phases 14 and 15), `design/COMMERCIAL_AND_USAGE_PLAN.md` (workstream M), and the top of `PRODUCTION_LOG.md`.
