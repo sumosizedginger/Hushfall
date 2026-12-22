@@ -3,7 +3,7 @@
 import { surfaceAt } from './surfaces.js';
 import { activeLoad, applyLoadHit, loadedDef, spendLoad } from './ammoloads.js';
 import { strikeChime } from './chimes.js';
-import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
+import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, eyeY, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
 import { maybeDrop } from './drops.js';
 import { noise, wakeEnemy, wardOf } from './enemies.js';
 import { frighten } from './folk.js';
@@ -346,7 +346,7 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
   }
   if (w.phys) blastProps(w, x, y, z, def);
   const p = w.player,
-    d = Math.hypot(x - p.x, y - (p.y + PLAYER.eye), z - p.z);
+    d = Math.hypot(x - p.x, y - (eyeY(p)), z - p.z);
   if (ownerIsPlayer && d < def.splash * 0.65)
     hurtPlayer(w, Math.round(def.splashDamage * def.selfDamage * (1 - d / (def.splash * 0.65))), { x, z }, 'self:own_blast');
 }
@@ -364,7 +364,7 @@ function fireHitscan(w, def, cone) {
   for (let i = 0; i < def.pellets; i++) {
     const f = forwardVec({ yaw: p.yaw + (rand(w) * 2 - 1) * cone, pitch: p.pitch + (rand(w) * 2 - 1) * cone });
     let x = p.x,
-      y = p.y + PLAYER.eye,
+      y = eyeY(p),
       z = p.z,
       target = /** @type {any} */ (null),
       stop = false,
@@ -454,7 +454,7 @@ function fireBolt(w, def, cone) {
     hit = [],
     f = forwardVec({ yaw: p.yaw + (rand(w) * 2 - 1) * cone, pitch: p.pitch + (rand(w) * 2 - 1) * cone });
   const x0 = p.x,
-    y0 = p.y + PLAYER.eye,
+    y0 = eyeY(p),
     z0 = p.z;
   let x = x0,
     y = y0,
@@ -588,7 +588,7 @@ function fireArc(w, def, f = 0) {
     W = def.water,
     V = def.vael,
     ex = p.x,
-    ey = p.y + PLAYER.eye,
+    ey = eyeY(p),
     ez = p.z,
     dir = forwardVec(p);
   const base = lerp(def.damage, C.damage, f),
@@ -747,7 +747,7 @@ function resolveSwing(w, S) {
   const p = w.player,
     fx = -DM.sin(p.yaw),
     fz = -DM.cos(p.yaw),
-    ey = p.y + PLAYER.eye,
+    ey = eyeY(p),
     found = [];
   for (const e of w.enemies) {
     if (e.state === 'dead') continue;
@@ -889,7 +889,7 @@ function fireWeapon(w, charge = 0) {
       mRight = def.muzzle.right * (1 - p.ads),
       mDown = def.muzzle.down * (1 - 0.7 * p.ads),
       jitter = [(rand(w) * 2 - 1) * cone, (rand(w) * 2 - 1) * cone];
-    const from = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, p.y + PLAYER.eye + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight],
+    const from = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, eyeY(p) + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight],
       s = mortarShot(w, p, def, f, from, jitter);
     w.projectiles.push({
       id: w.nextId++,
@@ -910,7 +910,7 @@ function fireWeapon(w, charge = 0) {
     // the weapon is held right and low at the hip; at the sights it is centred, so the shot leaves along the crosshair
     const mRight = def.muzzle.right * (1 - p.ads),
       mDown = def.muzzle.down * (1 - 0.7 * p.ads);
-    const pos = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, p.y + PLAYER.eye + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight];
+    const pos = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, eyeY(p) + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight];
     w.projectiles.push({
       id: w.nextId++,
       weapon: p.weapon,

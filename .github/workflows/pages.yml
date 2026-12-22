@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,9 +26,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # PROJECT OBSERVATORY (design/observatory/): the opt-in telemetry endpoint. Without it the game ships with no consent screen and sends
+          # nothing. The Worker only accepts this site's origin (ALLOWED_ORIGINS in observatory/worker/wrangler.toml).
+          VITE_OBSERVATORY_URL: https://hushfall-observatory.hushfall.workers.dev
+          VITE_OBSERVATORY_BUILD: web
       - run: npm run check-dist
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # GitHub sometimes cannot see the artifact yet when the deploy asks for it ("No artifacts named github-pages", 3 of 6 runs in Dec 2026):
+      # wait and deploy once more instead of failing the release.
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5

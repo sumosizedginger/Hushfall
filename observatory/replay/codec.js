@@ -2,7 +2,10 @@
 // The command stream is LOSSLESS: the sim must receive exactly the commands the player produced, or the replay is a different game.
 // Layout of one tick (little endian):
 //   byte A  bit0 fire, bit1 aim, bit2 sprint, bit3 use, bit4 melee, bit5 lamp, bit6 load, bit7 weaponLast
-//   byte B  bit0 pause, bit1 map, bit2 has yaw, bit3 has pitch, bit4 has weapon, bit5 has weaponStep, bit6 move is analog (two float64)
+//   byte B  bit0 pause, bit1 map, bit2 has yaw, bit3 has pitch, bit4 has weapon, bit5 has weaponStep, bit6 move is analog (two float64),
+//           bit7 byte C follows
+//   byte C  (only when bit7 of B; the movement kit, 1.0.1) bit0 jump, bit1 crouch, bit2 crouchEdge. A recording from before 1.0.1 never sets
+//           bit7, so it decodes exactly as it always did.
 //   move    two int8 (-1, 0, 1) unless bit6 of B, then two float64
 //   yaw, pitch   float64 each when present (a tick with no look change costs nothing)
 //   weapon       int8 when present;  weaponStep int8 when present
@@ -10,12 +13,14 @@
 // Pure: no DOM, no node imports. Compression is separate (compress / decompress below, the platform's CompressionStream).
 
 const BOOL_A = ['fire', 'aim', 'sprint', 'use', 'melee', 'lamp', 'load', 'weaponLast'];
-const KNOWN = new Set(['move', 'yaw', 'pitch', 'weapon', 'weaponStep', 'pause', 'map', ...BOOL_A]);
+const BOOL_C = ['jump', 'crouch', 'crouchEdge'];
+const KNOWN = new Set(['move', 'yaw', 'pitch', 'weapon', 'weaponStep', 'pause', 'map', ...BOOL_A, ...BOOL_C]);
+const extOf = (c) => BOOL_C.reduce((m, k, i) => (c[k] ? m | (1 << i) : m), 0);
 
 /** @param {any[]} cmds @returns {Uint8Array} */
 export function encodeCommands(cmds) {
   let size = 0;
-  for (const c of cmds) size += 2 + (isAxis(c.move) ? 2 : 16) + (c.yaw ? 8 : 0) + (c.pitch ? 8 : 0) + (c.weapon != null ? 1 : 0) + (c.weaponStep ? 1 : 0);
+  for (const c of cmds) size += 2 + (extOf(c) ? 1 : 0) + (isAxis(c.move) ? 2 : 16) + (c.yaw ? 8 : 0) + (c.pitch ? 8 : 0) + (c.weapon != null ? 1 : 0) + (c.weaponStep ? 1 : 0);
   const out = new Uint8Array(size),
     dv = new DataView(out.buffer);
   let p = 0;
@@ -26,9 +31,11 @@ export function encodeCommands(cmds) {
       if (c[k]) a |= 1 << i;
     });
     const axis = isAxis(c.move);
-    let b = (c.pause ? 1 : 0) | (c.map ? 2 : 0) | (c.yaw ? 4 : 0) | (c.pitch ? 8 : 0) | (c.weapon != null ? 16 : 0) | (c.weaponStep ? 32 : 0) | (axis ? 0 : 64);
+    const ext = extOf(c);
+    let b = (ext ? 128 : 0) | (c.pause ? 1 : 0) | (c.map ? 2 : 0) | (c.yaw ? 4 : 0) | (c.pitch ? 8 : 0) | (c.weapon != null ? 16 : 0) | (c.weaponStep ? 32 : 0) | (axis ? 0 : 64);
     out[p++] = a;
     out[p++] = b;
+    if (ext) out[p++] = ext;
     if (axis) {
       dv.setInt8(p++, c.move[0]);
       dv.setInt8(p++, c.move[1]);
@@ -55,6 +62,13 @@ export function decodeCommands(bytes) {
     const a = bytes[p++],
       b = bytes[p++],
       c = {};
+    if (b & 128) {
+      if (p + 1 > bytes.length) throw new Error('observatory codec: truncated tick header');
+      const ext = bytes[p++];
+      BOOL_C.forEach((k, i) => {
+        if (ext & (1 << i)) c[k] = true;
+      });
+    }
     let mx, my;
     if (b & 64) {
       mx = dv.getFloat64(p, true);

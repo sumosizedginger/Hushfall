@@ -35,6 +35,8 @@ export const ACTIONS = [
   'pause',
   'quickSave',
   'quickLoad',
+  'jump',
+  'crouch',
 ];
 // Fire has no Ctrl default: Ctrl+W/T/N are browser shortcuts
 export const DEFAULT_BINDINGS = {
@@ -49,7 +51,7 @@ export const DEFAULT_BINDINGS = {
   fire: ['Mouse0', 'KeyF'],
   aim: ['Mouse2'],
   sprint: ['ShiftLeft', 'ShiftRight'],
-  use: ['KeyE', 'Space'],
+  use: ['KeyE'],
   weapon1: ['Digit1'],
   weapon2: ['Digit2'],
   weapon3: ['Digit3'],
@@ -70,6 +72,8 @@ export const DEFAULT_BINDINGS = {
   pause: ['Escape', 'KeyP'],
   quickSave: ['F5'],
   quickLoad: ['F9'],
+  jump: ['Space'],
+  crouch: ['ControlLeft', 'KeyC'],
 };
 const TURN_RATE = 2.2,
   LOOK_RATE = 1.6; // rad/s for keyboard turning
@@ -190,6 +194,9 @@ export class InputState {
       aim: d.has('aim'),
       sprint: d.has('sprint'),
       use: this.edge.has('use'),
+      jump: this.edge.has('jump'),
+      crouch: d.has('crouch'),
+      crouchEdge: this.edge.has('crouch'),
       pause: this.edge.has('pause'),
       map: this.edge.has('map'),
       melee: this.edge.has('melee'),

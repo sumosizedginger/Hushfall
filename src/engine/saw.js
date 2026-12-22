@@ -4,7 +4,7 @@
 // hand; no shipped map places one yet, so the campaign never reaches this file.
 // p.saw { spin 0..1 (the revs), heat 0..1, stall (s left), t (to the next cut), noiseT, eng (it is in something), near (m to the nearest body it cut)
 // } (made when the saw is first used)
-import { PLAYER, ENEMIES, NOISE } from './defs.js';
+import { PLAYER, ENEMIES, NOISE, eyeY } from './defs.js';
 import { emit, damageEnemy, tryMove, rayClear, hitEffects, noise } from './world.js';
 import { hitCylinder } from './hitvolume.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
@@ -75,7 +75,7 @@ export function sawStep(w, cmd, def, dt) {
 function cutTick(w, S, st, p) {
   const fx = -DM.sin(p.yaw),
     fz = -DM.cos(p.yaw),
-    ey = p.y + PLAYER.eye;
+    ey = eyeY(p);
   let n = 0,
     near = 99;
   for (const e of w.enemies) {

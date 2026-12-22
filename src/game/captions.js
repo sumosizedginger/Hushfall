@@ -122,6 +122,8 @@ export const NO_CAPTION = {
     'pin',
     'wade',
     'air_land',
+    'jump',
+    'slide',
     'void_fall',
     'vent_launch',
   ],

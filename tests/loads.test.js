@@ -142,6 +142,15 @@ test('the route bot waits outside a load until the crossing fits between two lan
   assert.ok(ev.some((e) => e.type === 'load_hit') || blind.player.x > cellC(12), 'walking blind either crosses between two (luck) or is struck');
 });
 
+test('movement kit: a hop is not immunity, a jumping player (air.jump) under a landing load is still crushed', () => {
+  const w = world(deck());
+  Object.assign(w.player, { x: cellC(9), z: cellC(2) });
+  w.player.air = { jump: true, vy: 0, g: 0.01, bx: 0, bz: 0, sx: 0, sz: 0, t: 0, low: -1 };
+  w.player.y = 0.5;
+  const ev = run(w, Math.round(8 / (1 / 60)) + 2);
+  assert.ok(ev.some((x) => x.type === 'load_hit'), 'hit despite being airborne from a hop');
+});
+
 test('a world with no loads has no load state; a map with loads keeps it (lazy) and a save mid-cycle resumes to the same impact', () => {
   const none = world({ ...deck(), loads: undefined });
   run(none, 100);

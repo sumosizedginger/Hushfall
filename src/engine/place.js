@@ -112,7 +112,7 @@ export function updateLoads(w) {
       o.idx = idx;
       o.warned = false;
       emit(w, 'load_land', { i, x, y: floorAt(w, x, z), z });
-      if (p.hp > 0 && !p.air && inLoad(L, p.x, p.z, S, PLAYER.radius)) {
+      if (p.hp > 0 && !(p.air && !p.air.jump) && inLoad(L, p.x, p.z, S, PLAYER.radius)) {
         emit(w, 'load_hit', { x: p.x, z: p.z });
         hurtPlayer(w, Math.round(LOADS.damage * diff.enemyDamage), null, 'hazard:load');
       }

@@ -14,22 +14,23 @@ test('every action has a label and every default binding has a readable name', (
 });
 
 test('rebinding sets the chosen slot and leaves the other slot alone', () => {
-  const b = defaultBindings(); // use: ['KeyE', 'Space']
-  const r = applyRebind(b, 'use', 0, 'KeyF');
+  const b = defaultBindings(); // crouch: ['ControlLeft', 'KeyC']
+  const r = applyRebind(b, 'crouch', 0, 'KeyZ');
   assert.ok(r.ok);
-  assert.deepEqual(r.bindings.use, ['KeyF', 'Space']);
-  const r2 = applyRebind(b, 'use', 1, 'KeyG');
-  assert.deepEqual(r2.bindings.use, ['KeyE', 'KeyG']);
-  assert.deepEqual(b.use, ['KeyE', 'Space'], 'input is not mutated');
+  assert.deepEqual(r.bindings.crouch, ['KeyZ', 'KeyC']);
+  const r2 = applyRebind(b, 'crouch', 1, 'KeyG');
+  assert.deepEqual(r2.bindings.crouch, ['ControlLeft', 'KeyG']);
+  assert.deepEqual(b.crouch, ['ControlLeft', 'KeyC'], 'input is not mutated');
 });
 
 test('a key already used elsewhere is taken from that action, and the displaced actions are reported', () => {
   const r = applyRebind(defaultBindings(), 'fire', 0, 'KeyE'); // E was Use
   assert.ok(r.ok);
   assert.deepEqual(r.displaced, ['use']);
-  assert.deepEqual(r.bindings.use, ['Space']);
+  assert.deepEqual(r.bindings.use, []);
   assert.equal(r.bindings.fire[0], 'KeyE');
   const both = applyRebind(defaultBindings(), 'sprint', 0, 'Space');
+  assert.deepEqual(both.displaced, ['jump']);
   assert.deepEqual(both.bindings.use, ['KeyE']);
 });
 
@@ -61,14 +62,16 @@ test('a rebind takes effect in the input layer: the new key acts, the old key do
   assert.equal(i.sample().use, false, 'E no longer opens doors');
   i.keyUp('KeyE');
   i.keyDown('Space');
-  assert.equal(i.sample().use, true, 'the second slot still works');
+  const c = i.sample();
+  assert.equal(c.use, false, 'Space is Jump now');
+  assert.equal(c.jump, true);
 });
 
 test('remapped bindings persist through settings sanitising; reset restores the defaults', () => {
   const s = defaultSettings();
   s.bindings = applyRebind(s.bindings, 'use', 0, 'KeyF').bindings;
   const r = sanitizeSettings(JSON.parse(JSON.stringify({ ...s, version: SETTINGS_VERSION })));
-  assert.deepEqual(r.settings.bindings.use, ['KeyF', 'Space']);
+  assert.deepEqual(r.settings.bindings.use, ['KeyF']);
   assert.deepEqual(r.notes, []);
   assert.deepEqual(defaultBindings(), DEFAULT_BINDINGS);
 });

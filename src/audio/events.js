@@ -288,6 +288,10 @@ export function soundsForEvent(e) {
       return [{ id: 'load_crash', pos: at(e) }];
     case 'vent_launch':
       return [{ id: 'vent_launch', pos: at(e) }];
+    case 'jump':
+      return [{ id: 'hop' }];
+    case 'slide':
+      return [{ id: 'slide_scrape' }];
     case 'air_land':
       return [{ id: 'air_land', gain: Math.min(1, 0.4 + (e.speed ?? 0) * 0.12) }];
     case 'void_fall':

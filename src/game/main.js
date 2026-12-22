@@ -8,7 +8,10 @@ import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, ending
 import { GameView } from '../render/view.js';
 import { createWorld, step, drainEvents, useTarget, carryOver } from '../engine/world.js';
 import { lockBusy } from '../engine/airlock.js';
-import { automated, askLock } from './lockpolicy.js';
+import { automated, askLock, retryLock } from './lockpolicy.js';
+import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, IOS_HINT } from './mobile.js';
+import { TouchDevice } from './touch.js';
+import { TouchUI } from './touchui.js';
 import { makeShellState } from './state.js';
 import CAMPAIGN from '../../CAMPAIGN_MANIFEST.json';
 import { nextMapId, mapName } from './campaign.js';
@@ -160,6 +163,11 @@ import('./stats/boot.js')
 
 g.pad = new PadDevice(settings.padBindings, settings.gamepad);
 g.wheel = new Wheel();
+g.touch = new TouchDevice(settings.touch); // the on-screen controls of a phone or tablet (touch.js, touchui.js, mobile.js)
+const touchUi = new TouchUI(document.getElementById('touch-ui'), g.touch);
+g.caps = detectCaps(window);
+g.lastInput = null; // 'touch' | 'mouse' | 'key' | 'pad': what the player used last (the buttons hide for the others)
+g.touchOn = false;
 g.timeScale = 1;
 g.padActive = false;
 g.gp = null;
@@ -235,7 +243,7 @@ const ui = new UI({
     g.afterTraining = thenPlay;
     startLevel({ mapId: 'TRAINING', difficulty: 'normal', seed: 1 });
   },
-  keyOf: (a) => keyNamer({ bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: g.padActive })(a),
+  keyOf: (a) => keyNamer(naming())(a),
   buyUpgrade: (track) => buyUpgrade(track),
   buyMod: (id) => buyModTier(id),
   obsEnabled: () => observatory.enabled,
@@ -356,7 +364,12 @@ const ui = new UI({
     saveSettings(storage, settings);
     if (k === 'aimToggle') g.input.setToggle('aim', v);
     if (k === 'fireToggle') g.input.setToggle('fire', v);
-    if (k === 'sprintToggle') g.input.setToggle('sprint', v);
+    if (k === 'sprintToggle') applySprintToggle();
+    if (k === 'crouchToggle') g.input.setToggle('crouch', v);
+    if (k === 'touch') {
+      g.touch.setSettings(v);
+      touchUi.layout();
+    }
     if (k === 'masterVolume' || k === 'sfxVolume' || k === 'musicVolume') audio.applySettings(settings);
     if (k === 'internalWidth') {
       g.governor.reset(v);
@@ -395,7 +408,8 @@ const ui = new UI({
   },
 });
 g.input.setToggle('aim', settings.aimToggle);
-g.input.setToggle('sprint', settings.sprintToggle);
+applySprintToggle();
+g.input.setToggle('crouch', settings.crouchToggle);
 function commitBindings(b, note = '') {
   g.input.setBindings(b);
   settings.bindings = JSON.parse(JSON.stringify(g.input.bindings));
@@ -702,7 +716,7 @@ function showHint(events) {
   // one lesson at a time: at least 20 s of play between two (a hint the player already knows is marked without a word, at any time)
   const t = g.world.time,
     spaced = !(t - (g.hintAt ?? -99) < 20 && t >= (g.hintAt ?? -99));
-  const h = nextHint({ world: g.world, events, firing: g.input.down.has('fire'), down: g.input.down, seen: settings.hintsSeen, keyOf: ui.h.keyOf });
+  const h = nextHint({ world: g.world, events, firing: g.input.down.has('fire'), down: g.input.down, seen: settings.hintsSeen, keyOf: keyNamer(naming()) });
   if (!h || (!h.silent && !spaced)) return;
   settings.hintsSeen = { ...settings.hintsSeen, [h.id]: true };
   saveSettings(storage, settings);
@@ -760,7 +774,53 @@ function resize() {
   if (g.view) g.view.setSize(innerWidth, innerHeight, renderWidth());
   else renderer.setSize(innerWidth, innerHeight, false);
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => {
+  resize();
+  if (g.touchOn) touchUi.layout();
+});
+addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 250));
+// ---- phones and tablets: what was used last, fullscreen, the home-screen hint (mobile.js) ----
+addEventListener(
+  'pointerdown',
+  (e) => {
+    g.lastInput = e.pointerType === 'mouse' ? 'mouse' : 'touch';
+    if (g.mode === 'cinematic' && g.lastInput === 'touch') skipCinematic(); // a story scene has no key to press on a phone: a tap skips it
+  },
+  { capture: true },
+);
+addEventListener('keydown', () => (g.lastInput = 'key'), { capture: true });
+{
+  const plan = planFor(g.caps, storage.getItem('hushfall.a2hs') === '1'),
+    $id = (i) => document.getElementById(i);
+  if (plan.fullscreenButton) $id('btn-fullscreen').classList.remove('hidden');
+  $id('btn-fullscreen').onclick = async () => {
+    if (document.fullscreenElement) await leaveFullscreen(window);
+    else await goFullscreen(window);
+    $id('btn-fullscreen').textContent = document.fullscreenElement ? 'Leave fullscreen' : 'Play fullscreen';
+  };
+  // on a phone or tablet, the first tap on a title-screen button also goes fullscreen and sideways (a browser only allows it inside a tap)
+  if (plan.touchDevice && plan.fullscreenButton)
+    $id('screen-title').addEventListener(
+      'click',
+      (e) => {
+        if (document.fullscreenElement || e.target.closest?.('#btn-fullscreen') || !e.target.closest?.('button')) return;
+        goFullscreen(window);
+      },
+      { capture: true },
+    );
+  document.addEventListener('fullscreenchange', () => {
+    $id('btn-fullscreen').textContent = document.fullscreenElement ? 'Leave fullscreen' : 'Play fullscreen';
+    resize();
+  });
+  if (plan.installHint) {
+    $id('a2hs-text').textContent = IOS_HINT;
+    $id('a2hs-hint').classList.remove('hidden');
+    $id('btn-a2hs-ok').onclick = () => {
+      storage.setItem('hushfall.a2hs', '1');
+      $id('a2hs-hint').classList.add('hidden');
+    };
+  }
+}
 
 // atStart: the level is at its beginning, which a save written there is too (Continue from the save between levels used to skip the level's title
 // card, keep the last map's checkpoint and count as a resumed run)
@@ -837,7 +897,7 @@ function startLevel({
       legend,
       firstRun: first,
       mapId: g.mapId,
-      firstLine: first ? firstRunLine({ bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: g.padActive }) : '',
+      firstLine: first ? firstRunLine(naming()) : '',
     });
     if (card) ui.controls(card, 4000, first ? 24000 : 16000);
     if (first) {
@@ -1221,20 +1281,35 @@ function quickLoad() {
 }
 function lockDenied() {
   // browsers refuse a re-lock for ~1 s after Esc: that must not disable the mouse for the whole session
+  g.lockDeniedAt = performance.now();
   if (g.lockClick) g.lockDenials = (g.lockDenials || 0) + 1;
   if ((g.lockDenials || 0) >= 2) {
-    g.lockFailed = true;
-    ui.setPointerHint('Pointer lock is unavailable here: hold a mouse button and drag to look');
+    g.lockFailed = true; // not final: a later click asks again (retryLock), and a granted lock clears it
+    ui.setPointerHint('The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment');
   } else ui.setPointerHint('Click the game to capture the mouse');
 }
-function requestLock(fromClick = false) {
-  if (g.lockFailed) return;
-  if (automated()) {
-    g.lockFailed = true;
+function requestLock(fromClick = false, retry = false) {
+  if (g.lockFailed && !retry) return;
+  if (!lockWanted({ automated: automated(), touchUi: g.touchOn })) {
+    if (automated()) g.lockFailed = true; // (a finger never asks for the lock either, but it must not disable the mouse for later)
     return;
   } // a script-driven browser never asks for the pointer lock (it can hide and confine the real cursor; see lockpolicy.js)
   g.lockClick = fromClick;
   askLock(canvas, settings.rawMouse !== false, lockDenied);
+}
+
+/**
+ * what the player is playing with right now, for every text that names a control: the touch controls while they are up, the pad while it is the
+ * last thing used, otherwise the keyboard and mouse. The hints, the first-run line and the Use prompts all ask this one place.
+ */
+function naming() {
+  const touch = !!g.touchOn;
+  return { bindings: g.input.bindings, padBindings: settings.padBindings, family: g.pad.family, pad: !touch && !!g.padActive, touch };
+}
+/** the Use control's short name for a prompt: [E], [A] or [USE] */
+function useName() {
+  const n = naming();
+  return n.touch ? 'USE' : n.pad ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0]);
 }
 
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
@@ -1335,17 +1410,20 @@ document.addEventListener('pointerlockchange', () => {
   g.locked = document.pointerLockElement === canvas;
   if (g.locked) {
     g.lockDenials = 0;
+    g.lockFailed = false;
     ui.setPointerHint('');
   } else if (g.mode === 'playing') pause();
 });
 document.addEventListener('pointerlockerror', lockDenied);
 let dragging = false;
 canvas.addEventListener('mousedown', (e) => {
-  if (g.mode !== 'playing') return;
+  if (g.mode !== 'playing' || g.touchOn) return; // (a finger's own emulated mouse press is not a mouse: no lock, no shot)
   if (!g.locked && !g.lockFailed) {
     requestLock(true);
     return;
   }
+  if (!g.locked && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt }))
+    requestLock(true, true); // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
   if (g.wheel.open) return; // the wheel owns the mouse while it is open
   g.padActive = false;
   dragging = true;
@@ -1701,6 +1779,45 @@ function padPress(a) {
   } // a click of the stick cannot be held while steering it: on a pad sprint is a toggle that ends when you let go of the stick
   g.input.press(a);
 }
+/**
+ * the sprint toggle is InputState's own (it ends a run when no movement KEY is down); the on-screen run button is a latch of its own that ends when
+ * the stick is let go, so while the touch controls are up the toggle stays off
+ */
+function applySprintToggle() {
+  g.input.setToggle('sprint', !!settings.sprintToggle && !g.touchOn);
+}
+function touchPress(a) {
+  if (a === 'weaponLast') return lastWeaponDown();
+  g.input.press(a);
+}
+function touchRelease(a) {
+  if (a === 'weaponLast') return lastWeaponUp();
+  g.input.release(a);
+}
+/** the touch device, once a frame, after the pad: the same InputState calls the pad makes (analog move, look, actions) */
+function pollTouch() {
+  if (import.meta.env.DEV && g.manual) return; // the dev test hook owns the input
+  const want = g.mode === 'playing' && touchUiVisible(settings.touch.ui, g.caps, g.lastInput);
+  if (want !== g.touchOn) {
+    g.touchOn = want;
+    touchUi.setVisible(want);
+    applySprintToggle();
+    if (!want) return;
+  }
+  if (!want) return;
+  const scale = adsSensScale() * (g.world && !g.wheel.open ? assistScale(g.world, settings.gamepad.assist) : 1),
+    out = g.touch.poll(scale, true);
+  for (const a of out.actions.released) touchRelease(a);
+  for (const a of out.actions.pressed) if (!(g.wheel.open && (a === 'fire' || a === 'aim' || a === 'melee'))) touchPress(a);
+  g.input.setAnalog(out.move[0], out.move[1]);
+  if (g.wheel.open) {
+    if (out.wheel) g.wheel.stick(out.wheel[0], out.wheel[1]);
+  } else if (out.look[0] || out.look[1]) {
+    g.input.addYaw(out.look[0]);
+    g.input.addPitch(out.look[1]);
+  }
+  touchUi.sync();
+}
 function padRelease(a) {
   if (a === 'weaponLast') return lastWeaponUp();
   if (a === 'sprint' && !settings.sprintToggle) return;
@@ -1734,7 +1851,10 @@ function pollPad(dt) {
     g.input.setAnalog(0, 0);
     return;
   }
-  if (out.active) g.padActive = true;
+  if (out.active) {
+    g.padActive = true;
+    g.lastInput = 'pad';
+  }
   if (g.capturePad) {
     if (out.pressed.length) {
       const r = applyPadRebind(settings.padBindings, g.capturePad.action, out.pressed[0]);
@@ -1861,6 +1981,7 @@ function frameBody(now) {
     if (fx != null) g.view.setEffects(fx);
   } else g.governor.forget(); // only frames of real play count
   pollPad(dt);
+  pollTouch();
   let alpha = 0;
   if (g.mode === 'playing') {
     if (g.wheel.tick(now)) g.input.release('fire'); // the wheel opened (the last-weapon key has been held): stop shooting
@@ -1980,14 +2101,14 @@ function rangePanel() {
  */
 function doorPrompt(w) {
   const t = useTarget(w);
-  if (t?.mirrorId) return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] turn the mirror`;
+  if (t?.mirrorId) return `[${useName()}] turn the mirror`;
   if (t?.chimeProp)
     // a chime or the tree
-    return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
+    return `[${useName()}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
   if (t?.interlock && t.target === 0 && t.open <= 0.05 && lockBusy(w, t))
     return t.want
       ? 'The airlock is cycling: it opens by itself'
-      : `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] the airlock is cycling: it opens by itself when the air has settled`;
+      : `[${useName()}] the airlock is cycling: it opens by itself when the air has settled`;
   if (t?.breath && !t.secret) return t.open > 0.05 ? '' : 'It opens when the ship breathes in';
   if (t?.soundlock && !t.secret && t.target !== 1 && t.open <= 0.05 && w.noise && w.time - w.noise.t < t.soundlock.quiet)
     return 'The lock is listening: be quiet';
@@ -1997,7 +2118,7 @@ function doorPrompt(w) {
       t.key,
       keyMarks(w, g.keysAsked).some((m) => m.key === t.key),
     );
-  return `[${g.padActive ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0])}] open`;
+  return `[${useName()}] open`;
 }
 resize();
 if (!hasAgreed(storage) || observatory.needsAsk) ui.show('observatory', { ask: observatory.needsAsk });

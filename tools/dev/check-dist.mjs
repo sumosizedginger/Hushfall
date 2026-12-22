@@ -27,7 +27,12 @@ export function checkDist(dir = dist) {
   if (!fs.existsSync(index)) problems.push('dist/index.html is missing');
   else {
     const html = fs.readFileSync(index, 'utf8');
-    const refs = [...html.matchAll(/\b(?:src|href)\s*=\s*["']([^"'#?]+)/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:') && !u.startsWith('mailto:'));
+    // what the page LOADS must be in dist; a link a person follows (<a href>) and the canonical address search engines are told (2026-12-12) load nothing
+    const loads = (tag) => !/^<a\b/i.test(tag) && !(/^<link\b/i.test(tag) && /\brel\s*=\s*["']canonical["']/i.test(tag));
+    const refs = [...html.matchAll(/<[a-z][^>]*>/gi)]
+      .filter((t) => loads(t[0]))
+      .flatMap((t) => [...t[0].matchAll(/\b(?:src|href)\s*=\s*["']([^"'#?]+)/g)].map((m) => m[1]))
+      .filter((u) => !u.startsWith('data:') && !u.startsWith('mailto:'));
     for (const u of refs) {
       if (/^(https?:)?\/\//.test(u)) problems.push(`index.html names an outside address: ${u}`);
       else if (u.startsWith('/')) problems.push(`index.html names an absolute path: ${u}`);

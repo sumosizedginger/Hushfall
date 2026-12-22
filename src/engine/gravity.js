@@ -6,14 +6,14 @@
 // p.grav { prop: id | null, pull: enemy id | null, blocked: s, beam: [x, y, z], beamT: tick } (made when the fork is first used; beam / beamT: where
 // the tractor beam ended last, for the view)
 // w.shoves [{ id, vx, vz, t, k }] (a creature a punt is carrying: the speed fades over GRAV.punt.time; made on the first punt)
-import { PLAYER, ENEMIES, PHYS, PHYS_RULES as R, PROPS, NOISE, GRAV } from './defs.js';
+import { eyeY, ENEMIES, PHYS, PHYS_RULES as R, PROPS, NOISE, GRAV } from './defs.js';
 import { floorAt, ceilingAt } from './terrain.js';
 import { hitCylinder } from './hitvolume.js';
 import { emit, damageEnemy, tryMove, cellSolid, rayClear, hitEffects, noise, wakeEnemy, forwardVec } from './world.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const eyeOf = (p) => [p.x, p.y + PLAYER.eye, p.z];
+const eyeOf = (p) => [p.x, eyeY(p), p.z];
 const angleBetween = (a, b) => DM.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
 
 /** the world's movable props: made once, from the map's `movable` props (an empty list, or none, on a map without any) */

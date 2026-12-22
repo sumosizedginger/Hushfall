@@ -115,8 +115,11 @@ export function blockedCircle(w, x, z, r, self = null) {
     !fly &&
     !over &&
     anyPropNear(w.map, 'solid', x, z, r, (p) => {
-      const pr = PROPS[p.kind].radius;
-      return (x - p.x) ** 2 + (z - p.z) ** 2 < (r + pr) ** 2;
+      const def = PROPS[p.kind],
+        pr = def.radius;
+      if ((x - p.x) ** 2 + (z - p.z) ** 2 >= (r + pr) ** 2) return false;
+      // a hop passes over a low prop (a crate, a table) while the feet are above its top
+      return !(def.hop && self === w.player && self.y >= groundAt(w, p.x, p.z, 0) + def.hop - 0.02);
     })
   )
     return true;
@@ -160,7 +163,25 @@ export function chaseStep(w, e, def, dt) {
  * move with axis-sliding collision, in steps of at most 0.25 m: a displacement larger than a wall is thick (the Warden's 3 m knockback) must stop AT
  * the wall, not test only where it would land (audit A03)
  */
+/**
+ * the top of the highest low prop (PROPS `hop`) a PLAYER whose feet are at `y` stands on at (x, z): the feet must already be at or above its top, the
+ * centre within the prop's collider. -Infinity when there is none. (Creatures never stand on props.)
+ */
+export function perchTop(w, x, z, y, r) {
+  let top = -Infinity;
+  anyPropNear(w.map, 'solid', x, z, r, (p) => {
+    const def = PROPS[p.kind];
+    if (def.hop && (x - p.x) ** 2 + (z - p.z) ** 2 < (r + def.radius) ** 2) {
+      const t = groundAt(w, p.x, p.z, 0) + def.hop;
+      if (y >= t - 0.02 && t > top) top = t;
+    }
+    return false;
+  });
+  return top;
+}
+
 export function tryMove(w, o, dx, dz, r) {
+  const y0 = o.y;
   const n = Math.min(64, Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.25))),
     sx = dx / n,
     sz = dz / n; // at most 64 sub-steps (16 m a tick; play uses 1 to 3): a speed of 1e9 in a damaged save was 66 million sub-steps, a frozen tab
@@ -177,6 +198,7 @@ export function tryMove(w, o, dx, dz, r) {
     if (!moved) break;
   }
   o.y = groundAt(w, o.x, o.z, r);
+  if (o === w.player) o.y = Math.max(o.y, perchTop(w, o.x, o.z, y0, r)); // a player who hopped up stays on top of a crate
 }
 
 /* * wading water or a current: what the arc lamp conducts through */

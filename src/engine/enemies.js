@@ -1,7 +1,7 @@
 // The creatures: waking, moving, attacking, the elites and the bosses, and what they throw.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { brainStep, startStrafe } from './brain.js';
-import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, LAMP_HOLDS, NOISE, PLAYER, PROPS, SUPPRESS, TICK } from './defs.js';
+import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, LAMP_HOLDS, NOISE, PLAYER, PROPS, SUPPRESS, TICK, duckAim } from './defs.js';
 import { folkHears, folkStep } from './folk.js';
 import { physAt } from './gravity.js';
 import { hitCylinder, insideFuse } from './hitvolume.js';
@@ -110,7 +110,7 @@ function fireEnemyShot(w, e, def, diff, inBurst = false) {
     oy = e.y + (R.muzzleY ?? 1.5),
     oz = e.z + DM.cos(e.yaw) * 0.6;
   let dx = p.x - ox,
-    dy = p.y + R.aimHeight - oy,
+    dy = p.y + R.aimHeight - duckAim(p) - oy,
     dz = p.z - oz;
   const len = Math.hypot(dx, dy, dz) || 1; // aimed at where the player IS: a strafing player is not hit
   let vx = (dx / len) * R.speed,
@@ -181,7 +181,7 @@ function updateEnemyShots(w, diff, dt) {
             emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
             break;
           }
-      } else if (!gone && p.hp > 0 && Math.hypot(q.x - p.x, q.z - p.z) < 0.55 && q.y > p.y + 0.1 && q.y < p.y + 1.9) {
+      } else if (!gone && p.hp > 0 && Math.hypot(q.x - p.x, q.z - p.z) < 0.55 && q.y > p.y + 0.1 && q.y < p.y + 1.9 - (p.duck || 0)) {
         gone = true;
         hurtPlayer(w, q.dmg, { x: q.x - q.vx, z: q.z - q.vz }, q.src);
         emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
@@ -474,7 +474,7 @@ function bossStep(w, e, def, diff, dt, sees, dist) {
       base = DM.atan2(p.x - ox, p.z - oz);
     for (let i = -Math.floor(Sh.count / 2); i <= Math.floor(Sh.count / 2); i++) {
       const a = base + i * Sh.spread,
-        dy = p.y + Sh.aimHeight - oy,
+        dy = p.y + Sh.aimHeight - duckAim(p) - oy,
         hz = Math.hypot(p.x - ox, p.z - oz) || 1,
         len = Math.hypot(hz, dy);
       w.enemyShots.push({

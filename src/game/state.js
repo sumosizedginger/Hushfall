@@ -44,6 +44,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     lockFailed: false,
     lockClick: undefined,
     lockDenials: undefined,
+    lockDeniedAt: undefined, // when the browser last refused the lock (performance.now), so a later click can ask again (retryLock)
     aimToggleOn: undefined,
     capture: null,
     capturePad: undefined,
@@ -56,6 +57,10 @@ export function makeShellState({ storage, settings, firstMap }) {
     padWasConnected: undefined,
     wheel: undefined,
     wheelMuffled: undefined,
+    touch: undefined, // the on-screen controls' device (touch.js)
+    caps: undefined, // what this browser can do (mobile.js detectCaps)
+    lastInput: null, // 'touch' | 'mouse' | 'key' | 'pad': decides whether the on-screen buttons show
+    touchOn: false, // the on-screen buttons are up and in play (no pointer lock is asked while they are)
 
     // screens: the Journal, the maps and the text over the game
     mapOpen: false,

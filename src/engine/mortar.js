@@ -6,13 +6,13 @@
 // landing point is pushed out to it (a mortar cannot be fired at your own boots).
 // The arc is exact for the sim's own integrator (projectiles lose `g * dt` of vertical speed THEN move: see the projectile loop in world.js), so the
 // shell lands on the point to a few centimetres. Everything here is pure and deterministic.
-import { PLAYER, PROPS, TICK } from './defs.js';
+import { PROPS, TICK, eyeY } from './defs.js';
 import { floorAt, ceilingAt } from './terrain.js';
 import { cellSolid, forwardVec } from './world.js';
 import { insideFuse } from './hitvolume.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
-const eyeOf = (p) => [p.x, p.y + PLAYER.eye, p.z];
+const eyeOf = (p) => [p.x, eyeY(p), p.z];
 
 /** the point the view ray rests on, as [x, y, z] on the ground, plus what stopped it: 'floor' | 'wall' | 'ceiling' | 'prop' | 'body' | 'range' */
 export function aimPoint(w, p, D, f = forwardVec(p)) {

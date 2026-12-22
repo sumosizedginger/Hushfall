@@ -3,8 +3,13 @@
 import { PICKUPS, PROPS, STEP } from './defs.js';
 import { carLinks } from './cars.js';
 
-export function analyseReach(map) {
-  const blocked = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])));
+/**
+ * opts.step: the tallest rise a body can climb (default STEP; a hop is STEP + MOVE.jump.climb).
+ * opts.deny: a Set of door keys the walker is pretended NOT to hold (so a skip hunt can ask: without this key, what can a hop reach?).
+ */
+export function analyseReach(map, opts = {}) {
+  const STEPH = opts.step ?? STEP;
+  const blocked = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell && !(opts.hopProps && PROPS[p.kind].hop)).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])));
   const keys = new Set(),
     reach = new Set();
   // heights a cell can have: a sector cell may be at either end of its travel; anything else has one static height
@@ -13,7 +18,7 @@ export function analyseReach(map) {
     return si >= 0 ? [map.sectors[si].low, map.sectors[si].high] : [map.floor(cx, cz)];
   };
   const canStep = (ax, az, bx, bz) => {
-    for (const fa of floors(ax, az)) for (const fb of floors(bx, bz)) if (fb - fa <= STEP + 1e-6) return true;
+    for (const fa of floors(ax, az)) for (const fb of floors(bx, bz)) if (fb - fa <= STEPH + 1e-6) return true;
     return false;
   };
   const cellOf = (e) => [Math.floor(e.at[0]), Math.floor(e.at[1])];
@@ -76,7 +81,7 @@ export function analyseReach(map) {
     for (const e of map.entities)
       if (e.type === 'pickup' && PICKUPS[e.kind].key) {
         const [cx, cz] = cellOf(e);
-        if (reach.has(cx + ',' + cz) && !keys.has(PICKUPS[e.kind].key)) {
+        if (reach.has(cx + ',' + cz) && !keys.has(PICKUPS[e.kind].key) && !opts.deny?.has(PICKUPS[e.kind].key)) {
           keys.add(PICKUPS[e.kind].key);
           changed = true;
         }

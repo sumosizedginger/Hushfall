@@ -3,6 +3,7 @@ import { DEFAULT_BINDINGS, ACTIONS } from '../engine/input.js';
 import { PAD_SETTINGS, defaultPadBindings, sanitizePadBindings } from './gamepad.js';
 import { defaultCrosshair, sanitizeCrosshair } from './crosshair.js';
 import { sanitizeMinimap } from './minimap.js';
+import { TOUCH_SETTINGS, sanitizeTouch } from './touch.js';
 
 export const SETTINGS_VERSION = 1;
 export const RESOLUTIONS = [320, 400, 480, 640, 800, 960]; // (960 is the sharp option the owner asked for; 480 stays the default)
@@ -17,6 +18,7 @@ export const defaultSettings = () => ({
   paint: true,
   aimToggle: false,
   sprintToggle: false,
+  crouchToggle: false, // press to crouch, press to stand (the movement kit)
   fov: 70,
   brightness: 1,
   bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)),
@@ -28,6 +30,7 @@ export const defaultSettings = () => ({
   cinematics: 'once', // the story scenes (cinematics.js): once (the first time) | always | off
   gamepad: { ...PAD_SETTINGS },
   padBindings: defaultPadBindings(), // the controller (gamepad.js)
+  touch: { ...TOUCH_SETTINGS }, // the on-screen controls of a phone or tablet (touch.js): when, size, opacity, look speed, invert, left-handed
   playLog: false, // the opt-in play log (playlog.js): off unless the player turns it on; nothing is ever sent
   autoQuality: true, // step the render width down by itself when the frame time stays high (quality.js), and back up when it is quiet
   textSize: 'normal', // the HUD's text: normal | large | larger
@@ -55,8 +58,31 @@ export const defaultSettings = () => ({
 });
 const clamp = (x, a, b, d) => (Number.isFinite(x) ? Math.min(b, Math.max(a, x)) : d);
 
+/*
+ * 1.0.1, the movement kit: settings saved by 1.0.0 hold Space on Use (keyboard) and A / Cross on Use (pad), so the new Jump found its default taken
+ * and got no key at all (the owner, 2026-12-07: "Jump is not working"). For settings saved before the kit (no `jump` stored), every control the
+ * player never changed (still equal to its 1.0.0 default) is forgotten here, so it takes the 1.0.1 default; a control they changed stays theirs.
+ */
+const OLD_KEYS = { use: ['KeyE', 'Space'] };
+const OLD_PAD = { use: ['Pad0'], lamp: ['Pad1'], load: ['Pad2'] };
+const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((c, i) => c === b[i]);
+export function fromBeforeMovementKit(raw) {
+  if (!raw || typeof raw !== 'object') return raw;
+  const out = { ...raw };
+  const forget = (stored, old) => {
+    if (!stored || typeof stored !== 'object' || 'jump' in stored) return stored;
+    const next = { ...stored };
+    for (const [a, v] of Object.entries(old)) if (same(next[a], v)) delete next[a];
+    return next;
+  };
+  out.bindings = forget(raw.bindings, OLD_KEYS);
+  out.padBindings = forget(raw.padBindings, OLD_PAD);
+  return out;
+}
+
 /** Validate + repair a parsed object field by field. Returns {settings, notes[]}. */
-export function sanitizeSettings(raw) {
+export function sanitizeSettings(raw0) {
+  const raw = fromBeforeMovementKit(raw0);
   const d = defaultSettings(),
     notes = [];
   if (!raw || raw.version !== SETTINGS_VERSION) return { settings: d, notes: [`settings version ${raw?.version} not supported; defaults used`] };
@@ -72,6 +98,7 @@ export function sanitizeSettings(raw) {
   s.paint = raw.paint !== false;
   s.aimToggle = raw.aimToggle === true;
   s.sprintToggle = raw.sprintToggle === true;
+  s.crouchToggle = raw.crouchToggle === true;
   // bindings are repaired per action: a missing/invalid action falls back to its default, custom ones are kept
   if (raw.bindings && typeof raw.bindings === 'object') {
     const fixed = [];
@@ -119,6 +146,7 @@ export function sanitizeSettings(raw) {
     };
   }
   s.padBindings = sanitizePadBindings(raw.padBindings);
+  s.touch = sanitizeTouch(raw.touch); // an older save has none: the defaults
   s.playLog = raw.playLog === true;
   s.autoQuality = raw.autoQuality !== false;
   s.textSize = ['normal', 'large', 'larger'].includes(raw.textSize) ? raw.textSize : d.textSize;
@@ -176,8 +204,8 @@ export const fovAcross = (vertical, aspect) => Math.round((2 * Math.atan(Math.ta
 export const fovLabel = (vertical, aspect) => `${Math.round(vertical)}° tall, ${fovAcross(vertical, aspect)}° across`;
 /** the settings by tab, for the panel and its Defaults buttons (a test holds every control of the panel to a tab) */
 export const SETTINGS_TABS = {
-  controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
-  mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad'] },
+  controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'crouchToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
+  mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad', 'touch'] },
   video: { label: 'Video', keys: ['fov', 'headBob', 'brightness', 'internalWidth', 'autoQuality', 'outline', 'paint', 'gore'] },
   audio: { label: 'Audio', keys: ['masterVolume', 'sfxVolume', 'musicVolume', 'hitMarks'] },
   access: { label: 'Accessibility', keys: ['crosshair', 'textSize', 'reducedMotion', 'reduceFlashes', 'palette', 'captions', 'captionSize', 'captionPlate'] },

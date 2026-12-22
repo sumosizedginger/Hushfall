@@ -25,6 +25,7 @@ const ROOT_ALLOWED = new Set([
   'GAME_VISION.md',
   'LICENSE',
   'media',
+  'public',
   'observatory',
   'PLAYTEST_NOTES.md',
   'PRODUCTION_LOG.md',

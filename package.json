@@ -1,6 +1,6 @@
 {
   "name": "hushfall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "HUSHFALL - original browser FPS (Three.js runtime; p5/p5.brush are build-time baking tools only)",
   "scripts": {
     "bake": "node tools/bake.mjs",

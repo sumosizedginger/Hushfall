@@ -6,6 +6,7 @@
 // it is cornered. Pure: the world's own functions come in through `ctx`. Lazy fields on the creature: `snipeT` (-1 none, else seconds into a shot),
 // `snipeCd`, `snipeAim` ([x, y, z]: where the line points), `snipeLost`.
 import { runAway } from './reposition.js';
+import { duckAim } from './defs.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 export function snipeStep(ctx) {
   const { w, e, def, diff, dt, sees, dist, emit, hurt, rayClear } = ctx,
@@ -26,11 +27,11 @@ export function snipeStep(ctx) {
         return true;
       }
     } else e.snipeLost = 0;
-    if (e.snipeT < S.track && sees) e.snipeAim = [p.x, p.y + S.aimHeight, p.z]; // the line follows you...
+    if (e.snipeT < S.track && sees) e.snipeAim = [p.x, p.y + S.aimHeight - duckAim(p), p.z]; // the line follows you...
     if (e.snipeT >= S.track + S.lock) {
       // ...and then it goes down the line it froze on
       const o = muzzle(),
-        a = e.snipeAim ?? [p.x, p.y + S.aimHeight, p.z];
+        a = e.snipeAim ?? [p.x, p.y + S.aimHeight - duckAim(p), p.z];
       let dx = a[0] - o[0],
         dy = a[1] - o[1],
         dz = a[2] - o[2];
@@ -60,7 +61,7 @@ export function snipeStep(ctx) {
   const begin = () => {
     e.snipeT = 0;
     e.snipeLost = 0;
-    e.snipeAim = [p.x, p.y + S.aimHeight, p.z];
+    e.snipeAim = [p.x, p.y + S.aimHeight - duckAim(p), p.z];
     emit(w, 'snipe_tell', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     return true;
   };
