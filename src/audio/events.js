@@ -395,6 +395,12 @@ export function soundsForEvent(e) {
       return [{ id: 'spike_warn', pos: at(e), gain: 0.8 }];
     case 'spike_strike':
       return [{ id: 'spike_strike', pos: at(e) }];
+    // Marrow Quay's bell (bells.js): it is the whole sky, so it is heard centred and never fades with distance
+    case 'bell_toll':
+    case 'bell_crack':
+      return [{ id: 'great_toll', gain: 0.8 }, { id: 'great_crack' }];
+    case 'bell_down':
+      return [{ id: 'great_crack' }, { id: 'great_fall', delay: 0.5 }];
     case 'cue':
       return [{ id: e.name ?? 'bell_strike' }]; // a map's `{ sound: name }` action (script.js)
     case 'tremor':

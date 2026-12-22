@@ -19,7 +19,7 @@ import { FixedLoop } from '../engine/loop.js';
 import { parseMap } from '../engine/mapformat.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
-import { newProgress, sanitizeProgress, earn, buy, buyMod } from '../engine/progress.js';
+import { newProgress, sanitizeProgress, earn, buy, buyMod, rankAdvice, leanRun } from '../engine/progress.js';
 import { UI, escHtml } from './ui.js';
 import { holdForComms } from './commsqueue.js';
 import { AudioEngine } from '../audio/engine.js';
@@ -34,6 +34,8 @@ import { pickNext, navDir, NavRepeat } from './padmenu.js';
 import { RangeMeter } from './rangemeter.js';
 import { ENDINGS, COLD_OPEN, endingFor, tally, startSequence, stepSequence, pressSequence, skipSequence, viewSequence } from './ending.js';
 import { recordAdd, recordAtAdd, foundAdd, attemptReset, recordView, recordCounts, recordScenes, isDocument } from './record.js';
+import { BugMenu, sendBug, takePicture } from './bugmenu.js';
+import { bugReport } from './bugreport.js';
 import { guardedFrame, makeReport, appendReport, reportText, loadErrors, saveErrors } from './errorlog.js';
 import { journalLog, openTab, objectivesPage, itemsPage, tabAfter, journalPadStep, JOURNAL_TABS, placeOf } from './journal.js';
 import { pauseInfo } from './pauseinfo.js';
@@ -87,7 +89,11 @@ const storage = (() => {
   }
 })();
 const store = new SaveStore(storage);
-const observatory = new GameObservatory({ storage, endpoint: import.meta.env.VITE_OBSERVATORY_URL || '', build: import.meta.env.VITE_OBSERVATORY_BUILD || 'web' });
+const observatory = new GameObservatory({
+  storage,
+  endpoint: import.meta.env.VITE_OBSERVATORY_URL || '',
+  build: import.meta.env.VITE_OBSERVATORY_BUILD || 'web',
+});
 
 const { settings, notes: settingsNotes } = loadSettings(storage);
 
@@ -935,6 +941,8 @@ function completeData() {
     survey: settings.playLog ? { answers: g.survey?.answers ?? {}, note: g.survey?.note ?? '' } : null,
     rank: e.result.rank,
     score: e.result.score,
+    advice: rankAdvice(e.result, m.par?.time, (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`),
+    lean: leanRun(g.world.endStats),
     gain: e.gain,
     record: e.record,
     progress: g.progress,
@@ -1210,6 +1218,71 @@ function pause() {
   document.exitPointerLock?.();
   ui.show('pause', { canLoad: hasQuick() });
   statsSave();
+}
+/*
+ * F9: the game stops, the picture is taken BEFORE the menu is up, and Save or Cancel puts the player back exactly where they were (in play, or in the
+ * menu they had open)
+ */
+const bug = new BugMenu({ onSave: () => saveBug(), onCancel: () => closeBug() });
+function openBug() {
+  if (ui.screen === 'bug' || g.mode === 'cinematic') return;
+  const back = { mode: g.mode, screen: ui.screen };
+  if (g.view && g.world) g.view.render(g.world, 1, 0, null); // WebGL forgets a frame once it is shown: one drawn now (behind a menu too) can be photographed
+  const shot = takePicture(canvas);
+  g.bug = { back, shot };
+  if (back.mode === 'playing') {
+    cancelWheel();
+    audio.setMuffled(true);
+    g.mode = 'paused';
+  }
+  g.input.releaseAll();
+  document.exitPointerLock?.();
+  ui.screen = 'bug';
+  document.getElementById('screen-bug').classList.remove('hidden');
+  bug.open(shot.canvas);
+  shot.done.then(() => {
+    if (g.bug?.shot === shot) bug.preview(shot.canvas);
+  });
+}
+function closeBug(toast = '') {
+  if (!g.bug) return;
+  const { back } = g.bug;
+  g.bug = null;
+  document.getElementById('screen-bug').classList.add('hidden');
+  ui.screen = back.screen; // whatever menu was under it never went away
+  if (back.mode === 'playing') resume();
+  if (toast) ui.toast(toast);
+}
+async function saveBug() {
+  const b = g.bug;
+  if (!b) return;
+  bug.busy(true);
+  bug.status('Saving…');
+  try {
+    await b.shot.done;
+    const report = bugReport({
+      world: g.world,
+      mapId: g.mapId,
+      difficulty: g.difficulty,
+      mode: b.back.mode,
+      tags: [...bug.tags],
+      note: bug.note,
+      errors: loadErrors(storage),
+      size: [innerWidth, innerHeight],
+      frameMs: g.frameTimes.at(-1),
+    });
+    let save = null;
+    try {
+      if (g.world) save = JSON.stringify(makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress }));
+    } catch {
+      /* dead or finished: there is no moment to go back to */
+    }
+    const said = await sendBug({ report, save, canvas: b.shot.canvas, mapId: g.mapId });
+    if (g.bug === b) closeBug(said);
+  } catch (e) {
+    bug.busy(false);
+    bug.status('Not saved: ' + e.message + '. Your note is still here.');
+  }
 }
 /*
  * Tab opens the Journal and PAUSES (no clock change for text, decided 2026-10-15): it opens on the Log when a message has not been read, otherwise on
@@ -1498,6 +1571,18 @@ addEventListener('keydown', (e) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.code === 'Escape') cancelPadCapture('Cancelled.');
+    return;
+  }
+  if (ui.screen === 'bug') {
+    if (e.code === 'Escape') {
+      e.preventDefault();
+      closeBug();
+    }
+    return;
+  } // typing a note is not playing
+  if ((g.input.bindings.bug || []).includes(e.code) && !g.capture) {
+    e.preventDefault();
+    if (!e.repeat) openBug();
     return;
   }
   if (g.capture) {

@@ -58,7 +58,7 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
     if (stop) break;
     prev = [x, y, z];
   }
-  return { x: prev[0], z: prev[2], y: floorAt(w, prev[0], prev[2]), what };
+  return { x: prev[0], z: prev[2], y: floorAt(w, prev[0], prev[2]), what, far: Math.hypot(prev[0] - e[0], prev[1] - e[1], prev[2] - e[2]) };
 }
 
 /**

@@ -1,4 +1,15 @@
 {
  "all": [],
- "hard": []
+ "hard": [],
+ "kinds": [
+  {
+   "at": [
+    49,
+    31
+   ],
+   "from": "tollbearer",
+   "to": "bellhand",
+   "why": "2026-12-22: Hard hits a little softer now, so this room gets a shooter to keep its bite"
+  }
+ ]
 }

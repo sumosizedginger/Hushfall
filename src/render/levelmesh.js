@@ -2,6 +2,7 @@
 // Gate 2: per-cell floor heights with risers, per-cell ceilings, wall/floor skins, moving-floor sectors, wading/toxic overlays, switch panels,
 // closets.
 import * as THREE from 'three';
+import { makeQuayTower } from './quaybell.js';
 import { mergeStatic } from './merge.js';
 import { WALL_SKINS, FLOOR_SKINS, SECRET_TELL, FX, lookOf } from '../engine/defs.js';
 /* * floors whose pattern is drawn this many times smaller than one tile a cell (the Customs Hall's checkerboard read as squares a metre wide) */
@@ -875,10 +876,14 @@ export function buildLevel(map, tex, opts = {}) {
     if (m) dressing.add(m);
   }
   // scenery: non-colliding landmarks, possibly far outside the playable grid
-  let towerGlow = null;
+  let towerGlow = null,
+    quayBell = null;
   for (const sc of map.scenery) {
     let m = null;
-    if (sc.kind === 'tower') {
+    if (sc.kind === 'tower' && sc.great) {
+      m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas); // the bell you shoot down (quaybell.js)
+      quayBell = m.userData.bell;
+    } else if (sc.kind === 'tower') {
       m = makeTower(tex.tower_stone_a, tex.tollbearer_atlas);
       if (sc.beacon) {
         // a harbour beacon, not a Vael bell (Lamplighter Hill): a warm lamp burns in the lamp room in place of the teal glow
@@ -1017,6 +1022,7 @@ export function buildLevel(map, tex, opts = {}) {
     lights,
     doorViews,
     towerGlow,
+    quayBell,
     sectorViews,
     fxMats,
     sporeViews,

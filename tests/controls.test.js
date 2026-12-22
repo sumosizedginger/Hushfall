@@ -100,7 +100,7 @@ test('accuracy: ADS shots group tightly, hip shots spread, and movement widens t
   const hip = spread({}),
     ads = spread({ aim: true });
   assert.ok(ads < hip * 0.25, `ads sd ${ads.toFixed(4)} vs hip sd ${hip.toFixed(4)}`);
-  assert.ok(hip > WEAPONS.flare.spread.hip * 0.3, 'hip fire really does scatter');
+  assert.ok(hip > WEAPONS.flare.spread.hip * WEAPONS.flare.steady * 0.3, 'hip fire still scatters a little (the owner, 2026-12-22: it goes where the crosshair is)');
 });
 
 test('spread is deterministic: same seed => identical projectile; different seeds differ', () => {

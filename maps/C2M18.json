@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C2M18",
- "version": 3,
+ "version": 4,
  "name": "Nerve Cathedral",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -485,14 +485,6 @@
       "at": [56, 55],
       "group": "drop"
      }
-    },
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "variant": "hived",
-      "at": [56, 44],
-      "group": "drop"
-     }
     }
    ]
   },
@@ -846,7 +838,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [34, 22],
    "variant": "hived",
    "facing": -0.785

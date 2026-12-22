@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E2M02",
- "version": 7,
+ "version": 8,
  "name": "Evaporation Pans",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -732,7 +732,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [65, 22],
    "facing": -1.522,
    "group": "cradlehall"
@@ -960,7 +960,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [13, 28],
    "facing": -1.862
   },
@@ -1059,7 +1059,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [69, 29],
    "facing": -1.631,
    "group": "cradlehall"

@@ -2,6 +2,7 @@
 // Nothing is ever silently coerced. Unknown/newer versions and corrupt files are reported, not loaded.
 import { createWorld, carryOver } from './world.js';
 import { ENEMIES, WEAPONS, KEYS, PICKUPS, DIFFICULTY, PLAYER, AMMO_MAX, AMMO_LOADS, MODS } from './defs.js';
+import { targetErrors } from './bells.js';
 import { loadFits } from './ammoloads.js';
 import { newProgress, sanitizeProgress, armorCap, ammoCap } from './progress.js';
 
@@ -293,6 +294,7 @@ export function worldValueErrors(snap, map = null) {
         bad.push('enemy ' + e.id + ' is outside the map or has absurd hit points');
         break;
       }
+  bad.push(...targetErrors(map, snap.targets));
   if (!SAVE_STATUS.includes(snap.status)) bad.push('unknown status ' + String(snap.status));
   else if (snap.status === 'complete') bad.push(...endStatsErrors(snap.endStats));
   if (P && typeof P === 'object') {

@@ -4,6 +4,7 @@ import { paletteOf } from './palette.js';
 import { ImpactFx } from './impactfx.js';
 import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts } from './feel.js';
 import * as THREE from 'three';
+import { updateQuayBell, lookUp } from './quaybell.js';
 import { makeHandLantern, makePickupOil, makePickupCrate } from './models_c2.js';
 import { makeFlareCannon, makeScattergun, makePickup, makeCrate, makeBarrel } from './models.js';
 import { makeSack } from './models_g2.js';
@@ -1030,12 +1031,14 @@ export class GameView {
     }
     this.tex.water_dusk.offset.x += dt * 0.0035;
     this.tex.water_dusk.offset.y += dt * 0.0022; // slow drift of the painted water
+    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK); // swings, cracks, falls
     // the Bell breathes
     if (this.lvl.towerGlow) this.lvl.towerGlow.scale.setScalar(1 + 0.18 * Math.sin(this.time * 1.7) + 0.08 * Math.sin(this.time * 4.1));
     // enemies
     this.tells.begin();
     const seen = new Set(),
       // the Hive's light curve (hive.js): the creatures' rigs and the static lights swell on the beat (render only)
+      gaze = w.targets?.bell ? lookUp(w.targets.bell, w.time + alpha * TICK) : 0, // the bell tolls: every head goes up to it
       beatK = zoneBeat(this.map, w.player.x, w.player.z, w) ? beatGlow(w.time + alpha * TICK) : 0;
     for (const e of w.enemies) {
       seen.add(e.id);
@@ -1049,7 +1052,7 @@ export class GameView {
       } // markEntity: enemies keep the classic ink (entityflag.js,)
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
-      if (v.frozen && (e.state === 'idle' || (e.state === 'dead' && e.dead >= 1)) && Math.abs((e.y ?? 0) - v.frozenY) <= 1e-3) continue;
+      if (v.frozen && ((e.state === 'idle' && !gaze) || (e.state === 'dead' && e.dead >= 1)) && Math.abs((e.y ?? 0) - v.frozenY) <= 1e-3) continue;
       const s = this.prev.enemies.get(e.id) || e;
       // WORLD placement: the view owns v.root (x, z, yaw, and y = the sim's ground for this actor). v.pose() animates inside v.rig and must never
       // write the root (ground-contract.js)
@@ -1150,6 +1153,7 @@ export class GameView {
         aim,
         afraid: e.state === 'flee',
         beat: beatK,
+        ...(gaze && !e.dead && attack === 0 ? { gaze } : {}),
         ...((e.snipeT ?? -1) >= 0 ? { snipe: Math.min(1, e.snipeT / (ENEMIES[e.kind].snipe.track + ENEMIES[e.kind].snipe.lock)) } : {}),
         ...(e.healTarget != null ? { heal: 1 } : {}),
         ...(e.lift != null ? { lift: e.lift } : {}),
@@ -1161,7 +1165,7 @@ export class GameView {
       // It freezes once its ground is steady.
       // a body that has finished falling is as still as a sleeper, so it is frozen the same way (it stays; a Sexton that raises it thaws it)
       const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) < 1e-4,
-        still = e.state === 'idle' || (e.state === 'dead' && e.dead >= 1);
+        still = (e.state === 'idle' && !gaze) || (e.state === 'dead' && e.dead >= 1);
       if (v.gibbed) {
         v.root.visible = false;
         if (v.frozen) {

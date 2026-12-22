@@ -41,6 +41,8 @@ const POSES = {
   fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
   calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
   dead: { yaw: 0.75, p: { dead: 1 } },
+  gaze: { yaw: 0.75, p: { gaze: 1 } }, // looking up at the great bell
+  hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
 };
 const srgbToLin = (c) => c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),
   linToSrgb = (x) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055);
@@ -62,7 +64,7 @@ const sample = (png, u, v) => {
 
 function render(kind, view) {
   const spec = POSES[view],
-    c = FACTORIES[kind](null);
+    c = FACTORIES[kind](null, flags.stage ? { stage: Number(flags.stage) } : undefined); // --stage=0: the early graft of Episode 1
   c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
   c.root.rotation.y = spec.yaw;
   c.root.updateMatrixWorld(true);

@@ -1333,9 +1333,9 @@ try {
   await T('t.setup_teleport(30, 33, -Math.PI / 2)');
   const xBefore = await T('t.state().player.x');
   await T('t.setup_teleport(10, 33, -Math.PI / 2)');
-  await page.keyboard.press('F9');
+  await page.keyboard.press('F6');
   await sleep(400);
-  check('F9 loads the quick save (position restored)', Math.abs((await T('t.state().player.x')) - xBefore) < 1.5, 'x=' + (await T('t.state().player.x')));
+  check('F6 loads the quick save (position restored)', Math.abs((await T('t.state().player.x')) - xBefore) < 1.5, 'x=' + (await T('t.state().player.x')));
   await T('t.pause()');
   await sleep(150);
   check('Quick load appears once a quick save exists', (await page.$eval('#btn-load', (e) => getComputedStyle(e).display)) !== 'none');

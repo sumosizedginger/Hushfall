@@ -93,6 +93,12 @@ export function applySkill(map, side = readSidecar(map.id)) {
   for (const p of side.pickups ?? []) map.entities.push({ type: 'pickup', kind: p.kind, at: [...p.at], extra: true });
   for (const c of side.all ?? [])
     map.entities.push({ type: 'enemy', kind: c.kind, at: [...c.at], ...(c.facing != null ? { facing: c.facing } : {}), extra: true });
+  // a creature or a pickup the map already had, made another kind where it stands on the finished map (after every other step that moves or restyles one)
+  for (const c of side.kinds ?? []) {
+    const e = map.entities.find((q) => q.type !== 'prop' && q.at?.[0] === c.at[0] && q.at[1] === c.at[1]);
+    if (!e || (e.kind !== c.from && e.kind !== c.to)) throw new Error(`${map.id} skill sidecar: no ${c.from} at ${c.at} to change`);
+    e.kind = c.to;
+  }
   // a creature the map already had, kept for Hard only (D3: an opener that was the peak of its stretch)
   for (const [x, z] of side.hardOnly ?? []) {
     const e = map.entities.find((q) => q.type === 'enemy' && q.at[0] === x && q.at[1] === z);

@@ -37,6 +37,7 @@ export const ACTIONS = [
   'quickLoad',
   'jump',
   'crouch',
+  'bug',
 ];
 // Fire has no Ctrl default: Ctrl+W/T/N are browser shortcuts
 export const DEFAULT_BINDINGS = {
@@ -71,9 +72,10 @@ export const DEFAULT_BINDINGS = {
   map: ['Tab'],
   pause: ['Escape', 'KeyP'],
   quickSave: ['F5'],
-  quickLoad: ['F9'],
+  quickLoad: ['F6'], // (F9 until 2026-12-22, when it became the bug button)
   jump: ['Space'],
   crouch: ['ControlLeft', 'KeyC'],
+  bug: ['F9'],
 };
 const TURN_RATE = 2.2,
   LOOK_RATE = 1.6; // rad/s for keyboard turning

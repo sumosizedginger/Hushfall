@@ -2,6 +2,7 @@
 // Nothing here touches DOM/Three/time/Math.random. The renderer reads state and drains events.
 // This file makes a world and holds the order of a tick; the systems are simcore.js, player.js, weapons.js, enemies.js and place.js.
 import { gateOpen } from './breath.js';
+import { makeTargets } from './bells.js';
 import { makeChimes } from './chimes.js';
 import { ALL_WEAPONS, DIFFICULTY, ENEMIES, LANTERN, MELEE_ORDER, PLAYER, TICK, inSkill } from './defs.js';
 import { updateCreatures } from './enemies.js';
@@ -245,9 +246,9 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
     if (ch) w.chimes = ch;
   } // chime state, only where the map has a chime or a tree
   if (map.lantern)
-    // the hand lantern: lazy, only a map that carries one has it; Ines's own lamp (taken in C2S02: choices.lamp = 'own') burns without oil and holds
-    // a ring back harder
+    // the hand lantern: lazy, only a map that carries one has it; Ines's own (C2S02: choices.lamp = 'own') burns without oil and holds a ring back harder
     w.player.lamp = { on: false, oil: map.lantern.oil, max: map.lantern.max ?? LANTERN.max, eternal: !!map.lantern.eternal || choices?.lamp === 'own' };
+  if (map.targets.length) w.targets = makeTargets(map); // landmarks to shoot (bells.js): only where the map has one
   if (map.dark) w.lit = false; // ...and only a dark place keeps the 'is the player lit' flag
   if (map.props.some((p) => p.kind === 'resonator')) w.resonators = makeResonators(map);
   if (map.emitters.length) {

@@ -378,6 +378,19 @@ export class Bot {
       fl = flank && this.flankAt.dir < 0;
     this.setHeld('right', (dodge || weave || fr) && !fl);
     this.setHeld('left', (shooter && !weave && !dodge && !flank) || fl); // a crouching Gaunt or a lowered Warden shoulder is about to dash: sidestep it
+    if (this.weave && this.swingComing()) {
+      // a competent player drops the sights and backs out of a swing that steps in (the standing fighter takes it)
+      for (const k of ['aim', 'fire', 'forward']) this.setHeld(k, false);
+      this.setHeld('back', true);
+    }
+  }
+  /** is a creature that steps into its blow winding up within reach, long enough ago for a person to have seen it (0.2 s)? */
+  swingComing() {
+    const p = this.w.player;
+    return this.w.enemies.some((e) => {
+      const A = ENEMIES[e.kind].attack;
+      return e.state !== 'dead' && A?.step && !e.struck && e.attackT > 0.2 && Math.hypot(e.x - p.x, e.z - p.z) < A.reach + 1.2;
+    });
   }
   /*
    * weave: 2 strafes while ANY awake shooter is within range, not only while the creature it is fighting is one (a Bellhand's toll-shot is aimed at
@@ -1079,6 +1092,37 @@ export class Bot {
     const p = this.w.player;
     this.in.addYaw(clamp(norm(DM.atan2(-(x - p.x), -(z - p.z)) - p.yaw), -0.15, 0.15));
   }
+  /** a landmark (bells.js): stand at `from` and shoot it until it is down; true once it is */
+  ringTarget(op) {
+    const w = this.w,
+      p = w.player;
+    const t = w.map.targets.find((q) => q.id === op.id);
+    if (!t) this.failed = 'no target ' + op.id;
+    else if (w.targets[op.id].fell !== null) {
+      this.setHeld('fire', false);
+      return true;
+    } else if (this.follow(op.from, 0.6)) {
+      this.stillFor = 0; // standing to shoot is the job, not being stuck
+      const gun = ['flare', 'scattergun', 'rivet', 'harpoon'].find((id) => p.weapons.includes(id) && (p.ammo[WEAPONS[id].ammo] || 0) > 0);
+      if (gun && p.weapon !== gun && !this.pendingRelease && w.tick - (this.lastSwitch ?? -99) > 30) {
+        const key = { flare: 'weapon1', scattergun: 'weapon2', rivet: 'weapon3', harpoon: 'weapon4' }[gun];
+        this.in.press(key);
+        this.pendingRelease = key;
+        this.lastSwitch = w.tick;
+      }
+      this.setHeld('fire', this.aimHigh(t) && p.weapon === gun);
+    }
+    return false;
+  }
+  /** aim at a point in the air */
+  aimHigh(t) {
+    const p = this.w.player,
+      d = Math.hypot(t.x - p.x, t.z - p.z),
+      pitch = DM.atan2(t.y - (p.y ?? 0) - PLAYER.eye, d);
+    this.aimAt(t.x, t.z);
+    this.in.addPitch(clamp(pitch - p.pitch, -0.1, 0.1));
+    return Math.abs(norm(DM.atan2(-(t.x - p.x), -(t.z - p.z)) - p.yaw)) < 0.03 && Math.abs(pitch - p.pitch) < 0.03;
+  }
   pressUse() {
     if (!this.usePressed) {
       this.in.press('use');
@@ -1173,7 +1217,7 @@ export class Bot {
         // never walk away from something that is in your face (and the walk on gets its own time: the stuck clock had run through the fight and failed
         // the bot first)
       }
-      if (op.op === 'kill' || op.op === 'ride') {
+      if (op.op === 'kill' || op.op === 'ride' || op.op === 'ring') {
         this.stillFor = 0;
         return;
       }
@@ -1245,7 +1289,8 @@ export class Bot {
         this.aimAt(tx, tz);
         this.setHeld('fire', Math.abs(norm(DM.atan2(-(tx - p.x), -(tz - p.z)) - p.yaw)) < 0.06);
       }
-    } else if (op.op === 'switch') {
+    } else if (op.op === 'ring') done = this.ringTarget(op);
+    else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;
       else if (w.switchState[op.id]?.used) done = true;

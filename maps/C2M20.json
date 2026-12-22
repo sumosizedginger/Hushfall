@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C2M20",
- "version": 4,
+ "version": 5,
  "name": "Vein Rail",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -415,15 +415,6 @@
      "spawn": {
       "kind": "gaunt",
       "at": [64, 30],
-      "group": "amb-dropin-2",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [56, 38],
       "group": "amb-dropin-2",
       "facing": "south",
       "hunt": true

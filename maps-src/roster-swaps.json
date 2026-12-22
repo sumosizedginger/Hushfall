@@ -77,6 +77,19 @@
    "n": 3,
    "pick": "spread",
    "why": "the campaign mix (2026-11-18 playtest list, step 3: tools/dev/plan-swaps.mjs)"
+  },
+  {
+   "from": "tollbearer",
+   "to": "gaunt",
+   "n": 1,
+   "pick": "at",
+   "at": [
+    [
+     22,
+     14
+    ]
+   ],
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots, so this spot was more than a moving player gets out of (every gate passes)"
   }
  ],
  "C1E2M07": [
@@ -100,6 +113,19 @@
    "n": 1,
    "pick": "spread",
    "why": "the campaign mix (2026-11-18 playtest list, step 3: tools/dev/plan-swaps.mjs)"
+  },
+  {
+   "from": "tollbearer",
+   "to": "gaunt",
+   "n": 1,
+   "pick": "at",
+   "at": [
+    [
+     12,
+     20
+    ]
+   ],
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots, so this spot was more than a moving player gets out of (every gate passes)"
   }
  ],
  "C1E3M02": [
@@ -389,6 +415,19 @@
    "n": 1,
    "pick": "spread",
    "why": "the campaign mix (2026-11-18 playtest list, step 3: tools/dev/plan-swaps.mjs)"
+  },
+  {
+   "from": "tollbearer",
+   "to": "gaunt",
+   "n": 1,
+   "pick": "at",
+   "at": [
+    [
+     31,
+     29
+    ]
+   ],
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots, so this spot was more than a moving player gets out of (every gate passes)"
   }
  ],
  "C2M14": [

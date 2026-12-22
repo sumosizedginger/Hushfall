@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E2M07",
- "version": 5,
+ "version": 6,
  "name": "Slurry Undercroft",
  "ceilingHeight": 3.2,
  "atmosphere": {
@@ -357,7 +357,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [12, 20],
    "facing": -1.292
   },

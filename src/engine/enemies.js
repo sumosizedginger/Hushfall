@@ -112,7 +112,13 @@ function fireEnemyShot(w, e, def, diff, inBurst = false) {
   let dx = p.x - ox,
     dy = p.y + R.aimHeight - duckAim(p) - oy,
     dz = p.z - oz;
-  const len = Math.hypot(dx, dy, dz) || 1; // aimed at where the player IS: a strafing player is not hit
+  if (R.lead) {
+    // where the player will be if they keep going, or some of the way there: change direction and it misses
+    const t = (Math.hypot(dx, dz) / R.speed) * R.lead * Math.min(1, diff.press * (0.35 + 0.65 * rand(w)));
+    dx += (p.vx || 0) * t;
+    dz += (p.vz || 0) * t;
+  }
+  const len = Math.hypot(dx, dy, dz) || 1; // with no `lead` it is aimed at where the player IS: a strafing player is not hit
   let vx = (dx / len) * R.speed,
     vy = (dy / len) * R.speed,
     vz = (dz / len) * R.speed;
@@ -932,6 +938,19 @@ function ringStep(w, e, def, diff, dt, sees) {
   }
 }
 
+/** it steps INTO its swing: closes at `attack.step` m/s and turns `attack.track` rad/s until the blow lands (`press`: the difficulty's share) */
+function swingStep(w, e, def, diff, dt, dist, dy) {
+  const A = def.attack,
+    turn = (A.track ?? 0) * diff.press * dt;
+  e.walk *= 0.85;
+  if (!A.step || e.struck || e.hold) return;
+  e.yaw += clamp(dy, -turn, turn);
+  if (dist > def.radius + PLAYER.radius + 0.5 && moveAlong(w, e, def, dt, e.yaw, (A.step * diff.press) / def.speed)) {
+    e.walk = Math.min(1, e.walk + dt * 4);
+    e.phase += dt * def.gait;
+  }
+}
+
 function updateEnemy(w, e, diff, dt) {
   const p = w.player,
     def = ENEMIES[e.kind];
@@ -1207,7 +1226,7 @@ function updateEnemy(w, e, diff, dt) {
     engage = R ? R.hold : def.attack.range;
   if (e.attackT >= 0) {
     e.attackT += dt;
-    e.walk *= 0.85;
+    swingStep(w, e, def, diff, dt, dist, dy);
     if (!e.struck && e.attackT >= def.attack.duration * def.attack.windup) {
       e.struck = true;
       if (R && dist >= R.minRange)

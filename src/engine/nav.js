@@ -199,6 +199,8 @@ export function navWaypoint(w, x, z, tx, tz) {
   }
   let best = null,
     bd = here;
+  // a lower number next door can be the top of a ledge: the field walks DOWN it, nobody walks up it (a Bellhand pushed at a loading dock for 8 s)
+  const top = navFloor(w, ecx, ecz) + STEP + 1e-6;
   for (let n = 0; n < 8; n++) {
     const dx = NBX[n],
       dz = NBZ[n],
@@ -208,6 +210,7 @@ export function navWaypoint(w, x, z, tx, tz) {
     const d = dist[nz * W + nx];
     if (d < 0 || d >= bd) continue;
     if (dx && dz && !(walkableCell(w, ecx + dx, ecz) && walkableCell(w, ecx, ecz + dz))) continue;
+    if (navFloor(w, nx, nz) > top) continue;
     bd = d;
     best = [nx, nz];
   }

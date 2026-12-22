@@ -1,6 +1,7 @@
 // The player's weapons: damage and what a hit does, blasts, shots, the arc, swings, the fire key.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { surfaceAt } from './surfaces.js';
+import { TARGET, overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
 import { activeLoad, applyLoadHit, loadedDef, spendLoad } from './ammoloads.js';
 import { strikeChime } from './chimes.js';
 import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, eyeY, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
@@ -10,7 +11,7 @@ import { frighten } from './folk.js';
 import { blastProps, gravDrop, gravInput, physAt, updatePhys, updateShoves } from './gravity.js';
 import { hitCylinder, insideFuse, insideHit } from './hitvolume.js';
 import { modDef, modTier } from './mods.js';
-import { designate as mortarShot } from './mortar.js';
+import { aimPoint, designate as mortarShot } from './mortar.js';
 import { unisonMult } from './phases.js';
 import { hurtPlayer } from './player.js';
 import { sawStep } from './saw.js';
@@ -346,12 +347,24 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
   }
   if (w.phys) blastProps(w, x, y, z, def);
   const p = w.player,
-    d = Math.hypot(x - p.x, y - (eyeY(p)), z - p.z);
+    d = Math.hypot(x - p.x, y - eyeY(p), z - p.z);
   if (ownerIsPlayer && d < def.splash * 0.65)
     hurtPlayer(w, Math.round(def.splashDamage * def.selfDamage * (1 - d / (def.splash * 0.65))), { x, z }, 'self:own_blast');
 }
 
 // -------------------------------------------- weapons
+/** a hitscan shot along `f` from the eye reaches a landmark (bells.js): nothing below the roofs may stand in its way */
+function ringRay(w, f) {
+  const p = w.player,
+    y0 = eyeY(p),
+    hit = targetOnRay(w, p.x, y0, p.z, f);
+  if (!hit) return false;
+  const low = f[1] > 0.01 ? Math.min(hit.dist, (TARGET.sky - y0) / f[1]) : hit.dist; // the part of the way that is still among the houses
+  if (!rayClear(w, p.x, y0, p.z, p.x + f[0] * low, y0 + f[1] * low, p.z + f[2] * low)) return false;
+  strikeTarget(w, hit.t);
+  return true;
+}
+
 /** Scatter def.pellets rays from the eye. Pellets stop at walls, closed doors, solid props, and the first enemy they touch. */
 function fireHitscan(w, def, cone) {
   const p = w.player,
@@ -369,6 +382,7 @@ function fireHitscan(w, def, cone) {
       target = /** @type {any} */ (null),
       stop = false,
       dist = 0;
+    if (map.targets.length) ringRay(w, f);
     const march = (skipE) => {
       target = null;
       for (dist += 0.25; dist <= def.range && !target && !stop; dist += 0.25) {
@@ -461,6 +475,7 @@ function fireBolt(w, def, cone) {
     z = z0,
     stop = false,
     dist = 0;
+  if (map.targets.length) ringRay(w, f);
   for (dist = 0.25; dist <= def.range && !stop && hit.length <= def.pierce; dist += 0.25) {
     x += f[0] * 0.25;
     y += f[1] * 0.25;
@@ -672,6 +687,7 @@ function fireArc(w, def, f = 0) {
       conducted++;
     }
   }
+  if (!cands.length && w.map.targets.length) ringRay(w, dir);
   let end = null;
   if (!cands.length) {
     let x = ex,
@@ -911,15 +927,16 @@ function fireWeapon(w, charge = 0) {
     const mRight = def.muzzle.right * (1 - p.ads),
       mDown = def.muzzle.down * (1 - 0.7 * p.ads);
     const pos = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, eyeY(p) + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight];
+    const v = towardCrosshair(w, def, f, pos);
     w.projectiles.push({
       id: w.nextId++,
       weapon: p.weapon,
       x: pos[0],
       y: pos[1],
       z: pos[2],
-      vx: f[0] * def.speed,
-      vy: f[1] * def.speed,
-      vz: f[2] * def.speed,
+      vx: v[0],
+      vy: v[1],
+      vz: v[2],
       life: 4,
       atk: p.atk,
       ...(ldId ? { load: ldId } : {}),
@@ -928,6 +945,25 @@ function fireWeapon(w, charge = 0) {
   emit(w, 'fire', { weapon: p.weapon, atk: p.atk, charge: cf, ...(ldId ? { load: ldId } : {}), ...(def.mod ? { mod: def.mod } : {}) });
   noise(w, p.x, p.z, (NOISE[p.weapon] ?? 22) * (1 + 0.6 * cf)); // (a modded shot says which mod: the double barrel is heard twice)
   hidden(w, '_fireTick', w.tick); // the creatures read it later in this same tick (a dodge); never saved, never hashed
+}
+
+/**
+ * the velocity of a lobbed shot that leaves the muzzle at `pos` and passes through what the crosshair rests on: the barrel is beside the eye and the
+ * flare drops, and a player shooting from the hip should not have to allow for either. `f` is the aim with its scatter. Through the sights, at open
+ * sky, or at a thing in your face, it flies straight on; a landmark is always led.
+ */
+function towardCrosshair(w, def, f, pos) {
+  const p = w.player,
+    eye = [p.x, eyeY(p), p.z],
+    aim = forwardVec(p),
+    bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
+    a = bell ? { what: 'bell', far: bell.dist } : p.ads > 0.85 || !def.steady ? null : aimPoint(w, p, { maxRange: 60 }, aim),
+    k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
+  if (!a || a.what === 'range' || a.far < 1.5) return [f[0] * def.speed, f[1] * def.speed, f[2] * def.speed];
+  const d = [0, 1, 2].map((i) => eye[i] + (aim[i] + (f[i] - aim[i]) * k) * a.far - pos[i]),
+    len = Math.hypot(d[0], d[1], d[2]),
+    t = len / def.speed;
+  return [d[0] / t, d[1] / t + (def.gravity * t) / 2, d[2] / t];
 }
 
 /** swings, the quick bash, the fire key and the held tools */
@@ -981,7 +1017,14 @@ export function updateProjectiles(w, dt) {
       q.z += (q.vz * dt) / n;
       const cx = Math.floor(q.x / map.cell),
         cz = Math.floor(q.z / map.cell);
-      if (q.y < floorAt(w, q.x, q.z) + 0.05 || q.y > ceilingAt(w, q.x, q.z) || cellSolid(w, cx, cz)) hit = true;
+      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || cellSolid(w, cx, cz)))) hit = true;
+      if (map.targets.length) {
+        const bell = targetAt(w, q.x, q.y, q.z);
+        if (bell) {
+          hit = true;
+          strikeTarget(w, bell);
+        }
+      }
       for (const pr of map.props)
         if (PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;

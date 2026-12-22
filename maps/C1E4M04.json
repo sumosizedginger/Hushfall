@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E4M04",
- "version": 3,
+ "version": 4,
  "name": "Mirror Array",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -447,7 +447,7 @@
     {
      "spawn": {
       "kind": "gaunt",
-      "at": [52, 28],
+      "at": [55, 28],
       "group": "amb-dropin-2",
       "facing": "south",
       "hunt": true
@@ -456,7 +456,7 @@
     {
      "spawn": {
       "kind": "gaunt",
-      "at": [52, 44],
+      "at": [55, 44],
       "group": "amb-dropin-2",
       "facing": "south",
       "hunt": true

@@ -241,7 +241,7 @@ test('PHOSPHOR: the flare ground burns twice as long; tier two widens it. AIRBUR
   const burn = (mods2) => {
     const w = arena([], { weapon: 'flare', ...(mods2 ? { upgrades: { ammo: 0, armor: 0, mods2 } } : {}) });
     addMod(w.player, 'phosphor');
-    w.player.pitch = 0.0;
+    w.player.pitch = -0.1;
     w.player.cooldown = 0;
     run(w, 1 / 60, idle({ fire: true }));
     run(w, 1.2);
@@ -249,6 +249,7 @@ test('PHOSPHOR: the flare ground burns twice as long; tier two widens it. AIRBUR
   };
   const plain = (() => {
     const w = arena([], { weapon: 'flare' });
+    w.player.pitch = -0.1;
     w.player.cooldown = 0;
     run(w, 1 / 60, idle({ fire: true }));
     run(w, 1.2);
@@ -256,7 +257,7 @@ test('PHOSPHOR: the flare ground burns twice as long; tier two widens it. AIRBUR
   })();
   const b1 = burn(null),
     b2 = burn({ phosphor: true });
-  assert.ok(plain && b1 && b2, 'a flare fired level lands on the floor within a second');
+  assert.ok(plain && b1 && b2, 'a flare fired a little down lands on the floor within a second');
   assert.equal(b1.max, plain.max * 2);
   assert.ok(Math.abs(b2.r - plain.r * MODS.phosphor.tier2.r) < 1e-9);
   const w = arena([], { weapon: 'mortar' });

@@ -93,11 +93,12 @@ test('the arc is written down: about 70 degrees each side for a blow, a narrower
   assert.ok(ENEMY_STRIKE.cos > 0.2 && ENEMY_STRIKE.cos < 0.5, 'a blow: cos ' + ENEMY_STRIKE.cos);
   assert.ok(ENEMY_STRIKE.dashCos >= ENEMY_STRIKE.cos);
 });
-test('the windup is the tell: an enemy does not turn once it has begun, so a player who is beside it when the blow comes takes nothing', () => {
+/** a creature at (10, 5) facing east begins its blow with the player standing at (10 + dx, 5 + dz): what it did */
+function swingAt(kind, dx, dz) {
   const w = createWorld(parseMap(src), { seed: 1, carry: { hp: 1000, armor: 0, ammo: { flare: 8 }, weapons: ['flare'] } });
   w.enemies.length = 0;
-  Object.assign(w.player, { x: 10, z: 6.6, yaw: 0, weapon: 'flare', switchT: 0 });
-  const e = spawnEnemy(w, 'tollbearer', 10, 5, Math.PI / 2);
+  Object.assign(w.player, { x: 10 + dx, z: 5 + dz, yaw: 0, weapon: 'flare', switchT: 0 });
+  const e = spawnEnemy(w, kind, 10, 5, Math.PI / 2);
   e.state = 'chase';
   e.lastX = w.player.x;
   e.lastZ = w.player.z;
@@ -110,6 +111,18 @@ test('the windup is the tell: an enemy does not turn once it has begun, so a pla
     drainEvents(w);
   }
   assert.ok(e.struck, 'the blow came');
-  assert.ok(Math.abs(e.yaw - Math.PI / 2) < 1e-9, 'it did not turn to follow the player');
-  assert.equal(hp0 - w.player.hp, 0, 'and found nobody');
+  return { turned: Math.abs(e.yaw - Math.PI / 2), hurt: hp0 - w.player.hp };
+}
+
+test('the windup is the tell: a creature does not turn once it has begun, so a player who is beside it when the blow comes takes nothing', () => {
+  const r = swingAt('bellhand', 0, 1.6);
+  assert.ok(r.turned < 1e-9, 'it did not turn to follow the player');
+  assert.equal(r.hurt, 0, 'and found nobody');
+});
+
+test('a Tollbearer steps into its swing and turns with you, so half a step aside is not enough: beside it, it lunges past; behind it is safe', () => {
+  assert.ok(ENEMIES.tollbearer.attack.step > 0);
+  assert.ok(swingAt('tollbearer', 1.6, 1.4).hurt > 0, 'off to one side in front: hit');
+  assert.equal(swingAt('tollbearer', 0, 1.6).hurt, 0, 'at its shoulder: it lunges past');
+  assert.equal(swingAt('tollbearer', -1.6, 0).hurt, 0, 'behind it: safe');
 });

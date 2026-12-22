@@ -201,6 +201,24 @@ export function tryMove(w, o, dx, dz, r) {
   if (o === w.player) o.y = Math.max(o.y, perchTop(w, o.x, o.z, y0, r)); // a player who hopped up stays on top of a crate
 }
 
+/** a creature called up on a cell that holds a post or a pew stands beside it, not inside it (it could never move again: every step was blocked) */
+export function stepOutOfProp(w, e) {
+  const def = ENEMIES[e.kind],
+    inside = def.flying ? null : w.map.props.find((q) => PROPS[q.kind].radius > 0 && Math.hypot(e.x - q.x, e.z - q.z) < PROPS[q.kind].radius + def.radius);
+  if (!inside) return;
+  for (let k = 1; k <= 3; k++)
+    for (let i = 0; i < 8; i++) {
+      const r = (PROPS[inside.kind].radius + def.radius + 0.05) * k,
+        x = inside.x + r * DM.cos((i * Math.PI) / 4),
+        z = inside.z + r * DM.sin((i * Math.PI) / 4);
+      if (blockedCircle(w, x, z, def.radius, e)) continue;
+      e.x = x;
+      e.z = z;
+      e.y = groundAt(w, x, z, def.radius);
+      return;
+    }
+}
+
 /* * wading water or a current: what the arc lamp conducts through */
 export function inWater(w, x, z) {
   const c = fxAt(w, x, z);

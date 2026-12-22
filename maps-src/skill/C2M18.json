@@ -1,5 +1,16 @@
 {
  "all": [],
  "hard": [],
- "ambush": []
+ "ambush": [],
+ "kinds": [
+  {
+   "at": [
+    34,
+    22
+   ],
+   "from": "tollbearer",
+   "to": "gaunt",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots, so this spot was more than a moving player gets out of (every gate passes)"
+  }
+ ]
 }

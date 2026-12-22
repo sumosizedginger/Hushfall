@@ -85,7 +85,7 @@ for (const [k, x, z] of [['armor_vest', 36, 60], ['ammo_shell', 40, 60], ['ammo_
 // ---- PT-052 R2 (the Director's Plan, design/ROADMAP.md 0.12): the scripted ambushes and the secret the kit builds (tools/mapkit/encounters.mjs; planned by tools/dev/rebuild-map.mjs; the rules: design/DIRECTOR_AUDIT.md) ----
 const ENC = new Encounters(L);
 ENC.dropIn({ at: [35,30], radius: 2, cells: ENC.around([35,30], { n: 3, min: 6, max: 10 }), kind: 'g' });
-ENC.dropIn({ at: [52,36], radius: 2, cells: ENC.around([52,36], { n: 3, min: 6, max: 10 }), kind: 'g' });
+ENC.dropIn({ at: [52,36], radius: 2, cells: ENC.around([52,36], { n: 3, min: 6, max: 10 }).map(([x, z]) => (x === 52 ? [55, z] : [x, z])), kind: 'g' }); // (52,28 and 52,44 hold mirrors: two of the three were sealed inside them)
 // ---- end PT-052 ----
 
 // ---- FREEZE F7 (design/MECHANICS_RETURNING.md: the timing platform returns, combined with a cache): a hoist plinth in the south-west chamber's west wall rises to a ledge two metres up, holds for eight seconds and sinks, on a clock of fourteen.

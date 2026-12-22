@@ -554,6 +554,12 @@ export function humanoidPose(p, J, k = {}) {
       gain = p.awake === false ? 0 : Math.abs(L) < 1.2 ? 1 : Math.max(0, 1 - (Math.abs(L) - 1.2) / 0.6);
     J.head.rotation.y = Math.max(-0.6, Math.min(0.6, 0.7 * L)) * gain * (1 - clamp01(p.dead ?? 0));
   }
+  // the great bell tolls: it stops what its hands were doing, arches back and looks up (quaybell.js `lookUp`)
+  if (p.gaze) {
+    J.spine.rotation.x -= (stoop + 0.12) * p.gaze;
+    if (J.head) J.head.rotation.x += (-0.85 - J.head.rotation.x) * p.gaze;
+    if (J.jaw) J.jaw.rotation.x += 0.35 * p.gaze;
+  }
   // death: topple backwards about the feet (the grounder rests it ON the floor)
   const d = ease(clamp01(p.dead));
   J.rig.rotation.x = -d * 1.5 + (p.dead > 0.85 ? Math.sin((p.dead - 0.85) * 40) * 0.02 : 0);

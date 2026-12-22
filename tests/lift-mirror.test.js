@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
-import { loadMapFile, loadRouteFile, runRoute } from '../src/engine/harness.js';
+import { loadMapFile, loadRouteFile, runRoute, runRouteEither } from '../src/engine/harness.js';
 import { createWorld, step } from '../src/engine/world.js';
 import { platformState, lowDwell } from '../src/engine/platforms.js';
 import { shippedSrc, ROOT } from './helpers.js';
@@ -113,7 +113,7 @@ test('the plat route waits for the plinth, rides it, takes the satchel and the v
     main = route('main');
   assert.ok(plat.some((o) => o.op === 'waitplatform' && o.id === 'lift'));
   for (const difficulty of ['easy', 'normal', 'hard']) {
-    const r = runRoute(m, plat, { seed: 1, difficulty });
+    const r = runRouteEither(m, plat, { seed: 1, difficulty });
     assert.equal(r.result, 'complete', `${difficulty}: ${r.result} ${r.failure ?? ''}`);
   }
   const a = runRoute(m, plat, { seed: 1, difficulty: 'normal' }),

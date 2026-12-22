@@ -1,4 +1,24 @@
 {
  "all": [],
- "hard": []
+ "hard": [],
+ "kinds": [
+  {
+   "at": [
+    28,
+    14
+   ],
+   "from": "tollbearer",
+   "to": "gaunt",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots: more than a moving player gets out of here"
+  },
+  {
+   "at": [
+    59,
+    42
+   ],
+   "from": "health_small",
+   "to": "health_large",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots: more than a moving player gets out of here"
+  }
+ ]
 }

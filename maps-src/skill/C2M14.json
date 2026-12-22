@@ -58,5 +58,16 @@
     }
    ]
   }
+ ],
+ "kinds": [
+  {
+   "at": [
+    38,
+    54
+   ],
+   "from": "tollbearer",
+   "to": "chorister",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots: more than a moving player gets out of here"
+  }
  ]
 }

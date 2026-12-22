@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E2M08",
- "version": 7,
+ "version": 8,
  "name": "The Grafting Floor",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -305,7 +305,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [28, 14],
    "facing": -0.993
   },
@@ -995,7 +995,7 @@
   },
   {
    "type": "pickup",
-   "kind": "health_small",
+   "kind": "health_large",
    "at": [59, 42]
   },
   {

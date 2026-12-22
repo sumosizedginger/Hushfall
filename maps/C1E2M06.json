@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E2M06",
- "version": 7,
+ "version": 8,
  "name": "Pump Cathedral",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -506,7 +506,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [22, 14],
    "facing": -1.039
   },

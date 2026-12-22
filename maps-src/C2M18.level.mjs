@@ -83,7 +83,7 @@ ENC.dropIn({ at: [36,79], radius: 2, cells: ENC.around([36,79], { n: 3, min: 6, 
 // ---- end PT-052 ----
 
 const MAP = {
-  id: 'C2M18', name: 'Nerve Cathedral', version: 2, ceilingHeight: 4.2, par: { time: 600 },
+  id: 'C2M18', name: 'Nerve Cathedral', version: 3, ceilingHeight: 4.2, par: { time: 600 },
   atmosphere: { look: 'nerve', sky: 'hive', beat: true, fog: '#1c0e22', fogDensity: 0.01 },
   entryLoadout: { hp: 100, armor: 50, ammo: { flare: 20, shell: 24, rivet: 100, bolt: 18, cell: 50, round: 50, rocket: 6 }, weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'carbine'] },
   intro: { title: 'NERVE CATHEDRAL', lines: ['A hall with no floor: an island, two rings, a rim and eight bridges over a drop.', 'Every bridge lights a segment at a time. The light comes first.'] },
@@ -113,7 +113,7 @@ const MAP = {
   ],
   triggers: [
     { id: 'ring', when: 'enter', at: [C - 28, C], radius: 9, do: [{ objective: 'Break the four knots on the outer ring, then cut the organ on the island' }] },
-    { id: 'island-in', when: 'enter', at: [C, C], radius: 9, do: [{ spawn: { kind: 'tollbearer', variant: 'hived', at: [C - 6, C + 5], group: 'drop' } }, { spawn: { kind: 'tollbearer', variant: 'hived', at: [C + 6, C + 5], group: 'drop' } }, { spawn: { kind: 'tollbearer', variant: 'hived', at: [C + 6, C - 6], group: 'drop' } }] },
+    { id: 'island-in', when: 'enter', at: [C, C], radius: 9, do: [{ spawn: { kind: 'tollbearer', variant: 'hived', at: [C - 6, C + 5], group: 'drop' } }, { spawn: { kind: 'tollbearer', variant: 'hived', at: [C + 6, C + 5], group: 'drop' } }] },
     { id: 'knots-down', when: 'dead:knots', do: [{ objective: 'All four knots are broken. Cut the organ: the lever is on the island' }] },
     { id: 'open', when: ['dead:knots', 'msg:cut'], do: [{ exit: { set: 'unlock' } }, { objective: 'The lattice is slack. The exit is on the north rim' }] },
   ],

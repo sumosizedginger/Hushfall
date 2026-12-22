@@ -70,116 +70,140 @@ const hand = (R, C, arm, { len, r = 0.075, finger = 0.2, cell = C.skin }) => {
   for (const d of [-1, 0, 1]) R.cone(arm + 'M', 0.018, finger, 4, C.bone, { pos: [d * r * 0.5, -len - r * 1.4 - finger / 2 + 0.03, 0.01], rot: [PI, 0, 0] });
 };
 
-// ------------------------------------------------------------------------------------------------------------------ TOLLBEARER (the bell: oxblood
-// oilskin, a church bell hung from the shoulder on a grown rope)
+// ------------------------------------------------------------------------------------------------------------------ TOLLBEARER (a docker bent double
+// under a church bell: low, wide, heavy; the one that SWINGS)
 /**
- * o.stage: 0 = early graft (Episode 1: a small bell), 2 = grown (Episode 2 on: a great bell, verdigris at the lip, a bone spur). The drawn height is
- * the shipped 2.25 m at every stage.
+ * The bell rides on his back and the crown of it is the top of him; his face hangs in its shadow, lit by one eye. One thin arm holds the strap, the
+ * other has grown to the size of the work and carries a cargo hook. He tells you he will strike by lighting the bell over his own head, where a crowd
+ * cannot hide it.
+ * o.stage: 0 = early graft (Episode 1), 2 = grown (Episode 2 on: a greater bell, verdigris, bone roots). 2.25 m at every stage.
  */
 export function tollbearer(tex, o = {}) {
   const C = cellsOf('tollbearer'),
-    stage = o.stage ?? 2,
-    big = stage >= 2;
+    big = (o.stage ?? 2) >= 2,
+    bh = big ? 0.78 : 0.68,
+    rl = big ? 0.38 : 0.34;
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.94, 0]);
-      // MASS inside the hit cylinder: the limbs and torso, not the outline, are fuller (tools/look/check-rigs.mjs keeps the 85% radius within the
-      // cylinder)
-      legs(R, 'hips', 0.115, { a: 0.46, b: 0.44, r0: 0.132, r1: 0.104, r2: 0.074, cellA: C.trou, cellB: C.skin }, C.trou);
-      R.joint('spine', 'hips', [0, 0.05, 0]);
-      R.cyl('spine', 0.19, 0.22, 0.78, 8, C.skin, { pos: [0, 0.38, 0], scale: [1, 1, 0.8] }); // the torso under the coat: skin
+      R.joint('hips', null, [-0.05, 0.8, -0.16]);
+      legs(R, 'hips', 0.22, { a: 0.4, b: 0.4, r0: 0.128, r1: 0.1, r2: 0.078, cellA: C.trou, cellB: C.trou, fw: 0.17, fh: 0.1, fl: 0.32 }, C.iron); // sea boots
+      R.joint('spine', 'hips', [0, 0.04, 0]);
+      R.lump('spine', 0.27, 1, 0.12, 4, C.skin, { pos: [0, 0.4, 0.03], scale: [1.05, 1.25, 0.8] }); // the bare chest in the open coat
       R.pleat(
         'spine',
         V2([
-          [0.15, 0.82],
-          [0.2, 0.78],
-          [0.255, 0.66],
-          [0.27, 0.48],
-          [0.285, 0.28],
-          [0.32, 0.06],
-          [0.36, -0.14],
-          [0.38, -0.3],
+          [0.2, 0.72],
+          [0.31, 0.62],
+          [0.33, 0.42],
+          [0.31, 0.2],
+          [0.32, 0.0],
+          [0.37, -0.16],
         ]),
         12,
         5,
         0.07,
         C.coat,
-        { scale: [1, 1, 0.72], phi: [0.55, PI * 2 - 1.1] },
-      ); // the oilskin coat, torn open down the front
-      for (const s of [-1, 1]) R.lump('spine', 0.12, 0, 0.18, s + 2, C.coat, { pos: [s * 0.25, 0.74, 0], scale: [1.2, 0.8, 1] }); // hunched shoulders
-      const strips = big ? 8 : 5;
+        { scale: [1, 1, 0.8], phi: [0.5, PI * 2 - 1.0] },
+      );
+      const strips = 4;
       for (let i = 0; i < strips; i++) {
-        // the hem in strips: the strings of the instrument
-        const a = (i / strips) * PI * 2 + 0.3,
-          len = 0.3 + (0.2 * ((i * 5) % 3)) / 2;
-        R.joint('tat' + i, 'spine', [S(a) * 0.35 * 0.98, -0.28, K(a) * 0.35 * 0.72], [0, a, 0]);
-        R.rag('tat' + i, 0.13, len, 0.05, 0.5, i % 2 ? C.coat : C.coatDk, { pos: [0, -len / 2, 0] });
+        const a = 0.75 + (i / (strips - 1)) * (PI * 2 - 1.5),
+          len = 0.22 + 0.08 * ((i * 5) % 3);
+        R.joint('tat' + i, 'spine', [S(a) * 0.31, -0.12, K(a) * 0.24], [0, a, 0]);
+        R.rag('tat' + i, 0.2, len, 0.05, 0.45, i % 2 ? C.coat : C.coatDk, { pos: [0, -len / 2, 0] });
       }
-      for (const [n, s] of [
-        ['armA', -1],
-        ['armB', 1],
-      ]) {
-        R.limb('spine', n, [s * 0.27, 0.7, 0], { a: 0.36, b: 0.5, r0: 0.096, r1: 0.08, r2: 0.066, cellA: C.coat, cellB: C.skin });
-        hand(R, C, n, { len: 0.56 });
-      }
-      head(R, C, { neckAt: [0, 0.82, 0.03], r: 0.165, tall: 1.28, neck: 0.22, eyes: 'one' });
-      // THE BELL: a church bell on a rope that has grown into the screen-right shoulder, swinging at the hip as a pendulum
-      const bh = big ? 0.5 : 0.34,
-        rl = big ? 0.28 : 0.18,
-        rope = 0.3;
-      R.joint('bellPivot', 'spine', [0.3, 0.7, -0.02]);
+      // the strap, taut from the loaded shoulder to the other hip
       R.tube(
-        'bellPivot',
+        'spine',
         [
-          [0, 0.04, 0],
-          [0.01, -rope / 2, 0.01],
-          [0.02, -rope, 0],
+          [0.24, 0.72, 0.1],
+          [0.12, 0.56, 0.27],
+          [-0.06, 0.34, 0.29],
+          [-0.27, 0.06, 0.16],
         ],
-        [0.03, 0.026, 0.026],
+        [0.05, 0.045, 0.045, 0.05],
         5,
         C.rope,
       );
-      for (const [dx, dy] of [
-        [-0.1, 0.1],
-        [-0.14, 0.02],
-      ])
-        R.tube(
-          'bellPivot',
-          [
-            [0, 0.02, 0],
-            [dx * 0.5, dy * 0.6, 0.02],
-            [dx, dy, 0.01],
-          ],
-          [0.032, 0.03, 0.01],
-          4,
-          C.bone,
-        ); // the roots into the shoulder
-      R.joint('bell', 'bellPivot', [0.02, -rope, 0]);
-      const bell = R.bell('bell', bh, rl, C.bronze, C.bronzeDk, { pos: [0, -bh, 0], name: 'bellMesh' });
-      R.tor('bell', rl, 0.03, 4, 12, C.bronzeDk, { pos: [0, -bh + 0.02, 0], rot: [PI / 2, 0, 0] });
-      if (big) R.cyl('bell', rl * 0.94, rl * 1.0, 0.13, 10, C.verd, { pos: [0, -bh + 0.1, 0] });
-      R.sph('bell', 0.05, 6, 4, 'glow', { pos: [0, -bh + 0.0, 0], name: 'clapper' });
-      R.J.bellEchoes = R.echo(bell, 1, 0.14, { solid: true }); // the swing turns the bell to light
-      if (big) R.cone('spine', 0.12, 0.6, 5, C.bone, { pos: [-0.34, 0.12, -0.05], rot: [0, 0, 1.15] }); // a bone spur grown from the other hip
+      // the arm that holds it: thin
+      R.limb('spine', 'armA', [-0.29, 0.56, 0.04], { a: 0.3, b: 0.32, r0: 0.085, r1: 0.065, r2: 0.05, cellA: C.coat, cellB: C.skin });
+      R.lump('armAM', 0.068, 0, 0.12, 5, C.skin, { pos: [0, -0.35, 0], scale: [1, 1.2, 0.9] });
+      // the arm that works: a shoulder like a sack of coal, a rope-bound forearm, a cargo hook
+      R.limb('spine', 'armB', [0.27, 0.54, 0.0], { a: 0.4, b: 0.36, r0: 0.14, r1: 0.12, r2: 0.15, cellA: C.coat, cellB: C.skin });
+      R.lump('armB', 0.19, 1, 0.14, 2, C.coat, { pos: [0.02, 0.0, 0], scale: [1, 1, 0.95] });
+      for (const y of [-0.13, -0.26]) R.cyl('armBM', 0.158, 0.162, 0.075, 7, C.rope, { pos: [0, y, 0], rot: [0.12, 0, 0.08] });
+      R.lump('armBM', 0.15, 0, 0.14, 7, C.skin, { pos: [0, -0.43, 0], scale: [1, 1, 0.9] });
+      R.tube(
+        'armBM',
+        [
+          [0, -0.46, 0.06],
+          [0, -0.62, 0.05],
+          [0, -0.74, 0.12],
+          [0, -0.75, 0.25],
+          [0, -0.64, 0.33],
+          [0, -0.54, 0.32],
+        ],
+        [0.032, 0.034, 0.036, 0.034, 0.026, 0.004],
+        5,
+        C.iron,
+      );
+      // the head: thrust forward from under the lip, on a neck that has given up
+      head(R, C, { neckAt: [-0.07, 0.64, 0.13], r: 0.165, tall: 1.2, neck: 0.16, eyes: 'one', nose: true });
+      // THE BELL
+      R.joint('bellPivot', 'spine', [0.1, big ? 0.46 : 0.55, -0.17]);
+      R.joint('bell', 'bellPivot', [0, 0, 0]);
+      const bell = R.bell('bell', bh, rl, C.bronze, C.bronzeDk, { pos: [0, 0, 0], name: 'bellMesh', seg: 12, shape: { crown: 0.5, waist: 0.66 } });
+      R.tor('bell', rl, 0.035, 4, 12, C.bronzeDk, { pos: [0, 0.03, 0], rot: [PI / 2, 0, 0] });
+      R.tor('bell', rl * 0.7, 0.02, 4, 12, C.bronzeDk, { pos: [0, bh * 0.6, 0], rot: [PI / 2, 0, 0] });
+      if (big) R.cyl('bell', rl * 0.86, rl * 1.0, 0.14, 12, C.verd, { pos: [0, 0.14, 0] });
+      R.tor('bell', 0.07, 0.025, 4, 8, C.iron, { pos: [0, bh + 0.03, 0] }); // the crown's ring: it hung from something once
+      R.sph('bell', 0.06, 6, 4, 'glow', { pos: [-0.1, -0.03, rl * 0.8], name: 'clapper' }); // light leaks from under the lip, over his face
+      R.J.bellEchoes = R.echo(bell, 1, 0.1, { solid: true });
+      if (big)
+        for (const [x, z, y] of [
+          [-0.26, -0.2, 0.5],
+          [0.3, -0.24, 0.44],
+          [0.02, -0.34, 0.4],
+        ])
+          R.tube(
+            'spine',
+            [
+              [x * 0.8, y - 0.2, z * 0.8],
+              [x * 1.25, y, z * 1.2],
+              [x * 1.2, y + 0.22, z * 1.15],
+            ],
+            [0.05, 0.045, 0.012],
+            4,
+            C.bone,
+          ); // it has grown into him: bone roots climb the bronze
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(
-          p,
-          J,
-          big
-            ? { stoop: 0.2, lean: -0.1, headX: 0.5, headZ: 0.32, jawOpen: 0.5, hipY: 0.94, bob: 0.05 }
-            : { stoop: 0.14, lean: -0.1, headX: 0.35, headZ: 0.2, jawOpen: 0.4, hipY: 0.96, bob: 0.04 },
-        );
-      J.armA.rotation.z = -0.16; // it slumps toward the weight of the bell and the other arm trails out: no other creature's outline leans or trails
-      const ring = h.raise * (1 - h.rec);
-      // the pendulum: it lags the stride and is thrown out by the raised arm
-      J.bellPivot.rotation.z = S(t * 1.7) * 0.05 + S(p.phase - 0.9) * 0.3 * p.walk + 0.5 * h.raise * (1 - h.slam) - 0.4 * h.slam * (1 - h.rec);
-      J.bell.rotation.x = S(t * 1.3) * 0.04 + 0.2 * h.slam * (1 - h.rec);
+        h = humanoidPose(p, J, { stoop: 0.36, lean: 0.08, headX: -0.3, headZ: -0.14, jawOpen: 0.35, hipY: 0.8, bob: 0.06, leg: 0.8, stride: 0.5 }),
+        ring = h.raise * (1 - h.rec),
+        coil = h.raise * (1 - h.slam),
+        hit = h.slam * (1 - h.rec);
+      // the knees never straighten under that weight
+      J.legA.rotation.x -= 0.2;
+      J.legB.rotation.x -= 0.2;
+      J.legAM.rotation.x += 0.3;
+      J.legBM.rotation.x += 0.3;
+      J.spine.rotation.x += 0.12 * hit;
+      J.legA.rotation.z = -0.11; // a wide, braced stance
+      J.legB.rotation.z = 0.11;
+      J.legAM.rotation.z = 0.08;
+      J.legBM.rotation.z = -0.08;
+      // the thin arm stays on the strap
+      J.armA.rotation.set(-0.35 + 0.05 * S(t * 1.1) + 0.3 * coil, 0, -0.3);
+      J.armAM.rotation.set(-1.9, 0, 0.75);
+      J.armB.rotation.z = 0.1 + 0.25 * coil;
+      // the load: it settles a beat after each step, tips back as he winds up and rolls over him as he strikes
+      J.bellPivot.rotation.set(-0.56 - 0.16 * coil + 0.3 * hit + S(p.phase * 2 - 0.8) * 0.05 * p.walk, 0, -0.11 + S(p.phase - 0.9) * 0.1 * p.walk + S(t * 1.3) * 0.015);
+      J.bell.rotation.y = 0.3 * ring * S(t * 26) * 0.15;
       J.clapper.scale.setScalar(1 + 0.25 * S(t * 3) + 1.4 * ring);
       R.ring(J.bellEchoes, p.attack > 0 ? ring : 0);
-      for (let i = 0; J['tat' + i]; i++) J['tat' + i].rotation.x = S(t * 1.6 + i * 1.3) * 0.12 + 0.35 * p.walk * S(p.phase + i);
+      for (let i = 0; J['tat' + i]; i++) J['tat' + i].rotation.x = 0.15 + S(t * 1.6 + i * 1.3) * 0.1 + 0.35 * p.walk * S(p.phase + i);
     },
   );
 }
@@ -257,7 +281,7 @@ export function gaunt(tex) {
         J.armB.rotation.x = -2.9 * up + 1.8 * sl;
         J.armA.rotation.x = -2.9 * up * 0.6 + 1.4 * sl;
       }
-      J.head.rotation.x = -0.6 + S(t * 2.4) * 0.05;
+      J.head.rotation.x = -0.6 + S(t * 2.4) * 0.05 - 0.6 * (p.gaze ?? 0);
       J.head.rotation.z = S(t * 1.3) * 0.08;
       // the scream: the jaw drops further on the crouch tell
       J.jaw.rotation.x = -(0.12 + Math.max(cr, ex) * 0.5 + (a > 0 ? 0.3 : 0) + S(t * 5) * 0.03);
@@ -266,96 +290,94 @@ export function gaunt(tex) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ BELLHAND (the crier: indigo coat
-// and stovepipe hat, a hand-bell raised and always ringing)
+// ------------------------------------------------------------------------------------------------------------------ BELLHAND (the town crier: tall,
+// thin, vain, full of gaps; the one that SHOOTS)
+/**
+ * One fist on his hip, the other brandishing a hand-bell out at arm's length: three holes of daylight (elbow, bell, hat) that no other creature has. A
+ * tail-coat, a crooked stovepipe. He rings the bell up beside his hat for the tell and throws its mouth at you for the shot.
+ */
 export function bellhand(tex) {
   const C = cellsOf('bellhand');
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.9, 0]);
-      // (left slim on purpose: its outline must stay apart from the Tollbearer's and the Sexton's, tests/silhouettes.test.js)
-      legs(R, 'hips', 0.19, { a: 0.47, b: 0.43, r0: 0.09, r1: 0.07, r2: 0.05, cellA: C.trou, cellB: C.trou }, C.coatDk); // P8: a wide stance
-      R.joint('spine', 'hips', [0, 0.05, 0]);
+      R.joint('hips', null, [0, 1.0, 0]);
+      legs(R, 'hips', 0.085, { a: 0.52, b: 0.48, r0: 0.085, r1: 0.055, r2: 0.04, cellA: C.trou, cellB: C.trou, fw: 0.09, fh: 0.06, fl: 0.34 }, C.coatDk);
+      R.joint('spine', 'hips', [0, 0.03, 0]);
       R.pleat(
         'spine',
         V2([
-          [0.1, 0.84],
-          [0.13, 0.78],
-          [0.15, 0.62],
-          [0.15, 0.4],
-          [0.16, 0.18],
-          [0.18, -0.05],
-          [0.2, -0.26],
+          [0.1, 0.66],
+          [0.17, 0.6],
+          [0.18, 0.44],
+          [0.115, 0.2],
+          [0.13, 0.06],
+          [0.17, -0.08],
         ]),
         12,
         6,
-        0.04,
+        0.03,
         C.coat,
         { scale: [1, 1, 0.75] },
-      ); // the long coat, buttoned to the throat (P8, 2026-11-12: a thin man in a narrow coat, so the four coat-wearers part by outline)
+      ); // cut to the waist, buttoned to the throat
+      for (const s of [-1, 1]) {
+        R.joint('tail' + (s < 0 ? 'A' : 'B'), 'spine', [s * 0.08, -0.02, -0.1], [0, 0, s * 0.1]);
+        R.rag('tail' + (s < 0 ? 'A' : 'B'), 0.17, 0.72, -0.16, 0.5, s < 0 ? C.coat : C.coatDk, { pos: [0, -0.36, 0] });
+      } // the tails
       R.lathe(
         'spine',
         V2([
-          [0.22, 0.95],
-          [0.2, 0.9],
-          [0.15, 0.82],
-          [0.12, 0.78],
+          [0.17, 0.74],
+          [0.15, 0.7],
+          [0.11, 0.64],
+          [0.09, 0.6],
         ]),
         10,
         C.coatDk,
-        { pos: [0, 0, 0.02] },
-      ); // a flared collar: the head stands in it like a clapper
-      R.tor('spine', 0.2, 0.03, 4, 12, C.bronze, { pos: [0, 0.93, 0.02], rot: [PI / 2, 0, 0] });
-      for (const s of [-1, 1]) R.lump('spine', 0.11, 0, 0.18, s + 5, C.coat, { pos: [s * 0.24, 0.72, 0], scale: [1.2, 0.8, 1] });
-      // armA (screen-left): raised beside the head, holding a bronze hand-bell by a handle that has grown from the wrist
-      R.limb('spine', 'armA', [-0.24, 0.7, 0], { a: 0.34, b: 0.34, r0: 0.07, r1: 0.062, r2: 0.055, cellA: C.coat, cellB: C.skin });
-      R.lump('armAM', 0.07, 0, 0.12, 6, C.skin, { pos: [0, -0.36, 0], scale: [1, 1.3, 0.9] });
-      R.joint('hb', 'armAM', [0, -0.46, 0]);
-      R.cyl('hb', 0.022, 0.03, 0.2, 5, C.bone, { pos: [0, 0.1, 0] });
-      R.sph('hb', 0.04, 5, 4, C.bone, { pos: [0, 0.22, 0] });
-      const hbell = R.bell('hb', 0.3, 0.19, C.bronze, C.bronzeDk, { pos: [0, -0.3, 0], name: 'hbellMesh', seg: 8 });
-      R.sph('hb', 0.045, 5, 4, 'glow', { pos: [0, -0.3, 0], name: 'hclapper' });
-      R.J.hbEchoes = R.echo(hbell, 1, 0.14, { solid: true }); // the toll turns the hand-bell to light
-      // armB (screen-right): hangs, a long rope coiled on the hip
-      R.limb('spine', 'armB', [0.24, 0.7, 0], { a: 0.36, b: 0.42, r0: 0.07, r1: 0.062, r2: 0.055, cellA: C.coat, cellB: C.skin });
-      hand(R, C, 'armB', { len: 0.46 });
-      R.tube(
-        'spine',
-        [
-          [0.27, 0.0, 0.1],
-          [0.34, -0.04, 0.12],
-          [0.36, -0.14, 0.1],
-          [0.3, -0.2, 0.1],
-          [0.24, -0.12, 0.12],
-        ],
-        0.025,
-        4,
-        C.rope,
-      );
-      head(R, C, { neckAt: [0, 0.86, 0.03], r: 0.15, tall: 1.2, neck: 0.1, eyes: 'both' });
-      R.cyl('head', 0.14, 0.16, 0.22, 8, C.hat, { pos: [0, 0.3, -0.01], name: 'hat' });
-      R.cyl('head', 0.23, 0.23, 0.025, 12, C.hat, { pos: [0, 0.2, -0.01] });
-      R.tor('head', 0.155, 0.02, 4, 10, C.bronze, { pos: [0, 0.25, -0.01], rot: [PI / 2, 0, 0] }); // the stovepipe hat of a town crier
+        { pos: [0, 0, 0.01] },
+      ); // the collar
+      R.tor('spine', 0.165, 0.018, 4, 12, C.bronze, { pos: [0, 0.735, 0.01], rot: [PI / 2, 0, 0] });
+      for (const s of [-1, 1]) {
+        R.lump('spine', 0.085, 0, 0.15, s + 5, C.coat, { pos: [s * 0.18, 0.57, 0], scale: [1.2, 0.8, 1] });
+        R.tor('spine', 0.075, 0.018, 4, 8, C.bronze, { pos: [s * 0.22, 0.6, 0], rot: [PI / 2, 0, 0] }); // braid on the shoulders
+      }
+      // armA (screen-left): out from the shoulder, up from the elbow, and the bell beyond it
+      R.limb('spine', 'armA', [-0.2, 0.57, 0], { a: 0.3, b: 0.28, r0: 0.06, r1: 0.05, r2: 0.045, cellA: C.coat, cellB: C.skin, seg: 6 });
+      R.lump('armAM', 0.058, 0, 0.12, 6, C.skin, { pos: [0, -0.3, 0], scale: [1, 1.2, 0.9] });
+      R.joint('hb', 'armAM', [0, -0.32, 0]);
+      R.cyl('hb', 0.022, 0.028, 0.16, 5, C.bone, { pos: [0, 0.0, 0] });
+      const hbell = R.bell('hb', 0.31, 0.19, C.bronze, C.bronzeDk, { pos: [0, -0.37, 0], name: 'hbellMesh', seg: 8 });
+      R.sph('hb', 0.055, 5, 4, 'glow', { pos: [0, -0.38, 0], name: 'hclapper' });
+      R.J.hbEchoes = R.echo(hbell, 1, 0.14, { solid: true });
+      // armB (screen-right): the fist on the hip
+      R.limb('spine', 'armB', [0.2, 0.57, 0], { a: 0.34, b: 0.32, r0: 0.06, r1: 0.05, r2: 0.045, cellA: C.coat, cellB: C.skin, seg: 6 });
+      R.lump('armBM', 0.062, 0, 0.12, 5, C.skin, { pos: [0, -0.33, 0], scale: [1, 1.2, 0.9] });
+      head(R, C, { neckAt: [0, 0.67, 0.03], r: 0.145, tall: 1.3, neck: 0.15, eyes: 'both', eyeX: 0.052 });
+      // the stovepipe: taller than it has any right to be, and it has been sat on
+      R.joint('hatJ', 'head', [0, 0.215, -0.02], [-0.12, 0, 0.12]);
+      R.cyl('hatJ', 0.125, 0.12, 0.16, 9, C.hat, { pos: [0, 0.09, 0], name: 'hat' });
+      R.cyl('hatJ', 0.15, 0.125, 0.14, 9, C.hat, { pos: [0.02, 0.23, 0], rot: [0, 0, -0.16] });
+      R.cyl('hatJ', 0.23, 0.22, 0.022, 12, C.hat, { pos: [0, 0.01, 0] });
+      R.tor('hatJ', 0.125, 0.02, 4, 10, C.bronze, { pos: [0, 0.05, 0], rot: [PI / 2, 0, 0] });
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.14, lean: 0.1, headX: 0.25, headZ: 0.12, jawOpen: 0.3, hipY: 0.9, stride: 0.6 });
+        h = humanoidPose(p, J, { stoop: -0.08, lean: 0.14, headX: 0.2, headZ: -0.1, jawOpen: 0.3, hipY: 1.0, leg: 1.0, stride: 0.5 });
       const ring = h.raise * (1 - h.rec),
         up = p.attack > 0 ? h.raise * (1 - h.slam) : 0,
         sl = p.attack > 0 ? h.slam * (1 - h.rec) : 0;
-      J.armA.rotation.set(-0.15 * up - 0.5 * sl, 0, -0.35 - 0.6 * up + 0.2 * sl);
-      // the forearm stands up beside the head; the tell lifts it, the strike throws the bell forward
-      J.armAM.rotation.set(-0.35 * sl, 0, -2.79 + 0.5 * up);
-      const live = p.awake ? 1 : 0; // a sleeper is silent: the view says whether the creature is awake (idle = asleep)
-      // awake, the bell is always ringing: faster and harder on the tell
-      const toll = S(t * 6.3 + p.phase) * (live * (0.14 + 0.1 * p.walk) + 0.5 * ring) - 0.9 * sl;
-      J.hb.rotation.set(0.15 * S(t * 4.1) + 0.6 * sl, 0, PI + toll);
-      J.hclapper.scale.setScalar(1 + 0.3 * Math.abs(toll) * 3 + 1.2 * ring);
+      // the tell lifts the bell to the sky; the strike throws its mouth at you
+      J.armA.rotation.set(1.35 * sl, 0, -1.72 - 0.55 * up - 0.5 * sl);
+      J.armAM.rotation.set(0, 0, -1.3 + 0.65 * up + 0.95 * sl);
+      const live = p.awake ? 1 : 0; // a sleeper is silent; awake, the bell is always ringing, faster and harder on the tell
+      const toll = S(t * 6.3 + p.phase) * (live * (0.2 + 0.1 * p.walk) + 0.5 * ring) * (1 - sl);
+      J.hb.rotation.set(0.12 * S(t * 4.1) * live, 0, 0.12 + toll);
+      J.hclapper.scale.setScalar(1 + 0.9 * Math.abs(toll) + 1.2 * ring);
       R.ring(J.hbEchoes, live * (0.15 + Math.min(1, Math.abs(toll) * 3) * 0.5) + ring);
-      J.armB.rotation.x = S(p.phase) * 0.4 * p.walk;
-      J.armB.rotation.z = 0.08 + 0.02 * S(t * 1.1);
-      J.armBM.rotation.x = -0.2;
+      J.armB.rotation.set(0.15 + S(p.phase) * 0.1 * p.walk, 0, 0.85 + 0.03 * S(t * 1.1));
+      J.armBM.rotation.set(-0.15, 0, -1.75);
+      J.tailA.rotation.x = 0.25 + 0.3 * p.walk + 0.06 * S(t * 1.4) + 0.1 * p.walk * S(p.phase * 2);
+      J.tailB.rotation.x = 0.25 + 0.3 * p.walk + 0.06 * S(t * 1.4 + 1) - 0.1 * p.walk * S(p.phase * 2);
     },
   );
 }

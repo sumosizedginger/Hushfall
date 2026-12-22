@@ -5,9 +5,9 @@ export const DEFAULT_CEILING = 3.6;
 
 export const DIFFICULTY = {
   // drop: what a difficulty does to the ammunition the dead leave. chance x the chance per kill, pity = dry kills before a box is certain, magnet x how far a box slides to you
-  easy: { name: 'Easy', enemyHp: 0.75, enemyDamage: 0.6, ammoPickup: 1.5, reaction: 1.3, rank: 0, drop: { chance: 1.3, pity: 3, magnet: 1.4 } },
-  normal: { name: 'Normal', enemyHp: 1, enemyDamage: 1, ammoPickup: 1, reaction: 1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
-  hard: { name: 'Hard', enemyHp: 1.2, enemyDamage: 1.25, ammoPickup: 0.8, reaction: 0.85, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
+  easy: { name: 'Easy', enemyHp: 0.75, enemyDamage: 0.6, press: 0.8, ammoPickup: 1.5, reaction: 1.3, rank: 0, drop: { chance: 1.3, pity: 3, magnet: 1.4 } },
+  normal: { name: 'Normal', enemyHp: 1, enemyDamage: 1, press: 1, ammoPickup: 1, reaction: 1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
+  hard: { name: 'Hard', enemyHp: 1.2, enemyDamage: 1.15, press: 1.2, ammoPickup: 0.8, reaction: 0.85, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
 };
 /** does this entity stand on this difficulty? An entity may say skill: 'normal' (not on Easy) or 'hard' (only on Hard) */
 export const inSkill = (e, difficulty) => !e.skill || DIFFICULTY[e.skill].rank <= DIFFICULTY[difficulty].rank;
@@ -1159,6 +1159,7 @@ export const WEAPONS = {
     burn: { r: 2.5, t: 4, dps: 9, max: 8 },
     muzzle: { fwd: 0.7, right: 0.16, down: 0.14 },
     spread: { hip: 0.035, ads: 0.003, moveFactor: 0.5 }, // radians (half-angle); hip spread grows with movement, aiming tightens it
+    steady: 0.4, // from the hip only this share of the spread is left: one flare at a time goes where you point it (weapons.js towardCrosshair)
   },
   // hitscan close-range punch: instant, no splash, no self-damage, useless past ~15 m. The flare is the slow area-denial counterpart.
   scattergun: {
@@ -1416,13 +1417,15 @@ export const ENEMIES = {
     hush: true,
     name: 'Tollbearer',
     hp: 45,
-    speed: 1.8,
-    gait: 6.5,
+    speed: 2,
+    gait: 7,
     radius: 0.4,
     height: 2.25,
     sight: 22,
     turnRate: 3,
-    attack: { range: 1.9, reach: 2.6, windup: 0.64, duration: 1.5, cooldown: 0.9, damage: 18 },
+    // (0.96 s of windup on planted feet hit a player who kept moving once in three minutes: it now steps INTO the swing, `step` m/s, turning `track`
+    // rad/s, and only running straight away or well round it gets you out)
+    attack: { range: 2.4, reach: 2.6, windup: 0.5, duration: 1.2, cooldown: 1, damage: 18, step: 3.6, track: 2.6 },
   },
   // fast, fragile pursuer. Crouches (the tell), then dashes in a straight line: strafe out of it. Punishes standing still.
   gaunt: {
@@ -1446,14 +1449,15 @@ export const ENEMIES = {
     hush: true,
     name: 'Bellhand',
     hp: 32,
-    speed: 1.9,
-    gait: 6,
+    speed: 2,
+    gait: 7,
     radius: 0.38,
     height: 2.35,
     sight: 32,
     turnRate: 3.5,
-    attack: { range: 1.9, reach: 2.4, windup: 0.6, duration: 1.3, cooldown: 1.1, damage: 12 },
-    ranged: { hold: 9, minRange: 3, maxRange: 22, speed: 9.5, damage: 14, aimHeight: 1.2 },
+    attack: { range: 1.9, reach: 2.4, windup: 0.5, duration: 1.2, cooldown: 1.5, damage: 12 },
+    // `lead`: it aims up to this share of the way to where you will BE (drawn anew each shot), so holding one direction is what gets you hit
+    ranged: { hold: 9, minRange: 3, maxRange: 22, speed: 11, damage: 14, aimHeight: 1.2, lead: 0.8 },
   },
 };
 

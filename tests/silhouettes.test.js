@@ -36,7 +36,6 @@ test('every guarded creature differs from every other by outline (overlap under 
 // P8 (Session 3 of design/OPUS_HANDOFF.md, 2026-11-12): 11 became 5, by dress and pose only (hit volumes unchanged, check-rigs ok): the Bellhand is a
 // thin man in a narrow coat on a wide stance, the Sexton folds its hands and hangs its censer from the girdle. The ceilings below are the new values.
 const CEILING = {
-  '0.75:bellhand/sexton': 0.59,
   '0.75:wardengraft/bellnode': 0.58,
   '0.75:tollbearer/sexton': 0.55,
   '0.75:sexton/chorister': 0.53,

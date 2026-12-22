@@ -80,9 +80,18 @@ export function fromBeforeMovementKit(raw) {
   return out;
 }
 
+/** 2026-12-22: F9 is the bug button and quick load moved to F6. Settings saved before that hold F9 on quick load; a load key the player chose stays theirs. */
+export function fromBeforeBugButton(raw) {
+  const b = raw?.bindings;
+  if (!b || typeof b !== 'object' || 'bug' in b || !same(b.quickLoad, ['F9'])) return raw;
+  const bindings = { ...b };
+  delete bindings.quickLoad;
+  return { ...raw, bindings };
+}
+
 /** Validate + repair a parsed object field by field. Returns {settings, notes[]}. */
 export function sanitizeSettings(raw0) {
-  const raw = fromBeforeMovementKit(raw0);
+  const raw = fromBeforeBugButton(fromBeforeMovementKit(raw0));
   const d = defaultSettings(),
     notes = [];
   if (!raw || raw.version !== SETTINGS_VERSION) return { settings: d, notes: [`settings version ${raw?.version} not supported; defaults used`] };

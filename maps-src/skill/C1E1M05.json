@@ -114,5 +114,16 @@
    ],
    "facing": 0
   }
+ ],
+ "kinds": [
+  {
+   "at": [
+    21,
+    10
+   ],
+   "from": "ammo_flare",
+   "to": "ammo_shell",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots: two shells short on Hard"
+  }
  ]
 }

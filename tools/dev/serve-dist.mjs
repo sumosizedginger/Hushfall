@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { bugInbox } from './bug-inbox.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..'),
   dist = path.join(root, 'dist');
@@ -40,7 +41,9 @@ export function resolveInDist(urlPath, base = dist) {
 }
 
 export function makeServer(base = dist) {
+  const inbox = bugInbox();
   return http.createServer((req, res) => {
+    if (req.method === 'POST') return inbox(req, res, () => (res.writeHead(405), res.end()));
     const file = resolveInDist(req.url, base);
     if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) {
       res.writeHead(file ? 405 : 403);

@@ -143,7 +143,7 @@ export class AudioEngine {
     this.sfxBus.gain.setTargetAtTime(clamp(s.sfxVolume, 0, 1), t, 0.05);
     const q = this.silent ? 0 : 1; // a map with atmosphere.silence (the Choirless Chamber) has no score and no ambience
     this.ambBus.gain.setTargetAtTime(clamp(s.sfxVolume, 0, 1) * q, t, this.silent ? 0.6 : 0.05);
-    this.musicBus.gain.setTargetAtTime(clamp(s.musicVolume, 0, 1) * 0.55 * q, t, this.silent ? 0.6 : 0.05);
+    this.musicBus.gain.setTargetAtTime(clamp(s.musicVolume, 0, 1) * 0.55 * (this.hushed ? 0 : q), t, this.silent || this.hushed ? 0.6 : 0.05);
   }
 
   /** play a recipe; pos = [x, z] world metres for positional playback */
@@ -208,6 +208,7 @@ export class AudioEngine {
       } else if (e.type === 'explode') this.duck('explode');
       else if (e.type === 'enemy_windup') this.duck('windup');
       else if (e.type === 'message') this.duck('message');
+      else if (e.type === 'bell_toll' || e.type === 'bell_crack') this.duck('toll');
       if (e.type === 'enemy_died' && !e.folk && weightOf(e.kind) >= 2.5) this.music?.kill?.(); // a big one died: a bell on the next beat
       if (e.type === 'silence') {
         this.hushT = this.clock + 1.4;
@@ -318,6 +319,10 @@ export class AudioEngine {
     if (this.stepAfterHush && this.clock >= this.hushT) {
       this.stepAfterHush = false;
       this.play('step_plank', { gain: 0.9 });
+    }
+    if (!!world.hushed !== !!this.hushed) {
+      this.hushed = !!world.hushed; // the bell is down: the score is over, the water goes on
+      this.applySettings(this.settings);
     }
     if (silent !== !!this.silent) {
       this.silent = silent;

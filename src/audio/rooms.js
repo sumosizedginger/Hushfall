@@ -121,4 +121,5 @@ export const DUCKS = {
   hurt: { k: 0.65, s: 0.3 },
   windup: { k: 0.75, s: 0.35 },
   message: { k: 0.55, s: 3 },
+  toll: { k: 0.12, s: 2.4 }, // the music gets out of the great bell's way
 };

@@ -37,6 +37,7 @@ export const ACTION_LABELS = {
   weaponPrev: 'Previous weapon',
   map: 'Automap',
   pause: 'Pause',
+  bug: 'Report a bug (picture and note)',
 };
 export const SLOTS = 2;
 /** one-line controls reminder built from the CURRENT bindings (title, pause, and the first minute of a run) */

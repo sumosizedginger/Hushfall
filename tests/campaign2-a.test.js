@@ -9,7 +9,7 @@ import { ROOT, shippedSrc, shippedMap } from './helpers.js';
 import { LOOKS, ENEMIES, FX } from '../src/engine/defs.js';
 import { createWorld, step, drainEvents, damageEnemy } from '../src/engine/world.js';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
-import { runRoute } from '../src/engine/harness.js';
+import { runRoute, runRouteEither } from '../src/engine/harness.js';
 
 const IDS = ['C2M01', 'C2M02', 'C2M03', 'C2M04', 'C2M05', 'C2M06', 'C2M07', 'C2M08'];
 const SRC = Object.fromEntries(IDS.map((id) => [id, shippedSrc(id)]));
@@ -153,7 +153,7 @@ test('C2M03: the route that frees the Tender harms no innocent, and the bot neve
   const map = shippedMap('C2M03'),
     route = JSON.parse(fs.readFileSync(path.join(ROOT, 'routes/C2M03.main.route.json'), 'utf8'));
   for (const difficulty of ['easy', 'normal', 'hard']) {
-    const r = runRoute(map, route, { seed: 1, difficulty });
+    const r = runRouteEither(map, route, { seed: 1, difficulty });
     assert.equal(r.result, 'complete', difficulty);
     assert.equal(r.world.stats.innocents ?? 0, 0, difficulty + ': no innocent harmed');
     assert.ok(r.world.endStats.innocents === undefined);

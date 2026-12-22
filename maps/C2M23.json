@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C2M23",
- "version": 3,
+ "version": 4,
  "name": "The Reprise",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -749,7 +749,7 @@
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
+   "kind": "gaunt",
    "at": [60, 12],
    "variant": "crystal",
    "facing": 1.396

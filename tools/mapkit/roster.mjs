@@ -116,7 +116,11 @@ export function applyRoster(entities, geo, spec, mapId) {
       .map((e) => ({ e, i: entities.indexOf(e) }));
     if (cand.length < step.n) throw new Error(`roster: wanted ${step.n} ${step.from} to change on ${mapId}, the map has ${cand.length}`);
     let picked;
-    if (step.pick === 'range') {
+    if (step.pick === 'at') {
+      // named spots (`at: [[x, z], ...]`): the creature that stands exactly there, or nothing is changed at all
+      picked = step.at.map((c) => cand.find((q) => q.e.at[0] === c[0] && q.e.at[1] === c[1]));
+      if (picked.length !== step.n || picked.some((q) => !q)) throw new Error(`roster: no ${step.from} at ${JSON.stringify(step.at)} on ${mapId}`);
+    } else if (step.pick === 'range') {
       const sample = lane.filter((_, i) => i % 3 === 0),
         scored = cand
           .map((c) => {

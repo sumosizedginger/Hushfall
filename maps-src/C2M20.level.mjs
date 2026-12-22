@@ -64,7 +64,7 @@ const EXIT = [114, 48];
 // ---- PT-052 R2 (the Director's Plan, design/ROADMAP.md 0.12): the scripted ambushes and the secret the kit builds (tools/mapkit/encounters.mjs; planned by tools/dev/rebuild-map.mjs; the rules: design/DIRECTOR_AUDIT.md) ----
 const ENC = new Encounters(L);
 ENC.dropIn({ at: [65,44], radius: 2, cells: ENC.around([65,44], { n: 3, min: 6, max: 10 }), kind: 'g' });
-ENC.dropIn({ at: [64,38], radius: 2, cells: ENC.around([64,38], { n: 3, min: 6, max: 10 }), kind: 'g' });
+ENC.dropIn({ at: [64,38], radius: 2, cells: ENC.around([64,38], { n: 3, min: 6, max: 10 }).filter(([x, z]) => x !== 56 || z !== 38), kind: 'g' }); // (56,38 is a lamppost: that one never moved, and the level is balanced without it)
 // ---- end PT-052 ----
 
 // ---- PT-081 fun pass (design/FUN_CHECK.md): a second secret of another kind (a cracked wall), and what the map's standard needs: loops (a bypass) and height (a platform) ----

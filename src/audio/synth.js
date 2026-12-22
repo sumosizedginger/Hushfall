@@ -628,6 +628,37 @@ export const SFX = {
     tone(c, out, t, { f0: 40, f1: 24, a: 0.1, d: 5, gain: 0.24 });
     return 7.5;
   },
+  // Marrow Quay's bell. The strike, then a hum an octave down that swells after it and beats against itself: the hum is what gets into the chest
+  great_toll(c, out, t, o) {
+    thump(c, out, t, 96, 30, 0.7, 0.75);
+    noise(c, out, t, { dur: 0.12, gain: 0.22, type: 'bandpass', f0: 1500, f1: 500, q: 1.2, off: o.r() });
+    bell(c, out, t, 58.3, { decay: 6.5, gain: 0.46, ratio: 2.4, index: 1.5 });
+    bell(c, out, t, 116.5, { decay: 4.5, gain: 0.24, ratio: 2.76, index: 1.7 });
+    bell(c, out, t + 0.01, 139, { decay: 3.4, gain: 0.15, ratio: 3.01, index: 1.2 });
+    tone(c, out, t + 0.1, { f0: 43.7, a: 0.9, d: 5, gain: 0.3 });
+    tone(c, out, t + 0.1, { f0: 44.6, a: 1.1, d: 5, gain: 0.24 });
+    return 7;
+  },
+  great_crack(c, out, t, o) {
+    noise(c, out, t, { dur: 0.09, gain: 0.5, type: 'highpass', f0: 2600, off: o.r() });
+    noise(c, out, t + 0.05, { dur: 0.5, gain: 0.25, type: 'bandpass', f0: 1900, f1: 420, q: 2, off: o.r() });
+    bell(c, out, t, 311, { decay: 0.7, gain: 0.22, ratio: 1.41, index: 4 });
+    thump(c, out, t, 180, 60, 0.25, 0.6);
+    return 1;
+  },
+  // the timber goes, iron drags on stone, then nothing: the landing is its own sound
+  great_fall(c, out, t, o) {
+    for (let i = 0; i < 6; i++) noise(c, out, t + i * 0.11, { dur: 0.12, gain: 0.3 - i * 0.03, type: 'bandpass', f0: 700 + o.r() * 900, q: 2, off: o.r() });
+    tone(c, out, t, { type: 'sawtooth', f0: 150, f1: 41, a: 0.1, d: 1.1, gain: 0.2, lp: 420 });
+    return 1.3;
+  },
+  great_land(c, out, t, o) {
+    thump(c, out, t, 80, 22, 1.1, 1);
+    bell(c, out, t, 51, { decay: 1.1, gain: 0.5, ratio: 1.37, index: 3.5 });
+    noise(c, out, t + 0.03, { dur: 1.9, gain: 0.42, type: 'lowpass', f0: 2600, f1: 260, off: o.r() });
+    noise(c, out, t + 0.5, { dur: 2.4, a: 0.3, gain: 0.16, type: 'highpass', f0: 1800, off: o.r() });
+    return 3.2;
+  },
   bell_strike(c, out, t, o) {
     tone(c, out, t, { f0: 56, f1: 38, a: 0.02, d: 1.8, gain: 0.5 });
     bell(c, out, t, 65.4, { decay: 3.6, gain: 0.4, ratio: 2.4, index: 1.2 });

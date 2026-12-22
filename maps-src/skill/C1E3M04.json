@@ -49,5 +49,16 @@
    ],
    "facing": 0.165
   }
+ ],
+ "kinds": [
+  {
+   "at": [
+    40,
+    29
+   ],
+   "from": "health_small",
+   "to": "armor_vest",
+   "why": "2026-12-22: Tollbearers step into their swing and Bellhands lead their shots: the nave needs a vest on Hard"
+  }
  ]
 }
