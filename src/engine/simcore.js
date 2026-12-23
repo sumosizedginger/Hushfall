@@ -132,7 +132,8 @@ export function blockedCircle(w, x, z, r, self = null) {
         e !== self &&
         e.state !== 'dead' &&
         (x - e.x) ** 2 + (z - e.z) ** 2 < (r + ENEMIES[e.kind].radius) ** 2 &&
-        !(self.group === 'pods' && e.group === 'pods' && (x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) && // two out of one pod may always step apart
+        // two creatures already inside one another may always step APART (one spawned where another stood: they jammed there for good)
+        !(self !== w.player && (x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) &&
         !(air && (self.y > (e.y ?? 0) + ENEMIES[e.kind].height + (ENEMIES[e.kind].hover ?? 0) || self.y + 1.7 < (e.y ?? 0)))
       )
         return true;

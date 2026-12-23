@@ -68,7 +68,8 @@ for (const [r, d] of [[30.5, 230], [20.5, 130], [10.5, 40], [10.5, 250]]) PK('ar
 // ---- the dark's company ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const place = (kind, r, d, extra) => E(kind, ...polar(r, d), { facing: ((d + 90) * Math.PI) / 180, ...extra });
 for (const [r, d] of [[30.5, 105], [30.5, 128], [30.5, 150], [30.5, 172], [30.5, 215], [30.5, 240], [30.5, 265], [30.5, 300], [30.5, 340], [30.5, 20], [30.5, 55]]) place('gaunt', r, d);
-for (const [r, d] of [[30.5, 118], [30.5, 185], [30.5, 275], [30.5, 330], [30.5, 40], [20.5, 215], [20.5, 232], [20.5, 120], [20.5, 300], [10.5, 232], [10.5, 205]]) place('tollbearer', r, d);
+// (the Tollbearer at 180 degrees stood at 185, on the cell the first drop-in lands a Gaunt on: both jammed, 2026-12-22)
+for (const [r, d] of [[30.5, 118], [30.5, 180], [30.5, 275], [30.5, 330], [30.5, 40], [20.5, 215], [20.5, 232], [20.5, 120], [20.5, 300], [10.5, 232], [10.5, 205]]) place('tollbearer', r, d);
 for (const [r, d] of [[30.5, 138], [30.5, 252], [20.5, 190], [10.5, 150], [10.5, 320]]) place('zealot', r, d);
 for (const [r, d] of [[20.5, 205], [20.5, 100], [10.5, 215], [10.5, 280]]) place('bellhand', r, d);
 for (const [r, d] of [[20.5, 160], [10.5, 170], [10.5, 340]]) place('gill', r, d);
@@ -88,7 +89,7 @@ FUN.secretRoom({ id: 'niche', search: { region: [3, 3, 72, 72], prefer: [37, 70]
 
 const MAP = {
   // the opening (design/OPENING_VIEWS.md O2, 2026-11-16): the start faced a wall; it faces the way the route goes
-  id: 'C2M13', name: 'Lantern Ossuary', version: 5, startFacing: 'north', ceilingHeight: 4.2, par: { time: 600 },
+  id: 'C2M13', name: 'Lantern Ossuary', version: 6, startFacing: 'north', ceilingHeight: 4.2, par: { time: 600 },
   atmosphere: { look: 'ossuary', dark: true, fog: '#050408', fogDensity: 0.02 },
   lantern: { oil: 40, max: 90 },
   entryLoadout: { hp: 100, armor: 50, ammo: { flare: 14, shell: 20, rivet: 90, bolt: 10, cell: 40, round: 50, rocket: 4 }, weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'carbine'] },

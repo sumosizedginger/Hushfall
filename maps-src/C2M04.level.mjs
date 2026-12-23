@@ -111,7 +111,7 @@ ENC.dropIn({ at: [47, 20], radius: 2.5, cells: ENC.around([47, 20], { n: 2, min:
 
 const [qx, qz] = S.one('Q'), [vx, vz] = S.one('V'), EXIT = S.one('X');
 const MAP = {
-  id: 'C2M04', name: 'Tuning Fork Fields', version: 3, startFacing: -0.52, ceilingHeight: 4.2, par: { time: 480 },
+  id: 'C2M04', name: 'Tuning Fork Fields', version: 4, startFacing: -0.52, ceilingHeight: 4.2, par: { time: 480 },
   atmosphere: { fog: '#d0c090', fogDensity: 0.005, sky: 'anselm', look: 'fields' },
   entryLoadout: { hp: 100, armor: 50, ammo: { flare: 14, shell: 20, rivet: 90, bolt: 10, cell: 40, round: 50, rocket: 4 }, weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'carbine'] },
   intro: { title: 'TUNING FORK FIELDS', lines: ['Every row on this hill is a fork, and every fork has been tuned.', 'What gets struck here is paid for somewhere else.'] },
@@ -168,4 +168,5 @@ waypoints.secret = (() => {
 // 2026-11-18 (step 4 of the playtest list): the start looks up the 35 m view north-north-east (startFacing -0.52) instead of at the wall 5 m east
 // (design/OPENING_VIEWS.md section 10). Every turn lost the hard runs: the bot reached the stair-gate fight worn down by the ringing field and the
 // hard-only Bellhand at (24, 25) finished it. That extra is now a Gaunt (maps-src/skill/C2M04.json): Hard keeps its count, loses one gun at the gate.
+// 2026-12-22: that Gaunt stands at (28, 25): (24, 25) is where the winch's pack lands its Tollbearer, and the two jammed inside one another.
 export default MAP;
