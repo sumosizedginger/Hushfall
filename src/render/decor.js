@@ -170,7 +170,11 @@ export class Decor {
       e = { i: it.id, kind: it.kind, x: it.n ? c[0] : pos[0], y: pos[1], z: it.n ? c[2] : pos[2], dx, dz, how };
     if (it.kind === 'lamp') this.dark(it, e);
     else {
-      const loose = this.smash.throw(null, { ...e, how: it.kind === 'pane' ? 'pane' : gone ? how : 'shot' }, gone ? 1 : this.smash.shed(Math.max(0, it.hp) / DECOR[it.kind].hp));
+      const loose = this.smash.throw(
+        null,
+        { ...e, how: it.kind === 'pane' ? 'pane' : gone ? how : 'shot' },
+        gone ? 1 : this.smash.shed(Math.max(0, it.hp) / DECOR[it.kind].hp),
+      );
       this.marks.holes.drop((o) => o.prop === it.id && (gone || loose.some((p) => p.mesh === o.mesh && p.ids.includes(o.vert))));
     }
     if (gone || how === 'blow') this.said.push({ type: 'decor_break', kind: it.kind, gone, x: c[0], y: c[1], z: c[2] });

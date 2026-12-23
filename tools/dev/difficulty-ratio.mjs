@@ -43,7 +43,7 @@ if (args[0] === 'one') {
       p.stdout.on('data', (x) => (out += x));
       p.on('close', () => {
         const v = out.trim().split('\n').filter(Boolean).map(Number);
-        (mean[m] ??= {})[d] = { n: v.length, dmg: v.reduce((a, x) => a + x, 0) / (v.length || 1) };
+        (mean[m] ??= {})[d] = { n: v.length, dmg: v.sort((a, b) => a - b)[v.length >> 1] ?? 0, mean: v.reduce((a, x) => a + x, 0) / (v.length || 1) }; // (the typical run: one robot wedged behind a crate soaks a thousand and drags the mean)
         ok();
       });
     });
@@ -52,7 +52,8 @@ if (args[0] === 'one') {
       while (jobs.length) await run(jobs.shift());
     }),
   );
-  for (const m of maps) console.log(m.padEnd(8), DS.map((d) => `${d} ${mean[m][d].dmg.toFixed(0)} (${mean[m][d].n})`).join('  '));
+  for (const m of maps)
+    console.log(m.padEnd(8), DS.map((d) => `${d} ${mean[m][d].dmg.toFixed(0)} (mean ${mean[m][d].mean.toFixed(0)}, ${mean[m][d].n} runs)`).join('  '));
   for (const d of DS.slice(1)) {
     const l = maps.filter((m) => mean[m].easy.dmg > 3 && mean[m][d].dmg > 0).map((m) => Math.log(mean[m][d].dmg / mean[m].easy.dmg));
     console.log(`${d}: ${Math.exp(l.reduce((a, b) => a + b, 0) / l.length).toFixed(2)} x easy (the typical level)`);

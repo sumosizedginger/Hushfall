@@ -151,7 +151,14 @@ export const SFX = {
     thump(c, d, t, 92, 28, 0.55, 0.55);
     noise(c, d, t, { dur: 0.8, gain: 0.5, type: 'lowpass', f0: 3400, f1: 150, q: 0.6, off: o.r() });
     for (let i = 0; i < 9; i++)
-      noise(c, out, t + 0.08 + o.r() * 0.75, { dur: 0.03 + 0.03 * o.r(), gain: 0.13 * (1 - i * 0.07), type: 'bandpass', f0: 1800 + o.r() * 3200, q: 1.5, off: o.r() });
+      noise(c, out, t + 0.08 + o.r() * 0.75, {
+        dur: 0.03 + 0.03 * o.r(),
+        gain: 0.13 * (1 - i * 0.07),
+        type: 'bandpass',
+        f0: 1800 + o.r() * 3200,
+        q: 1.5,
+        off: o.r(),
+      });
     return 1.1;
   },
   scatter_fire(c, out, t, o) {
@@ -1729,7 +1736,8 @@ Object.assign(SFX, {
     noise(c, out, t, { dur: 0.3, a: 0.05, gain: 0.4, type: 'lowpass', f0: 300, f1: 900, q: 0.7, off: o.r() });
     noise(c, out, t + 0.05, { dur: 1.5, a: 0.5, gain: 0.16, type: 'bandpass', f0: 2600, f1: 5200, q: 0.7, off: o.r() });
     noise(c, out, t + 0.1, { dur: 1.45, a: 0.9, gain: 0.2, type: 'bandpass', f0: 260, f1: 760, q: 0.8, off: o.r() });
-    for (let i = 0; i < 18; i++) noise(c, out, t + 0.1 + 1.45 * (i / 18) ** 0.7, { dur: 0.012, gain: 0.1 + 0.2 * o.r(), type: 'bandpass', f0: 1200 + 2600 * o.r(), q: 2.5, off: o.r() });
+    for (let i = 0; i < 18; i++)
+      noise(c, out, t + 0.1 + 1.45 * (i / 18) ** 0.7, { dur: 0.012, gain: 0.1 + 0.2 * o.r(), type: 'bandpass', f0: 1200 + 2600 * o.r(), q: 2.5, off: o.r() });
     return 1.7;
   },
   wire_snap(c, out, t, o) {
@@ -1778,7 +1786,12 @@ Object.assign(SFX, {
     noise(c, out, t, { dur: 1.1, a: 0.3, gain: 0.035, type: 'bandpass', f0: 5200, f1: 3800, q: 1.2, off: o.r() });
     for (let i = 0; i < 26; i++) {
       const k = i / 26;
-      tone(c, out, t + 0.1 + k * 1.15 + 0.02 * o.r(), { type: 'triangle', f0: 1500 + 420 * (i % 3) + 160 * o.r(), d: 0.03, gain: 0.05 * Math.sin(Math.PI * Math.min(1, k * 1.05)) });
+      tone(c, out, t + 0.1 + k * 1.15 + 0.02 * o.r(), {
+        type: 'triangle',
+        f0: 1500 + 420 * (i % 3) + 160 * o.r(),
+        d: 0.03,
+        gain: 0.05 * Math.sin(Math.PI * Math.min(1, k * 1.05)),
+      });
     }
     for (let i = 0; i < 7; i++) tone(c, out, t + 0.35 + 0.8 * o.r(), { type: 'triangle', f0: 620 + 380 * o.r(), d: 0.07, gain: 0.05 });
     return 1.5;
@@ -1822,7 +1835,8 @@ Object.assign(SFX, {
       const f = 320 + o.r() * 380;
       tone(c, out, t + 0.24 + i * 0.07 + o.r() * 0.06, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.06, gain: 0.12, lp: 2400 });
     }
-    for (let i = 0; i < 6; i++) tone(c, out, t + 0.34 + 0.12 * i * (1 - i * 0.06), { type: 'sine', f0: 1130 + 40 * (i % 2), d: 0.09, gain: 0.05 * (1 - i * 0.12) });
+    for (let i = 0; i < 6; i++)
+      tone(c, out, t + 0.34 + 0.12 * i * (1 - i * 0.06), { type: 'sine', f0: 1130 + 40 * (i % 2), d: 0.09, gain: 0.05 * (1 - i * 0.12) });
     return 1.05;
   },
   glass_burst(c, out, t, o) {

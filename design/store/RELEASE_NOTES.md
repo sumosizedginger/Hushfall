@@ -6,7 +6,8 @@
 - **Marrow Quay, rebuilt.** A harbour with a ferry, a town and a lighthouse, real bounced light, and a bell that opens pods full of trouble.
 - **Smash it.** On Marrow Quay crates, barrels, shelves, signs and lamps break, boats sink, and windows shatter pane by pane. Crates with cream straps and an orange diamond always hold something.
 - **Bullet holes** that suit brick, wood, metal and glass, on every level.
-- **New bodies** for eight monsters, and deaths that depend on how you killed them.
+- **New bodies for the whole cast**, every boss included, and deaths that depend on how you killed them.
+- **The harbour fights with you.** Drop the crane's load on somebody, shoot down a lamp, set off a tar barrel (red band). Climb the cargo for a better view.
 - **A bug button.** F9 takes a picture and a note.
 
 ### Changed

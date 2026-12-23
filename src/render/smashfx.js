@@ -218,7 +218,8 @@ export class SmashFx {
       p.hits = 0;
       p.state = 1;
       if (hot) this.char(p, 0.3 + 0.65 * r());
-      else if (e.how === 'pane') this.char(p, 0.5); // out of the light
+      else if (e.how === 'pane')
+        this.char(p, 0.5); // out of the light
       else if (e.how === 'glass') this.char(p, 0.16); // (the glass was only bright for the flame in it)
       this.flying.push(p);
     }

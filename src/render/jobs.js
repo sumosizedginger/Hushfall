@@ -47,10 +47,11 @@ export const JOB_POSES = {
       go = (1 - look) * S(t * 5.2),
       drift = 0.2 * S(t * 0.7);
     set(J.spine, 1.12 + 0.05 * go, drift * 0.6, 0);
-    set(J.armA, -1.5 + 0.24 * go, 0, 0.3 + drift);
-    set(J.armB, -1.5 + 0.24 * go, 0, -0.3 + drift);
-    set(J.armAM, -0.12 - 0.2 * go, 0, 0);
-    set(J.armBM, -0.12 - 0.2 * go, 0, 0);
+    // (the Gaunt's forearm is as long as its leg: the elbows ride high and the hands come down in front of it)
+    set(J.armA, -2.75 + 0.2 * go, 0, 0.12 + drift);
+    set(J.armB, -2.75 + 0.2 * go, 0, -0.12 + drift);
+    set(J.armAM, 0.78 - 0.34 * go, 0, 0);
+    set(J.armBM, 0.78 - 0.34 * go, 0, 0);
     if (J.legA) J.legA.rotation.x = -0.5;
     if (J.legB) J.legB.rotation.x = -0.15;
     if (J.legAM) J.legAM.rotation.x = 1.0;

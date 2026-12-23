@@ -42,7 +42,12 @@ const run = (w, n, seen = []) => {
 };
 
 test('a lamp that is shot falls on whoever stands under it, once, and leaves burning oil', () => {
-  const w = world(level([{ type: 'prop', kind: 'lamp', at: [10, 5] }, { type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' }]));
+  const w = world(
+    level([
+      { type: 'prop', kind: 'lamp', at: [10, 5] },
+      { type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' },
+    ]),
+  );
   const [h] = hungOf(w.map);
   assert.equal(h.kind, 'lamp');
   hurtHung(w, hungAt(w, h.x, h.y, h.z), 1);
@@ -104,14 +109,22 @@ test('a tar barrel: a scratch lights it, it bursts in its own time, and sets off
 });
 
 test('a hard hit sends a tar barrel up at once, and it kills what stands beside it', () => {
-  const w = world(level([{ type: 'prop', kind: 'barrel', at: [10, 5], volatile: true }, { type: 'enemy', kind: 'tollbearer', at: [11, 5], facing: 'east' }]));
+  const w = world(
+    level([
+      { type: 'prop', kind: 'barrel', at: [10, 5], volatile: true },
+      { type: 'enemy', kind: 'tollbearer', at: [11, 5], facing: 'east' },
+    ]),
+  );
   hurtProp(w, w.map.props[0], 60, 'shot', 1, 0);
   run(w, TAR.quick + 2);
   assert.equal(w.enemies[0].state, 'dead');
 });
 
 test('a save keeps what is falling and what is burning, and a damaged one is refused', () => {
-  const src = level([{ type: 'prop', kind: 'lamp', at: [10, 5] }, { type: 'prop', kind: 'barrel', at: [14, 5], volatile: true }]),
+  const src = level([
+      { type: 'prop', kind: 'lamp', at: [10, 5] },
+      { type: 'prop', kind: 'barrel', at: [14, 5], volatile: true },
+    ]),
     w = world(src);
   hurtHung(w, { h: hungOf(w.map)[0], cut: true }, 1);
   hurtProp(w, w.map.props[1], 3, 'shot', 1, 0);

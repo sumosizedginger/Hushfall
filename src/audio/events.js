@@ -32,7 +32,15 @@ export const SILENT_EVENTS = {
 };
 export const RADIO_SOUND = 'radio';
 
-const IMPACT_OF = { wood: 'impact_wood', metal: 'impact_metal', earth: 'impact_soft', soft: 'impact_soft', organic: 'impact_wet', water: 'impact_splash', hollow: 'knock_hollow' };
+const IMPACT_OF = {
+  wood: 'impact_wood',
+  metal: 'impact_metal',
+  earth: 'impact_soft',
+  soft: 'impact_soft',
+  organic: 'impact_wet',
+  water: 'impact_splash',
+  hollow: 'knock_hollow',
+};
 const WEAPON_FIRE = {
   flare: [{ id: 'flare_fire' }],
   rivet: [{ id: 'rivet_fire', gain: 0.8 }],
@@ -186,7 +194,9 @@ export function soundsForEvent(e) {
       if (!e.gone) return [{ id: 'phys_hit', pos: at(e), gain: 0.7 }];
       return [
         {
-          id: { lamp: 'glass_burst', pane: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ?? 'crate_burst',
+          id:
+            { lamp: 'glass_burst', pane: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ??
+            'crate_burst',
           pos: at(e),
         },
       ];

@@ -1,6 +1,12 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-23 (the owner: "Okay, stay off the GPU for now, but go") **ROUNDS 2 AND 3, THE CLIMB, THIRTEEN NEW BODIES, THREE PLANS.** On `quay-bell`, pushed there; `main` untouched. NOT SEEN IN A BROWSER, not played, no new sound heard. EXACT NEXT TASK: the owner plays Marrow Quay (PT-097) and looks at the old-beside-new sheet; fix what they report. When they say the graphics card is free: `node tools/dev/glsl-check.mjs C1E1M01`.
+  - MARROW QUAY, map version 18: the counter, the bell's shake, the crane's load, falling lamps, tar barrels, hollow walls, three monsters at their old jobs, the head in the pod, the optional climb to a terrace. New `src/engine/falls.js`; drawn by `fallsview.js`, `jobs.js`, `paxcounter.js`.
+  - THE BODIES: `models_kept.js` and `models_great.js`, painted by p5 on the processor (thirteen sheets). Sizes, health, attacks and warning times are unchanged. The old bodies are in `3c8fe63`.
+  - LIMITS LOOSENED, on purpose: triangles 4,800 for the Grand Cantor and 4,100 for the Gate Warden (one of each in the game; everything else stays 3,200); meshes 40 for the Gate Warden; a corpse may lie a little higher for the Marksman, Mender and Sexton (`tests/kills.test.js` `LOW`).
+  - DIFFICULTY, 150 runs each: Easy 14, Normal 22, Hard 30 typical damage (1.57 and 2.14 times Easy).
+  - PLANS: `design/STACKED_FLOORS_PLAN.md`, `design/MUSIC_PLAN.md`, `design/ENGINE_PROJECT.md` brought up to date.
 - 2026-12-23 (the owner: "go ahead and start the repair round") **ROUND 1 BUILT: MARROW QUAY'S REPAIRS (map version 17).** Uncommitted on `quay-bell`, NOT SEEN IN A BROWSER, not played, no sound heard in the game. EXACT NEXT TASK: the owner plays Marrow Quay; fix what they report; round 2 only on their go.
   - THE BELL (`podbell.js` `LAW`): a shot rings it, then it rests 9 s (Easy and Normal open 2 pods, Hard 3). Before a ring nobody asked for it leans back 1.8 s (`bell_lean`, a creak). The ring of light travels at 30 m/s and a pod stirs only when it arrives. `rang:taken|shot|quiet` is a trigger condition; Ines's line `bell-took` uses it. A bug caught on the way: the quiet ring was opening every pod in reach.
   - SUPPLIES: `supply: true` on a prop (8 of them, painted straps and a diamond) ALWAYS leaves what the player is shortest of (`drops.js` `openSupply`; `LOOT` and `maybeLoot` are gone). Nothing else leaves anything.

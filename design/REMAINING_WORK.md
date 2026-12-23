@@ -8,7 +8,7 @@ Sources: `design/OPUS_HANDOFF.md` (sessions), `design/ASSESSMENT_2026-11-10.md` 
 
 ## The list (2026-12-23; the only current one, it comes before everything below)
 
-New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything since is on the owner's computer, branch `quay-bell`, restore point `2004ae6`. **Round 1 is built (2026-12-23) and waits for the owner to play it. Rounds 2 to 6 are not started; each waits for the owner's go.**
+New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything since is on the owner's computer, branch `quay-bell`, restore point `2004ae6`. **Rounds 1 to 3, the climb and all thirteen new bodies are BUILT (2026-12-23) and wait for the owner to play them. The branch `quay-bell` is on GitHub; `main` (the public game) is untouched. Next after their play: round 4.**
 
 ### Round 1: repairs, Marrow Quay (BUILT 2026-12-23, map version 17, not played yet)
 - [x] **The rope store** is a real little stone room with a roof, coils of rope and a lantern; its cracked wall comes down in stones when shot.
@@ -25,25 +25,27 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 - [x] The FERRY sign, the lifebuoys, slack Gaunt bodies (they used to end up lying in mid-air), foam where a boat goes down.
 - [ ] The owner plays it, and says what is still wrong.
 
-### Round 2: the magic, Marrow Quay
-- [ ] **The passenger counter:** a brass counter at the ferry gate reads 212; the first time Ines walks through it clicks to 213. Nobody explains it. The rebuilt harbour much later (C2M23) has the same counter, already at 213. (C2M23 already says "KEPT AS COPIES: 213"; Customs Hall says "212 received, 424 processed".)
-- [ ] **The bell shakes the world:** ripples, rattling chains, falling dust, trembling windows.
-
-### Round 3: more toys, Marrow Quay
-- [ ] **Things fall on enemies:** shoot the crane's cable and the cargo drops; a shot lamp falls.
-- [ ] **Explosive barrels** (the owner: "later").
-- [ ] **Hollow walls sound hollow** when hit or knocked: the Pilot's Log already says so.
-- [ ] **Monsters caught at their old jobs** before they notice the player: two or three to start.
-- [ ] **Your own body in the pod** turns its head to you before it comes out (small).
-- [ ] The owner's call: **more height** in the level (rafters, roofs, a crane walk). It changes the layout.
+### Rounds 2 and 3 and the climb, Marrow Quay (BUILT 2026-12-23, map version 18, not played yet)
+- [x] **The passenger counter** at the ferry gate: 212, and 213 the first time Ines walks through. The later harbour (C2M23) has the same one, already at 213.
+- [x] **The bell shakes the world:** rings on the water, rattling chains, dust, trembling windows.
+- [x] **Things fall on enemies:** shoot the crane's load; shoot a lamp over somebody's head.
+- [x] **Tar barrels** with a red band explode, set each other off, and hurt you too.
+- [x] **Hollow walls** knock hollow and puff dust.
+- [x] **Monsters at their old jobs:** one hauls a rope, one counts crates, one scrubs the deck, until they notice you.
+- [x] **Your own body in the pod** turns its head after you.
+- [x] **The climb:** cargo stacks up to a stone terrace, a supply crate and armour on top. Optional; skips nothing.
+- [ ] THE SHADER CHECK (`node tools/dev/glsl-check.mjs C1E1M01`): needs the graphics card, waits for the owner to say it is free.
+- [ ] The owner plays it.
 
 ### Round 4: before we leave Marrow Quay
 - [ ] The owner plays Easy again and says it is finished.
-- [ ] Merge the stuck-monster fix `ff1ed55` (`refs/heads/claude/vigorous-bhaskara-b8348b`) and rerun the levels it touches.
+- [x] The stuck-monster fix `ff1ed55` is merged.
 
 ### Round 5: the rest of the game
 - [ ] **Level 2 (C1E1M02 Customs Hall)** to Marrow Quay's standard: light, props, smashing, and one signature idea of its own (GPT's: automated counting). Then level by level.
-- [ ] **New bodies** for the monsters still in their old ones: Marksman, Bulwark, Zealot, Acolyte, Mender, Weeping Mother and the other bosses. The owner may try GPT on these: `design/GPT_MODELS_BRIEF.md`.
+- [x] **New bodies** for the last thirteen (2026-12-23). Any one the owner dislikes can go back: the old ones are in git, commit `3c8fe63`.
+- [ ] **Music:** a tune for every place, boss pieces, a version for each level. `design/MUSIC_PLAN.md`, Episode 1 first.
+- [ ] **Stacked floors** (walk over AND under): `design/STACKED_FLOORS_PLAN.md`, a feature of the engine (`design/ENGINE_PROJECT.md`), after the engine is separated. First real use: the catwalk on Marrow Quay's crane.
 - [ ] **The owner plays the other 67 levels:** all have the new monsters and difficulty, none has been played that way.
 - [ ] **C2M27 Fault Line:** the bridge that can strand the player (the one failing test).
 - [ ] **Working pods** on the 12 other levels that hang them as scenery.

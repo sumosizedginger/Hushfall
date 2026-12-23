@@ -55,6 +55,9 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | The Kept: your body hangs in a pod on the next try (memory only, never saved) | `podbell.js` `bodyOf`, `hangBody` | `keptview.js` | Marrow Quay |
 | Props that break, and what falls out | `smash.js`, `SMASH` in `defs.js`, `drops.js` `openSupply` (props with `supply: true`) | `smashfx.js` (`WRECK`: what stays lying), `crumble.js` (a cracked wall as stones) | maps with `smash: true` |
 | Boats that sink | `hulks.js` | `sinking.js` | maps with `smash: true` |
+| The crane's load, falling lamps, tar barrels, hollow walls | `falls.js` | `fallsview.js` | maps with `smash: true` that place them |
+| Monsters at their old jobs (`job` on an enemy) | none: drawn only | `jobs.js` | Marrow Quay |
+| The passenger counter | the trigger `counted` | `paxcounter.js` | C1E1M01, C2M23 |
 | Shelves, signs, lamps, window panes, the whale | none: the simulation does not know them, so a loaded save finds them whole | `decor.js` | maps with `smash: true` |
 | Bullet holes | none | `shotmarks.js`, `surfgrid.js`, `bulletholes.js` | every map |
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
@@ -79,7 +82,7 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 
 ## 5. Recipes
 
-**Add a creature.** A row in `ENEMIES` (`defs.js`: hp, speed, `height`, `hitRadius`, attack, any ability block); the behaviour as a pure module hooked in `updateEnemy` (see `marksman.js`); a rig in `models_choir.js` or `models_hive.js` registered in `FACTORIES`; atlas cells in `choir_cells.js` and a recipe in `recipes_choir.js`, then bake and `refresh-manifest.mjs`; sounds in `synth.js` and event mappings in `audio/events.js`; a bestiary line (`game/bestiary.js`); a Range target; add it to `GUARDED` in `tests/silhouettes.test.js`. Then `node tools/look/check-rigs.mjs <kind>` and `node tools/dev/measure-rig.mjs <kind>` fit the hit volume to the drawn body. The audio, rig, hit-volume, grounding and Range tests enumerate every kind and fail until each has its part.
+**Add a creature.** A row in `ENEMIES` (`defs.js`: hp, speed, `height`, `hitRadius`, attack, any ability block); the behaviour as a pure module hooked in `updateEnemy` (see `marksman.js`); a rig in `models_choir.js`, `models_kept.js` or `models_great.js` registered in `FACTORIES`; atlas cells in `choir_cells.js` and a recipe in `recipes_choir.js`, then bake and `refresh-manifest.mjs`; sounds in `synth.js` and event mappings in `audio/events.js`; a bestiary line (`game/bestiary.js`); a Range target; add it to `GUARDED` in `tests/silhouettes.test.js`. Then `node tools/look/check-rigs.mjs <kind>` and `node tools/dev/measure-rig.mjs <kind>` fit the hit volume to the drawn body. The audio, rig, hit-volume, grounding and Range tests enumerate every kind and fail until each has its part.
 
 **Add a mechanic.** A pure module under `src/engine`, called from a hook in the system it belongs to (`step` in `world.js` lists them); state lazy; events for anything seen or heard; a map key validated in `mapformat.js`; a view in `src/render` that reads the sim; a test that proves a world without the feature is unchanged (`route-fingerprint.mjs save` before, `check` after).
 

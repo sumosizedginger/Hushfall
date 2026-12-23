@@ -77,7 +77,7 @@ function watching(g, dark) {
   put(ball, dark, 0, 0.07, 0, 0.95, 1.25, 0.6);
   put(ball, dark, 0, 0.17, 0.005, 1.95, 0.16, 0.7);
   put(ball, dark, 0, 0.21, 0, 1.05, 0.7, 0.6);
-  const eyes = [-1, 1].map((s) => put(ball, eye, s * 0.036, 0.075, 0.06, 0.15, 0.1, 0.12));
+  const eyes = [-1, 1].map((s) => put(ball, eye, s * 0.038, 0.08, 0.062, 0.2, 0.14, 0.2));
   head.position.set(-0.02, 0.21, 0.1);
   head.rotation.z = 0.2;
   g.add(head);

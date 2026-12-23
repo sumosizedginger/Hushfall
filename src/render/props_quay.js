@@ -325,10 +325,27 @@ function tarMark(k, seed) {
   k.add('plain', new THREE.CylinderGeometry(R + 0.006, R + 0.006, 0.4, 24, 1, true), tone(RED, 1.25), [0, 0.5, 0]);
   for (const y of [0.28, 0.72]) k.add('plain', new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.035, 24, 1, true), tone(0xf0d8a8, 1.15), [0, y, 0]);
   // a flame: a fat drop with a bitten side, and a small one in it
-  const flame = [[0, 0.17], [0.045, 0.1], [0.03, 0.055], [0.085, 0.075], [0.11, 0], [0.08, -0.09], [0, -0.13], [-0.085, -0.085], [-0.11, 0], [-0.07, 0.05], [-0.045, 0.02], [-0.04, 0.09]]; // prettier-ignore
+  const flame = [
+    [0, 0.17],
+    [0.045, 0.1],
+    [0.03, 0.055],
+    [0.085, 0.075],
+    [0.11, 0],
+    [0.08, -0.09],
+    [0, -0.13],
+    [-0.085, -0.085],
+    [-0.11, 0],
+    [-0.07, 0.05],
+    [-0.045, 0.02],
+    [-0.04, 0.09],
+  ];
   for (let i = 0; i < 4; i++) {
     const a = (i * TAU) / 4 + 0.3;
-    for (const [s, c, out, dy] of [[1.12, 0xfff0c8, 0.016, 0], [0.5, RED, 0.022, -0.045]]) { // prettier-ignore
+    for (const [s, c, out, dy] of [
+      [1.12, 0xfff0c8, 0.016, 0],
+      [0.5, RED, 0.022, -0.045],
+    ]) {
+      // prettier-ignore
       const shape = new THREE.Shape(flame.map(([x, y]) => new THREE.Vector2(x * s, y * s + dy))),
         g = new THREE.ShapeGeometry(shape),
         at = g.attributes.position;
@@ -341,7 +358,18 @@ function tarMark(k, seed) {
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * TAU + chance(seed, i),
       l = 0.1 + 0.3 * chance(i, seed);
-    k.tube('plain', [[Math.sin(a) * 0.3, 0.985, Math.cos(a) * 0.3], [Math.sin(a) * 0.36, 0.95, Math.cos(a) * 0.36], [Math.sin(a) * (0.372 + 0.05 * l), 0.95 - l, Math.cos(a) * (0.372 + 0.05 * l)]], (t) => 0.032 + 0.012 * t, pitch, 5, 5); // prettier-ignore
+    k.tube(
+      'plain',
+      [
+        [Math.sin(a) * 0.3, 0.985, Math.cos(a) * 0.3],
+        [Math.sin(a) * 0.36, 0.95, Math.cos(a) * 0.36],
+        [Math.sin(a) * (0.372 + 0.05 * l), 0.95 - l, Math.cos(a) * (0.372 + 0.05 * l)],
+      ],
+      (t) => 0.032 + 0.012 * t,
+      pitch,
+      5,
+      5,
+    );
   }
 }
 export function quayBarrel(tex, seed = 0, supply = false, tar = false) {
@@ -351,7 +379,8 @@ export function quayBarrel(tex, seed = 0, supply = false, tar = false) {
   cask(k, seed, chance(seed, 6) < 0.4 ? 1 : 0);
   if (tar) tarMark(k, seed);
   if (supply) {
-    const ring = (y, h, c, out) => k.add('plain', new THREE.CylinderGeometry(0.41 + out, 0.41 + out, h, 24, 1, true), tone(c, c === SIGNAL ? 1.75 : 1.35), [0, y, 0]);
+    const ring = (y, h, c, out) =>
+      k.add('plain', new THREE.CylinderGeometry(0.41 + out, 0.41 + out, h, 24, 1, true), tone(c, c === SIGNAL ? 1.75 : 1.35), [0, y, 0]);
     ring(0.5, 0.34, CREAM, 0);
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2;
@@ -651,6 +680,60 @@ export function quayBoat(tex, seed = 0) {
     k.bar('plain', [p[0], 0.62, p[2] * 1.05], [p[0], sheer(t), p[2]], 0.02, 0x9a8458);
   }
   k.ball('plain', 0.1, 0xb08a3a, [X(1) + 0.12, 1.62, 0], [1, 1.3, 1], 7);
+  return k.group();
+}
+
+/**
+ * GREAT CASES STACKED TO CLIMB (the terrace of Marrow Quay): the ground of the map is there, in blocks two metres wide; this dresses each block as cargo.
+ * `cells` = [[cx, cz]], `floor(cx, cz)` its height, `S` the size of a cell. Boards on every side that shows, a frame round each case, a lid on top.
+ */
+export function quayStack(tex, cells, floor, S = 2) {
+  const k = new Kit(tex),
+    TINT = [WOOD, 0x8a6238, 0x6e5a44, 0x94703c];
+  for (const [cx, cz] of cells) {
+    const top = floor(cx, cz),
+      seed = cx * 5 + cz * 3,
+      wood = TINT[Math.floor(chance(seed, 1) * 4) % 4],
+      x0 = (cx + 0.5) * S,
+      z0 = (cz + 0.5) * S;
+    // the lid: boards all one way, a rim at the edges you could fall from
+    for (let i = 0; i < 6; i++)
+      k.box('wood', S - 0.02, 0.03, S / 6 - 0.02, tone(wood, 1.25 + 0.5 * chance(seed, i)), [x0, top + 0.004, z0 - S / 2 + (i + 0.5) * (S / 6)]);
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      // prettier-ignore
+      const low = floor(cx + dx, cz + dz);
+      if (low == null || low >= top - 0.01) continue;
+      const a = Math.atan2(dx, dz),
+        at = (u, y, out) => [x0 + dx * (S / 2 + out) + dz * u, y, z0 + dz * (S / 2 + out) - dx * u],
+        n = Math.max(1, Math.round((top - low) / 1.05)),
+        h = (top - low) / n;
+      for (let q = 0; q < n; q++) {
+        const y = low + q * h,
+          c = seed + q * 7 + dx * 2 + dz,
+          rows = Math.max(2, Math.round(h / 0.24)),
+          big = h > 0.7;
+        for (let i = 0; i < rows; i++)
+          k.box('wood', S - 0.03, h / rows - 0.015, 0.04, tone(wood, 0.95 + 0.45 * chance(c, i)), at(0, y + ((i + 0.5) * h) / rows, 0.02), [0, a, 0]);
+        for (const s of [-1, 1]) {
+          k.box('wood', 0.15, h - 0.01, 0.05, tone(wood, 1.7 + 0.4 * chance(c, s)), at(s * (S / 2 - 0.085), y + h / 2, 0.06), [0, a, 0]);
+          if (big) k.box('wood', S - 0.32, 0.14, 0.05, tone(wood, 1.65 + 0.4 * chance(s, c)), at(0, y + h / 2 + s * (h / 2 - 0.08), 0.06), [0, a, 0]);
+        }
+        if (big && chance(c, 9) < 0.6)
+          k.box('wood', Math.hypot(S - 0.34, h - 0.3), 0.12, 0.045, tone(wood, 1.5), at(0, y + h / 2, 0.055), [
+            0,
+            a,
+            (chance(c, 4) < 0.5 ? 1 : -1) * Math.atan2(h - 0.3, S - 0.34),
+          ]);
+        else if (big) for (const s of [-0.45, 0.45]) k.box('plain', 0.07, h, 0.02, tone(RUST, 1), at(s, y + h / 2, 0.052), [0, a, 0]);
+      }
+      k.box('wood', S, 0.09, 0.1, tone(wood, 2), at(0, top - 0.025, 0.045), [0, a, 0]); // the rim
+    }
+  }
   return k.group();
 }
 

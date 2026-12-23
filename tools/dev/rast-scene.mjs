@@ -2,7 +2,8 @@
 // effects (puddles, lamp glow, ground shadows, fire). For COMPOSITION and COLOUR: does the street read, do things stand on the floor, does a flame look
 // like one. It has no baked lamp light on props, no sun shadows and no creatures, and its ink is a sketch of post.js's: never the final word on the look.
 /* global process, console */
-// node tools/dev/rast-scene.mjs <out.png> <MAPID> --at=x,z --look=x,z [--w=960] [--eye=1.6] [--fire=x,z,r;...] [--time=1.3] [--body=kind,x,z]
+// node tools/dev/rast-scene.mjs <out.png> <MAPID> --at=x,z --look=x,z [--w=960] [--eye=1.6] [--fire=x,z,r;...] [--time=1.3] [--body=kind,x,z[,degrees[,job]];...]
+// [--toll=s since the bell rang] [--count=s since the passenger counter turned] [--kept=x,z the pod with your body] [--pods=open]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
 import * as THREE from 'three';
 import fs from 'node:fs';
@@ -19,11 +20,16 @@ import { createWorld, drainEvents, step } from '../../src/engine/world.js';
 import { ShotMarks } from '../../src/render/shotmarks.js';
 import { SmashFx } from '../../src/render/smashfx.js';
 import { Decor } from '../../src/render/decor.js';
-import { TORN, poseHatchPod } from '../../src/render/podview.js';
+import { TORN, poseHatchPod, watch } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
+import { FallsView } from '../../src/render/fallsview.js';
+import { FACTORIES as CHOIR } from '../../src/render/models_choir.js';
+import { choirAtlasName } from '../../src/render/choir_cells.js';
+import { makeHatchPod } from '../../src/render/podmodels.js';
+import { podFrom } from '../../src/engine/pods.js';
 import { shoulder } from '../../src/render/tonecurve.js';
 import { AIR, KEEP, fieldAt, swingAt } from '../../src/render/lightfield.js';
-import { RING, ringAt, ringPaint } from '../../src/render/bellring.js';
+import { RING, SHIVER, ringAt, ringPaint, shiverAt } from '../../src/render/bellring.js';
 import { buildTree, gather, meanOf, tracer } from './raytrace.mjs';
 
 const [out, id] = process.argv.slice(2),
@@ -99,8 +105,57 @@ const SUN = sun.position.clone().sub(sun.target.position).normalize(),
   hk = look.hemi[2] * 0.84;
 // the pods as they hang (--pods=open: every one of them split some time ago)
 for (const v of lvl.podViews?.values() ?? []) if (v.hang) poseHatchPod(v, v.torn || flag.pods === 'open' ? TORN : undefined, TIME);
+if (flag.count) lvl.counter?.update(Number(flag.count));
+if (flag.kept) {
+  const [x, z] = pair(flag.kept),
+    q = podFrom(map, { x: x * S, z: z * S, kept: true }),
+    v = makeHatchPod(q, tex.pod_organic_a, { up: q.open ? 0 : lvl.roofUp(q.x, q.z) });
+  v.group.add(v.still);
+  v.group.position.set(q.x, q.top, q.z);
+  poseHatchPod(v, undefined, TIME);
+  for (let i = 0; i < 200; i++) watch(v, cam.position, 1 / 60);
+  scene.add(v.group);
+}
+const bodies = new Map(),
+  folk = (flag.body ?? '')
+    .split(';')
+    .filter(Boolean)
+    .map((b, i) => {
+      const [kind, x, z, deg, job] = b.split(','),
+        v = CHOIR[kind](tex[choirAtlasName(kind)], {}),
+        cx = Math.floor(+x),
+        cz = Math.floor(+z);
+      v.root.position.set(+x * S, map.floor(cx, cz), +z * S);
+      v.root.rotation.y = (Number(deg || 0) * Math.PI) / 180;
+      for (let k = 0; k < 40; k++)
+        v.pose({
+          t: TIME - (40 - k) / 60,
+          walk: 0,
+          phase: 0,
+          look: 0,
+          attack: 0,
+          lunge: 0,
+          swell: 0,
+          weep: 0,
+          sweep: 0,
+          aim: 0,
+          beat: 0,
+          dead: 0,
+          flash: 0,
+          awake: false,
+          ...(job ? { job } : {}),
+        });
+      scene.add(v.root);
+      bodies.set(i, v);
+      return { id: i, kind, x: +x * S, z: +z * S, state: 'idle', job };
+    });
+const hush = { burst() {} };
+let falls = new FallsView(scene, lvl, map, { impacts: hush, rnd: () => 0.5 });
+falls.update({ tick: 0, projectiles: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
+falls.haul({ enemies: folk }, bodies);
 scene.updateMatrixWorld(true);
 let holes = null;
+const fires = (flag.fire ?? '').split(';').filter(Boolean).map(pair);
 if (flag.shoot) {
   const w = createWorld(map, { seed: 3, difficulty: 'easy' }),
     g = flag.from ? pair(flag.from) : at,
@@ -112,6 +167,7 @@ if (flag.shoot) {
     decor = map.smash ? new Decor(lvl, map, smash, marks) : null,
     sinking = new Sinking(lvl.sinkers, marks, () => {}, rnd, -0.55);
   if (decor) marks.lamps = (a, b) => decor.lampOn(a, b);
+  falls = new FallsView(scene, lvl, map, { smash, decor, impacts: hush, rnd });
   holes = marks.holes;
   w.enemies.length = 0;
   const cmd = { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: true, sprint: false, use: false, weapon: null, weaponStep: 0, map: false };
@@ -129,6 +185,7 @@ if (flag.shoot) {
         }
       }
       decor?.fly(w);
+      falls.update(w, TIME, 1 / 60);
       sinking.update(w);
       smash.update(w, 1 / 60);
       holes.update(1 / 60);
@@ -142,13 +199,17 @@ if (flag.shoot) {
     Object.assign(w.player, { weapon: gun, weapons: [gun], ammo: { flare: 9, shell: 9, round: 90, bolt: 9 }, cooldown: 0, switchT: 0, ads: 1 });
     run(shot === flag.shoot.split(';').at(-1) ? Math.round(Number(flag.after ?? 3) * 60) : 70, true);
   }
+  for (const [i] of falls.fires) {
+    const p = map.props[i];
+    fires.push([p.x / S, p.z / S, 0.3, 0.97]);
+  }
+  scene.updateMatrixWorld(true);
   console.log('broken', w.smash?.gone.length ?? 0, 'holes', holes.next, 'boards in the air', smash.flying.length);
 }
 const lamps = [];
 scene.traverse((o) => o.isPointLight && lamps.push({ p: o.getWorldPosition(new THREE.Vector3()), c: o.color, i: o.intensity * 1.32, d: o.distance }));
 for (const l of lvl.lights ?? [])
   if (!lamps.some((q) => q.p.distanceTo(l.position) < 0.01)) lamps.push({ p: l.position.clone(), c: l.color, i: l.intensity * 1.32, d: l.distance });
-const fires = (flag.fire ?? '').split(';').filter(Boolean).map(pair);
 const wetTex = Object.values(FLOOR_SKINS)
     .filter((f) => f.wet)
     .map((f) => f.tex),
@@ -343,18 +404,34 @@ for (const o of solids) {
     t = m.map?.name || (m.map && Object.keys(tex).find((k) => tex[k].source === m.map.source)),
     png = t && pngOf(t),
     rep = m.map?.repeat ?? { x: 1, y: 1 },
+    sea = m.customProgramCacheKey?.() === 'sea',
     wet = m.userData.surface === 'floor' && wetTex.includes(t);
   draw(
     o,
     o.geometry,
     foggy(m, (a) => {
-      let c = [m.color?.r ?? 1, m.color?.g ?? 1, m.color?.b ?? 1];
+      let c = [m.color?.r ?? 1, m.color?.g ?? 1, m.color?.b ?? 1],
+        crest = 0;
+      if (sea && flag.toll) {
+        // the bell's rings on the water (bellring.js RIPPLE_FRAG)
+        const b = map.targets[0],
+          ox = a[0] - (b.x ?? (b.at[0] + 0.5) * S),
+          oz = a[2] - (b.z ?? (b.at[1] + 0.5) * S),
+          d = Math.hypot(ox, oz) || 0.1,
+          since = Number(flag.toll),
+          g = d - (RING.start + since * RING.speed) * SHIVER.lag,
+          k = shiverAt(since)[1] * (g < 0 ? Math.exp(g / 26) * smooth(0, 1.5, -g) : 0) * (1 - smooth(50, 95, d)),
+          wv = Math.sin(g * SHIVER.wave) + 0.4 * Math.sin(g * 5.3 + 1.7);
+        a[6] += (ox / d) * wv * k * SHIVER.water;
+        a[7] += (oz / d) * wv * k * SHIVER.water;
+        crest = smooth(0.55, 1.3, wv) * k * SHIVER.crest;
+      }
       if (png) {
         const i = (Math.floor((1 - fract(a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4;
         c = c.map((v, k) => v * LIN[png.data[i + k]]);
       }
       if (m.vertexColors) c = c.map((v, k) => v * a[8 + k]);
-      if (m.isMeshBasicMaterial) return c.map((v) => v * 0.5);
+      if (m.isMeshBasicMaterial) return c.map((v, k) => (v + [0.42, 0.75, 0.72][k] * crest) * 0.5);
       let pud = 0;
       if (m.userData.surface === 'floor') {
         const k = 0.8 + 0.33 * (noise(a[0] * 0.19, a[2] * 0.19) * 0.65 + noise(a[0] * 0.55 + 17, a[2] * 0.55 + 17) * 0.35);
@@ -412,6 +489,8 @@ for (const o of clears) {
       },
       { clear: true },
     );
+  } else if (m.isMeshBasicMaterial && m.map?.isDataTexture) {
+    draw(o, o.geometry, (a) => [0, 0, 0, Math.min(1, Math.max(0, 1 - Math.hypot(a[6] - 0.5, a[7] - 0.5) * 2) * 2.2) * m.opacity], { clear: true, both: true });
   } else if (m.isMeshBasicMaterial && m.vertexColors)
     draw(o, o.geometry, (a) => [a[8] * m.color.r, a[9] * m.color.g, a[10] * m.color.b, a[11] * m.opacity, m.blending === THREE.AdditiveBlending ? 1 : 0], {
       clear: true,
@@ -448,11 +527,11 @@ if (flag.toll) {
       ringed[o] = k;
     }
 }
-for (const [fx, fz, r] of fires) {
+for (const [fx, fz, r, dy = 0] of fires) {
   let s = 11;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647,
     pal = FIRE.hot.map((h) => new THREE.Color(h)).map((c) => [c.r, c.g, c.b]),
-    y = map.floor(Math.floor(fx), Math.floor(fz)) + 0.03,
+    y = map.floor(Math.floor(fx), Math.floor(fz)) + 0.03 + dy,
     bed = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2));
   bed.position.set(fx * S, y, fz * S);
   bed.scale.setScalar(r * 1.12);

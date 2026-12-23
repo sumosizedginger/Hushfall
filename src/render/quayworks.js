@@ -3,7 +3,7 @@
 // lies against a wall, or stands on a roof, so the simulation, its collisions, sight lines and shots never see any of it.
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
-import { chance, Kit, quayGround } from './props_quay.js';
+import { chance, Kit, quayGround, quayStack } from './props_quay.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
 const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3] };
@@ -32,8 +32,10 @@ export const WORKS = Object.freeze({
       { box: [8, 38, 24, 52], y: 4, rise: 3.4, axis: 'x', chimney: [21, 47], vane: true },
       { box: [34, 4, 58, 18], y: 4, rise: 3, axis: 'x', chimney: [38, 8] },
       { box: [76, 2, 86, 13.9], y: 4, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
-      { box: [66, 14, 94, 58], y: 4, rise: 4.6, axis: 'z', open: [27, 37], chimney: [86, 50] },
+      { box: [66, 14, 94, 58], y: 4, rise: 4.6, axis: 'z', over: 0.18, open: [27, 37], chimney: [86, 50] },
     ],
+    // cargo to climb (the heights are the map's own)
+    stack: [[30, 13], [30, 14], [31, 12], [32, 12], [31, 13], [32, 13], [31, 14], [32, 14]], // prettier-ignore
     heroes: [
       { kind: 'ship', at: [19, 2.56, 46.4], yaw: 0.7 },
       { kind: 'whale', at: [46.5, 3.3, 10.4], yaw: 0, len: 10.5 },
@@ -184,7 +186,7 @@ function gable(R, M) {
     alongX = R.axis === 'x',
     len = alongX ? x1 - x0 : z1 - z0,
     half = (alongX ? z1 - z0 : x1 - x0) / 2,
-    over = 0.55,
+    over = R.over ?? 0.55, // how far the eaves stand out from the wall
     P = (l, side, y) => (alongX ? [x0 + l, y, (z0 + z1) / 2 + side] : [(x0 + x1) / 2 + side, y, z0 + l]),
     slope = R.rise / half,
     eave = R.y - over * slope,
@@ -437,7 +439,8 @@ function coil(L, seed) {
       });
     k.tube('plain', pts, 0.021, (t) => new THREE.Color(hemp).multiplyScalar(0.8 + 0.45 * (Math.round(t * 34) % 2) - 0.08 * i).toArray(), 34, 5);
   }
-  for (let i = 0; i < 3; i++) k.add('plain', new THREE.TorusGeometry(0.085, 0.022, 5, 10), hemp, [0, -L * 0.36 - i * 0.04, 0.105], [Math.PI / 2, 0.1 * (i - 1), 0], [1.25, 0.9, 1]);
+  for (let i = 0; i < 3; i++)
+    k.add('plain', new THREE.TorusGeometry(0.085, 0.022, 5, 10), hemp, [0, -L * 0.36 - i * 0.04, 0.105], [Math.PI / 2, 0.1 * (i - 1), 0], [1.25, 0.9, 1]);
   return k.group();
 }
 /** a knee brace: a curved timber from the wall at head height up to the beam */
@@ -562,8 +565,12 @@ export function buildWorks(map, T, { fade = true } = {}) {
   for (const m of [M.glass, M.lamplit]) {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>${SHIVER_VERT}`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`).replace('#include <color_fragment>', `#include <color_fragment>${SHIVER_FRAG}`);
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${SHIVER_VERT}`);
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>${SHIVER_FRAG}`);
     };
     m.customProgramCacheKey = () => 'shiver';
   }
@@ -624,6 +631,10 @@ export function buildWorks(map, T, { fade = true } = {}) {
         const c = [Math.floor(x / map.cell), Math.floor(z / map.cell)];
         return map.kind(...c) === 'outdoor' ? map.floor(...c) : null;
       }),
+    );
+  if (W.stack)
+    still.add(
+      quayStack({ crate_wood_a: T('crate_wood_a') }, W.stack, (x, z) => (map.solid?.(x, z) || map.kind(x, z) === 'wall' ? null : map.floor(x, z)), map.cell),
     );
   for (const H of W.heroes) {
     const m = H.kind === 'ship' ? ship() : H.kind === 'whale' ? whale(H.len) : clock(M, H.r);

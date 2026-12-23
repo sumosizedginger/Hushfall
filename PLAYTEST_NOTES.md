@@ -789,3 +789,14 @@ The work is round 1 of "The list" in `design/REMAINING_WORK.md`, built the same 
 3. Shoot out a window. Shoot the cracked wall of the rope store.
 4. Is the hit marker loud enough now, or too loud?
 5. The sound, with your ears: flare gun, shotgun, a breaking crate, the hiss outdoors, picking things up, the music after the second and third fight.
+
+## PT-097 · Rounds 2 and 3, the climb and thirteen new bodies, 2026-12-23 · BUILT (awaiting the owner)
+The owner: "I think you do Marrow Quay, and the new bodies for the remaining monsters, as well as all the rest of this before you stop." On balance: "I'm your baseline for EASY, you want to challenge me but not make it OMG IMPOSIBRU!" On height: "What would Tim Sweeney, John Carmack, or the other GOATS do?" On music: "I really think we should have more than one track, especially for 68 maps" (`design/MUSIC_PLAN.md`).
+
+**What to look at in Marrow Quay (version 18):**
+1. Watch the first three before they see you: one hauls a rope, one counts crates, one scrubs the deck.
+2. Shoot the crane's load when somebody is under it. Shoot the barrels with the RED band (the cream and orange ones are supplies).
+3. Climb the cargo in the yard to the stone terrace. Worth the trip?
+4. Walk through the ferry gate and look at the brass counter.
+5. Ring the bell and watch the water, the windows and the chains.
+6. Is Easy still fair? The robot's typical damage is 14 there, 22 on Normal, 30 on Hard.

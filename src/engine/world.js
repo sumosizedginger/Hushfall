@@ -197,9 +197,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
         continue;
       }
       const en = spawnEnemy(w, e.kind, e.x, e.z, typeof e.facing === 'number' ? e.facing : Math.PI);
-      if (e.group) en.group = e.group;
-      if (e.variant) en.variant = e.variant;
-      if (e.job) en.job = e.job; // what its body still does in its sleep (render/jobs.js)
+      for (const k of ['group', 'variant', 'job']) if (e[k]) en[k] = e[k]; // (job: what its body still does in its sleep, render/jobs.js)
       if (e.onBeat) en.onBeat = true;
       if (e.swing) en.swing = true;
       for (const k of ['rings', 'fork']) if (e[k]) en[k] = true; // a lamp-yard target that rings; a fork the Sub-Cantor listens to

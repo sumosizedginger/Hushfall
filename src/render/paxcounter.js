@@ -10,9 +10,10 @@ import { lam } from './models.js';
 /** where one hangs: the wall's face in cells, the way off it, the height, what it reads, and the trigger that turns it on by one */
 export const COUNTERS = Object.freeze({
   C1E1M01: { at: [40.5, 28], n: [0, -1], y: 1.62, reads: 212, by: 'counted' },
-  C2M23: { at: [58.5, 30], n: [0, -1], y: 1.62, reads: 213 },
+  C2M23: { at: [60.5, 30], n: [0, -1], y: 1.62, reads: 213 },
 });
-const WHEEL = 0.17;
+const WHEEL = 0.215,
+  SLOT = 0.082; // half the height of the slot: one number shows, and the edges of its neighbours
 
 /** a wheel with its ten numbers round it; `turn` radians bring `d` to the front */
 function wheel(d) {
@@ -23,7 +24,7 @@ function wheel(d) {
   g.add(drum);
   for (const k of d) {
     const face = new THREE.Group();
-    lettering(face, String(k), ink, 0, -WHEEL - 0.003, 0.0265);
+    lettering(face, String(k), ink, 0, -WHEEL - 0.003, 0.029);
     face.rotation.x = -(k * Math.PI * 2) / 10;
     g.add(face);
   }
@@ -43,11 +44,15 @@ export function makeCounter(reads, turns = false) {
       g.add(o);
     };
   box(1.04, 0.74, 0.05, old, 0, 0.02, 0.17); // the plate on the wall
-  box(0.92, 0.06, 0.34, brass, 0, 0.23, 0);
-  box(0.92, 0.06, 0.34, brass, 0, -0.23, 0);
+  for (const s of [-1, 1]) {
+    box(0.92, 0.26 - SLOT, 0.38, brass, 0, s * (0.13 + SLOT / 2), -0.02);
+    box(0.78, 0.02, 0.03, old, 0, s * (SLOT + 0.012), -0.215);
+  }
   for (const s of [-1, 1]) box(0.1, 0.46, 0.34, brass, s * 0.41, 0, 0);
+  // the rivets of an office that meant to last
+  for (const x of [-0.4, 0.4]) for (const y of [-0.21, 0.21]) box(0.035, 0.035, 0.02, old, x, y, -0.215);
   box(0.72, 0.42, 0.02, dark, 0, 0, 0.14);
-  for (const x of [-0.12, 0.12]) box(0.022, 0.42, 0.03, old, x, 0, -0.165);
+  for (const x of [-0.12, 0.12]) box(0.03, SLOT * 2, 0.03, old, x, 0, -0.208);
   // the arch over it with its name, a bell on top, a lever at the side
   box(1.0, 0.19, 0.08, dark, 0, 0.36, -0.02);
   for (const y of [0.265, 0.455]) box(1.04, 0.022, 0.1, brass, 0, y, -0.02);
@@ -95,8 +100,9 @@ export function hangCounter(map) {
   const v = makeCounter(C.reads, !!C.by),
     S = map.cell,
     floor = map.floor(Math.floor(C.at[0] + C.n[0] * 0.5), Math.floor(C.at[1] + C.n[1] * 0.5));
-  v.group.position.set(C.at[0] * S + C.n[0] * 0.2, floor + C.y, C.at[1] * S + C.n[1] * 0.2);
+  v.group.position.set(C.at[0] * S + C.n[0] * 0.26, floor + C.y, C.at[1] * S + C.n[1] * 0.26);
   v.group.rotation.y = Math.atan2(-C.n[0], -C.n[1]);
+  v.group.scale.setScalar(1.3);
   v.group.updateMatrixWorld(true);
   return { ...v, by: C.by ?? null };
 }

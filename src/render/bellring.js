@@ -87,7 +87,9 @@ export const RIPPLE_FRAG = `
   diffuseColor.rgb += vec3(0.42, 0.75, 0.72) * smoothstep(0.55, 1.3, seaW) * seaK * ${f(SHIVER.crest)};`;
 /** how strongly the glass and the water answer, `since` seconds after a ring */
 export const shiverAt = (since, { reducedMotion = false } = {}) =>
-  since >= 0 && since < 20 ? [reducedMotion || since > RING.life ? 0 : 1 - (since / RING.life) ** 3, (reducedMotion ? 0.4 : 1) * Math.exp(-since / SHIVER.calm)] : [0, 0];
+  since >= 0 && since < 20
+    ? [reducedMotion || since > RING.life ? 0 : 1 - (since / RING.life) ** 3, (reducedMotion ? 0.4 : 1) * Math.exp(-since / SHIVER.calm)]
+    : [0, 0];
 
 /** the same sum in node (rast-scene.mjs): paint [r, g, b] 0..1, `gap` metres from the front, `ink` 0..1, `p` the paper 0..1, `reach` 0..1 */
 export function ringPaint(c, gap, ink, p, reach) {

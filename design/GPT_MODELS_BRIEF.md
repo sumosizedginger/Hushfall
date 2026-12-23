@@ -1,5 +1,7 @@
 # Refining the models with GPT (written 2026-12-23)
 
+> **2026-12-23, later the same day: all thirteen of these monsters have new bodies now, the Marksman too.** So the test is no longer "replace a plain one" but "beat a good one": GPT redoes the Marksman without seeing ours, and the owner picks. Everywhere below, "still in its old body" is out of date, `models_choir.js` means `models_kept.js` for Marksman, Bulwark, Zealot, Acolyte, Mender and Weeping Mother and `models_great.js` for the Resonant, Sub-Cantor and the bosses. Triangle ceilings: 3,200, but Grand Cantor 4,800 and Gate Warden 4,100. Meshes: Gate Warden 40.
+
 An experiment the owner wants to try: can another AI improve the monsters? The current ones are liked, so nothing is replaced unless the owner prefers the new one side by side.
 
 ## How to run it (for the owner)

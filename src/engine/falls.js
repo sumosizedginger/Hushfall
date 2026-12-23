@@ -5,7 +5,7 @@
 // It hurts whoever is there, the player too, less on Easy. Plain data in the world, made by the first hit, like everything smash.js keeps:
 //   w.smash.falls = { key: { hp } or { at: the tick it was cut, down: the tick it landed } }, w.smash.fuse = { place in map.props: the tick it blows }
 // No RNG. The picture is drawn from these times (render/fallsview.js), so a loaded save finds a lamp where it is.
-import { DIFFICULTY, ENEMIES, NOISE, PROPS, TICK } from './defs.js';
+import { ENEMIES, NOISE, PROPS, TICK } from './defs.js';
 import { noise } from './enemies.js';
 import { damageEnemy } from './weapons.js';
 import { hurtPlayer } from './player.js';
@@ -121,7 +121,8 @@ function land(w, h, at, ignite) {
     hurtPlayer(w, Math.round(H.you * OURS[w.difficulty] * (1 - 0.5 * (d / H.hit))), { x: h.x, z: h.z }, h.kind === 'cargo' ? 'hazard:load' : 'hazard:lamp');
   if (H.burn) ignite(w, h.x, y + 0.1, h.z, H.burn);
   if (h.kind !== 'cargo') return;
-  for (const q of [...standing(w)]) if (Math.hypot(q.x - h.x, q.z - h.z) < H.hit - 0.3 + PROPS[q.kind].radius) hurtProp(w, q, 999, 'blast', q.x - h.x, q.z - h.z);
+  for (const q of [...standing(w)])
+    if (Math.hypot(q.x - h.x, q.z - h.z) < H.hit - 0.3 + PROPS[q.kind].radius) hurtProp(w, q, 999, 'blast', q.x - h.x, q.z - h.z);
   openSupply(w, h.x, h.z); // the cases were somebody's stores
 }
 

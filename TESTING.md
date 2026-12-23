@@ -55,6 +55,7 @@ Numbers below were read from the evidence files at the commit named in `validati
 ### Added 2026-12-22/23
 | Check | What it holds | What it does NOT prove |
 |---|---|---|
+| `tests/falls.test.js`, `tests/quay-toys.test.js` | the crane's load, lamps, tar barrels, hollow walls, the counter, the climb | that they are fun, how they look or sound |
 | `tests/quay-bell.test.js` | when the bell rings, which pods open, a pod shot early, your own body in a pod | that the bell is fun or its sound bearable |
 | `tests/quay-harbour.test.js` | where the ferry, town, lighthouse and signs stand; the sky meets itself | how they look |
 | `tests/kills.test.js` | three deaths, the reel, the dropped bell; no lamp hangs from thin air | how a kill feels |
