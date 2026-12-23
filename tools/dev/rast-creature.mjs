@@ -51,6 +51,12 @@ const POSES = {
   ),
   reel: { yaw: 0.9, p: { reel: 1, leanF: -0.3 } },
   gaze: { yaw: 0.75, p: { gaze: 1 } }, // looking up at the great bell
+  awake: { yaw: 0.75, p: { awake: true } },
+  snipe: { yaw: 0.75, p: { awake: true, snipe: 0.9 } }, // the shot about to go (Marksman)
+  snipe0: { yaw: 0.12, p: { awake: true, snipe: 0.9 } }, // ... as you see it from the wrong end
+  raise: { yaw: 0.75, p: { awake: true, attack: 0.36, strike: 0.427, dur: 1.5 } }, // the top of the warning
+  lunge: { yaw: 0.75, p: { awake: true, lunge: 1 } },
+  heal: { yaw: 0.75, p: { awake: true, heal: 1 } },
   hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
 };
 const srgbToLin = (c) => c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),

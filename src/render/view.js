@@ -79,7 +79,7 @@ const ENEMY_MODELS = Object.fromEntries(
 );
 
 /** the creatures with the three deaths and the reel (deathpose.js) */
-const DIES = new Set(['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton']);
+const DIES = new Set(['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton', 'marksman', 'zealot', 'acolyte', 'mender']);
 const ENEMIES_KIND = (w, id) => w.enemies.find((q) => q.id === id)?.kind;
 
 const NEAR = 0.1,

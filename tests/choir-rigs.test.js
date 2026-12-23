@@ -208,11 +208,12 @@ test("the Tollbearer's EARLY graft (Episode 1) keeps the shipped hit volume: dra
 });
 
 test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): static parts of a joint are merged, the cost stays near the shipped rigs', () => {
-  const CEIL = { graftmother: 56, weeping: 46, grandcantor: 40 };
+  const CEIL = { graftmother: 56, weeping: 46, grandcantor: 40, gatewarden: 40 },
+    TRIS = { grandcantor: 4800, gatewarden: 4100 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
   for (const kind of CHOIR_KINDS) {
     const { meshes, tris } = stats(FACTORIES[kind](null));
     assert.ok(meshes <= (CEIL[kind] ?? 32), `${kind}: ${meshes} meshes awake`);
-    assert.ok(tris <= 3200, `${kind}: ${tris} triangles`);
+    assert.ok(tris <= (TRIS[kind] ?? 3200), `${kind}: ${tris} triangles`);
   }
 });
 

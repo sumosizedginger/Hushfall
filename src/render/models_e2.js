@@ -110,7 +110,10 @@ export function makeDroneGill(podTex) {
     // ...then up by the hover plus a bob that only ever goes UP (the hover is the floor of the flight: the census allows exactly `hover`), and down
     // to the floor as it dies
     rig.position.y += (H + (0.5 + 0.5 * Math.sin(p.t * 2.2)) * 0.05) * (1 - d);
-    { const t = hitTint(p.flash); flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]); }
+    {
+      const t = hitTint(p.flash);
+      flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]);
+    }
   }
   return { root, rig, pose, mat: flesh };
 }
@@ -163,7 +166,10 @@ export function makeFeeder(podTex) {
     podG.position.y = 1.1 - 0.5 * d;
     rig.rotation.z = d * 0.12;
     core.scale.setScalar(d > 0 ? 0.001 : 1 + 0.3 * Math.sin(p.t * 4) + 0.7 * (p.flash || 0));
-    { const t = hitTint(p.flash); flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]); }
+    {
+      const t = hitTint(p.flash);
+      flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]);
+    }
     ground();
   }
   return { root, rig, pose, mat: flesh };
@@ -277,7 +283,10 @@ export function makeGraftMother(podTex) {
     for (const e of eggs) e.scale.setScalar(1 + 0.12 * Math.sin(p.t * 3 + e.position.x) + 0.3 * (p.flash || 0) - 0.7 * d);
     for (const e of eyes) e.scale.setScalar(d > 0.1 ? 0.001 : 1 + 0.25 * Math.sin(p.t * 4) + 1.2 * a + (p.flash || 0));
     rig.rotation.x = d * 0.25;
-    { const t = hitTint(p.flash); flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]); }
+    {
+      const t = hitTint(p.flash);
+      flesh.emissive.setRGB(0.16 + t[0], 0.06 + t[1], 0.19 + t[2]);
+    }
     ground();
   }
   return { root, rig, pose, mat: flesh };

@@ -51,7 +51,7 @@ export const CHOIR_CELLS = {
   // a small Vael that mends, in milk-white wraps stitched with amber
   mender: ['skin', 'robe', 'robeDk', 'amber', 'bone', 'bronze', 'bronzeDk', 'cord', 'mouth'],
   // the conductor of one district, an afraid one, in the grey-green of a robe that has been washed too often
-  subcantor: ['skin', 'robe', 'robeDk', 'sash', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'verd'],
+  subcantor: ['skin', 'robe', 'robeDk', 'sash', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'verd', 'wood', 'woodDk'],
   // three Tollbearers fused at the hip, bound in rust-brown hide, a ring of bells welded round the waist
   resonant: ['skin', 'skinDk', 'flesh', 'wrap', 'wrapDk', 'bone', 'bronze', 'bronzeDk', 'rope', 'verd', 'iron', 'mouth'],
   // the conductor of the Hive: throat-pale, a crest of nerves, no coat

@@ -536,29 +536,28 @@ const KINDS = {
       skin: SKIN('#a9b09a', '#6f7a64', '#5c4f78', '#3c4436'),
       flesh: FLESH('#b85c62', '#6a2a34', '#f0c8bc'),
       shell: cell({
-        grad: ['#cfc2b2', '#5c4c62'],
-        blots: [{ cols: ['#a8703c', '#5a3c2c'], n: 8, r: [3, 7], a: 200 }], // the outside of the conch: ivory, ochre flecks, ring on ring of growth
+        grad: ['#a07a44', '#3e3420'],
         marks: [
-          { col: '#2c2030', wt: 2.0, n: 5, dir: 'h' },
-          { col: '#f0e8d8', wt: 1.2, n: 3, dir: 'v', len: [10, 24] },
-          { kind: 'cpencil', col: '#7a6a62', wt: 1.2, n: 5, dir: 'd', len: [8, 16] },
+          { col: '#1c1408', wt: 2.0, n: 4, dir: 'h' },
+          { col: '#e0b46c', wt: 1.2, n: 4, dir: 'v', len: [10, 24] },
+          { col: '#141008', wt: 1.5, n: 4, dir: 'r', len: [12, 26] },
         ],
+        blots: [{ cols: ['#5e7a4a', '#7c945a', '#48603c'], n: 7, r: [5, 11], a: 220 }],
       }),
       shellDk: cell({
-        grad: ['#7c6e80', '#2a2030'],
+        grad: ['#5a4426', '#1c150c'],
         marks: [
-          { col: '#120c18', wt: 1.7, n: 4, dir: 'h' },
-          { col: '#b8a8b8', wt: 1.1, n: 3, dir: 'v', len: [8, 18] },
+          { col: '#0c0804', wt: 1.7, n: 4, dir: 'h' },
+          { col: '#c09a5c', wt: 1.1, n: 3, dir: 'v', len: [8, 18] },
         ],
       }),
       shellIn: cell({
-        grad: ['#f2cce4', '#a47cba'],
+        grad: ['#3a2a1e', '#120c0a'],
         marks: [
-          { col: '#ffffff', wt: 1.3, n: 4, dir: 'h' },
-          { col: '#7a5a96', wt: 1.5, n: 4, dir: 'v', len: [14, 36] },
+          { col: '#6e5030', wt: 1.3, n: 5, dir: 'h' },
+          { col: '#060403', wt: 1.6, n: 5, dir: 'v', len: [14, 36] },
         ],
-        blots: [{ cols: ['#e8a8d0', '#c0b0e8'], n: 4, r: [8, 14], a: 160 }],
-      }), // the inside: nacre, pink going to lavender, bands of sheen
+      }),
       chitin: cell({
         grad: ['#e4dece', '#8e8776'],
         marks: [
@@ -567,10 +566,10 @@ const KINDS = {
         ],
       }),
       chitinDk: cell({
-        grad: ['#8e8776', '#3e3a30'],
+        grad: ['#7a5a38', '#2e1e10'],
         marks: [
-          { col: '#201e18', wt: 1.6, n: 4, dir: 'h' },
-          { col: '#b8b09c', wt: 1.1, n: 3, dir: 'v', len: [8, 16] },
+          { col: '#140c06', wt: 1.9, n: 6, dir: 'v', len: [24, 50] },
+          { col: '#b08a5a', wt: 1.2, n: 4, dir: 'v', len: [12, 26] },
         ],
       }),
       bone: BONE(0.1),
@@ -656,20 +655,20 @@ const KINDS = {
     // ivory)
     seed: 2314,
     cells: {
-      skin: SKIN('#d6d0c0', '#8a8474', '#7a5a70', '#4a463e'),
+      skin: SKIN('#dcc8b4', '#94806c', '#84586a', '#54443c'),
       robe: cell({
-        grad: ['#e0aa4a', '#8a5a1e'],
+        grad: ['#f0ebdc', '#a49c86'],
         marks: [
-          { col: '#5a3410', wt: 1.7, n: 7, dir: 'v', len: [20, 46] },
-          { kind: 'cpencil', col: '#f4d890', wt: 1.2, n: 4, dir: 'd', len: [10, 18] },
+          { col: '#4c4636', wt: 1.8, n: 7, dir: 'v', len: [20, 46] },
+          { kind: 'cpencil', col: '#fffdf2', wt: 1.2, n: 4, dir: 'v', len: [10, 20] },
         ],
-        blots: [{ cols: ['#b8782a', '#7a4a18'], n: 3, r: [6, 11], a: 150 }],
+        blots: [{ cols: ['#c9bfa2', '#8a7a5a'], n: 3, r: [5, 9], a: 120 }],
       }),
       robeDk: cell({
-        grad: ['#963430', '#3a0e0e'],
+        grad: ['#a8262a', '#4a0c10'],
         marks: [
-          { col: '#1c0606', wt: 1.7, n: 6, dir: 'v', len: [18, 40] },
-          { col: '#d07a6a', wt: 1.1, n: 3, dir: 'v', len: [8, 16] },
+          { col: '#1c0406', wt: 1.8, n: 6, dir: 'v', len: [18, 40] },
+          { col: '#e4705e', wt: 1.1, n: 3, dir: 'v', len: [8, 16] },
         ],
       }),
       trim: cell({
@@ -682,7 +681,13 @@ const KINDS = {
       bronze: BRONZE(),
       bronzeDk: BRONZE_DK(),
       bone: BONE(0.12),
-      iron: IRON(),
+      iron: cell({
+        grad: ['#5a4030', '#1e120c'],
+        marks: [
+          { col: '#0c0604', wt: 1.7, n: 7, dir: 'v', len: [18, 44] },
+          { col: '#96704e', wt: 1.1, n: 4, dir: 'v', len: [10, 22] },
+        ],
+      }),
       mouth: MOUTH('#2a0c12'),
     },
   },
@@ -775,7 +780,7 @@ const KINDS = {
     // is red and brass (the Cantor is violet and ivory, the Mother ivory and flesh)
     seed: 2317,
     cells: {
-      skin: SKIN('#bcaca2', '#78685e', '#6a4e72', '#483c38'),
+      skin: SKIN('#c8a898', '#7a5c52', '#6e3e5a', '#4a2c2e'),
       flesh: FLESH('#a0404a', '#56222c', '#eac0b2'),
       fleshDk: cell({ grad: ['#56222c', '#200a12'], extra: (g, X, Y) => veins(g, X, Y, '#bc6e78', 1.5, 6) }),
       chitin: cell({
@@ -972,7 +977,7 @@ const KINDS = {
     // arms (the civilians are milk-glass and amber)
     seed: 3801,
     cells: {
-      skin: SKIN('#c4bcb8', '#7c7478', '#6a4a58', '#3e383c'),
+      skin: SKIN('#c8a488', '#7a5a48', '#6a3444', '#4a2024'),
       hood: cell({
         grad: ['#7a2a30', '#34100f'],
         marks: [
@@ -1113,27 +1118,20 @@ const KINDS = {
     // civilians' milk-glass, wound like a bandage)
     seed: 6002,
     cells: {
-      skin: cell({
-        grad: ['#eee8e0', '#c0b4aa'],
-        blots: [{ cols: ['#d8b8a8', '#f4ece4'], n: 3, r: [6, 11], a: 130 }],
-        marks: [
-          { kind: '2B', col: '#8a7a74', wt: 1.4, n: 4, dir: 'v', len: [14, 34] },
-          { kind: 'cpencil', col: '#e8a850', wt: 1.1, n: 3, dir: 'd', len: [8, 14] },
-        ],
-      }),
+      skin: SKIN('#ecd6c4', '#a8907e', '#b88a80', '#6a5048'),
       robe: cell({
-        grad: ['#f2ece0', '#bcb09c'],
+        grad: ['#a88aa0', '#5a4258'],
         marks: [
-          { col: '#4a4034', wt: 1.8, n: 6, dir: 'h' },
-          { col: '#e49a3c', wt: 1.3, n: 5, dir: 'v', len: [8, 18] },
-          { kind: 'cpencil', col: '#fffaf0', wt: 1.1, n: 3, dir: 'd', len: [10, 18] },
+          { col: '#2a1a2a', wt: 1.7, n: 5, dir: 'h' },
+          { col: '#e8c8d8', wt: 1.2, n: 5, dir: 'd', len: [8, 16] },
+          { col: '#e49a3c', wt: 1.2, n: 4, dir: 'v', len: [6, 12] },
         ],
       }),
       robeDk: cell({
-        grad: ['#bcb09c', '#6a5e4a'],
+        grad: ['#6a3a44', '#2a1218'],
         marks: [
-          { col: '#2c241a', wt: 1.7, n: 5, dir: 'h' },
-          { col: '#c8863a', wt: 1.1, n: 3, dir: 'v', len: [8, 14] },
+          { col: '#140608', wt: 1.7, n: 5, dir: 'v', len: [14, 34] },
+          { col: '#c87a7a', wt: 1.1, n: 4, dir: 'd', len: [8, 14] },
         ],
       }),
       amber: cell({
@@ -1161,12 +1159,11 @@ const KINDS = {
     cells: {
       skin: SKIN('#c8c8c0', '#8a8a84', '#585868', '#3c3c42'),
       robe: cell({
-        grad: ['#b4c8ae', '#566a5a'],
+        grad: ['#8e9e86', '#3e4c40'],
         marks: [
-          { col: '#1a2420', wt: 1.9, n: 7, dir: 'v', len: [20, 44] },
-          { kind: 'cpencil', col: '#e0ecd8', wt: 1.3, n: 4, dir: 'd', len: [10, 18] },
+          { col: '#141c16', wt: 1.9, n: 7, dir: 'v', len: [20, 44] },
+          { kind: 'cpencil', col: '#c8d4bc', wt: 1.3, n: 4, dir: 'd', len: [10, 18] },
         ],
-        blots: [{ cols: ['#8aa088', '#cadcc4'], n: 3, r: [6, 11], a: 120 }],
       }),
       robeDk: cell({
         grad: ['#7a9080', '#34443a'],
@@ -1188,6 +1185,22 @@ const KINDS = {
       iron: IRON(),
       mouth: MOUTH('#1c1014'),
       verd: VERD(),
+      wood: cell({
+        grad: ['#a0683a', '#4e2a14'],
+        marks: [
+          { col: '#26100a', wt: 1.9, n: 6, dir: 'v', len: [26, 52] },
+          { col: '#d89c62', wt: 1.2, n: 5, dir: 'v', len: [12, 28] },
+        ],
+        extra: (g, X, Y) => ring(g, X + 40, Y + 24, [3, 6], '#26100a', 1.2),
+      }),
+      woodDk: cell({
+        grad: ['#5e3a22', '#24120a'],
+        marks: [
+          { col: '#0e0604', wt: 1.9, n: 6, dir: 'v', len: [26, 52] },
+          { col: '#94643e', wt: 1.2, n: 5, dir: 'v', len: [12, 28] },
+        ],
+        extra: (g, X, Y) => ring(g, X + 40, Y + 24, [3, 6], '#0e0604', 1.2),
+      }),
     },
   },
   resonant: {
@@ -1195,7 +1208,7 @@ const KINDS = {
     // gone green at the lips
     seed: 4301,
     cells: {
-      skin: SKIN('#b4a08c', '#6c5a4c', '#6e4a50', '#40342c'),
+      skin: SKIN('#c49a80', '#6e4c3e', '#7a3c4a', '#40201c'),
       skinDk: cell({
         grad: ['#7a6454', '#3a2e26'],
         blots: [{ cols: ['#5a3e44', '#2c2420'], n: 3, r: [6, 11], a: 190 }],
@@ -1250,10 +1263,11 @@ const KINDS = {
       bronze: BRONZE(),
       bronzeDk: BRONZE_DK(),
       shroud: cell({
-        grad: ['#e4dcd0', '#a8a094'],
+        grad: ['#d8b878', '#86643a'],
         marks: [
-          { col: '#6a6258', wt: 1.4, n: 7, dir: 'v', len: [20, 46] },
-          { kind: 'cpencil', col: '#f4eee4', wt: 1.2, n: 4, dir: 'd', len: [10, 18] },
+          { col: '#4a3014', wt: 1.7, n: 5, dir: 'h' },
+          { col: '#f8e4b0', wt: 1.2, n: 5, dir: 'd', len: [8, 16] },
+          { kind: 'cpencil', col: '#6a4a24', wt: 1.2, n: 4, dir: 'r', len: [8, 16] },
         ],
       }),
       iron: IRON(),
@@ -1275,7 +1289,14 @@ const KINDS = {
         ],
       }),
       bronzeDk: BRONZE_DK(),
-      verd: VERD(),
+      verd: cell({
+        grad: ['#8a9058', '#48522e'],
+        marks: [
+          { col: '#20260e', wt: 1.7, n: 4, dir: 'h' },
+          { col: '#d0a050', wt: 1.2, n: 4, dir: 'v', len: [10, 24] },
+        ],
+        blots: [{ cols: ['#6e8450', '#a4a868', '#8a5a2a'], n: 5, r: [5, 10], a: 210 }],
+      }),
       root: cell({
         grad: ['#34302a', '#16120e'],
         marks: [
@@ -1286,7 +1307,13 @@ const KINDS = {
       rootDk: cell({ grad: ['#1c1814', '#080604'], marks: [{ col: '#6a4624', wt: 1.1, n: 4, dir: 'v', len: [10, 28] }] }),
       chain: IRON('#3a3c44', '#14151a'),
       heart: cell({ grad: ['#fff4c0', '#ff9a30'], blots: [{ cols: ['#ffd070', '#ff7a20'], n: 4, r: [6, 12], a: 220 }] }),
-      crack: cell({ grad: ['#ffb040', '#c04a10'], marks: [{ col: '#fff0b0', wt: 1.5, n: 4, dir: 'v', len: [14, 40] }] }),
+      crack: cell({
+        grad: ['#8a3c14', '#2a0c06'],
+        marks: [
+          { col: '#ffb040', wt: 1.8, n: 5, dir: 'v', len: [14, 44] },
+          { col: '#120402', wt: 1.7, n: 4, dir: 'r', len: [12, 24] },
+        ],
+      }),
       bone: BONE(0.1),
       iron: IRON(),
     },
@@ -1319,13 +1346,20 @@ const KINDS = {
     seed: 2310,
     cells: {
       case: cell({
-        grad: ['#f0e8d0', '#b8ac88'],
+        grad: ['#c8702c', '#6a2a10'],
         marks: [
-          { col: '#7a6e50', wt: 1.5, n: 6, dir: 'v', len: [20, 44] },
-          { kind: 'cpencil', col: '#a89a74', wt: 1.2, n: 4, dir: 'd', len: [10, 18] },
+          { col: '#34100a', wt: 1.6, n: 6, dir: 'v', len: [20, 46] },
+          { col: '#f8b464', wt: 1.3, n: 5, dir: 'v', len: [12, 30] },
+        ],
+        blots: [{ cols: ['#e09040', '#8a3c18'], n: 4, r: [7, 13], a: 150 }],
+      }),
+      caseDk: cell({
+        grad: ['#7a3416', '#2c0e08'],
+        marks: [
+          { col: '#120402', wt: 1.6, n: 5, dir: 'v', len: [18, 40] },
+          { col: '#c0702e', wt: 1.1, n: 3, dir: 'v', len: [10, 22] },
         ],
       }),
-      caseDk: cell({ grad: ['#b8ac88', '#6a5e44'], marks: [{ col: '#3e3626', wt: 1.5, n: 5, dir: 'v', len: [18, 40] }] }),
       flesh: cell({ grad: ['#b04e58', '#6a2430'], extra: (g, X, Y) => veins(g, X, Y, '#f0b8b0', 1.6, 7) }),
       fleshDk: cell({ grad: ['#6a2430', '#2e0e16'], extra: (g, X, Y) => veins(g, X, Y, '#c0707a', 1.5, 6) }),
       bone: BONE(0.05),

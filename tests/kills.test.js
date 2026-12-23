@@ -18,7 +18,7 @@ import { parseMap } from '../src/engine/mapformat.js';
 import { texProxy, stubRenderer } from './stubs.js';
 import { shippedMap } from './helpers.js';
 
-const KINDS = ['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton'],
+const KINDS = ['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton', 'marksman', 'zealot', 'acolyte', 'mender'],
   still = { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false };
 const box = (c) => {
   c.root.updateMatrixWorld(true);
@@ -31,6 +31,7 @@ const lay = (kind, die, dead = 1) => {
   return c;
 };
 
+const LOW = { sexton: 1.35, marksman: 1.2, mender: 1.3 };
 test('the gun decides the death: a shotgun close in throws, the same gun far off and a flare fold them, a body lies ON the floor and low', () => {
   assert.equal(deathStyle('scattergun', 4), 'thrown');
   assert.equal(deathStyle('scattergun', 14), 'crumple');
@@ -41,8 +42,8 @@ test('the gun decides the death: a shotgun close in throws, the same gun far off
       for (const side of [-1, 1]) {
         const b = box(lay(kind, { style, side, dist: 1, lx: 0, lz: -1 }));
         assert.ok(Math.abs(b.min.y) < 0.01, `${kind} ${style}: rests on the floor (${b.min.y.toFixed(3)})`);
-        // (a Sexton lies on his coffin with the spade arm flung out, or under it)
-        assert.ok(b.max.y < (kind === 'sexton' ? 1.35 : 1.0), `${kind} ${style}: lies down (${b.max.y.toFixed(2)} m high)`);
+        // (a Sexton lies on his coffin with the spade arm flung out, or under it; a Marksman on folded wings; a Mender's needles curl up over her)
+        assert.ok(b.max.y < (LOW[kind] ?? 1.0), `${kind} ${style}: lies down (${b.max.y.toFixed(2)} m high)`);
       }
 });
 
