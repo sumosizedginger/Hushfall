@@ -93,6 +93,7 @@ export const HAZARDS = [
   ['hazard:fall', 'environment', 'A fall into the void'],
   ['hazard:vacuum', 'environment', 'Vacuum'],
   ['hazard:load', 'environment', 'A falling container'],
+  ['hazard:lamp', 'environment', 'A falling lamp'],
   ['hazard:resonator', 'environment', 'A ringing fork'],
   ['hazard:floor', 'environment', 'A floor that hurts'],
   ['self:own_blast', 'self', 'Your own blast'],

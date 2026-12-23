@@ -4,6 +4,7 @@
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
 import { chance, Kit, quayGround } from './props_quay.js';
+import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
 const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3] };
 export const WORKS = Object.freeze({
@@ -543,7 +544,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
   const still = new THREE.Group(),
     live = new THREE.Group(),
     windows = windowsOf(map),
-    uniforms = { uTime: { value: 0 }, uWind: { value: 1 } };
+    uniforms = { uTime: { value: 0 }, uWind: { value: 1 }, uBell: { value: new THREE.Vector4(0, 0, 0, 0) }, uBellK: { value: new THREE.Vector2(0, 0) } };
   const M = {
     slate: lam({ map: T('wall_corrugated_a'), color: 0x6a6488 }),
     brick: lam({ map: T('brick_warm_a'), color: 0xb8a8a0 }),
@@ -558,6 +559,15 @@ export function buildWorks(map, T, { fade = true } = {}) {
   };
   M.glass.userData.window = M.lamplit.userData.window = true;
   M.sky.userData.sky = true;
+  for (const m of [M.glass, M.lamplit]) {
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, uniforms);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`).replace('#include <begin_vertex>', `#include <begin_vertex>${SHIVER_VERT}`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SHIVER_HEAD}`).replace('#include <color_fragment>', `#include <color_fragment>${SHIVER_FRAG}`);
+    };
+    m.customProgramCacheKey = () => 'shiver';
+  }
+  const loose = []; // where dust sits on the timbers, and falls when the bell shakes them
   const glazing = [];
   windows.forEach((w, nth) => {
     const g = new THREE.Group(),
@@ -604,6 +614,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
         cz = Math.floor((z + B.n[1] * 0.5) / map.cell);
       if (map.kind(cx, cz) !== 'floor' || map.kind(cx - B.n[0], cz - B.n[1]) !== 'wall') continue;
       still.add(brace(M, x, z, B.n, map.ceilingAt(cx, cz)));
+      loose.push([x + B.n[0] * 0.8, map.ceilingAt(cx, cz) - 0.12, z + B.n[1] * 0.8]);
     }
   }
   for (const R of W.roofs) still.add(gable(R, M));
@@ -681,6 +692,23 @@ export function buildWorks(map, T, { fade = true } = {}) {
     windows,
     glazing,
     ropes,
+    loose,
+    /** the harbour's water: rings run out from the tower over it */
+    sea(m) {
+      m.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, uniforms);
+        s.vertexShader = s.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec2 vSea;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSea = (modelMatrix * vec4(transformed, 1.0)).xz;');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${RIPPLE_HEAD}`).replace('#include <map_fragment>', RIPPLE_FRAG);
+      };
+      m.customProgramCacheKey = () => 'sea';
+    },
+    /** the bell at `hung` rang `since` seconds ago, its light is `r` metres out */
+    bell(hung, r, since, comfort) {
+      uniforms.uBell.value.set(hung.x, hung.y, hung.z, r);
+      uniforms.uBellK.value.set(...shiverAt(since, comfort));
+    },
     sun: W.sun,
     busy: new Set([
       ...windows.map((w) => w.cell.join()),

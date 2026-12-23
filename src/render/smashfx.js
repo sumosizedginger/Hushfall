@@ -10,7 +10,7 @@ import { floorAt } from '../engine/terrain.js';
 import { crumbleId } from './crumble.js';
 
 /** how many pieces of a thing stay for good, and how long the others lie before they go (seconds: at least, and up to so much more) */
-export const WRECK = Object.freeze({ stay: 5, wall: 16, pane: 1, lie: 2.5, more: 4, go: 0.7 });
+export const WRECK = Object.freeze({ stay: 5, wall: 16, cargo: 14, pane: 1, lie: 2.5, more: 4, go: 0.7 });
 
 const G = 15,
   UP = new THREE.Vector3(0, 1, 0),

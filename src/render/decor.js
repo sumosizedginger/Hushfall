@@ -88,7 +88,7 @@ export class Decor {
   lampOn(a, b, r = 0.27) {
     let best = null;
     for (const it of this.items.values()) {
-      if (it.kind !== 'lamp' || !this.whole(it)) continue;
+      if (it.kind !== 'lamp' || it.swing != null || !this.whole(it)) continue; // (a lamp on a wire is the simulation's: engine/falls.js)
       const q = near(a, b, this.at(it));
       if (q.d < r && (!best || q.t < best.t)) best = { it, t: q.t };
     }
@@ -108,7 +108,7 @@ export class Decor {
   /** a burst of the player's: whatever it reaches without a wall between */
   blast(w, e) {
     for (const it of this.items.values()) {
-      if (!this.whole(it)) continue;
+      if (it.swing != null || !this.whole(it)) continue;
       const c = this.at(it),
         b = it.box,
         q = b && it.swing == null ? [e.x, e.y, e.z].map((v, k) => Math.min(b.max.getComponent(k), Math.max(b.min.getComponent(k), v))) : c,
@@ -177,6 +177,7 @@ export class Decor {
   }
   /** the glass goes and the light with it */
   dark(it, e) {
+    it.hp = 0;
     const L = it.light,
       c = this.at(it).slice();
     if (it.swing != null) this.lvl.swing.douse(it.swing);

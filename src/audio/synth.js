@@ -1715,6 +1715,74 @@ Object.assign(SFX, {
     noise(c, out, t + 0.25, { dur: 1.5, a: 0.2, gain: 0.07, type: 'bandpass', f0: 3000, f1: 1500, q: 0.6, off: o.r() });
     return 1.9;
   },
+  knock_hollow(c, out, t, o) {
+    // knuckles on a wall that has a room behind it: a dull tap, and the empty space answers low, a moment late
+    noise(c, out, t, { dur: 0.03, gain: 0.3, type: 'bandpass', f0: 900, f1: 500, q: 1, off: o.r() });
+    tone(c, out, t, { type: 'triangle', f0: 178, f1: 150, d: 0.16, gain: 0.5, lp: 700 });
+    tone(c, out, t + 0.012, { type: 'sine', f0: 92, f1: 84, a: 0.01, d: 0.42, gain: 0.55 });
+    tone(c, out, t + 0.13, { type: 'sine', f0: 141, f1: 132, a: 0.02, d: 0.3, gain: 0.16 });
+    for (let i = 0; i < 5; i++) noise(c, out, t + 0.12 + 0.35 * o.r(), { dur: 0.02, gain: 0.05, type: 'bandpass', f0: 2600 + o.r() * 1500, q: 2, off: o.r() }); // grit
+    return 0.7;
+  },
+  tar_fizz(c, out, t, o) {
+    // it catches: a soft whump, then pitch spitting, faster and faster until it goes
+    noise(c, out, t, { dur: 0.3, a: 0.05, gain: 0.4, type: 'lowpass', f0: 300, f1: 900, q: 0.7, off: o.r() });
+    noise(c, out, t + 0.05, { dur: 1.5, a: 0.5, gain: 0.16, type: 'bandpass', f0: 2600, f1: 5200, q: 0.7, off: o.r() });
+    noise(c, out, t + 0.1, { dur: 1.45, a: 0.9, gain: 0.2, type: 'bandpass', f0: 260, f1: 760, q: 0.8, off: o.r() });
+    for (let i = 0; i < 18; i++) noise(c, out, t + 0.1 + 1.45 * (i / 18) ** 0.7, { dur: 0.012, gain: 0.1 + 0.2 * o.r(), type: 'bandpass', f0: 1200 + 2600 * o.r(), q: 2.5, off: o.r() });
+    return 1.7;
+  },
+  wire_snap(c, out, t, o) {
+    // steel under load lets go: a crack, and the end of it whipping away
+    crack(c, out, t, 0.6, o.r());
+    for (const [f, d, g] of [
+      [1460, 0.32, 0.16],
+      [2210, 0.22, 0.1],
+      [640, 0.4, 0.14],
+    ])
+      tone(c, out, t, { type: 'triangle', f0: f, f1: f * 0.52, d, gain: g, vib: 18 });
+    noise(c, out, t + 0.03, { dur: 0.34, a: 0.08, gain: 0.2, type: 'bandpass', f0: 1500, f1: 4600, q: 1.6, off: o.r() });
+    return 0.6;
+  },
+  cargo_crash(c, out, t, o) {
+    // a ton of cases meets the stones: the ground feels it first, then every board at once, then what was in them
+    const d = drive(c, out, 2.2);
+    thump(c, d, t, 92, 26, 0.6, 0.85);
+    crack(c, d, t, 0.5, o.r());
+    noise(c, d, t, { dur: 0.24, gain: 0.6, type: 'bandpass', f0: 900, f1: 260, q: 0.5, off: o.r() });
+    for (let i = 0; i < 30; i++) {
+      const at = t + 0.004 + 0.42 * o.r() ** 1.7,
+        f = 380 + o.r() * 1500;
+      noise(c, d, at, { dur: 0.014 + o.r() * 0.025, a: 0.0008, gain: 0.25 + 0.3 * o.r(), type: 'bandpass', f0: f, f1: f * 0.7, q: 2, off: o.r() });
+    }
+    for (let i = 0; i < 11; i++) {
+      const f = 150 + o.r() * 300;
+      tone(c, out, t + 0.35 + i * 0.09 + o.r() * 0.08, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.07, gain: 0.17 * (1 - i * 0.07), lp: 1800 });
+    }
+    for (let i = 0; i < 6; i++) tone(c, out, t + 0.5 + i * 0.13, { type: 'sine', f0: 960 + 90 * (i % 2), d: 0.1, gain: 0.05 * (1 - i * 0.12) }); // a shackle, rolling
+    noise(c, out, t + 0.1, { dur: 1.3, a: 0.2, gain: 0.1, type: 'lowpass', f0: 700, f1: 200, q: 0.6, off: o.r() });
+    return 1.8;
+  },
+  counter_click(c, out, t, o) {
+    // a counting wheel goes over: the lever, the pawl, the wheel home on its stop, and a small bell inside that nobody asked for
+    noise(c, out, t, { dur: 0.02, gain: 0.25, type: 'bandpass', f0: 1800, q: 2, off: o.r() });
+    for (let i = 0; i < 4; i++) noise(c, out, t + 0.12 + i * 0.1, { dur: 0.012, gain: 0.12, type: 'bandpass', f0: 2600 - i * 200, q: 3, off: o.r() });
+    noise(c, out, t + 0.55, { dur: 0.03, gain: 0.55, type: 'bandpass', f0: 1100, q: 1.4, off: o.r() });
+    thump(c, out, t + 0.55, 210, 120, 0.07, 0.5);
+    tone(c, out, t + 0.57, { type: 'sine', f0: 2349, d: 1.1, gain: 0.13 });
+    tone(c, out, t + 0.57, { type: 'sine', f0: 2349 * 2.76, d: 0.4, gain: 0.04 });
+    return 1.8;
+  },
+  bell_shiver(c, out, t, o) {
+    // the ring goes through the quay: panes tremble in their putty, a chain or two, dust. Under the bell, never over it
+    noise(c, out, t, { dur: 1.1, a: 0.3, gain: 0.035, type: 'bandpass', f0: 5200, f1: 3800, q: 1.2, off: o.r() });
+    for (let i = 0; i < 26; i++) {
+      const k = i / 26;
+      tone(c, out, t + 0.1 + k * 1.15 + 0.02 * o.r(), { type: 'triangle', f0: 1500 + 420 * (i % 3) + 160 * o.r(), d: 0.03, gain: 0.05 * Math.sin(Math.PI * Math.min(1, k * 1.05)) });
+    }
+    for (let i = 0; i < 7; i++) tone(c, out, t + 0.35 + 0.8 * o.r(), { type: 'triangle', f0: 620 + 380 * o.r(), d: 0.07, gain: 0.05 });
+    return 1.5;
+  },
   water_lap(c, out, t, o) {
     // one slap of water against the stones, and it runs off them
     const f = 260 + o.r() * 160;

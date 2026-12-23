@@ -8,6 +8,7 @@ import { cellSolid, emit, hidden } from './simcore.js';
 import { floorAt } from './terrain.js';
 import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
+import { TAR, fallErrors, lightBarrel } from './falls.js';
 import * as DM from './dmath.js';
 
 function known(w) {
@@ -33,6 +34,12 @@ export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
     left = (s.hp[i] ?? S.hp) - dmg,
     d = Math.hypot(dx, dz) || 1,
     at = { i, kind: p.kind, x: p.x, y: floorAt(w, p.x, p.z) + S.h / 2, z: p.z, how, dx: dx / d, dz: dz / d };
+  if (p.volatile) {
+    // tar: a scratch lights it, a hard hit or another blast sends it up (falls.js)
+    s.hp[i] = Math.max(1, left);
+    if (lightBarrel(w, i, left > 0 ? TAR.slow : how === 'blast' ? TAR.chain : TAR.quick)) emit(w, 'prop_lit', { ...at, left: Math.max(1, left) / S.hp });
+    return false;
+  }
   if (left > 0) {
     s.hp[i] = left;
     emit(w, 'prop_hurt', { ...at, left: left / S.hp });
@@ -91,5 +98,6 @@ export function smashErrors(map, s, tick = Infinity) {
   if (!Object.entries(s.hp).every(([i, v]) => ok(i) && v > 0 && v <= SMASH[map.props[+i].kind].hp)) return ['a damaged prop has impossible hit points'];
   if (s.dice !== undefined && !(Number.isInteger(s.dice?.rngState) && Number.isInteger(s.dice.dry) && s.dice.dry >= 0))
     return ['the dice of the broken props are damaged'];
-  return boatErrors(map, s.boats, tick);
+  const hung = fallErrors(map, s, tick);
+  return hung.length ? hung : boatErrors(map, s.boats, tick);
 }

@@ -75,12 +75,29 @@ export function updatePods(view, w, t) {
   let i = 0;
   for (const [k, v] of views) poseHatchPod(v, v.torn ? TORN : w.pods?.[k], t, i++ * 1.7);
 }
+/** the body inside knows you: at whichever window you stand, the head comes round to it, slowly, and two points of light with it */
+export function watch(v, p, dt = 1) {
+  const g = v.group.position,
+    d = Math.hypot(p.x - g.x, p.z - g.z),
+    to = Math.atan2(p.x - g.x, p.z - g.z),
+    see = clamp((13 - d) / 3);
+  for (const h of v.heads ?? []) {
+    const off = Math.atan2(Math.sin(to - h.ang), Math.cos(to - h.ang)),
+      here = see * clamp((1.5 - Math.abs(off)) / 0.4), // it is at this window at all
+      k = 1 - Math.exp(-dt * 2.2);
+    h.turn += (Math.max(-1, Math.min(1, off)) * here - h.turn) * k;
+    h.up = (h.up ?? 0) + (here - (h.up ?? 0)) * k;
+    h.head.position.set(-0.02 + 0.09 * h.turn, 0.21 + 0.035 * h.up, 0.1);
+    h.head.rotation.set(0.35 * (1 - h.up), 0.9 * h.turn, 0.2 * (1 - h.up));
+    for (const e of h.eyes) e.visible = h.up > 0.55;
+  }
+}
 /** the player's own is not on the map: it is hung where the last try ended */
 function keptPod(view, w) {
   const S = view.map.cell,
     key = podKey(w.kept.x / S, w.kept.z / S),
     views = view.lvl.podViews;
-  if (views.has(key)) return;
+  if (views.has(key)) return watch(views.get(key), w.player, view.dt ?? 1 / 60);
   const q = podFrom(view.map, { x: w.kept.x, z: w.kept.z, kept: true }),
     v = makeHatchPod(q, view.tex.pod_organic_a, { up: q.open ? 0 : view.lvl.roofUp(q.x, q.z) });
   v.group.add(v.still);

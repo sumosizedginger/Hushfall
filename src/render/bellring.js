@@ -63,6 +63,32 @@ export const RING_GLSL = `
     col += (col * ${f(RING.lift)} + 0.045) * bell * wash;
     col = mix(col, bell, ringInk * min(1.0, (front * 1.1 + wake * 0.55) * reach));
   }`;
+/**
+ * THE RING SHAKES WHAT IT PASSES (round 2): the glass of the windows shivers in its putty and catches the bell's colour, and the harbour's water runs in
+ * rings that go on after the light has gone by. `uBell` = the bell's place and how far the front has come, `uBellK` = how strong (glass, water).
+ */
+export const SHIVER = Object.freeze({ glass: 0.022, hold: 15, water: 0.075, crest: 0.3, wave: 2.4, lag: 0.55, calm: 5 });
+export const SHIVER_HEAD = 'uniform vec4 uBell; uniform vec2 uBellK; uniform float uTime; varying float vShiver;';
+export const SHIVER_VERT = `
+  vec3 bw = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  float bg = distance(bw, uBell.xyz) - uBell.w;
+  vShiver = uBellK.x * (bg < 0.0 ? exp(bg / ${f(SHIVER.hold)}) : 0.0);
+  transformed += normal * sin(uTime * 83.0 + bw.x * 13.0 + bw.y * 19.0 + bw.z * 11.0) * ${f(SHIVER.glass)} * vShiver;`;
+export const SHIVER_FRAG = `
+  diffuseColor.rgb += vec3(${RING.color.map(f).join(', ')}) * vShiver * (0.25 + 0.55 * step(0.0, sin(uTime * 61.0 + gl_FragCoord.x * 0.13)));`;
+export const RIPPLE_HEAD = 'uniform vec4 uBell; uniform vec2 uBellK; uniform float uTime; varying vec2 vSea;';
+/** in place of three.js's map_fragment, on the water */
+export const RIPPLE_FRAG = `
+  vec2 seaOut = vSea - uBell.xz;
+  float seaD = length(seaOut), seaG = seaD - uBell.w * ${f(SHIVER.lag)};
+  float seaK = uBellK.y * (seaG < 0.0 ? exp(seaG / 26.0) * smoothstep(0.0, 1.5, -seaG) : 0.0) * (1.0 - smoothstep(50.0, 95.0, seaD));
+  float seaW = sin(seaG * ${f(SHIVER.wave)}) + 0.4 * sin(seaG * 5.3 + 1.7);
+  diffuseColor *= texture2D(map, vMapUv + seaOut / max(seaD, 0.1) * seaW * seaK * ${f(SHIVER.water)});
+  diffuseColor.rgb += vec3(0.42, 0.75, 0.72) * smoothstep(0.55, 1.3, seaW) * seaK * ${f(SHIVER.crest)};`;
+/** how strongly the glass and the water answer, `since` seconds after a ring */
+export const shiverAt = (since, { reducedMotion = false } = {}) =>
+  since >= 0 && since < 20 ? [reducedMotion || since > RING.life ? 0 : 1 - (since / RING.life) ** 3, (reducedMotion ? 0.4 : 1) * Math.exp(-since / SHIVER.calm)] : [0, 0];
+
 /** the same sum in node (rast-scene.mjs): paint [r, g, b] 0..1, `gap` metres from the front, `ink` 0..1, `p` the paper 0..1, `reach` 0..1 */
 export function ringPaint(c, gap, ink, p, reach) {
   const up = (a, b, x) => {

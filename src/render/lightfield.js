@@ -376,7 +376,8 @@ export function makeSwing(map, list, field) {
       l.axis = [Math.sin(tx), -Math.cos(tx) * Math.cos(tz), Math.sin(tz)];
       const n = Math.hypot(...l.axis);
       l.axis = l.axis.map((v) => v / n);
-      l.p = l.pivot.map((v, k) => v + l.axis[k] * l.drop);
+      l.p = l.pivot.map((v, k) => v + l.axis[k] * l.drop - (k === 1 ? (l.fall ?? 0) : 0));
+      l.group.position.y = l.pivot[1] - (l.fall ?? 0); // (its wire is shot: fallsview.js)
       l.group.rotation.set(-tz, 0, tx);
       l.light.position.set(...l.p);
       l.power = l.out ? 0 : (l.light.userData.base ?? 110) * SWING.power * (0.95 + 0.05 * Math.sin(time * 13 + l.ph));
@@ -387,7 +388,7 @@ export function makeSwing(map, list, field) {
       l.at.copy(l.group.matrix).multiply(low.makeTranslation(0, l.body?.position.y ?? 0, 0)); // (a lamp on a longer rod hangs lower from its hook)
     });
     for (const { mesh, of, bulb } of parts) {
-      of.forEach((i, k) => mesh.setMatrixAt(k, bulb && lamps[i].out ? none : lamps[i].at));
+      of.forEach((i, k) => mesh.setMatrixAt(k, lamps[i].gone || (bulb && lamps[i].out) ? none : lamps[i].at));
       mesh.instanceMatrix.needsUpdate = true;
     }
   };
@@ -404,5 +405,12 @@ export function makeSwing(map, list, field) {
     lamps[i].out = true;
     lamps[i].body?.traverse((o) => o.isMesh && o.material.isShaderMaterial && (o.visible = false));
   };
-  return { lamps, update, clear, douse, meshes: parts.map((p) => p.mesh) };
+  /** its wire is cut: it is `f` metres down; and then it is a heap of glass */
+  const drop = (i, f) => (lamps[i].fall = f),
+    gone = (i) => {
+      lamps[i].gone = true;
+      lamps[i].group.visible = false;
+      douse(i);
+    };
+  return { lamps, update, clear, douse, drop, gone, meshes: parts.map((p) => p.mesh) };
 }

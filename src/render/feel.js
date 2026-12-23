@@ -68,6 +68,10 @@ export const SURFACE_BURST = {
   earth: { colors: [0x6e5a40, 0x4e4232, 0x8a7458], n: 5, speed: 2, life: 0.42, size: 0.75, gravity: 12 },
   soft: { colors: [0x6a5a50, 0x4c4038], n: 3, speed: 1.4, life: 0.34, size: 0.7, gravity: 10 },
   organic: { colors: [0x3fffe0, 0x7a5a80, 0xb0f0d8], n: 6, speed: 2.6, life: 0.5, size: 0.7, gravity: 11 },
+  glass: { colors: [0xfff0c8, 0xd8f0f0, 0xffffff], n: 6, speed: 4, life: 0.5, size: 0.42, gravity: 13 },
+  ember: { colors: [0xffc040, 0xff7a20, 0x3a2a26], n: 3, speed: 1.6, life: 0.7, size: 0.5, gravity: -3 },
+  grit: { colors: [0xb0a48e, 0x8a7e6c, 0xd0c6b0], n: 5, speed: 0.35, life: 1.3, size: 0.38, gravity: 3 }, // dust off a beam
+  hollow: { colors: [0xb8aa94, 0x9a8c78, 0xd8ccb4, 0x6e6458], n: 14, speed: 1.5, life: 0.8, size: 0.8, gravity: 5 }, // the dust of a wall with a room behind it
   water: { colors: [0xbfe8f0, 0xffffff, 0x8fc4d0], n: 7, speed: 3.2, life: 0.46, size: 0.6, gravity: 13 },
 };
 

@@ -50,6 +50,15 @@ const LETTERS = {
   '>': [[[-0.4, 2], [3.9, 2]], [[2.4, 3.5], [4, 2], [2.4, 0.5]]], // prettier-ignore
   '<': [[[0.1, 2], [4.4, 2]], [[1.6, 3.5], [0, 2], [1.6, 0.5]]], // prettier-ignore
   ' ': [],
+  P: [[[0.5, 0], [0.5, 4]], [[0.5, 3.9], [2.5, 3.9], [3.4, 3.4], [3.4, 2.5], [2.5, 1.95], [0.5, 1.95]]], // prettier-ignore
+  A: [[[0.2, 0], [2, 4]], [[2, 4], [3.8, 0]], [[0.95, 1.4], [3.05, 1.4]]], // prettier-ignore
+  S: [[[3.5, 3.4], [2.7, 3.95], [1.4, 3.95], [0.6, 3.3], [0.8, 2.5], [2, 2.05], [3.2, 1.55], [3.5, 0.8], [2.7, 0.1], [1.3, 0.05], [0.4, 0.6]]], // prettier-ignore
+  G: [[[3.6, 3.3], [2.8, 3.9], [1.5, 3.9], [0.5, 2.9], [0.4, 1.4], [1.3, 0.2], [2.6, 0.05], [3.6, 0.7]], [[3.6, 0.1], [3.6, 1.8]], [[3.6, 1.8], [2.3, 1.8]]], // prettier-ignore
+  0: [Array.from({ length: 17 }, (_, i) => [2 + 1.4 * Math.sin((i * Math.PI) / 8), 2 + 2 * Math.cos((i * Math.PI) / 8)])],
+  1: [[[1.1, 3.2], [2.2, 4]], [[2.2, 4], [2.2, 0]], [[1.1, 0.1], [3.3, 0.1]]], // prettier-ignore
+  2: [[[0.7, 3.1], [1.2, 3.8], [2.2, 4], [3.1, 3.6], [3.3, 2.8], [2.7, 1.9], [0.6, 0.1]], [[0.6, 0.1], [3.5, 0.1]]], // prettier-ignore
+  3: [[[0.7, 3.4], [1.5, 3.95], [2.6, 3.9], [3.2, 3.1], [2.8, 2.3], [1.8, 2.1]], [[1.8, 2.1], [3, 1.8], [3.4, 1], [2.8, 0.2], [1.6, 0], [0.6, 0.5]]], // prettier-ignore
+  4: [[[2.7, 0], [2.7, 4]], [[2.7, 4], [0.4, 1.2]], [[0.4, 1.2], [3.7, 1.2]]], // prettier-ignore
 };
 /** one stroke as a ribbon, upright strokes heavier than level ones, as a brush leaves them */
 function stroke(pts, px, X, Y, z, pos) {
@@ -68,7 +77,7 @@ function stroke(pts, px, X, Y, z, pos) {
   for (let i = 0; i + 1 < L.length; i++) pos.push(...L[i][0], ...L[i + 1][1], ...L[i][1], ...L[i][0], ...L[i + 1][0], ...L[i + 1][1]);
 }
 /** painted words, read from -z (so they run toward -x), centred on (0, y), `px` metres a grid step */
-function lettering(g, text, mat, y, z, px) {
+export function lettering(g, text, mat, y, z, px) {
   const pos = [],
     step = px * 5.9;
   [...text].forEach((c, i) => LETTERS[c].forEach((s, k) => stroke(s, px, ((text.length - 1) / 2 - i) * step, y, z - k * 0.002, pos)));

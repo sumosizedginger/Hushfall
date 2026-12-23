@@ -314,11 +314,42 @@ function cask(k, seed, wet = 0) {
   k.add('plain', new THREE.CylinderGeometry(0.3, 0.3, 0.01, 20), DARK, [0, 0.925, 0]);
   k.add('plain', new THREE.CylinderGeometry(0.035, 0.03, 0.05, 7), 0x9a7a4a, [0.12, 0.97, 0.05]);
 }
-export function quayBarrel(tex, seed = 0, supply = false) {
+/**
+ * THE PAINT THAT MEANS FIRE (engine/falls.js): a cask black with pitch, a broad red band round it with a pale flame on every side, and tar that has run over
+ * the lip. Nothing else in the level is black and red: supplies are cream and orange.
+ */
+function tarMark(k, seed) {
+  k.shade = null;
+  const RED = 0xc8140c,
+    R = 0.41;
+  k.add('plain', new THREE.CylinderGeometry(R + 0.006, R + 0.006, 0.4, 24, 1, true), tone(RED, 1.25), [0, 0.5, 0]);
+  for (const y of [0.28, 0.72]) k.add('plain', new THREE.CylinderGeometry(R + 0.012, R + 0.012, 0.035, 24, 1, true), tone(0xf0d8a8, 1.15), [0, y, 0]);
+  // a flame: a fat drop with a bitten side, and a small one in it
+  const flame = [[0, 0.17], [0.045, 0.1], [0.03, 0.055], [0.085, 0.075], [0.11, 0], [0.08, -0.09], [0, -0.13], [-0.085, -0.085], [-0.11, 0], [-0.07, 0.05], [-0.045, 0.02], [-0.04, 0.09]]; // prettier-ignore
+  for (let i = 0; i < 4; i++) {
+    const a = (i * TAU) / 4 + 0.3;
+    for (const [s, c, out, dy] of [[1.12, 0xfff0c8, 0.016, 0], [0.5, RED, 0.022, -0.045]]) { // prettier-ignore
+      const shape = new THREE.Shape(flame.map(([x, y]) => new THREE.Vector2(x * s, y * s + dy))),
+        g = new THREE.ShapeGeometry(shape),
+        at = g.attributes.position;
+      for (let q = 0; q < at.count; q++) at.setZ(q, Math.sqrt(Math.max(0, R * R - at.getX(q) ** 2)) + out);
+      k.add('plain', g, tone(c, c === RED ? 1.2 : 1.5), [0, 0.5, 0], [0, a, 0]);
+    }
+  }
+  const pitch = 0x0c0a10;
+  k.add('plain', new THREE.CylinderGeometry(0.3, 0.32, 0.05, 18), pitch, [0, 0.965, 0]);
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + chance(seed, i),
+      l = 0.1 + 0.3 * chance(i, seed);
+    k.tube('plain', [[Math.sin(a) * 0.3, 0.985, Math.cos(a) * 0.3], [Math.sin(a) * 0.36, 0.95, Math.cos(a) * 0.36], [Math.sin(a) * (0.372 + 0.05 * l), 0.95 - l, Math.cos(a) * (0.372 + 0.05 * l)]], (t) => 0.032 + 0.012 * t, pitch, 5, 5); // prettier-ignore
+  }
+}
+export function quayBarrel(tex, seed = 0, supply = false, tar = false) {
   const k = new Kit(tex);
-  k.shade = grime;
+  k.shade = tar ? (x, y) => 0.16 + 0.1 * smooth(0, 0.6, y) : grime;
   k.place([0, 0, 0], [0, seed * 1.3, 0]);
   cask(k, seed, chance(seed, 6) < 0.4 ? 1 : 0);
+  if (tar) tarMark(k, seed);
   if (supply) {
     const ring = (y, h, c, out) => k.add('plain', new THREE.CylinderGeometry(0.41 + out, 0.41 + out, h, 24, 1, true), tone(c, c === SIGNAL ? 1.75 : 1.35), [0, y, 0]);
     ring(0.5, 0.34, CREAM, 0);
@@ -624,7 +655,7 @@ export function quayBoat(tex, seed = 0) {
 }
 
 /** a dock crane on timber piles: it stands in the water, its jib toward +x, a netted load hanging from it */
-export function quayCrane(tex) {
+export function quayCrane(tex, loaded = true) {
   const k = new Kit(tex),
     steel = 0x4a5258,
     st = (i) => tone(chance(i, 3) < 0.25 ? RUST : steel, 0.75 + 0.4 * chance(i, 5));
@@ -683,11 +714,17 @@ export function quayCrane(tex) {
     k.bar('plain', [-0.5, 9.3, 0], [-2.1, 6.4, s * 0.6], 0.045, DARK);
   }
   k.add('plain', new THREE.TorusGeometry(0.3, 0.08, 6, 12), DARK, [tip[0], tip[1], 0]);
-  // the load: three cases in a net, left hanging when the bell rang
-  const lx = tip[0] + 0.3,
-    ly = 5.6;
-  k.bar('plain', [lx, tip[1], 0], [lx, ly + 1.95, 0], 0.07, DARK);
-  k.box('plain', 0.3, 0.42, 0.22, 0xb08a3a, [lx, ly + 1.85, 0]);
+  if (loaded) craneLoad(k, tip[0] + 0.3, 5.6, tip[1]);
+  return k.group();
+}
+/** the load alone, hung from (0, 0, 0): what comes down when the cable is shot (engine/falls.js). `loose` = only the cases, standing on the ground, for the wreck */
+export function quayLoad(tex, loose = false) {
+  const k = new Kit(tex);
+  if (loose) craneCases(k, 0, 0.95);
+  else craneLoad(k, 0, 5.6 - 11.2, 0);
+  return k.group();
+}
+function craneCases(k, lx, ly) {
   const keep = k.at.clone();
   for (const [x, y, z, r, s, i] of [
     [-0.45, 0, 0, 0.2, 0.9, 1],
@@ -698,6 +735,12 @@ export function quayCrane(tex) {
     packing(k, s, i % 3, i);
   }
   k.at = keep;
+}
+/** three cases in a net, left hanging when the bell rang; the cable goes up to `top` */
+function craneLoad(k, lx, ly, top) {
+  k.bar('plain', [lx, top, 0], [lx, ly + 1.95, 0], 0.07, DARK);
+  k.box('plain', 0.3, 0.42, 0.22, 0xb08a3a, [lx, ly + 1.85, 0]);
+  craneCases(k, lx, ly);
   for (let i = 0; i < 10; i++) {
     const a = (i * TAU) / 10,
       b = ((i + 1) * TAU) / 10,

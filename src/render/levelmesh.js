@@ -14,6 +14,8 @@ import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
+import { hungOf } from '../engine/falls.js';
+import { hangCounter } from './paxcounter.js';
 import { buildTrims } from './trims.js';
 import { WORKS, buildWorks } from './quayworks.js';
 import { DecorList } from './decor.js';
@@ -34,6 +36,7 @@ import {
   quayCaptive,
   quayCart,
   quayCrane,
+  quayLoad,
   quayCrate,
   quayCrates,
   quayLampPost,
@@ -475,6 +478,7 @@ export function buildLevel(map, tex, opts = {}) {
     swings = [],
     decor = map.smash ? new DecorList() : null, // what can be broken that the simulation does not know of (decor.js)
     sinkers = [], // the boats that can go down (sinking.js)
+    loads = [], // what hangs from a crane and can be shot down (fallsview.js)
     crumbles = [], // the walls that come down (crumble.js)
     glows = []; // the light round the secret doors: it flares as the bell's ring goes by (bellring.js)
   const lit = []; // the still surfaces of the level, for the lamp bake at the end (lampbake.js)
@@ -580,6 +584,7 @@ export function buildLevel(map, tex, opts = {}) {
   tex.water_dusk.repeat.set(wsize / 8, wsize / 8);
   water.rotation.x = -Math.PI / 2;
   water.position.set((map.w * S) / 2, WATER_Y, (map.h * S) / 2);
+  works?.sea(water.material); // (the bell's rings run over it)
   if (!map.hasVoid) group.add(water); // (a map with open sky has no sea under it:)
   // wading water and toxic residue: translucent overlays just above the floor (they share the sea texture; the view pulses the toxic one)
   const fxMats = {},
@@ -774,7 +779,7 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw;
     } else if (p.kind === 'barrel') {
-      m = works ? quayBarrel(tex, nth, p.supply) : makeBarrel(tex.crate_wood_a);
+      m = works ? quayBarrel(tex, nth, p.supply, p.volatile) : makeBarrel(tex.crate_wood_a);
       m.position.set(p.x, works ? fy : fy + 0.5, p.z);
     } else if (p.kind === 'bollard') {
       m = makeBollard();
@@ -976,7 +981,8 @@ export function buildLevel(map, tex, opts = {}) {
       m = works ? quayBoat(tex, boats++) : makeBoat(tex.boat_hull_a);
       m.position.y = -0.35;
     } else if (sc.kind === 'crane' || sc.kind === 'gantry') {
-      m = works ? quayCrane(tex) : makeCrane();
+      m = works ? quayCrane(tex, !sc.load) : makeCrane();
+      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
     } else if (sc.kind === 'ferry') m = makeFerry(tex);
     else if (sc.kind === 'sign') m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0) });
     else if (sc.kind === 'town') m = makeTown(tex, sc);
@@ -1028,6 +1034,8 @@ export function buildLevel(map, tex, opts = {}) {
     }
     dressing.add(m);
   }
+  const counter = hangCounter(map); // the brass box at the ferry gate
+  if (counter) group.add(counter.group);
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
   const skyline = skylinePlan(map);
   for (const p of skyline) dressing.add(makeSkylinePiece(p));
@@ -1182,5 +1190,32 @@ export function buildLevel(map, tex, opts = {}) {
     decor,
     sinkers,
     crumbles,
+    loads,
+    counter,
   };
+}
+/** a crane's load as a body of its own on its cable, and (hidden) the same cases on the ground under it, for the moment it lands (fallsview.js) */
+function hangLoad(tex, map, sc, into) {
+  const i = map.scenery.indexOf(sc),
+    h = hungOf(map).find((q) => q.key === 'cargo:' + i),
+    group = quayLoad(tex),
+    heap = quayLoad(tex, true),
+    yaw = sc.yaw ?? 0;
+  mergeStatic(group);
+  group.traverse((o) => o.isMesh && (o.userData.swing = true)); // (it moves: not in the baked light, no bullet holes)
+  group.position.set(h.x, h.cable, h.z);
+  group.rotation.order = 'YXZ';
+  group.rotation.y = yaw;
+  group.scale.setScalar(sc.scale ?? 1);
+  heap.position.set(h.x, map.floor(Math.floor(h.x / map.cell), Math.floor(h.z / map.cell)), h.z);
+  heap.rotation.y = yaw;
+  heap.scale.setScalar(sc.scale ?? 1);
+  heap.traverse((o) => o.isMesh && (o.userData.prop = 'cargo:' + i));
+  const wreck = mergeStatic(heap);
+  heap.position.set(0, 0, 0);
+  heap.rotation.set(0, 0, 0);
+  heap.scale.setScalar(1);
+  for (const m of wreck) m.visible = false;
+  into.add(group, heap);
+  return { i, group, wreck, yaw };
 }

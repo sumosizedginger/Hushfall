@@ -6,6 +6,7 @@ import { ShotMarks } from './shotmarks.js';
 import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
+import { FallsView } from './fallsview.js';
 import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
@@ -288,6 +289,16 @@ export class GameView {
     if (this.smash) this.smash.onFall = (x, z, c) => this.wallDust(x, z, c);
     this.decor = this.smash ? new Decor(lvl, map, this.smash, this.marks) : null; // shelves, signs, lamps: what the simulation does not know of
     if (this.decor) this.marks.lamps = (a, b) => this.decor.lampOn(a, b);
+    this.falls = this.smash
+      ? new FallsView(scene, lvl, map, {
+          smash: this.smash,
+          decor: this.decor,
+          impacts: this.impacts,
+          rnd: () => this.rnd(),
+          dust: (x, z) => this.wallDust(x, z, null, 1.1),
+        })
+      : null; // the crane's load, the ceiling lamps, the tar barrels (engine/falls.js)
+    this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
           lvl.sinkers,
@@ -787,6 +798,8 @@ export class GameView {
       } else if (e.type === 'shot_marks') {
         const met = this.marks.shot(e, this.cam.position);
         if (met.length) this.decor?.shot(e, met);
+      } else if (e.type.startsWith('hung_')) {
+        this.falls?.event(e);
       } else if (e.type === 'boat_sink') {
         this.impacts.burst('wood', e.x, e.y, e.z, 5);
         this.impacts.burst('water', e.x, WATER_Y, e.z, 6);
@@ -805,6 +818,7 @@ export class GameView {
       else if (e.type === 'arc') this.addArc(e);
       else if (e.type === 'impact') {
         this.impacts.burst(e.surface ?? 'stone', e.x, e.y, e.z);
+        if (e.surface === 'hollow') this.hollowDust(e);
       } else if (e.type === 'shake') {
         this.shakeT = 0.5;
         this.shakeAmp = e.amount ?? 1;
@@ -1118,6 +1132,14 @@ export class GameView {
       u.uRingK.value.set(R.k, R.shake);
       this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion);
       this.lvl.works?.update(this.time, this.calm?.reducedMotion);
+      if (this.lvl.works && hung) this.lvl.works.bell(hung, R.k > 0 ? R.r : RING.speed * since, since, this.calm);
+      this.shake(hung, R, since);
+      this.falls?.update(w, this.time, dt, alpha, since, this.calm?.reducedMotion);
+      this.falls?.haul(w, this.enemyViews);
+      if (this.lvl.counter?.by) {
+        const c = w.triggerState?.[this.lvl.counter.by];
+        this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
+      }
       for (const g of this.lvl.glows) g.m.color.setScalar(1 + 2.5 * (R.k > 0 ? answer(since, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
     }
@@ -1233,6 +1255,7 @@ export class GameView {
       const stag = live && !def.node && (e.stunT ?? 0) > 0 ? 0.14 * Math.min(1, e.stunT * 4) * (1 + 0.3 * Math.sin(t * 9)) : 0;
       v.pose({
         t,
+        ...(e.job && e.state === 'idle' && !gaze ? { job: e.job } : {}),
         walk: Math.max(e.walk, 0.6 * mv.turn),
         phase: e.phase + mv.ph,
         look,
@@ -1265,7 +1288,7 @@ export class GameView {
       // It freezes once its ground is steady.
       // a body that has finished falling is as still as a sleeper, so it is frozen the same way (it stays; a Sexton that raises it thaws it)
       const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) < 1e-4,
-        still = (e.state === 'idle' && !gaze) || (e.state === 'dead' && e.dead >= 1);
+        still = (e.state === 'idle' && !gaze && !e.job) || (e.state === 'dead' && e.dead >= 1);
       if (v.gibbed) {
         v.root.visible = false;
         if (v.frozen) {
@@ -2055,6 +2078,32 @@ export class GameView {
    * same view
    */
   /** a wall comes down: stone chips, and the dust of it rolling out on both sides */
+  /** the bell's ring of light goes by: the dust of years comes off the timbers it passes, once (bellring.js has the glass and the water) */
+  shake(hung, R, since) {
+    const was = this.shaken;
+    this.shaken = R.k > 0 ? R.r : 99;
+    if (!(R.k > 0) || was >= R.r || this.calm?.reducedMotion || since > 9) return;
+    const from = was === 99 ? 0 : was,
+      c = this.cam.position;
+    let n = 0;
+    for (const [x, y, z] of this.lvl.works.loose) {
+      const d = Math.hypot(x - hung.x, y - hung.y, z - hung.z);
+      if (d <= from || d > R.r || Math.hypot(x - c.x, z - c.z) > 22 || n++ > 8) continue;
+      for (let i = 0; i < 4; i++) {
+        const a = this.rnd() * 1.6 - 0.8;
+        this.impacts.burst('grit', x + a, y, z + a * 0.4, 1.2);
+      }
+    }
+  }
+  /** a wall with a room behind it, struck: the dust jumps out of the joints all round the panel */
+  hollowDust(e) {
+    for (let i = 0; i < 5; i++) {
+      const pf = new THREE.Mesh(this.puffGeo, this.puffMat);
+      pf.position.set(e.x + (this.rnd() - 0.5) * 0.9, Math.max(0.2, e.y + (this.rnd() - 0.5) * 1.3), e.z + (this.rnd() - 0.5) * 0.9);
+      this.scene.add(pf);
+      this.puffs.push({ m: pf, t: -0.05 * this.rnd(), max: 0.7 + this.rnd() * 0.5, big: 0.6 + 0.6 * this.rnd() });
+    }
+  }
   wallDust(x, z) {
     const near = Math.max(0, 1 - Math.hypot(x - this.cam.position.x, z - this.cam.position.z) / 14);
     for (const h of [0.6, 1.5, 2.4]) {

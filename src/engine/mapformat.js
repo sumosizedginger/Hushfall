@@ -1,6 +1,7 @@
 // Map format v1: ASCII grid for geometry + entity list for everything else. Pure data, no DOM/Three.
 // validateMap() never throws; it returns every problem it can find so authors can fix a map in one pass.
 import { podRules } from './pods.js';
+import { toyErrors } from './falls.js';
 import { afterRules, targetRules } from './bells.js';
 import {
   TICK,
@@ -320,7 +321,9 @@ const badSupply = (e, src) => e.supply != null && (e.type !== 'prop' || e.supply
 export function validateMap(src) {
   try {
     const r = validateMapChecks(src),
-      bad = (src.entities ?? []).findIndex((e) => badSupply(e, src));
+      bad = (src.entities ?? []).findIndex((e) => badSupply(e, src)),
+      toys = toyErrors(src);
+    if (toys.length) return { ...r, ok: false, errors: [...r.errors, ...toys] };
     return bad < 0 ? r : { ...r, ok: false, errors: [...r.errors, `entity ${bad}: supply: true is for a prop that breaks, on a map with smash`] };
   } catch (e) {
     return { ok: false, errors: ['malformed map (' + (e && e.message ? e.message : e) + ')'] };

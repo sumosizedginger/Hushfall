@@ -12,6 +12,7 @@ export const SILENT_EVENTS = {
   sweep_end: 'view-only: the Gate Warden beam goes out; the tell and the hit carry the sounds (sweep.js)',
   spore_fade: 'view-only: a spore bed stops blooming; the bloom and its warning carry the sounds (breath.js)',
   message: 'the UI plays RADIO_SOUND when the (queued) message is actually shown, not when the sim fires it',
+  crushed: 'what came down on it says it (hung_land), and its death has its own sound',
   shot_impact_silent: 'reserved',
   shake: 'view-only effect (camera shake): the view reads it',
   arc: "view-only: the lamp's lightning between the bodies it struck; the fire event carries the sound, enemy_hit the strike",
@@ -31,7 +32,7 @@ export const SILENT_EVENTS = {
 };
 export const RADIO_SOUND = 'radio';
 
-const IMPACT_OF = { wood: 'impact_wood', metal: 'impact_metal', earth: 'impact_soft', soft: 'impact_soft', organic: 'impact_wet', water: 'impact_splash' };
+const IMPACT_OF = { wood: 'impact_wood', metal: 'impact_metal', earth: 'impact_soft', soft: 'impact_soft', organic: 'impact_wet', water: 'impact_splash', hollow: 'knock_hollow' };
 const WEAPON_FIRE = {
   flare: [{ id: 'flare_fire' }],
   rivet: [{ id: 'rivet_fire', gain: 0.8 }],
@@ -171,6 +172,14 @@ export function soundsForEvent(e) {
       return e.how === 'shot' ? [] : [{ id: 'phys_hit', pos: at(e), gain: 0.8 }]; // (a shot that hits wood already says so)
     case 'prop_break':
       return [{ id: e.kind === 'sack' ? 'impact_soft' : e.kind === 'barrel' ? 'cask_burst' : 'crate_burst', pos: at(e) }];
+    case 'prop_lit':
+      return [{ id: 'tar_fizz', pos: at(e) }];
+    case 'hung_hurt':
+      return [{ id: 'phys_hit', pos: at(e), gain: 0.9 }];
+    case 'hung_cut':
+      return [{ id: 'wire_snap', pos: at(e), gain: e.kind === 'lamp' ? 0.5 : 1 }];
+    case 'hung_land':
+      return [{ id: e.kind === 'lamp' ? 'glass_burst' : 'cargo_crash', pos: at(e) }];
     case 'boat_sink':
       return [{ id: 'hull_sink', pos: at(e) }];
     case 'decor_break': // (the view's own word: what only it knows of has broken, render/decor.js)
@@ -414,7 +423,10 @@ export function soundsForEvent(e) {
       return [{ id: 'spike_strike', pos: at(e) }];
     // Marrow Quay's bell (bells.js): it is the whole sky, so it is heard centred and never fades with distance
     case 'bell_toll':
-      return [{ id: 'great_toll', gain: 0.8 }];
+      return [
+        { id: 'great_toll', gain: 0.8 },
+        { id: 'bell_shiver', gain: 0.5, delay: 0.9 }, // the panes and chains it passes, under it
+      ];
     case 'bell_clank':
       return [{ id: 'great_clank' }]; // a shot off it: with the toll on top when it answers
     case 'bell_lean':

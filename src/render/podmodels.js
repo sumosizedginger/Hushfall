@@ -60,8 +60,32 @@ function petal(prof, i, n, mat, top) {
   return hinge;
 }
 
+/** the head of the one you were: in a keel of its own, so that it can come round after you (podview.js `watch`) */
+function watching(g, dark) {
+  const head = new THREE.Group(),
+    ball = new THREE.SphereGeometry(0.1, 8, 6),
+    eye = bas({ color: 0x3fffe0 }),
+    put = (geo, m, x, y, z, sx, sy, sz, rz = 0) => {
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(x, y, z);
+      o.scale.set(sx, sy, sz);
+      o.rotation.z = rz;
+      o.userData.keep = true;
+      head.add(o);
+      return o;
+    };
+  put(ball, dark, 0, 0.07, 0, 0.95, 1.25, 0.6);
+  put(ball, dark, 0, 0.17, 0.005, 1.95, 0.16, 0.7);
+  put(ball, dark, 0, 0.21, 0, 1.05, 0.7, 0.6);
+  const eyes = [-1, 1].map((s) => put(ball, eye, s * 0.036, 0.075, 0.06, 0.15, 0.1, 0.12));
+  head.position.set(-0.02, 0.21, 0.1);
+  head.rotation.z = 0.2;
+  g.add(head);
+  return { head, eyes, turn: 0 };
+}
+
 /** somebody is in there: a pale window in the skin with a dark, folded shape against it */
-function windowOf(glow, dark, r, y, ang, hat) {
+function windowOf(glow, dark, r, y, ang, hat, heads) {
   const g = new THREE.Group(),
     put = (geo, x, py, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
       const m = new THREE.Mesh(geo, dark);
@@ -74,7 +98,7 @@ function windowOf(glow, dark, r, y, ang, hat) {
   pane.scale.set(0.95, 1.85, 0.4);
   g.add(pane);
   const ball = new THREE.SphereGeometry(0.1, 7, 5);
-  put(ball, -0.02, 0.28, 0.09, 0.95, 1.25, 0.5, 0.2); // the head, bowed
+  if (!heads) put(ball, -0.02, 0.28, 0.09, 0.95, 1.25, 0.5, 0.2); // the head, bowed
   put(ball, 0.03, 0.15, 0.09, 0.6, 0.8, 0.5); // the neck
   put(ball, 0.04, 0.0, 0.09, 1.5, 1.7, 0.5, -0.15); // the shoulders and back
   put(ball, 0.05, -0.18, 0.08, 1.35, 1.3, 0.5); // the hips
@@ -82,7 +106,8 @@ function windowOf(glow, dark, r, y, ang, hat) {
   put(ball, 0.06, -0.4, 0.07, 0.55, 1.2, 0.4, -0.2); // the feet
   put(ball, -0.13, 0.02, 0.1, 0.32, 1.5, 0.4, 0.5); // an arm, the hand flat on the skin
   put(ball, -0.2, 0.14, 0.1, 0.42, 0.5, 0.35);
-  if (hat) {
+  if (heads) heads.push({ ang, ...watching(g, dark) });
+  else if (hat) {
     put(ball, 0.02, 0.38, 0.1, 1.9, 0.18, 0.5, 0.12);
     put(ball, 0.02, 0.42, 0.09, 1.05, 0.7, 0.5, 0.12);
   }
@@ -187,7 +212,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {} } = {}) {
     crown = mid + prof[prof.length - 1].y;
   body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, amber ? 9 : 11), 0.45), skin));
   if (amber) amberParts(body, dark, glow, tex);
-  else huskParts(body, dark, glow, q.look === 'kept');
+  else huskParts(body, dark, glow, q.look === 'kept' ? (v.heads = []) : null);
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
   const cords = [
@@ -312,10 +337,10 @@ function amberParts(body, dark, glow, tex) {
 }
 
 /** three windows, and the sinews that hold it shut between them */
-function huskParts(body, dark, glow, hat) {
+function huskParts(body, dark, glow, heads) {
   const shadow = bas({ color: 0x07110f });
   for (let i = 0; i < 3; i++) {
-    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, hat));
+    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads));
     const a = i * 2.094 + 1.047,
       path = new THREE.CatmullRomCurve3(
         [

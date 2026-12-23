@@ -8,6 +8,7 @@
 // - a creature has ONE or TWO materials plus teal glow, because view.js merges a sleeping enemy into one mesh PER MATERIAL (mergeStatic keeps only
 // position/normal/uv: vertex colour would be lost)
 //   - ring/echo shells are never switched with `visible` (a merge would bake them in): they go to a vanishing scale when idle
+import { jobPose } from './jobs.js';
 import { deathPose, knocked, reelPose } from './deathpose.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -455,6 +456,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
       died = false;
     } // it was raised: nothing of the fall stays on it
     pose(p, J, R);
+    if (p.job) jobPose(p.job, p.t, J);
     let hop = 0;
     if (p.dead > 0 && p.die) {
       hop = (opts.ownDeath ? knocked : deathPose)(p, J);
