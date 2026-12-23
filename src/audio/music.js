@@ -40,6 +40,8 @@ export class Music {
     this.queue = [];
     this.waves = new Map();
     this.pendingKill = false;
+    this.fights = 0;
+    this.bar0 = 0;
   }
 
   // ------------------------------------------------------------------------------------------------ choosing what plays
@@ -354,6 +356,7 @@ export class Music {
         this.cur = 1;
         this.leadF = 0;
         this.pendingKill = false;
+        this.bar0 = 8 * this.fights++; // a new fight comes in on the tune's next section, not at its first bar again
         for (const e of stinger(this.theme, 'start')) this._play(e, ts, bb, 'battle');
       }
     }
@@ -381,7 +384,7 @@ export class Music {
     while (this.nextBeatAt < horizon) {
       const t = this.nextBeatAt,
         q = this.bBeat % meter,
-        bar = Math.floor(this.bBeat / meter);
+        bar = this.bar0 + Math.floor(this.bBeat / meter);
       let lv = this.cur;
       if (this.want > lv) {
         if (this.want >= 2 && lv < 2) this._stinger('up2', t, bb);
@@ -392,8 +395,7 @@ export class Music {
         this._stinger('clear', t, bb);
         this._cut('battle', t + 0.02);
         this.mode = 'calm';
-        this.phraseAt = t + 3.6;
-        this.phraseI = 0;
+        this.phraseAt = t + 3.6; // (the calm tune goes on where the fight cut it off)
         this.queue = [];
         this.cur = 0;
         return;

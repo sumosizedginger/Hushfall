@@ -3,7 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { texProxy, stubRenderer } from './stubs.js';
 import { GameView } from '../src/render/view.js';
+import fs from 'node:fs';
 import * as THREE from 'three';
+import { validateMap } from '../src/engine/mapformat.js';
 import { SMASH } from '../src/engine/defs.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld, drainEvents, hashWorld, step } from '../src/engine/world.js';
@@ -17,7 +19,7 @@ import { ammoCap } from '../src/engine/progress.js';
 import { SINK, sinkPose } from '../src/render/sinking.js';
 import { mergeStatic } from '../src/render/merge.js';
 import { quayBarrel, quayCrates } from '../src/render/props_quay.js';
-import { SmashFx, piecesOf } from '../src/render/smashfx.js';
+import { SmashFx, WRECK, piecesOf } from '../src/render/smashfx.js';
 import { SurfaceGrid } from '../src/render/surfgrid.js';
 import { BulletHoles, HOLES, holeShape } from '../src/render/bulletholes.js';
 
@@ -232,23 +234,25 @@ test('a flare against a moored boat holes her; she sinks once, shots pass over h
   const [p0, p1] = [sinkPose(0), sinkPose(60)];
   assert.ok(Math.abs(p0.heel) + p0.trim + p0.down < 1e-9 && p1.down === SINK.down);
 });
-test('a broken prop leaves what the player is short of, nothing when nothing is needed; a full box does not follow', () => {
-  const run = (hp, armor, full) => {
+test('a marked crate ALWAYS leaves something, what the player is shortest of; an unmarked one never does; a full box does not follow', () => {
+  const supplies = map.props.filter((p) => p.supply),
+    run = (hp, armor, full, only) => {
     const w = quiet(),
       kinds = [];
     Object.assign(w.player, { hp, armor });
     if (full) w.player.ammo = { flare: 999, shell: 999 };
     const n0 = w.pickups.length;
-    for (const p of map.props) if (SMASH[p.kind]) hurtProp(w, p, 999, 'shot');
+    for (const p of map.props) if (SMASH[p.kind] && (only === undefined || !!p.supply === only)) hurtProp(w, p, 999, 'shot');
     for (const it of w.pickups.slice(n0)) kinds.push(it.kind);
     return kinds;
   };
   const hurt = run(40, 90),
-    bare = run(100, 0),
-    all = map.props.filter((p) => SMASH[p.kind]).length;
-  assert.ok(hurt.length > all * 0.25 && hurt.length < all * 0.75, hurt.length + ' of ' + all);
+    bare = run(100, 0);
+  assert.ok(supplies.length >= 6, 'enough of them to learn the mark');
+  assert.equal(hurt.length, supplies.length);
+  assert.equal(run(40, 0, false, false).length, 0, 'a plain one is only wood');
   assert.ok(hurt.every((k) => k === 'health_small') && bare.every((k) => k === 'armor_scrap'));
-  assert.equal(run(100, 100, true).length, 0);
+  assert.deepEqual(new Set(run(100, 100, true)), new Set(['health_small']), 'nothing needed: it lies there for later');
   const w = quiet(),
     p = w.player,
     box = (kind) => (w.pickups.push({ id: w.nextId++, kind, x: p.x + 2, z: p.z, y: 0, drop: true }), w.pickups.at(-1));
@@ -280,7 +284,9 @@ test('what only the picture knows of breaks too: shelves, signs, lamps, the ship
   assert.equal(met[0]?.id, sign.id);
   assert.equal(view.marks.holes.owner.filter((o) => o?.prop === sign.id).length, 1, 'and keeps the hole');
   for (const it of D.items.values()) D.hurt(it, 999, D.at(it), [1, 0, 0], 'shot');
-  assert.equal(D.heard().length, D.items.size);
+  const panes = [...D.items.values()].filter((i) => i.kind === 'pane').length;
+  assert.ok(panes >= 12, 'a window is glazed');
+  assert.equal(D.heard().length, D.items.size - panes + 2, 'a whole window going is two sounds, not twelve');
   assert.equal(D.heard().length, 0);
   assert.equal(view.marks.holes.owner.filter((o) => o?.prop === sign.id).length, 0, 'a hole goes with its board');
   for (const it of D.items.values()) if (it.light) assert.equal(it.light.userData.base, 0);
@@ -318,4 +324,45 @@ test('a shot at a street lamp with only the sky behind it puts the lamp out', ()
       view.lvl.field.F.floor.some((v, i) => v < floor[i]),
       'the ground under it is darker',
     );
+});
+
+test('the cracked wall of the rope store comes down in stones: loose ones thrown, all at rest, the teeth left, and the way is open', () => {
+  const w = quiet(),
+    view = new GameView(stubRenderer(), texProxy(), map, w),
+    wall = view.lvl.crumbles[0];
+  assert.ok(wall && !wall.stones.visible && wall.holder.visible, 'until it is shot the panel stands there');
+  let dust = 0;
+  view.smash.onFall = () => dust++;
+  view.smash.update(w, 1 / 60);
+  assert.equal(dust, 0);
+  w.doors.find((d) => d.cx === wall.cx && d.cz === wall.cz).open = 0.1;
+  view.smash.update(w, 1 / 60);
+  assert.ok(dust === 1 && wall.stones.visible && !wall.holder.visible);
+  assert.ok(view.smash.flying.length > 40, view.smash.flying.length + ' stones');
+  for (let i = 0; i < 1500; i++) view.smash.update(w, 1 / 60);
+  assert.equal(view.smash.flying.length + view.smash.going.length, 0, 'all at rest, the rest cleared');
+  assert.equal(dust, 1, 'it falls once');
+  // a save made after it fell: it is down when the level is drawn, with no dust
+  const again = new GameView(stubRenderer(), texProxy(), map, w);
+  assert.ok(again.lvl.crumbles[0].stones.visible && again.smash.flying.length === 0);
+});
+
+test('wreckage clears: what lies in the way is gone within seconds, and a few pieces stay', () => {
+  assert.ok(WRECK.lie + WRECK.more + WRECK.go < 8);
+  const w = quiet(),
+    view = new GameView(stubRenderer(), texProxy(), map, w);
+  const p = map.props.find((q) => q.kind === 'crate2') ?? map.props.find((q) => q.kind === 'crate');
+  hurtProp(w, p, 999, 'shot');
+  view.smash.handle(w, drainEvents(w).find((e) => e.type === 'prop_break'));
+  assert.ok(view.smash.flying.length > 5);
+  for (let i = 0; i < 1200; i++) view.smash.update(w, 1 / 60);
+  assert.equal(view.smash.flying.length, 0);
+  assert.equal(view.smash.going.length, 0, 'nothing is still shrinking');
+});
+
+test('a map says which props carry supplies, and only a thing that breaks may', () => {
+  const src = JSON.parse(fs.readFileSync('maps/C1E1M01.json', 'utf8'));
+  assert.ok(validateMap(src).ok);
+  src.entities.find((p) => p.type === 'prop' && !SMASH[p.kind]).supply = true;
+  assert.ok(!validateMap(src).ok);
 });

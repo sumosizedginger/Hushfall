@@ -737,7 +737,7 @@ WHY THE CHECKS MISSED IT: the robot stood still to fight and walked the long way
 - "is this something you would be proud to show your boss?" Answered with the graphics work (PT-093).
 
 ## PT-092 · the law of the bell, 2026-12-22 15:11 to 18:53 · the owner: "More of this! This is genuinely good!"
-- Asked: hide the creatures in pods, a different pod for each kind; no shooting the bell down; a clear rule for when it rings. BUILT: `src/engine/podbell.js`, `pods.js`.
+- Asked: hide the creatures in pods, a different pod for each kind; no shooting the bell down (since PT-096 a shot rings it, but it still cannot be destroyed); a clear rule for when it rings. BUILT: `src/engine/podbell.js`, `pods.js`.
 - "WAY too slow" between bells. FIXED: quiet is 8 to 14 s. The owner's runs since: 8 and 6 rings.
 - "Mob stuck in the eggs", "Mob stuck". FIXED for creatures out of pods. The fix for EVERY creature is `ff1ed55` on `refs/heads/claude/vigorous-bhaskara-b8348b`, NOT MERGED. OPEN.
 - "damn hard is HARD, but that's a good thing, I want hard above my skill level." Leave Hard above them.
@@ -754,7 +754,7 @@ Guard: `tests/smash.test.js`.
 
 ## PT-095 · four notes on the smashing, 2026-12-23 09:16 to 09:22 · FIXED-IN-CODE (awaiting the owner)
 - "I'm full on flares, these are following me around." A box stays put while you have no room for it (every level).
-- "it should drop health or armor or something." Smashed props can (`LOOT`).
+- "it should drop health or armor or something." Smashed props could, by luck; since PT-096 only marked supply crates do, always.
 - "Shot a boat with a flare, that should cause the boats to sink." They do (`hulks.js`, `sinking.js`).
 - "Book case as well ... a prop or light or something we should be able to destroy it." They break (`decor.js`). Walls stay.
 - "no bullet holes in the sign." It takes them.
@@ -767,4 +767,25 @@ Guard: `tests/smash.test.js`.
 | 10:02, with loot | 187 | 31 of 31 | 45 | 59 | 16.7 ms |
 | 10:10, with loot (recorded on video) | 222 | 31 of 31 | 9 | 91 | 16.5 ms |
 
-OPEN, from the last two and the recording: both ended on full health and armour, so loot may have made Easy too soft (two runs do not settle it); and the yard ends up carpeted in boards, which may hide pickups and creatures.
+OPEN, from the last two and the recording: both ended on full health and armour, so loot may have made Easy too soft (two runs do not settle it); and the yard ends up carpeted in boards, which may hide pickups and creatures. ANSWERED in code by PT-096: eight marked crates instead of luck, and wreckage that clears itself.
+
+## PT-096 · Gemini watched the owner's recording, and what the owner decided, 2026-12-23 · FIXED-IN-CODE (awaiting the owner)
+The recording is the 10:10 run. Gemini's words: `design/audits/GEMINI_VIDEO_REVIEW_2026-12-23.md`. Its claims against the recording and the code:
+- RIGHT: the rope store is a bare platform over water behind a sliding wall; torn pod skins hang in the view; the key icon is cut off; par and "full marks" confuse; LEAN ignores drops; the dust is square; no tension on Easy (9 damage, 100/100 for the second half).
+- PARTLY: the outdoor hiss (outdoors the treble is a larger share of the sound than in the fights; nobody here can judge it by ear).
+- WRONG: "no hit marker" (there is one, too faint); "no glass was shot" (it was, at about 2:00).
+- REFUSED: quieter secrets (the owner wants them noticeable).
+The owner's answers, in their words:
+- Loot: "I shot a lot of different barrels and boxes, only a few dropped any items." CAUSE: luck, and nothing at all when the player is full. Decided: marked supply crates that always drop.
+- Glass: "The glass didn't shoot out, only bullet holes." To be built.
+- Hit marker: "Make it more noticeable."
+- The bell: "we can make it so you can shoot it, but it doesn't do anything but release mobs right now as it will be the last boss." This replaces "a shot at the bell only clanks" (PT-092). I read "the last boss" as the Root Bell of the finale.
+- The models: "yours look great, no complaint", and GPT may be tried on them as an experiment.
+The work is round 1 of "The list" in `design/REMAINING_WORK.md`, built the same day (`PRODUCTION_LOG.md`, top).
+
+**What to look at, two runs of Marrow Quay, one on Easy and one on Normal:**
+1. Shoot the bell. It should ring and let a couple of things out, then need about nine seconds. Annoying or fun?
+2. Crates and barrels with cream straps and an orange diamond always give something. Could you tell them apart without being told? Is Easy sharp again?
+3. Shoot out a window. Shoot the cracked wall of the rope store.
+4. Is the hit marker loud enough now, or too loud?
+5. The sound, with your ears: flare gun, shotgun, a breaking crate, the hiss outdoors, picking things up, the music after the second and third fight.

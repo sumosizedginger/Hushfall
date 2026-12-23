@@ -118,37 +118,55 @@ function drive(ctx, out, k) {
   return w;
 }
 
+/** a plain gain in front of `out` */
+function boost(ctx, out, k) {
+  const g = ctx.createGain();
+  g.gain.value = k;
+  g.connect(out);
+  return g;
+}
+
 // ------------------------------------------------------------------ recipes
 export const SFX = {
   // --- weapons ---
   flare_fire(c, out, t, o) {
-    // a dull cannon thump, a flash of hiss, a fizzing tail
-    const d = drive(c, out, 1.6);
-    crack(c, d, t, 0.3, o.r());
-    thump(c, d, t, 150, 42, 0.28, 0.75);
-    noise(c, d, t, { dur: 0.35, gain: 0.5, type: 'bandpass', f0: 1400, f1: 300, q: 0.9, off: o.r() });
-    noise(c, out, t + 0.05, { dur: 0.7, a: 0.04, gain: 0.14, type: 'highpass', f0: 3500, f1: 2500, off: o.r() });
+    // a fat brass pistol: the snap of the cap, a hard mid bark over a chest thump, the breech ringing, then the flare tearing away
+    const d = drive(c, out, 2.6);
+    crack(c, d, t, 0.7, o.r());
+    noise(c, d, t, { dur: 0.07, gain: 0.75, type: 'bandpass', f0: 2100, f1: 900, q: 0.6, off: o.r() });
+    noise(c, d, t, { dur: 0.24, gain: 0.55, type: 'lowpass', f0: 2600, f1: 240, q: 0.6, off: o.r() });
+    thump(c, d, t, 170, 44, 0.2, 0.55);
+    thump(c, d, t, 72, 34, 0.3, 0.3);
+    tone(c, out, t + 0.012, { f0: 640, d: 0.11, gain: 0.06 });
+    tone(c, out, t + 0.012, { f0: 1015, d: 0.08, gain: 0.04 });
+    noise(c, out, t + 0.05, { dur: 0.6, a: 0.05, gain: 0.13, type: 'bandpass', f0: 3400, f1: 900, q: 0.8, off: o.r() });
+    slap(c, out, t, 0.1, 0.12, 750, o.r());
     return 0.8;
   },
   flare_boom(c, out, t, o) {
-    thump(c, out, t, 78, 26, 0.75, 0.65);
-    noise(c, out, t, { dur: 0.95, gain: 0.55, type: 'lowpass', f0: 3200, f1: 140, q: 0.6, off: o.r() });
-    // burning crackle
-    for (let i = 0; i < 6; i++) noise(c, out, t + 0.05 + o.r() * 0.6, { dur: 0.05, gain: 0.14, type: 'highpass', f0: 3000 + o.r() * 3000, off: o.r() });
+    // it bursts: one hard front, the low push, a body of fire falling away, burning crumbs coming down
+    const d = drive(c, out, 2);
+    crack(c, d, t, 0.6, o.r());
+    noise(c, d, t, { dur: 0.13, gain: 0.55, type: 'bandpass', f0: 1500, f1: 500, q: 0.5, off: o.r() });
+    thump(c, d, t, 92, 28, 0.55, 0.55);
+    noise(c, d, t, { dur: 0.8, gain: 0.5, type: 'lowpass', f0: 3400, f1: 150, q: 0.6, off: o.r() });
+    for (let i = 0; i < 9; i++)
+      noise(c, out, t + 0.08 + o.r() * 0.75, { dur: 0.03 + 0.03 * o.r(), gain: 0.13 * (1 - i * 0.07), type: 'bandpass', f0: 1800 + o.r() * 3200, q: 1.5, off: o.r() });
     return 1.1;
   },
   scatter_fire(c, out, t, o) {
-    // the heavy one: a crack, a chest-deep thump under it, a burst of everything falling away, a ring from the barrel, the room answering
-    const d = drive(c, out, 2.2);
-    crack(c, d, t, 0.55, o.r());
-    thump(c, d, t, 115, 38, 0.3, 0.7);
-    thump(c, d, t, 62, 34, 0.42, 0.4);
-    noise(c, d, t, { dur: 0.4, gain: 0.66, type: 'lowpass', f0: 7000, f1: 380, q: 0.5, off: o.r() });
-    noise(c, d, t, { dur: 0.12, gain: 0.28, type: 'highpass', f0: 2500, off: o.r() });
-    tone(c, out, t + 0.01, { f0: 910, d: 0.18, gain: 0.07 });
-    tone(c, out, t + 0.01, { f0: 1373, d: 0.14, gain: 0.05 });
-    slap(c, out, t, 0.09, 0.1, 900, o.r());
-    return 0.65;
+    // the heavy one: a crack, a wall of mid behind it, a chest-deep thump under it, a ring from the barrels, and the harbour giving it back twice
+    const d = drive(c, out, 2.8);
+    crack(c, d, t, 0.8, o.r());
+    noise(c, d, t, { dur: 0.1, gain: 0.8, type: 'bandpass', f0: 1700, f1: 700, q: 0.45, off: o.r() });
+    noise(c, d, t, { dur: 0.42, gain: 0.7, type: 'lowpass', f0: 5200, f1: 260, q: 0.5, off: o.r() });
+    thump(c, d, t, 125, 38, 0.26, 0.6);
+    thump(c, d, t, 58, 31, 0.45, 0.42);
+    tone(c, out, t + 0.01, { f0: 910, d: 0.18, gain: 0.05 });
+    tone(c, out, t + 0.01, { f0: 1373, d: 0.14, gain: 0.035 });
+    slap(c, out, t, 0.11, 0.2, 800, o.r());
+    slap(c, out, t, 0.27, 0.11, 480, o.r());
+    return 0.75;
   },
   pump(c, out, t, o) {
     // fore-end slide: two clacks and a low thunk
@@ -397,15 +415,29 @@ export const SFX = {
     return 0.14;
   },
   // --- pickups ---
-  pickup_health(c, out, t) {
-    bell(c, out, t, 660, { decay: 0.5, gain: 0.18, ratio: 2, index: 0.6 });
-    bell(c, out, t + 0.09, 880, { decay: 0.6, gain: 0.16, ratio: 2, index: 0.6 });
-    return 0.75;
+  pickup_health(c, out, t, o) {
+    // a cork, a swallow, warmth: a low fifth that swells and goes (no chime)
+    noise(c, out, t, { dur: 0.02, gain: 0.3, type: 'bandpass', f0: 1300, q: 1.5, off: o.r() });
+    tone(c, out, t, { f0: 420, f1: 190, d: 0.05, gain: 0.2 });
+    for (const [at, f] of [
+      [0.1, 210],
+      [0.21, 180],
+    ])
+      tone(c, out, t + at, { f0: f, f1: f * 1.6, a: 0.015, d: 0.07, gain: 0.13 });
+    for (const [f, g] of [
+      [146.8, 0.11],
+      [220, 0.09],
+      [293.7, 0.03],
+    ])
+      tone(c, out, t + 0.16, { type: 'triangle', f0: f, a: 0.12, d: 0.5, gain: g, lp: 900 });
+    return 0.8;
   },
   pickup_ammo(c, out, t, o) {
-    noise(c, out, t, { dur: 0.04, gain: 0.5, type: 'bandpass', f0: 2200, q: 3, off: o.r() });
-    noise(c, out, t + 0.08, { dur: 0.04, gain: 0.5, type: 'bandpass', f0: 1700, q: 3, off: o.r() });
-    tone(c, out, t + 0.08, { f0: 2400, d: 0.12, gain: 0.05 });
+    // shells into a pouch: two clacks of brass and the weight of them
+    noise(c, out, t, { dur: 0.04, gain: 0.8, type: 'bandpass', f0: 2000, q: 1.6, off: o.r() });
+    noise(c, out, t + 0.08, { dur: 0.05, gain: 0.9, type: 'bandpass', f0: 1500, q: 1.4, off: o.r() });
+    thump(c, out, t + 0.08, 190, 110, 0.07, 0.2);
+    tone(c, out, t + 0.08, { f0: 2400, d: 0.1, gain: 0.04 });
     return 0.25;
   },
   pickup_armor(c, out, t, o) {
@@ -413,9 +445,22 @@ export const SFX = {
     thump(c, out, t + 0.12, 130, 80, 0.12, 0.3);
     return 0.45;
   },
-  pickup_key(c, out, t) {
-    bell(c, out, t, 880, { decay: 1.3, gain: 0.22 });
-    bell(c, out, t + 0.06, 1318, { decay: 1.0, gain: 0.12 });
+  pickup_key(c, out, t, o) {
+    // a heavy iron key and its ring: a clank, then it swings against itself. The dark end of a bell, not a chime
+    noise(c, out, t, { dur: 0.03, gain: 0.3, type: 'bandpass', f0: 2400, q: 1.5, off: o.r() });
+    for (const [at, k] of [
+      [0, 1],
+      [0.13, 0.6],
+      [0.22, 0.4],
+      [0.36, 0.22],
+    ])
+      for (const [f, g] of [
+        [587, 0.13],
+        [1543, 0.09],
+        [2790, 0.05],
+      ])
+        tone(c, out, t + at, { f0: f * (1 + (o.r() - 0.5) * 0.03), a: 0.002, d: 0.3 * k + 0.1, gain: g * k });
+    bell(c, out, t + 0.05, 146.8, { decay: 1.3, gain: 0.16, ratio: 2.76, index: 1.2 });
     return 1.5;
   },
   // --- doors ---
@@ -641,6 +686,18 @@ export const SFX = {
     tone(c, out, t + 0.1, { f0: 43.7, a: 0.9, d: 5, gain: 0.3 });
     tone(c, out, t + 0.1, { f0: 44.6, a: 1.1, d: 5, gain: 0.24 });
     return 7;
+  },
+  // it leans back on its beam before it rings by itself: old timber under a great weight, twice
+  great_creak(c, out, t, o) {
+    out = drive(c, boost(c, out, 0.9), 5); // (a lean you must hear across the yard)
+    for (const [d, f, g] of [
+      [0, 74, 0.1],
+      [0.75, 88, 0.13],
+    ]) {
+      tone(c, out, t + d, { type: 'sawtooth', f0: f, f1: f * 1.35, a: 0.12, d: 0.55, gain: g * 0.5 });
+      noise(c, out, t + d, { dur: 0.6, gain: g, type: 'bandpass', f0: 420, f1: 700, q: 7, off: o.r() });
+    }
+    return 1.6;
   },
   // a shot off it: a small dull clank a long way up
   great_clank(c, out, t, o) {
@@ -1641,16 +1698,50 @@ Object.assign(SFX, {
     noise(c, out, t, { dur: 0.2, gain: 0.42, type: 'bandpass', f0: 900, f1: 300, q: 0.8, off: o.r() });
     return 0.3;
   }, // wood on a body
+  wall_fall(c, out, t, o) {
+    // a stone wall gives way: the crack, the weight of it landing, blocks knocking over one another, grit running after them
+    const d = drive(c, out, 2);
+    crack(c, d, t, 0.5, o.r());
+    noise(c, d, t, { dur: 0.16, gain: 0.55, type: 'bandpass', f0: 900, f1: 300, q: 0.5, off: o.r() });
+    thump(c, d, t + 0.03, 105, 32, 0.5, 0.6);
+    noise(c, d, t, { dur: 1.1, a: 0.03, gain: 0.45, type: 'lowpass', f0: 700, f1: 110, q: 0.6, off: o.r() });
+    for (let i = 0; i < 13; i++) {
+      const at = t + 0.1 + 1.15 * (i / 13) ** 1.3 + o.r() * 0.07,
+        k = 1 - i * 0.06,
+        f = 85 + o.r() * 120;
+      thump(c, d, at, f, f * 0.55, 0.09, 0.32 * k);
+      noise(c, d, at, { dur: 0.045, gain: 0.3 * k, type: 'bandpass', f0: 500 + o.r() * 900, q: 1.1, off: o.r() });
+    }
+    noise(c, out, t + 0.25, { dur: 1.5, a: 0.2, gain: 0.07, type: 'bandpass', f0: 3000, f1: 1500, q: 0.6, off: o.r() });
+    return 1.9;
+  },
+  water_lap(c, out, t, o) {
+    // one slap of water against the stones, and it runs off them
+    const f = 260 + o.r() * 160;
+    noise(c, out, t, { dur: 0.35, a: 0.09, gain: 0.3, type: 'bandpass', f0: f, f1: f * 2.1, q: 1.1, off: o.r() });
+    noise(c, out, t + 0.22, { dur: 0.7, a: 0.12, gain: 0.12, type: 'bandpass', f0: f * 3, f1: f * 1.4, q: 0.9, off: o.r() });
+    for (let i = 0; i < 4; i++) {
+      const g = 380 + o.r() * 420;
+      tone(c, out, t + 0.3 + o.r() * 0.5, { f0: g, f1: g * 1.5, a: 0.01, d: 0.05, gain: 0.035 });
+    }
+    return 1.2;
+  },
   crate_burst(c, out, t, o) {
-    // the blow, the boards splitting, and the pieces coming down one after another
-    thump(c, out, t, 130, 42, 0.26, 0.55);
-    noise(c, out, t, { dur: 0.16, gain: 0.42, type: 'bandpass', f0: 1500, f1: 500, q: 0.7, off: o.r() });
-    for (let i = 0; i < 5; i++) noise(c, out, t + o.r() * 0.12, { dur: 0.03, gain: 0.26, type: 'bandpass', f0: 1400 + o.r() * 1800, q: 3, off: o.r() });
-    for (let i = 0; i < 7; i++) {
-      const at = t + 0.28 + i * 0.075 + o.r() * 0.07,
-        f = 260 + o.r() * 420;
-      tone(c, out, at, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.07, gain: 0.15 * (1 - i * 0.09), lp: 2200 });
-      noise(c, out, at, { dur: 0.035, gain: 0.12 * (1 - i * 0.09), type: 'bandpass', f0: f * 3, q: 2, off: o.r() });
+    // the blow, the planks CRUNCHING (dozens of tiny breaks, thickest at the start), one long board tearing, and the pieces knocking down
+    const d = drive(c, out, 1.7);
+    thump(c, d, t, 150, 58, 0.13, 0.5);
+    noise(c, d, t, { dur: 0.12, gain: 0.5, type: 'bandpass', f0: 1100, f1: 420, q: 0.6, off: o.r() });
+    for (let i = 0; i < 16; i++) {
+      const at = t + 0.004 + 0.24 * o.r() ** 1.8,
+        f = 480 + o.r() * 1500;
+      noise(c, d, at, { dur: 0.012 + o.r() * 0.02, a: 0.0008, gain: 0.3 + 0.3 * o.r(), type: 'bandpass', f0: f, f1: f * 0.7, q: 2.2, off: o.r() });
+    }
+    tone(c, d, t + 0.05, { type: 'sawtooth', f0: 190 + o.r() * 60, f1: 90, d: 0.17, gain: 0.1, lp: 1400, vib: 30 });
+    for (let i = 0; i < 6; i++) {
+      const at = t + 0.3 + i * 0.085 + o.r() * 0.07,
+        f = 190 + o.r() * 260;
+      tone(c, out, at, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.06, gain: 0.15 * (1 - i * 0.1), lp: 1800 });
+      noise(c, out, at, { dur: 0.03, gain: 0.14 * (1 - i * 0.1), type: 'bandpass', f0: f * 3, q: 1.6, off: o.r() });
     }
     return 1.05;
   },

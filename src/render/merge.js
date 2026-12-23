@@ -21,7 +21,7 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     let b = buckets.get(key);
     if (!b) buckets.set(key, (b = { material: m.material, dressing: !!m.userData.dressing, geoms: [], parts: [], count: 0 }));
     // what the simulation can break (smash.js) stays findable in the merged mesh, board by board (smashfx.js)
-    if (m.userData.prop != null) b.parts.push({ prop: m.userData.prop, start: b.count, count: g.attributes.position.count });
+    if (m.userData.prop != null) b.parts.push({ prop: m.userData.prop, start: b.count, count: g.attributes.position.count, ...(m.userData.shards ? { shards: true } : {}) });
     b.count += g.attributes.position.count;
     b.geoms.push(g);
   }

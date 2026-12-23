@@ -4,7 +4,7 @@
 // map that has no `drops` is byte for byte what it was and
 // the fights of one that has are not shifted by it. Lazy state: `w.drops = { rngState, dry, seen, firedAt }` (it is saved with the world like the
 // rest).
-import { DROPS, AMMO_MAX, WEAPONS, ENEMIES, PICKUPS, PLAYER, FX, STEP, TICK, DIFFICULTY, LOOT } from './defs.js';
+import { DROPS, AMMO_MAX, WEAPONS, ENEMIES, PICKUPS, PLAYER, FX, STEP, TICK, DIFFICULTY } from './defs.js';
 import { nextRandom, initialRngState } from './rng.js';
 import { ammoCap, armorCap } from './progress.js';
 import { floorAt, fxAt } from './terrain.js';
@@ -111,24 +111,17 @@ export function maybeDrop(w, e) {
   return it;
 }
 
-/** what was in a broken prop (LOOT). Its dice are its own (w.smash.dice), so the boxes the dead leave are not shifted by it */
-export function maybeLoot(w, x0, z0) {
+/**
+ * a painted supply crate or cask is broken (smash.js): it ALWAYS leaves something, and nothing else that breaks leaves anything (the owner shot a yard
+ * full of boxes and a third of them paid: luck teaches nobody where to shoot). What the player is shortest of; if they need nothing, it lies there and waits
+ */
+export function openSupply(w, x0, z0) {
   const p = w.player,
-    s = w.smash;
-  if (!s || p.hp <= 0) return null;
-  const dice = (s.dice ??= { rngState: initialRngState((w.seed ?? 0) ^ 0xc4a7e), dry: 0 }),
-    rule = DIFFICULTY[w.difficulty].drop,
     hp = p.hp / PLAYER.maxHp,
     armour = p.armor / armorCap(w.upgrades),
     ammo = w.map.drops ? dropType(w) : null,
-    kind = Math.min(hp, armour) < LOOT.enough ? (hp <= armour ? 'health_small' : 'armor_scrap') : ammo ? 'ammo_' + ammo : null;
-  if (!kind) return null;
-  if (nextRandom(dice) >= LOOT.chance * rule.chance && dice.dry < LOOT.dry) {
-    dice.dry++;
-    return null;
-  }
-  dice.dry = 0;
-  const [x, z] = spot(w, x0, z0),
+    kind = hp < 0.95 && hp <= armour ? 'health_small' : armour < 0.95 ? 'armor_scrap' : ammo ? 'ammo_' + ammo : 'health_small',
+    [x, z] = spot(w, x0, z0),
     it = { id: w.nextId++, kind, x, z, y: floorAt(w, x, z), drop: true };
   w.pickups.push(it);
   emit(w, 'drop', { kind, x, z });

@@ -91,13 +91,47 @@ test('a key or a new weapon always rings it, at once; the nearest three pods ope
   }
 });
 
-test('nothing else rings it: not a fight, not a shot at it, not ammunition, not a walk', () => {
+test('nothing else rings it: not a fight, not ammunition, not a walk', () => {
   const w = at(20, 18);
   run(w, 4);
+  assert.equal(of(run(w, 20, { fire: true }), 'bell_toll').length, 0); // the yard wakes and fights all through it
+});
+
+test('a shot at it rings it, at once and never twice in its rest; it only lets things out, it takes no harm', () => {
+  const w = at(20, 18);
+  run(w, LAW.rest + 1);
   look(w, T.x, T.y, T.z);
-  const ev = run(w, 20, { fire: true }); // the yard wakes and fights all through it
-  assert.ok(of(ev, 'bell_clank').length > 3, 'the shots reach it');
-  assert.equal(of(ev, 'bell_toll').length, 0);
+  const ev = run(w, 25, { fire: true }),
+    rings = of(ev, 'bell_toll');
+  assert.ok(of(ev, 'bell_clank').length > rings.length, 'most shots only clank');
+  assert.ok(rings.length >= 2 && rings.every((r) => r.why === 'shot'));
+  assert.equal(rings[0].tick, of(ev, 'bell_clank')[0].tick, 'the first one rings it');
+  for (let i = 1; i < rings.length; i++) assert.ok(secs(rings[i]) - secs(rings[i - 1]) >= LAW.rest - 0.05);
+  assert.ok(rings.every((r) => r.pods <= LAW.shot.normal));
+});
+
+test('a ring nobody asked for leans back first, so it is seen and heard coming', () => {
+  const w = createWorld(map, { seed: 3 });
+  w.player.x = 21 * S;
+  w.player.z = 18 * S;
+  const ev = run(w, 200, { peace: true }),
+    quiet = of(ev, 'bell_toll').filter((r) => r.why === 'quiet'),
+    leans = of(ev, 'bell_lean');
+  assert.ok(quiet.length >= 1 && leans.length === quiet.length);
+  quiet.forEach((r, i) => assert.ok(Math.abs(secs(r) - secs(leans[i]) - LAW.lead) < 0.05));
+  assert.ok(quiet.every((r) => r.pods <= LAW.calm.normal));
+});
+
+test('the light travels: the pod further from the bell is reached later', () => {
+  const { start, speed } = LAW.ring;
+  assert.ok(start > 0 && speed > 0);
+  const w = at(20, 18);
+  run(w, LAW.rest + 1, { peace: true });
+  look(w, T.x, T.y, T.z);
+  for (let i = 0; i < 300 && !of(drainEvents(w), 'bell_toll').length; i++) step(w, cmd({ fire: true }));
+  const lit = Object.values(w.pods).filter((q) => q.stir > w.time);
+  assert.ok(lit.length > 0, 'it stirs only when the light gets there');
+  assert.ok(lit.every((q) => q.due > q.stir + 0.2));
 });
 
 test('too long quiet and it rings, 8 to 14 s after, never sooner; only after the first fight; never with nothing to open', () => {

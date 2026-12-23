@@ -355,8 +355,30 @@ export function gaunt(tex) {
         PI * over + 0.16 * S(t * 1.3) + 0.3 * S(t * 0.37),
       );
       J.jaw.rotation.x = 0.12 + 0.05 * S(t * 5) + 0.95 * gape + 0.4 * hit;
-      J.rig.rotation.z = d * 1.5;
+      const sd = p.die?.side ?? 1;
+      J.rig.rotation.z = d * 1.5 * sd;
+      J.neck.rotation.z = -0.35 * sd * d; // (nothing else sets it: added to, it would creep a little further every frame)
+      if (d > 0) {
+        // it goes over on its side and everything in it lets go, the long arms last: the upper one slaps down across the lower
+        const slack = ease(clamp01(p.dead * 1.5 - 0.5)),
+          slap = 1 + 0.25 * S(slack * PI),
+          [up, lo] = sd > 0 ? ['B', 'A'] : ['A', 'B'];
+        J['arm' + up].rotation.z -= sd * 0.72 * slack * slap;
+        J['arm' + up].rotation.x += 0.55 * slack;
+        J['arm' + up + 'M'].rotation.z += sd * 0.5 * slack;
+        J['arm' + up + 'M'].rotation.x -= 0.75 * slack;
+        J['arm' + lo].rotation.x -= 0.85 * d;
+        J['arm' + lo + 'M'].rotation.x += 0.9 * d;
+        J['leg' + lo].rotation.x += 0.75 * d;
+        J['leg' + lo + 'M'].rotation.x -= 0.5 * d;
+        J['leg' + up].rotation.x -= 0.2 * d;
+        J['leg' + up].rotation.z -= sd * 0.42 * d;
+        J['leg' + up + 'M'].rotation.x += 0.35 * d;
+        J.spine.rotation.x += 0.3 * d;
+        J.jaw.rotation.x += 0.7 * d;
+      }
     },
+    { ownDeath: true }, // on all fours: the three deaths of a standing body (deathpose.js) would leave it on its back in the air
   );
 }
 

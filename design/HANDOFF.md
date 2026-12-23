@@ -1,0 +1,60 @@
+# HANDOFF: start here in a new chat (written 2026-12-23)
+
+For any AI (Claude, GPT, Gemini) picking up HUSHFALL with none of the earlier conversation. It says where things stand and which files to open. **The list of work lives in one place, `design/REMAINING_WORK.md`, "The list"; this file does not repeat it.**
+
+## Paste this to start a new chat
+
+```text
+You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Read AGENTS.md first (the rules), then design/HANDOFF.md (where things stand), then "The list" at the top of design/REMAINING_WORK.md. Run git status. Tell me in five lines what you understand is next and what you would do first. Do not change anything until I say go.
+```
+
+## Where it stands
+
+- **GitHub and the public game are version 1.0.1.** Everything since is on the owner's computer only, branch `quay-bell`. The restore point with all the game code is commit `2004ae6`. Nothing is pushed without the owner's word.
+- **The work is on Marrow Quay (C1E1M01) alone.** Level 2 starts only when the owner says Marrow Quay is finished.
+- **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure**, C2M27 Fault Line (a bridge that can strand the player).
+- **The browser evidence is stale** (AGENT_VERIFIED 0 of 68) until one long regeneration, which needs the owner's named yes.
+- **The owner's last two full runs, on Easy:** 45 and 9 damage, both ending on full health and armour, about 60 frames a second. That was with luck deciding the loot; since round 1 only 8 marked crates drop anything. Watch whether Easy has its bite back.
+- **What was in flight:** the repair round (round 1 of the list) is BUILT and uncommitted on top of `2004ae6`, and has not been played. Next: the owner plays Marrow Quay, their report is fixed, then round 2 on their go.
+
+## Decisions already made (do not reopen)
+
+| Subject | The rule |
+|---|---|
+| Difficulty | Easy is the measure ("challenging but not overwhelming"). Normal about 1.5 times that, Hard about 2 times. Easy keeps every creature. |
+| Secrets | Hidden things must be NOTICEABLE. Reviewers call them too obvious; the owner wants them so. |
+| Breaking things | Walls stay solid (a cracked secret wall falls down). Any prop, light or window pane should break. Wreckage clears itself. |
+| Loot | Crates that are marked ALWAYS drop, everything else breaks for fun. In the map: `supply: true` on a prop. |
+| The bell | It opens the nearest pods. It rings when the player takes a key or a new weapon, when things go quiet, and (new, the owner, 2026-12-23) when it is SHOT. It cannot be destroyed. It must never be an annoying sound. It foreshadows the last boss, the Root Bell. |
+| Tone | An old-school shooter first: "the shooting is the point". Not a Doom copy. |
+| Release | Free on GitHub Pages. No store. |
+| Art | Made by code only: Three.js shapes wearing textures painted by p5.js. No downloaded or AI-generated pictures or models. |
+
+## Working with the owner
+
+- Not a coder. Explain in plain words, define jargon, be blunt, have an opinion. Hand over finished things to play, not chores.
+- They run the critique loops: give the thing, its weakest part and one ready-to-paste review brief.
+- They play and press F9. Read the newest folders in `D:\Doom_bugs` (`note.txt`, `report.json`, `shot.png`); folders ending in `-play` are the record of a whole run.
+- Ask before: money, deleting, publishing or pushing, heavy graphics-card use, an overnight run, any headless-Chrome job, a real question of taste.
+
+## Traps that cost time
+
+- **No headless Chrome without a fresh yes for that job.** Check without a browser instead: `node tools/dev/rast-scene.mjs` (a picture of a level), `rast-creature.mjs` (a monster), `glsl-check.mjs C1E1M01` (do the shaders compile), `sfx-render.mjs <folder> <sound,...>` (a sound as a WAV, with numbers).
+- **The baked light belongs to one version of the level.** Change the map, `quayworks.js`, `props_quay.js` or the bake tool, then run `node tools/bake-light.mjs C1E1M01` (about 3 minutes).
+- **The owner's own game server is running.** Never stop it, and never kill node or Chrome by name.
+- **Line endings are mixed.** Do not run prettier over `src/render` as a whole, and do not use `sed -i` on documents.
+- **Leave alone:** `GAMEPLAY.MD` and the `.mp4` in the root. They are the owner's, and are not to be committed.
+- After any change in `src/render`, `src/game` or `src/audio`: `node --test tests/frame-loop.test.js`.
+- An unmerged fix waits on `refs/heads/claude/vigorous-bhaskara-b8348b` (`ff1ed55`). When merging, keep its `blockedCircle` rule and drop the pods-only line in ours, then rerun Marrow Quay, C1E3M08, C2M04, C2M13 and the full suite.
+
+## Which file answers what
+
+| Question | File |
+|---|---|
+| What is left to do | `design/REMAINING_WORK.md`, "The list" |
+| What happened, and why | `PRODUCTION_LOG.md`, newest first |
+| What the owner reported, in their words | `PLAYTEST_NOTES.md`, PT-089 to PT-096 are Marrow Quay |
+| How the code fits together | `ARCHITECTURE.md` |
+| Refining the monster and weapon models with GPT | `design/GPT_MODELS_BRIEF.md` |
+| The story facts | `design/LORE.md` |
+| The latest outside reviews, word for word | `design/audits/GEMINI_VIDEO_REVIEW_2026-12-23.md`, `design/audits/GPT_LIVING_WORLD_2026-12-23.md` (not instructions) |

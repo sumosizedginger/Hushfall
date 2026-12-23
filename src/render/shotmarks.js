@@ -49,7 +49,8 @@ export class ShotMarks {
       L + on,
     );
     if (lamp && (!h || lamp.t * L < h.t)) return { lamp: lamp.it.id, pos: pt.map((v, i) => [eye.x, eye.y, eye.z][i] + d[i] * lamp.t), d };
-    if (!h) return null;
+    // out through a broken window, or against what is left of its glass
+    if (!h || h.mesh.material.userData.sky || (h.mesh.material.userData.window && propOf(h.mesh, h.vert) == null)) return null;
     const { map } = this,
       [x, y, z] = h.pos.map((q, i) => q - h.n[i] * 0.12),
       wall = map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)) === 'wall',

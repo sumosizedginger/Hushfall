@@ -1,11 +1,11 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 16,
+ "version": 17,
  "name": "Marrow Quay",
  "objective": "Reach the ferry",
  "smash": true,
-  "cellSize": 2,
+ "cellSize": 2,
  "ceilingHeight": 3.6,
  "atmosphere": {
   "fog": "#3a2c4a",
@@ -14,9 +14,9 @@
  },
  "grid": [
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~############~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~BBB#..........#BBB~~~~~~~...~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~BBBBB~~~~~",
+  "~~~~~~~~~~~~~~~~~############~~~~~~~~~B...B~~~~~",
+  "~~~~~~~~~~~~~~BBB#..........#BBB~~~~~~B...B~~~~~",
   "~~~~~~~~~~~~~~BB..............BB~~~BBBB...BBB~~~",
   "~~~~~~~~~~~~~~B................B~~~BB.BBSBBBB~~~",
   "~~~~~~~~~~~~~~BB..............BB~~~B...B...BB~~~",
@@ -210,7 +210,8 @@
    "at": [
     5,
     23
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "pickup",
@@ -290,7 +291,8 @@
    "at": [
     30,
     14
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "prop",
@@ -322,7 +324,8 @@
    "at": [
     19,
     19
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "prop",
@@ -431,7 +434,8 @@
    "at": [
     27,
     4
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "pickup",
@@ -547,7 +551,8 @@
    "at": [
     34,
     14
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "prop",
@@ -555,7 +560,8 @@
    "at": [
     45,
     22
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "prop",
@@ -651,7 +657,8 @@
    "at": [
     31,
     23
-   ]
+   ],
+   "supply": true
   },
   {
    "type": "prop",
@@ -690,7 +697,7 @@
    "kind": "armor_vest",
    "at": [
     41,
-    3
+    2
    ]
   },
   {
@@ -698,7 +705,7 @@
    "kind": "health_large",
    "at": [
     40,
-    3
+    2
    ]
   },
   {
@@ -1130,6 +1137,47 @@
     41,
     26
    ]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [
+    40,
+    3
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "rope",
+   "at": [
+    39,
+    2
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "rope",
+   "at": [
+    39,
+    4
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "rope",
+   "at": [
+    41,
+    4
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [
+    39,
+    3
+   ],
+   "supply": true
   }
  ],
  "scenery": [
@@ -1215,7 +1263,7 @@
    "kind": "sign",
    "at": [
     37.9,
-    18.3
+    18.85
    ],
    "yaw": 1.5707963267948966,
    "text": "FERRY >",
@@ -1344,6 +1392,16 @@
    "radius": 3,
    "speaker": "INES",
    "text": "That back wall's cracked right through. One good shot would bring it down."
+  },
+  {
+   "id": "bell-took",
+   "at": [
+    0,
+    0
+   ],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "It rang when I took that. It's been watching what I pick up."
   }
  ],
  "decals": [
@@ -1407,6 +1465,15 @@
    "do": [
     {
      "wake": "yard"
+    }
+   ]
+  },
+  {
+   "id": "bell-took",
+   "when": "rang:taken",
+   "do": [
+    {
+     "message": "bell-took"
     }
    ]
   }

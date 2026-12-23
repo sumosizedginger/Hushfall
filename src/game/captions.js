@@ -34,6 +34,7 @@ export const CAPTIONS = {
   spike_strike: T('Spikes strike', { where: true }),
   bell_toll: T((e) => (e.pods ? 'The great bell rings: pods stir' : 'The great bell rings'), { danger: true }),
   bell_clank: T('Your shot clanks off the great bell'),
+  bell_lean: T('The great bell leans back: it is about to ring', { danger: true }),
   kept_rise: T('Your own body steps out of a pod', { danger: true, where: true }),
   kept_fell: T('What was left of you lies still', { where: true }),
   bell_strike: T('The clapper strikes: a ring crosses the floor', { danger: true }),

@@ -81,7 +81,7 @@ export function podErrors(snap) {
     .map(([k]) => 'pod ' + k + ' has a bad value');
   const b = snap.bell,
     k = snap.kept;
-  if (b != null && (![b.calm, b.wait, b.last, b.rings].every(num) || !(b.dark === null || num(b.dark)))) bad.push('the bell has a bad value');
+  if (b != null && (![b.calm, b.wait, b.last, b.rings].every(num) || !(b.dark === null || num(b.dark)) || !(b.lean == null || num(b.lean)))) bad.push('the bell has a bad value');
   if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
   return bad;
 }

@@ -1,11 +1,16 @@
 // A PROP COMES APART INTO WHAT IT WAS BUILT FROM. A crate is some sixty boards, battens and corner irons, all of them inside the level's few merged meshes
 // (merge.js notes where each one lies). When the simulation breaks it (smash.js), those same boards are thrown: their corners are moved in the merged mesh
 // itself, so a yard full of wreckage is not one draw call more, and the wreckage stays where it fell. A prop that is only hurt sheds a few of them.
+// THE YARD CLEARS ITSELF (2026-12-23: the wreckage carpeted it): a few boards of each thing stay where they fell, the splinters are gone in some seconds.
 // Render only: where a board lands changes nothing in the simulation.
 import * as THREE from 'three';
 import { SMASH } from '../engine/defs.js';
 import { cellSolid } from '../engine/simcore.js';
 import { floorAt } from '../engine/terrain.js';
+import { crumbleId } from './crumble.js';
+
+/** how many pieces of a thing stay for good, and how long the others lie before they go (seconds: at least, and up to so much more) */
+export const WRECK = Object.freeze({ stay: 5, wall: 16, pane: 1, lie: 2.5, more: 4, go: 0.7 });
 
 const G = 15,
   UP = new THREE.Vector3(0, 1, 0),
@@ -82,8 +87,12 @@ export function piecesOf(meshes, i) {
   for (const mesh of meshes)
     for (const part of mesh.userData.parts ?? []) {
       if (part.prop !== i || mesh.material.isShaderMaterial) continue; // (a lamp's halo is no board)
-      const ids = Array.from({ length: part.count }, (_, k) => part.start + k),
-        whole = piece(mesh, ids);
+      const ids = Array.from({ length: part.count }, (_, k) => part.start + k);
+      if (part.shards) {
+        for (let k = 0; k < ids.length; k += 3) out.push(piece(mesh, ids.slice(k, k + 3)));
+        continue;
+      }
+      const whole = piece(mesh, ids);
       if (whole.half[0] < 0.14) {
         out.push(whole);
         continue;
@@ -117,17 +126,48 @@ export class SmashFx {
     this.rnd = rnd;
     this.props = new Map();
     this.flying = [];
+    this.going = [];
+    this.walls = (lvl.crumbles ?? []).map((c) => ({ ...c, down: false }));
+    this.gaps = new Set(); // the cells of the walls that are down
+    this.onFall = null; // (the view's dust)
+  }
+  /** a cracked wall whose panel the simulation has opened comes down, away from whoever shot it */
+  wall(w, c, quiet) {
+    c.down = true;
+    c.holder.visible = false;
+    c.stones.visible = true;
+    this.gaps.add(c.cx + ',' + c.cz);
+    const S = w.map.cell,
+      x = (c.cx + 0.5) * S,
+      z = (c.cz + 0.5) * S,
+      p = w.player,
+      d = Math.hypot(x - p.x, z - p.z) || 1;
+    this.throw(w, { i: crumbleId(c.cx, c.cz), kind: 'wall', x, y: 1.6, z, dx: (0.8 * (x - p.x)) / d, dz: (0.8 * (z - p.z)) / d, how: 'shot' }, 1);
+    if (!quiet) this.onFall?.(x, z, c);
+  }
+  walled(w, quiet) {
+    for (const c of this.walls) if (!c.down && w.doors.some((d) => d.cx === c.cx && d.cz === c.cz && d.open > 0)) this.wall(w, c, quiet);
   }
   /** what a loaded save says is broken lies where it fell */
   sync(w) {
-    if (!w.smash) return;
+    this.walled(w, true);
+    if (!w.smash) return this.settle(w);
     const still = (i, share) => this.throw(w, { i, x: w.map.props[i].x, y: 0.6, z: w.map.props[i].z, dx: 0, dz: 0, how: 'shot' }, share);
     for (const i of w.smash.gone) {
       still(i, 1);
       this.swing?.clear?.(w.map.props[i].x, w.map.props[i].z);
     }
     for (const [i, hp] of Object.entries(w.smash.hp)) still(+i, this.shed(hp / SMASH[w.map.props[i].kind].hp));
+    this.settle(w);
+  }
+  settle(w) {
     for (let k = 0; k < 160 && this.flying.length; k++) this.update(w, 1 / 40);
+    for (const p of this.going) this.shrink(p, 0);
+    this.going.length = 0;
+  }
+  shrink(p, s) {
+    p.s = s;
+    this.write(p);
   }
   /** how much of a hurt prop has come off, for the share of its strength that is left */
   shed(left) {
@@ -157,7 +197,13 @@ export class SmashFx {
       r = this.rnd,
       hot = e.how === 'blast',
       k = hot ? 1.5 : e.how === 'blow' ? 0.75 : 1;
-    const loose = s.list.slice(s.off, to);
+    const loose = s.list.slice(s.off, to),
+      room = (WRECK[e.kind] ?? WRECK.stay) - s.list.slice(0, s.off).filter((p) => p.stay).length;
+    // the ones that stay are middling boards: a post across the way is in the way, a splinter is nothing
+    [...loose]
+      .sort((a, b) => Math.abs(a.half[1] - 0.32) - Math.abs(b.half[1] - 0.32))
+      .slice(0, Math.max(0, room))
+      .forEach((p) => (p.stay = true));
     for (; s.off < to; s.off++) {
       const p = s.list[s.off],
         ox = p.c.x - e.x,
@@ -172,6 +218,7 @@ export class SmashFx {
       p.hits = 0;
       p.state = 1;
       if (hot) this.char(p, 0.3 + 0.65 * r());
+      else if (e.how === 'pane') this.char(p, 0.5); // out of the light
       else if (e.how === 'glass') this.char(p, 0.16); // (the glass was only bright for the flame in it)
       this.flying.push(p);
     }
@@ -203,12 +250,21 @@ export class SmashFx {
     attr.needsUpdate = true;
   }
   update(w, dt) {
-    if (!this.flying.length || !(dt > 0)) return;
+    if (!(dt > 0)) return;
+    if (this.walls.length) this.walled(w);
+    for (let i = this.going.length - 1; i >= 0; i--) {
+      const p = this.going[i];
+      p.t -= dt;
+      if (p.t < WRECK.go) this.shrink(p, Math.max(0, p.t / WRECK.go));
+      if (p.t <= 0) this.going.splice(i, 1);
+    }
+    if (!this.flying.length) return;
     const S = w.map.cell,
       t = Math.min(dt, 0.05);
     for (let i = this.flying.length - 1; i >= 0; i--) {
       const p = this.flying[i],
-        solid = (x, z) => cellSolid(w, Math.floor(x / S), Math.floor(z / S)) || floorAt(w, x, z) > p.c.y + 0.12; // a wall, or the side of a step
+        walled = (cx, cz) => cellSolid(w, cx, cz) && !this.gaps.has(cx + ',' + cz),
+        solid = (x, z) => walled(Math.floor(x / S), Math.floor(z / S)) || floorAt(w, x, z) > p.c.y + 0.12; // a wall, or the side of a step
       p.vy -= G * t;
       const nx = p.c.x + p.vx * t,
         nz = p.c.z + p.vz * t;
@@ -243,14 +299,22 @@ export class SmashFx {
         if (!hard && flat > 0.9995 && Math.hypot(p.vx, p.vz) < 0.06 && p.w.length() < 0.1) p.state = 2;
       }
       this.write(p);
-      if (p.state === 2) this.flying.splice(i, 1);
+      if (p.state === 2) {
+        this.flying.splice(i, 1);
+        if (!p.stay) {
+          p.t = WRECK.lie + WRECK.more * this.rnd() + WRECK.go;
+          this.going.push(p);
+        }
+      }
     }
   }
   write(p) {
     const P = p.mesh.geometry.attributes.position,
-      N = p.mesh.geometry.attributes.normal;
+      N = p.mesh.geometry.attributes.normal,
+      s = p.s ?? 1;
     p.ids.forEach((i, k) => {
       v.fromArray(p.at, k * 3)
+        .multiplyScalar(s)
         .applyQuaternion(p.q)
         .add(p.c);
       P.setXYZ(i, v.x, v.y, v.z);

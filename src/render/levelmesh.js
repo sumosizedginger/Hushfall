@@ -13,6 +13,7 @@ import { wallRows, cornerAO, patchFactor } from './shading.js';
 import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
+import { crumbleWall } from './crumble.js';
 import { buildTrims } from './trims.js';
 import { WORKS, buildWorks } from './quayworks.js';
 import { DecorList } from './decor.js';
@@ -474,6 +475,7 @@ export function buildLevel(map, tex, opts = {}) {
     swings = [],
     decor = map.smash ? new DecorList() : null, // what can be broken that the simulation does not know of (decor.js)
     sinkers = [], // the boats that can go down (sinking.js)
+    crumbles = [], // the walls that come down (crumble.js)
     glows = []; // the light round the secret doors: it flares as the bell's ring goes by (bellring.js)
   const lit = []; // the still surfaces of the level, for the lamp bake at the end (lampbake.js)
   const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall', wet = null) => {
@@ -693,6 +695,11 @@ export function buildLevel(map, tex, opts = {}) {
           if (q.material?.blending === THREE.AdditiveBlending) glows.push({ m: (q.material = q.material.clone()), x: (cx + 0.5) * S, z: (cz + 0.5) * S });
         });
     doorViews.set(s.panel.join(','), r.holder);
+    if (map.smash && s.open === 'shoot') {
+      const stones = crumbleWall(map, s.panel, fy, span, skin);
+      group.add(stones);
+      crumbles.push({ cx, cz, stones, holder: r.holder });
+    }
   }
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
   for (const sw of map.switches) {
@@ -759,15 +766,15 @@ export function buildLevel(map, tex, opts = {}) {
       fy = fl(pcx, pcz),
       cy = hasCeil(map.kind(pcx, pcz)) ? ce(pcx, pcz) : fy + H;
     if (p.kind === 'crate') {
-      m = works ? quayCrate(tex, nth) : makeCrate(tex.crate_wood_a);
+      m = works ? quayCrate(tex, nth, p.supply) : makeCrate(tex.crate_wood_a);
       m.position.set(p.x, works ? fy : fy + 0.55, p.z);
       m.rotation.y = yaw;
     } else if (p.kind === 'crate2') {
-      m = works ? quayCrates(tex, nth) : makeCrate2(tex.crate_wood_a);
+      m = works ? quayCrates(tex, nth, p.supply) : makeCrate2(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw;
     } else if (p.kind === 'barrel') {
-      m = works ? quayBarrel(tex, nth) : makeBarrel(tex.crate_wood_a);
+      m = works ? quayBarrel(tex, nth, p.supply) : makeBarrel(tex.crate_wood_a);
       m.position.set(p.x, works ? fy : fy + 0.5, p.z);
     } else if (p.kind === 'bollard') {
       m = makeBollard();
@@ -934,6 +941,14 @@ export function buildLevel(map, tex, opts = {}) {
       const wires = { ship: 2, whale: 3 }[H.kind] ?? 0;
       for (let k = 1; k <= wires; k++) list[i + k]?.traverse((o) => o.isMesh && (o.userData.prop = id));
     }
+    if (decor) for (const { o, n } of works.ropes) decor.tag(o, 'coil', { n });
+    // every pane of every window, and the bars between them
+    if (decor)
+      for (const { panes, bars, n } of works.glazing) {
+        for (const p of panes) decor.tag(p, 'pane', { n });
+        const id = decor.add('sash', { n });
+        for (const b of bars) b.userData.prop = id;
+      }
     dressing.add(works.still);
     group.add(works.live);
   }
@@ -1166,5 +1181,6 @@ export function buildLevel(map, tex, opts = {}) {
     swing,
     decor,
     sinkers,
+    crumbles,
   };
 }

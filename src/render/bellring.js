@@ -1,10 +1,12 @@
 // SOUND YOU CAN SEE (2026-12-23): when the great bell tolls, a ring of its light rolls out from the tower through the whole level, over the yard, the walls and
 // the rooms. Where it passes, the ink lines shiver, the pods glow and the light round a secret door flares, for about a second. Drawn only: it tells the
 // player nothing the level does not already show, it shows it all at once. post.js draws the ring (RING_GLSL); view.js moves it.
+import { LAW } from '../engine/podbell.js';
+
 export const RING = Object.freeze({
-  speed: 30, // metres a second: across the yard in under two seconds
+  speed: LAW.ring.speed, // metres a second: across the yard in under two seconds
   life: 4.2, // seconds until it has left the level
-  start: 14, // metres from the bell where it is first seen (the tower is not drowned in it)
+  start: LAW.ring.start, // metres from the bell where it is first seen (the tower is not drowned in it)
   band: 1.5, // half the width of the front, metres
   fray: 2.6, // how far the paper's grain breaks its edge, metres
   lift: 1.5, // how much it brings the paint up

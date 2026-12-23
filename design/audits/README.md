@@ -28,3 +28,10 @@ What was verified, what was fixed and what was left, finding by finding: `ROUND1
 ## The ready-to-hand-over pack (PT-071)
 
 `node tools/dev/audit-pack.mjs <outDir> --frames=<manifest.json>` builds one folder for Gemini and Grok from the repository as it stands (`README-FIRST.md` says what to give which agent: the story reader pack, the source in parts of about 260 KB with the prompt and the architecture, the real-GPU frames with a visual prompt and an index). Rebuild it after the last source change. The first one was made on 2026-10-20 into `D:\Doom_release\audit-pack`.
+
+## Marrow Quay, 2026-12-23
+
+| File | What it is |
+|---|---|
+| `GEMINI_VIDEO_REVIEW_2026-12-23.md` | Gemini on the owner's recording, two answers (checked in PLAYTEST_NOTES PT-096) |
+| `GPT_LIVING_WORLD_2026-12-23.md` | GPT's proposal for the whole game (sorted phase by phase in `design/REMAINING_WORK.md`) |

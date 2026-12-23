@@ -170,7 +170,7 @@ export function makeFerry(tex) {
   // the main deck's windows: dark, but for one lamp by the door and two that burn the wrong colour
   for (let i = 0; i < 10; i++) {
     const x = -16 + i * 2.75;
-    if (Math.abs(x) < 2.4 || Math.abs(x - P.x) < P.r) continue;
+    if (Math.abs(x) < 4 || Math.abs(x - P.x) < P.r) continue; // (the door, and a lifebuoy each side of it)
     put(g, new THREE.BoxGeometry(1.35, 1.25, 0.05), cream, x, 2.05, 0.03);
     put(g, new THREE.BoxGeometry(1.1, 1.0, 0.08), i === 9 ? teal : glass, x, 2.05, 0.02);
     put(g, new THREE.BoxGeometry(0.06, 1.0, 0.1), cream, x, 2.05, 0.01);

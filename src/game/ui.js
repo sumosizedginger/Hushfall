@@ -25,7 +25,7 @@ const AMMO_GLYPH = { shell: '▌▌▌ ', flare: '▬ ' };
 /** how long the HUD names a new line in the Log before it steps aside (the count stays for the Journal) */
 export const UNREAD_SHOW_MS = 8000;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
-import { describeNext, TRACKS, modRows, ammoCap } from '../engine/progress.js';
+import { describeNext, RANK, TRACKS, modRows, ammoCap } from '../engine/progress.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
 import { copy as obsCopy } from './observatory.js';
 import { ACTION_LABELS, SLOTS, prettyCode, legendText } from './bindings.js';
@@ -54,6 +54,10 @@ const TOASTS = {
   // (the card of toasts.js shows the details; this is only the fallback when the page has no card element)
   weapon_pickup: (e) => pickupCard(e.kind)?.title ?? 'Weapon',
 };
+
+/** an old iron key, bow up */
+const KEY_SVG =
+  '<svg viewBox="0 0 22 40"><path fill="var(--kc)" stroke="#0b0d12" stroke-width="1.5" fill-rule="evenodd" d="M11 1a9 9 0 0 1 3 17.5V38H8V18.500A9 9 0 0 1 11 1zM11 6a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM14 27h6v4h-6zM14 33h4.500v4H14z"/></svg>';
 
 export class UI {
   constructor(handlers) {
@@ -551,9 +555,9 @@ export class UI {
         ['Kills', `${s.kills} / ${t.enemies}`],
         ['Secrets', `${s.secrets} / ${t.secrets}`],
         ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),
-        ['Time', `${fmtTime(s.time)}${data.par ? '  (par ' + fmtTime(data.par) + ')' : ''}`],
+        ['Time', `${fmtTime(s.time)}${data.par ? `  (gold ${fmtTime(data.par * RANK.time[0][0])} · par ${fmtTime(data.par)})` : ''}`],
         ['Damage taken', String(s.damageTaken)],
-        ['Supplies taken', s.total?.items ? `${s.items} of ${s.total.items}` : String(s.items)], // (never part of the score; few of them earns the LEAN badge)
+        ['Supplies taken', (s.total?.items ? `${s.items} of ${s.total.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
         ['Difficulty', DIFFICULTY[data.difficulty].name],
       ]
         .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`)
@@ -561,7 +565,7 @@ export class UI {
       $('run-card').innerHTML = data.runCard ?? ''; // this attempt from the stats database (stats/page.js builds and escapes it)
       $('rank-line').innerHTML =
         `<span class="rank r-${data.rank}">${data.rank}</span><span>score ${data.score.toFixed(2)} · ${data.gain > 0 ? '+' + data.gain + ' salvage' : 'no new salvage'}${data.record && data.record.rank !== data.rank ? ' · best ' + data.record.rank : ''}${data.advice ? '<div>' + escHtml(data.advice) + '</div>' : ''}</span>` +
-        (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} of ${data.lean.total} supplies</span>` : '');
+        (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
       this.locker(data.progress, data.lockerNote ?? '', data.mods ?? []);
       $('complete-title').textContent = data.mapName + ' cleared';
       $('complete-outro').textContent = data.outro || '';
@@ -1110,14 +1114,14 @@ export class UI {
         $('hud-weapons').innerHTML = html;
       }
     }
-    $('hud-keys').innerHTML = p.keys
-      .map(
-        (k) =>
-          `<i style="background:${KEYS[k].color}" data-k="${String(this.keyLabels[k] ?? KEYS[k].name)
-            .slice(0, 2)
-            .replace(/[^A-Za-z0-9]/g, '')}" title="${this.keyLabels[k] ?? KEYS[k].name}"></i>`,
-      )
+    // the keys you hold: a key you can see, and its name
+    const keysHtml = p.keys
+      .map((k) => {
+        const name = String(this.keyLabels[k] ?? KEYS[k].name);
+        return `<span style="--kc:${KEYS[k].color}" title="${name}">${KEY_SVG}<small>${name.split(' ')[0]}</small></span>`;
+      })
       .join('');
+    if (keysHtml !== this._keysHtml) $('hud-keys').innerHTML = this._keysHtml = keysHtml;
     if (w.objective !== this._objText || w !== this._objW) {
       this._objW = w;
       this._objText = w.objective;

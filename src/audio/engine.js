@@ -379,6 +379,12 @@ export class AudioEngine {
       this.play('creak', { pos: [p.x + (this.rand() - 0.5) * 20, p.z + (this.rand() - 0.5) * 20], gain: 0.8 });
       this.nextCreak = this.clock + 9 + this.rand() * 14;
     }
+    // out on a quay the water slaps the stones now and then, somewhere off to one side
+    if (!interior && !silent && this.clock > (this.nextLap ?? 0) && (map.atmosphere?.look ?? 'harbour') === 'harbour') {
+      const a = this.rand() * Math.PI * 2;
+      this.play('water_lap', { pos: [p.x + Math.cos(a) * 9, p.z + Math.sin(a) * 9], gain: 0.35 + 0.3 * this.rand() });
+      this.nextLap = this.clock + 2.5 + this.rand() * 6;
+    }
     if (p.hp > 0 && p.hp < 30 && world.status === 'playing' && this.clock > this.nextBeat) {
       this.play('heartbeat', { gain: 0.9 * (1 - p.hp / 30) + 0.2 });
       this.nextBeat = this.clock + 0.55 + p.hp / 60;

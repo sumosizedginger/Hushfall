@@ -19,6 +19,7 @@ import { createWorld, drainEvents, step } from '../../src/engine/world.js';
 import { ShotMarks } from '../../src/render/shotmarks.js';
 import { SmashFx } from '../../src/render/smashfx.js';
 import { Decor } from '../../src/render/decor.js';
+import { TORN, poseHatchPod } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
 import { shoulder } from '../../src/render/tonecurve.js';
 import { AIR, KEEP, fieldAt, swingAt } from '../../src/render/lightfield.js';
@@ -96,6 +97,8 @@ const SUN = sun.position.clone().sub(sun.target.position).normalize(),
   hemiS = new THREE.Color(look.hemi[0]),
   hemiG = new THREE.Color(look.hemi[1]),
   hk = look.hemi[2] * 0.84;
+// the pods as they hang (--pods=open: every one of them split some time ago)
+for (const v of lvl.podViews?.values() ?? []) if (v.hang) poseHatchPod(v, v.torn || flag.pods === 'open' ? TORN : undefined, TIME);
 scene.updateMatrixWorld(true);
 let holes = null;
 if (flag.shoot) {

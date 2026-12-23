@@ -8,7 +8,10 @@ export const POD = { shake: 0.1, open: 0.26, fade: 2.2, ember: 0.16 };
 const clamp = (x) => Math.min(1, Math.max(0, x));
 /** a pod at time `t`: { sway, squeeze, split 0..1, wet 0..1, glow }: `s` is its state in the simulation, or undefined while it sleeps */
 export function podPose(s, t, id = 0) {
-  if (!s) return { sway: 0.02 * Math.sin(t * 0.9 + id), squeeze: 0.012 * Math.sin(t * 1.6 + id), split: 0, wet: 0, glow: 0.8 + 0.2 * Math.sin(t * 1.6 + id) };
+  if (!s || (s.open === null && t < s.stir)) {
+    const breath = Math.sin(t * 1.6 + id);
+    return { sway: 0.02 * Math.sin(t * 0.9 + id), squeeze: 0.012 * breath, split: 0, wet: 0, glow: 0.8 + 0.2 * breath };
+  }
   if (s.open !== null) {
     const u = t - s.open,
       k = clamp(u / POD.open);
@@ -47,6 +50,7 @@ export function poseHatchPod(v, s, t, id = 0) {
     for (const p of v.petals) {
       p.visible = open;
       p.rotation.x = -p.userData.wide * q.split;
+      p.scale.set(1 - 0.35 * q.wet, 1 - 0.62 * q.wet, 1 - 0.35 * q.wet); // the skin shrivels up to the crown: it must not hang where the player looks
     }
     if (v.strings) {
       v.strings.visible = open;

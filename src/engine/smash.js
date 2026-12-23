@@ -2,11 +2,11 @@
 // wooden props have hit points (SMASH in defs.js): a shot, a blow or a blast wears one down and the last breaks it. A broken prop is gone for everybody:
 // it stops no shot, hides nobody, and the way through it is open. Creatures' own shots do not break cover.
 // Plain data in the world, made by the first hit: w.smash { hp: { index: left }, gone: [index] }, the index being the prop's place in map.props.
-// What was in it: drops.js `maybeLoot`. The moored boats: hulks.js.
+// What was in it: nothing, unless it is one of the few painted ones (`supply: true` in the map): drops.js `openSupply`. The moored boats: hulks.js.
 import { PROPS, SMASH } from './defs.js';
 import { cellSolid, emit, hidden } from './simcore.js';
 import { floorAt } from './terrain.js';
-import { maybeLoot } from './drops.js';
+import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
 import * as DM from './dmath.js';
 
@@ -41,7 +41,7 @@ export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
   delete s.hp[i];
   s.gone.push(i);
   emit(w, 'prop_break', at);
-  maybeLoot(w, p.x, p.z);
+  if (p.supply) openSupply(w, p.x, p.z);
   return true;
 }
 

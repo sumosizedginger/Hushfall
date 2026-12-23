@@ -1667,7 +1667,7 @@ export const PICKUPS = {
   weapon_fork: { type: 'weapon', weapon: 'fork' },
   weapon_chainsaw: { type: 'weapon', weapon: 'chainsaw' },
   armor_vest: { type: 'armor', amount: 50 },
-  armor_scrap: { type: 'armor', amount: 15 }, // out of a broken crate (LOOT below)
+  armor_scrap: { type: 'armor', amount: 15 }, // out of a painted supply crate (drops.js openSupply)
   // FREEZE F8 (src/engine/crate.js): a heavy ammunition crate, found behind secrets: every gun you carry to 60% of what it can hold
   ammo_crate: { type: 'crate', fill: 0.6 },
   key_brass: { type: 'key', key: 'brass' },
@@ -1722,12 +1722,6 @@ export const PROPS = {
  * what a prop takes before it breaks, on a map that says `smash: true` (smash.js), and how high it stands for a blast. A flare that lands on one breaks
  * it; so does one close scattergun volley (9 x 9), or a few blows. Posts, pillars and the ropes stay.
  */
-/**
- * WHAT WAS IN THE CRATE (the owner, F9, 2026-12-23: "when you pop a barrel or other prop it should drop health or armor or something"). A broken prop may
- * leave one small thing, whichever of health and armour the player is shorter of; ammunition only when both are nearly full; nothing when nothing is
- * needed, so an unbroken crate is worth keeping for later. chance x the difficulty's own `drop.chance`; `dry` empty ones in a row make the next certain.
- */
-export const LOOT = { chance: 0.35, dry: 3, enough: 0.95 };
 export const SMASH = {
   crate: { hp: 40, h: 1.1 },
   crate2: { hp: 64, h: 2.1 },

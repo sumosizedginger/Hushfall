@@ -248,6 +248,7 @@ export function takePickups(w, diff) {
     if (took) {
       w.pickups.splice(i, 1);
       if (def.type !== 'key' && !it.drop) w.stats.items++;
+      if (it.drop && map.smash) w.stats.drops = (w.stats.drops ?? 0) + 1; // (what fell out of a crate or a body: LEAN counts it)
       emit(
         w,
         def.type === 'weapon' || def.type === 'mod' ? 'weapon_pickup' : 'pickup',
@@ -319,6 +320,7 @@ export function settleTick(w) {
         total: w.stats.total,
         damageTaken: w.stats.damageTaken,
         dest: near.dest,
+        ...(w.stats.drops ? { drops: w.stats.drops } : {}),
         ...(w.stats.innocents ? { innocents: w.stats.innocents } : {}),
       };
       emit(w, 'level_complete', { dest: near.dest });

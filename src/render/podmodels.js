@@ -56,7 +56,7 @@ function petal(prof, i, n, mat, top) {
   hinge.rotation.order = 'YXZ';
   hinge.rotation.y = i * w;
   hinge.add(new THREE.Mesh(g.translate(0, -hi, 0), mat));
-  hinge.userData.wide = 0.62 + 0.4 * Math.abs(Math.sin(i * 2.3)); // no two hang the same
+  hinge.userData.wide = 0.5 + 0.3 * Math.abs(Math.sin(i * 2.3)); // no two hang the same
   return hinge;
 }
 

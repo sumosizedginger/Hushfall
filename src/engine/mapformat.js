@@ -20,6 +20,7 @@ import {
   PICKUPS,
   PROPS,
   PHYS,
+  SMASH,
   KEYS,
   FACING,
   SCENERY,
@@ -309,13 +310,18 @@ export class MapData {
   }
 }
 
+/** `supply: true` marks a crate that always leaves something (drops.js openSupply) */
+const badSupply = (e, src) => e.supply != null && (e.type !== 'prop' || e.supply !== true || e.movable || !src.smash || !SMASH[e.kind]);
+
 /**
  * Validate a map source. Never throws: a malformed shape the checks did not anticipate is reported as an error (audit A06), and absurd sizes are
  * refused before anything walks the grid.
  */
 export function validateMap(src) {
   try {
-    return validateMapChecks(src);
+    const r = validateMapChecks(src),
+      bad = (src.entities ?? []).findIndex((e) => badSupply(e, src));
+    return bad < 0 ? r : { ...r, ok: false, errors: [...r.errors, `entity ${bad}: supply: true is for a prop that breaks, on a map with smash`] };
   } catch (e) {
     return { ok: false, errors: ['malformed map (' + (e && e.message ? e.message : e) + ')'] };
   }
@@ -1085,6 +1091,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
+      } else if (wn.startsWith('rang:')) {
+        if (!src.bell || !['taken', 'shot', 'quiet'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken, rang:shot or rang:quiet, on a map with a bell`);
       } else if (wn.startsWith('time:')) {
         if (!(Number(wn.slice(5)) >= 0)) err(`${tag}: bad time in '${wn}'`);
       } else if (wn.startsWith('after:')) {

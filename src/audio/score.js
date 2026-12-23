@@ -99,13 +99,78 @@ export const THEMES = {
             ['A2', 'E3', 'A3', 'C4'],
           ],
         },
+        {
+          // the answer, low
+          mel: [
+            ['D3', 2],
+            ['E3', 1],
+            ['F3', 1.5],
+            ['E3', 0.5],
+            ['D3', 1],
+            ['C3', 2],
+            ['D3', 1],
+            ['A2', 3],
+          ],
+          chords: [
+            ['D2', 'D3', 'F3', 'A3'],
+            ['Bb1', 'D3', 'F3', 'Bb3'],
+            ['C2', 'C3', 'E3', 'G3'],
+            ['A1', 'A2', 'E3', 'A3'],
+          ],
+          rest: 5,
+        },
+        {
+          // far off, a horn over the water
+          mel: [
+            ['D4', 1.5],
+            ['C4', 0.5],
+            ['A3', 1],
+            ['C4', 2],
+            ['B3', 1],
+            ['A3', 1],
+            ['G3', 1],
+            ['F3', 1],
+            ['E3', 3],
+          ],
+          chords: [
+            ['D2', 'D3', 'F3', 'A3'],
+            ['G2', 'G3', 'B3', 'D4'],
+            ['F2', 'F3', 'A3', 'C4'],
+            ['A1', 'A2', 'E3', 'A3'],
+          ],
+          voices: { mel: 'horn', melGain: 0.09 },
+          rest: 4,
+        },
+        {
+          // almost nothing: the harmonium breathes, three notes, and the harbour is heard
+          mel: [
+            [null, 4],
+            ['A3', 1],
+            ['F3', 1],
+            ['D3', 3],
+            [null, 3],
+          ],
+          chords: [
+            ['D2', 'D3', 'A3', 'D4'],
+            ['Bb1', 'D3', 'F3', 'Bb3'],
+            ['D2', 'D3', 'F3', 'A3'],
+            ['D2', 'D3', 'A3', 'D4'],
+          ],
+          rest: 9,
+        },
       ],
+      order: [0, 1, 4, 3, 2, 4, 1, 3, 0, 2, 4],
       rest: 2, // beats of breath between phrases
     },
     battle: {
       bpm: 126,
       meter: 4,
-      roots: ['D2', 'C2', 'F2', 'D2', 'Bb1', 'D2', 'G1', 'A1'],
+      // three sections of eight bars: the tune, its answer, and a riff that leaves the guns room; each fight comes in on the next one (music.js)
+      roots: [
+        ...['D2', 'C2', 'F2', 'D2', 'Bb1', 'D2', 'G1', 'A1'],
+        ...['Bb1', 'C2', 'D2', 'D2', 'G1', 'Bb1', 'A1', 'A1'],
+        ...['D2', 'D2', 'F2', 'C2', 'D2', 'D2', 'Bb1', 'A1'],
+      ],
       chords: {
         D2: ['D3', 'F3', 'A3'],
         C2: ['C3', 'E3', 'G3'],
@@ -146,6 +211,85 @@ export const THEMES = {
           ['G4', 2],
         ],
         [['A4', 4]],
+        // the answer
+        [
+          ['D4', 1.5],
+          ['F4', 0.5],
+          ['D4', 2],
+        ],
+        [
+          ['E4', 1.5],
+          ['G4', 0.5],
+          ['E4', 2],
+        ],
+        [
+          ['F4', 1],
+          ['E4', 1],
+          ['D4', 2],
+        ],
+        [
+          ['A3', 1],
+          ['D4', 3],
+        ],
+        [
+          ['G4', 1],
+          ['F4', 1],
+          ['D4', 2],
+        ],
+        [
+          ['F4', 1],
+          ['D4', 1],
+          ['Bb4', 2],
+        ],
+        [
+          ['A4', 1],
+          ['G4', 1],
+          ['E4', 2],
+        ],
+        [['C#4', 4]],
+        // the riff
+        [
+          ['D4', 0.5],
+          ['D4', 0.5],
+          ['F4', 1],
+          [null, 2],
+        ],
+        [
+          ['D4', 0.5],
+          ['D4', 0.5],
+          ['G4', 1],
+          [null, 1],
+          ['F4', 1],
+        ],
+        [
+          ['A4', 2],
+          [null, 2],
+        ],
+        [
+          ['G4', 1],
+          ['E4', 1],
+          [null, 2],
+        ],
+        [
+          ['D4', 0.5],
+          ['D4', 0.5],
+          ['F4', 1],
+          [null, 2],
+        ],
+        [
+          ['A4', 1],
+          ['G4', 1],
+          ['F4', 1],
+          ['E4', 1],
+        ],
+        [
+          ['D4', 2],
+          [null, 2],
+        ],
+        [
+          ['E4', 2],
+          ['C#4', 2],
+        ],
       ],
       bell: 'D2',
       killBell: 'A2',
@@ -901,9 +1045,10 @@ export const beatSeconds = (section) => 60 / section.bpm;
 
 /** CALM: every event of phrase `i` (beats from the phrase's start) and the phrase's length in beats */
 export function calmPhrase(theme, i) {
+  // (`order`: which phrase comes when, so a tune of a few phrases does not go round like a wheel; a phrase may have its own voices and its own rest)
   const C = THEMES[theme].calm,
-    P = C.phrases[i % C.phrases.length],
-    V = { mel: 'cello', pad: 'harmonium', melGain: 0.13, ...C.voices },
+    P = C.phrases[C.order ? C.order[i % C.order.length] : i % C.phrases.length],
+    V = { mel: 'cello', pad: 'harmonium', melGain: 0.13, ...C.voices, ...P.voices },
     ev = C.bell ? [{ at: 0, voice: 'bell', f: NOTE(C.bell), gain: 0.07, pan: -0.5 }] : [];
   P.chords.forEach((ch, b) =>
     ch.forEach((n, j) =>
@@ -917,12 +1062,12 @@ export function calmPhrase(theme, i) {
   let t = 0,
     prev = 0;
   for (const [n, b] of P.mel) {
-    const f = NOTE(n);
-    ev.push({ at: t, dur: b - 0.02, voice: V.mel, f, gain: V.melGain, pan: 0.15, vib: 16, glide: prev });
+    const f = n ? NOTE(n) : 0; // (null = the tune holds its breath)
+    if (f) ev.push({ at: t, dur: b - 0.02, voice: V.mel, f, gain: V.melGain, pan: 0.15, vib: 16, glide: prev });
     prev = f;
     t += b;
   }
-  return { events: ev, beats: P.chords.length * C.meter + C.rest };
+  return { events: ev, beats: P.chords.length * C.meter + (P.rest ?? C.rest) };
 }
 
 /** BATTLE, one beat: the drums and the bass of beat `q` of bar `bar` at `level` (beats from the beat's start) */
@@ -970,6 +1115,11 @@ export function battleBar(theme, bar, level, prevF = 0) {
   let t = 0,
     last = prevF;
   for (const [n, b] of B.lead[bar % B.lead.length]) {
+    if (!n) {
+      last = 0;
+      t += b;
+      continue;
+    }
     const f = NOTE(n);
     ev.push(
       { at: t, dur: b - 0.06, voice: 'brass', f, gain: 0.085, pan: -0.05, vib: 12, glide: last },

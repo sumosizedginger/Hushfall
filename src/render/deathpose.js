@@ -19,6 +19,17 @@ const loose = (J, k) => {
   for (let i = 0; J['tat' + i]; i++) mix(J['tat' + i], 'x', 0, k);
 };
 
+/** a creature that has a death of its own is still knocked off its feet and along the ground: only the rig's place, the hop returned */
+export function knocked(p, J) {
+  const T = clamp01(p.dead) * DIE_TIME,
+    { style, dist = 0, lx = 0, lz = 0 } = p.die,
+    a = clamp01(T / THROWN.air),
+    s = style === 'thrown' ? out(T / THROWN.slide) * dist : 0;
+  J.rig.position.x = lx * s;
+  J.rig.position.z = lz * s;
+  return style === 'thrown' ? 4 * THROWN.hop * a * (1 - a) : 0;
+}
+
 /** poses the dead rig; returns the hop (metres over the ground) for makeCreature to add after the grounder */
 export function deathPose(p, J) {
   const T = clamp01(p.dead) * DIE_TIME,
@@ -58,6 +69,7 @@ export function deathPose(p, J) {
       rest = clamp01((T - 0.68) / 0.2);
     rig.rotation.x = 1.42 * over - 0.05 * Math.sin(Math.PI * rest);
     rig.rotation.z = 0.3 * side * over;
+    loose(J, kneel);
     // the knees go: shins folded under, then they trail straight behind as the chest comes down
     mix(J.legA, 'x', -0.75 * (1 - over) + 0.05, kneel);
     mix(J.legB, 'x', -0.55 * (1 - over) - 0.35 * over, kneel);

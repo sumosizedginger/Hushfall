@@ -285,6 +285,7 @@ export class GameView {
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
     this.smash = map.smash ? new SmashFx(lvl, WATER_Y, () => this.rnd()) : null; // crates and casks come apart into their boards
     this.smash?.sync(world);
+    if (this.smash) this.smash.onFall = (x, z, c) => this.wallDust(x, z, c);
     this.decor = this.smash ? new Decor(lvl, map, this.smash, this.marks) : null; // shelves, signs, lamps: what the simulation does not know of
     if (this.decor) this.marks.lamps = (a, b) => this.decor.lampOn(a, b);
     this.sinking = lvl.sinkers?.length
@@ -1105,7 +1106,7 @@ export class GameView {
     this.tex.water_dusk.offset.x += dt * 0.0035;
     this.tex.water_dusk.offset.y += dt * 0.0022; // slow drift of the painted water
     if (this.lvl.podViews.size || w.kept) updatePods(this, w, w.time + alpha * TICK);
-    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK); // swings
+    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK, w.bell?.lean); // swings
     // the bell's ring of light, and the lamps it sets swinging (bellring.js, lightfield.js, quayworks.js)
     const bell = w.targets?.bell,
       hung = this.map.targets.find((t) => t.id === 'bell'), // (the world keeps when it rang; the map keeps where it hangs)
@@ -1619,7 +1620,7 @@ export class GameView {
         this.scene.remove(pf.m);
         this.puffs.splice(i, 1);
       } else {
-        pf.m.scale.setScalar(0.5 + 1.8 * k);
+        pf.m.scale.setScalar((0.5 + 1.8 * Math.max(0, k)) * (pf.big ?? 1));
         pf.m.position.y += dt * 0.35;
         if (k > 0.55) pf.m.scale.multiplyScalar(1 - (k - 0.55) / 0.45);
       }
@@ -2053,6 +2054,22 @@ export class GameView {
    * the place's light and grade (LOOKS in defs.js): the hemisphere, the sun, the post tint; also what the dev hook uses to try another look on the
    * same view
    */
+  /** a wall comes down: stone chips, and the dust of it rolling out on both sides */
+  wallDust(x, z) {
+    const near = Math.max(0, 1 - Math.hypot(x - this.cam.position.x, z - this.cam.position.z) / 14);
+    for (const h of [0.6, 1.5, 2.4]) {
+      this.impacts.burst('stone', x, h, z, 3);
+      this.impacts.burst('soft', x, h, z, 5);
+    }
+    for (let i = 0; i < 22; i++) {
+      const pf = new THREE.Mesh(this.puffGeo, this.puffMat);
+      pf.position.set(x + (this.rnd() - 0.5) * 2.4, 0.3 + this.rnd() * 2.6, z + (this.rnd() - 0.5) * 2.4);
+      this.scene.add(pf);
+      this.puffs.push({ m: pf, t: -0.12 * this.rnd(), max: 1.3 + this.rnd() * 1.1, big: 1.6 + 1.6 * this.rnd() });
+    }
+    this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.5 * near);
+    this.shakeT = Math.max(this.shakeT || 0, 0.35);
+  }
   /** look polish 7: a burst of light on the body a shot hit, on the side toward the eye, about two thirds of the way up (render only) */
   /** a blow landed on a live body: it flicks away from it, by how much of its health the blow took (render only) */
   flinch(e) {

@@ -60,7 +60,7 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/kills.test.js` | three deaths, the reel, the dropped bell; no lamp hangs from thin air | how a kill feels |
 | `tests/graphics-960.test.js` | shader names, numbers and geometry of the 960 pass | that a shader compiles: `node tools/dev/glsl-check.mjs [ID]` does that, without a browser |
 | `tests/lightfield.test.js` | the baked light is this map's and up to date; 14 s of the real view through a toll give no broken number | frame rate |
-| `tests/smash.test.js` | props, boats, decor, loot and bullet holes | speed when much breaks at once |
+| `tests/smash.test.js` | props, boats, decor, panes, the falling wall, supplies and bullet holes | speed when much breaks at once |
 | `tests/bugreport.test.js`, `tests/owner-reports-1222.test.js` | the F9 report and its inbox; the owner's first reports stay fixed | |
 | `node tools/dev/difficulty-ratio.mjs` | how hard Normal and Hard are against Easy, for a robot that dodges | how hard they are for a person: read the owner's `-play` records in `D:\Doom_bugs` |
 

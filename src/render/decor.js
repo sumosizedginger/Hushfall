@@ -20,6 +20,8 @@ export const DECOR = Object.freeze({
   whale: { hp: 70, family: 'stone' },
   clock: { hp: 45, family: 'metal' },
   lamp: { hp: 1, family: 'glass' },
+  pane: { hp: 1, family: 'glass' }, // one of the twelve in a window: every pellet takes one
+  sash: { hp: 70, family: 'wood' }, // and the bars between them
 });
 
 /** the names of a level's breakable things: { name: { id, kind, n (the way off the wall), light, swing } } */
@@ -72,7 +74,8 @@ export class Decor {
   }
   /** what is to be heard since the last call (main.js gives it to the ears and the captions) */
   heard() {
-    return this.said.splice(0);
+    let glass = 0;
+    return this.said.splice(0).filter((e) => e.kind !== 'pane' || glass++ < 2); // (nine panes of one volley are one crash)
   }
   /** where it is now: a hanging lamp moves */
   at(it) {
@@ -167,7 +170,7 @@ export class Decor {
       e = { i: it.id, kind: it.kind, x: it.n ? c[0] : pos[0], y: pos[1], z: it.n ? c[2] : pos[2], dx, dz, how };
     if (it.kind === 'lamp') this.dark(it, e);
     else {
-      const loose = this.smash.throw(null, { ...e, how: gone ? how : 'shot' }, gone ? 1 : this.smash.shed(Math.max(0, it.hp) / DECOR[it.kind].hp));
+      const loose = this.smash.throw(null, { ...e, how: it.kind === 'pane' ? 'pane' : gone ? how : 'shot' }, gone ? 1 : this.smash.shed(Math.max(0, it.hp) / DECOR[it.kind].hp));
       this.marks.holes.drop((o) => o.prop === it.id && (gone || loose.some((p) => p.mesh === o.mesh && p.ids.includes(o.vert))));
     }
     if (gone || how === 'blow') this.said.push({ type: 'decor_break', kind: it.kind, gone, x: c[0], y: c[1], z: c[2] });

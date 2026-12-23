@@ -53,9 +53,9 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 |---|---|---|---|
 | The bell and its pods: when it rings, the nearest pods open | `podbell.js` (the rule, `LAW`), `pods.js` (what hangs in them), `bells.js` | `quaybell.js`, `podmodels.js`, `podview.js`, `bellring.js` | Marrow Quay |
 | The Kept: your body hangs in a pod on the next try (memory only, never saved) | `podbell.js` `bodyOf`, `hangBody` | `keptview.js` | Marrow Quay |
-| Props that break, and what falls out | `smash.js`, `SMASH` and `LOOT` in `defs.js`, `drops.js` `maybeLoot` | `smashfx.js` | maps with `smash: true` |
+| Props that break, and what falls out | `smash.js`, `SMASH` in `defs.js`, `drops.js` `openSupply` (props with `supply: true`) | `smashfx.js` (`WRECK`: what stays lying), `crumble.js` (a cracked wall as stones) | maps with `smash: true` |
 | Boats that sink | `hulks.js` | `sinking.js` | maps with `smash: true` |
-| Shelves, signs, lamps, the whale | none: the simulation does not know them, so a loaded save finds them whole | `decor.js` | maps with `smash: true` |
+| Shelves, signs, lamps, window panes, the whale | none: the simulation does not know them, so a loaded save finds them whole | `decor.js` | maps with `smash: true` |
 | Bullet holes | none | `shotmarks.js`, `surfgrid.js`, `bulletholes.js` | every map |
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |

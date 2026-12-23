@@ -1,5 +1,6 @@
 // THE GREAT BELL as a thing in the sky (Marrow Quay): a landmark far above the walls that every gun can reach. A map lists it as `targets`:
-// { id, at: [cx, cz], y, r }. A shot only clanks off it: nobody brings it down (the owner, 2026-12-22; the end of the game may have a word on that).
+// { id, at: [cx, cz], y, r }. Nobody brings it down (the owner, 2026-12-22; the end of the game may have a word on that): a shot clanks off it,
+// and where the map has the law of the bell (podbell.js) it answers a shot by ringing.
 // What its ringing MEANS is podbell.js. Only a map that lists one carries `w.targets`, so every other world is byte for byte what it was.
 // A gun's own range does not apply, and a shot that has cleared the roofs flies over them: walls have no top in the simulation, because nothing else
 // in the game is aimed at from outside and above.
@@ -36,7 +37,7 @@ export function targetOnRay(w, x, y, z, f) {
   return best;
 }
 
-/** a shot reached it: a clank, and nothing else */
+/** a shot reached it: a clank (podbell.js hears it and may ring) */
 export function strikeTarget(w, t) {
   const s = w.targets[t.id];
   if (w.time - s.at < TARGET.gap) return;

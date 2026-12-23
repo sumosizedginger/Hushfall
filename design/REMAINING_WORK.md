@@ -6,21 +6,71 @@ One list of what stands between the game as it is and a store release. Each item
 
 Sources: `design/OPUS_HANDOFF.md` (sessions), `design/ASSESSMENT_2026-11-10.md` (the change list by id), `design/VISUAL_AWE_PLAN.md`, `design/RELEASE_QUALITY_PLAN.md` (phases 14 and 15), `design/COMMERCIAL_AND_USAGE_PLAN.md` (workstream M), and the top of `PRODUCTION_LOG.md`.
 
-## What is open now (2026-12-23; this list comes before the older ones below)
+## The list (2026-12-23; the only current one, it comes before everything below)
 
-The game on GitHub is 1.0.1. Everything since is only on the owner's computer, branch `quay-bell`, most of it not committed.
+New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything since is on the owner's computer, branch `quay-bell`, restore point `2004ae6`. **Round 1 is built (2026-12-23) and waits for the owner to play it. Rounds 2 to 6 are not started; each waits for the owner's go.**
 
-1. A commit as a restore point (the owner's word).
-2. Marrow Quay: is Easy too soft since props drop loot? And the wreckage that carpets the yard (PT-095).
-3. Merge the stuck-monster fix `ff1ed55` (`refs/heads/claude/vigorous-bhaskara-b8348b`) and rerun the maps it touches.
-4. C2M27 Fault Line: the sinking bridge that strands the player.
-5. The owner plays the other levels: all 67 have the new monsters and difficulty.
-6. Level 2 (C1E1M02) to Marrow Quay's standard: light, props, smashing. After Marrow Quay is finished.
-7. New bodies for the Zealot, Bulwark, Mender, Marksman, Acolyte and the other bosses.
-8. Firefox, a laptop and a phone at the new 960 default.
-9. One regeneration of the browser evidence, then a push (the owner's word for each). `design/DIFFICULTY_CURVE.md` is made from that evidence and shows the OLD difficulty until then.
+### Round 1: repairs, Marrow Quay (BUILT 2026-12-23, map version 17, not played yet)
+- [x] **The rope store** is a real little stone room with a roof, coils of rope and a lantern; its cracked wall comes down in stones when shot.
+- [x] **Torn pod skins** shrivel up out of the view.
+- [x] **Wreckage** clears itself in 3 to 7 seconds; a few pieces of each thing stay.
+- [x] **Supply crates:** 8 marked ones (cream straps, orange diamond) always leave what the player is shortest of; everything else breaks and leaves nothing.
+- [x] **Windows shatter**, pane by pane, with a lit gap behind and jagged bits left in the frame.
+- [x] **Hit marker:** bigger, open in the middle; white, gold for the head, steel for plate, big red for a kill.
+- [x] **The bell answers a shot** (then rests 9 s), leans back 1.8 s before it rings by itself, its light reaches each pod before the pod moves, and Ines says one line.
+- [x] **The key icon** is a key with its name.
+- [x] **Results:** "gold 2:30 · par 5:00"; LEAN counts drops too (levels with `smash`).
+- [x] **Dust** is soft and round.
+- [x] **Sound, first pass:** flare gun, shotgun, crates, the wall, pickups without chimes, less hiss outdoors, water against the quay, a longer tune. NOBODY HAS HEARD IT IN PLAY YET.
+- [x] The FERRY sign, the lifebuoys, slack Gaunt bodies (they used to end up lying in mid-air), foam where a boat goes down.
+- [ ] The owner plays it, and says what is still wrong.
 
-Ideas not built: explosive barrels ("later"), photo mode, more height in Marrow Quay, working pods on the 12 other levels that hang them as scenery.
+### Round 2: the magic, Marrow Quay
+- [ ] **The passenger counter:** a brass counter at the ferry gate reads 212; the first time Ines walks through it clicks to 213. Nobody explains it. The rebuilt harbour much later (C2M23) has the same counter, already at 213. (C2M23 already says "KEPT AS COPIES: 213"; Customs Hall says "212 received, 424 processed".)
+- [ ] **The bell shakes the world:** ripples, rattling chains, falling dust, trembling windows.
+
+### Round 3: more toys, Marrow Quay
+- [ ] **Things fall on enemies:** shoot the crane's cable and the cargo drops; a shot lamp falls.
+- [ ] **Explosive barrels** (the owner: "later").
+- [ ] **Hollow walls sound hollow** when hit or knocked: the Pilot's Log already says so.
+- [ ] **Monsters caught at their old jobs** before they notice the player: two or three to start.
+- [ ] **Your own body in the pod** turns its head to you before it comes out (small).
+- [ ] The owner's call: **more height** in the level (rafters, roofs, a crane walk). It changes the layout.
+
+### Round 4: before we leave Marrow Quay
+- [ ] The owner plays Easy again and says it is finished.
+- [ ] Merge the stuck-monster fix `ff1ed55` (`refs/heads/claude/vigorous-bhaskara-b8348b`) and rerun the levels it touches.
+
+### Round 5: the rest of the game
+- [ ] **Level 2 (C1E1M02 Customs Hall)** to Marrow Quay's standard: light, props, smashing, and one signature idea of its own (GPT's: automated counting). Then level by level.
+- [ ] **New bodies** for the monsters still in their old ones: Marksman, Bulwark, Zealot, Acolyte, Mender, Weeping Mother and the other bosses. The owner may try GPT on these: `design/GPT_MODELS_BRIEF.md`.
+- [ ] **The owner plays the other 67 levels:** all have the new monsters and difficulty, none has been played that way.
+- [ ] **C2M27 Fault Line:** the bridge that can strand the player (the one failing test).
+- [ ] **Working pods** on the 12 other levels that hang them as scenery.
+- [ ] **Mid-level saves** bring shelves, signs and lamps back whole.
+- [ ] **Sounds muffled by walls and doors** (the room echo exists, this does not).
+- [ ] **Photo mode.**
+
+### Round 6: before the public gets it
+- [ ] Firefox, a laptop, and the phone of the owner's mother, at the new 960 default.
+- [ ] One regeneration of the browser evidence (1.5 to 3 hours, the owner's named yes). It also brings `design/DIFFICULTY_CURVE.md` up to date.
+- [ ] README and new pictures for the new version, the release notes (draft in `design/store/RELEASE_NOTES.md`), then a push on the owner's word.
+
+### GPT's directive, phase by phase (`design/audits/GPT_LIVING_WORLD_2026-12-23.md`)
+| Phase | Verdict |
+|---|---|
+| 1 Living creatures | A small taste in round 3. The rest only if the owner loves it. |
+| 2 Resonance | Round 2. Its rule "shooting bells attracts creatures" was refused before; the owner now wants the quay bell shootable (round 1). |
+| 3 Connected destruction | Crane, lamps and barrels in round 3. NOT TAKEN for now: burst pipes, junction boxes, drifting boats, shots through cover. |
+| 4 Environmental storytelling | Taken as a habit for each level as we reach it, not as a separate job. |
+| 5 Harbour motion | Foam in round 1. NOT TAKEN for now: one wind for everything. Height is the owner's call (round 3). |
+| 6 Acoustics | Hollow walls in round 3, muffling in round 5. Echo by room exists. |
+| 7 Physical deaths | Mostly exists (three deaths by weapon, dropped bells). NOT TAKEN: injuries by body part. |
+| 8 Player memory | The body in the pod exists; the head turn is in round 3, pods elsewhere in round 5. |
+| 9 Signature discoveries | The passenger counter, round 2. The best idea in the document. |
+| 10 Identity for all 68 levels | One signature idea a level, when we reach it (round 5). |
+| 11 Photo mode | Round 5. |
+| 12 Performance and checks | Already how we work. |
 
 ## 0. Where the project stood on 2026-11-14
 

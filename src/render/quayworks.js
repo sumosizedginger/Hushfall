@@ -30,12 +30,24 @@ export const WORKS = Object.freeze({
     roofs: [
       { box: [8, 38, 24, 52], y: 4, rise: 3.4, axis: 'x', chimney: [21, 47], vane: true },
       { box: [34, 4, 58, 18], y: 4, rise: 3, axis: 'x', chimney: [38, 8] },
+      { box: [76, 2, 86, 13.9], y: 4, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
       { box: [66, 14, 94, 58], y: 4, rise: 4.6, axis: 'z', open: [27, 37], chimney: [86, 50] },
     ],
     heroes: [
       { kind: 'ship', at: [19, 2.56, 46.4], yaw: 0.7 },
       { kind: 'whale', at: [46.5, 3.3, 10.4], yaw: 0, len: 10.5 },
       { kind: 'clock', at: [82, 2.45, 41.99], yaw: Math.PI, r: 1.02 },
+    ],
+    // the rope store: coils on pegs, [the peg, the way off the wall, how long it hangs]
+    ropes: [
+      [[78, 2.05, 5.1], [1, 0], 0.62],
+      [[78, 2.2, 6.1], [1, 0], 0.78],
+      [[78, 1.95, 8.9], [1, 0], 0.55],
+      [[84, 2.15, 5.3], [-1, 0], 0.8],
+      [[84, 2.0, 6.5], [-1, 0], 0.6],
+      [[84, 2.2, 7.6], [-1, 0], 0.72],
+      [[79.1, 2.2, 4], [0, 1], 0.7],
+      [[83.1, 2.1, 4], [0, 1], 0.62],
     ],
     // on the stones of the yard, in metres (props_quay.js quayGround)
     ground: {
@@ -409,6 +421,24 @@ function clock(M, r) {
   return g;
 }
 
+/** a coil of rope over a peg, `L` metres long, facing +z: its turns slip past each other, one of them hitched round the middle */
+function coil(L, seed) {
+  const k = new Kit(),
+    hemp = [0xb89a62, 0xa0844e, 0x8f7a52][seed % 3];
+  k.bar('plain', [0, 0, -0.02], [0, 0.05, 0.2], 0.045, 0x3a2a20);
+  for (let i = 0; i < 5; i++) {
+    const w = 0.13 + 0.05 * chance(seed, i),
+      l = L * (0.88 + 0.22 * chance(i, seed)),
+      z = 0.05 + i * 0.027,
+      pts = Array.from({ length: 13 }, (_, q) => {
+        const a = (q / 12) * Math.PI * 2;
+        return [Math.sin(a) * w * (1 - 0.35 * Math.cos(a)) * 0.95 + 0.02 * (chance(i, q % 12) - 0.5), 0.03 - (l / 2) * (1 - Math.cos(a)), z];
+      });
+    k.tube('plain', pts, 0.021, (t) => new THREE.Color(hemp).multiplyScalar(0.8 + 0.45 * (Math.round(t * 34) % 2) - 0.08 * i).toArray(), 34, 5);
+  }
+  for (let i = 0; i < 3; i++) k.add('plain', new THREE.TorusGeometry(0.085, 0.022, 5, 10), hemp, [0, -L * 0.36 - i * 0.04, 0.105], [Math.PI / 2, 0.1 * (i - 1), 0], [1.25, 0.9, 1]);
+  return k.group();
+}
 /** a knee brace: a curved timber from the wall at head height up to the beam */
 function brace(M, x, z, n, top) {
   const s = new THREE.Shape(),
@@ -428,6 +458,76 @@ function brace(M, x, z, n, top) {
   return m;
 }
 
+// what is seen through a hole in a pane, from the sill up: the last light over the town, or a room with a lamp in it
+const OUTSIDE = [
+    [1.5, 0.86, 0.42],
+    [1.15, 0.5, 0.42],
+    [0.52, 0.27, 0.5],
+    [0.2, 0.15, 0.36],
+  ],
+  INSIDE = [
+    [0.05, 0.03, 0.04],
+    [0.13, 0.07, 0.05],
+    [0.5, 0.25, 0.09],
+    [0.24, 0.11, 0.06],
+  ];
+/** glass put together from shards that cannot be told from a whole pane until it breaks: the loose ones, and those the putty keeps */
+function shards(x0, y0, x1, y1, seed) {
+  const j = (a, b, k) => a + (b - a) * (0.28 + 0.44 * chance(seed, k)),
+    rim = [
+      [x0, y0],
+      [j(x0, x1, 1), y0],
+      [x1, y0],
+      [x1, j(y0, y1, 2)],
+      [x1, y1],
+      [j(x0, x1, 3), y1],
+      [x0, y1],
+      [x0, j(y0, y1, 4)],
+    ],
+    c = [j(x0, x1, 5), j(y0, y1, 6)],
+    mid = rim.map((p, i) => p.map((v, k) => v + (c[k] - v) * (0.3 + 0.4 * chance(seed + i, 7 + k)))),
+    loose = [],
+    kept = [];
+  rim.forEach((p, i) => {
+    const q = (i + 1) % rim.length,
+      stays = chance(seed * 3 + i, 9) < 0.55;
+    loose.push(mid[i], mid[q], c);
+    (stays ? kept : loose).push(p, rim[q], mid[i]); // a tooth
+    loose.push(rim[q], mid[q], mid[i]);
+  });
+  return [loose, kept];
+}
+const flat = (pts, z, mat, color = [1, 1, 1]) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(([x, y]) => [x, y, z]), 3)); // prettier-ignore
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pts.flatMap(() => [0, 0, 1]), 3)); // prettier-ignore
+  g.setAttribute('color', new THREE.Float32BufferAttribute(pts.flatMap(() => color), 3)); // prettier-ignore
+  return new THREE.Mesh(g, mat);
+};
+/** the panes of one window into `g`, with what lies behind them */
+function glaze(g, w, glass, sky, view, nth, out) {
+  const back = new THREE.PlaneGeometry(w.w, w.h, 1, view.length - 1),
+    at = back.attributes.position,
+    col = [];
+  for (let i = 0; i < at.count; i++) col.push(...view[Math.round((at.getY(i) / w.h + 0.5) * (view.length - 1))]);
+  back.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const b = new THREE.Mesh(back, sky);
+  b.position.z = 0.012;
+  g.add(b);
+  const [nx, ny] = WINDOW.bars,
+    set = { panes: [], bars: [], n: [w.n[0], w.n[2]] };
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const [loose, kept] = shards((i / nx - 0.5) * w.w, (j / ny - 0.5) * w.h, ((i + 1) / nx - 0.5) * w.w, ((j + 1) / ny - 0.5) * w.h, nth * 13 + i * 5 + j),
+        p = flat(loose, 0.045, glass);
+      p.userData.shards = true;
+      set.panes.push(p);
+      g.add(p);
+      if (kept.length) g.add(flat(kept, 0.045, glass));
+    }
+  out.push(set);
+  return set;
+}
 const SWAY = `
   float wv = position.y * uWind;
   transformed.z += sin(uTime * 3.1 + instanceMatrix[3].x * 1.3 + instanceMatrix[3].z) * wv * 0.55;
@@ -452,37 +552,45 @@ export function buildWorks(map, T, { fade = true } = {}) {
     hull: lam({ color: 0xb4623a, emissive: 0x24100a, side: THREE.DoubleSide }),
     sail: lam({ color: 0xf4e8cc, emissive: 0x2a2018, side: THREE.DoubleSide }),
     face: new THREE.MeshBasicMaterial({ color: 0xe8a860 }),
-    glass: new THREE.MeshBasicMaterial({ color: new THREE.Color(...W.sun.color).multiplyScalar(1.5) }),
+    glass: new THREE.MeshBasicMaterial({ color: new THREE.Color(...W.sun.color).multiplyScalar(1.5), vertexColors: true, side: THREE.DoubleSide }),
+    lamplit: new THREE.MeshBasicMaterial({ color: 0xe8a860, vertexColors: true, side: THREE.DoubleSide }),
+    sky: new THREE.MeshBasicMaterial({ vertexColors: true }),
   };
-  M.glass.userData.window = true;
-  for (const w of windows) {
+  M.glass.userData.window = M.lamplit.userData.window = true;
+  M.sky.userData.sky = true;
+  const glazing = [];
+  windows.forEach((w, nth) => {
     const g = new THREE.Group(),
       F = WINDOW.frame,
       P = WINDOW.proud;
     g.position.set(...w.p);
     g.rotation.y = Math.atan2(w.n[0], w.n[2]);
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w.w, w.h), M.glass);
-    pane.position.z = 0.02;
-    g.add(pane);
+    const inner = glaze(g, w, M.glass, M.sky, OUTSIDE, nth, glazing);
     for (const s of [-1, 1])
       g.add(
         slab(F, w.h + F * 2, P * 2, M.timber, s * (w.w / 2 + F / 2), 0, 0),
         slab(w.w + F * 4, F * (s < 0 ? 1.4 : 1), P * (s < 0 ? 4 : 2.6), M.timber, 0, s * (w.h / 2 + F / 2), 0),
       );
     const [a, b] = WINDOW.bars;
-    for (let i = 1; i < a; i++) g.add(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.04));
-    for (let i = 1; i < b; i++) g.add(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.04));
-    still.add(g);
+    const barred = (to, set) => {
+      for (let i = 1; i < a; i++) set.bars.push(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.045));
+      for (let i = 1; i < b; i++) set.bars.push(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.045));
+      to.add(...set.bars);
+    };
     // from outside: the same window, lamplight behind it, in the wall's other face
     const S = map.cell;
     if (map.kind(w.cell[0] - w.n[0], w.cell[1] - w.n[2]) === 'outdoor') {
-      const o = g.clone();
+      const o = new THREE.Group();
+      for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
       o.position.set(w.p[0] - w.n[0] * S, w.p[1], w.p[2] - w.n[2] * S);
-      o.rotation.y += Math.PI;
-      o.children[0].material = M.face;
+      o.rotation.y = g.rotation.y + Math.PI;
+      glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, M.sky, INSIDE, nth + 50, glazing);
+      barred(o, glazing.at(-1));
       still.add(o);
     }
-  }
+    barred(g, inner);
+    still.add(g);
+  });
   for (const B of W.braces) {
     const dx = B.to[0] - B.at[0],
       dz = B.to[1] - B.at[1],
@@ -516,6 +624,14 @@ export function buildWorks(map, T, { fade = true } = {}) {
         const c = new THREE.Vector3(x, 0.1, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), H.yaw).add(m.position);
         still.add(beam(c.toArray(), [c.x, map.ceilingAt(Math.floor(c.x / map.cell), Math.floor(c.z / map.cell)) + 0.9, c.z], 0.014, M.dark));
       }
+  }
+  const ropes = [];
+  for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {
+    const o = coil(L, i);
+    o.position.set(...p);
+    o.rotation.y = Math.atan2(n[0], n[1]);
+    ropes.push({ o, n });
+    still.add(o);
   }
   // bunting: a cord that sags and small flags that blow in the wind
   const flags = [];
@@ -563,6 +679,8 @@ export function buildWorks(map, T, { fade = true } = {}) {
     still,
     live,
     windows,
+    glazing,
+    ropes,
     sun: W.sun,
     busy: new Set([
       ...windows.map((w) => w.cell.join()),
@@ -578,6 +696,19 @@ export function buildWorks(map, T, { fade = true } = {}) {
   };
 }
 
+/** a soft round speck (a point is a hard square otherwise) */
+function speck() {
+  const n = 16,
+    d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const r = Math.hypot((i % n) - 7.5, Math.floor(i / n) - 7.5) / 7.5,
+      k = Math.round(255 * Math.max(0, 1 - r) ** 1.4);
+    d.set([k, k, k, k], i * 4);
+  }
+  const t = new THREE.DataTexture(d, n, n);
+  t.needsUpdate = true;
+  return t;
+}
 function air(windows, sun, uniforms) {
   const pos = [],
     col = [],
@@ -611,7 +742,7 @@ function air(windows, sun, uniforms) {
   sheet.renderOrder = 3;
   const dg = new THREE.BufferGeometry();
   dg.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
-  const pts = new THREE.Points(dg, new THREE.PointsMaterial({ ...add, color: new THREE.Color(...c).multiplyScalar(0.55), size: 0.035 }));
+  const pts = new THREE.Points(dg, new THREE.PointsMaterial({ ...add, color: new THREE.Color(...c).multiplyScalar(0.55), size: 0.05, map: speck() }));
   pts.material.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader

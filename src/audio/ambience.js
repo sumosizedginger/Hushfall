@@ -63,11 +63,15 @@ export class Ambience {
     lfo(0.11, 260, wf.frequency);
     const wg = ctx.createGain();
     wg.gain.value = 0.6;
-    lfo(0.17, 0.25, wg.gain);
+    lfo(0.17, 0.3, wg.gain);
+    lfo(0.071, 0.24, wg.gain); // gusts, with near silence between them
     loop(wf, wg);
     wg.disconnect();
-    wg.connect(this.windGain);
-    const lf = f('lowpass', 420, 0.5),
+    // (the noise has no top: what is left over about 1 kHz is heard as tape hiss, not as wind)
+    const top = f('lowpass', 780, 0.5);
+    wg.connect(top);
+    top.connect(this.windGain);
+    const lf = f('lowpass', 260, 0.5),
       lgn = ctx.createGain();
     lgn.gain.value = 0.35;
     lfo(0.23, 0.3, lgn.gain);
@@ -93,7 +97,7 @@ export class Ambience {
   update({ interior = 1, hush = 0, level = 1 }) {
     const t = this.ctx.currentTime;
     this.roomGain.gain.setTargetAtTime(0.16 * interior * level, t, 0.6);
-    this.windGain.gain.setTargetAtTime(0.13 * (1 - interior) * level, t, 0.6);
+    this.windGain.gain.setTargetAtTime(0.12 * (1 - interior) * level, t, 0.6);
     this.hushGain.gain.setTargetAtTime(0.035 * hush * level, t, 0.8);
   }
 }

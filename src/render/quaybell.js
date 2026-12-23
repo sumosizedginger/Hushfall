@@ -1,6 +1,7 @@
 // The great bell of Marrow Quay: the tower that stands over the yard, and how its bell swings when it rings and shivers when it is shot. The simulation
 // owns WHEN (w.targets, src/engine/podbell.js and bells.js); this file only draws it.
 import * as THREE from 'three';
+import { LAW } from '../engine/podbell.js';
 import { atlas } from './atlasuv.js';
 
 export const BELL = {
@@ -10,12 +11,17 @@ export const BELL = {
   look: 2.8, // seconds every head stays up after it rings
 };
 
-/** how far it swings at a time, in radians: a ring is a long swing, a shot only makes it shiver */
-export function bellSwing(s, time) {
+/**
+ * how far it swings at a time, in radians: a ring is a long swing, a shot only makes it shiver. `lean`: when it began to draw back for a ring of the quiet
+ * (podbell.js), or null: slowly away, and through the middle as it strikes
+ */
+export function bellSwing(s, time, lean = null) {
   const ring = time - s.toll,
     shot = time - s.at,
     a = ring >= 0 && ring < 9 ? 0.42 * Math.exp(-ring * 0.45) * Math.sin(ring * 2.5) : 0;
-  return a + (shot >= 0 && shot < 2 ? 0.035 * Math.exp(-shot * 3) * Math.sin(shot * 30) : 0);
+  const back = lean == null ? 0 : Math.min(1, Math.max(0, (time - lean) / LAW.lead)),
+    pull = -0.34 * back * Math.sin(Math.PI * back);
+  return a + pull + (shot >= 0 && shot < 2 ? 0.035 * Math.exp(-shot * 3) * Math.sin(shot * 30) : 0);
 }
 
 const keep = (m) => ((m.userData.keep = true), m);
@@ -79,7 +85,7 @@ export function lookUp(s, time) {
 }
 
 /** once a frame: put the bell where the simulation says it is */
-export function updateQuayBell(b, s, time) {
-  b.pivot.rotation.x = bellSwing(s, time);
+export function updateQuayBell(b, s, time, lean = null) {
+  b.pivot.rotation.x = bellSwing(s, time, lean);
   b.lamp.scale.setScalar(1 + 0.16 * Math.sin(time * 1.7) + 0.9 * Math.exp(-Math.max(0, time - s.toll) * 2.2));
 }

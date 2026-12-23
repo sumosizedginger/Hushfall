@@ -4,12 +4,13 @@
 
 ### New
 - **Marrow Quay, rebuilt.** A harbour with a ferry, a town and a lighthouse, real bounced light, and a bell that opens pods full of trouble.
-- **Smash it.** On Marrow Quay crates, barrels, shelves, signs and lamps break, boats sink, and some of it drops health or armour.
+- **Smash it.** On Marrow Quay crates, barrels, shelves, signs and lamps break, boats sink, and windows shatter pane by pane. Crates with cream straps and an orange diamond always hold something.
 - **Bullet holes** that suit brick, wood, metal and glass, on every level.
 - **New bodies** for eight monsters, and deaths that depend on how you killed them.
 - **A bug button.** F9 takes a picture and a note.
 
 ### Changed
+- **Louder, dirtier guns**, a longer harbour tune that no longer starts over after every fight, and a hit marker you can see.
 - **Quick load is now F6.** F9 is the bug button.
 - Monsters can hit a player who keeps moving. Normal and Hard are set against Easy: about one and a half times and twice as hard.
 - The picture is sharper by default (960). A slow machine steps down by itself.

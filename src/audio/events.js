@@ -177,7 +177,7 @@ export function soundsForEvent(e) {
       if (!e.gone) return [{ id: 'phys_hit', pos: at(e), gain: 0.7 }];
       return [
         {
-          id: { lamp: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ?? 'crate_burst',
+          id: { lamp: 'glass_burst', pane: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ?? 'crate_burst',
           pos: at(e),
         },
       ];
@@ -211,6 +211,7 @@ export function soundsForEvent(e) {
       return [{ id: 'pickup_ammo' }, { id: 'pump', delay: 0.15 }];
     case 'door_open':
       // a breathing gate sighs all the time: quieter than a door somebody opened
+      if (e.cracked) return [{ id: 'wall_fall', pos: at(e) }];
       return [{ id: e.breath ? 'gate_in' : 'door_open', pos: at(e), ...(e.breath ? { gain: 0.6 } : {}) }];
     case 'door_close':
       return [{ id: e.breath ? 'gate_out' : 'door_close', pos: at(e), ...(e.breath ? { gain: 0.6 } : {}) }];
@@ -415,7 +416,9 @@ export function soundsForEvent(e) {
     case 'bell_toll':
       return [{ id: 'great_toll', gain: 0.8 }];
     case 'bell_clank':
-      return [{ id: 'great_clank' }]; // a shot off it: it does not care
+      return [{ id: 'great_clank' }]; // a shot off it: with the toll on top when it answers
+    case 'bell_lean':
+      return [{ id: 'great_creak' }]; // it draws back: a ring is coming
     case 'cue':
       return [{ id: e.name ?? 'bell_strike' }]; // a map's `{ sound: name }` action (script.js)
     case 'tremor':

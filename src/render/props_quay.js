@@ -213,21 +213,46 @@ function packing(k, s, kind, seed) {
   for (let i = 0; i < 5; i++)
     k.box('wood', s - 0.05, 0.03, (s - 0.06) / 5 - 0.018, tone(WOOD, 1.5 + 0.8 * chance(seed + i, 9)), [0, s - 0.022, ((i - 2) * (s - 0.06)) / 5]);
 }
-export function quayCrate(tex, seed = 0) {
+/**
+ * THE PAINT THAT MEANS SUPPLIES (drops.js openSupply): two broad cream straps over the case with an orange lozenge where they cross, on every side and on the
+ * lid; a cask wears the same in a band. Nothing else in the level is painted so, and every one of them pays.
+ */
+const CREAM = 0xf8ecd0,
+  SIGNAL = 0xff6a14;
+function supplyMark(k, s) {
+  const e = s / 2 + 0.026,
+    lozenge = (p, r) => {
+      k.box('plain', 0.4 * s, 0.4 * s, 0.022, tone(0x1c1a22, 1), p, r);
+      k.box('plain', 0.32 * s, 0.32 * s, 0.034, tone(SIGNAL, 1.75), p, r);
+    };
+  for (let f = 0; f < 4; f++) {
+    const a = (f * Math.PI) / 2,
+      at = (y, z = e) => [z * Math.sin(a), y, z * Math.cos(a)];
+    k.box('plain', 0.2 * s, s * 0.985, 0.02, tone(CREAM, 1.35), at(s / 2), [0, a, 0]);
+    k.box('plain', s * 1.05, 0.2 * s, 0.02, tone(CREAM, 1.35), at(s / 2, e + 0.004), [0, a, 0]);
+    lozenge(at(s / 2, e + 0.016), [0, a, Math.PI / 4]);
+  }
+  k.box('plain', 0.2 * s, 0.02, s * 1.04, tone(CREAM, 1.5), [0, s + 0.004, 0]);
+  k.box('plain', s * 1.04, 0.02, 0.2 * s, tone(CREAM, 1.5), [0, s + 0.008, 0]);
+  lozenge([0, s + 0.02, 0], [Math.PI / 2, 0, Math.PI / 4]);
+}
+export function quayCrate(tex, seed = 0, supply = false) {
   const k = new Kit(tex);
   k.shade = grime;
-  packing(k, 1.1, Math.floor(chance(seed, 4) * 3), seed);
+  packing(k, 1.1, supply ? 0 : Math.floor(chance(seed, 4) * 3), seed);
+  if (supply) supplyMark(k, 1.1);
   return k.group();
 }
 /** two cases, the upper one smaller and turned; now and then a coil of rope or a thrown sheet on top */
-export function quayCrates(tex, seed = 0) {
+export function quayCrates(tex, seed = 0, supply = false) {
   const k = new Kit(tex),
     kind = Math.floor(chance(seed, 4) * 3);
   k.shade = grime;
   packing(k, 1.1, kind, seed);
   k.place([0.08, 1.1, -0.05], [0, 0.35, 0]);
-  packing(k, 0.98, (kind + 1) % 3, seed + 5);
-  if (chance(seed, 8) < 0.5) {
+  packing(k, 0.98, supply ? 0 : (kind + 1) % 3, seed + 5);
+  if (supply) supplyMark(k, 0.98);
+  else if (chance(seed, 8) < 0.5) {
     // an old sheet thrown over a corner of it
     const c = [0x6a6a52, 0x4c5a5e][seed % 2];
     k.sheet(
@@ -289,11 +314,21 @@ function cask(k, seed, wet = 0) {
   k.add('plain', new THREE.CylinderGeometry(0.3, 0.3, 0.01, 20), DARK, [0, 0.925, 0]);
   k.add('plain', new THREE.CylinderGeometry(0.035, 0.03, 0.05, 7), 0x9a7a4a, [0.12, 0.97, 0.05]);
 }
-export function quayBarrel(tex, seed = 0) {
+export function quayBarrel(tex, seed = 0, supply = false) {
   const k = new Kit(tex);
   k.shade = grime;
   k.place([0, 0, 0], [0, seed * 1.3, 0]);
   cask(k, seed, chance(seed, 6) < 0.4 ? 1 : 0);
+  if (supply) {
+    const ring = (y, h, c, out) => k.add('plain', new THREE.CylinderGeometry(0.41 + out, 0.41 + out, h, 24, 1, true), tone(c, c === SIGNAL ? 1.75 : 1.35), [0, y, 0]);
+    ring(0.5, 0.34, CREAM, 0);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      k.box('plain', 0.25, 0.25, 0.03, tone(0x1c1a22, 1), [Math.sin(a) * 0.412, 0.5, Math.cos(a) * 0.412], [0, a, Math.PI / 4]);
+      k.box('plain', 0.2, 0.2, 0.045, tone(SIGNAL, 1.75), [Math.sin(a) * 0.415, 0.5, Math.cos(a) * 0.415], [0, a, Math.PI / 4]);
+    }
+    k.add('plain', new THREE.CylinderGeometry(0.21, 0.21, 0.02, 4), tone(SIGNAL, 1.75), [0, 0.975, 0]);
+  }
   return k.group();
 }
 

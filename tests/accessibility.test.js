@@ -94,7 +94,7 @@ test('the shell wires it: the controls, the captions element, the key letters, t
     ui = read('src/game/ui.js'),
     main = read('src/game/main.js');
   for (const id of ['set-textsize', 'set-reducedmotion', 'set-captions', 'captions', 'difficulty-note']) assert.ok(html.includes(`id="${id}"`), id);
-  assert.ok(html.includes('body.ui-large') && html.includes('body.ui-larger') && html.includes('#hud-keys i::after'));
+  assert.ok(html.includes('body.ui-large') && html.includes('body.ui-larger') && html.includes('#hud-keys small'));
   assert.ok(
     ui.includes("setSetting('textSize'") &&
       ui.includes("setSetting('reducedMotion'") &&

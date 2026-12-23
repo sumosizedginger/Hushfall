@@ -75,12 +75,13 @@ export function rankFor(end, par) {
   return { rank, score, parts: { kills, time, secrets } };
 }
 /**
- * LEAN: finished on a third or less of the supplies the level offers (`items` counts what lay in the level, never what a creature dropped). Pride only:
+ * LEAN: finished on a third or less of the supplies the level offers, counting what fell out of crates and bodies too (`drops`, where a map keeps it). Pride only:
  * it is not in the score, so nobody is punished for picking up a medkit. null, or { items, total }
  */
 export function leanRun(end) {
-  const total = end.total?.items ?? 0;
-  return total >= 4 && end.items * 3 <= total ? { items: end.items, total } : null;
+  const total = end.total?.items ?? 0,
+    items = end.items + (end.drops ?? 0);
+  return total >= 4 && items * 3 <= total ? { items, total } : null;
 }
 /** what cost the most of the score, in one line for the results screen; '' when the rank is already S. `par` in seconds */
 export function rankAdvice(result, par, fmt = (s) => s + ' s') {
@@ -89,7 +90,7 @@ export function rankAdvice(result, par, fmt = (s) => s + ' s') {
     w = secrets === null ? RANK.weights.noSecrets : RANK.weights.withSecrets,
     lost = [
       [w.kills * (1 - kills), 'Most of what you lost: creatures left alive.'],
-      [w.time * (1 - time), `Most of what you lost: time. Full marks under ${fmt((par ?? 0) * RANK.time[0][0])}.`],
+      [w.time * (1 - time), `Most of what you lost: time. The gold time is ${fmt((par ?? 0) * RANK.time[0][0])}.`],
       [secrets === null ? 0 : RANK.weights.withSecrets.secrets * (1 - secrets), 'Most of what you lost: a secret not found.'],
     ].sort((a, b) => Number(b[0]) - Number(a[0]))[0];
   return Number(lost[0]) > 0 ? String(lost[1]) : '';

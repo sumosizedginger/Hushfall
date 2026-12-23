@@ -122,7 +122,7 @@ test('the score: notes, spectra and every event of the harbour theme are finite;
   for (let i = 0; i < T.calm.phrases.length; i++) {
     const { events, beats } = calmPhrase('harbour', i);
     assert.ok(events.every(finite) && beats > 0);
-    assert.ok(events.some((e) => e.voice === 'cello'));
+    assert.ok(events.some((e) => e.voice === 'cello' || e.voice === 'horn')); // (one phrase is a horn over the water)
   }
   const count = (lv) => {
     let n = 0;
@@ -364,6 +364,31 @@ test('the real audio engine drives the real music on Marrow Quay without throwin
   assert.ok(a.intensity.level >= 2, "four after you at arm's length is a fight: " + a.intensity.level);
   a.newLevel();
   assert.equal(a.music.mode, 'calm');
+});
+
+test('the harbour does not go round like a wheel: over two minutes of calm before it repeats, and a second fight comes in on another section', () => {
+  const C = THEMES.harbour.calm,
+    B = THEMES.harbour.battle;
+  assert.deepEqual(new Set(C.order), new Set(C.phrases.keys()), 'every phrase is used');
+  assert.ok(C.order.every((p, i) => p !== C.order[(i + 1) % C.order.length]), 'never the same one twice running');
+  const loop = C.order.reduce((s, _, i) => s + calmPhrase('harbour', i).beats * beatSeconds(C), 0);
+  assert.ok(loop > 120, loop + ' s');
+  assert.equal(B.roots.length, B.lead.length, 'the tune stays over its own chords');
+  assert.equal(B.lead.length % 8, 0);
+  const ctx = strictCtx(),
+    m = new Music(ctx, { connect() {} }),
+    came = [];
+  m.setTheme('harbour');
+  let was = 'calm';
+  for (let t = 0; t < 60; t = +(t + 0.05).toFixed(2)) {
+    ctx.currentTime = t;
+    m.setLevel(t % 20 > 8 && t % 20 < 12 ? 2 : 0);
+    m.tick();
+    if (m.mode !== was && m.mode === 'battle') came.push(m.bar0 % B.lead.length);
+    was = m.mode;
+  }
+  assert.deepEqual(came, [0, 8, 16]);
+  assert.ok(m.phraseI > 1, 'the calm tune went on, it did not start over');
 });
 
 test('every theme: its calm phrases fill their bars, every battle bar of the tune is one bar long, every event is finite, and the real player plays it against a strict context', () => {
