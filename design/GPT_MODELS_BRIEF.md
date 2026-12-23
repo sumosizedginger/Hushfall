@@ -89,7 +89,7 @@ Still in their old bodies, most useful first. "Levels" counts the levels that us
 | Graft-Mother (boss) | `graftmother` | 1 | C1E2M08 | 4.2 m |
 | Hive Cantor (boss) | `hivecantor` | 1 | C2M24 | 3.9 m |
 | Sub-Cantor | `subcantor` | 1 | C2M16 | 3.8 m |
-| Resonant | `resonant` | 3 | C2M21 | 2.55 m |
+| Resonant (a man chained to a gong) | `resonant` | 3 | C2M21 | 2.55 m |
 | Brood Vat, Reed, Seal, Bell node, Cradle feeder, Root anchor, Vael civilian | same names | few | | |
 
 Already redesigned, and the quality bar: Tollbearer, Bellhand, Gaunt, Drone-Gill, Chorister, Sexton, Warden-Graft, Cantor. Only touch these if the owner asks.

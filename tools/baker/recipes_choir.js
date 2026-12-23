@@ -1135,9 +1135,13 @@ const KINDS = {
         ],
       }),
       amber: cell({
-        grad: ['#ffd070', '#c4781c'],
-        blots: [{ cols: ['#ffe8a0', '#e8a030'], n: 3, r: [6, 12], a: 200 }],
-        marks: [{ col: '#6a3a08', wt: 1.5, n: 3, dir: 'v', len: [12, 26] }],
+        // velvet gone the colour of a lamp, darned
+        grad: ['#ffb23e', '#d2601a'],
+        blots: [{ cols: ['#ffc65c', '#e07c22'], n: 6, r: [4, 8], a: 110 }],
+        marks: [
+          { col: '#8a3408', wt: 1.4, n: 6, dir: 'v', len: [8, 18] },
+          { col: '#ffe0a0', wt: 1.1, n: 5, dir: 'd', len: [4, 9] },
+        ],
       }),
       bone: BONE(0.02),
       bronze: BRONZE(),
@@ -1214,7 +1218,20 @@ const KINDS = {
         blots: [{ cols: ['#5a3e44', '#2c2420'], n: 3, r: [6, 11], a: 190 }],
         marks: [{ col: '#1c1612', wt: 1.5, n: 5, dir: 'v', len: [12, 28] }],
       }),
-      flesh: FLESH('#b4584e', '#6a2a28', '#ecd2bc'),
+      // the gong: beaten bronze, the rings of the lathe still in it (across = round the gong, up = towards the middle)
+      gong: cell({
+        grad: ['#f0b85a', '#b8742a'],
+        blots: [{ cols: ['#ffd98a', '#8e5a20'], n: 7, r: [3, 6], a: 130 }],
+        marks: [
+          { col: '#5a300e', wt: 1.5, n: 4, dir: 'h' },
+          { col: '#ffe6a4', wt: 1.1, n: 3, dir: 'h' },
+        ],
+      }),
+      gongDk: cell({
+        grad: ['#c07e34', '#6a3a14'],
+        blots: [{ cols: ['#4e2a10', '#e0a050'], n: 6, r: [3, 7], a: 150 }],
+        marks: [{ col: '#2c1406', wt: 1.6, n: 4, dir: 'h' }],
+      }),
       wrap: cell({
         grad: ['#a05a34', '#3e1c10'],
         marks: [
@@ -1250,7 +1267,13 @@ const KINDS = {
         ],
       }),
       skinDk: cell({ grad: ['#c4aa9c', '#7a6258'], marks: [{ col: '#5a3a3e', wt: 1.5, n: 5, dir: 'v', len: [14, 34] }] }),
-      flesh: FLESH('#b85868', '#6a2432', '#f0d4c8'),
+      stripe: cell({
+        grad: ['#f0a838', '#b4641c'],
+        marks: [
+          { col: '#4a1c0a', wt: 1.5, n: 5, dir: 'v', len: [8, 20] },
+          { col: '#ffdc90', wt: 1.2, n: 4, dir: 'v', len: [8, 18] },
+        ],
+      }),
       nerve: cell({
         grad: ['#c04460', '#6a1830'],
         marks: [

@@ -53,9 +53,9 @@ export const CHOIR_CELLS = {
   // the conductor of one district, an afraid one, in the grey-green of a robe that has been washed too often
   subcantor: ['skin', 'robe', 'robeDk', 'sash', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'verd', 'wood', 'woodDk'],
   // three Tollbearers fused at the hip, bound in rust-brown hide, a ring of bells welded round the waist
-  resonant: ['skin', 'skinDk', 'flesh', 'wrap', 'wrapDk', 'bone', 'bronze', 'bronzeDk', 'rope', 'verd', 'iron', 'mouth'],
+  resonant: ['skin', 'skinDk', 'gong', 'wrap', 'wrapDk', 'bone', 'bronze', 'bronzeDk', 'rope', 'verd', 'iron', 'mouth', 'gongDk'],
   // the conductor of the Hive: throat-pale, a crest of nerves, no coat
-  hivecantor: ['skin', 'skinDk', 'flesh', 'nerve', 'nerveDk', 'bone', 'bronze', 'bronzeDk', 'shroud', 'iron', 'mouth', 'amber'],
+  hivecantor: ['skin', 'skinDk', 'stripe', 'nerve', 'nerveDk', 'bone', 'bronze', 'bronzeDk', 'shroud', 'iron', 'mouth', 'amber'],
   // the Bell's clapper: bronze wrapped in black root, a heart that glows through a split
   rootbell: ['bronze', 'bronzeDk', 'verd', 'root', 'rootDk', 'chain', 'heart', 'crack', 'bone', 'iron'],
   rootanchor: ['root', 'rootDk', 'stone', 'bronze', 'bronzeDk', 'bone', 'verd', 'heart'], // one of the four root anchors that pin the clapper's chain

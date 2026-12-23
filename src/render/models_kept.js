@@ -571,95 +571,67 @@ export function zealot(tex) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ CANTOR ACOLYTE (a tall choirboy
-// with organ pipes for a ribcage)
+// ------------------------------------------------------------------------------------------------------------------ CANTOR ACOLYTE (a stretched
+// choirboy with a halo of organ pipes)
 /**
- * They needed a tenor and they had a boy, so they pulled him until he was tall enough and opened his chest for the pipes. He still wears the ruff. He
- * never stops singing; while he does, those around him are hard to hurt (the ward is a ring on the floor, drawn by the view). When he fills his
- * lungs the pipes light one after another from the short to the tall, his head goes back, and then the note arrives.
+ * They needed a tenor and they had a boy, so they pulled him until he was tall enough, and where a saint has rays they gave him pipes: nine of them,
+ * standing out round his head from an iron collar. He still wears the surplice and the ruff, and his hands are still together. He never stops singing;
+ * while he does, those around him are hard to hurt (the ward is a ring on the floor, drawn by the view). When he fills his lungs the pipes light from
+ * the two lowest up to the one over his head, his arms open, and then the note arrives.
  */
 export function acolyte(tex) {
   const C = cellsOf('acolyte');
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 1.24, 0]);
+      R.joint('hips', null, [0, 1.04, 0]);
       for (const [n, s] of [
         ['legA', -1],
         ['legB', 1],
       ]) {
-        R.limb('hips', n, [s * 0.11, 0, 0], { a: 0.62, b: 0.62, r0: 0.07, r1: 0.05, r2: 0.04, cellA: C.skin, cellB: C.bone, seg: 6 });
+        R.limb('hips', n, [s * 0.11, 0, 0], { a: 0.52, b: 0.52, r0: 0.07, r1: 0.05, r2: 0.04, cellA: C.skin, cellB: C.bone, seg: 6 });
         R.lump(n + 'M', 0.066, 0, 0.1, 3, C.skin, { pos: [0, 0, 0] }); // a boy's knees, a long way up
-        R.box(n + 'M', 0.1, 0.07, 0.26, C.iron, { pos: [0, -0.6, 0.06] });
-        R.cyl(n + 'M', 0.058, 0.05, 0.16, 6, C.robeDk, { pos: [0, -0.5, 0] }); // his school socks, fallen down
+        R.box(n + 'M', 0.1, 0.07, 0.26, C.iron, { pos: [0, -0.5, 0.06] });
+        R.cyl(n + 'M', 0.058, 0.05, 0.16, 6, C.robeDk, { pos: [0, -0.4, 0] }); // his school socks, fallen down
       }
       R.joint('spine', 'hips', [0, 0.05, 0]);
-      // the surplice he had when he was ten: it reaches his thighs
+      // one long white surplice, narrow at the shoulder and wide at the floor, the red cassock under it
       R.pleat(
         'spine',
         V2([
-          [0.13, 0.52],
-          [0.19, 0.34],
-          [0.22, 0.14],
-          [0.3, -0.08],
-          [0.36, -0.2],
+          [0.06, 1.02],
+          [0.17, 0.94],
+          [0.15, 0.6],
+          [0.2, 0.15],
+          [0.27, -0.32],
+          [0.32, -0.54],
         ]),
-        16,
-        8,
-        0.09,
+        18,
+        9,
+        0.1,
         C.robe,
-        { scale: [1, 1, 0.82] },
+        { scale: [1, 1, 0.84] },
       );
-      R.pleat(
-        'spine',
-        V2([
-          [0.26, -0.1],
-          [0.29, -0.26],
-          [0.33, -0.42],
-        ]),
-        14,
-        7,
-        0.08,
-        C.robeDk,
-        { scale: [1, 1, 0.8] },
-      );
-      R.cyl('spine', 0.09, 0.12, 0.6, 7, C.skin, { pos: [0, 0.66, -0.06], scale: [1.2, 1, 0.8] }); // what is left of his back
-      R.box('spine', 0.52, 0.1, 0.16, C.bronzeDk, { pos: [0, 0.4, 0.06] }); // the wind-chest, bolted in where the ribs began
-      for (const s of [-1, 1]) R.cyl('spine', 0.03, 0.03, 0.05, 6, C.iron, { pos: [s * 0.2, 0.4, 0.15], rot: [PI / 2, 0, 0] });
-      // THE PIPES: nine, short in the middle and tall at the sides, so that his head stands in the fork of them like the string of a lyre
-      const H = [0.36, 0.6, 1.02, 1.42];
-      for (let k = -3; k <= 3; k++) {
-        const i = k + 3,
+      R.pleat('spine', V2([[0.26, -0.44], [0.29, -0.62], [0.33, -0.8]]), 16, 8, 0.09, C.robeDk, { scale: [1, 1, 0.84] }); // prettier-ignore
+      R.box('spine', 0.1, 1.2, 0.03, C.trim, { pos: [0, 0.32, 0.215], rot: [-0.1, 0, 0] }); // a stole, all the way down
+      // THE HALO: nine pipes, one collar, the longest over his head
+      R.joint('halo', 'spine', [0, 0.95, -0.12]);
+      R.tor('spine', 0.23, 0.05, 5, 14, C.iron, { pos: [0, 0.99, -0.1] });
+      for (let i = 0; i < 9; i++) {
+        const k = i - 4,
           m = Math.abs(k),
-          h = H[m];
-        R.joint('pipe' + i, 'spine', [k * 0.085, 0.42, 0.07 - 0.02 * m * m], [-0.02 * m, 0, -k * 0.205]);
-        R.cyl('pipe' + i, 0.052 + 0.011 * m, 0.04 + 0.006 * m, h, 8, m % 2 ? C.bronze : C.trim, { pos: [0, h / 2, 0] });
-        for (let q = 1; q < (m > 1 ? 2 * m - 1 : 0); q++)
-          R.tor('pipe' + i, 0.05 + 0.011 * m, 0.016, 3, 9, C.bronzeDk, { pos: [0, h * (0.97 - q * 0.13), 0], rot: [PI / 2, 0, 0] });
-        R.cone('pipe' + i, 0.045, 0.09, 6, C.bronzeDk, { pos: [0, 0.0, 0], rot: [PI, 0, 0] });
-        R.box('pipe' + i, 0.055 + 0.006 * m, 0.045, 0.03, C.mouth, { pos: [0, 0.13, 0.045 + 0.004 * m] }); // the lip each pipe speaks through
-        R.cyl('pipe' + i, 0.066 + 0.012 * m, 0.066 + 0.012 * m, 0.035, 5 + 2 * m, C.bronzeDk, { pos: [0, h - 0.02, 0] });
-        R.sph('pipe' + i, 0.05 + 0.008 * m, 6, 4, 'glow', { pos: [0, h + 0.005, 0], name: 'pm' + i });
+          h = [0.72, 0.68, 0.84, 0.78, 0.92][m];
+        R.joint('pipe' + i, 'halo', [S(k * 0.43) * 0.2, 0.04 + K(k * 0.43) * 0.2, 0], [0, 0, -k * 0.43]);
+        R.cyl('pipe' + i, 0.08, 0.045, h, 8, m % 2 ? C.bronzeDk : C.bronze, { pos: [0, h / 2, 0] });
+        for (const q of m % 2 ? [0.9] : [0.55, 0.9]) R.tor('pipe' + i, 0.05 + 0.032 * q, 0.016, 3, 8, C.trim, { pos: [0, h * q, 0], rot: [PI / 2, 0, 0] });
+        R.box('pipe' + i, 0.06, 0.07, 0.03, C.mouth, { pos: [0, 0.2, 0.05] }); // the lip each pipe speaks through
+        R.sph('pipe' + i, 0.074, 6, 4, 'glow', { pos: [0, h + 0.0, 0], name: 'pm' + i });
       }
-      // two straps of skin, still holding the outer pipes like the last ribs
-      for (const y of [0.62, 0.8])
-        R.tube(
-          'spine',
-          [
-            [-0.34 - (y - 0.62) * 0.5, y, 0.0],
-            [-0.16, y - 0.05, 0.13],
-            [0.16, y - 0.05, 0.13],
-            [0.34 + (y - 0.62) * 0.5, y, 0.0],
-          ],
-          [0.016, 0.026, 0.026, 0.016],
-          4,
-          C.skin,
-        );
       // the head: small, a ruff like a plate, the mouth wide open for good
-      R.joint('neck', 'spine', [0, 0.98, -0.04]);
-      R.cyl('neck', 0.045, 0.06, 0.3, 6, C.skin, { pos: [0, 0.12, 0] });
+      R.joint('neck', 'spine', [0, 0.96, 0.02]);
+      R.cyl('neck', 0.05, 0.065, 0.3, 7, C.skin, { pos: [0, 0.12, 0] });
       R.joint('head', 'neck', [0, 0.27, 0]);
-      R.J.head.scale.setScalar(1.2);
+      R.J.head.scale.setScalar(1.36);
       R.pleat('neck', V2([[0.05, 0.27], [0.13, 0.25], [0.31, 0.2], [0.3, 0.165], [0.06, 0.2]]), 14, 7, 0.1, C.bone, { hem: 0.2 }); // prettier-ignore
       R.lump('head', 0.125, 1, 0.07, 3, C.skin, { pos: [0, 0.12, 0], scale: [0.9, 1.12, 1] });
       R.sph('head', 0.135, 8, 4, C.iron, { pos: [0, 0.165, -0.022], scale: [0.95, 0.85, 1.02] }); // the bowl haircut
@@ -673,23 +645,16 @@ export function acolyte(tex) {
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.21, 0.8, -0.03], { a: 0.42, b: 0.46, r0: 0.05, r1: 0.042, r2: 0.034, cellA: C.robe, cellB: C.skin, seg: 6 });
-        R.pleat(n, V2([[0.05, 0.02], [0.09, -0.2], [0.15, -0.42]]), 9, 4, 0.1, C.robe); // prettier-ignore
+        R.limb('spine', n, [s * 0.17, 0.86, 0.0], { a: 0.42, b: 0.46, r0: 0.05, r1: 0.042, r2: 0.034, cellA: C.robe, cellB: C.skin, seg: 6 });
+        R.pleat(n, V2([[0.06, 0.03], [0.1, -0.2], [0.19, -0.44]]), 9, 4, 0.1, C.robe); // prettier-ignore
         R.lump(n + 'M', 0.05, 0, 0.1, s + 22, C.skin, { pos: [0, -0.48, 0], scale: [0.9, 1.35, 0.7] });
         for (const f of [-1, 0, 1]) R.cone(n + 'M', 0.012, 0.13, 3, C.bone, { pos: [f * 0.024, -0.6, 0.01], rot: [PI, 0, 0] });
       }
-      // THE HYMN BOOK, bronze-bound, held open in front of him: the page is where the light is
-      R.joint('book', 'spine', [0, 0.36, 0.5]);
-      for (const s of [-1, 1]) {
-        R.box('book', 0.25, 0.34, 0.035, C.bronzeDk, { pos: [s * 0.122, 0, 0.03], rot: [0, -s * 0.3, 0] });
-        R.box('book', 0.22, 0.3, 0.03, C.bone, { pos: [s * 0.115, 0, 0.0], rot: [0, -s * 0.3, 0] });
-        for (const y of [-0.09, 0, 0.09]) R.box('book', 0.16, 0.022, 0.012, 'glow', { pos: [s * 0.115, y, -0.02], rot: [0, -s * 0.3, 0] });
-      }
-      R.J.ringEchoes = R.echo(R.J.pm6, 1, 0.6);
+      R.J.ringEchoes = R.echo(R.J.pm4, 1, 0.6);
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.03, headX: -0.1, jawOpen: 0, hipY: 1.24, leg: 1.24, stride: 0.42, bob: 0.03 }),
+        h = humanoidPose(p, J, { stoop: 0.03, headX: -0.1, jawOpen: 0, hipY: 1.04, leg: 1.04, stride: 0.42, bob: 0.03 }),
         b = blowPhases(p),
         up = p.attack > 0 ? h.raise * (1 - h.rec) : 0,
         slam = h.slam * (1 - h.rec),
@@ -709,24 +674,24 @@ export function acolyte(tex) {
       J.jaw.rotation.x = 0;
       const sing = 0.8 + 0.25 * S(t * 3.1) * S(t * 1.3) + 0.5 * up;
       J.jaw.scale.set(1, on ? sing : 0.6, 1);
-      // the book: read from, then thrust up over his head, brought down
-      J.book.position.set(0, 0.36 + 0.02 * S(t * 0.9) + 0.5 * b.coil - 0.12 * slam, 0.5 + 0.08 * slam);
-      J.book.rotation.set(-0.75 + 0.7 * up, 0, 0.04 * S(t * 0.7));
+      J.halo.rotation.set(-0.1 - 0.12 * up + 0.25 * slam, 0, 0.03 * S(t * 0.9));
       if (d === 0) {
-        reachFor(J, 'armA', J.book, [-0.25, -0.05, 0.03], { a: 0.42, b: 0.52, twist: -0.6 });
-        reachFor(J, 'armB', J.book, [0.25, -0.05, 0.03], { a: 0.42, b: 0.52, twist: 0.6 });
+        // the hands together under his chin; they open for the note, and for a blow they come down as one
+        const y = mix(mix(0.62 + 0.015 * S(t * 1.8), 1.0, up), 0.45, slam),
+          z = mix(mix(0.4, 0.25, up), 0.75, slam),
+          x = mix(0.035 + 0.62 * up, 0.05, slam);
+        reachFor(J, 'armA', J.spine, [-x, y, z], { a: 0.42, b: 0.52, twist: -0.75 });
+        reachFor(J, 'armB', J.spine, [x, y, z], { a: 0.42, b: 0.52, twist: 0.75 });
       } else {
         J.armA.rotation.set(-0.2 * d, 0, -0.9 * d);
         J.armB.rotation.set(-0.4 * d, 0, 0.7 * d);
-        J.book.position.set(0.55 * d, 0.36, 0.5 - 0.42 * d); // it falls open beside him
-        J.book.rotation.set(-0.75 * (1 - d), 0, 0.6 * d);
       }
-      for (let i = 0; i < 7; i++) {
-        const m = Math.abs(i - 3),
+      for (let i = 0; i < 9; i++) {
+        const m = 4 - Math.abs(i - 4),
           note = 0.42 + 0.3 * Math.max(0, S(t * 2.4 - i * 1.1)), // one soft voice after another
-          lit = ease(clamp01(h.raise * 3 - m * 0.45)) * (1 - h.rec); // the tell: short to tall
+          lit = ease(clamp01(h.raise * 3 - m * 0.4)) * (1 - h.rec); // the tell: from the two lowest up to the crown
         J['pm' + i].scale.setScalar(on ? note + (0.75 + 0.15 * S(t * 34 + i)) * (p.attack > 0 ? lit : 0) : 0.001);
-        J['pipe' + i].position.y = 0.42 + 0.012 * S(t * 2.4 - i * 1.1) + 0.05 * (p.attack > 0 ? lit : 0);
+        J['pipe' + i].scale.y = 1 + 0.012 * S(t * 2.4 - i * 1.1) + 0.06 * (p.attack > 0 ? lit : 0);
       }
       R.ring(J.ringEchoes, up * 0.8);
     },
@@ -734,86 +699,122 @@ export function acolyte(tex) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ MENDER (a seamstress spider,
-// stitching with its own strings)
+// ------------------------------------------------------------------------------------------------------------------ MENDER (a pincushion on six
+// needles)
 /**
- * Somebody's grandmother, from the waist up. Below that there are six bronze needles as long as an arm, and she walks on the points. The cushion on
- * her back is stuck full of pins; her two hands never stop sewing. When she works on one of them (`p.heal`) the thread runs out from the needle in
- * her fingers (the view draws it from `flame`) and her elbows fly. Killed, the needles fold in over her like a spider's.
+ * Somebody's grandmother went on sewing. The pincushion on her back has grown until it is most of her: a fat amber tomato stuck full of pins, held up on
+ * six bent needles, and she looks out from under the front of it over her spectacles. Her two hands never stop. When she works on one of the others
+ * (`p.heal`) the cushion glows and the thread runs out from the needle in her fingers (the view draws it from `flame`). It is the one round, bright
+ * thing in the room: shoot it first. Killed, the needles fold in over her like a spider's.
  */
 export function mender(tex) {
   const C = cellsOf('mender'),
     LEGS = [
-      [0.62, 0.02],
-      [1.45, -0.02],
-      [2.35, -0.05],
+      [0.75, 0.05],
+      [1.57, 0],
+      [2.4, -0.05],
     ].flatMap(([a, z]) => [
       [-a, z],
       [a, z],
     ]),
-    UP = 0.62,
-    LO = 1.24;
+    UP = 0.36,
+    LO = 0.98,
+    HIP = 0.64;
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.62, 0]);
-      R.lump('hips', 0.15, 3, 0.05, 4, C.robeDk, { pos: [0, 0.0, 0], scale: [1.1, 0.75, 1.1] });
-      // the needles: up to a knee over her head, down to a point. The eye of each needle is its knee
+      R.joint('hips', null, [0, HIP, 0]);
+      // the needles, thick enough to be afraid of; the knee is the eye of each
       LEGS.forEach(([a, z], i) => {
-        R.joint('hip' + i, 'hips', [S(a) * 0.09, 0.02, K(a) * 0.1 + z], [0, a, 0]);
+        R.joint('hip' + i, 'hips', [S(a) * 0.1, 0.04, K(a) * 0.1 + z], [0, a, 0]);
         R.joint('up' + i, 'hip' + i, [0, 0, 0]);
-        R.cone('up' + i, 0.036, UP, 3, C.robeDk, { pos: [0, 0, UP / 2], rot: [-PI / 2, 0, 0] });
+        R.cone('up' + i, 0.05, UP + 0.06, 4, C.bronzeDk, { pos: [0, 0, UP / 2], rot: [-PI / 2, 0, 0] });
         R.joint('lo' + i, 'up' + i, [0, 0, UP]);
-        R.cone('lo' + i, 0.034, LO, 3, C.bronze, { pos: [0, 0, LO / 2 - 0.03], rot: [PI / 2, 0, 0] });
+        R.cone('lo' + i, 0.05, LO, 4, C.bronze, { pos: [0, 0, LO / 2 - 0.05], rot: [PI / 2, 0, 0] });
       });
-      // the pincushion she carries behind, tomato-round, tied in quarters
-      R.joint('spine', 'hips', [0, 0.06, 0.04]);
-      R.joint('sack', 'spine', [0, 0.16, -0.1]);
-      R.lump('sack', 0.17, 3, 0.06, 7, C.amber, { pos: [0, 0.1, -0.08], scale: [1.05, 0.92, 1] });
-      for (const r of [0, PI / 2]) R.tor('sack', 0.168, 0.012, 3, 12, C.cord, { pos: [0, 0.1, -0.08], rot: [0, r, 0], scale: [1.04, 0.95, 1.04] });
-      for (const [x, y, z, l] of [
-        [-0.08, 0.27, -0.12, 0.2],
-        [0.06, 0.29, -0.06, 0.26],
-        [0.12, 0.22, -0.16, 0.18],
-        [-0.02, 0.25, -0.2, 0.2],
-      ]) {
-        const v = new THREE.Vector3(x, y - 0.1, z + 0.08).normalize(),
-          e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v));
-        R.cyl('sack', 0.007, 0.007, l, 3, C.bronzeDk, { pos: [x + v.x * 0.04, y + v.y * 0.04, z + v.z * 0.04], rot: [e.x, e.y, e.z] });
-        R.ico('sack', 0.026, 0, C.bone, { pos: [x + v.x * (0.04 + l / 2), y + v.y * (0.04 + l / 2), z + v.z * (0.04 + l / 2)] });
+      // THE CUSHION: a tomato in eight quarters, tied with cord, a cap of leaves
+      R.joint('sack', 'hips', [0, 0.05, -0.02]);
+      R.pleat(
+        'sack',
+        V2([
+          [0.03, 0.47],
+          [0.15, 0.5],
+          [0.25, 0.42],
+          [0.293, 0.26],
+          [0.26, 0.1],
+          [0.17, -0.01],
+          [0.02, -0.03],
+        ]),
+        32,
+        8,
+        0.055,
+        C.amber,
+        { hem: 0 },
+      );
+      for (let i = 0; i < 4; i++) {
+        const a = (i * PI) / 4 - 0.589;
+        R.tor('sack', 0.278, 0.018, 3, 18, C.robeDk, { pos: [0, 0.235, 0], rot: [0, a, 0], scale: [1, 0.86, 1] });
       }
-      // the old woman: a shawl over a bent back, a bun, a round face with a thread between its teeth
-      R.pleat('spine', V2([[0.06, 0.4], [0.14, 0.34], [0.185, 0.2], [0.2, 0.06], [0.17, -0.06]]), 14, 7, 0.06, C.robe, { scale: [1.05, 1, 0.9] }); // prettier-ignore
-      R.pleat('spine', V2([[0.08, 0.42], [0.18, 0.33], [0.23, 0.2]]), 14, 7, 0.09, C.robeDk, { scale: [1.05, 1, 0.95] }); // prettier-ignore
-      for (const s of [-1, 1]) R.rag('spine', 0.09, 0.26, 0.02, 0.2, C.robeDk, { pos: [s * 0.05, 0.13, 0.19], rot: [-0.05, 0, s * 0.18] }); // the shawl's ends, crossed
-      R.joint('neck', 'spine', [0, 0.31, -0.01]);
-      R.J.neck.scale.setScalar(1.22);
-      R.cyl('neck', 0.04, 0.05, 0.1, 6, C.skin, { pos: [0, 0.03, 0] });
-      R.joint('head', 'neck', [0, 0.07, 0.02]);
-      R.lump('head', 0.115, 1, 0.04, 5, C.skin, { pos: [0, 0.07, 0.01], scale: [0.98, 1, 0.98] });
-      R.lump('head', 0.12, 1, 0.05, 8, C.robe, { pos: [0, 0.105, -0.028], scale: [1, 0.86, 0.95] });
-      R.lump('head', 0.062, 1, 0.08, 2, C.robe, { pos: [0, 0.225, -0.05] }); // the bun, with two needles through it
-      for (const s of [-1, 1]) R.cyl('head', 0.007, 0.005, 0.26, 3, C.bronze, { pos: [0, 0.225, -0.05], rot: [0.2, 0, s * 0.95] });
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        R.cone('sack', 0.05, 0.2, 3, C.robeDk, { pos: [S(a) * 0.1, 0.49, K(a) * 0.1], rot: [PI / 2 + 0.25, 0, -a, 'YXZ'], scale: [1, 1, 0.4] });
+      }
+      // the pins, fat-headed, all ways
+      for (const [a, e, l] of [
+        [0.5, 1.1, 0.2],
+        [-0.7, 0.95, 0.22],
+        [1.9, 0.75, 0.2],
+        [-1.9, 0.6, 0.22],
+        [2.9, 0.9, 0.2],
+        [-2.8, 0.4, 0.2],
+        [-0.1, 1.45, 0.19],
+      ]) {
+        const v = new THREE.Vector3(S(a) * K(e), S(e), K(a) * K(e)),
+          q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v)),
+          at = (r) => [v.x * r, 0.235 + v.y * r * 0.9, v.z * r];
+        R.cyl('sack', 0.011, 0.011, l + 0.08, 3, C.bronzeDk, { pos: at(0.27 + l / 2 - 0.02), rot: [q.x, q.y, q.z] });
+        R.sph('sack', 0.044, 6, 4, C.bone, { pos: at(0.27 + l) });
+      }
+      R.sph('sack', 0.36, 12, 8, 'amber', { pos: [0, 0.235, 0], scale: 0.001, name: 'warm' }); // (the cushion alight, when she is mending)
+      // the old woman, under the eaves of it
+      R.joint('spine', 'hips', [0, -0.12, 0.09]);
+      R.pleat(
+        'spine',
+        V2([
+          [0.07, 0.24],
+          [0.13, 0.18],
+          [0.16, 0.04],
+          [0.135, -0.12],
+          [0.06, -0.2],
+        ]),
+        14,
+        7,
+        0.08,
+        C.robe,
+        { scale: [1.1, 1, 0.85] },
+      );
+      R.joint('neck', 'spine', [0, 0.15, -0.015]);
+      R.J.neck.scale.setScalar(1.26);
+      R.joint('head', 'neck', [0, 0.02, 0.03]);
+      R.lump('head', 0.115, 1, 0.04, 5, C.skin, { pos: [0, 0.07, 0.01], scale: [1, 0.98, 0.98] });
+      R.lump('head', 0.125, 1, 0.04, 8, C.robeDk, { pos: [0, 0.1, -0.03], scale: [1.04, 0.95, 0.95] }); // a headscarf
       for (const s of [-1, 1]) {
-        R.tor('head', 0.038, 0.009, 4, 10, C.bronze, { pos: [s * 0.045, 0.08, 0.115], rot: [0, s * 0.2, 0] }); // spectacles
-        R.sph('head', 0.027, 6, 4, 'glow', { pos: [s * 0.045, 0.08, 0.108] });
+        R.tor('head', 0.045, 0.011, 4, 10, C.bronze, { pos: [s * 0.05, 0.075, 0.115], rot: [0, s * 0.2, 0] }); // spectacles
+        R.sph('head', 0.033, 6, 4, 'glow', { pos: [s * 0.05, 0.075, 0.106] });
       }
       R.joint('jaw', 'head', [0, 0.01, 0.06]);
-      R.box('jaw', 0.055, 0.02, 0.05, C.mouth, { pos: [0, 0.0, 0.045] });
-      R.cone('head', 0.018, 0.05, 4, C.skin, { pos: [0, 0.045, 0.128], rot: [PI / 2 + 0.4, 0, 0] });
-      // the arms, thin, in rolled sleeves, always busy
+      R.box('jaw', 0.06, 0.02, 0.05, C.mouth, { pos: [0, 0.0, 0.045] });
+      R.cone('head', 0.02, 0.055, 4, C.skin, { pos: [0, 0.04, 0.128], rot: [PI / 2 + 0.4, 0, 0] });
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.15, 0.3, 0.02], { a: 0.2, b: 0.22, r0: 0.045, r1: 0.032, r2: 0.022, cellA: C.robe, cellB: C.skin, seg: 6 });
-        R.lump(n + 'M', 0.032, 0, 0.12, 5, C.skin, { pos: [0, -0.235, 0], scale: [0.9, 1.3, 0.8] });
-        R.cone(n + 'M', 0.009, 0.08, 3, C.bone, { pos: [0, -0.3, 0], rot: [PI, 0, 0] });
+        R.limb('spine', n, [s * 0.15, 0.14, 0.04], { a: 0.2, b: 0.22, r0: 0.055, r1: 0.042, r2: 0.03, cellA: C.robe, cellB: C.skin, seg: 6 });
+        R.lump(n + 'M', 0.042, 0, 0.1, 5, C.skin, { pos: [0, -0.24, 0], scale: [0.9, 1.25, 0.8] });
       }
       R.joint('needle', 'armBM', [0, -0.27, 0.01], [-0.8, 0, 0]);
-      R.cone('needle', 0.012, 0.3, 4, C.bronze, { pos: [0, 0.06, 0] });
-      R.sph('needle', 0.026, 6, 5, 'glow', { pos: [0, 0.22, 0], name: 'flame' });
-      R.tube('spine', [[0.03, 0.42, 0.18], [0.0, 0.3, 0.27], [0.05, 0.16, 0.24], [0.02, 0.02, 0.2]], 0.006, 3, C.cord); // prettier-ignore
+      R.cone('needle', 0.016, 0.34, 4, C.bronze, { pos: [0, 0.08, 0] });
+      R.sph('needle', 0.03, 6, 5, 'glow', { pos: [0, 0.26, 0], name: 'flame' });
     },
     (p, J) => {
       const t = p.t,
@@ -825,9 +826,9 @@ export function mender(tex) {
         coil = b.coil,
         jab = b.slam * (1 - b.rec),
         on = p.awake || w > 0.05 || p.attack > 0 ? 1 : 0;
-      J.hips.position.y = 0.62 + 0.012 * S(t * 2.1) - 0.02 * Math.abs(S(ph * 2)) * w + 0.1 * coil - 0.03 * jab;
+      J.hips.position.y = HIP + 0.01 * S(t * 2.1) - 0.03 * Math.abs(S(ph * 2)) * w + 0.06 * coil - 0.04 * jab;
       J.hips.position.z = 0.1 * jab - 0.05 * coil;
-      J.hips.rotation.set(-0.25 * coil + 0.2 * jab, 0, 0.05 * S(ph) * w);
+      J.hips.rotation.set(-0.22 * coil + 0.2 * jab, 0, 0.06 * S(ph) * w);
       LEGS.forEach(([a], i) => {
         // two sets of three, one always down
         const set = i % 2 === (i >> 1) % 2 ? 0 : PI,
@@ -835,24 +836,26 @@ export function mender(tex) {
           lift = Math.max(0, K(ph + set)) * w,
           front = Math.abs(a) < 1 ? 1 : 0; // the front pair is what she stabs with
         J['hip' + i].rotation.y = a + 0.32 * q * w * Math.sign(a) * -1;
-        const u = -1.08 - 0.3 * lift - 0.6 * front * coil + 0.55 * front * jab + 0.02 * S(t * 2.1 + i),
-          // the foot finds the floor: the lower needle comes down from the knee to the ground
-          knee = J.hips.position.y + 0.02 + S(-u) * UP,
-          reach = Math.asin(Math.max(-1, Math.min(1, (knee - 0.16 * lift - 0.8 * front * coil) / (LO - 0.03))));
+        const u = -0.72 - 0.35 * lift - 0.6 * front * coil + 0.4 * front * jab + 0.02 * S(t * 2.1 + i),
+          knee = J.hips.position.y + 0.04 + S(-u) * UP,
+          reach = Math.asin(Math.max(-1, Math.min(1, (knee - 0.14 * lift - 0.6 * front * coil) / (LO - 0.05))));
         J['up' + i].rotation.x = mix(u, 0.05, d);
-        J['lo' + i].rotation.x = mix(reach - u, 2.75 + 0.08 * (i % 3), d); // dead, they close over her
+        J['lo' + i].rotation.x = mix(reach - u, 2.6 + 0.08 * (i % 3), d); // dead, they close over her
       });
-      J.sack.rotation.set(-0.06 + 0.05 * S(t * 2.1 + 1) + 0.12 * S(ph * 2) * w, 0, 0.06 * S(ph) * w);
-      J.spine.rotation.set(0.2 + 0.03 * S(t * 1.4) - 0.2 * coil + 0.1 * jab - 0.12 * hl, 0.1 * S(t * 0.8) * (1 - hl), 0);
-      J.neck.rotation.x = 0.1;
+      J.sack.rotation.set(-0.1 + 0.03 * S(t * 2.1 + 1) + 0.07 * S(ph * 2 - 0.6) * w - 0.12 * coil, 0, 0.07 * S(ph - 0.5) * w);
+      const br = 1 + 0.015 * S(t * 2.1) + 0.05 * hl * (0.5 + 0.5 * S(t * 9)); // it breathes, and fills as she works
+      J.sack.scale.set(br, 1, br);
+      J.warm.scale.setScalar(0.001 + 0.9 * hl);
+      J.spine.rotation.set(0.12 + 0.03 * S(t * 1.4) - 0.2 * coil + 0.1 * jab, 0.1 * S(t * 0.8) * (1 - hl), 0);
+      J.neck.rotation.x = 0.0;
       const L = p.awake ? Math.max(-0.7, Math.min(0.7, p.look ?? 0)) : 0;
-      J.head.rotation.set(0.15 - 0.35 * on + 0.06 * S(t * 1.7) - 0.2 * coil, 0.7 * L, 0.12 * S(t * 0.7) + 0.1);
+      J.head.rotation.set(0.12 - 0.25 * on + 0.05 * S(t * 1.7) - 0.2 * coil, 0.7 * L, 0.12 * S(t * 0.7) + 0.08);
       J.jaw.rotation.x = 0.08 * S(t * 6);
       // the stitch: one hand holds the cloth, the other goes in, through, and far out to the side
       const T = t * (2.2 + 5.5 * hl),
         pull = 0.5 - 0.5 * K(T);
-      reachFor(J, 'armA', J.spine, [-0.05, 0.16 + 0.01 * S(T), 0.27], { a: 0.2, b: 0.27, twist: 0.9 });
-      reachFor(J, 'armB', J.spine, [0.03 + 0.24 * pull, 0.17 + 0.15 * pull + 0.1 * hl, 0.26 + (0.02 + 0.14 * hl) * pull], { a: 0.2, b: 0.27, twist: -0.9 });
+      reachFor(J, 'armA', J.spine, [-0.06, -0.02 + 0.01 * S(T), 0.26], { a: 0.2, b: 0.27, twist: 0.9 });
+      reachFor(J, 'armB', J.spine, [0.04 + 0.26 * pull, 0.0 + 0.16 * pull + 0.1 * hl, 0.25 + (0.02 + 0.14 * hl) * pull], { a: 0.2, b: 0.27, twist: -0.9 });
       J.flame.scale.setScalar((0.6 + 0.8 * hl + 0.12 * S(t * 7) + 0.3 * on) * (1 - 0.95 * d));
       J.rig.rotation.x = 0;
       if (d > 0) {
@@ -954,7 +957,17 @@ export function weeping(tex) {
         for (const s of [-1, 1]) {
           R.sph(k, 0.021, 4, 2, 'glow', { pos: [s * 0.045, tall - 0.11, 0.13] });
           // the arms go straight up, and the fingers close over the hem
-          R.tube(k, [[s * 0.1, tall - 0.3, 0], [s * 0.15, tall - 0.05, 0.1], [s * 0.1, HAND - 0.05, 0.27]], [0.036, 0.03, 0.022], 4, C.skin); // prettier-ignore
+          R.tube(
+            k,
+            [
+              [s * 0.1, tall - 0.3, 0],
+              [s * 0.15, tall - 0.05, 0.1],
+              [s * 0.1, HAND - 0.05, 0.27],
+            ],
+            [0.036, 0.03, 0.022],
+            4,
+            C.skin,
+          );
           R.lump(k, 0.048, 0, 0.12, s + 4, C.skin, { pos: [s * 0.1, HAND + 0.005, 0.285], scale: [1.2, 1, 0.8] });
         }
       }

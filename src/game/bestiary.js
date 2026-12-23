@@ -13,10 +13,12 @@ export const BESTIARY = Object.freeze({
   sexton: 'Raises the dead after a visible channel. Kill it first, or hurt it to break the rite.',
   wardengraft: 'Plated at the front, so guns barely mark it. Hit it from behind, or with a blast.',
   bellnode: "A bell that holds up the Cantor's shield. It never moves. Break it.",
-  cantor: 'Sends rings of sound through the floor and calls Gaunts. It is open while it rears to sing: a hard hit then breaks the song. A broken bell staggers it.',
+  cantor:
+    'Sends rings of sound through the floor and calls Gaunts. It is open while it rears to sing: a hard hit then breaks the song. A broken bell staggers it.',
   gill: 'Flies and shoots from range. The arc lamp stuns it, and a harpoon reaches it.',
   feeder: 'A cradle that feeds the Graft-Mother. It cannot move or fight. Cutting it weakens her.',
-  graftmother: 'Huge and slow. Her face is plate and she turns slowly: get to her sides, or use blasts. Her feeders hatch her guards.',
+  graftmother:
+    'Huge and slow. She plays from behind her cello and the cello is armour. She turns slowly: get to her bare back, or use blasts. Her feeders hatch her guards.',
   chorister: 'Sings in bursts that suppress your guns. Close the distance or break its line of sight.',
   bulwark:
     'A shell that stays shut while it walks: a hit from the front barely hurts it. Blasts, bolts, the mallet and anything from behind get through. It opens to strike.',
@@ -30,9 +32,9 @@ export const BESTIARY = Object.freeze({
   seal: "A ring of light round a diamond. It holds up the Gate Warden's shield.",
   vaelfolk: 'A Vael who never raised a hand. It will not fight, and hurting it costs you.',
   marksman: 'A Songkeeper with a reed-rifle that shoots from far off. A line of light follows you, then stops: move when it stops, or get behind stone.',
-  mender: 'A small pale Vael with an amber lantern that mends the others while you are not looking. Shoot it first.',
+  mender: 'An old woman under a fat amber pincushion, on six needles. She mends the others while you are not looking. Shoot her first.',
   zealot: 'A bronze soldier with a lance. It thrusts from far off and lunges: stay out of the line.',
-  resonant: 'A tall Vael whose steps ring through the floor. Keep moving and shoot from range.',
+  resonant: 'A starved man chained to a gong. He rings it with his skull, on the beat, and the ring comes along the floor. Keep moving and shoot from range.',
   hivecantor: "Conducts the Hive from above its choir. Its rings come on the Hive's beat. Break the unison, then shoot it.",
   rootbell: 'The last bell. Its clapper swings and falls, and four anchors hold it. Cut the anchors, then shoot.',
   rootanchor: 'A root that anchors the Root Bell. It never moves. Break it.',

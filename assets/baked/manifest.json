@@ -514,8 +514,8 @@
       "width": 256,
       "height": 256,
       "transparent": false,
-      "sha256": "1680a1f0b2e8aab3e0feb9de34abb8d19aeee841069a1b5fb21a939ee4d88c02",
-      "bytes": 26543
+      "sha256": "1ac994cdc808f06d80188472e5d66b66f2739354dc689953aae22032b6e2a944",
+      "bytes": 27134
     },
     "choir_subcantor": {
       "seed": 3901,
@@ -530,16 +530,16 @@
       "width": 256,
       "height": 256,
       "transparent": false,
-      "sha256": "7b319c6c443ecddbcededcaa32182d16a0932acd97b092a0aeb3a5a027f4a984",
-      "bytes": 31810
+      "sha256": "a344dc86f9a53b0005b6b46118c66ca43936068de3053ac9f5ede846a79ffe6d",
+      "bytes": 35959
     },
     "choir_hivecantor": {
       "seed": 4302,
       "width": 256,
       "height": 256,
       "transparent": false,
-      "sha256": "a8ed53cddcaa935636a6914bcf6a12555082b807c7864bf1bc74094ebbd40fa0",
-      "bytes": 31874
+      "sha256": "76d77ee0a3b252b9aa68cf635e6e3c72230cb2cb5d82137127335ee005a2f2d0",
+      "bytes": 31997
     },
     "choir_rootbell": {
       "seed": 4303,

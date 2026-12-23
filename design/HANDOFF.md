@@ -46,7 +46,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 - **Line endings are mixed.** Do not run prettier over `src/render` as a whole, and do not use `sed -i` on documents.
 - **Leave alone:** `GAMEPLAY.MD` and the `.mp4` in the root. They are the owner's, and are not to be committed.
 - After any change in `src/render`, `src/game` or `src/audio`: `node --test tests/frame-loop.test.js`.
-- The monsters live in four files: `models_choir.js` (the everyday ones and the list `FACTORIES`), `models_kept.js` (Marksman, Bulwark, Zealot, Acolyte, Mender, Weeping Mother), `models_great.js` (Resonant, Sub-Cantor and the bosses), `models_hive.js` (the root anchor only).
+- The monsters live in four files: `models_choir.js` (the everyday ones and the list `FACTORIES`), `models_kept.js` (Marksman, Bulwark, Zealot, Acolyte, Mender, Weeping Mother), `models_great.js` (Resonant, Sub-Cantor and the bosses), `models_hive.js` (the root anchor only). Seven of the thirteen newest were rebuilt a second time on 2026-12-23 (one big shape that explains the fight); their first versions are in `565f29e`, the bodies before that in `3c8fe63`.
 
 ## Which file answers what
 
