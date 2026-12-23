@@ -4,13 +4,34 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isIos, detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, IOS_HINT } from '../src/game/mobile.js';
+import {
+  isIos,
+  detectCaps,
+  planFor,
+  goFullscreen,
+  leaveFullscreen,
+  touchUiVisible,
+  lockWanted,
+  isPlayKey,
+  padTakesOver,
+  IOS_HINT,
+} from '../src/game/mobile.js';
 import { ROOT } from './helpers.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36';
 const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-const fakeEnv = ({ ua, platform = '', touchPoints = 0, fullscreen = false, coarse = false, hover = true, standalone = false, lock = true, iosStandalone } = {}) => ({
+const fakeEnv = ({
+  ua,
+  platform = '',
+  touchPoints = 0,
+  fullscreen = false,
+  coarse = false,
+  hover = true,
+  standalone = false,
+  lock = true,
+  iosStandalone,
+} = {}) => ({
   navigator: { userAgent: ua, platform, maxTouchPoints: touchPoints, standalone: iosStandalone },
   document: { fullscreenEnabled: fullscreen },
   screen: { orientation: lock ? { lock: async () => {} } : {} },
@@ -55,7 +76,14 @@ test('Android Chrome: the fullscreen button, no iOS hint; the desktop gets the b
 
 test('detectCaps never throws on a bare or hostile environment', () => {
   assert.doesNotThrow(() => detectCaps({}));
-  assert.doesNotThrow(() => detectCaps({ matchMedia: () => { throw new Error('no'); }, navigator: null }));
+  assert.doesNotThrow(() =>
+    detectCaps({
+      matchMedia: () => {
+        throw new Error('no');
+      },
+      navigator: null,
+    }),
+  );
   assert.equal(detectCaps({}).fullscreenEnabled, false);
 });
 
@@ -66,14 +94,37 @@ test('fullscreen then landscape lock, each in its own try/catch', async () => {
     screen: { orientation: { lock: async (m) => calls.push(['lock', m]) } },
   };
   assert.deepEqual(await goFullscreen(env), { fullscreen: true, locked: true });
-  assert.deepEqual(calls, [['fs', 'hide'], ['lock', 'landscape']], 'fullscreen first, then the lock');
+  assert.deepEqual(
+    calls,
+    [
+      ['fs', 'hide'],
+      ['lock', 'landscape'],
+    ],
+    'fullscreen first, then the lock',
+  );
   // the lock refused (a desktop): still fullscreen, no error
-  const r = await goFullscreen({ ...env, screen: { orientation: { lock: async () => { throw new Error('NotSupportedError'); } } } });
+  const r = await goFullscreen({
+    ...env,
+    screen: {
+      orientation: {
+        lock: async () => {
+          throw new Error('NotSupportedError');
+        },
+      },
+    },
+  });
   assert.deepEqual(r, { fullscreen: true, locked: false });
   // fullscreen refused: no lock attempted
   const asked = [];
   const r2 = await goFullscreen({
-    document: { fullscreenEnabled: true, documentElement: { requestFullscreen: async () => { throw Object.assign(new Error('x'), { name: 'TypeError' }); } } },
+    document: {
+      fullscreenEnabled: true,
+      documentElement: {
+        requestFullscreen: async () => {
+          throw Object.assign(new Error('x'), { name: 'TypeError' });
+        },
+      },
+    },
     screen: { orientation: { lock: async () => asked.push('lock') } },
   });
   assert.equal(r2.fullscreen, false);
@@ -81,7 +132,17 @@ test('fullscreen then landscape lock, each in its own try/catch', async () => {
   // no fullscreen at all (iPhone): nothing happens
   assert.deepEqual(await goFullscreen({ document: { fullscreenEnabled: false }, screen: {} }), { fullscreen: false, locked: false });
   // leaving never throws
-  await assert.doesNotReject(leaveFullscreen({ document: { fullscreenElement: {}, exitFullscreen: async () => { throw new Error('x'); } }, screen: {} }));
+  await assert.doesNotReject(
+    leaveFullscreen({
+      document: {
+        fullscreenElement: {},
+        exitFullscreen: async () => {
+          throw new Error('x');
+        },
+      },
+      screen: {},
+    }),
+  );
 });
 
 test('the on-screen controls: shown on a phone, hidden for a real mouse, key or pad, forced on or off by the setting', () => {
@@ -110,6 +171,30 @@ test('the pointer lock is for a mouse: never asked on a touch screen, never in a
   assert.ok(!/canvas\.requestPointerLock|document\.body\.requestPointerLock/.test(main));
 });
 
+test('a phone never asks for a mouse at the start of a level, before the thumb controls are drawn', () => {
+  const main = fs.readFileSync(path.join(ROOT, 'src/game/main.js'), 'utf8'),
+    fn = main.slice(main.indexOf('function requestLock('), main.indexOf('askLock(canvas'));
+  assert.ok(fn.includes('touchUi: touchUiVisible(settings.touch.ui, g.caps, g.lastInput)'), 'decided from the device and the last input');
+  assert.ok(!fn.includes('touchUi: g.touchOn'), 'not from what is on the screen now');
+  // a phone, and a phone whose browser calls its pointer a fine one (a stylus phone, a "desktop site" page) once it has been tapped
+  for (const [caps, last] of [
+    [{ touch: true, coarse: true }, null],
+    [{ touch: true, coarse: false }, 'touch'],
+  ])
+    assert.equal(lockWanted({ touchUi: touchUiVisible('auto', caps, last) }), false);
+  assert.equal(lockWanted({ touchUi: touchUiVisible('auto', { touch: true, coarse: false }, 'mouse') }), true, 'a touch laptop with its mouse still locks');
+});
+
+test('a phone part that calls itself a gamepad, or a volume key, does not take the thumb controls away', () => {
+  const ghost = { active: true, pressed: [] },
+    real = { active: true, pressed: ['Pad0'] };
+  assert.equal(padTakesOver(ghost, 'touch'), false);
+  assert.equal(padTakesOver(real, 'touch'), true, 'a button on a real pad takes over');
+  assert.equal(padTakesOver(ghost, 'mouse'), true, 'on a computer a stick alone still does');
+  for (const code of ['AudioVolumeUp', 'BrowserBack', 'MediaPlayPause', 'Unidentified', '']) assert.equal(isPlayKey({ code }), false, code);
+  for (const code of ['KeyW', 'Space', 'ArrowUp', 'F9']) assert.equal(isPlayKey({ code }), true, code);
+});
+
 test('the install manifest: fullscreen, landscape, the game palette, relative paths, linked from index.html, no invented icons', () => {
   const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/manifest.webmanifest'), 'utf8'));
   assert.equal(mf.name, 'HUSHFALL');
@@ -121,7 +206,7 @@ test('the install manifest: fullscreen, landscape, the game palette, relative pa
   assert.equal(mf.background_color.toLowerCase(), '#07080c');
   for (const i of mf.icons ?? []) {
     assert.ok(!i.src.startsWith('/'), 'relative icon path');
-    assert.ok(fs.existsSync(path.join(ROOT, i.src.replace(/^\.\//, '')) ), i.src + ' exists');
+    assert.ok(fs.existsSync(path.join(ROOT, i.src.replace(/^\.\//, ''))), i.src + ' exists');
   }
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.ok(html.includes('<link rel="manifest" href="./manifest.webmanifest">'));

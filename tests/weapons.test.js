@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { WEAPONS, ENEMIES, AMMO_MAX, TICK } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 import { loadMap, mapLoader } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
@@ -199,7 +200,7 @@ test('gaunt: crouches first (a real tell), then dashes several metres in a strai
   assert.ok(strikeTick, 'a stationary target gets hit by the dash');
   assert.ok((strikeTick - t0) / 60 >= ENEMIES.gaunt.lunge.windup - 0.02, `tell lasts ${((strikeTick - t0) / 60).toFixed(2)} s before contact`);
   assert.ok(x0 - e.x > 2.5, 'covered ground during the dash: ' + (x0 - e.x).toFixed(2));
-  assert.equal(w.stats.damageTaken, 9);
+  assert.equal(w.stats.damageTaken, onNormal.dmg(9));
 });
 
 test('gaunt: a player who reads the tell and strafes is not hit by the lunge', () => {

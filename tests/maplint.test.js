@@ -66,6 +66,7 @@ test('a ceiling-hung prop (lamp, pod, cradle) must stand under a roof; a lamppos
     assert.match(r.detail, new RegExp(kind + '@18,4'));
   }
   assert.equal(verdict(mk(null, [lamp(18, 4, 'lamppost')])).props.ok, true, 'a lamppost stands on the ground');
+  assert.equal(verdict(mk(null, [{ ...lamp(18, 4, 'pod'), torn: true }])).props.ok, true, 'a pod that opens has a stalk of its own');
 });
 
 test('every SHIPPED map passes the placement lint (Episode 1 always did; the pilot after PT-007)', () => {

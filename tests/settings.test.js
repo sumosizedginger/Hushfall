@@ -44,7 +44,7 @@ test('out-of-range and malformed fields are repaired individually', () => {
   });
   assert.equal(r.settings.sensitivity, 4);
   assert.equal(r.settings.masterVolume, 0);
-  assert.equal(r.settings.internalWidth, 480);
+  assert.equal(r.settings.internalWidth, 960);
   assert.deepEqual(r.settings.bindings, defaultSettings().bindings);
   assert.ok(r.notes.some((n) => /bindings/.test(n)));
 });

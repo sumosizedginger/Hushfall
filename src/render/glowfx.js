@@ -81,6 +81,32 @@ void main() {
 }
 
 /**
+ * the ball of light round a lamp: brightest where the eye looks into its middle and NOTHING at its rim, so no circle shows (it was two flat see-through
+ * balls, each with a hard edge). One material a colour, shared, so the lamps of a level still merge into one draw.
+ */
+const haloMats = new Map();
+export function haloMaterial(color = 0xffc070) {
+  let m = haloMats.get(color);
+  if (!m) {
+    m = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(color) } },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader:
+        'varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `uniform vec3 uColor; varying vec3 vN; varying vec3 vV;
+void main() {
+  float k = max(dot(normalize(vN), normalize(vV)), 0.0), k2 = k * k;
+  gl_FragColor = vec4(uColor, k2 * k2 * 0.1 + pow(k, 26.0) * 0.34);
+}`,
+    });
+    haloMats.set(color, m);
+  }
+  return m;
+}
+
+/**
  * (Art Gate 4): the soft part of a beam drawn as a long box (the Mirror Array's beams, the Gate Warden's sweep): brightest along the beam's axis and
  * fading to nothing at the box's sides, so no
  * flat translucent face and no edge shows. Additive. Works on any box: the across-the-beam coordinate is read from the face's own normal and UV.

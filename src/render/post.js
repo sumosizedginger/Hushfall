@@ -1,5 +1,6 @@
 // Painterly post pass: low-res render target -> nearest upscale, depth-based ink outline, paper grain, value banding, grade.
 import * as THREE from 'three';
+import { RING_GLSL, RING_INK_GLSL, RING_UNIFORMS } from './bellring.js';
 import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
 
 /**
@@ -37,6 +38,7 @@ uniform vec3 uShadowTint, uLightTint, uHostile;
 uniform float uShoulder, uShoulderPre;          // the tone shoulder (src/render/tonecurve.js is its node twin: never edit one without the other)
 uniform float uSat, uExposure, uNear, uFar, uLevels, uEdgeLo, uEdgeHi, uCreaseLo, uCreaseHi, uClassic, uOutline, uPaint, uDamage, uDebug, uFrost, uSep;
 ${HAZE_UNIFORMS}
+${RING_UNIFORMS}
 varying vec2 vUv;
 
 float invZ(vec2 uv) {
@@ -92,11 +94,12 @@ ${HAZE_GLSL}
     }
   }
 
+${RING_INK_GLSL}
   if (uOutline > 0.5) {
     vec2 px = 1.0 / uRes;
-    float c = invZ(vUv);
-    float l = invZ(vUv - vec2(px.x, 0.0)), r = invZ(vUv + vec2(px.x, 0.0));
-    float u = invZ(vUv + vec2(0.0, px.y)), d = invZ(vUv - vec2(0.0, px.y));
+    float c = invZ(iUv);
+    float l = invZ(iUv - vec2(px.x, 0.0)), r = invZ(iUv + vec2(px.x, 0.0));
+    float u = invZ(iUv + vec2(0.0, px.y)), d = invZ(iUv - vec2(0.0, px.y));
     // ENTITY pixels: enemies and the weapon write alpha 0 (entityflag.js). A pixel that is, or touches, one keeps the ORIGINAL ink exactly (owner, the corner lines read as a wireframe on a
     // rig): the original thresholds, the original break, no corner lines. Only the level and its props get the new corner ink. ?outline=classic (uClassic) gives everything the original pass.
     float aMin = min(min(texture2D(tColor, vUv).a, texture2D(tColor, vUv - vec2(px.x, 0.0)).a), min(min(texture2D(tColor, vUv + vec2(px.x, 0.0)).a, texture2D(tColor, vUv + vec2(0.0, px.y)).a), texture2D(tColor, vUv - vec2(0.0, px.y)).a));
@@ -109,8 +112,26 @@ ${HAZE_GLSL}
     float d2 = max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c));
     edge = max(edge, smoothstep(uCreaseLo, uCreaseHi, d2) * (1.0 - ent));
     edge *= clamp(mix(0.6 + p1 * 0.9, 0.45 + p1 * 1.1, ent), 0.0, 1.0);   // hand-inked, slightly broken line (the level: less broken, so a line is read, not lost in the paper tooth; entities: as they always were)
-    col = mix(col, mix(vec3(0.035, 0.04, 0.06), uHostile, hostile), edge * 0.94 * (1.0 - haze * ${HAZE.ink} * (1.0 - ent)));   // the level's ink fades into the haze; a creature's line never does
+    col = mix(col, mix(vec3(0.035, 0.04, 0.06), uHostile, hostile), edge * 0.94 * (1.0 - haze * ${HAZE.ink} * (1.0 - ent)));
+    ringInk = edge * (1.0 - hostile);   // the level's ink fades into the haze; a creature's line never does
     if (uDebug > 0.5) { gl_FragColor = vec4(vec3(edge), 1.0); return; }          // dev measurement only: the ink mask (tools/dev/shoot-outlines.mjs)
+  }
+
+  // the bell's ring (bellring.js)
+${RING_GLSL}
+
+  // THE CREATURE'S LINE KEEPS ITS WEIGHT: the ink above is one internal pixel wide, so at 960 it is half as thick on the screen as it was at 480. The
+  // level's fine line suits the sharper picture; a hostile body gets the missing pixel back on its OUTSIDE (a level pixel two steps from the body, and
+  // behind it), so its shape grows no thinner and its paint is not eaten.
+  if (uOutline > 0.5 && uDebug < 0.5 && uClassic < 0.5 && uRes.x > 700.0 && texture2D(tColor, vUv).a > 0.5) {
+    vec2 tp = 2.0 / uRes;
+    float hit = 0.0, hz = 0.0;
+    for (int k = 0; k < 4; k++) {
+      vec2 to = k == 0 ? vec2(tp.x, 0.0) : k == 1 ? vec2(-tp.x, 0.0) : k == 2 ? vec2(0.0, tp.y) : vec2(0.0, -tp.y);
+      if (texture2D(tColor, vUv + to).a < 0.15) { hit = 1.0; hz = max(hz, invZ(vUv + to)); }
+    }
+    float back = step(invZ(vUv) * 1.1, hz);
+    col = mix(col, uHostile, hit * back * clamp(0.45 + p1 * 1.1, 0.0, 1.0) * 0.94);
   }
 
   // glow: what is brighter than the threshold lights the pixels round it (haze.js)
@@ -217,6 +238,8 @@ export class PostPass {
       uHazeColor: { value: new THREE.Vector3(0.16, 0.13, 0.27) },
       uHaze: { value: new THREE.Vector4(HAZE.out.near, HAZE.out.far, 0, 0) },
       uHazeBelowY: { value: HAZE.below.y },
+      uRing: { value: new THREE.Vector4() },
+      uRingK: { value: new THREE.Vector2() },
       uGlow: { value: 0 },
       uGlowThr: { value: GLOW.threshold },
     };

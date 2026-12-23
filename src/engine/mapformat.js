@@ -1,6 +1,7 @@
 // Map format v1: ASCII grid for geometry + entity list for everything else. Pure data, no DOM/Three.
 // validateMap() never throws; it returns every problem it can find so authors can fix a map in one pass.
-import { BELL_ACTIONS, bellActionRules, bellWhenRules, isBellWhen, targetRules } from './bells.js';
+import { podRules } from './pods.js';
+import { afterRules, targetRules } from './bells.js';
 import {
   TICK,
   LOWG,
@@ -82,7 +83,6 @@ export const ACTION_KEYS = [
   'lamp',
   'lampOut',
   'cinematic',
-  ...BELL_ACTIONS,
 ]; // a sound cue, a rumble, and the end of the score
 
 /** the 2026-11-18 lantern triggers (lampOut, lampheld:N): only on a map with a lantern, and `bad` says what else is wrong (null: nothing) */
@@ -232,7 +232,9 @@ export class MapData {
     this.scenery = (src.scenery || []).map((s) => ({ ...s, x: (s.at[0] + 0.5) * this.cell, z: (s.at[1] + 0.5) * this.cell }));
     // landmarks every gun can hit (bells.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
+    this.bell = src.bell ?? null; // { first: [cx, cz] }: this level is under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
+    this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
     this.messages = (src.messages || []).map((m) => ({ ...m, x: (m.at[0] + 0.5) * this.cell, z: (m.at[1] + 0.5) * this.cell, r: (m.radius ?? 2) * this.cell }));
@@ -555,7 +557,7 @@ function validateMapChecks(src) {
         }
         if (q.startsWith('msg:')) {
           if (!msgIds.has(q.slice(4))) err(`${tag}: unless names an unknown message '${q}'`);
-        } else if (/^(key|dead|lit|sector|fell):/.test(q) || q === 'lamp:on') {
+        } else if (/^(key|dead|lit|sector):/.test(q) || q === 'lamp:on') {
           /* the same forms a trigger accepts: checked by the trigger validator's rules at play time */
         } else err(`${tag}: unless '${q}' must be msg:<id> | key:<k> | dead:<group> | sector:<id>:<low|high> | lit:<receiver> | lamp:on`);
       }
@@ -935,7 +937,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
   const doorCells = new Set([...(src.doors || []).map((d) => d.at.join(',')), ...closetCells, ...(src.secrets || []).map((s) => s.panel.join(','))]),
     opened = new Set();
   const drivenSectors = new Set();
-  const targetIds = targetRules(src, err);
+  targetRules(src, err);
+  podRules(src, err);
   const checkAction = (tag, a) => {
     if (!a || typeof a !== 'object') return err(`${tag}: action must be an object`);
     const keys = Object.keys(a);
@@ -960,8 +963,6 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       if (!msgIds.has(v)) err(`${tag}: message '${v}' does not exist`);
     } else if (k === 'exit') {
       if (!v || !['unlock', 'lock'].includes(v.set)) err(`${tag}: exit needs {set: 'unlock'|'lock', id?}`);
-    } else if (BELL_ACTIONS.includes(k)) {
-      bellActionRules(k, v, tag, err, targetIds, groups);
     } else if (k === 'shake' || k === 'tremor') {
       if (!(v > 0 && v <= 3)) err(`${tag}: ${k} must be in (0, 3]`); // (a tremor: the view shakes and a low sound runs)
     } else if (k === 'sound') {
@@ -1086,8 +1087,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
       } else if (wn.startsWith('time:')) {
         if (!(Number(wn.slice(5)) >= 0)) err(`${tag}: bad time in '${wn}'`);
-      } else if (isBellWhen(wn)) {
-        bellWhenRules(wn, tag, err, targetIds, src.triggers || []);
+      } else if (wn.startsWith('after:')) {
+        afterRules(wn, tag, err, src);
       } else if (wn.startsWith('sector:')) {
         const [, id, pos] = wn.split(':');
         if (!sectorIds.has(id) || !['low', 'high'].includes(pos)) err(`${tag}: bad sector condition '${wn}'`);

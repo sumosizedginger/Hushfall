@@ -7,6 +7,7 @@ import path from 'node:path';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, damageEnemy } from '../src/engine/world.js';
 import { RANGE, ENEMIES, WEAPONS } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 import { ammoCap } from '../src/engine/progress.js';
 import { crosshairTarget, RangeMeter } from '../src/game/rangemeter.js';
 
@@ -134,7 +135,7 @@ test('a target that is killed stands up again at its post after a few seconds, a
     ev.push(...drainEvents(w));
   }
   assert.equal(e.state, 'chase');
-  assert.equal(e.hp, ENEMIES.tollbearer.hp);
+  assert.equal(e.hp, onNormal.hp(ENEMIES.tollbearer.hp));
   assert.equal(e.dead, 0);
   assert.equal(w.stats.kills, 0);
   assert.ok(ev.some((x) => x.type === 'enemy_revived'));

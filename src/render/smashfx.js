@@ -1,0 +1,263 @@
+// A PROP COMES APART INTO WHAT IT WAS BUILT FROM. A crate is some sixty boards, battens and corner irons, all of them inside the level's few merged meshes
+// (merge.js notes where each one lies). When the simulation breaks it (smash.js), those same boards are thrown: their corners are moved in the merged mesh
+// itself, so a yard full of wreckage is not one draw call more, and the wreckage stays where it fell. A prop that is only hurt sheds a few of them.
+// Render only: where a board lands changes nothing in the simulation.
+import * as THREE from 'three';
+import { SMASH } from '../engine/defs.js';
+import { cellSolid } from '../engine/simcore.js';
+import { floorAt } from '../engine/terrain.js';
+
+const G = 15,
+  UP = new THREE.Vector3(0, 1, 0),
+  v = new THREE.Vector3(),
+  w3 = new THREE.Vector3(),
+  q = new THREE.Quaternion();
+
+/** the corners `ids` of a merged mesh as one stiff piece: its middle, its corners about it, and the box it fills (three axes, thinnest first) */
+function piece(mesh, ids) {
+  const P = mesh.geometry.attributes.position,
+    N = mesh.geometry.attributes.normal,
+    c = new THREE.Vector3(),
+    lo = new THREE.Vector3(Infinity, Infinity, Infinity),
+    hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  for (const i of ids) {
+    v.fromBufferAttribute(P, i);
+    lo.min(v);
+    hi.max(v);
+  }
+  c.addVectors(lo, hi).multiplyScalar(0.5);
+  const at = new Float32Array(ids.length * 3),
+    nor = new Float32Array(ids.length * 3);
+  let big = 0;
+  const thin = new THREE.Vector3(0, 1, 0);
+  ids.forEach((i, k) => {
+    v.fromBufferAttribute(P, i)
+      .sub(c)
+      .toArray(at, k * 3);
+    v.fromBufferAttribute(N, i).toArray(nor, k * 3);
+  });
+  for (let k = 0; k + 2 < ids.length; k += 3) {
+    v.fromArray(at, k * 3 + 3).sub(w3.fromArray(at, k * 3));
+    const e = new THREE.Vector3().fromArray(at, k * 3 + 6).sub(w3);
+    v.cross(e);
+    if (v.lengthSq() > big) {
+      big = v.lengthSq();
+      thin.copy(v).normalize();
+    }
+  }
+  const reach = (d) => {
+    let m = 0;
+    for (let k = 0; k < at.length; k += 3) m = Math.max(m, Math.abs(at[k] * d.x + at[k + 1] * d.y + at[k + 2] * d.z));
+    return m;
+  };
+  // the thinnest way through it: across its largest face, or along one of the three axes (a hoop)
+  let n = thin,
+    h0 = reach(thin);
+  for (const d of [new THREE.Vector3(1, 0, 0), UP.clone(), new THREE.Vector3(0, 0, 1)])
+    if (reach(d) < h0 - 1e-3) {
+      n = d;
+      h0 = reach(d);
+    }
+  // the longest way that lies across it
+  const s = new THREE.Vector3(Math.abs(n.x) < 0.7 ? 1 : 0, Math.abs(n.x) < 0.7 ? 0 : 1, 0).cross(n).normalize(),
+    r = s.clone().cross(n);
+  let t = s,
+    h1 = 0;
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 12,
+      d = s.clone().multiplyScalar(Math.cos(a)).addScaledVector(r, Math.sin(a)),
+      m = reach(d);
+    if (m > h1) {
+      h1 = m;
+      t = d;
+    }
+  }
+  const u = t.clone().cross(n);
+  return { mesh, ids, at, nor, home: c.clone(), c, q: new THREE.Quaternion(), axes: [n, t, u], half: [h0, h1, reach(u)], state: 0 };
+}
+
+/** the pieces of prop `i`: one for each board; what is a closed box or a round body is cut into its sides or its staves */
+export function piecesOf(meshes, i) {
+  const out = [];
+  for (const mesh of meshes)
+    for (const part of mesh.userData.parts ?? []) {
+      if (part.prop !== i || mesh.material.isShaderMaterial) continue; // (a lamp's halo is no board)
+      const ids = Array.from({ length: part.count }, (_, k) => part.start + k),
+        whole = piece(mesh, ids);
+      if (whole.half[0] < 0.14) {
+        out.push(whole);
+        continue;
+      }
+      const cut = new Map(),
+        few = part.count <= 36;
+      for (let k = 0; k < ids.length; k += 3) {
+        const o = k * 3;
+        let key;
+        if (few) key = [0, 1, 2].map((a) => Math.round(whole.nor[o + a])).join();
+        else {
+          const x = (whole.at[o] + whole.at[o + 3] + whole.at[o + 6]) / 3,
+            z = (whole.at[o + 2] + whole.at[o + 5] + whole.at[o + 8]) / 3;
+          key = Math.floor((Math.atan2(x, z) / (Math.PI * 2) + 1) * 12 + 0.02) % 12;
+        }
+        if (!cut.has(key)) cut.set(key, []);
+        cut.get(key).push(ids[k], ids[k + 1], ids[k + 2]);
+      }
+      for (const list of cut.values()) out.push(piece(mesh, list));
+    }
+  return out;
+}
+
+export class SmashFx {
+  /** `lvl` the built level, `water` the height of the sea (boards float) */
+  constructor(lvl, water, rnd) {
+    this.meshes = [];
+    lvl.group.traverse((o) => o.isMesh && o.userData.parts && this.meshes.push(o));
+    this.swing = lvl.swing;
+    this.water = water;
+    this.rnd = rnd;
+    this.props = new Map();
+    this.flying = [];
+  }
+  /** what a loaded save says is broken lies where it fell */
+  sync(w) {
+    if (!w.smash) return;
+    const still = (i, share) => this.throw(w, { i, x: w.map.props[i].x, y: 0.6, z: w.map.props[i].z, dx: 0, dz: 0, how: 'shot' }, share);
+    for (const i of w.smash.gone) {
+      still(i, 1);
+      this.swing?.clear?.(w.map.props[i].x, w.map.props[i].z);
+    }
+    for (const [i, hp] of Object.entries(w.smash.hp)) still(+i, this.shed(hp / SMASH[w.map.props[i].kind].hp));
+    for (let k = 0; k < 160 && this.flying.length; k++) this.update(w, 1 / 40);
+  }
+  /** how much of a hurt prop has come off, for the share of its strength that is left */
+  shed(left) {
+    return 0.35 * (1 - left);
+  }
+  /** an event of the simulation: the boards fly. Returns a test for what was on them (bulletholes.js `drop`) */
+  handle(w, e) {
+    const gone = e.type === 'prop_break';
+    if (!this.meshes.length) return null;
+    const loose = this.throw(w, e, gone ? 1 : this.shed(e.left));
+    if (gone) this.swing?.clear?.(e.x, e.z);
+    return (o) => o.prop === e.i && (gone || loose.some((p) => p.mesh === o.mesh && p.ids.includes(o.vert)));
+  }
+  /** loosen the prop until `share` of its boards are off it */
+  throw(w, e, share) {
+    let s = this.props.get(e.i);
+    if (!s) {
+      const list = piecesOf(this.meshes, e.i);
+      for (let k = list.length - 1; k > 0; k--) {
+        const j = Math.floor(this.rnd() * (k + 1));
+        [list[k], list[j]] = [list[j], list[k]];
+      }
+      list.sort((a, b) => (Math.max(...a.half) > 0.6 ? 1 : 0) - (Math.max(...b.half) > 0.6 ? 1 : 0)); // the small ones come loose first
+      this.props.set(e.i, (s = { list, off: 0 }));
+    }
+    const to = Math.min(s.list.length, Math.round(s.list.length * share)),
+      r = this.rnd,
+      hot = e.how === 'blast',
+      k = hot ? 1.5 : e.how === 'blow' ? 0.75 : 1;
+    const loose = s.list.slice(s.off, to);
+    for (; s.off < to; s.off++) {
+      const p = s.list[s.off],
+        ox = p.c.x - e.x,
+        oz = p.c.z - e.z,
+        o = Math.hypot(ox, oz) || 1,
+        light = Math.min(1, 0.5 / (p.half[1] + 0.2)); // a long post is thrown less far than a slat
+      p.vx = ((ox / o) * (1 + 2.2 * r()) + e.dx * (1 + 2.6 * r()) + (r() - 0.5) * 1.6) * k * light;
+      p.vz = ((oz / o) * (1 + 2.2 * r()) + e.dz * (1 + 2.6 * r()) + (r() - 0.5) * 1.6) * k * light;
+      p.vy = (1.2 + 3.4 * r()) * k * light;
+      p.w = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(13 * k * light);
+      p.lie = 0.004 + 0.022 * r(); // (no two boards lie in exactly the same plane)
+      p.hits = 0;
+      p.state = 1;
+      if (hot) this.char(p, 0.3 + 0.65 * r());
+      else if (e.how === 'glass') this.char(p, 0.16); // (the glass was only bright for the flame in it)
+      this.flying.push(p);
+    }
+    return loose;
+  }
+  /** what is only light goes out: a lamp's halo */
+  vanish(i) {
+    for (const mesh of this.meshes)
+      if (mesh.material.isShaderMaterial)
+        for (const part of mesh.userData.parts) {
+          if (part.prop !== i) continue;
+          const P = mesh.geometry.attributes.position;
+          P.array.fill(0, part.start * 3, (part.start + part.count) * 3);
+          P.addUpdateRange(part.start * 3, part.count * 3);
+          P.needsUpdate = true;
+        }
+  }
+  /** a board that was in the fire */
+  char(p, k) {
+    const C = p.mesh.geometry.attributes.color;
+    if (!C) return;
+    for (const i of p.ids) C.setXYZ(i, C.getX(i) * k, C.getY(i) * k * 0.95, C.getZ(i) * k * 0.9);
+    this.sent(C, p);
+  }
+  sent(attr, p) {
+    const lo = p.ids[0],
+      hi = p.ids[p.ids.length - 1];
+    attr.addUpdateRange(lo * 3, (hi - lo + 1) * 3);
+    attr.needsUpdate = true;
+  }
+  update(w, dt) {
+    if (!this.flying.length || !(dt > 0)) return;
+    const S = w.map.cell,
+      t = Math.min(dt, 0.05);
+    for (let i = this.flying.length - 1; i >= 0; i--) {
+      const p = this.flying[i],
+        solid = (x, z) => cellSolid(w, Math.floor(x / S), Math.floor(z / S)) || floorAt(w, x, z) > p.c.y + 0.12; // a wall, or the side of a step
+      p.vy -= G * t;
+      const nx = p.c.x + p.vx * t,
+        nz = p.c.z + p.vz * t;
+      if (solid(nx, p.c.z)) p.vx *= -0.35;
+      else p.c.x = nx;
+      if (solid(p.c.x, nz)) p.vz *= -0.35;
+      else p.c.z = nz;
+      p.c.y += p.vy * t;
+      const spin = p.w.length();
+      if (spin > 1e-3) p.q.premultiply(q.setFromAxisAngle(v.copy(p.w).divideScalar(spin), spin * t));
+      if (p.hits) {
+        // it has touched down: it falls over onto its broad side
+        const up = v.copy(p.axes[0]).applyQuaternion(p.q),
+          to = q.setFromUnitVectors(up, w3.set(0, up.y < 0 ? -1 : 1, 0)).multiply(p.q);
+        p.q.slerp(to.clone(), Math.min(1, t * (5 + 4 * p.hits)));
+      }
+      p.q.normalize();
+      let support = 0;
+      p.axes.forEach((a, k) => (support += Math.abs(v.copy(a).applyQuaternion(p.q).y) * p.half[k]));
+      const sea = w.map.isWater(Math.floor(p.c.x / S), Math.floor(p.c.z / S)),
+        floor = (sea ? this.water : floorAt(w, p.c.x, p.c.z)) + (sea ? -0.01 : p.lie) + support;
+      if (p.c.y <= floor) {
+        p.c.y = floor;
+        const hard = p.vy < -1.6 && !sea;
+        p.vy = hard ? -p.vy * 0.3 : 0;
+        p.hits++;
+        const f = hard ? 0.6 : Math.exp(-9 * t);
+        p.vx *= f;
+        p.vz *= f;
+        p.w.multiplyScalar(hard ? 0.45 : Math.exp(-12 * t));
+        const flat = Math.abs(v.copy(p.axes[0]).applyQuaternion(p.q).y);
+        if (!hard && flat > 0.9995 && Math.hypot(p.vx, p.vz) < 0.06 && p.w.length() < 0.1) p.state = 2;
+      }
+      this.write(p);
+      if (p.state === 2) this.flying.splice(i, 1);
+    }
+  }
+  write(p) {
+    const P = p.mesh.geometry.attributes.position,
+      N = p.mesh.geometry.attributes.normal;
+    p.ids.forEach((i, k) => {
+      v.fromArray(p.at, k * 3)
+        .applyQuaternion(p.q)
+        .add(p.c);
+      P.setXYZ(i, v.x, v.y, v.z);
+      v.fromArray(p.nor, k * 3).applyQuaternion(p.q);
+      N.setXYZ(i, v.x, v.y, v.z);
+    });
+    this.sent(P, p);
+    this.sent(N, p);
+  }
+}

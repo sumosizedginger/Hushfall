@@ -1,7 +1,7 @@
 // Gate 2 set dressing: code-authored low-poly props for the new maps. Static props use the shared cached materials from models.js so they
 // merge into a few draw calls; the switch panel keeps its own lamp material because its colour changes with game state.
 import * as THREE from 'three';
-import { lam, bas, halo, makeRigGrounder } from './models.js';
+import { lam, bas, halo, hangFrom, makeRigGrounder } from './models.js';
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -65,7 +65,8 @@ export function makeFeedPipe(len = 6, drop = 3.6) {
   bend.rotation.set(0, 0, 0);
   g.add(run, riser, bend);
   for (let x = R * 2.5; x < len; x += 0.36) g.add(new THREE.Mesh(new THREE.TorusGeometry(R * 1.04, 0.035, 4, 10).rotateY(Math.PI / 2).translate(x, R, 0), rib));
-  for (let y = R * 3; y < drop - 0.2; y += 0.36) g.add(new THREE.Mesh(new THREE.TorusGeometry(R * 1.04, 0.035, 4, 10).rotateX(Math.PI / 2).translate(0, y, 0), rib));
+  for (let y = R * 3; y < drop - 0.2; y += 0.36)
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(R * 1.04, 0.035, 4, 10).rotateX(Math.PI / 2).translate(0, y, 0), rib));
   g.add(new THREE.Mesh(new THREE.BoxGeometry(len - R * 2, 0.035, 0.05).translate(len / 2 + R * 1.5, R * 2 + 0.01, 0), feed));
   g.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, drop - R * 4, 0.035).translate(-R - 0.01, drop / 2 + R, 0), feed));
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(R * 1.35, R * 1.35, 0.22, 9).rotateZ(Math.PI / 2).translate(len + R * 0.7, R, 0), brass));
@@ -138,7 +139,7 @@ export function makeLantern() {
  * chest, drips under the feet. The old one was a capsule and a ball.
  * Hangs from local y = 0 downward; the feet end near y = -2.8. Returns { group, light }.
  */
-export function makeCradle(atlasTex) {
+export function makeCradle(atlasTex, up = 0) {
   const g = new THREE.Group(),
     iron = lam({ color: 0x1a1d22 }),
     skin = lam({ color: 0xb59f8a }),
@@ -155,6 +156,16 @@ export function makeCradle(atlasTex) {
   shell.scale.set(0.46, 1.05, 0.4);
   g.add(shell); // the cocoon
   for (const s of [-1, 1]) g.add(cyl(0.015, 0.015, 1.1, 4, iron, s * 0.14, -0.55, 0)); // the chains
+  hangFrom(
+    g,
+    up,
+    0.02,
+    [
+      [-0.14, 0],
+      [0.14, 0],
+    ],
+    iron,
+  );
   const cap = (r, len, mat, x, y, z, rz = 0) => {
     const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 8), mat);
     m.position.set(x, y, z);

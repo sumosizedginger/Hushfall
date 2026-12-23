@@ -362,8 +362,7 @@ export class Bot {
     // a plated BOSS (the Graft-Mother) is circled while the bot stands inside its plate: a person works round to the flank, the bot strafes one way
     // and keeps its sights on it; she turns slower than a strafing player walks round her
     const A = ENEMIES[t.e.kind].boss && ENEMIES[t.e.kind].armor;
-    const flank =
-      !!A && !((t.e.stunT || 0) > 0) && (DM.sin(t.e.yaw) * (p.x - t.e.x) + DM.cos(t.e.yaw) * (p.z - t.e.z)) / (t.d || 1) > A.cos - 0.15;
+    const flank = !!A && !((t.e.stunT || 0) > 0) && (DM.sin(t.e.yaw) * (p.x - t.e.x) + DM.cos(t.e.yaw) * (p.z - t.e.z)) / (t.d || 1) > A.cos - 0.15;
     // circling into a wall gets it nowhere: every second and a half it looks at how far it went, and goes the other way round if it barely moved
     if (flank) {
       const F = (this.flankAt ??= { t: w.tick, x: p.x, z: p.z, dir: 1 });
@@ -1092,37 +1091,6 @@ export class Bot {
     const p = this.w.player;
     this.in.addYaw(clamp(norm(DM.atan2(-(x - p.x), -(z - p.z)) - p.yaw), -0.15, 0.15));
   }
-  /** a landmark (bells.js): stand at `from` and shoot it until it is down; true once it is */
-  ringTarget(op) {
-    const w = this.w,
-      p = w.player;
-    const t = w.map.targets.find((q) => q.id === op.id);
-    if (!t) this.failed = 'no target ' + op.id;
-    else if (w.targets[op.id].fell !== null) {
-      this.setHeld('fire', false);
-      return true;
-    } else if (this.follow(op.from, 0.6)) {
-      this.stillFor = 0; // standing to shoot is the job, not being stuck
-      const gun = ['flare', 'scattergun', 'rivet', 'harpoon'].find((id) => p.weapons.includes(id) && (p.ammo[WEAPONS[id].ammo] || 0) > 0);
-      if (gun && p.weapon !== gun && !this.pendingRelease && w.tick - (this.lastSwitch ?? -99) > 30) {
-        const key = { flare: 'weapon1', scattergun: 'weapon2', rivet: 'weapon3', harpoon: 'weapon4' }[gun];
-        this.in.press(key);
-        this.pendingRelease = key;
-        this.lastSwitch = w.tick;
-      }
-      this.setHeld('fire', this.aimHigh(t) && p.weapon === gun);
-    }
-    return false;
-  }
-  /** aim at a point in the air */
-  aimHigh(t) {
-    const p = this.w.player,
-      d = Math.hypot(t.x - p.x, t.z - p.z),
-      pitch = DM.atan2(t.y - (p.y ?? 0) - PLAYER.eye, d);
-    this.aimAt(t.x, t.z);
-    this.in.addPitch(clamp(pitch - p.pitch, -0.1, 0.1));
-    return Math.abs(norm(DM.atan2(-(t.x - p.x), -(t.z - p.z)) - p.yaw)) < 0.03 && Math.abs(pitch - p.pitch) < 0.03;
-  }
   pressUse() {
     if (!this.usePressed) {
       this.in.press('use');
@@ -1217,7 +1185,7 @@ export class Bot {
         // never walk away from something that is in your face (and the walk on gets its own time: the stuck clock had run through the fight and failed
         // the bot first)
       }
-      if (op.op === 'kill' || op.op === 'ride' || op.op === 'ring') {
+      if (op.op === 'kill' || op.op === 'ride') {
         this.stillFor = 0;
         return;
       }
@@ -1289,8 +1257,7 @@ export class Bot {
         this.aimAt(tx, tz);
         this.setHeld('fire', Math.abs(norm(DM.atan2(-(tx - p.x), -(tz - p.z)) - p.yaw)) < 0.06);
       }
-    } else if (op.op === 'ring') done = this.ringTarget(op);
-    else if (op.op === 'switch') {
+    } else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;
       else if (w.switchState[op.id]?.used) done = true;

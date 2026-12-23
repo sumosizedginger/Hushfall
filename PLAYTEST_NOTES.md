@@ -715,3 +715,56 @@ From `design/audits/HUSHFALL_PLAY_AND_ART_REVIEW_2026-11-27.md` (an outside revi
 - THE UNRUNG GATE: the bright patch on the right wall is softer and a warm lantern sits on the far threshold. Does the door catch your eye sooner?
 - NOT DONE: Harmonic Gardens' walk back (tried five ways, each one broke the map's Hard fights: needs a redesign). The Choir's brightest spot is still a ceiling lantern bay.
 VERIFIED: every map changed passes verify-map; the suite; frames seen on the GPU (openings, ammo boxes, creatures at 15 and 22 m, off and on). NOT VERIFIED: played with a mouse, heard.
+
+(Written down on 2026-12-23 from the reports themselves, `D:\Doom_bugs`; until then PT-089 to PT-095 stood only in `PRODUCTION_LOG.md`. All of it is Marrow Quay, C1E1M01. "Seen" below means seen in the owner's own play records or recording, which is not the same as the owner saying it is right.)
+
+## PT-089 · the first F9 reports, 2026-12-22 10:51 to 10:57 · FIXED-IN-CODE (awaiting the owner)
+- "When you shoot the flare does not go to the cross hair." FIXED: a flare fired from the hip goes to what the crosshair is on (`towardCrosshair`).
+- "it was stuck in the light post before I shot it." FIXED: a creature called up inside a prop steps out of it (`stepOutOfProp`).
+- "I feel like I was penalized because I couldn't pick up items." Supplies never counted: the results screen only looked as if they did. It now says what cost the points, and finishing on a third or less of the supplies earns the LEAN badge.
+- Graphics "a c vs what I expected"; the bell needs a hint that is not spelled out. Led to PT-092 and PT-093.
+Guard: `tests/owner-reports-1222.test.js`.
+
+## PT-090 · monsters that cannot hit a moving player, 2026-12-22 12:56 to 13:00 · MAJOR · FIXED-IN-CODE; the owner was hit on Easy afterwards and likes it
+- "if you're fast enough on Easy, you aren't EVER touched"; "All the way through the level, and I was only hit one time". CAUSE: a slow windup on planted feet. The Tollbearer now steps into its swing and turns with you; the Bellhand aims where you are going. Every level.
+- "this mob has been stuck on all three playthroughs." CAUSE: `navWaypoint` offered the top of a ledge a creature can only drop off. Fixed for every map with heights.
+- "I didn't shoot the bell, no additional monsters came out." Its creatures waited for a walk back that the level never asks for. Replaced by PT-092.
+WHY THE CHECKS MISSED IT: the robot stood still to fight and walked the long way round. Judge difficulty against a moving player, and check events on the shortest road.
+
+## PT-091 · lamps in thin air, and pods that stay shut, 2026-12-22 14:21 · FIXED-IN-CODE (awaiting the owner)
+- "There's nothing holding the light." Lamps hung from the old ceiling under a raised roof on 23 maps; rods and a plate now reach it (`hangFrom`). Guard: `tests/kills.test.js`.
+- "I thought you were going to make things come out of the pods?" They do now (PT-092).
+- "is this something you would be proud to show your boss?" Answered with the graphics work (PT-093).
+
+## PT-092 · the law of the bell, 2026-12-22 15:11 to 18:53 · the owner: "More of this! This is genuinely good!"
+- Asked: hide the creatures in pods, a different pod for each kind; no shooting the bell down; a clear rule for when it rings. BUILT: `src/engine/podbell.js`, `pods.js`.
+- "WAY too slow" between bells. FIXED: quiet is 8 to 14 s. The owner's runs since: 8 and 6 rings.
+- "Mob stuck in the eggs", "Mob stuck". FIXED for creatures out of pods. The fix for EVERY creature is `ff1ed55` on `refs/heads/claude/vigorous-bhaskara-b8348b`, NOT MERGED. OPEN.
+- "damn hard is HARD, but that's a good thing, I want hard above my skill level." Leave Hard above them.
+Guard: `tests/quay-bell.test.js`.
+
+## PT-093 · difficulty, secret doors, the black screen, 2026-12-22 20:39 to 22:43 · FIXED-IN-CODE
+- Easy "was challenging but not overwhelming, which is what I want for first time players"; Normal about 1.5 times that, Hard 2 times; then "normal is perfect". EASY IS THE MEASURE (`tools/dev/difficulty-ratio.mjs`: 1.43 and 2.16).
+- Secret doors: "I like that they are noticeable but I feel like they could be better." Redrawn on every level (`secretdoor.js`).
+- "Bell ring and this": the level went black at the first toll. CAUSE: mine, a lamp position read from the wrong list became not-a-number. Fixed; the owner has three finished runs on record since. Guard: `tests/lightfield.test.js`.
+
+## PT-094 · props that break, bullet holes, 2026-12-23 08:36 · BUILT, seen working
+"making the boxes, barrels, and other props something you can blow up and destroy ... later include explosive barrels, make sure the env has cool looking bullet holes". Breaking is Marrow Quay only (`smash: true`), holes are every level. Explosive barrels: NOT BUILT ("later").
+Guard: `tests/smash.test.js`.
+
+## PT-095 · four notes on the smashing, 2026-12-23 09:16 to 09:22 · FIXED-IN-CODE (awaiting the owner)
+- "I'm full on flares, these are following me around." A box stays put while you have no room for it (every level).
+- "it should drop health or armor or something." Smashed props can (`LOOT`).
+- "Shot a boat with a flare, that should cause the boats to sink." They do (`hulks.js`, `sinking.js`).
+- "Book case as well ... a prop or light or something we should be able to destroy it." They break (`decor.js`). Walls stay.
+- "no bullet holes in the sign." It takes them.
+Guard: `tests/smash.test.js`.
+
+## The runs on record on Easy since the props began to break (level version 16)
+| 2026-12-23 | seconds | kills | damage taken | lowest health | typical frame |
+|---|---|---|---|---|---|
+| 09:23, before loot | 380 | 31 of 31 | 30 | 81 | 16.9 ms |
+| 10:02, with loot | 187 | 31 of 31 | 45 | 59 | 16.7 ms |
+| 10:10, with loot (recorded on video) | 222 | 31 of 31 | 9 | 91 | 16.5 ms |
+
+OPEN, from the last two and the recording: both ended on full health and armour, so loot may have made Easy too soft (two runs do not settle it); and the yard ends up carpeted in boards, which may hide pickups and creatures.

@@ -18,6 +18,7 @@ const mid = (w) => {
   return s;
 };
 import { WEAPONS, GUARD, BASH, MELEE_ORDER, WEAPON_ORDER, PICKUPS, ENEMIES } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -368,7 +369,7 @@ test("BLOCK: a guard held longer stops most of the blow; a heavy blow (a Warden'
   };
   const raw = ENEMIES.tollbearer.attack.damage,
     b = dmg('tollbearer');
-  assert.equal(b.lost, Math.round(raw * GUARD.block), 'blocked: 30% gets through');
+  assert.equal(b.lost, Math.round(onNormal.dmg(raw) * GUARD.block), 'blocked: 30% gets through');
   assert.ok(b.w.player.guarding);
   const un = (() => {
     const w = room({ hp: 100 });
@@ -378,15 +379,15 @@ test("BLOCK: a guard held longer stops most of the blow; a heavy blow (a Warden'
     run(w, 14);
     return hp - w.player.hp;
   })();
-  assert.equal(un, raw, 'unguarded: the full ' + raw);
+  assert.equal(un, onNormal.dmg(raw), 'unguarded: the full blow');
   const heavy = dmg('wardengraft');
-  assert.ok(heavy.lost >= ENEMIES.wardengraft.attack.damage * 0.95, "a Warden's blow breaks through: " + heavy.lost);
+  assert.ok(heavy.lost >= onNormal.dmg(ENEMIES.wardengraft.attack.damage * 0.95), "a Warden's blow breaks through: " + heavy.lost);
   assert.ok(!heavy.w.player.guarding && heavy.w.player.brokenT > 0, 'and the guard is broken for a moment');
   const back = dmg('tollbearer', (w, e) => {
     e.x = w.player.x - 1.5;
     e.yaw = Math.PI / 2;
   });
-  assert.equal(back.lost, raw, 'from behind: the guard does nothing');
+  assert.equal(back.lost, onNormal.dmg(raw), 'from behind: the guard does nothing');
 });
 test('the parry window: it closes after 0.2 s, and a window that found nothing cannot be reopened for 0.8 s (no mashing); a parried Gaunt lunge and a Warden charge are parried too', () => {
   const late = room();
@@ -394,7 +395,7 @@ test('the parry window: it closes after 0.2 s, and a window that found nothing c
   run(late, 4, () => idle({ aim: true }));
   const hp = late.player.hp;
   run(late, 24, () => idle({ aim: true }));
-  assert.equal(hp - late.player.hp, Math.round(ENEMIES.tollbearer.attack.damage * GUARD.block), 'raised more than 0.2 s ahead: a block, not a parry');
+  assert.equal(hp - late.player.hp, Math.round(onNormal.dmg(ENEMIES.tollbearer.attack.damage) * GUARD.block), 'raised more than 0.2 s ahead: a block, not a parry');
   void e;
   const spam = room();
   run(spam, 6, () => idle({ aim: true }));

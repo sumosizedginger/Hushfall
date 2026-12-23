@@ -1,6 +1,7 @@
 // Sim event -> list of sounds. Pure data, no WebAudio, so Node tests can verify that every gameplay event is audible.
 // pos = [x, z] in world metres for positional sounds; omitted = centred (player-local).
 import { PICKUPS } from '../engine/defs.js';
+import { BELL_DROP } from '../render/feel.js'; // (data: when the dropped bell is drawn landing)
 
 /** Events the sim emits that are deliberately silent (with the reason), so a new event without a sound fails the coverage test. */
 export const SILENT_EVENTS = {
@@ -14,6 +15,7 @@ export const SILENT_EVENTS = {
   shot_impact_silent: 'reserved',
   shake: 'view-only effect (camera shake): the view reads it',
   arc: "view-only: the lamp's lightning between the bodies it struck; the fire event carries the sound, enemy_hit the strike",
+  shot_marks: 'view-only: where each pellet of a volley landed (the holes); the impact event carries the sound',
   bolt: "view-only: the harpoon's streak and the bolt left in the wall; the fire event carries the sound, the impact event the strike",
   objective: 'shown as HUD text',
   open_hit: 'a blow on a Cantor that rears to sing: the hit itself carries the sound, the boss bar says OPEN',
@@ -165,6 +167,20 @@ export function soundsForEvent(e) {
       return [{ id: 'shove_impact', pos: at(e) }];
     case 'phys_hit':
       return [{ id: 'phys_hit', pos: at(e) }];
+    case 'prop_hurt':
+      return e.how === 'shot' ? [] : [{ id: 'phys_hit', pos: at(e), gain: 0.8 }]; // (a shot that hits wood already says so)
+    case 'prop_break':
+      return [{ id: e.kind === 'sack' ? 'impact_soft' : e.kind === 'barrel' ? 'cask_burst' : 'crate_burst', pos: at(e) }];
+    case 'boat_sink':
+      return [{ id: 'hull_sink', pos: at(e) }];
+    case 'decor_break': // (the view's own word: what only it knows of has broken, render/decor.js)
+      if (!e.gone) return [{ id: 'phys_hit', pos: at(e), gain: 0.7 }];
+      return [
+        {
+          id: { lamp: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ?? 'crate_burst',
+          pos: at(e),
+        },
+      ];
     case 'phys_break':
       return [{ id: 'phys_break', pos: at(e) }];
     case 'saw_start':
@@ -397,10 +413,9 @@ export function soundsForEvent(e) {
       return [{ id: 'spike_strike', pos: at(e) }];
     // Marrow Quay's bell (bells.js): it is the whole sky, so it is heard centred and never fades with distance
     case 'bell_toll':
-    case 'bell_crack':
-      return [{ id: 'great_toll', gain: 0.8 }, { id: 'great_crack' }];
-    case 'bell_down':
-      return [{ id: 'great_crack' }, { id: 'great_fall', delay: 0.5 }];
+      return [{ id: 'great_toll', gain: 0.8 }];
+    case 'bell_clank':
+      return [{ id: 'great_clank' }]; // a shot off it: it does not care
     case 'cue':
       return [{ id: e.name ?? 'bell_strike' }]; // a map's `{ sound: name }` action (script.js)
     case 'tremor':
@@ -411,7 +426,21 @@ export function soundsForEvent(e) {
       return [{ id: 'folk_fear', pos: at(e), gain: 0.9 }]; // a Vael civilian startled
     case 'innocent':
       return [{ id: 'innocent_toll', delay: 0.5 }]; // and the count of the one who was never an enemy
+    case 'pod_stir':
+      return [{ id: 'pod_stir', pos: at(e) }, ...(e.look === 'amber' ? [{ id: 'pod_hum', pos: at(e) }] : [])];
+    case 'pod_burst':
+      return [{ id: 'pod_burst', pos: at(e) }];
+    case 'kept_rise':
+      return [{ id: 'kept_rise' }]; // your own body is out: heard centred, it is about you
+    case 'kept_fell':
+      return [{ id: 'kept_fell', pos: at(e) }];
     case 'enemy_died':
+      if (e.kept) return [{ id: 'ringer_die', pos: at(e) }]; // it carries no bell
+      if (BELL_DROP.joint[e.kind] && !BELL_DROP.joint[e.kind][2])
+        return [
+          { id: 'ringer_die', pos: at(e) },
+          { id: 'bell_drop', pos: at(e), delay: BELL_DROP.land, kind: e.kind },
+        ];
       return [
         {
           id:

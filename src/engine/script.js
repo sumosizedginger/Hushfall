@@ -3,9 +3,7 @@
 import { wakeEnemy, spawnEnemy, doorAtCell, emit } from './world.js';
 import { platformState } from './platforms.js';
 import { hpCondition } from './phases.js';
-import { tollTarget } from './bells.js';
 import { stepOutOfProp } from './simcore.js';
-import * as DM from './dmath.js';
 
 const cellPos = (w, cx, cz) => ({ x: (cx + 0.5) * w.map.cell, z: (cz + 0.5) * w.map.cell });
 
@@ -79,23 +77,7 @@ export function runAction(w, a) {
   } else if (k === 'alert') {
     for (const e of w.enemies) if (e.state === 'idle') wakeEnemy(w, e, false, true);
     emit(w, 'alarm', {});
-  } else if (k === 'toll') tollTarget(w, v);
-  else if (k === 'gaze') {
-    // a sleeping group turns to face a landmark (the bell rings and every head comes round)
-    const t = m.targets.find((q) => q.id === v.target);
-    for (const e of w.enemies) if (t && e.group === v.group && e.state === 'idle') e.yaw = DM.atan2(-(t.x - e.x), -(t.z - e.z));
-  } else if (k === 'stagger') {
-    // every creature still standing loses its feet: what it was about to do is off
-    for (const e of w.enemies)
-      if (e.state !== 'dead') {
-        e.stunT = Math.max(e.stunT || 0, v);
-        e.attackT = -1;
-        e.lungeT = -1;
-        e.chargeT = -1;
-      }
-  } else if (k === 'hush') w.hushed = true;
-  // the score stops for good, the water does not (lazy state; the audio engine reads it)
-  else if (k === 'shake') emit(w, 'shake', { amount: v });
+  } else if (k === 'shake') emit(w, 'shake', { amount: v });
   else if (k === 'lights') {
     w.ambient = v;
     emit(w, 'lights', { level: v });
@@ -199,9 +181,7 @@ export function conditionMet(w, t) {
       members = w.enemies.filter((e) => e.group === g);
     return members.length > 0 && members.every((e) => e.state === 'dead');
   }
-  // the bell (bells.js): it has fallen, it has taken N shots; and N seconds since another trigger fired
-  if (c.startsWith('fell:')) return w.targets?.[c.slice(5)]?.fell != null;
-  if (c.startsWith('hits:')) return (w.targets?.[c.split(':')[1]]?.hits ?? 0) >= Number(c.split(':')[2]);
+  // N seconds since another trigger fired
   if (c.startsWith('after:')) {
     const st = w.triggerState[c.split(':')[1]];
     return !!st?.fired && w.time - (st.at ?? w.time) >= Number(c.split(':')[2]);

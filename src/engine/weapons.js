@@ -2,6 +2,7 @@
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { surfaceAt } from './surfaces.js';
 import { TARGET, overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
+import { blastPods, keptFell, podAt, shootPod, swingPod } from './podbell.js';
 import { activeLoad, applyLoadHit, loadedDef, spendLoad } from './ammoloads.js';
 import { strikeChime } from './chimes.js';
 import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, eyeY, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
@@ -15,6 +16,8 @@ import { aimPoint, designate as mortarShot } from './mortar.js';
 import { unisonMult } from './phases.js';
 import { hurtPlayer } from './player.js';
 import { sawStep } from './saw.js';
+import { blastBoats, boatAt, hurtBoat } from './hulks.js';
+import { hurtProp, propInReach, smashBlast, standing } from './smash.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import * as DM from './dmath.js';
@@ -145,9 +148,11 @@ export function damageEnemy(w, e, dmg, opts = {}) {
       x: e.x,
       z: e.z,
       weapon: by?.weapon ?? null,
+      ...(e.kept ? { kept: true } : {}),
       over: Math.round((-e.hp / (def.hp * DIFFICULTY[w.difficulty].enemyHp)) * 100) / 100,
     });
-    maybeDrop(w, e);
+    if (e.kept) keptFell(w, e);
+    else maybeDrop(w, e);
     if (def.node) {
       emit(w, 'node_severed', { id: e.id, kind: e.kind, x: e.x, z: e.z });
       for (const c of w.enemies)
@@ -317,7 +322,7 @@ function openCrack(w, d) {
 }
 
 function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
-  emit(w, 'explode', { x, y, z, r: def.splash });
+  emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer });
   noise(w, x, z, NOISE.explosion);
   if (w.map.hasCracks)
     for (const d of w.doors)
@@ -346,6 +351,11 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
     }
   }
   if (w.phys) blastProps(w, x, y, z, def);
+  if (ownerIsPlayer) {
+    blastPods(w, x, y, z, def.splash);
+    smashBlast(w, x, y, z, def);
+    blastBoats(w, x, y, z, def);
+  }
   const p = w.player,
     d = Math.hypot(x - p.x, y - eyeY(p), z - p.z);
   if (ownerIsPlayer && d < def.splash * 0.65)
@@ -372,7 +382,12 @@ function fireHitscan(w, def, cone) {
     hits = new Map(),
     push = new Map(),
     heads = new Set(),
-    struckChimes = new Set();
+    pods = new Set(),
+    struckChimes = new Set(),
+    holed = new Map(), // the boats it struck
+    wood = new Map(), // the props this volley struck: { damage, along x, along z }
+    marks = [],
+    air = []; // where the pellets that met nothing were last seen (the picture's own lamps and signs, render/decor.js)
   let impacts = 0;
   for (let i = 0; i < def.pellets; i++) {
     const f = forwardVec({ yaw: p.yaw + (rand(w) * 2 - 1) * cone, pitch: p.pitch + (rand(w) * 2 - 1) * cone });
@@ -381,6 +396,9 @@ function fireHitscan(w, def, cone) {
       z = p.z,
       target = /** @type {any} */ (null),
       stop = false,
+      prop = /** @type {any} */ (null),
+      soft = false,
+      planks = false,
       dist = 0;
     if (map.targets.length) ringRay(w, f);
     const march = (skipE) => {
@@ -394,14 +412,25 @@ function fireHitscan(w, def, cone) {
           if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
           break;
         }
-        for (const pr of map.props) {
+        for (const pr of standing(w)) {
           const r = PROPS[pr.kind].radius;
           if (r > 0 && Math.abs(x - pr.x) < r && Math.abs(z - pr.z) < r && Math.hypot(x - pr.x, z - pr.z) < r && y < floorAt(w, pr.x, pr.z) + 1.3) {
             stop = true;
+            prop = pr;
             if (pr.kind === 'chime' && w.chimes && !struckChimes.has(pr)) struckChimes.add(pr);
           }
         }
         if (!stop && w.phys && physAt(w, x, y, z)) stop = true;
+        const hull = stop ? null : boatAt(w, x, y, z);
+        if (hull) {
+          stop = planks = true;
+          holed.set(hull, { dmg: (holed.get(hull)?.dmg ?? 0) + def.damage, at: [x, y, z] });
+        }
+        const pod = stop ? null : podAt(w, x, y, z);
+        if (pod) {
+          pods.add(pod);
+          stop = soft = true;
+        }
         if (stop) break;
         for (const e of w.enemies)
           if (e.state !== 'dead' && e !== skipE && insideHit(e, x, y, z, 0.05)) {
@@ -439,11 +468,22 @@ function fireHitscan(w, def, cone) {
         if (!target) break;
       } // the penetrator goes on through one more body
     }
+    if (!target && prop) {
+      const s = wood.get(prop) ?? { dmg: 0, x: f[0], z: f[2] };
+      s.dmg += def.damage * (def.pellets > 1 ? 0.6 : 1); // (shot spends itself in timber: one volley for a crate, two for a stack)
+      wood.set(prop, s);
+    }
+    if (!target && stop && !soft) marks.push([x, y, z]);
+    else if (!target && !stop && map.smash) air.push([x, y, z]);
     if (!target && stop && impacts < 3 && i % 3 === 0) {
-      emit(w, 'impact', { x, y, z, surface: surfaceAt(w.map, x, y, z) });
+      emit(w, 'impact', { x, y, z, surface: planks ? 'wood' : surfaceAt(w.map, x, y, z, prop) });
       impacts++;
     }
   }
+  if (marks.length || air.length) emit(w, 'shot_marks', { pts: marks, weapon: p.weapon, ...(air.length ? { air } : {}) });
+  for (const [q, s] of wood) hurtProp(w, q, s.dmg, 'shot', s.x, s.z);
+  for (const [b, s] of holed) hurtBoat(w, b, s.dmg, ...s.at);
+  for (const q of pods) shootPod(w, q); // after the volley: what falls out has not been shot yet
   for (const pr of struckChimes) strikeChime(w, pr, emit); // a shot that stopped on a chime struck it (once a volley)
   // how far it was when it was hit: before the knockback carries it away
   const range0 = new Map([...hits.values()].map((e) => [e, Math.hypot(e.x - p.x, e.z - p.z)]));
@@ -473,6 +513,8 @@ function fireBolt(w, def, cone) {
   let x = x0,
     y = y0,
     z = z0,
+    pod = /** @type {any} */ (null),
+    prop = /** @type {any} */ (null),
     stop = false,
     dist = 0;
   if (map.targets.length) ringRay(w, f);
@@ -485,9 +527,13 @@ function fireBolt(w, def, cone) {
       if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
       break;
     }
-    for (const pr of map.props)
-      if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) stop = true;
+    for (const pr of standing(w))
+      if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) {
+        stop = true;
+        prop = pr;
+      }
     if (!stop && w.phys && physAt(w, x, y, z)) stop = true;
+    if (!stop && (pod = podAt(w, x, y, z))) stop = true;
     if (stop) break;
     for (const e of w.enemies)
       if (e.state !== 'dead' && !hit.includes(e) && insideHit(e, x, y, z, 0.05)) {
@@ -511,7 +557,12 @@ function fireBolt(w, def, cone) {
       survivors.push(e);
     tryMove(w, e, f[0] * def.knock * mult, f[2] * def.knock * mult, ENEMIES[e.kind].radius);
   });
-  if (stop) emit(w, 'impact', { x, y, z, surface: surfaceAt(w.map, x, y, z) });
+  if (pod) shootPod(w, pod);
+  else if (stop) {
+    emit(w, 'impact', { x, y, z, surface: surfaceAt(w.map, x, y, z, prop) });
+    emit(w, 'shot_marks', { pts: [[x, y, z]], weapon: p.weapon });
+    if (prop) hurtProp(w, prop, def.damage, 'shot', f[0], f[2]);
+  }
   emit(w, 'bolt', { x0, y0, z0, x1: x, y1: y, z1: z, stuck: stop });
   const pin = def.hit?.pin;
   for (const e of survivors)
@@ -547,7 +598,7 @@ function fireBolt(w, def, cone) {
             qz = e.z + f[2] * s;
           walled =
             cellSolid(w, Math.floor(qx / map.cell), Math.floor(qz / map.cell)) ||
-            map.props.some((pr) => PROPS[pr.kind].radius > 0 && Math.hypot(qx - pr.x, qz - pr.z) < PROPS[pr.kind].radius);
+            standing(w).some((pr) => PROPS[pr.kind].radius > 0 && Math.hypot(qx - pr.x, qz - pr.z) < PROPS[pr.kind].radius);
         }
         if (walled) {
           e.stunT = Math.max(e.stunT || 0, pin.t);
@@ -577,7 +628,7 @@ export function rayClear(w, x0, y0, z0, x1, y1, z1, skipPhys = false) {
       y = y0 + dy * t,
       z = z0 + dz * t;
     if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / map.cell), Math.floor(z / map.cell))) return false;
-    for (const pr of map.props)
+    for (const pr of standing(w))
       if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) return false;
     if (!skipPhys && w.phys && physAt(w, x, y, z)) return false;
   }
@@ -698,6 +749,16 @@ function fireArc(w, def, f = 0) {
         ny = ey + dir[1] * s,
         nz = ez + dir[2] * s;
       if (!rayClear(w, x, y, z, nx, ny, nz)) break;
+      const pr = standing(w).find((q) => PROPS[q.kind].radius > 0 && Math.hypot(nx - q.x, nz - q.z) < PROPS[q.kind].radius && ny < floorAt(w, q.x, q.z) + 1.3);
+      if (pr) {
+        hurtProp(w, pr, base, 'shot', dir[0], dir[2]);
+        break;
+      }
+      const pod = podAt(w, nx, ny, nz);
+      if (pod) {
+        shootPod(w, pod);
+        break;
+      }
       x = nx;
       y = ny;
       z = nz;
@@ -804,6 +865,14 @@ function resolveSwing(w, S) {
       emit(w, 'enemy_hit', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     }
     emit(w, 'melee_hit', { x: e.x, z: e.z, kind: p.swingKind, killed, riposte: ripo });
+  }
+  if (!landed && swingPod(w, S.reach, S.arc)) landed = true;
+  const near = landed ? null : propInReach(w, S.reach, S.arc);
+  if (near) {
+    const { p: q } = near;
+    landed = true;
+    emit(w, 'impact', { x: p.x + fx * (near.d + 0.4), y: ey - 0.5, z: p.z + fz * (near.d + 0.4), surface: surfaceAt(w.map, q.x, ey, q.z, q) });
+    hurtProp(w, q, S.damage * (ripo ? GUARD.riposteMult : 1), 'blow', fx, fz);
   }
   if (landed) {
     if (ripo) p.riposteT = 0;
@@ -1025,9 +1094,10 @@ export function updateProjectiles(w, dt) {
           strikeTarget(w, bell);
         }
       }
-      for (const pr of map.props)
+      for (const pr of standing(w))
         if (PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
+      if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)
       for (const e of w.enemies)
         if (e.state !== 'dead' && insideFuse(e, q.x, q.y, q.z)) {
           hit = true;

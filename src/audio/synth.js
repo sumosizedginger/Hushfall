@@ -1,6 +1,9 @@
 // Procedural sound design. Every recipe is (ctx, out, t, o) => duration and runs on any BaseAudioContext (real-time or Offline),
 // so the same code is played in-game and rendered for measurement. No samples, no external audio: oscillators, filtered noise, FM bells.
 // o.r() is a [0,1) random source supplied by the caller (seeded offline, engine-seeded live) for per-play variation.
+import { LAW } from '../engine/podbell.js';
+import { BELL_PARTIALS } from './belldrop.js';
+import { BELL_DROP } from '../render/feel.js';
 import { makeSawVoice } from './sawvoice.js'; // the chainsaw voice's QA excerpt (saw_loop)
 const EPS = 0.0001;
 
@@ -639,25 +642,12 @@ export const SFX = {
     tone(c, out, t + 0.1, { f0: 44.6, a: 1.1, d: 5, gain: 0.24 });
     return 7;
   },
-  great_crack(c, out, t, o) {
-    noise(c, out, t, { dur: 0.09, gain: 0.5, type: 'highpass', f0: 2600, off: o.r() });
-    noise(c, out, t + 0.05, { dur: 0.5, gain: 0.25, type: 'bandpass', f0: 1900, f1: 420, q: 2, off: o.r() });
-    bell(c, out, t, 311, { decay: 0.7, gain: 0.22, ratio: 1.41, index: 4 });
-    thump(c, out, t, 180, 60, 0.25, 0.6);
-    return 1;
-  },
-  // the timber goes, iron drags on stone, then nothing: the landing is its own sound
-  great_fall(c, out, t, o) {
-    for (let i = 0; i < 6; i++) noise(c, out, t + i * 0.11, { dur: 0.12, gain: 0.3 - i * 0.03, type: 'bandpass', f0: 700 + o.r() * 900, q: 2, off: o.r() });
-    tone(c, out, t, { type: 'sawtooth', f0: 150, f1: 41, a: 0.1, d: 1.1, gain: 0.2, lp: 420 });
-    return 1.3;
-  },
-  great_land(c, out, t, o) {
-    thump(c, out, t, 80, 22, 1.1, 1);
-    bell(c, out, t, 51, { decay: 1.1, gain: 0.5, ratio: 1.37, index: 3.5 });
-    noise(c, out, t + 0.03, { dur: 1.9, gain: 0.42, type: 'lowpass', f0: 2600, f1: 260, off: o.r() });
-    noise(c, out, t + 0.5, { dur: 2.4, a: 0.3, gain: 0.16, type: 'highpass', f0: 1800, off: o.r() });
-    return 3.2;
+  // a shot off it: a small dull clank a long way up
+  great_clank(c, out, t, o) {
+    bell(c, out, t, 233, { decay: 0.6, gain: 0.12, ratio: 1.41, index: 1.6 });
+    thump(c, out, t, 150, 70, 0.12, 0.3);
+    noise(c, out, t, { dur: 0.05, gain: 0.14, type: 'bandpass', f0: 1300, q: 1.2, off: o.r() });
+    return 0.8;
   },
   bell_strike(c, out, t, o) {
     tone(c, out, t, { f0: 56, f1: 38, a: 0.02, d: 1.8, gain: 0.5 });
@@ -782,9 +772,13 @@ export const SFX = {
     thump(c, out, t + 0.06, 95, 38, 0.25, 0.85);
     return 0.4;
   },
+  // a hit you can feel without looking: a slap of wet cloth, a heavy knock under it, then the give of it. No two are pitched alike
   enemy_hit(c, out, t, o) {
-    thump(c, out, t, 210, 70, 0.13, 0.7);
-    noise(c, out, t, { dur: 0.14, gain: 0.45, type: 'lowpass', f0: 950, off: o.r() });
+    const k = 0.88 + 0.26 * o.r(),
+      d = drive(c, out, 1.5);
+    noise(c, d, t, { dur: 0.035, a: 0.001, gain: 0.42, type: 'bandpass', f0: 1500 * k, f1: 700, q: 0.8, off: o.r() });
+    thump(c, d, t, 190 * k, 52, 0.17, 0.8);
+    noise(c, d, t + 0.012, { dur: 0.16, gain: 0.42, type: 'lowpass', f0: 820 * k, f1: 220, off: o.r() });
     return 0.25;
   },
   // --- Vael-grown (Gate 4 batch 2): the Drone-Gill, the Graft-Mother ---
@@ -1447,6 +1441,72 @@ export const SFX = {
     bell(c, out, t + 0.05, 78, { decay: 1.6, gain: 0.3, ratio: 2.76, index: 1.4 });
     return 1.5;
   },
+  // a ringer goes down: a breath let out and the weight of him. (No bell here: his bell has its own sound, bell_drop)
+  ringer_die(c, out, t, o) {
+    const k = 0.86 + 0.3 * o.r();
+    tone(c, out, t, { type: 'sawtooth', f0: 175 * k, f1: 62, a: 0.02, d: 0.42, gain: 0.22, lp: 480, vib: 6 });
+    noise(c, out, t, { dur: 0.34, gain: 0.22, type: 'lowpass', f0: 1000 * k, f1: 180, off: o.r() });
+    thump(c, out, t + 0.42, 88 * k, 34, 0.24, 0.8);
+    noise(c, out, t + 0.42, { dur: 0.12, gain: 0.24, type: 'lowpass', f0: 420, off: o.r() });
+    return 0.75;
+  },
+  // his bell on the floor (belldrop.js decides whether and how it rings): the knock of bronze on wood, the warm ring, two smaller knocks
+  bell_drop(c, out, t, o) {
+    const B = o.bell ?? null,
+      knock = (at, g) => {
+        thump(c, out, t + at, 150, 70, 0.07, 0.42 * g);
+        noise(c, out, t + at, { dur: 0.05, gain: 0.16 * g, type: 'bandpass', f0: 620, q: 1.1, off: o.r() });
+      };
+    knock(0, 1);
+    knock(BELL_DROP.hops[0], 0.5);
+    knock(BELL_DROP.hops[0] + BELL_DROP.hops[1], 0.28);
+    if (!B) return 0.5;
+    for (const [at, g] of [
+      [0, 1],
+      [BELL_DROP.hops[0], 0.34],
+    ])
+      for (const [mul, amp, len] of BELL_PARTIALS)
+        tone(c, out, t + at, { f0: B.note * mul, a: 0.006, d: B.decay * len * (at ? 0.6 : 1), gain: B.gain * amp * g });
+    return Math.max(0.5, B.decay + 0.05);
+  },
+  // a pod wakes: wet skin creaking, a heartbeat that hurries
+  pod_stir(c, out, t, o) {
+    // it kicks on the beat it will open on (LAW, engine/podbell.js)
+    for (let i = 0; i < LAW.tremble; i++) {
+      thump(c, out, t + i * LAW.beat, 92, 46, 0.14, 0.42 + 0.14 * i);
+      thump(c, out, t + (i + 0.5) * LAW.beat, 80, 44, 0.09, 0.16 + 0.1 * i);
+    }
+    const len = LAW.tremble * LAW.beat;
+    noise(c, out, t, { dur: len, a: 0.4, gain: 0.2, type: 'bandpass', f0: 420, f1: 1100, q: 3, off: o.r() });
+    return len + 0.1;
+  },
+  // the amber one hums before it opens: his bell, from inside
+  pod_hum(c, out, t) {
+    const len = LAW.tremble * LAW.beat;
+    tone(c, out, t, { f0: 147, f1: 165, a: len * 0.7, d: len * 0.35, gain: 0.13, vib: 5 });
+    tone(c, out, t, { f0: 220, f1: 247, a: len * 0.8, d: len * 0.25, gain: 0.06, vib: 7 });
+    return len + 0.2;
+  },
+  // your own body steps out: one held breath, and the first two notes of the harbour's tune, wrong
+  kept_rise(c, out, t, o) {
+    noise(c, out, t, { dur: 0.7, a: 0.45, gain: 0.16, type: 'bandpass', f0: 500, f1: 1500, q: 1.4, off: o.r() });
+    tone(c, out, t + 0.35, { type: 'triangle', f0: 146.8, a: 0.05, d: 1.4, gain: 0.16, vib: 4 });
+    tone(c, out, t + 0.35, { type: 'triangle', f0: 155.6, a: 0.25, d: 1.3, gain: 0.1, vib: 3 });
+    tone(c, out, t + 0.35, { f0: 73.4, a: 0.05, d: 1.6, gain: 0.26 });
+    return 2;
+  },
+  kept_fell(c, out, t) {
+    tone(c, out, t, { type: 'triangle', f0: 220, a: 0.04, d: 0.7, gain: 0.12 });
+    tone(c, out, t + 0.22, { type: 'triangle', f0: 146.8, a: 0.04, d: 1.2, gain: 0.14 });
+    return 1.5;
+  },
+  // and splits: a wet tear, the slop on the floor
+  pod_burst(c, out, t, o) {
+    noise(c, out, t, { dur: 0.26, gain: 0.5, type: 'bandpass', f0: 1700, f1: 380, q: 0.9, off: o.r() });
+    thump(c, out, t, 160, 45, 0.3, 0.75);
+    noise(c, out, t + 0.22, { dur: 0.4, a: 0.02, gain: 0.3, type: 'lowpass', f0: 900, f1: 200, off: o.r() });
+    return 0.7;
+  },
   gaunt_screech(c, out, t, o) {
     tone(c, out, t, { type: 'sawtooth', f0: 700, f1: 1500, a: 0.04, d: 0.42, gain: 0.26, lp: 3200, vib: 40 });
     noise(c, out, t, { dur: 0.4, gain: 0.18, type: 'highpass', f0: 2200, off: o.r() });
@@ -1581,6 +1641,59 @@ Object.assign(SFX, {
     noise(c, out, t, { dur: 0.2, gain: 0.42, type: 'bandpass', f0: 900, f1: 300, q: 0.8, off: o.r() });
     return 0.3;
   }, // wood on a body
+  crate_burst(c, out, t, o) {
+    // the blow, the boards splitting, and the pieces coming down one after another
+    thump(c, out, t, 130, 42, 0.26, 0.55);
+    noise(c, out, t, { dur: 0.16, gain: 0.42, type: 'bandpass', f0: 1500, f1: 500, q: 0.7, off: o.r() });
+    for (let i = 0; i < 5; i++) noise(c, out, t + o.r() * 0.12, { dur: 0.03, gain: 0.26, type: 'bandpass', f0: 1400 + o.r() * 1800, q: 3, off: o.r() });
+    for (let i = 0; i < 7; i++) {
+      const at = t + 0.28 + i * 0.075 + o.r() * 0.07,
+        f = 260 + o.r() * 420;
+      tone(c, out, at, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.07, gain: 0.15 * (1 - i * 0.09), lp: 2200 });
+      noise(c, out, at, { dur: 0.035, gain: 0.12 * (1 - i * 0.09), type: 'bandpass', f0: f * 3, q: 2, off: o.r() });
+    }
+    return 1.05;
+  },
+  cask_burst(c, out, t, o) {
+    // hollow: a drum note, the staves, a hoop ringing round on the stones
+    thump(c, out, t, 170, 62, 0.3, 0.55);
+    tone(c, out, t, { type: 'triangle', f0: 210, f1: 120, d: 0.22, gain: 0.22, lp: 900 });
+    noise(c, out, t, { dur: 0.14, gain: 0.36, type: 'bandpass', f0: 1200, f1: 420, q: 0.8, off: o.r() });
+    for (let i = 0; i < 6; i++) {
+      const f = 320 + o.r() * 380;
+      tone(c, out, t + 0.24 + i * 0.07 + o.r() * 0.06, { type: 'triangle', f0: f, f1: f * 0.8, d: 0.06, gain: 0.12, lp: 2400 });
+    }
+    for (let i = 0; i < 6; i++) tone(c, out, t + 0.34 + 0.12 * i * (1 - i * 0.06), { type: 'sine', f0: 1130 + 40 * (i % 2), d: 0.09, gain: 0.05 * (1 - i * 0.12) });
+    return 1.05;
+  },
+  glass_burst(c, out, t, o) {
+    // a pop, the pane going, and the splinters ringing down one by one
+    noise(c, out, t, { dur: 0.05, gain: 0.34, type: 'highpass', f0: 2400, off: o.r() });
+    noise(c, out, t, { dur: 0.22, gain: 0.16, type: 'highpass', f0: 5200, off: o.r() });
+    for (let i = 0; i < 9; i++) {
+      const at = t + 0.03 + i * 0.045 + o.r() * 0.05;
+      tone(c, out, at, { type: 'sine', f0: 2300 + o.r() * 3200, d: 0.05 + 0.06 * o.r(), gain: 0.055 * (1 - i * 0.08) });
+    }
+    return 0.7;
+  },
+  hull_sink(c, out, t, o) {
+    // the blow, her timbers groaning as she heels, and the water coming in, slower and slower
+    thump(c, out, t, 120, 36, 0.4, 0.6);
+    noise(c, out, t, { dur: 0.3, gain: 0.4, type: 'bandpass', f0: 1300, f1: 300, q: 0.7, off: o.r() });
+    for (const [d, f0, f1, len] of [
+      [0.5, 92, 61, 1.3],
+      [2.3, 74, 88, 1.1],
+      [4.4, 80, 47, 1.7],
+    ])
+      tone(c, out, t + d, { type: 'sawtooth', f0, f1, a: 0.25, d: len, gain: 0.1, lp: 420, vib: 7 });
+    noise(c, out, t + 0.3, { dur: 6.5, a: 0.8, gain: 0.15, type: 'lowpass', f0: 900, f1: 260, off: o.r() });
+    for (let i = 0; i < 16; i++) {
+      const at = t + 0.8 + i * 0.33 + o.r() * 0.25,
+        f = 150 + o.r() * 190;
+      tone(c, out, at, { type: 'sine', f0: f, f1: f * 1.9, d: 0.11, gain: 0.11 * (1 - i * 0.045) });
+    }
+    return 7;
+  },
   phys_break(c, out, t, o) {
     thump(c, out, t, 100, 40, 0.3, 0.5);
     noise(c, out, t, { dur: 0.3, gain: 0.38, type: 'highpass', f0: 1800, off: o.r() });

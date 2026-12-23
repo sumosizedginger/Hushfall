@@ -182,8 +182,9 @@ test('a shaded look bakes brightness into the level mesh; the default look leave
   src.atmosphere = { ...src.atmosphere, look: 'harbour' };
   const lv = buildLevel(parseMap(src), tex, { lampBake: false }); // the shading alone: the lamps are baked on top of it (lampbake.js, its own test)
   let dim = 0;
+  const secret = new Set([...lv.doorViews].filter(([k]) => src.secrets.some((s) => s.panel.join(',') === k)).flatMap(([, v]) => v.children)); // (a secret door's slab is darker on purpose)
   lv.group.traverse((o) => {
-    const c = o.isMesh && o.geometry.getAttribute('color');
+    const c = o.isMesh && !secret.has(o) && o.geometry.getAttribute('color');
     if (c && o.material.vertexColors && o.material.map) for (let i = 0; i < c.count; i++) if (c.getX(i) !== 1) dim++;
   });
   assert.equal(dim, 0, 'the default look is unshaded');

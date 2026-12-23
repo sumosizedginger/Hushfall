@@ -79,7 +79,7 @@ test("a new choice of width starts it again; forget() drops stale samples; the r
   g.sample(10, 0.01);
   g.forget();
   assert.equal(g.samples.length, 0);
-  assert.equal(new QualityGovernor(123).width, 480, 'an unknown width falls back to the default');
+  assert.equal(new QualityGovernor(123).width, 960, 'an unknown width falls back to the default');
   assert.deepEqual(RESOLUTIONS, [320, 400, 480, 640, 800, 960]);
   assert.ok(QUALITY.slowMs > QUALITY.fastMs && QUALITY.fastMs > 16.7, 'a dead band between slow and quiet, and quiet is above one 60 Hz frame');
 });
@@ -118,6 +118,12 @@ test('at the lowest rung the effects step down one level at a time (1, then 2) a
   assert.equal(g.effects, 2);
   assert.equal(g.width, 320);
   assert.equal(g.takeFx(), null, 'a level is announced once');
+});
+
+test('from the default of 960 a slow machine falls all the way to 400, not only two rungs; from 400 it still reaches 320', () => {
+  assert.equal(defaultSettings().internalWidth, 960);
+  assert.deepEqual(feed(new QualityGovernor(960), 33, 60), [800, 640, 480, 400]);
+  assert.deepEqual(feed(new QualityGovernor(400), 33, 60), [320]);
 });
 
 test('the width goes first: from 480 the width falls to 320 before the first effect is switched off', () => {

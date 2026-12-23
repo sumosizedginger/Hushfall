@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { ENEMIES, DIFFICULTY } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -189,7 +190,7 @@ test('a Mender mends the most hurt creature in range up to whole, and stops; it 
   }
   t.stunT = g.stunT = 1e6; // (the two being mended stand where they are)
   t.hp = 10;
-  g.hp = 20;
+  g.hp = onNormal.hp(20);
   const ev = run(w, 30);
   assert.ok(
     ev.some((e) => e.type === 'mender_start'),
@@ -197,8 +198,8 @@ test('a Mender mends the most hurt creature in range up to whole, and stops; it 
   );
   assert.ok(t.hp > 10 + 3, 'the most hurt (the Tollbearer, 22% against 83%) is mended first: ' + t.hp);
   run(w, 60 * 8);
-  assert.equal(t.hp, ENEMIES.tollbearer.hp, 'whole');
-  assert.ok(g.hp > 20, 'then the next one');
+  assert.equal(t.hp, onNormal.hp(ENEMIES.tollbearer.hp), 'whole');
+  assert.ok(g.hp > onNormal.hp(20), 'then the next one');
   const ev2 = run(w, 60 * 4);
   assert.ok(ev2.some((e) => e.type === 'mender_stop') || m.healTarget == null, 'and the tether lets go');
   const n = world([

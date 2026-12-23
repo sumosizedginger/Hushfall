@@ -1,0 +1,95 @@
+// WHAT BREAKS (the owner, F9, 2026-12-23: "boxes, barrels, and other props something you can blow up and destroy"). On a map that says `smash: true` the
+// wooden props have hit points (SMASH in defs.js): a shot, a blow or a blast wears one down and the last breaks it. A broken prop is gone for everybody:
+// it stops no shot, hides nobody, and the way through it is open. Creatures' own shots do not break cover.
+// Plain data in the world, made by the first hit: w.smash { hp: { index: left }, gone: [index] }, the index being the prop's place in map.props.
+// What was in it: drops.js `maybeLoot`. The moored boats: hulks.js.
+import { PROPS, SMASH } from './defs.js';
+import { cellSolid, emit, hidden } from './simcore.js';
+import { floorAt } from './terrain.js';
+import { maybeLoot } from './drops.js';
+import { boatErrors } from './hulks.js';
+import * as DM from './dmath.js';
+
+function known(w) {
+  const g = w.smash.gone,
+    c = w._smash;
+  if (c && c.n === g.length && c.src === g) return c;
+  const gone = new Set(g.map((i) => w.map.props[i]));
+  hidden(w, '_smash', { src: g, n: g.length, gone, left: w.map.props.filter((p) => !gone.has(p)) });
+  return w._smash;
+}
+export const isGone = (w, p) => !!w.smash && known(w).gone.has(p);
+/** the static props that still stand (the map's own list until something breaks) */
+export const standing = (w) => (w.smash ? known(w).left : w.map.props);
+/** can this prop be broken on this map? */
+export const canBreak = (w, p) => !!w.map.smash && !!SMASH[p.kind];
+
+/** `dmg` to a prop, coming along (dx, dz); `how` 'shot' | 'blow' | 'blast' for the view. True when it broke. */
+export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
+  if (!canBreak(w, p) || isGone(w, p) || !(dmg > 0)) return false;
+  const i = w.map.props.indexOf(p),
+    S = SMASH[p.kind],
+    s = (w.smash ??= { hp: {}, gone: [] }),
+    left = (s.hp[i] ?? S.hp) - dmg,
+    d = Math.hypot(dx, dz) || 1,
+    at = { i, kind: p.kind, x: p.x, y: floorAt(w, p.x, p.z) + S.h / 2, z: p.z, how, dx: dx / d, dz: dz / d };
+  if (left > 0) {
+    s.hp[i] = left;
+    emit(w, 'prop_hurt', { ...at, left: left / S.hp });
+    return false;
+  }
+  delete s.hp[i];
+  s.gone.push(i);
+  emit(w, 'prop_break', at);
+  maybeLoot(w, p.x, p.z);
+  return true;
+}
+
+/** no wall between two points on the plan (a blast does not reach round a corner) */
+function open(w, x0, z0, x1, z1) {
+  const S = w.map.cell,
+    n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.4);
+  for (let i = 1; i < n; i++) if (cellSolid(w, Math.floor((x0 + ((x1 - x0) * i) / n) / S), Math.floor((z0 + ((z1 - z0) * i) / n) / S))) return false;
+  return true;
+}
+/** a burst of the player's at (x, y, z): full strength at the prop's skin, fading to nothing at the edge of the splash */
+export function smashBlast(w, x, y, z, def) {
+  if (!w.map.smash) return;
+  for (const p of standing(w)) {
+    const S = SMASH[p.kind];
+    if (!S) continue;
+    const f = floorAt(w, p.x, p.z),
+      d = Math.hypot(Math.max(0, Math.hypot(p.x - x, p.z - z) - PROPS[p.kind].radius), Math.max(0, f - y, y - f - S.h));
+    if (d < def.splash && open(w, x, z, p.x, p.z)) hurtProp(w, p, def.splashDamage * (1 - d / def.splash) + def.direct, 'blast', p.x - x, p.z - z);
+  }
+}
+/** the nearest breakable prop inside a swing's reach and arc: { p, d } (d = metres to its skin) or null */
+export function propInReach(w, reach, arc) {
+  if (!w.map.smash) return null;
+  const q = w.player;
+  let best = null;
+  for (const p of standing(w)) {
+    if (!SMASH[p.kind]) continue;
+    const dx = p.x - q.x,
+      dz = p.z - q.z,
+      c = Math.hypot(dx, dz),
+      d = c - PROPS[p.kind].radius;
+    if (d > reach || (best && d >= best.d) || Math.abs(floorAt(w, p.x, p.z) - q.y) > 1.2) continue;
+    if (c > 0.3 && (-DM.sin(q.yaw) * dx - DM.cos(q.yaw) * dz) / c < DM.cos(arc / 2 + 0.2)) continue;
+    if (open(w, q.x, q.z, p.x, p.z)) best = { p, d };
+  }
+  return best;
+}
+
+/** a saved `smash` the map could have made */
+export function smashErrors(map, s, tick = Infinity) {
+  if (s === undefined) return [];
+  const ok = (i) => Number.isInteger(+i) && !!SMASH[map?.props[+i]?.kind];
+  if (!map?.smash || !s || typeof s !== 'object' || !Array.isArray(s.gone) || !s.hp || typeof s.hp !== 'object' || Array.isArray(s.hp))
+    return ['the broken props are damaged'];
+  if (new Set(s.gone).size !== s.gone.length || !s.gone.every((i) => typeof i === 'number' && ok(i))) return ['an unknown broken prop'];
+  if (!Object.entries(s.hp).every(([i, v]) => ok(i) && v > 0 && v <= SMASH[map.props[+i].kind].hp)) return ['a damaged prop has impossible hit points'];
+  if (s.dice !== undefined && !(Number.isInteger(s.dice?.rngState) && Number.isInteger(s.dice.dry) && s.dice.dry >= 0))
+    return ['the dice of the broken props are damaged'];
+  return boatErrors(map, s.boats, tick);
+}

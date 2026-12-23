@@ -7,9 +7,10 @@ import * as THREE from 'three';
 import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
 import { GameView } from '../render/view.js';
 import { createWorld, step, drainEvents, useTarget, carryOver } from '../engine/world.js';
+import { bodyOf, hangBody } from '../engine/podbell.js';
 import { lockBusy } from '../engine/airlock.js';
 import { automated, askLock, retryLock } from './lockpolicy.js';
-import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, IOS_HINT } from './mobile.js';
+import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, isPlayKey, padTakesOver, IOS_HINT } from './mobile.js';
 import { TouchDevice } from './touch.js';
 import { TouchUI } from './touchui.js';
 import { makeShellState } from './state.js';
@@ -160,6 +161,7 @@ import('./stats/boot.js')
       g.stats = S;
       g.statsNote = '';
       if (g.world && ['playing', 'paused', 'cinematic'].includes(g.mode)) statsBegin(g.world.time > 0);
+      filePlays();
     }, // (a level started before the stats were ready is recorded from now on)
     (e) => {
       console.warn('stats off:', e);
@@ -556,7 +558,29 @@ function statsEnd(outcome) {
   if (id != null) {
     g.statsLastRun = id;
     statsSave();
+    filePlays(outcome);
   }
+}
+/** the development build on this computer files every finished run where F9 reports go (playbox.js); a script-driven browser does not */
+function filePlays(outcome = null) {
+  if (!import.meta.env.DEV || automated() || !g.stats || !['localhost', '127.0.0.1'].includes(globalThis.location?.hostname)) return;
+  const w = g.world,
+    s = w?.stats,
+    last =
+      outcome && w
+        ? {
+            run: g.statsLastRun,
+            mapVersion: w.mapVersion ?? null,
+            seed: w.seed,
+            seconds: Math.round(w.time),
+            health: Math.round(w.player.hp),
+            armour: Math.round(w.player.armor),
+            stats: { ...s },
+            bellRings: w.bell?.rings ?? null,
+            frameMs: g.frameTimes?.at(-1) ?? null,
+          }
+        : null;
+  import('./playbox.js').then((m) => m.sendPlays({ db: g.stats.db, storage: localStorage, last })).catch(() => {});
 }
 function statsSave() {
   statsTry((S) => {
@@ -794,7 +818,13 @@ addEventListener(
   },
   { capture: true },
 );
-addEventListener('keydown', () => (g.lastInput = 'key'), { capture: true });
+addEventListener(
+  'keydown',
+  (e) => {
+    if (isPlayKey(e)) g.lastInput = 'key';
+  },
+  { capture: true },
+);
 {
   const plan = planFor(g.caps, storage.getItem('hushfall.a2hs') === '1'),
     $id = (i) => document.getElementById(i);
@@ -852,6 +882,8 @@ function startLevel({
   const map = MAPS[world ? world.mapId : mapId];
   g.world = world || createWorld(map, { seed, difficulty, carry, choices: g.progress?.choices ?? null });
   g.mapId = g.world.mapId;
+  if (g.body) hangBody(g.world, g.body);
+  g.body = null; // (another level, or a second load: it is not there any more)
   if (atStart) g.progress = attemptReset(g.progress, g.mapId);
   g.difficulty = g.world.difficulty;
   g.seed = g.world.seed;
@@ -1363,7 +1395,8 @@ function lockDenied() {
 }
 function requestLock(fromClick = false, retry = false) {
   if (g.lockFailed && !retry) return;
-  if (!lockWanted({ automated: automated(), touchUi: g.touchOn })) {
+  // (not g.touchOn: a level starts or resumes a frame BEFORE the thumb controls come up, so every phone used to be asked for a mouse)
+  if (!lockWanted({ automated: automated(), touchUi: touchUiVisible(settings.touch.ui, g.caps, g.lastInput) })) {
     if (automated()) g.lockFailed = true; // (a finger never asks for the lock either, but it must not disable the mouse for later)
     return;
   } // a script-driven browser never asks for the pointer lock (it can hide and confine the real cursor; see lockpolicy.js)
@@ -1457,6 +1490,7 @@ function stepOnce() {
     }
   }
   if (g.world.status === 'dead') {
+    g.body = bodyOf(g.world); // the Vael keep it: the next try of this level finds it in a pod (podbell.js)
     statsEnd('dead');
     cancelWheel();
     g.mode = 'dying';
@@ -1495,8 +1529,8 @@ canvas.addEventListener('mousedown', (e) => {
     requestLock(true);
     return;
   }
-  if (!g.locked && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt }))
-    requestLock(true, true); // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
+  // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
+  if (!g.locked && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt })) requestLock(true, true);
   if (g.wheel.open) return; // the wheel owns the mouse while it is open
   g.padActive = false;
   dragging = true;
@@ -1936,9 +1970,16 @@ function pollPad(dt) {
     g.input.setAnalog(0, 0);
     return;
   }
-  if (out.active) {
+  if (padTakesOver(out, g.lastInput)) {
     g.padActive = true;
     g.lastInput = 'pad';
+  } else if (g.lastInput === 'touch') {
+    // a finger is playing: this pad's sticks steer nothing until one of its buttons is pressed
+    g.padActive = false;
+    if (g.padSprintHeld) g.input.release('sprint');
+    g.padSprintHeld = g.padSprint = false;
+    g.input.setAnalog(0, 0);
+    return;
   }
   if (g.capturePad) {
     if (out.pressed.length) {
@@ -2161,6 +2202,7 @@ function frameBody(now) {
   } // the corner map, redrawn every few frames from the same model as the big one
   if (g.view && g.world) {
     g.view.render(g.world, g.mode === 'playing' ? alpha : 1, dt, g.mode === 'playing' && !g.manual ? g.input.pendingLook(alpha) : null);
+    if (g.view.decor?.said.length) audio.handleEvents(g.view.decor.heard()); // a lamp, a shelf: what only the picture knows has broken
     ui.hud(g.world, g.mode !== 'title' && g.mode !== 'cinematic');
     ui.captions(settings.captions && g.mode === 'playing' ? g.captions.lines(g.world.time) : []);
   } else {
@@ -2191,9 +2233,7 @@ function doorPrompt(w) {
     // a chime or the tree
     return `[${useName()}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
   if (t?.interlock && t.target === 0 && t.open <= 0.05 && lockBusy(w, t))
-    return t.want
-      ? 'The airlock is cycling: it opens by itself'
-      : `[${useName()}] the airlock is cycling: it opens by itself when the air has settled`;
+    return t.want ? 'The airlock is cycling: it opens by itself' : `[${useName()}] the airlock is cycling: it opens by itself when the air has settled`;
   if (t?.breath && !t.secret) return t.open > 0.05 ? '' : 'It opens when the ship breathes in';
   if (t?.soundlock && !t.secret && t.target !== 1 && t.open <= 0.05 && w.noise && w.time - w.noise.t < t.soundlock.quiet)
     return 'The lock is listening: be quiet';

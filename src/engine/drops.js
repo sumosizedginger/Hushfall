@@ -4,9 +4,9 @@
 // map that has no `drops` is byte for byte what it was and
 // the fights of one that has are not shifted by it. Lazy state: `w.drops = { rngState, dry, seen, firedAt }` (it is saved with the world like the
 // rest).
-import { DROPS, AMMO_MAX, WEAPONS, ENEMIES, PICKUPS, FX, STEP, TICK, DIFFICULTY } from './defs.js';
+import { DROPS, AMMO_MAX, WEAPONS, ENEMIES, PICKUPS, PLAYER, FX, STEP, TICK, DIFFICULTY, LOOT } from './defs.js';
 import { nextRandom, initialRngState } from './rng.js';
-import { ammoCap } from './progress.js';
+import { ammoCap, armorCap } from './progress.js';
 import { floorAt, fxAt } from './terrain.js';
 import { emit, cellSolid } from './world.js';
 
@@ -111,6 +111,39 @@ export function maybeDrop(w, e) {
   return it;
 }
 
+/** what was in a broken prop (LOOT). Its dice are its own (w.smash.dice), so the boxes the dead leave are not shifted by it */
+export function maybeLoot(w, x0, z0) {
+  const p = w.player,
+    s = w.smash;
+  if (!s || p.hp <= 0) return null;
+  const dice = (s.dice ??= { rngState: initialRngState((w.seed ?? 0) ^ 0xc4a7e), dry: 0 }),
+    rule = DIFFICULTY[w.difficulty].drop,
+    hp = p.hp / PLAYER.maxHp,
+    armour = p.armor / armorCap(w.upgrades),
+    ammo = w.map.drops ? dropType(w) : null,
+    kind = Math.min(hp, armour) < LOOT.enough ? (hp <= armour ? 'health_small' : 'armor_scrap') : ammo ? 'ammo_' + ammo : null;
+  if (!kind) return null;
+  if (nextRandom(dice) >= LOOT.chance * rule.chance && dice.dry < LOOT.dry) {
+    dice.dry++;
+    return null;
+  }
+  dice.dry = 0;
+  const [x, z] = spot(w, x0, z0),
+    it = { id: w.nextId++, kind, x, z, y: floorAt(w, x, z), drop: true };
+  w.pickups.push(it);
+  emit(w, 'drop', { kind, x, z });
+  return it;
+}
+
+/** can the player take any of it? A box they have no room for stays where it lies (the owner: "I'm full on flares, these are following me around") */
+function wanted(w, it) {
+  const d = PICKUPS[it.kind],
+    p = w.player;
+  if (d.type === 'health') return p.hp < PLAYER.maxHp;
+  if (d.type === 'armor') return p.armor < armorCap(w.upgrades);
+  return d.type !== 'ammo' || (p.ammo[d.ammo] || 0) < ammoCap(d.ammo, w.upgrades);
+}
+
 /**
  * a box that has dropped slides toward the player when they are within the magnet's reach, on about the same floor, with nothing solid between them
  */
@@ -121,7 +154,7 @@ export function updateDrops(w, dt) {
     reach = M.r * DIFFICULTY[w.difficulty].drop.magnet,
     S = w.map.cell;
   for (const it of w.pickups) {
-    if (!it.drop) continue;
+    if (!it.drop || !wanted(w, it)) continue;
     const dx = p.x - it.x,
       dz = p.z - it.z,
       dist = Math.hypot(dx, dz);

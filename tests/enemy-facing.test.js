@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.js';
 import { ENEMIES, ENEMY_STRIKE } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
 const W = (n) => '#'.repeat(n);
@@ -60,7 +61,7 @@ test("a Tollbearer's blow lands on a player in front of it, and on nobody beside
     sideS = blow('tollbearer', 0, -1.6, windup),
     behind = blow('tollbearer', -1.6, 0, windup),
     back2 = blow('tollbearer', -1.2, 0.9, windup);
-  assert.equal(front, ENEMIES.tollbearer.attack.damage, 'in front: hit');
+  assert.equal(front, onNormal.dmg(ENEMIES.tollbearer.attack.damage), 'in front: hit');
   assert.ok(diag > 0, 'forty-five degrees off: still hit (the swing has width)');
   assert.equal(side, 0, 'beside it (90 degrees): not hit');
   assert.equal(sideS, 0, 'beside it on the other side');

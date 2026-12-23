@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 
 // (the first pass, 1.15 and 0.5, was lost in the value banding: a painted shadow has to be a plain, plainly darker patch)
-export const SHADOW = { max: 96, segs: 14, radius: 1.4, alpha: 0.72, lift: 0.025 };
+export const SHADOW = { max: 160, segs: 14, radius: 1.4, alpha: 0.72, lift: 0.025 };
 
 /**
  * the geometry of one unit disc: a centre and three rings, rgba vertex colours (rgb near black, alpha 0.72 at the centre, 0.58 at 0.6, 0 at the rim)
@@ -37,6 +37,85 @@ export function shadowGeometry({ segs = SHADOW.segs, alpha = SHADOW.alpha } = {}
   return g;
 }
 
+/** what is drawn of an object just above the floor at height `y` (its foot), in its own turned frame: { x, z, yaw, hx, hz } or null when nothing stands there */
+export function footprint(obj, y, { band = 0.24, yaw = obj.rotation.y } = {}) {
+  obj.updateMatrixWorld(true);
+  const v = new THREE.Vector3(),
+    ox = obj.position.x,
+    oz = obj.position.z,
+    c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  let x0 = Infinity,
+    x1 = -Infinity,
+    z0 = Infinity,
+    z1 = -Infinity;
+  obj.traverse((o) => {
+    const p = o.isMesh && !o.material?.transparent && o.geometry?.attributes?.position;
+    if (!p) return;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      if (v.y > y + band || v.y < y - 0.3) continue;
+      const dx = v.x - ox,
+        dz = v.z - oz,
+        a = dx * c - dz * s,
+        b = dx * s + dz * c;
+      x0 = Math.min(x0, a);
+      x1 = Math.max(x1, a);
+      z0 = Math.min(z0, b);
+      z1 = Math.max(z1, b);
+    }
+  });
+  if (!(x1 - x0 > 0.04) || !(z1 - z0 > 0.04)) return null;
+  const a = (x0 + x1) / 2,
+    b = (z0 + z1) / 2;
+  return { x: ox + a * c + b * s, z: oz - a * s + b * c, yaw, hx: (x1 - x0) / 2, hz: (z1 - z0) / 2 };
+}
+
+/** the soft dark skirt round everything that stands still (crates, stalls, posts): [{ x, y, z, yaw, hx, hz, out }] -> ONE mesh, dark under the thing, gone at the rim */
+export function standingShadows(list, { alpha = 0.8, lift = 0.02 } = {}) {
+  const pos = [],
+    col = [],
+    idx = [];
+  for (const f of list) {
+    const b = pos.length / 3,
+      c = Math.cos(f.yaw),
+      s = Math.sin(f.yaw),
+      xs = [-f.hx - f.out, -f.hx, f.hx, f.hx + f.out],
+      zs = [-f.hz - f.out, -f.hz, f.hz, f.hz + f.out];
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 4; i++) {
+        pos.push(f.x + xs[i] * c + zs[j] * s, f.y + lift, f.z - xs[i] * s + zs[j] * c);
+        col.push(0.02, 0.02, 0.035, i % 3 && j % 3 ? alpha : 0);
+      }
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 3; i++) {
+        const q = b + j * 4 + i;
+        // (a corner is cut from its dark vertex outward, so the skirt is round there and not a notch)
+        if ((i === 0 && j === 0) || (i === 2 && j === 2)) idx.push(q, q + 4, q + 5, q, q + 5, q + 1);
+        else idx.push(q, q + 4, q + 1, q + 1, q + 4, q + 5);
+      }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(
+    g,
+    new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+  );
+  m.renderOrder = 1;
+  m.name = 'standingShadows';
+  m.userData.dressing = true; // not ground (floor truth)
+  return m;
+}
+
 export function makeShadows(max = SHADOW.max) {
   const mat = new THREE.MeshBasicMaterial({
     vertexColors: true,
@@ -57,7 +136,7 @@ export function makeShadows(max = SHADOW.max) {
     p = new THREE.Vector3(),
     s = new THREE.Vector3();
   /**
-   * discs = [{ x, y, z, r, fade }] (the floor under each creature, its collision radius, 1 = on the ground, less = in the air); the nearest `max` are
+   * discs = [{ x, y, z, r, fade, rx?, rz? }] (rx, rz: an oval of these half-widths instead, a body lying down) (the floor under each creature, its collision radius, 1 = on the ground, less = in the air); the nearest `max` are
    * drawn by the caller's order
    */
   const update = (discs) => {
@@ -66,7 +145,7 @@ export function makeShadows(max = SHADOW.max) {
       const d = discs[i],
         k = (d.r ?? 0.4) * SHADOW.radius * (d.fade ?? 1);
       p.set(d.x, d.y + SHADOW.lift, d.z);
-      s.set(k, 1, k);
+      s.set(d.rx ?? k, 1, d.rz ?? k);
       m.compose(p, q, s);
       mesh.setMatrixAt(i, m);
     }

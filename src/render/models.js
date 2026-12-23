@@ -3,6 +3,7 @@ import * as THREE from 'three';
 
 import { atlas } from './atlasuv.js';
 import { hitTint } from './hitflash.js';
+import { haloMaterial } from './glowfx.js';
 export { atlas }; // (it lives in atlasuv.js so the gun and melee modules need not import this file)
 
 // Shared, cached materials for STATIC props so they can be merged into one draw call per material (see render/merge.js).
@@ -35,7 +36,7 @@ export function makeRigGrounder(root, rig, maxLift = 3) {
     const pos = o.isMesh && o.geometry?.attributes?.position;
     if (pos) parts.push({ o, a: pos.array, n: pos.count, s: pos.itemSize });
   });
-  return function ground() {
+  return function ground(settle = false) {
     rig.position.y = 0;
     root.updateMatrixWorld(true);
     const base = root.matrixWorld.elements[13];
@@ -51,7 +52,7 @@ export function makeRigGrounder(root, rig, maxLift = 3) {
         if (y < low) low = y;
       }
     }
-    rig.position.y = low < base ? Math.min(maxLift, base - low) : 0;
+    rig.position.y = low < base ? Math.min(maxLift, base - low) : settle && Number.isFinite(low) ? base - low : 0;
   };
 }
 
@@ -342,7 +343,21 @@ export function makePillar(tex, H) {
   return g;
 }
 
-export function makePod(tex, H) {
+/** what holds a hanging thing where the drawn roof is `up` metres over the ceiling it was placed at: rods from there down, and a plate on the roof */
+export function hangFrom(group, up, r, spots, mat) {
+  if (!(up > 0)) return;
+  for (const [x, z] of spots) {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(r, r, up + 0.1, 5), mat);
+    rod.position.set(x, up / 2 - 0.05, z);
+    group.add(rod);
+  }
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.08, 8), mat);
+  plate.position.y = up - 0.04;
+  group.add(plate);
+}
+
+/** a pod that is only scenery (one that opens: podmodels.js) */
+export function makePod(tex, up = 0) {
   const group = new THREE.Group();
   const prof = [
     [0.001, -0.95],
@@ -366,6 +381,17 @@ export function makePod(tex, H) {
     c.position.set(dx, -0.5, dz);
     group.add(c);
   }
+  hangFrom(
+    group,
+    up,
+    0.03,
+    [
+      [0.18, 0.1],
+      [-0.15, 0.14],
+      [0.02, -0.2],
+    ],
+    cable,
+  );
   for (let i = 0; i < 6; i++) {
     // neural taps
     const a = i * 1.047,
@@ -390,21 +416,13 @@ export const LAMP_TINTS = {
   blue: { bulb: 0xc4d6ff, light: 0x5c8cff },
   amber: { bulb: 0xffcc80, light: 0xff8a34 },
 };
-/* * a soft ball of light round a bulb: two nested additive spheres, shared materials so they merge with the other props */
+/** a soft ball of light round a bulb (haloMaterial: nothing at its rim); r = the size of its bright heart */
 export function halo(g, x, y, z, r, color = 0xffc070) {
-  for (const [k, op] of [
-    [1, 0.3],
-    [2.8, 0.1],
-  ]) {
-    const m = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(r * k, 1),
-      bas({ color, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false }),
-    );
-    m.position.set(x, y, z);
-    g.add(m);
-  }
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 3.4, 2), haloMaterial(color));
+  m.position.set(x, y, z);
+  g.add(m);
 }
-export function makeLamp(H, tint = 'warm') {
+export function makeLamp(tint = 'warm', up = 0) {
   const T = LAMP_TINTS[tint] ?? LAMP_TINTS.warm,
     group = new THREE.Group();
   const shade = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.3, 8, 1, true), lam({ color: 0x2f3a3a, side: THREE.DoubleSide }));
@@ -416,6 +434,7 @@ export function makeLamp(H, tint = 'warm') {
   const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 4), bas({ color: 0x14100c }));
   wire.position.y = -0.35;
   group.add(wire);
+  hangFrom(group, up, 0.02, [[0, 0]], bas({ color: 0x14100c }));
   halo(group, 0, -0.92, 0, 0.2, T.light);
   const light = new THREE.PointLight(T.light, 110, 16, 2);
   light.userData.base = 110;
@@ -423,23 +442,28 @@ export function makeLamp(H, tint = 'warm') {
   return { group, light };
 }
 
-export function makeLampPost(tint = null) {
+/** `post(colour)` draws another post in its place, the lamp at the same height */
+export function makeLampPost(tint = null, post = null) {
   const T = tint ? (LAMP_TINTS[tint] ?? LAMP_TINTS.warm) : { bulb: 0xffe0a0, light: 0xffc880 }; // (no tint: the post's own colours, unchanged)
   const group = new THREE.Group();
+  if (post) group.add(post(T.bulb));
+  else plainPost(group, T.bulb);
+  halo(group, 0, 3.3, 0, 0.28, T.light);
+  const light = new THREE.PointLight(T.light, 120, 20, 2);
+  light.userData.base = 120;
+  light.userData.flicker = 'lamp';
+  return { group, light };
+}
+function plainPost(group, glow) {
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 3.2, 6), lam({ color: 0x24302f }));
   pole.position.y = 1.6;
   group.add(pole);
   const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.34, 6), lam({ color: 0x1a201f }));
   cage.position.y = 3.3;
   group.add(cage);
-  const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), bas({ color: T.bulb }));
+  const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 0), bas({ color: glow }));
   bulb.position.y = 3.3;
   group.add(bulb);
-  halo(group, 0, 3.3, 0, 0.28, T.light);
-  const light = new THREE.PointLight(T.light, 120, 20, 2);
-  light.userData.base = 120;
-  light.userData.flicker = 'lamp';
-  return { group, light };
 }
 
 // ------------------------------------------------- Gate 1 additions: pickups, doors, exit
@@ -510,6 +534,7 @@ export function makePickup(kind, tex, weaponTex, gunTex) {
       strap.position.set(x, 0.26, 0);
       g.add(strap);
     }
+    if (kind === 'armor_scrap') g.scale.setScalar(0.66); // a patch, not a vest
   } else if (kind.startsWith('key')) {
     if (kind === 'key_iron') mat.color.set(0x9fb4d0);
     else if (kind === 'key_bell') mat.color.set(0x60f0d8); // brass / iron / bell keys read as different colours from across a room
@@ -555,10 +580,30 @@ export function makeDoorSlab(tex, cell, H, axis, keyed) {
 export function makeExitGate(tex, H) {
   const g = new THREE.Group();
   const wood = new THREE.MeshLambertMaterial({ map: tex });
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffc070 });
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 2.4), glow);
+  // (the view colours the panel: amber open, dull red sealed; the light and dark of the passage are in its vertices)
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffc070, vertexColors: true });
+  const face = new THREE.PlaneGeometry(2.4, 2.5, 16, 20),
+    shade = [];
+  for (let i = 0; i < face.attributes.position.count; i++) {
+    const px = Math.abs(face.attributes.position.getX(i)) / 1.2,
+      py = (face.attributes.position.getY(i) + 1.25) / 2.5,
+      far = Math.max(0, 1 - Math.hypot(px * 1.15, (py - 0.42) * 1.5)), // the lamp at the passage's far end
+      floor = py < 0.24 ? 0.28 * (1 - px * 0.5) : 0,
+      k = Math.min(1.15, 0.1 + 1.25 * far * far + floor);
+    shade.push(k, k * (0.82 + 0.18 * far), k * (0.62 + 0.38 * far));
+  }
+  face.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  face.rotateY(-Math.PI / 2);
+  const panel = new THREE.Mesh(face, glow);
   panel.position.set(0, 1.25, 0);
   g.add(panel);
+  const tread = new THREE.MeshLambertMaterial({ color: 0x3a2a20 });
+  for (let i = 0; i < 3; i++) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 2.3 - i * 0.34), tread);
+    t.userData.dressing = true; // (drawn on the panel, a finger deep: not a floor)
+    t.position.set(-0.03, 0.05 + i * 0.17, 0);
+    g.add(t);
+  }
   for (const z of [-1.4, 1.4]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.8, 0.35), wood);
     post.position.set(0.05, 1.4, z);

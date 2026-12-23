@@ -8,6 +8,7 @@
 // - a creature has ONE or TWO materials plus teal glow, because view.js merges a sleeping enemy into one mesh PER MATERIAL (mergeStatic keeps only
 // position/normal/uv: vertex colour would be lost)
 //   - ring/echo shells are never switched with `visible` (a merge would bake them in): they go to a vanishing scale when idle
+import { deathPose, reelPose } from './deathpose.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { atlas, makeRigGrounder } from './models.js';
@@ -440,24 +441,36 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
   rig.rotation.order = 'YXZ';
   const ground = makeRigGrounder(root, rig, opts.maxLift ?? 3),
     smooth = inertializer(J);
-  let lean = null;
+  let lean = null,
+    died = false;
   function posed(p) {
     if (lean) {
       rig.rotation.x = lean[0];
       rig.rotation.z = lean[1];
       lean = null;
     } // (the lean of the last frame comes off first: a pose that does not write the rig's rotation must not collect it)
+    if (died && !(p.dead > 0 && p.die)) {
+      rig.rotation.set(0, 0, 0);
+      rig.position.x = rig.position.z = 0;
+      died = false;
+    } // it was raised: nothing of the fall stays on it
     pose(p, J, R);
+    let hop = 0;
+    if (p.dead > 0 && p.die) {
+      hop = deathPose(p, J);
+      died = true;
+    } else if (p.reel > 0) reelPose(p.reel, J);
     smooth(p.cut ? NaN : p.t);
     if (p.fall)
-      rig.rotation.y = p.fall * ease(clamp01(p.dead ?? 0)); // a body falls away from the blow that killed it (a topple is about the rig's own x: y after x)
+      rig.rotation.y = p.fall * ease(clamp01((p.dead ?? 0) * (p.die ? 3 : 1))); // a body falls away from the blow that killed it (a topple is about the rig's own x: y after x)
     else if (rig.rotation.y) rig.rotation.y = 0;
     if (p.leanF || p.leanS) {
       lean = [rig.rotation.x, rig.rotation.z];
       rig.rotation.x += p.leanF ?? 0;
       rig.rotation.z += p.leanS ?? 0;
     } // into a dash, across a side-step (the view measures it, render only)
-    ground();
+    ground(died); // a dead body rests ON the floor, whatever its joints did
+    if (hop) rig.position.y += hop;
     opts.afterGround?.(p, J, R);
     mat.emissive.setRGB(...hitTint(p.flash));
   }

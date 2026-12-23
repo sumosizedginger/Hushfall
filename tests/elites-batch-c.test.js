@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, step, spawnEnemy, drainEvents, damageEnemy, hashWorld } from '../src/engine/world.js';
 import { ENEMIES, FX, PLAYER } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 import { shippedMap } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
@@ -102,7 +103,7 @@ test('Bulwark Shell: it walks at you, bashes (a heavy blow that shoves you back)
   }
   assert.ok(struck, 'it bashed within 8 s');
   assert.ok(opened !== null, 'the carapace opened (attackT >= 0) before the blow');
-  assert.ok(hp0 - w.player.hp >= Math.round(B.attack.damage * 0.9), `the bash hurts: ${hp0 - w.player.hp}`);
+  assert.ok(hp0 - w.player.hp >= onNormal.dmg(B.attack.damage * 0.9), `the bash hurts: ${hp0 - w.player.hp}`);
   assert.ok(
     x0 - w.player.x >= B.attack.knock * 0.6 || w.player.x < x0 - 0.5 || Math.abs(w.player.x - x0) > 0.5,
     `and shoves the player: x ${x0.toFixed(2)} -> ${w.player.x.toFixed(2)}`,
@@ -227,7 +228,7 @@ test('Weeping Mother: she slams at close range (a heavy blow that shoves), and s
     ev.some((x) => x.type === 'enemy_strike' && x.kind === 'weeping'),
     'a slam',
   );
-  assert.ok(hp0 - w.player.hp >= Math.round(M.attack.damage * 0.9));
+  assert.ok(hp0 - w.player.hp >= onNormal.dmg(M.attack.damage * 0.9));
   const a = duel('weeping', { dx: 12, seed: 5 }),
     b = duel('weeping', { dx: 12, seed: 5 });
   run(a.w, 60 * 14);

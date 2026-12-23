@@ -87,7 +87,7 @@ export const HAZE_GLSL = /* glsl */ `
   }`;
 export const GLOW_GLSL = /* glsl */ `
   if (uGlow > 0.0) {
-    vec2 gp = 1.0 / uRes;
+    vec2 gp = (uRes.x / 480.0) / uRes;                 // (the radii are in 480-wide pixels: the glow keeps its size on the screen)
     vec3 glowSum = vec3(0.0);
     for (int i = 0; i < ${GLOW.taps}; i++) {
       float ga = float(i) * ${f(+((2 * Math.PI) / GLOW.taps).toFixed(6))} + p1 * 6.2831853;

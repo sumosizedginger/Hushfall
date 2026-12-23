@@ -12,6 +12,7 @@ import { PROPS, STEP } from './defs.js';
 import { cellSolid } from './world.js';
 import { DOOR } from './defs.js';
 import { cellFloor } from './terrain.js';
+import { isGone } from './smash.js';
 
 // metres: a moving floor is treated as standing at the nearest quarter metre, so a field is rebuilt a few times per metre of travel, not every tick
 // (audit R09)
@@ -39,7 +40,7 @@ const MAX_FIELDS = 128;
  * this is unchanged, so it never depends on cache history (audit A07: resume == uninterrupted).
  */
 function navVersion(w) {
-  let v = '';
+  let v = w.smash ? 's' + w.smash.gone.length : ''; // (a broken crate opens its cell)
   for (const d of w.doors) v += d.breath || d.open >= DOOR.passableAt ? '1' : '0';
   w.sectors.forEach((s, i) => {
     if (!w.map.sectors[i].cycle) v += '|' + q(s.h);
@@ -78,11 +79,18 @@ function doorWalkable(w, cx, cz) {
   const k = w.map.kind(cx, cz);
   return !(cellSolid(w, cx, cz) && !(k === 'door' && w.doors.find((d) => d.cx === cx && d.cz === cz)?.breath));
 }
+/** a floor cell that only a prop now broken kept shut */
+function freed(w, cx, cz) {
+  const k = w.map.kind(cx, cz),
+    here = w.map.props.filter((p) => PROPS[p.kind]?.blocksCell && Math.floor(p.at[0]) === cx && Math.floor(p.at[1]) === cz);
+  return (k === 'floor' || k === 'outdoor') && here.length > 0 && here.every((p) => isGone(w, p));
+}
 /** can an actor stand in this cell at all right now (ignores actors)? */
 export function walkableCell(w, cx, cz) {
   const m = w.map;
   if (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h) return false;
   const b = baseGrid(m)[cz * m.w + cx];
+  if (!b && w.smash && freed(w, cx, cz)) return true;
   return b === 1 || (b === 2 && doorWalkable(w, cx, cz));
 }
 
@@ -108,6 +116,11 @@ function gridFor(w, ver) {
     if (b === 1) ok[i] = 1;
     else if (b === 2 && doorWalkable(w, i % W, (i / W) | 0)) ok[i] = 1;
   }
+  if (w.smash)
+    for (const i of w.smash.gone) {
+      const [cx, cz] = m.props[i].at.map(Math.floor);
+      if (freed(w, cx, cz)) ok[cz * W + cx] = 1;
+    }
   return (nav.grid = { ver, ok, fl: new Float64Array(N).fill(NaN) });
 }
 

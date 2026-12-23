@@ -1,5 +1,26 @@
 # HUSHFALL release notes
 
+## The next version (NOT RELEASED; a draft, kept up to date as we build)
+
+### New
+- **Marrow Quay, rebuilt.** A harbour with a ferry, a town and a lighthouse, real bounced light, and a bell that opens pods full of trouble.
+- **Smash it.** On Marrow Quay crates, barrels, shelves, signs and lamps break, boats sink, and some of it drops health or armour.
+- **Bullet holes** that suit brick, wood, metal and glass, on every level.
+- **New bodies** for eight monsters, and deaths that depend on how you killed them.
+- **A bug button.** F9 takes a picture and a note.
+
+### Changed
+- **Quick load is now F6.** F9 is the bug button.
+- Monsters can hit a player who keeps moving. Normal and Hard are set against Easy: about one and a half times and twice as hard.
+- The picture is sharper by default (960). A slow machine steps down by itself.
+- Supplies you have no room for no longer follow you.
+- Secret doors look like doors, and the way out is a lit passage.
+
+### Fixed
+- Flares fired from the hip go where the crosshair points.
+- Creatures stuck on ledges or inside benches.
+- Two causes of touch controls not working on phones.
+
 ## V1.0.1: the movement update
 
 You asked for better movement. Three new moves, and the arena is yours to climb.

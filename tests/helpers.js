@@ -1,3 +1,4 @@
+import { DIFFICULTY } from '../src/engine/defs.js';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -54,3 +55,6 @@ export const flatSource = (rel) => {
     .replace(/\s+\)/g, ')')
     .replace(/\s+\./g, '.');
 };
+
+/** what a blow of `n` costs, and how much health a creature of `n` has, on Normal (since 2026-12-22 Normal is not 100% of the tables: DIFFICULTY in defs.js) */
+export const onNormal = { dmg: (n) => Math.round(n * DIFFICULTY.normal.enemyDamage), hp: (n) => n * DIFFICULTY.normal.enemyHp };

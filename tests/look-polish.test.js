@@ -68,7 +68,10 @@ test('surface (G1): floors and ceilings sample their paint with a mip bias that 
 
 test('surface (A8): a wall taller than band.min is drawn in three courses read from its sTop attribute; only walls get them, and the level carries the height', () => {
   const B = SURFACE.band;
-  assert.ok(B.min >= 3 && B.base > 0 && B.cap > 0 && B.base + B.cap < B.min && B.baseF + B.capF < 0.5, 'the courses fit inside a banded wall, and scale with a tall one');
+  assert.ok(
+    B.min >= 3 && B.base > 0 && B.cap > 0 && B.base + B.cap < B.min && B.baseF + B.capF < 0.5,
+    'the courses fit inside a banded wall, and scale with a tall one',
+  );
   assert.ok(B.baseK < 1 && B.capK > 1 && B.lineK < 1, 'a darker base, a lighter cap, dark lines');
   const sh = (kind) => {
     const m = patchSurface(new THREE.MeshLambertMaterial(), kind, 2),
@@ -238,7 +241,7 @@ test('creatures: hostile ones write alpha 0, peaceful ones PEACE_ALPHA; a lit ma
   markEntity(h, { hostile: false });
   const lam = () => ({
     uniforms: {},
-    fragmentShader: '#include <common>\nvarying vec3 vViewPosition;\n#include <normal_fragment_begin>\n#include <opaque_fragment>',
+    fragmentShader: THREE.ShaderLib.lambert.fragmentShader /* the real one: a stand-in hid that the rim never ran */,
   });
   const sa = lam(),
     sb = lam();
@@ -300,7 +303,7 @@ test('the paint: the polish recipes supersede the old ones of the same id, every
 
 test('G2: a lit creature shader carries the far term (two tones and a stronger rim from FAR.near to FAR.far); an unlit one does not', () => {
   assert.ok(FAR.near > 0 && FAR.far > FAR.near && FAR.dark < 1 && FAR.light > 1 && FAR.rimGain > 1, 'the FAR numbers');
-  const lam = { uniforms: {}, fragmentShader: '#include <common>\nvarying vec3 vViewPosition;\n#include <normal_fragment_begin>\n#include <opaque_fragment>' };
+  const lam = { uniforms: {}, fragmentShader: THREE.ShaderLib.lambert.fragmentShader /* the real one: a stand-in hid that the rim never ran */ };
   patchEntityFragment(lam, { rim: true });
   const s = lam.fragmentShader;
   assert.ok(s.includes('float farT = smoothstep(' + FAR.near.toFixed(1) + ', ' + FAR.far.toFixed(1) + ', length(vViewPosition))'), 'the distance ramp');

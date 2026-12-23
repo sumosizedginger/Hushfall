@@ -2,12 +2,13 @@
 
 ## What is known
 - The owner's machine (an RTX 3060 Ti class card) runs the game with real graphics at about 59 frames a second on the worst map found so far, Glass Steppe, after the enemy-navigation fix (PT-054: a distance-field cache that thrashed under hunters; 0.6 fps before, 59 after, measured by `HUNT=1 GPU=1 node tools/dev/probe-prof.mjs`). The owner confirmed "no stutter" on 2026-10-19.
-- The game renders at a LOW INTERNAL WIDTH (320 to 800 pixels, `RESOLUTIONS` in `src/game/settings.js`, then upscaled), so fill rate is small by design: what costs time is the simulation (creatures, navigation), the number of draw calls and the number of objects whose matrix is recomputed every frame. The probes below measure exactly those.
+- (2026-12-22) THE DEFAULT WIDTH IS 960, no longer 480, and a slow machine may fall to 400 (`QUALITY.floorWidth`). Every measurement below that names another width was made before that. The only numbers at 960 are the owner's own runs of Marrow Quay on 2026-12-23: a typical frame of 16.5 to 16.9 ms, which hides short stutters.
+- The game renders at a LOW INTERNAL WIDTH (320 to 960 pixels, `RESOLUTIONS` in `src/game/settings.js`, then upscaled), so fill rate is small by design: what costs time is the simulation (creatures, navigation), the number of draw calls and the number of objects whose matrix is recomputed every frame. The probes below measure exactly those.
 - A production build is `dist/`: 165 files, 8.9 MB (6.0 MB of painted atlases, 3.0 MB of script, the maps inside it). `npm run check-dist` says it can be uploaded as it stands.
 - Every browser run so far was Chromium, either on SwiftShader (software) or on the owner's one card. Nothing has run on an integrated GPU, a laptop, Firefox or Safari, and no resolution but the ones the harness picked.
 
 ## The minimum spec we are aiming at (a target, not a measurement)
-An integrated GPU of about 2020 (Intel Iris Xe class) at the game's 480-pixel default internal width, 60 frames a second on every map and 30 at worst on the 81-creature stand (C2M28 Last Tide) and the largest maps (C2M26 Silent Roots at 84 x 82, C2M09 Sounding Deep Gate at 104 x 92). A browser from the last two years: Chromium and Firefox first, Safari after.
+An integrated GPU of about 2020 (Intel Iris Xe class) at 480 pixels of internal width (the default when this was written; it is 960 now and the governor steps down from there), 60 frames a second on every map and 30 at worst on the 81-creature stand (C2M28 Last Tide) and the largest maps (C2M26 Silent Roots at 84 x 82, C2M09 Sounding Deep Gate at 104 x 92). A browser from the last two years: Chromium and Firefox first, Safari after.
 
 ## How to measure it (each is ONE headless-Chrome job and needs the owner's named yes; the node ones need none)
 - Node, any machine: `node tools/dev/sim-cost.mjs [--difficulty=hard] <ID> ...` (the simulation's milliseconds per tick over a whole route: the creatures-and-navigation share of a frame), `node tools/dev/nav-bench.mjs [--hunters=30] <ID> ...`, `node tools/dev/scene-census.mjs <ID> ...` (objects, draw calls, matrices that recompute).

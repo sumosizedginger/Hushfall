@@ -79,13 +79,57 @@ export function bandGLSL(cell) {
     }
     #endif`;
 }
+/**
+ * WET (2026-12-22, Marrow Quay's street): puddles in world space on an open floor. In a puddle the paint goes dark, and the lower the eye looks across
+ * it the more it holds the sky, broken into flat strokes; looked down into, it is dark glass. A thin dark line is its shore.
+ */
+export const WET = Object.freeze({ f: 0.36, from: 0.63, to: 0.645, dark: 0.34, glass: 0.62, sky: 0.92, pow: 2.6, turn: [0.36, 0.72], shore: 0.03 });
+/**
+ * what a puddle mirrors: each painted sky's mean colour (linear) low over the horizon (rows 75% to 90% of the picture: it is a half dome, its bottom
+ * row is the horizon) and high up (10% to 40%). Measured from the pictures and held to them by tests/graphics-960.test.js: a guess from the lamps'
+ * colours made snow of the puddles under a night sky.
+ */
+export const PUDDLE_SKY = Object.freeze({
+  anselm: { low: [0.704, 0.242, 0.121], high: [0.059, 0.022, 0.052] },
+  ash: { low: [0.256, 0.111, 0.041], high: [0.172, 0.089, 0.04] },
+  bleach: { low: [0.716, 0.724, 0.404], high: [0.522, 0.566, 0.515] },
+  deep: { low: [0.006, 0.01, 0.023], high: [0.004, 0.005, 0.012] },
+  dusk: { low: [0.512, 0.168, 0.162], high: [0.121, 0.045, 0.162] },
+  gate: { low: [0.156, 0.163, 0.381], high: [0.002, 0.003, 0.007] },
+  gate_dim: { low: [0.445, 0.445, 0.493], high: [0.132, 0.132, 0.161] },
+  hive: { low: [0.536, 0.147, 0.066], high: [0.045, 0.007, 0.02] },
+  marrow_wrong: { low: [0.658, 0.34, 0.237], high: [0.056, 0.043, 0.109] },
+  night: { low: [0.021, 0.051, 0.14], high: [0.029, 0.075, 0.197] },
+  orbit: { low: [0.005, 0.014, 0.045], high: [0.009, 0.01, 0.013] },
+  overcast: { low: [0.387, 0.335, 0.317], high: [0.258, 0.235, 0.265] },
+  root: { low: [0.019, 0.009, 0.006], high: [0.038, 0.036, 0.029] },
+});
+/** the two colours of a map's puddles: the low sky far off, the high sky looking down, both dimmed as water does; never quite black */
+export function wetColours(name) {
+  const { low, high } = PUDDLE_SKY[name] ?? PUDDLE_SKY.dusk;
+  return { sky: low.map((v, i) => Math.max(v * 0.55, [0.014, 0.018, 0.028][i])), deep: high.map((v, i) => Math.max(v * 0.2, [0.004, 0.005, 0.008][i])) };
+}
+export const wetPaintGLSL = () => `
+  float wN = sNoise(vSurfW.xz * ${glslNum(WET.f)} + 5.0) * 0.72 + sNoise(vSurfW.xz * ${glslNum(WET.f * 4.3)} + 31.0) * 0.28;
+  float wPud = smoothstep(${glslNum(WET.from)}, ${glslNum(WET.to)}, wN);
+  float wShore = smoothstep(${glslNum(WET.from - WET.shore)}, ${glslNum(WET.from)}, wN) * (1.0 - wPud);
+  diffuseColor.rgb *= (1.0 - wPud * ${glslNum(1 - WET.dark)}) * (1.0 - wShore * 0.4);`;
+/** wet = { sky: [r, g, b] low across the water, deep: [r, g, b] looking down into it } (linear) */
+const v3 = (c) => 'vec3(' + c.map((v) => glslNum(+v.toFixed(4))).join(', ') + ')';
+export const wetSkyGLSL = ({ sky, deep }) => `
+  float wLow = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), ${glslNum(WET.pow)});
+  float wBreak = 0.7 + 0.3 * step(0.42, sNoise(vec2(vSurfW.x * 1.3 + vSurfW.z * 0.4, vSurfW.z * 5.0)));
+  vec3 wHold = mix(${v3(deep)}, ${v3(sky)} * wBreak, smoothstep(${glslNum(WET.turn[0])}, ${glslNum(WET.turn[1])}, wLow));
+  outgoingLight = mix(outgoingLight, wHold, wPud * mix(${glslNum(WET.glass)}, ${glslNum(WET.sky)}, wLow));
+  #include <opaque_fragment>`;
+
 const NOISE = `
 varying vec3 vSurfW;
 float sHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float sNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f); return mix(mix(sHash(i), sHash(i + vec2(1.0, 0.0)), u.x), mix(sHash(i + vec2(0.0, 1.0)), sHash(i + vec2(1.0, 1.0)), u.x), u.y); }`;
 
 /** give a level material the surface treatment (chains any onBeforeCompile it already has) */
-export function patchSurface(mat, kind, cell = 2) {
+export function patchSurface(mat, kind, cell = 2, { wet = null } = {}) {
   if (!KINDS.has(kind)) throw new Error('unknown surface kind ' + kind);
   const prev = mat.onBeforeCompile,
     prevKey = mat.customProgramCacheKey?.bind(mat);
@@ -94,12 +138,20 @@ export function patchSurface(mat, kind, cell = 2) {
     const wall = kind === 'wall';
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSurfW;' + (wall ? '\nattribute float sTop;\nvarying float vSTop;' : ''))
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvSurfW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (wall ? '\nvSTop = sTop;' : ''));
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvSurfW = (modelMatrix * vec4(transformed, 1.0)).xyz;' + (wall ? '\nvSTop = sTop;' : ''),
+      );
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>' + NOISE + (wall ? '\nvarying float vSTop;' : ''))
-      .replace('#include <map_fragment>', (CALM_KINDS.has(kind) ? calmGLSL(kind) : '#include <map_fragment>') + surfaceGLSL(kind, cell));
+      .replace(
+        '#include <map_fragment>',
+        (CALM_KINDS.has(kind) ? calmGLSL(kind) : '#include <map_fragment>') + surfaceGLSL(kind, cell) + (wet ? wetPaintGLSL() : ''),
+      );
+    if (wet) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', wetSkyGLSL(wet));
   };
-  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|surface-' + kind + '-' + cell;
+  mat.customProgramCacheKey = () =>
+    (prevKey ? prevKey() : '') + '|surface-' + kind + '-' + cell + (wet ? '-wet' + [...wet.sky, ...wet.deep].map((v) => v.toFixed(4)).join() : '');
   mat.userData.surface = kind;
   return mat;
 }

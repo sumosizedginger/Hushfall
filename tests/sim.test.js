@@ -4,6 +4,7 @@ import { createWorld, step, drainEvents, hashWorld, carryOver } from '../src/eng
 import { InputState, DEFAULT_BINDINGS } from '../src/engine/input.js';
 import { FixedLoop } from '../src/engine/loop.js';
 import { TICK, ENEMIES, PLAYER, AMMO_MAX } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 import { loadMap } from './helpers.js';
 
 const idle = () => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, use: false, weapon: null });
@@ -149,7 +150,7 @@ test('difficulty changes enemy damage and health', () => {
   const easy = dmg('easy'),
     normal = dmg('normal'),
     hard = dmg('hard');
-  assert.equal(normal.taken, Math.round(ENEMIES.tollbearer.attack.damage));
+  assert.equal(normal.taken, onNormal.dmg(ENEMIES.tollbearer.attack.damage));
   assert.ok(easy.taken < normal.taken && normal.taken < hard.taken, JSON.stringify({ easy, normal, hard }));
   assert.ok(easy.hp < normal.hp && normal.hp < hard.hp);
 });
@@ -164,8 +165,8 @@ test('armor absorbs part of the damage', () => {
   e.yaw = 0;
   e.attackT = 0;
   for (let i = 0; i < 120 && w.stats.damageTaken === 0; i++) step(w, idle());
-  assert.equal(w.stats.damageTaken, 18 - Math.floor(18 * PLAYER.armorAbsorb));
-  assert.equal(w.player.armor, 50 - Math.floor(18 * PLAYER.armorAbsorb));
+  assert.equal(w.stats.damageTaken, onNormal.dmg(18) - Math.floor(onNormal.dmg(18) * PLAYER.armorAbsorb));
+  assert.equal(w.player.armor, 50 - Math.floor(onNormal.dmg(18) * PLAYER.armorAbsorb));
 });
 
 test('pickups respect caps: full health/ammo is not consumed; ammo is capped', () => {

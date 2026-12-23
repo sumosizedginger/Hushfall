@@ -1,5 +1,6 @@
 // AudioEngine: owns the WebAudio graph and turns sim state + drained events into sound. It only READS the world.
 // Browsers keep an AudioContext suspended until a user gesture: unlock() is called from real input events and is idempotent.
+import { BellDrops } from './belldrop.js';
 import { surfaceAt } from '../engine/surfaces.js';
 import { impulse, ROOMS, DUCKS, roomFor, STEP_OF_FAMILY } from './rooms.js';
 import { zoneBeat } from '../engine/hive.js';
@@ -147,7 +148,7 @@ export class AudioEngine {
   }
 
   /** play a recipe; pos = [x, z] world metres for positional playback */
-  play(id, { pos, gain = 1, delay = 0 } = {}) {
+  play(id, { pos, gain = 1, delay = 0, kind } = {}) {
     const fn = SFX[id];
     if (!fn) return false;
     if (id === 'dry_click') {
@@ -186,7 +187,8 @@ export class AudioEngine {
       g.connect(this.sfxBus);
       g.connect(this.reverbSend);
     }
-    const dur = fn(c, g, t, { r: this.rand });
+    const bell = id === 'bell_drop' ? (this.bellDrops ??= new BellDrops()).next(kind, t, this.rand) : undefined;
+    const dur = fn(c, g, t, { r: this.rand, bell });
     this.stats.played++;
     this.stats.log.push({ id, pos: pos ? [+pos[0].toFixed(1), +pos[1].toFixed(1)] : null, dur: +dur.toFixed(2) });
     if (this.stats.log.length > 200) this.stats.log.shift();
@@ -197,7 +199,7 @@ export class AudioEngine {
   handleEvents(events) {
     for (const e of events) {
       if (e.type === 'dmg' && this.settings?.hitMarks === false) continue;
-      for (const s of soundsForEvent(e)) this.play(s.id, { pos: s.pos, gain: s.gain, delay: s.delay });
+      for (const s of soundsForEvent(e)) this.play(s.id, { pos: s.pos, gain: s.gain, delay: s.delay, kind: s.kind });
       if (e.type === 'player_died') {
         this.dead = true;
         this._applyMuffle();
@@ -208,7 +210,7 @@ export class AudioEngine {
       } else if (e.type === 'explode') this.duck('explode');
       else if (e.type === 'enemy_windup') this.duck('windup');
       else if (e.type === 'message') this.duck('message');
-      else if (e.type === 'bell_toll' || e.type === 'bell_crack') this.duck('toll');
+      else if (e.type === 'bell_toll') this.duck('toll');
       if (e.type === 'enemy_died' && !e.folk && weightOf(e.kind) >= 2.5) this.music?.kill?.(); // a big one died: a bell on the next beat
       if (e.type === 'silence') {
         this.hushT = this.clock + 1.4;
@@ -321,7 +323,7 @@ export class AudioEngine {
       this.play('step_plank', { gain: 0.9 });
     }
     if (!!world.hushed !== !!this.hushed) {
-      this.hushed = !!world.hushed; // the bell is down: the score is over, the water goes on
+      this.hushed = !!world.hushed; // nothing is left alive and no pod is left to open: the score is over, the water goes on (podbell.js)
       this.applySettings(this.settings);
     }
     if (silent !== !!this.silent) {

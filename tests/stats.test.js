@@ -22,6 +22,8 @@ import { StatsDB } from '../src/game/stats/statsdb.js';
 import { StatsRecorder } from '../src/game/stats/recorder.js';
 import { StatsService } from '../src/game/stats/service.js';
 import { rundown, runCard, story } from '../src/game/stats/report.js';
+import { sendPlays } from '../src/game/playbox.js';
+import { checkBug } from '../src/game/bugreport.js';
 import { statsHtml, runCardHtml, deathLine } from '../src/game/stats/page.js';
 
 const SQL = await initSqlJs();
@@ -407,4 +409,27 @@ test('THE PAGES show every table the recorder fills (weapons, hurt, deaths, kill
   assert.match(card, /THIS LEVEL, FROM YOUR STATS/);
   assert.match(card, /Attempts at this level/);
   assert.match(statsHtml(rundown(fresh(), null), [], { lifetime: true }), /Nothing recorded yet/);
+});
+
+test('THE PLAY RECORD: every finished run goes to the local folder once, with its hits; a run already sent, or a refusal, changes nothing', async () => {
+  const db = new StatsDB(SQL);
+  db.reference(REF);
+  const rec = new StatsRecorder(db, { now: () => '2026-12-22T20:00:00Z' });
+  const { w } = play(rec, 'C1E1M01', { difficulty: 'easy' });
+  rec.endRun(w.status === 'dead' ? 'dead' : 'complete', w.time, w);
+  const store = new Map(),
+    storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    sent = [],
+    post = (ok) => async (url, o) => (sent.push([url, JSON.parse(o.body)]), { json: async () => ({ ok }) });
+  assert.equal(await sendPlays({ db, storage, fetch: post(false) }), 0);
+  assert.equal(store.size, 0, 'refused: tried again next time');
+  assert.equal(await sendPlays({ db, storage, fetch: post(true) }), 1);
+  assert.equal(await sendPlays({ db, storage, fetch: post(true) }), 0, 'never twice');
+  const [url, body] = sent[1],
+    c = checkBug(body);
+  assert.equal(url, '/__bug');
+  assert.ok(c.ok && c.folder.endsWith('_C1E1M01-play'), c.reason ?? c.folder);
+  const run = body.report.runs[0];
+  assert.ok(Math.abs(run.damageTaken - w.stats.damageTaken) <= 1 && run.killed === w.stats.kills && run.difficulty === 'easy');
+  assert.match(c.files['note.txt'], /C1E1M01 on easy: complete/);
 });

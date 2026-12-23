@@ -16,6 +16,7 @@ const mid = (w) => {
   return s;
 };
 import { ENEMIES } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -82,7 +83,7 @@ test('a Sexton raises a fallen Tollbearer after a visible channel, at half healt
   assert.ok(types.includes('sexton_channel') && types.includes('enemy_revived'), types.join());
   assert.ok(types.indexOf('sexton_channel') < types.indexOf('enemy_revived'), 'the rite is visible before it works');
   assert.equal(t.state, 'chase');
-  assert.ok(Math.abs(t.hp - ENEMIES.tollbearer.hp * 0.5) < 1e-6);
+  assert.ok(Math.abs(t.hp - onNormal.hp(ENEMIES.tollbearer.hp) * 0.5) < 1e-6);
   assert.equal(w.stats.kills, k0 - 1);
 });
 test('hurting a channelling Sexton breaks the rite; a corpse can be raised at most twice; a Sexton keeps away from the player', () => {
@@ -269,7 +270,7 @@ test('a tone pulse is a ring that hurts once: cover stops it, and so does standi
     'it sang',
   );
   assert.equal(evA.filter((e) => e.type === 'pulse_hit').length, 1, 'the ring hits once');
-  assert.equal(5000 - exposed.player.hp, 22, "the Cantor's own pulse costs its configured damage at normal (audit R02: this pin used to be missing)");
+  assert.equal(5000 - exposed.player.hp, onNormal.dmg(22), "the Cantor's own pulse costs its configured damage at normal (audit R02: this pin used to be missing)");
   // cover: the Cantor sings while it can see us; then we step behind a pillar and the ring is cut (ring injected at the Cantor so the geometry is
   // exact)
   const covered = quiet(arena([{ type: 'prop', kind: 'pillar', at: [24, 10] }]));

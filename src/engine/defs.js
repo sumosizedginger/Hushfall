@@ -3,11 +3,16 @@ export const TICK = 1 / 60; // fixed simulation step (seconds)
 export const CELL = 2; // metres per map cell
 export const DEFAULT_CEILING = 3.6;
 
+/*
+ * EASY IS THE MEASURE (the owner, 2026-12-22, after finishing Marrow Quay on it: "challenging but not overwhelming, which is what I want for first time
+ * players"). Normal is about 1.5 times as hard and Hard about 2 times. "Hard" is counted as the damage the same dodging robot takes on the same levels
+ * (tools/dev/difficulty-ratio.mjs). The numbers below MULTIPLY each other, so each one moves only a little: small steps in four of them make the 1.5.
+ */
 export const DIFFICULTY = {
   // drop: what a difficulty does to the ammunition the dead leave. chance x the chance per kill, pity = dry kills before a box is certain, magnet x how far a box slides to you
   easy: { name: 'Easy', enemyHp: 0.75, enemyDamage: 0.6, press: 0.8, ammoPickup: 1.5, reaction: 1.3, rank: 0, drop: { chance: 1.3, pity: 3, magnet: 1.4 } },
-  normal: { name: 'Normal', enemyHp: 1, enemyDamage: 1, press: 1, ammoPickup: 1, reaction: 1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
-  hard: { name: 'Hard', enemyHp: 1.2, enemyDamage: 1.15, press: 1.2, ammoPickup: 0.8, reaction: 0.85, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
+  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.72, press: 0.95, ammoPickup: 1, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
+  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.8, press: 1, ammoPickup: 0.7, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
 };
 /** does this entity stand on this difficulty? An entity may say skill: 'normal' (not on Easy) or 'hard' (only on Hard) */
 export const inSkill = (e, difficulty) => !e.skill || DIFFICULTY[e.skill].rank <= DIFFICULTY[difficulty].rank;
@@ -67,6 +72,7 @@ export const VARIANTS = {
   hived: { name: 'Hived', tint: 0xeab464 },
   woven: { name: 'Woven', tint: 0xdcd6c4 },
   crystal: { name: 'Crystal', tint: 0x94cbe6 },
+  kept: { name: 'You', tint: 0xb9c6d8 }, // the player's own body, hung in a pod where it fell (podbell.js)
 }; // the Hive's amber-veined, the Loom's pale, the copy-town's glass
 export const NOISE = {
   flare: 22,
@@ -229,24 +235,24 @@ export const ENEMY_STRIKE = { cos: 0.34, dashCos: 0.5 };
  * without firing (or at once when the gun in hand is empty).
  */
 /**
- * The tell of a secret panel (the owner finished the level and "no sign of a secret"; the old tell was a 5 cm hairline at 32% in the middle of the
- * panel). View constants only, the sim never reads them: lamplight leaks out of the
- * seam into every open side as a bright full-height seam (`seam` metres wide), stepped halos round it ([width m, opacity]) and a patch of light on
- * the floor in front of it ([width m, depth m, opacity]), all additive.
+ * The tell of a secret panel. View constants only, the sim never reads them. First a 5 cm hairline ("no sign of a secret"), then a bright strip down the
+ * middle of the wall ("noticeable, but I feel like they could be better": a strip light, not a door). Now it is a DOOR somebody bricked up and got
+ * nearly right: a slab whose courses do not line up with the wall's (`slip`, in tiles), a dark gap round it (`gap` metres), and the light of the
+ * room behind leaking out of that gap unevenly (`line` metres wide, `leak` its weakest and strongest stretch), with a glow that fades to nothing
+ * (`glow` metres, at `soft` of the line's strength) and a pool of light under the door (`pool`: metres out, metres of fade at each side, strength).
  */
 export const SECRET_TELL = {
   color: 0xffb45a,
-  seam: 0.12,
-  seamOpacity: 0.9,
-  halo: [
-    [0.45, 0.22],
-    [1.0, 0.1],
-  ],
-  spill: [
-    [1.0, 0.7, 0.3],
-    [1.8, 1.6, 0.18],
-    [2.6, 2.6, 0.1],
-  ],
+  width: 1.3,
+  height: 2.25,
+  gap: 0.07,
+  slip: [0.19, 0.085],
+  shade: 0.8,
+  line: 0.045,
+  leak: [0.08, 1],
+  glow: 0.3,
+  soft: 0.3,
+  pool: [1.7, 0.7, 0.5],
 };
 /**
  * The LOOK of a place (the outside critique: "the rooms are boxes... a player should know which place they are in with the gun down", "the light is
@@ -294,7 +300,7 @@ export const LOOKS = {
     sun: [0x9cb4ff, 1.0, [7, 13, -9]],
     lamp: 1.85,
     exposure: 1,
-    // A8 pair (2026-11-14; its hero frame: 79% coloured, warm 10 / cool 87, azure 78, red 7): 
+    // A8 pair (2026-11-14; its hero frame: 79% coloured, warm 10 / cool 87, azure 78, red 7):
     grade: GR([0.8, 0.94, 1.22], [1.1, 1.02, 0.9], 1.08),
     shade: { foot: 0.3, ao: 0.4, patch: 0.1 },
     // the harbour at night: blue shade, the lamps are the warm things // the lamps brighter, so its dark has highlights in it (it measured murky: dark
@@ -1025,7 +1031,7 @@ export const WALL_SKINS = {
 };
 export const FLOOR_SKINS = {
   '.': { kind: 'floor', tex: 'floor_planks_a' },
-  ':': { kind: 'outdoor', tex: 'cobble_wet_a' },
+  ':': { kind: 'outdoor', tex: 'floor_slate_a', wet: 1 }, // (2026-12-22: cobble_wet_a's rows of lit ovals read as bubble wrap)
   p: { kind: 'outdoor', tex: 'floor_planks_a', tint: 0xa8b0bc },
   t: { kind: 'floor', tex: 'floor_tile_a' },
   g: { kind: 'floor', tex: 'floor_grate_a' },
@@ -1661,6 +1667,7 @@ export const PICKUPS = {
   weapon_fork: { type: 'weapon', weapon: 'fork' },
   weapon_chainsaw: { type: 'weapon', weapon: 'chainsaw' },
   armor_vest: { type: 'armor', amount: 50 },
+  armor_scrap: { type: 'armor', amount: 15 }, // out of a broken crate (LOOT below)
   // FREEZE F8 (src/engine/crate.js): a heavy ammunition crate, found behind secrets: every gun you carry to 60% of what it can hold
   ammo_crate: { type: 'crate', fill: 0.6 },
   key_brass: { type: 'key', key: 'brass' },
@@ -1711,10 +1718,36 @@ export const PROPS = {
   lighter: { radius: 1.6, blocksCell: true, blocksSight: false },
 };
 
+/**
+ * what a prop takes before it breaks, on a map that says `smash: true` (smash.js), and how high it stands for a blast. A flare that lands on one breaks
+ * it; so does one close scattergun volley (9 x 9), or a few blows. Posts, pillars and the ropes stay.
+ */
+/**
+ * WHAT WAS IN THE CRATE (the owner, F9, 2026-12-23: "when you pop a barrel or other prop it should drop health or armor or something"). A broken prop may
+ * leave one small thing, whichever of health and armour the player is shorter of; ammunition only when both are nearly full; nothing when nothing is
+ * needed, so an unbroken crate is worth keeping for later. chance x the difficulty's own `drop.chance`; `dry` empty ones in a row make the next certain.
+ */
+export const LOOT = { chance: 0.35, dry: 3, enough: 0.95 };
+export const SMASH = {
+  crate: { hp: 40, h: 1.1 },
+  crate2: { hp: 64, h: 2.1 },
+  barrel: { hp: 26, h: 1.0 },
+  stall: { hp: 55, h: 2.2 },
+  cart: { hp: 45, h: 1.0 },
+  sack: { hp: 16, h: 0.6 },
+  pew: { hp: 45, h: 1.2 },
+  table: { hp: 35, h: 0.9 },
+  shelf: { hp: 45, h: 1.8 },
+};
+
 /** distant, non-colliding set dressing (may lie outside the playable grid) */
 export const SCENERY = {
   tower: {},
   boat: {},
+  ferry: {}, // (models_quay.js: Marrow Quay's ferry, the town on its hill, the lighthouse)
+  town: {},
+  lighthouse: {},
+  sign: {}, // a painted board hung from the ceiling: { text, back } (over head height: nothing to bump into)
   crane: {},
   gantry: {},
   arch: {},

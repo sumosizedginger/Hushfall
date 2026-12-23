@@ -12,6 +12,8 @@ import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { FACTORIES } from '../../src/render/models_choir.js';
+import { RIM_EDGE } from '../../src/render/entityflag.js';
+import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 
 const args = process.argv.slice(2),
   outFile = args[0],
@@ -41,6 +43,13 @@ const POSES = {
   fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
   calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
   dead: { yaw: 0.75, p: { dead: 1 } },
+  // the three deaths by their moment (deathpose.js): thrown20 = 0.20 of the way through
+  ...Object.fromEntries(
+    ['thrown', 'crumple', 'topple'].flatMap((style) =>
+      [15, 30, 45, 70, 100].map((n) => [style + n, { yaw: 0.9, p: { dead: n / 100, die: { style, side: 1, dist: 0.9, lx: 0, lz: -1 } } }]),
+    ),
+  ),
+  reel: { yaw: 0.9, p: { reel: 1, leanF: -0.3 } },
   gaze: { yaw: 0.75, p: { gaze: 1 } }, // looking up at the great bell
   hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
 };
@@ -66,6 +75,8 @@ function render(kind, view) {
   const spec = POSES[view],
     c = FACTORIES[kind](null, flags.stage ? { stage: Number(flags.stage) } : undefined); // --stage=0: the early graft of Episode 1
   c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
+  if (spec.p.die) for (const j of ['bell', 'hb']) c.J[j]?.scale.setScalar(0.0001); // the bell is off him by then (feel.js BELL_DROP)
+  if (spec.p.die) c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
   c.root.rotation.y = spec.yaw;
   c.root.updateMatrixWorld(true);
   const cam = new THREE.PerspectiveCamera(FOV, W / H, NEAR, 100);
@@ -118,7 +129,11 @@ function render(kind, view) {
       up = 0.5 + 0.5 * n.y,
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.6),
       k = Math.max(0, n.dot(KEY)) * 1.7;
-    return [0, 1, 2].map((q) => Math.min(1, tex[q] * (hemi[q] * 0.55 + [KEYC.r, KEYC.g, KEYC.b][q] * k * 0.5)));
+    const lit = [0, 1, 2].map((q) => Math.min(1, tex[q] * (hemi[q] * 0.55 + [KEYC.r, KEYC.g, KEYC.b][q] * k * 0.5)));
+    const out = flags.glint === '0' ? lit : glintAt(lit, tex, [n.x, n.y, n.z], [0, 0, 1], { k: GLINT.creature }),
+      e = Math.min(1, Math.max(0, (1 - Math.abs(n.z) - RIM_EDGE[0]) / (RIM_EDGE[1] - RIM_EDGE[0]))),
+      rim = e * e * (3 - 2 * e) * Number(flags.rim ?? 0.12); // (entityflag.js: --rim=0.15 the brightest place, 0.06 the darkest)
+    return [0.86, 0.93, 1].map((c, q) => Math.min(1, out[q] + c * rim));
   };
   const sx = (x, z) => (0.5 + 0.5 * (x / (-z * tanH * (W / H)))) * W,
     sy = (y, z) => (0.5 - 0.5 * (y / (-z * tanH))) * H;

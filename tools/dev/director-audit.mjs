@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseMap } from '../../src/engine/mapformat.js';
+import { mapPods } from '../../src/engine/pods.js';
 import { ENEMIES, TICK } from '../../src/engine/defs.js';
 import { mapFeel } from './map-feel.mjs';
 import { roomGraph } from './roomgraph.mjs';
@@ -74,8 +75,9 @@ export function auditMap(src) {
       const k = map.kind(x, z);
       return k === 'floor' || k === 'outdoor' || k === 'door';
     };
-  const enemies = map.entities.filter((e) => e.type === 'enemy' && !ENEMIES[e.kind]?.peaceful && e.skill !== 'hard'),
-    total = enemies.length; // the peaceful Vael are no combatants: they count in no share and no density
+  const enemies = map.entities.filter((e) => e.type === 'enemy' && !ENEMIES[e.kind]?.peaceful && e.skill !== 'hard');
+  for (const q of mapPods(map)) for (let i = 0; i < q.n; i++) enemies.push({ type: 'enemy', kind: q.hatch, at: q.key.split(',').map(Number) }); // in a pod until the bell rings
+  const total = enemies.length; // the peaceful Vael are no combatants: they count in no share and no density
   const heights = new Map();
   let cells = 0;
   for (let z = 0; z < map.h; z++)

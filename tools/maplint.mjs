@@ -4,7 +4,7 @@
 // a cell of kind floor / door / secret gets a ceiling):
 // roofed-has-walls every connected region of roofed cells has more wall edges than open edges. A bridge made of an indoor floor skin is a roofed
 // region with no walls: a slab hanging in the sky.
-//   hung-props-have-roof  a ceiling-hung prop (lamp, pod, cradle) stands on a roofed cell. In open air it floats at the ceiling height with its wire.
+//   hung-props-have-roof  a ceiling-hung prop (lamp, pod, cradle) stands on a roofed cell (a pod that opens excepted). In open air it floats at the ceiling height with its wire.
 // no-trap (PT-024) no cell the player can walk or FALL into leaves no way to an exit (src/engine/traps.js): the Pump Cathedral's catwalk stopped a
 // cell short of the wall and left a trench behind it.
 // Used by tools/verify-map.mjs (so by `npm run map`). Pure: takes a parsed map (src/engine/mapformat.js).
@@ -66,7 +66,13 @@ export function mapLintChecks(map) {
       : 'ok',
   });
   // 2. ceiling-hung props under a roof
-  const floating = map.props.filter((p) => HUNG.has(p.kind) && !ROOFED.has(cells(Math.floor(p.x / map.cell), Math.floor(p.z / map.cell))));
+  const floating = map.props.filter(
+    (p) =>
+      HUNG.has(p.kind) &&
+      !p.hatch &&
+      !p.torn && // (a pod that opens is drawn on a stalk of its own out here, podmodels.js)
+      !ROOFED.has(cells(Math.floor(p.x / map.cell), Math.floor(p.z / map.cell))),
+  );
   checks.push({
     name: 'placement: ceiling-hung props (lamp, pod, cradle) stand under a roof, not in open air',
     ok: floating.length === 0,

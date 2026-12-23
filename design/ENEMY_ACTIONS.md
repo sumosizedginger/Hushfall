@@ -1,5 +1,12 @@
 # Enemy actions (2026-10-26)
 
+## 2026-12-22: blows that land on a moving player (every level; newer than everything below)
+- TOLLBEARER: steps INTO its swing (3.6 m/s) and turns with you (2.6 rad/s); half a second of windup. Running straight away or well round it gets you out.
+- BELLHAND: aims up to 80% of the way to where you will be, drawn anew each shot, so holding one direction is what gets you hit.
+- `DIFFICULTY.press` scales both: Easy 0.8, Normal 0.95, Hard 1. The numbers are in `defs.js` (`attack.step`, `track`, `ranged.lead`).
+- A hit worth 30% of a creature's health knocks it off balance, never in the middle of its own blow. Drawn only.
+- MARROW QUAY: most creatures start inside pods and come out when the bell rings (`src/engine/podbell.js`).
+
 ## PT-076: THE BRAIN (supersedes the "what a player sees" table below for the Bellhand's side-step)
 
 The owner played the PT-075 build: "the enemies seem to move and fight the exact same as before", then "even on easy this is not hard ... I just want to give our enemies a better brain". MEASURED before changing anything (the main routes of eight levels on Normal with the route bot, 15 minutes of play, 6.2 with a creature in sight): the fan had two or more melee creatures to spread for 2% of the fighting time, the turn limit was full for 2% of it, the side-step was 0.55 m, the Gaunt hopped back 7 times. Two lessons: most fights are ONE or two creatures, where a fan and a turn limit do nothing; and the behaviours had been shrunk until every map passed, below what a player can see. The check that was missing was "can a player notice it".

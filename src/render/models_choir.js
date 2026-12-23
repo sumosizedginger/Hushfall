@@ -199,7 +199,11 @@ export function tollbearer(tex, o = {}) {
       J.armAM.rotation.set(-1.9, 0, 0.75);
       J.armB.rotation.z = 0.1 + 0.25 * coil;
       // the load: it settles a beat after each step, tips back as he winds up and rolls over him as he strikes
-      J.bellPivot.rotation.set(-0.56 - 0.16 * coil + 0.3 * hit + S(p.phase * 2 - 0.8) * 0.05 * p.walk, 0, -0.11 + S(p.phase - 0.9) * 0.1 * p.walk + S(t * 1.3) * 0.015);
+      J.bellPivot.rotation.set(
+        -0.56 - 0.16 * coil + 0.3 * hit + S(p.phase * 2 - 0.8) * 0.05 * p.walk,
+        0,
+        -0.11 + S(p.phase - 0.9) * 0.1 * p.walk + S(t * 1.3) * 0.015,
+      );
       J.bell.rotation.y = 0.3 * ring * S(t * 26) * 0.15;
       J.clapper.scale.setScalar(1 + 0.25 * S(t * 3) + 1.4 * ring);
       R.ring(J.bellEchoes, p.attack > 0 ? ring : 0);
@@ -208,84 +212,150 @@ export function tollbearer(tex, o = {}) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ GAUNT (UNTUNED: the screamer;
-// raw, nothing grafted, nothing grown)
+// ------------------------------------------------------------------------------------------------------------------ GAUNT (UNTUNED: it runs on all
+// fours, its elbows over its back, and its head is on upside down)
+/**
+ * What the graft threw away: the arms grew and nothing else did. It goes like a hound with a spider's elbows, and the face hangs under the shoulders
+ * the wrong way up. The leap is told twice: it rears, and its ribs open like a jaw while the head rolls the right way round to look at you.
+ */
 export function gaunt(tex) {
-  const C = cellsOf('gaunt');
+  const C = cellsOf('gaunt'),
+    SPLAY = 2.52; // the upper arm goes UP and out; the forearm comes straight down from there
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.66, 0]);
+      R.joint('hips', null, [0, 0.72, -0.12]);
+      R.lump('hips', 0.17, 1, 0.12, 3, C.skin, { pos: [0, 0.02, 0], scale: [1, 0.85, 1.1] });
       for (const [n, s] of [
         ['legA', -1],
         ['legB', 1],
       ]) {
-        R.limb('hips', n, [s * 0.1, 0, 0], { a: 0.36, b: 0.36, r0: 0.11, r1: 0.084, r2: 0.056, cellA: C.skin, cellB: C.skinDk, seg: 6 });
-        R.box(n + 'M', 0.12, 0.06, 0.26, C.bone, { pos: [0, -0.36, 0.07] });
+        R.limb('hips', n, [s * 0.15, 0, 0], { a: 0.42, b: 0.4, r0: 0.115, r1: 0.075, r2: 0.045, cellA: C.skin, cellB: C.skinDk, seg: 6 });
+        R.box(n + 'M', 0.11, 0.06, 0.3, C.skinDk, { pos: [0, -0.41, 0.12] });
+        for (const d of [-1, 1]) R.cone(n + 'M', 0.024, 0.12, 4, C.claw, { pos: [d * 0.032, -0.41, 0.31], rot: [PI / 2, 0, 0] });
       }
-      R.joint('spine', 'hips', [0, 0.04, 0]);
-      R.cyl('spine', 0.2, 0.24, 0.6, 7, C.skin, { pos: [0, 0.3, 0], scale: [1, 1, 0.85] });
-      R.cyl('spine', 0.11, 0.13, 0.36, 6, C.flesh, { pos: [0.04, 0.34, 0.15], scale: [1, 1, 0.45] }); // the open chest: raw
-      // a ridge of bone down the back
-      for (let i = 0; i < 4; i++) R.cone('spine', 0.05, 0.22, 4, C.bone, { pos: [0, 0.12 + i * 0.14, -0.2 - i * 0.01], rot: [-0.75, 0, 0] });
+      R.joint('spine', 'hips', [0, 0.04, 0.02]);
+      R.lump('spine', 0.23, 1, 0.1, 6, C.skin, { pos: [0, 0.42, -0.06], scale: [1.05, 1.15, 0.7] }); // the hump of the shoulders
+      R.cyl('spine', 0.19, 0.11, 0.5, 7, C.skin, { pos: [0, 0.2, -0.05], scale: [1, 1, 0.72] }); // drawn in at the waist like a greyhound
+      R.cyl('spine', 0.15, 0.09, 0.44, 7, C.throat, { pos: [0, 0.3, 0.06], scale: [1, 1, 0.6] }); // what the ribs close over
+      R.sph('spine', 0.075, 6, 5, 'glow', { pos: [0, 0.36, 0.13], name: 'core' });
+      for (let i = 0; i < 5; i++)
+        R.cone('spine', 0.045, 0.2 - 0.02 * Math.abs(i - 2), 4, C.bone, { pos: [0, 0.04 + i * 0.13, -0.2 - 0.02 * S(i * 0.8)], rot: [-1.0, 0, 0] });
+      for (const [n, s] of [
+        ['ribA', -1],
+        ['ribB', 1],
+      ]) {
+        R.joint(n, 'spine', [s * 0.17, 0, 0.02]);
+        for (let i = 0; i < 4; i++) {
+          const y = 0.13 + i * 0.115,
+            w = 0.75 + 0.1 * i;
+          R.tube(
+            n,
+            [
+              [0, y, 0],
+              [s * 0.055 * w, y - 0.02, 0.1],
+              [-s * 0.03, y - 0.045, 0.2 * w],
+              [-s * 0.15, y - 0.07, 0.24 * w],
+            ],
+            [0.026, 0.028, 0.024, 0.006],
+            4,
+            C.bone,
+          );
+        }
+      }
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.27, 0.52, 0], { a: 0.36, b: 0.4, r0: 0.094, r1: 0.078, r2: 0.06, cellA: C.skin, cellB: C.skinDk, seg: 6 });
-        R.lump(n + 'M', 0.09, 0, 0.14, 7, C.skinDk, { pos: [0, -0.43, 0], scale: [1, 1.25, 0.85] });
-        for (const d of [-1, 0, 1]) R.cone(n + 'M', 0.024, 0.24, 4, C.claw, { pos: [d * 0.04, -0.63, 0.02], rot: [PI, 0, 0] }); // bone claws
+        R.limb('spine', n, [s * 0.2, 0.52, 0], { a: 0.39, b: 1.02, r0: 0.09, r1: 0.055, r2: 0.04, cellA: C.skin, cellB: C.skinDk, seg: 6 });
+        R.lump(n + 'M', 0.1, 1, 0.12, 5 + s, C.skinDk, { pos: [0, -0.3, -0.015], scale: [0.85, 2.6, 0.95] }); // one long rope of muscle
+        R.lump(n + 'M', 0.075, 0, 0.14, 7, C.bone, { pos: [0, 0.01, 0] }); // the elbow has come through
+        R.lump(n + 'M', 0.095, 0, 0.14, 7, C.skinDk, { pos: [0, -1.09, 0.02], scale: [1, 1.15, 0.85] });
+        for (const d of [-1, 0, 1]) R.cone(n + 'M', 0.026, 0.24, 4, C.claw, { pos: [d * 0.055, -1.2, 0.09], rot: [PI * 0.72, 0, 0] });
       }
-      R.joint('neck', 'spine', [0, 0.5, 0.04]);
-      R.cyl('neck', 0.06, 0.07, 0.12, 6, C.skin, { pos: [0, 0.03, 0] });
-      R.joint('head', 'neck', [0, 0.1, 0]);
-      R.lump('head', 0.16, 1, 0.1, 4, C.skin, { pos: [0, 0.08, 0], scale: [0.9, 1.0, 1.1] });
-      R.box('head', 0.13, 0.11, 0.05, C.throat, { pos: [0, -0.02, 0.15] }); // the throat: a red slot in the face, the horn
-      R.joint('jaw', 'head', [0, -0.02, 0.08]); // the jaw has come off its hinge: it hangs DOWN, long, bone
-      R.box('jaw', 0.11, 0.34, 0.07, C.bone, { pos: [0, -0.17, 0.02] });
-      R.sph('head', 0.03, 6, 4, 'glow', { pos: [-0.07, 0.13, 0.14] });
-      R.sph('head', 0.03, 6, 4, 'glow', { pos: [0.07, 0.13, 0.14] });
+      R.joint('neck', 'spine', [0, 0.6, 0]);
+      R.tube(
+        'neck',
+        [
+          [0, -0.06, -0.02],
+          [0, 0.07, 0.06],
+          [0, 0.13, 0.16],
+        ],
+        [0.075, 0.06, 0.055],
+        6,
+        C.skin,
+      );
+      R.joint('head', 'neck', [0, 0.14, 0.2]);
+      R.lump('head', 0.165, 1, 0.1, 4, C.skin, { pos: [0, 0.03, 0], scale: [0.92, 1.12, 1.02] });
+      for (const s of [-1, 1]) {
+        R.sph('head', 0.05, 5, 4, C.iron, { pos: [s * 0.066, 0.07, 0.125] });
+        R.sph('head', 0.028, 5, 4, 'glow', { pos: [s * 0.066, 0.07, 0.16] });
+        R.box('head', 0.1, 0.022, 0.04, C.mouth, { pos: [s * 0.068, 0.125, 0.14], rot: [0, 0, s * 0.35] });
+      }
+      R.box('head', 0.17, 0.075, 0.05, C.throat, { pos: [0, -0.055, 0.135] });
+      for (const x of [-0.06, -0.02, 0.02, 0.06]) R.cone('head', 0.014, 0.06, 3, C.bone, { pos: [x, -0.045, 0.165], rot: [PI, 0, 0] });
+      R.joint('jaw', 'head', [0, -0.07, 0.03]); // too long, off its hinge
+      R.box('jaw', 0.145, 0.05, 0.19, C.bone, { pos: [0, -0.055, 0.065] });
+      R.cone('jaw', 0.055, 0.14, 4, C.skin, { pos: [0, -0.12, 0.11], rot: [PI, 0, 0] });
+      for (const x of [-0.05, -0.015, 0.02, 0.055]) R.cone('jaw', 0.013, 0.055, 3, C.bone, { pos: [x, -0.005, 0.145] });
     },
-    (p, J, R) => {
+    (p, J) => {
       const w = p.walk,
         ph = p.phase,
         t = p.t,
         cr = Math.max(0, -p.lunge),
         ex = Math.max(0, p.lunge),
-        swing = S(ph) * 1.0 * w;
-      J.legA.rotation.x = swing * (1 - ex) - ex * 0.9;
-      J.legB.rotation.x = -swing * (1 - ex) - ex * 0.9;
-      J.legAM.rotation.x = 0.4 + Math.max(0, K(ph)) * 1.0 * w + cr * 1.1 + ex * 0.2;
-      J.legBM.rotation.x = 0.4 + Math.max(0, -K(ph)) * 1.0 * w + cr * 1.1 + ex * 0.2;
-      J.hips.position.y = 0.66 - cr * 0.38 - ex * 0.12 + Math.abs(S(ph)) * 0.05 * w;
-      J.spine.rotation.x = 0.7 + 0.1 * w + cr * 0.5 + ex * 0.45 + S(t * 1.8) * 0.03;
-      J.spine.rotation.y = -S(ph) * 0.15 * w;
-      J.spine.rotation.z = S(ph) * 0.06 * w + S(t * 38) * 0.08 * cr;
-      J.armA.rotation.x = -0.85 - S(ph) * 0.7 * w;
-      J.armB.rotation.x = -0.85 + S(ph) * 0.7 * w;
-      J.armA.rotation.z = -0.05;
-      J.armB.rotation.z = 0.05;
-      J.armAM.rotation.x = J.armBM.rotation.x = -0.2;
-      if (cr > 0) {
-        J.armA.rotation.x = J.armB.rotation.x = -0.4;
-        J.armAM.rotation.x = J.armBM.rotation.x = -1.4;
+        a = p.attack > 0 ? p.attack : 0,
+        up = a ? ease(clamp01(a / 0.4)) : 0,
+        sl = a ? ease(clamp01((a - 0.4) / 0.18)) : 0,
+        back = a ? ease(clamp01((a - 0.68) / 0.3)) : 0,
+        rear = Math.max(ease(cr), up * (1 - sl)), // up on its hind legs, everything open
+        hit = sl * (1 - back),
+        g = p.gaze ?? 0,
+        d = ease(clamp01(p.dead)),
+        live = 1 - d;
+      // a bound: the hands land together a little apart, then the feet
+      const reachA = S(ph) * 0.5 * w,
+        reachB = S(ph - 0.7) * 0.5 * w,
+        kick = S(ph + 2.4) * 0.62 * w,
+        kickB = S(ph + 1.9) * 0.62 * w,
+        breath = S(t * 2.2);
+      const pitch = 1.04 + 0.12 * S(ph + 0.6) * w + 0.02 * breath - 0.82 * rear + 0.38 * ex + 0.25 * hit - 0.45 * g;
+      J.hips.position.y = 0.72 + 0.06 * S(ph + 1.2) * w - 0.2 * rear - 0.16 * ex;
+      J.hips.position.z = -0.12 - 0.1 * ease(cr);
+      J.spine.rotation.set(pitch, 0.1 * S(ph) * w, 0.05 * S(ph * 0.5) * w + S(t * 38) * 0.06 * cr);
+      // hind legs: a hound's, folded
+      J.legA.rotation.set(-0.86 + kick * (1 - ex) - 0.25 * rear + 1.7 * ex, 0, -0.12);
+      J.legB.rotation.set(-0.86 + kickB * (1 - ex) - 0.25 * rear + 1.5 * ex, 0, 0.12);
+      J.legAM.rotation.x = 1.6 - 0.5 * kick * (1 - ex) + 0.35 * rear - 1.35 * ex;
+      J.legBM.rotation.x = 1.6 - 0.5 * kickB * (1 - ex) + 0.35 * rear - 1.35 * ex;
+      // the arms: shoulder up and out, forearm down. Pitch is taken off again, so a hand stays under its elbow whatever the back does
+      const lift = (r) => Math.max(0, -K(r)) * 0.5 * w;
+      const fly = clamp01(ex + hit);
+      for (const [n, s, r, q] of [
+        ['armA', -1, reachA, ph],
+        ['armB', 1, reachB, ph - 0.7],
+      ]) {
+        const z = (SPLAY - 0.95 * rear - 1.75 * fly) * live + 0.12 * d;
+        J[n].rotation.set((-pitch - r) * (1 - rear) * (1 - fly) - 0.5 * rear - (pitch + 1.35) * fly * live, 0, s * z);
+        J[n + 'M'].rotation.set(-lift(q) * (1 - fly) - 0.5 * rear * (1 - fly) - 0.12 * fly, 0, -s * (SPLAY - 0.06 - 1.1 * rear - 1.95 * fly) * live);
       }
-      if (ex > 0) {
-        J.armA.rotation.x = J.armB.rotation.x = -2.6;
-        J.armAM.rotation.x = J.armBM.rotation.x = 0;
-      }
-      const a = p.attack;
-      if (a > 0) {
-        const up = a < 0.4 ? ease(a / 0.4) : 1,
-          sl = a < 0.4 ? 0 : ease(clamp01((a - 0.4) / 0.2));
-        J.armB.rotation.x = -2.9 * up + 1.8 * sl;
-        J.armA.rotation.x = -2.9 * up * 0.6 + 1.4 * sl;
-      }
-      J.head.rotation.x = -0.6 + S(t * 2.4) * 0.05 - 0.6 * (p.gaze ?? 0);
-      J.head.rotation.z = S(t * 1.3) * 0.08;
-      // the scream: the jaw drops further on the crouch tell
-      J.jaw.rotation.x = -(0.12 + Math.max(cr, ex) * 0.5 + (a > 0 ? 0.3 : 0) + S(t * 5) * 0.03);
-      J.rig.rotation.z = ease(clamp01(p.dead)) * 1.5;
+      // the ribs breathe; on the tell they are a mouth
+      const gape = clamp01(rear * 1.15 + ex * 0.7),
+        rib = 0.1 + 0.06 * breath + 1.45 * gape + S(t * 30) * 0.06 * gape;
+      J.ribA.rotation.y = -rib;
+      J.ribB.rotation.y = rib;
+      J.core.scale.setScalar(0.35 + 1.1 * gape);
+      // the head hangs the wrong way up and rolls the right way round to scream at you
+      const over = 1 - clamp01(rear * 1.4 + ex + hit + g);
+      J.neck.rotation.x = -0.25 * rear;
+      J.head.rotation.set(
+        -pitch + 0.12 + 0.25 * rear + 0.05 * S(t * 2.4) - 0.5 * g,
+        -0.5 * Math.max(-1, Math.min(1, p.look ?? 0)) * over * live,
+        PI * over + 0.16 * S(t * 1.3) + 0.3 * S(t * 0.37),
+      );
+      J.jaw.rotation.x = 0.12 + 0.05 * S(t * 5) + 0.95 * gape + 0.4 * hit;
+      J.rig.rotation.z = d * 1.5;
     },
   );
 }
@@ -382,280 +452,468 @@ export function bellhand(tex) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ SEXTON (PIPE: an ivory surplice,
-// a violet stole, five pipes grown from the back)
+// ------------------------------------------------------------------------------------------------------------------ SEXTON (the gravedigger: a
+// coffin on his back, a spade in his hand; the one that RAISES)
+/**
+ * He carries the next grave with him. Bowed under a coffin slung slantwise across his back, whose two doors face you over his shoulders. When he raises the dead the doors
+ * fly open: he is suddenly twice as wide, there is light in the box, and somebody in it is reaching out. Kill him first: he looks like the reason.
+ */
 export function sexton(tex) {
   const C = cellsOf('sexton');
+  // the outline of a coffin's half, from the middle line outwards: narrow at the head, widest at the shoulder, narrow at the foot
+  const EDGE = [
+      [0.17, 1.0],
+      [0.29, 0.72],
+      [0.17, 0.0],
+    ],
+    H = 1.36;
+  /** a slab whose outline is a coffin's (or one door of it: `half` = -1 or 1, its hinge at x = 0) */
+  const slab = (half, thick, grow = 1) => {
+    const right = EDGE.map(([x, y]) => [x * grow, (y - 0.5) * grow + 0.5]),
+      pts = half
+        ? [[0, right[0][1]], [0, right[2][1]], ...[...right].reverse()].map(([x, y]) => [half * x, y])
+        : [...right, ...[...right].reverse().map(([x, y]) => [-x, y])],
+      shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(half ? x - half * 0.29 : x, y * H))),
+      g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }),
+      u = g.attributes.uv,
+      q = g.attributes.position;
+    for (let i = 0; i < u.count; i++) u.setXY(i, clamp01(q.getX(i) / 0.8 + 0.5), clamp01(q.getY(i) / H));
+    return g;
+  };
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.62, 0]);
-      legs(R, 'hips', 0.1, { a: 0.31, b: 0.3, r0: 0.08, r1: 0.065, r2: 0.05, cellA: C.trou, cellB: C.trou, fw: 0.12, fl: 0.34 }, C.trou);
+      R.joint('hips', null, [0, 0.78, 0]);
+      legs(R, 'hips', 0.12, { a: 0.4, b: 0.36, r0: 0.09, r1: 0.075, r2: 0.06, cellA: C.trou, cellB: C.trou, fw: 0.15, fh: 0.1, fl: 0.34 }, C.iron);
       R.pleat(
         'hips',
         V2([
-          [0.13, 0.46],
-          [0.17, 0.32],
-          [0.21, 0.12],
-          [0.27, -0.1],
-          [0.34, -0.32],
-          [0.4, -0.54],
-          [0.43, -0.62],
+          [0.13, 0.3],
+          [0.16, 0.12],
+          [0.19, -0.06],
+          [0.22, -0.2],
         ]),
-        14,
-        7,
-        0.06,
+        18,
+        6,
+        0.09,
         C.robe,
-      ); // the robe: a bell-skirt to the floor
-      R.tor('hips', 0.42, 0.04, 4, 14, C.stole, { pos: [0, -0.59, 0], rot: [PI / 2, 0, 0] });
-      R.joint('spine', 'hips', [0, 0.35, 0]);
+        { scale: [1, 1, 1] },
+      ); // the surplice, cut off above the knee: he digs in it
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.257 + 0.3;
+        R.rag('hips', 0.17, 0.2 + 0.07 * ((i * 3) % 3), 0.03, 0.6, i % 2 ? C.robeDk : C.robe, { pos: [S(a) * 0.22, -0.32, K(a) * 0.22], rot: [0, a, 0] });
+      }
+      R.joint('spine', 'hips', [0, 0.16, -0.1]);
       R.pleat(
         'spine',
         V2([
-          [0.1, 0.72],
-          [0.14, 0.64],
-          [0.165, 0.42],
-          [0.15, 0.2],
-          [0.13, 0.05],
+          [0.12, 0.72],
+          [0.21, 0.62],
+          [0.22, 0.4],
+          [0.17, 0.1],
+          [0.15, 0.0],
         ]),
-        12,
-        5,
-        0.04,
+        18,
+        6,
+        0.05,
         C.robe,
-        { scale: [1, 1, 0.78] },
+        { scale: [1, 1, 0.8] },
       );
-      R.rag('spine', 0.13, 1.05, 0.03, 0.25, C.stole, { pos: [0, 0.34, 0.15] }); // the stole: one violet stripe down the front
-      // the pipes: five, fanned, grown from the back like a peacock's tail; bone and bronze alternate; the mouths glow in sequence on the tell
-      const lens = [0.66, 0.8, 0.9, 0.8, 0.66],
-        fan = [0.3, 0.15, 0, -0.15, -0.3];
-      for (let i = 0; i < 5; i++) {
-        R.joint('pipe' + i, 'spine', [fan[i] * 0.4, 0.3, -0.17], [-0.12, 0, -fan[i]]);
-        R.cyl('pipe' + i, 0.06, 0.085, lens[i], 7, i % 2 ? C.bone : C.bronze, { pos: [0, lens[i] / 2, 0] });
-        R.cone('pipe' + i, 0.115, 0.1, 7, C.bronzeDk, { pos: [0, lens[i] + 0.03, 0], rot: [PI, 0, 0] });
-        R.sph('pipe' + i, 0.06, 5, 4, 'glow', { pos: [0, lens[i] + 0.05, 0], name: 'mouth' + i });
+      R.rag('spine', 0.13, 0.95, 0.05, 0.2, C.stole, { pos: [0, 0.2, 0.2] });
+      for (const s of [-1, 1])
+        R.tube(
+          'spine',
+          [
+            [s * 0.17, 0.68, -0.16],
+            [s * 0.16, 0.7, 0.05],
+            [s * 0.15, 0.5, 0.19],
+            [s * 0.18, 0.2, 0.1],
+          ],
+          0.03,
+          4,
+          C.trou,
+        ); // the straps
+      // THE COFFIN
+      R.joint('box', 'spine', [0.29, -0.0, -0.13]);
+      R.prim('box', slab(0, 0.03, 1.0), C.bronzeDk, { pos: [0, 0, -0.17] });
+      R.prim('box', slab(0, 0.025, 0.86), 'glow', { pos: [0, 0, -0.13], name: 'inside' });
+      for (const s of [-1, 1]) {
+        // the sides, as three planks bent round the outline
+        for (let i = 0; i < 2; i++) {
+          const [x0, y0] = EDGE[i],
+            [x1, y1] = EDGE[i + 1],
+            len = Math.hypot(x1 - x0, (y1 - y0) * H);
+          R.box('box', 0.035, len + 0.02, 0.2, C.bronze, {
+            pos: [(s * (x0 + x1)) / 2, ((y0 + y1) / 2) * H, -0.07],
+            rot: [0, 0, s * Math.atan2(x1 - x0, (y0 - y1) * H)],
+          });
+        }
+        const n = s < 0 ? 'doorA' : 'doorB';
+        R.joint(n, 'box', [s * 0.29, 0, 0.03]);
+        R.prim(n, slab(s, 0.03), C.bronze);
+        for (const y of [0.33, 1.0]) R.box(n, 0.2, 0.045, 0.045, C.iron, { pos: [-s * 0.13, y, 0.02] });
+        // somebody is in there
+        R.joint(s < 0 ? 'deadA' : 'deadB', 'box', [s * 0.1, 0.86, -0.08]);
+        R.tube(
+          s < 0 ? 'deadA' : 'deadB',
+          [
+            [0, 0, 0],
+            [s * 0.12, 0.14, 0.24],
+            [s * 0.2, 0.08, 0.5],
+          ],
+          [0.065, 0.055, 0.05],
+          5,
+          C.skin,
+        );
+        for (const d of [-1, 0, 1])
+          R.cone(s < 0 ? 'deadA' : 'deadB', 0.028, 0.24, 4, C.bone, {
+            pos: [s * 0.2 + d * 0.06, 0.1 + 0.02 * (1 - Math.abs(d)), 0.57],
+            rot: [PI / 2, 0, -d * 0.4],
+          });
       }
+      R.lump('box', 0.13, 1, 0.1, 9, C.mouth, { pos: [0, 1.0, -0.09], scale: [0.9, 1.15, 0.5] }); // its head and shoulders, black against the light
+      R.lump('box', 0.21, 1, 0.1, 5, C.mouth, { pos: [0, 0.62, -0.1], scale: [1, 1.25, 0.3] });
+      R.box('box', 0.36, 0.035, 0.2, C.bronze, { pos: [0, H, -0.07] });
+      R.box('box', 0.05, 0.3, 0.03, C.bone, { pos: [0, 1.16, 0.075], name: 'cross' }); // the seal over the crack: it is a tuning fork, not a cross
+      // the arms: one on the spade, one with the censer
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.2, 0.58, 0], { a: 0.34, b: 0.42, r0: 0.065, r1: 0.055, r2: 0.047, cellA: C.robe, cellB: C.skin });
-        hand(R, C, n, { len: 0.48, finger: 0.16 });
+        R.limb('spine', n, [s * 0.24, 0.6, 0.02], { a: 0.36, b: 0.36, r0: 0.085, r1: 0.075, r2: 0.05, cellA: C.robe, cellB: C.skin });
+        R.lump(n + 'M', 0.07, 0, 0.12, 5, C.skin, { pos: [0, -0.4, 0], scale: [1, 1.2, 0.9] });
       }
-      R.tube(
-        'hips',
-        [
-          [-0.2, -0.02, 0.14],
-          [-0.22, -0.12, 0.16],
-          [-0.23, -0.22, 0.17],
-        ],
-        0.012,
-        4,
-        C.iron,
-      ); // a censer on a chain, hung from the girdle (P8: the hands are folded)
-      R.lump('hips', 0.1, 0, 0.1, 8, C.bronze, { pos: [-0.23, -0.32, 0.17], name: 'censer' });
-      head(R, C, { neckAt: [0, 0.68, 0.04], r: 0.15, tall: 1.2, neck: 0.16, eyes: 'both' });
-      R.cone('head', 0.21, 0.42, 7, C.robe, { pos: [0, 0.2, -0.06], rot: [0.25, 0, 0] }); // the hood
+      R.joint('spade', 'armAM', [0, -0.4, 0.02]);
+      R.cyl('spade', 0.026, 0.028, 1.24, 5, C.bone, { pos: [0, 0.08, 0] });
+      R.box('spade', 0.2, 0.035, 0.035, C.bone, { pos: [0, 0.7, 0] });
+      R.cone('spade', 0.16, 0.34, 4, C.iron, { pos: [0, -0.64, 0], rot: [PI, PI / 4, 0], scale: [1, 1, 0.55] });
+      R.joint('chain', 'armBM', [0, -0.42, 0]);
+      R.cyl('chain', 0.012, 0.012, 0.26, 4, C.iron, { pos: [0, -0.13, 0] });
+      R.lump('chain', 0.09, 0, 0.1, 8, C.bronze, { pos: [0, -0.32, 0] });
+      R.sph('chain', 0.045, 5, 4, 'glow', { pos: [0, -0.23, 0] });
+      // the head: low, under a wide black hat with its brim gone soft
+      head(R, C, { neckAt: [0, 0.68, 0.06], r: 0.15, tall: 1.25, neck: 0.14, eyes: 'both' });
+      R.cyl('head', 0.25, 0.28, 0.025, 10, C.trou, { pos: [0, 0.17, 0.0], rot: [0.12, 0, 0.06] });
+      R.cyl('head', 0.11, 0.15, 0.13, 8, C.trou, { pos: [0, 0.24, -0.01], rot: [0.12, 0, 0.06] });
     },
-    (p, J, R) => {
-      const t = p.t;
-      const h = humanoidPose(p, J, { stoop: 0.35, headX: 0.7, jawOpen: 0.25, hipY: 0.62, stride: 0.45 });
-      J.legA.rotation.x *= 0.5;
-      J.legB.rotation.x *= 0.5;
-      // P8 (2026-11-12): the hands folded before it like a cleric's, so the middle of the outline is the robe alone, not robe and two hanging arms
-      // (the elbows drawn back so the hands stay close to the body: the hit cylinder's width rule; the striking arm B lets go of the fold for a blow)
-      const fold = 1 - Math.min(1, (h.raise + h.slam) * (1 - h.rec));
-      J.armA.rotation.x = J.armA.rotation.x * 0.3 + 0.35;
-      J.armAM.rotation.x = -1.25;
-      J.armA.rotation.z = 0.2;
-      J.armB.rotation.x += (J.armB.rotation.x * -0.7 + 0.35) * fold;
-      J.armBM.rotation.x += (-1.25 - J.armBM.rotation.x) * fold;
-      J.armB.rotation.z += (-0.2 - J.armB.rotation.z) * fold;
-      for (let i = 0; i < 5; i++) {
-        const seq = p.attack > 0 ? 0.5 + 0.5 * S(t * 7 - i * 1.1) : 0.15 + 0.1 * S(t * 2 + i);
-        J['mouth' + i].scale.setScalar(0.4 + 1.3 * seq);
-        J['pipe' + i].rotation.z = -[0.3, 0.15, 0, -0.15, -0.3][i] + S(t * 1.2 + i) * 0.015;
+    (p, J) => {
+      const t = p.t,
+        h = humanoidPose(p, J, { stoop: 0.32, headX: 0.12, jawOpen: 0.25, hipY: 0.78, leg: 0.76, stride: 0.42, bob: 0.03 }),
+        call = p.attack > 0 ? h.raise * (1 - h.slam) * (1 - h.rec) : 0;
+      J.legA.rotation.x -= 0.1;
+      J.legB.rotation.x -= 0.1;
+      J.legAM.rotation.x += 0.1;
+      J.legBM.rotation.x += 0.1;
+      // the spade is his walking stick; for a blow he swings it
+      const blow = p.dur ? clamp01(h.raise * (1 - h.rec)) : 0;
+      J.armA.rotation.set(-0.5 - 1.7 * blow * (1 - h.slam) - 0.35 * blow * h.slam + 0.12 * S(p.phase) * p.walk, 0, -0.14);
+      J.armAM.rotation.set(-0.62 + 0.3 * blow, 0, 0.2);
+      J.spade.rotation.set(0.24 + 0.62 - 1.35 * blow, 0, 0.12);
+      // the other lifts the censer as he calls
+      J.armB.rotation.set(-0.45 - 1.5 * call, 0, 0.08 + 0.52 * call);
+      J.armBM.rotation.set(-0.75 + 0.4 * call, 0, -0.1);
+      J.chain.rotation.set(1.0 + 0.9 * call + S(t * 1.5) * 0.15, 0, S(t * 1.9) * 0.12 + 0.35 * call * S(t * 9));
+      const lie = clamp01(p.dead * 3); // it slides square under him (or on top of him)
+      J.box.position.x = 0.29 * (1 - lie);
+      J.spade.rotation.x *= 1 - lie; // (flat along the arm: stuck in the floor it would prop him up)
+      J.chain.rotation.x *= 1 - lie;
+      J.box.rotation.set(-0.24 + 0.02 * S(t * 1.1), 0, 0.5 * (1 - lie) + S(p.phase - 0.6) * 0.05 * p.walk);
+      // THE TELL. The lid knocks from inside now and then: it is not empty
+      const knock = p.awake ? Math.max(0, S(t * 1.7)) ** 24 * 0.12 * Math.abs(S(t * 31)) : 0,
+        wide = ease(clamp01(call * 1.3)); // (dead: it stays shut)
+      J.doorA.rotation.y = -(knock + 2.15 * wide);
+      J.doorB.rotation.y = knock * 0.6 + 2.15 * wide;
+      J.cross.position.y = 1.16 + 0.1 * wide;
+      J.inside.scale.set(1, 1, 1);
+      for (const [n, s] of [
+        ['deadA', -1],
+        ['deadB', 1],
+      ]) {
+        J[n].scale.setScalar(Math.max(0.0001, 1.25 * ease(clamp01(call * 1.6 - 0.4))));
+        J[n].rotation.set(-0.35 + 0.25 * S(t * 5 + s), 0.25 * s, 0.3 * S(t * 4 + s * 2));
       }
-      J.censer.rotation.z = S(t * 1.5) * 0.15;
     },
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ WARDEN-GRAFT (DRUM: a kettledrum
-// grown into the chest, skin forward; it drags two mallets)
+// ------------------------------------------------------------------------------------------------------------------ WARDEN-GRAFT (the lighthouse:
+// they grafted the keeper into his own tower; the one that CHARGES)
+/**
+ * A striped tower that has got up and walks. Where the head should be there is a lamp room, and its beam sweeps the yard while it looks for you; when
+ * the beam stops on you and burns, it is about to come. One hand drags the anchor of the ship he could not save. The keeper's face is behind the bars
+ * in the tower's door. Front plate = the banded door; the way in is behind.
+ */
 export function wardengraft(tex) {
   const C = cellsOf('wardengraft');
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 1.0, 0]);
+      R.joint('hips', null, [0, 1.06, 0]);
       legs(
         R,
         'hips',
-        0.25,
-        { a: 0.5, b: 0.48, r0: 0.2, r1: 0.17, r2: 0.14, cellA: C.leather, cellB: C.leatherDk, seg: 8, fw: 0.34, fh: 0.14, fl: 0.46 },
+        0.26,
+        { a: 0.53, b: 0.49, r0: 0.18, r1: 0.15, r2: 0.15, cellA: C.leatherDk, cellB: C.ironDk, seg: 8, fw: 0.36, fh: 0.16, fl: 0.5 },
         C.iron,
       );
-      R.joint('spine', 'hips', [0, 0.05, 0]);
-      R.cyl('spine', 0.36, 0.3, 1.15, 9, C.leather, { pos: [0, 0.57, 0], scale: [1, 1, 0.85] });
-      R.cyl('spine', 0.42, 0.42, 0.18, 9, C.leatherDk, { pos: [0, 0.0, 0], scale: [1, 1, 0.85] }); // a wide studded belt
+      R.joint('spine', 'hips', [0, 0.02, 0]);
+      // the tower: bands of light and dark, narrower to the top
+      const BANDS = 5,
+        h0 = -0.12,
+        bh = 0.242;
+      for (let i = 0; i < BANDS; i++) {
+        const r = 0.48 - 0.045 * i;
+        R.cyl('spine', r - 0.035, r, bh, 10, i % 2 ? C.leather : C.drumskin, { pos: [0, h0 + bh * (i + 0.5), 0], scale: [1, 1, 0.92] });
+      }
+      R.tor('spine', 0.5, 0.05, 4, 12, C.iron, { pos: [0, h0 + 0.02, 0], rot: [PI / 2, 0, 0], scale: [1, 0.92, 1] });
+      // the door, iron-bound, and the keeper behind its bars
+      R.box('spine', 0.4, 0.64, 0.08, C.iron, { pos: [0, 0.3, 0.41] });
+      R.box('spine', 0.27, 0.3, 0.03, C.mouth, { pos: [0, 0.42, 0.445] });
+      R.lump('spine', 0.1, 1, 0.1, 3, C.skin, { pos: [0, 0.42, 0.43], scale: [0.9, 1.2, 0.55] });
       for (const s of [-1, 1]) {
-        // iron pauldrons spiked with tension rods
-        R.lump('spine', 0.23, 1, 0.12, s + 11, C.ironDk, { pos: [s * 0.4, 1.2, -0.02], scale: [1, 0.7, 1.1] });
-        for (const [dx, dz] of [
-          [0.0, 0.0],
-          [0.12, 0.1],
-          [-0.12, 0.1],
-        ])
-          R.cone('spine', 0.04, 0.17, 5, C.bronze, { pos: [s * (0.4 + dx * 0.8), 1.4, -0.02 + dz], rot: [0, 0, -s * 0.2] });
+        R.sph('spine', 0.021, 5, 3, 'glow', { pos: [s * 0.04, 0.45, 0.485] });
+        R.box('spine', 0.022, 0.32, 0.03, C.bronze, { pos: [s * 0.075, 0.42, 0.495] });
+        for (const y of [0.08, 0.62]) R.lump('spine', 0.035, 0, 0.05, 4, C.bronze, { pos: [s * 0.155, y, 0.46] });
       }
-      // THE DRUM: a bronze bowl whose skin faces the player and a little up; the hoop is bone, eight lugs round the rim, a claw-scarred skin
-      R.joint('drum', 'spine', [0, 0.82, 0.1], [0.75, 0, 0]);
+      R.box('spine', 0.06, 0.045, 0.02, C.mouth, { pos: [0, 0.355, 0.485] });
+      // shoulders: the rocks it stood on, with the weed still on them
+      for (const s of [-1, 1]) {
+        R.lump('spine', 0.3, 0, 0.16, s + 11, C.ironDk, { pos: [s * 0.42, 0.88, -0.02], scale: [1.05, 0.8, 1.05] });
+        R.lump('spine', 0.13, 0, 0.18, s + 4, C.ironDk, { pos: [s * 0.49, 1.07, -0.08] });
+        for (let i = 0; i < 3; i++)
+          R.rag('spine', 0.08, 0.3 + 0.07 * i, 0.03, 0.5, C.rope, { pos: [s * (0.32 + 0.13 * i), 0.7 - 0.03 * i, 0.22 - 0.05 * i], rot: [0, s * 0.3 * i, 0] });
+      }
+      // the gallery and the lamp room (this IS the head: the shot that counts goes here)
+      R.joint('neck', 'spine', [0, 1.09, 0]);
+      R.cyl('neck', 0.36, 0.28, 0.07, 10, C.iron, { pos: [0, 0.03, 0] });
+      R.tor('neck', 0.37, 0.02, 4, 12, C.bronze, { pos: [0, 0.17, 0], rot: [PI / 2, 0, 0] });
+      for (let i = 0; i < 8; i++) R.box('neck', 0.022, 0.14, 0.022, C.bronze, { pos: [S(i * 0.785) * 0.36, 0.11, K(i * 0.785) * 0.36] });
+      R.joint('head', 'neck', [0, 0.06, 0]);
+      R.cyl('head', 0.15, 0.15, 0.36, 8, 'glow', { pos: [0, 0.2, 0], name: 'lens' });
+      for (let i = 0; i < 6; i++) R.box('head', 0.035, 0.38, 0.035, C.ironDk, { pos: [S(i * 1.047 + 0.52) * 0.22, 0.2, K(i * 1.047 + 0.52) * 0.22] });
       R.lathe(
-        'drum',
+        'head',
         V2([
-          [0.5, 0],
-          [0.49, -0.1],
-          [0.46, -0.2],
-          [0.41, -0.3],
-          [0.35, -0.4],
-          [0.28, -0.47],
-          [0.18, -0.52],
-          [0.09, -0.55],
-          [0.001, -0.56],
+          [0.001, 0.72],
+          [0.05, 0.7],
+          [0.05, 0.62],
+          [0.14, 0.56],
+          [0.24, 0.46],
+          [0.31, 0.38],
         ]),
-        12,
+        10,
         C.bronze,
-        { name: 'drumBowl' },
       );
-      R.cyl('drum', 0.47, 0.47, 0.06, 16, C.drumskin, { pos: [0, 0.0, 0], name: 'drumSkin' });
-      R.tor('drum', 0.5, 0.05, 4, 16, C.bone, { pos: [0, 0.03, 0], rot: [PI / 2, 0, 0] });
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * PI * 2;
-        R.box('drum', 0.07, 0.15, 0.07, C.iron, { pos: [S(a) * 0.5, -0.07, K(a) * 0.5], rot: [0, a, 0] });
+      R.cyl('head', 0.3, 0.25, 0.03, 10, C.bronzeDk, { pos: [0, 0.38, 0] });
+      // the beam: two cones out of the lamp
+      R.joint('beam', 'head', [0, 0.2, 0]);
+      for (const s of [1, -1]) {
+        const m = R.prim('beam', new THREE.CylinderGeometry(0.42, 0.1, 2.6, 10, 1, true).translate(0, 1.4, 0).rotateX((s * PI) / 2), 'glow', {
+          name: s > 0 ? 'beamF' : 'beamB',
+        });
+        m.material = R.echoMat;
       }
-      R.sph('drum', 0.07, 6, 4, 'glow', { pos: [0, 0.07, 0], name: 'drumCore' });
-      R.J.drumEchoes = R.echo(R.J.drumBowl, 1, 0.12);
+      // the arms: a fist like a bollard, and the anchor
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        // long thick arms ending in a mallet each: it drags them
-        R.limb('spine', n, [s * 0.42, 1.2, 0], { a: 0.55, b: 0.6, r0: 0.15, r1: 0.13, r2: 0.12, cellA: C.leather, cellB: C.skin, seg: 7 });
-        R.lump(n + 'M', 0.15, 1, 0.14, s + 12, C.skin, { pos: [0, -0.66, 0], scale: [1, 1, 1] });
-        R.cyl(n + 'M', 0.035, 0.035, 0.9, 5, C.rope, { pos: [0, -1.05, 0.04] });
-        R.lump(n + 'M', 0.2, 1, 0.12, s + 20, C.leatherDk, { pos: [0, -1.5, 0.04], scale: [1, 1.1, 1] });
+        R.limb('spine', n, [s * 0.42, 0.85, 0], { a: 0.48, b: 0.46, r0: 0.14, r1: 0.12, r2: 0.13, cellA: C.leather, cellB: C.skin, seg: 7 });
+        R.cyl(n + 'M', 0.155, 0.16, 0.13, 8, C.iron, { pos: [0, -0.31, 0] });
+        R.lump(n + 'M', 0.19, 1, 0.14, s + 12, C.skin, { pos: [0, -0.52, 0], scale: [1, 0.95, 1] });
       }
-      // the head: small, sunk between the shoulders; a bone mask with two swept-back horns and one teal slit
-      R.joint('neck', 'spine', [0, 1.4, -0.08]);
-      R.cyl('neck', 0.13, 0.17, 0.14, 6, C.skin, { pos: [0, 0.03, 0] });
-      R.joint('head', 'neck', [0, 0.1, 0.0]);
-      R.lump('head', 0.18, 1, 0.08, 14, C.bone, { pos: [0, 0.12, 0], scale: [0.9, 1.15, 1] });
-      R.box('head', 0.15, 0.03, 0.04, 'glow', { pos: [0, 0.16, 0.18] });
-      for (const s of [-1, 1])
-        R.tube(
-          'head',
-          [
-            [s * 0.12, 0.2, 0.0],
-            [s * 0.25, 0.3, -0.05],
-            [s * 0.3, 0.44, -0.14],
-          ],
-          [0.05, 0.04, 0.012],
-          5,
-          C.bone,
-        );
+      R.joint('anchor', 'armBM', [0, -0.52, 0.05]);
+      R.cyl('anchor', 0.05, 0.06, 1.0, 6, C.iron, { pos: [0, -0.32, 0] });
+      R.box('anchor', 0.07, 0.07, 0.62, C.bronzeDk, { pos: [0, 0.04, 0] });
+      R.tor('anchor', 0.09, 0.028, 4, 8, C.iron, { pos: [0, 0.26, 0] });
+      R.tube(
+        'anchor',
+        [
+          [-0.36, -0.5, 0],
+          [-0.33, -0.72, 0],
+          [0, -0.86, 0],
+          [0.33, -0.72, 0],
+          [0.36, -0.5, 0],
+        ],
+        [0.02, 0.07, 0.085, 0.07, 0.02],
+        5,
+        C.iron,
+      );
+      for (const s of [-1, 1]) R.cone('anchor', 0.12, 0.24, 4, C.iron, { pos: [s * 0.35, -0.52, 0], rot: [0, 0, -s * 0.35], scale: [1, 1, 0.45] });
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.12, headX: 0.5, hipY: 1.0, stride: 0.5 });
-      const charge = p.attack > 0 ? h.raise : 0;
-      J.drumCore.scale.setScalar(1 + 0.2 * S(t * 3) + 1.2 * charge);
-      R.ring(J.drumEchoes, charge * (1 - h.rec));
-      J.drum.rotation.x = 0.75 + 0.03 * S(t * 1.6) - 0.12 * h.slam;
-      J.armA.rotation.z = -0.06;
+        h = humanoidPose(p, J, { stoop: 0.13, lean: -0.13, headX: 0, hipY: 1.06, leg: 1.02, stride: 0.42, bob: 0.07 }),
+        coming = p.attack > 0 && !p.dur ? clamp01(p.attack / 0.4) : 0, // the charge's windup holds the pose: the beam stops
+        on = p.awake && !(p.dead > 0) ? 1 : 0;
+      J.legA.rotation.z = -0.2;
+      J.legB.rotation.z = 0.2;
+      J.legA.rotation.x -= 0.3 * (1 - p.walk); // braced, one foot forward, when it stands
+      J.legB.rotation.x += 0.22 * (1 - p.walk);
+      J.spine.rotation.x += 0.3 * coming;
+      J.armA.rotation.z = -0.1;
       J.armB.rotation.z = 0.06;
+      J.armAM.rotation.x = -0.45;
+      // the anchor hangs from the fist and drags; the blow swings it over
+      const swing = p.dur ? h.raise * (1 - h.rec) : 0;
+      J.anchor.rotation.set(0.35 - 0.9 * swing + 0.12 * S(p.phase - 0.5) * p.walk, 1.1 * (1 - swing), 0);
+      // the light: it sweeps until it has you
+      const look = Math.max(-1, Math.min(1, p.look ?? 0));
+      J.head.rotation.set(0, 0, 0.02 * S(t * 2.3));
+      J.beam.rotation.set(0.1 + 0.05 * coming, (coming > 0.05 ? look : t * 1.5) % (PI * 2), 0);
+      J.beamF.scale.setScalar(on ? 0.7 + 0.75 * coming : 0.0001);
+      J.beamB.scale.setScalar(on && coming < 0.05 ? 0.7 : 0.0001);
+      R.echoMat.opacity = 0.14 + 0.4 * coming + 0.02 * S(t * 11);
+      J.lens.scale.set(1 + 0.45 * coming, 1, 1 + 0.45 * coming);
     },
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ CANTOR (CHOIR-MASTER, boss: the
-// body is a great bell, six bells sing round the head)
+// ------------------------------------------------------------------------------------------------------------------ CANTOR (CHOIR-MASTER, boss: her
+// gown is full of people)
+/**
+ * She has no voice. Under the gown, tier over tier like a choir in its stalls, are the ones who have. The gown hangs a hand's breadth open and there
+ * are eyes in the gap; when she conducts, it is flung wide and all of them sing. Two arms beat the time, two hold the gown.
+ */
 export function cantor(tex) {
   const C = cellsOf('cantor');
   return makeCreature(
     tex,
     (R) => {
       R.joint('hips', null, [0, 1.0, 0]);
-      legs(R, 'hips', 0.14, { a: 0.5, b: 0.5, r0: 0.13, r1: 0.1, r2: 0.08, cellA: C.robeDk, cellB: C.robeDk, seg: 6 }, C.robeDk);
-      R.pleat(
+      legs(R, 'hips', 0.14, { a: 0.5, b: 0.5, r0: 0.13, r1: 0.1, r2: 0.08, cellA: C.robeDk, cellB: C.robeDk, seg: 4 }, C.robeDk);
+      const GOWN = V2([
+        [0.24, 2.95],
+        [0.4, 2.7],
+        [0.52, 2.25],
+        [0.62, 1.6],
+        [0.72, 0.9],
+        [0.84, 0.3],
+        [0.92, 0.02],
+      ]);
+      R.pleat('hips', GOWN, 12, 7, 0.07, C.robe, { pos: [0, -0.98, 0], phi: [1.0, PI * 2 - 2.0] }); // the back and sides
+      R.lathe(
         'hips',
         V2([
-          [0.2, 3.4],
-          [0.27, 3.0],
-          [0.37, 2.5],
-          [0.5, 1.9],
-          [0.64, 1.2],
-          [0.78, 0.5],
-          [0.86, 0.02],
-          [0.86, 0.0],
+          [0.2, 2.9],
+          [0.42, 2.3],
+          [0.55, 1.5],
+          [0.7, 0.6],
+          [0.8, 0.04],
         ]),
-        18,
-        9,
-        0.05,
-        C.robe,
-        { pos: [0, -0.98, 0] },
-      ); // the body IS a bell: a pleated robe to the floor
-      for (const [y, r] of [
-        [0.1, 0.87],
-        [0.9, 0.7],
-        [1.7, 0.54],
-        [2.6, 0.36],
-      ])
-        R.tor('hips', r, 0.055, 4, 20, C.trim, { pos: [0, y - 1.0, 0], rot: [PI / 2, 0, 0] }); // ivory bands: the engraved rings of a great bell
-      R.joint('spine', 'hips', [0, 2.45, 0]);
-      R.cyl('spine', 0.26, 0.34, 0.62, 8, C.robe, { pos: [0, 0.22, 0], scale: [1, 1, 0.8] });
-      R.cone('spine', 0.5, 0.2, 10, C.trim, { pos: [0, 0.58, 0], rot: [PI, 0, 0] }); // a bone ruff at the shoulders
+        10,
+        C.mouth,
+        { pos: [0, -0.98, -0.06], scale: [1, 1, 0.75] },
+      ); // the dark in there
+      for (const [n, s] of [
+        ['curtA', -1],
+        ['curtB', 1],
+      ]) {
+        // the two halves of the front, each hung from the shoulder on its own side
+        R.joint(n, 'hips', [0, -0.98, 0]);
+        for (const inside of [false, true]) R.pleat(n, GOWN, 4, 9, 0.06, inside ? C.robeDk : C.robe, { inside, phi: s > 0 ? [0.13, 0.98] : [-1.11, 0.98] });
+        for (const y of [2.9, 1.95, 1.0, 0.12]) {
+          const r = [0.28, 0.58, 0.72, 0.92][[2.9, 1.95, 1.0, 0.12].indexOf(y)];
+          R.lump(n, 0.055, 0, 0.1, 3, C.trim, { pos: [s * S(0.13) * r, y, K(0.13) * r] }); // the clasps, torn off their thread
+        }
+      }
+      // THE CHOIR: three, two, one, and a child at the top
+      R.joint('sing', 'hips', [0, -0.98, 0]);
+      R.joint('mouths', 'sing', [0, 0, 0]);
+      const TIERS = [
+        [0.74, 0.5, [-0.33, 0, 0.33], 0.19],
+        [1.26, 0.46, [-0.21, 0.22], 0.195],
+        [1.74, 0.42, [0.02], 0.185],
+        [2.17, 0.34, [-0.02], 0.15],
+      ];
+      TIERS.forEach(([y, z, xs, r], k) =>
+        xs.forEach((x, i) => {
+          const zz = z - Math.abs(x) * 0.62 + 0.02,
+            yy = y + 0.06 * S(i * 2.4 + k);
+          R.lump('sing', r, 1, 0.1, 3 + i + k * 2, i % 2 ? C.flesh : C.skin, { pos: [x, yy, zz], scale: [0.85, 1.2, 0.9] });
+          for (const s of [-1, 1]) R.sph('sing', r * 0.17, 4, 3, 'glow', { pos: [x + s * r * 0.36, yy + r * 0.32, zz + r * 0.78] });
+          R.sph('mouths', r * 0.38, 5, 3, C.mouth, { pos: [x, yy - r * 0.48, zz + r * 0.66], scale: [0.85, 1.25, 0.6] });
+        }),
+      );
+      R.joint('spine', 'hips', [0, 1.95, 0]);
+      R.cyl('spine', 0.2, 0.32, 0.7, 8, C.robe, { pos: [0, 0.3, 0], scale: [1, 1, 0.8] });
+      R.lathe(
+        'spine',
+        V2([
+          [0.46, 0.92],
+          [0.4, 0.83],
+          [0.26, 0.7],
+          [0.14, 0.58],
+        ]),
+        10,
+        C.trim,
+      ); // the ruff: it opens upward, a horn she stands in
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        // the arms end in tuning forks
-        R.limb('spine', n, [s * 0.36, 0.5, 0], { a: 0.7, b: 0.7, r0: 0.12, r1: 0.1, r2: 0.08, cellA: C.robe, cellB: C.skin, seg: 7 });
-        R.cyl(n + 'M', 0.08, 0.08, 0.14, 6, C.bronzeDk, { pos: [0, -0.77, 0] });
-        for (const d of [-1, 1]) R.box(n + 'M', 0.1, 0.7, 0.1, C.bone, { pos: [d * 0.15, -1.13, 0] });
-        R.box(n + 'M', 0.4, 0.1, 0.1, C.bone, { pos: [0, -0.81, 0] });
+        // the arms that beat the time end in tuning forks
+        R.limb('spine', n, [s * 0.36, 0.56, 0], { a: 0.62, b: 0.62, r0: 0.13, r1: 0.1, r2: 0.07, cellA: C.robe, cellB: C.skin, seg: 7 });
+        R.cone(n, 0.24, 0.4, 7, C.robeDk, { pos: [0, -0.46, 0] }); // a hanging sleeve
+        for (const d of [-1, 1]) R.box(n + 'M', 0.075, 0.62, 0.075, C.bone, { pos: [d * 0.12, -1.02, 0] });
+        R.box(n + 'M', 0.32, 0.09, 0.09, C.bone, { pos: [0, -0.73, 0] });
       }
-      R.joint('neck', 'spine', [0, 0.62, 0.03]);
-      R.cyl('neck', 0.08, 0.1, 0.24, 6, C.skin, { pos: [0, 0.08, 0] });
-      R.joint('head', 'neck', [0, 0.22, 0]);
-      R.lump('head', 0.22, 1, 0.08, 15, C.skin, { pos: [0, 0.14, 0], scale: [0.85, 1.28, 1] });
-      R.joint('jaw', 'head', [0, -0.02, 0.06]);
-      R.box('jaw', 0.14, 0.16, 0.13, C.skin, { pos: [0, -0.1, 0.07] });
-      R.box('jaw', 0.1, 0.07, 0.02, C.mouth, { pos: [0, 0.02, 0.14] });
-      R.sph('head', 0.04, 6, 4, 'glow', { pos: [-0.08, 0.2, 0.18] });
-      R.sph('head', 0.04, 6, 4, 'glow', { pos: [0.08, 0.2, 0.18] });
-      // the choir: six bronze church bells orbit the head (a ring that turns); the Cantor sings through them
-      R.joint('halo', 'head', [0, 0.15, 0]);
+      for (const [n, s] of [
+        ['handA', -1],
+        ['handB', 1],
+      ]) {
+        // and the ones that hold the gown
+        R.limb('spine', n, [s * 0.3, 0.3, 0.12], { a: 0.42, b: 0.42, r0: 0.075, r1: 0.06, r2: 0.05, cellA: C.skin, cellB: C.skin, seg: 5 });
+        for (const d of [-1, 0, 1]) R.cone(n + 'M', 0.02, 0.2, 4, C.bone, { pos: [d * 0.035, -0.5, 0.01], rot: [PI, 0, 0] });
+      }
+      R.joint('neck', 'spine', [0, 0.66, 0.03]);
+      R.cyl('neck', 0.07, 0.1, 0.42, 6, C.skin, { pos: [0, 0.12, 0] });
+      R.joint('head', 'neck', [0, 0.3, 0]);
+      R.lump('head', 0.2, 1, 0.08, 15, C.skin, { pos: [0, 0.2, -0.02], scale: [0.85, 1.55, 1] });
+      R.box('head', 0.36, 0.13, 0.36, C.trim, { pos: [0, 0.23, 0.0] }); // blindfolded: she does not need to see you
+      for (const s of [-1, 1]) R.sph('head', 0.05, 5, 3, 'glow', { pos: [s * 0.08, 0.23, 0.175] }); // it shines through the cloth
+      R.joint('jaw', 'head', [0, 0.06, 0.05]);
+      R.box('jaw', 0.17, 0.24, 0.13, C.skin, { pos: [0, -0.1, 0.06] });
+      R.box('jaw', 0.12, 0.13, 0.02, C.mouth, { pos: [0, -0.03, 0.13] });
+      // six bells orbit the head
+      R.joint('halo', 'head', [0, 0.5, -0.04]);
       for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * PI * 2;
-        R.joint('hb' + i, 'halo', [K(a) * 0.68, 0, S(a) * 0.68]);
-        R.bell('hb' + i, 0.32, 0.16, C.bronze, C.bronzeDk, { pos: [0, -0.1, 0], seg: 8 });
-        R.sph('hb' + i, 0.035, 5, 4, 'glow', { pos: [0, -0.1, 0] });
+        const a = (i / 6) * PI * 2,
+          at = [K(a) * 0.68, -0.1, S(a) * 0.68];
+        R.bell('halo', 0.32, 0.16, C.bronze, C.bronzeDk, { pos: at, seg: 6, shape: { crown: 0.44, waist: 0.6 } });
+        R.sph('halo', 0.045, 4, 3, 'glow', { pos: at });
       }
-      R.tor('halo', 0.68, 0.025, 4, 24, 'glow', { rot: [PI / 2, 0, 0], name: 'haloRing' });
+      R.tor('halo', 0.68, 0.028, 3, 14, 'glow', { rot: [PI / 2, 0, 0], name: 'haloRing' });
     },
-    (p, J, R) => {
+    (p, J) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.05, headX: 0.12, hipY: 1.0, stride: 0.35, jawOpen: 0.2 });
-      const open = p.attack > 0 ? h.raise * (1 - h.rec) : 0;
-      J.armA.rotation.z = -0.3 - 0.6 * open;
-      J.armB.rotation.z = 0.3 + 0.6 * open;
-      J.armA.rotation.x = -0.1 - 0.5 * open;
-      J.armB.rotation.x = -0.1 - 0.5 * open;
-      J.armAM.rotation.x = J.armBM.rotation.x = -0.35;
-      J.halo.rotation.y = t * 0.7 + open * 2;
+        h = humanoidPose(p, J, { stoop: 0.03, headX: 0.1, hipY: 1.0, stride: 0.35, jawOpen: 0.1 }),
+        open = p.attack > 0 ? h.raise * (1 - h.rec) : 0,
+        dead = clamp01(p.dead * 1.6),
+        wide = Math.max(open, dead * 0.8);
+      // she conducts: out and up, always a little in motion while she is awake
+      const beat = p.awake ? S(t * 2.4) : 0.3 * S(t * 0.8);
+      J.armA.rotation.set(-0.25 - 0.15 * beat - 0.35 * open, 0, -0.85 - 0.75 * open);
+      J.armB.rotation.set(-0.25 + 0.15 * beat - 0.35 * open - (p.dur ? 1.6 * h.raise * (1 - h.slam) : 0), 0, 0.85 + 0.75 * open);
+      J.armAM.rotation.set(-0.3, 0, -1.1 + 0.18 * beat + 0.45 * open);
+      J.armBM.rotation.set(-0.3, 0, 1.1 + 0.18 * beat - 0.45 * open);
+      // the gown
+      J.curtA.rotation.y = -0.05 - 0.03 * S(t * 0.9) - 0.85 * wide;
+      J.curtB.rotation.y = 0.05 + 0.03 * S(t * 0.9 + 1) + 0.85 * wide;
+      for (const [n, s] of [
+        ['handA', -1],
+        ['handB', 1],
+      ]) {
+        J[n].rotation.set(-0.75 + 0.2 * wide, 0, s * (0.12 + 0.75 * wide));
+        J[n + 'M'].rotation.set(0.15, 0, -s * (0.55 - 0.4 * wide));
+      }
+      // and the choir: it breathes, sways, and sings when she lets it
+      J.sing.rotation.y = 0.05 * S(t * 0.7);
+      J.mouths.position.y = -0.03 * open - 0.012 * S(t * 7) * open;
+      J.mouths.position.z = -0.05 + 0.085 * open + 0.01 * S(t * 9) * open;
+      J.halo.rotation.set(0.07 * S(t * 0.9), t * 0.7 + open * 2, 0.07 * K(t * 0.9));
       J.halo.scale.setScalar(1 + 0.6 * open);
       J.haloRing.scale.setScalar(1 + 0.05 * S(t * 4));
-      for (let i = 0; i < 6; i++) J['hb' + i].rotation.z = S(t * 2.1 + i) * 0.12;
     },
     { maxLift: 5 },
   );
@@ -765,54 +1023,159 @@ export function bellnode(tex) {
   );
 }
 
-// ------------------------------------------------------------------------------------------------------------------ DRONE-GILL (GLASS-BELL: an
-// engraved ivory dome with a ribbon fringe, a hanging heart, a note-bubble)
+// ------------------------------------------------------------------------------------------------------------------ DRONE-GILL (SAC: a pair of lungs
+// that flies)
+/**
+ * What the Hush wants from a body is its breath, and the Vael grow the part that holds it. Two lungs, a windpipe with a mouth at the end, and a cage
+ * of ribs that beats like wings. It breathes IN before it spits: the lungs swell to twice their size.
+ */
 export function gill(tex) {
   const C = cellsOf('gill'),
     HOVER = 1.2;
+  /** a web of skin between ribs (each a list of points), both sides, a little inside the bone */
+  const web = (ribs) => {
+    const pos = [],
+      uv = [],
+      n = ribs[0].length;
+    for (const back of [0, 1])
+      for (let r = 0; r < ribs.length - 1; r++)
+        for (let i = 0; i < n - 1; i++) {
+          const q = [
+              [r, i],
+              [r, i + 1],
+              [r + 1, i],
+              [r + 1, i + 1],
+            ],
+            order = back ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2];
+          for (const k of order) {
+            const [a, b] = q[k];
+            pos.push(...ribs[a][b]);
+            uv.push(b / (n - 1), 1 - a / (ribs.length - 1));
+          }
+        }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    return g;
+  };
   return makeCreature(
     tex,
     (R) => {
-      R.joint('body', null, [0, 0, 0]);
-      const dome = R.prim('body', new THREE.SphereGeometry(0.62, 14, 8, 0, PI * 2, 0, PI / 2), C.dome, { pos: [0, 0.6, 0], scale: [1, 0.86, 1] });
-      R.cyl('body', 0.62, 0.62, 0.05, 14, C.dome, { pos: [0, 0.6, 0] });
-      R.cyl('body', 0.5, 0.5, 0.03, 12, C.under, { pos: [0, 0.58, 0] });
-      R.tor('body', 0.62, 0.035, 4, 16, C.bone, { pos: [0, 0.6, 0], rot: [PI / 2, 0, 0] });
-      R.J.domeEchoes = R.echo(dome, 2, 0.1);
-      for (let i = 0; i < 7; i++) {
-        const a = -PI / 2 + (i - 3) * 0.55,
-          len = 0.42 + 0.14 * ((i * 3) % 3);
-        R.joint('fr' + i, 'body', [K(a) * 0.6, 0.6, S(a) * 0.6], [0, -a + PI / 2, 0]);
-        R.rag('fr' + i, 0.14, len, 0.03, 0.4, i % 2 ? C.fringeB : C.fringeA, { pos: [0, -len / 2, 0.02] });
-      }
-      R.lathe(
+      R.joint('body', null, [0, 0.6, 0]);
+      // the backbone, with its knuckles
+      R.tube(
         'body',
-        V2([
-          [0.02, 0.5],
-          [0.05, 0.4],
-          [0.08, 0.25],
-          [0.1, 0.1],
-          [0.1, 0.0],
-        ]),
-        6,
-        C.heart,
-        { pos: [0, 0.14, 0.02], name: 'heart' },
-      ); // the clapper: a hanging heart
-      R.lump('body', 0.14, 1, 0.1, 21, C.sac, { pos: [0, 0.14, 0.0], name: 'sac' }); // the note-bubble spore sac
-      // photophores along the front rim
-      for (let i = 0; i < 5; i++) R.sph('body', 0.035, 5, 4, 'glow', { pos: [(i - 2) * 0.2, 0.74 - Math.abs(i - 2) * 0.05, 0.57 - Math.abs(i - 2) * 0.05] });
+        [
+          [0, 0.3, -0.14],
+          [0, 0.2, -0.2],
+          [0, -0.1, -0.18],
+          [0, -0.34, -0.08],
+          [0, -0.5, 0.04],
+        ],
+        [0.045, 0.05, 0.045, 0.035, 0.01],
+        5,
+        C.bone,
+      );
+      for (let i = 0; i < 5; i++) R.cone('body', 0.04, 0.13, 4, C.bone, { pos: [0, 0.36 - i * 0.15, -0.25 + Math.abs(i - 1.5) * 0.02], rot: [-1.35, 0, 0] });
+      for (const [n, s] of [
+        ['lungA', -1],
+        ['lungB', 1],
+      ]) {
+        R.joint(n, 'body', [s * 0.17, 0.04, 0.0]);
+        // a lung's own shape: narrow at the top, broad and cut slantwise at the foot
+        const l = R.lathe(
+          n,
+          V2([
+            [0.001, 0.32],
+            [0.07, 0.29],
+            [0.12, 0.17],
+            [0.16, 0.0],
+            [0.18, -0.18],
+            [0.001, -0.2],
+          ]),
+          7,
+          C.heart,
+          { scale: [0.95, 1, 1.05], rot: [0, 0, s * 0.12] },
+        );
+        for (const y of [0.1, -0.08])
+          R.tor(n, 0.15 - y * 0.2, 0.014, 3, 9, C.tendril, { pos: [0, y, 0], rot: [PI / 2 + s * 0.3, 0, 0], scale: [0.95, 1.05, 1] });
+        delete l.userData.profile; // (its whole shape for the shell of light, not the cheap one)
+        R.J[n + 'E'] = R.echo(l, 1, 0.14);
+      }
+      R.lump('body', 0.1, 1, 0.14, 5, C.sac, { pos: [0.02, 0.0, 0.17], scale: [0.7, 1.0, 0.7], name: 'heart' });
+      // the windpipe: out of the top, over, and it looks at you with the open end
+      R.joint('pipe', 'body', [0, 0.2, 0.0]);
+      R.tube(
+        'pipe',
+        [
+          [0, -0.1, 0.02],
+          [0, 0.08, -0.02],
+          [0, 0.16, 0.05],
+          [0, 0.155, 0.2],
+          [0, 0.11, 0.32],
+        ],
+        [0.05, 0.055, 0.055, 0.055, 0.06],
+        7,
+        C.tendril,
+      );
+      for (const [y, z, x] of [
+        [0.02, 0, 0],
+        [0.1, 0, 0.3],
+        [0.175, 0.11, 1.4],
+        [0.145, 0.25, 1.9],
+      ])
+        R.tor('pipe', 0.06, 0.016, 3, 8, C.bone, { pos: [0, y, z], rot: [PI / 2 + x, 0, 0] });
+      R.cyl('pipe', 0.12, 0.06, 0.12, 8, C.under, { pos: [0, 0.085, 0.37], rot: [PI / 2 + 0.35, 0, 0] });
+      R.sph('pipe', 0.075, 6, 4, 'glow', { pos: [0, 0.07, 0.42], name: 'mouth' });
+      for (const s of [-1, 1])
+        R.tube(
+          'body',
+          [
+            [0, 0.32, 0.08],
+            [s * 0.05, 0.2, 0.17],
+            [s * 0.13, 0.09, 0.19],
+            [s * 0.19, -0.06, 0.2],
+          ],
+          [0.035, 0.036, 0.028, 0.012],
+          5,
+          C.bone,
+        ); // the windpipe forks, one branch to each lung
+      // the ribs: two wings of four, with the skin still between them
+      for (const [n, s] of [
+        ['wingA', -1],
+        ['wingB', 1],
+      ]) {
+        R.joint(n, 'body', [s * 0.05, 0.08, -0.16]);
+        const ribs = [
+          [0.26, 0.68, 0.24],
+          [0.12, 0.94, 0.08],
+          [-0.04, 0.88, -0.05],
+          [-0.2, 0.62, -0.28],
+        ].map(([y, l, tip]) =>
+          [
+            [0, y * 0.6, 0],
+            [0.4 * l, y * 0.8 + 0.07, -0.02],
+            [0.66 * l, (y * 1.2 + tip * 0.8) * 0.5 + 0.08, 0.03],
+            [0.85 * l, (y * 0.7 + tip * 1.3) * 0.5 + 0.05, 0.13],
+            [l, tip, 0.26],
+          ].map(([a, b, c]) => [s * a, b, c]),
+        );
+        for (const rib of ribs) R.tube(n, rib, [0.045, 0.045, 0.042, 0.034, 0.008], 6, C.bone);
+        R.prim(n, web(ribs.map((r) => r.slice(0, 4))), C.domeDk); // (torn: it stops short of the tips)
+      }
       for (let i = 0; i < 3; i++) {
-        R.joint('td' + i, 'body', [(i - 1) * 0.16, 0.5, 0.05 - (i % 2) * 0.12]);
+        R.joint('td' + i, 'body', [(i - 1) * 0.11, -0.28, 0.02 - (i % 2) * 0.1]);
         R.tube(
           'td' + i,
           [
             [0, 0, 0],
-            [0.02, -0.2, 0.01],
-            [-0.01, -0.4, 0],
-            [0.01, -0.55, 0],
+            [0.03, -0.12, 0.02],
+            [-0.02, -0.2, 0],
+            [0.02, -0.27, -0.02],
           ],
-          [0.035, 0.026, 0.02, 0.008],
-          5,
+          [0.035, 0.028, 0.022, 0.008],
+          4,
           C.tendril,
         );
       }
@@ -820,22 +1183,41 @@ export function gill(tex) {
     (p, J, R) => {
       const t = p.t,
         d = ease(clamp01(p.dead)),
+        live = 1 - d,
         w = p.walk,
-        flap = S(t * 16 + p.phase * 0.5) * (0.35 + 0.5 * w) * (1 - d);
-      for (let i = 0; i < 7; i++) J['fr' + i].rotation.x = flap * 0.35 * (1 + (i % 3) * 0.3) + d * 0.6;
-      for (let i = 0; i < 3; i++) J['td' + i].rotation.set(S(t * 3 + i * 1.7) * 0.25 * (1 - d) - w * 0.35, 0, K(t * 2.3 + i) * 0.2 * (1 - d));
-      const a = p.attack,
-        swell = a > 0 ? (a < 0.5 ? ease(a / 0.5) : 1 - ease(clamp01((a - 0.5) / 0.4)) * 0.8) : 0;
-      J.sac.scale.setScalar(1 + swell * 1.5);
-      J.body.scale.set(1, 1 + 0.04 * S(t * 5) - 0.1 * swell, 1);
-      R.ring(J.domeEchoes, swell);
-      J.rig.rotation.x = -0.25 * w + (a > 0 ? -0.35 * swell : 0) + d * 0.9;
-      J.rig.rotation.z = d * 1.3 + S(t * 1.9) * 0.05 * (1 - d);
+        a = p.attack,
+        swell = a > 0 ? (a < 0.5 ? ease(a / 0.5) : 1 - ease(clamp01((a - 0.5) / 0.12))) : 0,
+        ph = t * (7 + 3 * w),
+        beat = S(ph) * (0.42 + 0.2 * w) * (1 - 0.7 * swell) * live,
+        breath = 0.5 + 0.5 * S(t * 2.2);
+      // the wings beat, trailing their tips; on the breath they are held open
+      for (const [n, s] of [
+        ['wingA', -1],
+        ['wingB', 1],
+      ]) {
+        J[n].rotation.set(0.12 * K(ph) * live, s * (0.1 - 0.25 * K(ph) * 0.5 * live + 0.35 * swell), s * (beat + 0.3 * swell - 0.75 * d));
+      }
+      for (const n of ['lungA', 'lungB']) {
+        const k = live * (0.95 + 0.1 * breath + 0.5 * swell) + 0.55 * d;
+        J[n].scale.set(k, live * (1 + 0.05 * breath + 0.16 * swell) + 0.6 * d, k);
+      }
+      J.heart.scale.setScalar(1 + 0.18 * Math.max(0, S(t * 6.5)) * live);
+      J.mouth.scale.setScalar(0.65 + 1.0 * swell);
+      J.pipe.rotation.set(
+        -0.5 * swell + 0.45 * (a >= 0.5 ? 1 - ease(clamp01((a - 0.5) / 0.4)) : 0) + 0.08 * S(t * 1.7),
+        0.4 * Math.max(-1, Math.min(1, p.look ?? 0)) * live,
+        0.1 * S(t * 1.3),
+      );
+      for (let i = 0; i < 3; i++) J['td' + i].rotation.set(S(t * 3 + i * 1.7) * 0.25 * live + w * 0.4, 0, K(t * 2.3 + i) * 0.2 * live);
+      R.ring(J.lungAE, swell);
+      R.ring(J.lungBE, swell);
+      J.rig.rotation.x = 0.22 * w * live - 0.2 * swell + d * 1.2;
+      J.rig.rotation.z = d * 0.5 + S(t * 1.9) * 0.07 * live;
     },
     {
       afterGround: (p, J) => {
         const d = ease(clamp01(p.dead));
-        J.rig.position.y += (HOVER + (0.5 + 0.5 * S(p.t * 2.2)) * 0.05) * (1 - d);
+        J.rig.position.y += (HOVER + (0.5 + 0.5 * S(p.t * 2.2)) * 0.03) * (1 - d);
       },
     },
   );
@@ -1089,114 +1471,142 @@ export function graftmother(tex) {
   );
 }
 
-// CHORISTER (Episode 3: the voice; a grafted singer whose throat is a grown horn)
+// ------------------------------------------------------------------------------------------------------------------ CHORISTER (the choirboy: four
+// horns where its head was; the one that fires in BURSTS)
 /**
- * a tall figure in a cold, pleated surplice with a pearl chitin shoulder and a brass-ochre stole, one hand raised like a conductor's; a row of organ
- * pipes grown up its back; the face is a small skull behind a long ivory HORN
- * that points forward (the shape that tells it from the bell of a Tollbearer and the hat of a Bellhand at 20 m): a teal light burns in its throat and
- * swells when it sings.
+ * They needed the throat, not the face. Four horns stand out of its collar like a battery of guns, one for each note of its burst, and each lights
+ * before it fires. The boy never grew and his legs did. It carries its own head in front of it, open like a hymn book, and the head is mouthing the words.
  */
 export function chorister(tex) {
   const C = cellsOf('chorister');
+  // where each horn's mouth points: x, y, z of its end from the collar, its size
+  const HORNS = [
+    [-0.33, 0.34, 0.2, 0.17],
+    [0.1, 0.48, 0.12, 0.2],
+    [0.38, 0.24, 0.24, 0.155],
+    [-0.05, 0.2, 0.4, 0.145],
+  ];
   return makeCreature(
     tex,
     (R) => {
-      R.joint('hips', null, [0, 0.92, 0]);
-      legs(R, 'hips', 0.1, { a: 0.46, b: 0.44, r0: 0.085, r1: 0.066, r2: 0.05, cellA: C.robeDk, cellB: C.chitinDk }, C.chitinDk);
-      R.joint('spine', 'hips', [0, 0.05, 0]);
-      R.cyl('spine', 0.13, 0.16, 0.72, 8, C.skin, { pos: [0, 0.36, 0], scale: [1, 1, 0.75] });
+      R.joint('hips', null, [0, 1.0, 0]);
+      legs(R, 'hips', 0.1, { a: 0.49, b: 0.48, r0: 0.07, r1: 0.05, r2: 0.04, cellA: C.robeDk, cellB: C.chitinDk }, C.chitinDk);
+      R.pleat(
+        'hips',
+        V2([
+          [0.16, 0.2],
+          [0.18, 0.0],
+          [0.21, -0.14],
+          [0.24, -0.27],
+        ]),
+        14,
+        7,
+        0.09,
+        C.robeDk,
+        { scale: [1, 1, 0.85] },
+      ); // the cassock
+      R.joint('spine', 'hips', [0, -0.05, 0]);
       R.pleat(
         'spine',
         V2([
-          [0.13, 0.84],
-          [0.18, 0.78],
-          [0.21, 0.62],
+          [0.1, 0.66],
+          [0.2, 0.59],
           [0.22, 0.42],
-          [0.25, 0.2],
-          [0.3, -0.02],
-          [0.36, -0.22],
+          [0.25, 0.18],
+          [0.31, -0.06],
         ]),
         14,
-        6,
-        0.06,
+        7,
+        0.08,
         C.robe,
-        { scale: [1, 1, 0.78] },
-      ); // the surplice
-      R.lump('spine', 0.14, 1, 0.14, 4, C.chitin, { pos: [0.27, 0.8, 0], scale: [1.35, 0.7, 1.1] }); // a chitin pauldron on the screen-right shoulder
-      R.lump('spine', 0.11, 0, 0.14, 2, C.robe, { pos: [-0.25, 0.77, 0], scale: [1.2, 0.8, 1] });
-      // ribs of chitin through the linen
-      for (let i = 0; i < 3; i++) R.lump('spine', 0.085, 0, 0.1, 5 + i, C.chitin, { pos: [0.02 * i, 0.5 + i * 0.12, 0.15], scale: [1.5 - i * 0.2, 0.55, 0.5] });
-      // the stole, hanging down the front: a long round strip, not a card
-      R.cyl('spine', 0.06, 0.07, 0.86, 6, C.stole, { pos: [0, 0.3, 0.2], scale: [1, 1, 0.22] });
-      // organ pipes grown up the spine
-      [
-        [-0.3, 0.3, -0.1],
-        [-0.2, 0.38, 0.06],
-        [-0.1, 0.44, -0.06],
-        [0, 0.46, 0.1],
-        [0.1, 0.44, -0.06],
-        [0.2, 0.38, 0.06],
-        [0.3, 0.3, -0.1],
-      ].forEach(([x, h, lean], i) => {
-        // a fan of seven (a halo of pipes behind the head and shoulders: the Chorister's outline from the front,)
-        R.joint('pipe' + i, 'spine', [x * 0.9, 0.78, -0.2], [-0.12 + lean * 0.5, 0, -x * 2.6]);
-        R.cyl('pipe' + i, 0.028, 0.04, h, 6, C.horn, { pos: [0, h / 2, 0] });
-        R.tor('pipe' + i, 0.034, 0.012, 3, 8, C.chitinDk, { pos: [0, h * 0.45, 0], rot: [PI / 2, 0, 0] });
-        R.cone('pipe' + i, 0.04, 0.06, 6, C.hornDk, { pos: [0, h + 0.02, 0] });
+        { scale: [1, 1, 0.8] },
+      ); // the short white surplice over it
+      R.cyl('spine', 0.06, 0.07, 0.46, 6, C.stole, { pos: [0, 0.32, 0.17], rot: [-0.1, 0, 0], scale: [1, 1, 0.22] });
+      // the ruff it was cut off at
+      R.lathe(
+        'spine',
+        V2([
+          [0.06, 0.66],
+          [0.24, 0.72],
+          [0.26, 0.68],
+          [0.12, 0.6],
+        ]),
+        12,
+        C.bone,
+      );
+      // THE HORNS
+      R.joint('neck', 'spine', [0, 0.64, 0]);
+      HORNS.forEach(([x, y, z, r], i) => {
+        const n = 'horn' + i,
+          dir = new THREE.Vector3(x * 0.8, 0.1 + y * 0.35, 0.75).normalize(),
+          e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)),
+          flare = V2([
+            [r * 0.24, 0],
+            [r * 0.34, 0.09],
+            [r * 0.6, 0.17],
+            [r, 0.23],
+          ]);
+        R.tube(
+          'neck',
+          [
+            [x * 0.12, -0.04, -0.02],
+            [x * 0.55, y * 0.62, -0.09],
+            [x * 0.92, y * 0.97, z * 0.3 - 0.06],
+            [x, y, z],
+          ],
+          [0.05, 0.045, 0.04, r * 0.24],
+          6,
+          i % 2 ? C.skin : C.horn,
+        );
+        R.joint(n, 'neck', [x, y, z], [e.x, e.y, e.z]);
+        R.lathe(n, flare, 10, C.horn);
+        R.lathe(n, V2(flare.map((q) => [Math.max(0.001, q.x - 0.012), q.y - 0.002])), 10, C.hornDk, { inside: true });
+        R.tor(n, r, 0.018, 3, 10, C.chitinDk, { pos: [0, 0.23, 0], rot: [PI / 2, 0, 0] });
+        R.sph(n, r * 0.42, 6, 4, 'glow', { pos: [0, 0.13, 0], name: 'note' + i });
       });
-      // arms: A (screen-left) raised and bent, the conductor's hand; B hangs forward at the hip
-      R.limb('spine', 'armA', [-0.25, 0.76, 0], { a: 0.32, b: 0.36, r0: 0.062, r1: 0.054, r2: 0.046, cellA: C.robe, cellB: C.skin });
-      hand(R, C, 'armA', { len: 0.4, r: 0.06, finger: 0.17 });
-      R.limb('spine', 'armB', [0.25, 0.76, 0], { a: 0.32, b: 0.38, r0: 0.062, r1: 0.054, r2: 0.046, cellA: C.chitin, cellB: C.skin });
-      hand(R, C, 'armB', { len: 0.42, r: 0.06, finger: 0.17 });
-      // the head: a small skull, eyes lit, and THE HORN where the mouth and throat were
-      R.joint('neck', 'spine', [0, 0.84, 0.05]);
-      R.cyl('neck', 0.045, 0.055, 0.2, 6, C.skin, { pos: [0, 0.07, 0] });
-      R.joint('head', 'neck', [0, 0.18, 0.02]);
-      R.lump('head', 0.13, 1, 0.1, 3, C.skin, { pos: [0, 0.06, -0.01], scale: [0.85, 1.25, 1] });
-      R.sph('head', 0.036, 5, 3, C.iron, { pos: [-0.052, 0.1, 0.1] });
-      R.sph('head', 0.036, 5, 3, C.iron, { pos: [0.052, 0.1, 0.1] });
-      R.sph('head', 0.02, 4, 3, 'glow', { pos: [-0.052, 0.1, 0.125] });
-      R.sph('head', 0.02, 4, 3, 'glow', { pos: [0.052, 0.1, 0.125] });
-      const flare = V2([
-        [0.03, 0],
-        [0.036, 0.06],
-        [0.05, 0.16],
-        [0.08, 0.27],
-        [0.12, 0.37],
-        [0.18, 0.44],
-        [0.24, 0.48],
-      ]); // radius by length: a throat that opens into a bell
-      const horn = R.lathe('head', flare, 12, C.horn, { pos: [0, -0.06, 0.1], rot: [PI / 2 - 0.12, 0, 0], name: 'hornMesh' });
-      R.lathe('head', V2(flare.map((q) => [Math.max(0.001, q.x - 0.012), q.y - 0.003])), 12, C.hornDk, {
-        pos: [0, -0.06, 0.1],
-        rot: [PI / 2 - 0.12, 0, 0],
-        inside: true,
-      }); // the dark inside of the bell
-      // the lip
-      R.tor('head', 0.24, 0.022, 4, 14, C.chitinDk, { pos: [0, -0.06 + 0.48 * Math.sin(0.12), 0.1 + 0.48 * Math.cos(0.12)], rot: [-0.12, 0, 0] });
-      R.sph('head', 0.055, 6, 4, 'glow', { pos: [0, -0.07, 0.38], name: 'throat' }); // the light in the throat
-      R.J.hornEchoes = R.echo(horn, 1, 0.12);
+      for (const [n, s] of [
+        ['armA', -1],
+        ['armB', 1],
+      ]) {
+        R.limb('spine', n, [s * 0.23, 0.56, 0], { a: 0.32, b: 0.34, r0: 0.085, r1: 0.075, r2: 0.045, cellA: C.robe, cellB: C.skin });
+        R.cone(n, 0.15, 0.3, 7, C.robe, { pos: [0, -0.24, 0] }); // a choirboy's wide sleeve
+        for (const d of [-1, 0, 1]) R.cone(n + 'M', 0.022, 0.18, 4, C.skin, { pos: [d * 0.035, -0.41, 0], rot: [PI, 0, 0] });
+      }
+      // ITS HEAD, in its hands
+      R.joint('head', 'spine', [0, 0.24, 0.42]);
+      R.lump('head', 0.15, 1, 0.08, 3, C.skin, { pos: [0, 0.04, 0], scale: [0.88, 1.15, 0.95] });
+      for (const s of [-1, 1]) {
+        R.sph('head', 0.04, 5, 3, C.iron, { pos: [s * 0.055, 0.07, 0.115] });
+        R.sph('head', 0.024, 4, 3, 'glow', { pos: [s * 0.055, 0.07, 0.143] });
+      }
+      R.cyl('head', 0.07, 0.05, 0.05, 6, C.mouth, { pos: [0, -0.14, -0.02] }); // the cut
+      R.joint('jaw', 'head', [0, -0.03, 0.05]);
+      R.box('jaw', 0.13, 0.07, 0.12, C.skin, { pos: [0, -0.06, 0.05] });
+      R.box('jaw', 0.09, 0.045, 0.02, C.mouth, { pos: [0, -0.015, 0.1] });
     },
-    (p, J, R) => {
+    (p, J) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.07, lean: 0.03, headX: 0.12, headZ: 0, jawOpen: 0, hipY: 0.92, stride: 0.6 }),
-        ring = h.raise * (1 - h.rec);
-      J.armA.rotation.x = -0.15 + S(t * 1.4) * 0.06 - 0.3 * ring + S(p.phase) * 0.12 * p.walk;
-      J.armA.rotation.z = -1.15 - 0.4 * ring;
-      J.armAM.rotation.x = -0.25 - 0.2 * ring;
-      J.armAM.rotation.z = -0.9; // the conductor's arm, up
-      J.armB.rotation.x = -0.15 + S(p.phase) * 0.2 * p.walk;
-      J.armBM.rotation.x = -0.25;
-      J.armB.rotation.z = 1.15 + 0.4 * ring;
-      // both hands raised in the singer's goalpost: the Chorister is the one outline that is wide at the top and narrow below
-      J.armBM.rotation.z = 0.9;
-      J.head.rotation.x = 0.04 - 0.5 * ring + S(t * 38) * 0.03 * ring;
-      J.head.rotation.y = S(t * 0.7) * 0.12 * (1 - ring); // it throws its head back to sing, the horn swings up
-      J.throat.scale.setScalar(1 + 0.18 * S(t * 3) + 1.5 * ring);
-      R.ring(J.hornEchoes, p.attack > 0 ? ring : 0);
-      // the pipes tremble as it sings
-      for (let i = 0; J['pipe' + i]; i++) J['pipe' + i].rotation.x = -0.12 + S(t * 1.5 + i * 1.7) * 0.05 + 0.18 * ring * S(t * 30 + i);
+        h = humanoidPose(p, J, { stoop: 0.05, lean: -0.1, headX: -0.05, jawOpen: 0.05, hipY: 1.0, leg: 0.96, stride: 0.6 }),
+        a = p.attack > 0 ? 1 - h.rec : 0,
+        d = ease(clamp01(p.dead)),
+        read = p.awake ? 1 : 0.15; // the hold: both hands round it, held out at the chest; on the burst it is lifted to you
+      J.legA.rotation.z = -0.13;
+      J.legB.rotation.z = 0.13;
+      const up = h.raise * a;
+      J.armA.rotation.set(-0.62 - 0.35 * up + 0.4 * d, 0, 0.12 - 0.5 * d);
+      J.armB.rotation.set(-0.62 - 0.35 * up + 0.4 * d, 0, -0.12 + 0.5 * d);
+      J.armAM.rotation.set(-1.05 + 0.25 * up, 0, 0.3);
+      J.armBM.rotation.set(-1.05 + 0.25 * up, 0, -0.3);
+      J.head.position.set(0, 0.24 + 0.1 * up + 0.012 * S(t * 1.7) - 0.25 * d, 0.42 + 0.04 * up - 0.2 * d);
+      J.jaw.rotation.x = 0.08 + read * (0.22 + 0.22 * S(t * 7) * S(t * 2.3)) + 0.45 * up; // it knows all the words
+      J.neck.rotation.set(-0.06 + 0.05 * S(t * 1.1) - 0.12 * up - 0.75 * d, 0.1 * S(t * 0.7) * (1 - a), 0.1 + 0.04 * S(t * 0.9));
+      for (let i = 0; i < 4; i++) {
+        // the notes light in the order they are fired
+        const lit = up * ease(clamp01((h.raise - 0.18 * i) * 3)),
+          idle = 0.35 + 0.12 * read * Math.max(0, S(t * 2.6 - i * 1.5));
+        J['note' + i].scale.setScalar(idle + 1.5 * lit * (0.85 + 0.15 * S(t * 40 + i)));
+        J['horn' + i].scale.setScalar(1 + 0.22 * lit);
+      }
     },
   );
 }

@@ -1,0 +1,87 @@
+// The Vael's pods: what a map may say about them, where they hang and what comes out. WHEN one opens is podbell.js. No world import here: the map
+// format, the save checks and the view all read this file.
+// A prop { kind: 'pod', hatch: '<creature>', n } holds creatures; { kind: 'pod', torn: true } has been empty for a while; a plain one is scenery.
+import { DEFAULT_CEILING, ENEMIES } from './defs.js';
+
+export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
+
+/** what a creature grows in, told apart by SHAPE first (a green room eats a colour): small sacs on the floor, a man-sized husk, a long amber one */
+export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber' };
+/** the height of the middle over the floor (a hanging one: under what it hangs from), the radius a shot has to find, and how tall it is against that */
+const VOLUME = {
+  sacs: { up: 0.5, r: 0.8, tall: 1 },
+  husk: { down: 1.9, r: 0.62, tall: 1.6 },
+  amber: { down: 1.75, r: 0.5, tall: 2.3 },
+  kept: { down: 1.9, r: 0.62, tall: 1.6 },
+};
+export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch] ?? 'husk'));
+
+/** what a map's pods are, in a form the rules and the view share */
+export function mapPods(map) {
+  if (!map._pods) {
+    const list = map.props.filter((p) => p.kind === 'pod' && p.hatch).map((p) => podFrom(map, p));
+    Object.defineProperty(map, '_pods', { value: list, enumerable: false });
+  }
+  return map._pods;
+}
+/** a pod's place: under the open sky it hangs from a stalk of its own as high as an ordinary ceiling */
+export function podFrom(map, p) {
+  const cx = Math.floor(p.x / map.cell),
+    cz = Math.floor(p.z / map.cell),
+    look = lookOfPod(p),
+    v = VOLUME[look],
+    floor = map.floor(cx, cz),
+    open = map.kind(cx, cz) === 'outdoor',
+    top = open ? floor + DEFAULT_CEILING : map.ceilingAt(cx, cz);
+  return {
+    key: podKey(cx, cz),
+    x: p.x,
+    z: p.z,
+    floor,
+    top,
+    open,
+    look,
+    y: v.up != null ? floor + v.up : top - v.down,
+    r: v.r,
+    tall: v.tall,
+    hatch: p.hatch,
+    n: p.n ?? 1,
+    kept: p.kept ?? null,
+  };
+}
+/** is a point inside it */
+export const inPod = (q, x, y, z) => (x - q.x) ** 2 + (z - q.z) ** 2 + ((y - q.y) / q.tall) ** 2 <= q.r * q.r;
+
+/** what a map file may say about a pod and about the bell that opens them: `bell: { first: [cx, cz] }` puts a level under the law */
+export function podRules(src, err) {
+  const pods = (src.entities || []).filter((e) => e.type === 'prop' && e.kind === 'pod'),
+    seen = new Set();
+  for (const p of pods) {
+    const tag = `pod at ${p.at}`;
+    if (p.hatch == null && !p.torn) continue;
+    if (p.hatch != null && (!POD_LOOK[p.hatch] || !ENEMIES[p.hatch])) err(`${tag}: hatch must be one of ${Object.keys(POD_LOOK).join(', ')}`);
+    if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
+    if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
+    if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
+    const k = podKey(...(p.at ?? [NaN, NaN]));
+    if (seen.has(k)) err(`${tag}: two pods in one cell`);
+    seen.add(k);
+  }
+  if (src.bell == null) return;
+  const f = src.bell?.first;
+  if (typeof src.bell !== 'object' || !Array.isArray(f) || !pods.some((p) => p.hatch && podKey(...p.at) === podKey(...f)))
+    err('bell: needs first: [cx, cz], the pod that opens in plain sight as the player arrives');
+}
+
+const num = Number.isFinite;
+/** what is wrong with the pods, the bell and the kept body of a save */
+export function podErrors(snap) {
+  const bad = Object.entries(snap.pods ?? {})
+    .filter(([, p]) => !p || !num(p.stir) || !num(p.due) || !(p.open === null || num(p.open)) || !num(p.out))
+    .map(([k]) => 'pod ' + k + ' has a bad value');
+  const b = snap.bell,
+    k = snap.kept;
+  if (b != null && (![b.calm, b.wait, b.last, b.rings].every(num) || !(b.dark === null || num(b.dark)))) bad.push('the bell has a bad value');
+  if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
+  return bad;
+}

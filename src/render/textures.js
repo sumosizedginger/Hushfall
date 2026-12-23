@@ -107,6 +107,19 @@ function makeSeamless(t) {
   }
 }
 
+/** a picture's bytes: { width, height, data } */
+async function loadPixels(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0);
+  return g.getImageData(0, 0, img.width, img.height);
+}
+
 export async function loadAll() {
   const out = {};
   await Promise.all(
@@ -130,6 +143,14 @@ export async function loadAll() {
     console.warn('guns_atlas is not baked: the guns use the old weapon atlas');
     return out.flarecannon_atlas;
   }); // the guns' own materials
+  // the baked light of the levels that have it (lightfield.js): read as plain numbers, drawn without it if anything goes wrong
+  await Promise.all(
+    Object.keys(URL_BY_NAME)
+      .filter((n) => n.startsWith('light_'))
+      .map(async (n) => {
+        out[n] = await loadPixels(URL_BY_NAME[n]).catch((e) => (console.warn(n + ': no baked light', e), null));
+      }),
+  );
   for (const n of SKIES) out[n] = makeSeamless(out[n]); // every painted sky
   // the wainscot is at the bottom of the tile and plain plaster above it: it must not repeat up a tall wall
   out.wall_plaster_a.wrapT = THREE.ClampToEdgeWrapping;

@@ -6,7 +6,23 @@ One list of what stands between the game as it is and a store release. Each item
 
 Sources: `design/OPUS_HANDOFF.md` (sessions), `design/ASSESSMENT_2026-11-10.md` (the change list by id), `design/VISUAL_AWE_PLAN.md`, `design/RELEASE_QUALITY_PLAN.md` (phases 14 and 15), `design/COMMERCIAL_AND_USAGE_PLAN.md` (workstream M), and the top of `PRODUCTION_LOG.md`.
 
-## 0. Where the project stands
+## What is open now (2026-12-23; this list comes before the older ones below)
+
+The game on GitHub is 1.0.1. Everything since is only on the owner's computer, branch `quay-bell`, most of it not committed.
+
+1. A commit as a restore point (the owner's word).
+2. Marrow Quay: is Easy too soft since props drop loot? And the wreckage that carpets the yard (PT-095).
+3. Merge the stuck-monster fix `ff1ed55` (`refs/heads/claude/vigorous-bhaskara-b8348b`) and rerun the maps it touches.
+4. C2M27 Fault Line: the sinking bridge that strands the player.
+5. The owner plays the other levels: all 67 have the new monsters and difficulty.
+6. Level 2 (C1E1M02) to Marrow Quay's standard: light, props, smashing. After Marrow Quay is finished.
+7. New bodies for the Zealot, Bulwark, Mender, Marksman, Acolyte and the other bosses.
+8. Firefox, a laptop and a phone at the new 960 default.
+9. One regeneration of the browser evidence, then a push (the owner's word for each). `design/DIFFICULTY_CURVE.md` is made from that evidence and shows the OLD difficulty until then.
+
+Ideas not built: explosive barrels ("later"), photo mode, more height in Marrow Quay, working pods on the 12 other levels that hang them as scenery.
+
+## 0. Where the project stood on 2026-11-14
 
 - 68 of 68 maps built. The owner has played Campaign 1 Act 1 and is in Act 2. `COMPLETE` (human-reviewed) is 0 of 68: only the owner's review awards it.
 - `master` in `D:\Doom` is many local commits ahead of GitHub. Nothing has been pushed since 2026-11-01.

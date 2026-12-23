@@ -22,6 +22,8 @@ import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
 import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns } from './weapons.js';
 import { spawnEnemy } from './world.js';
+import { KEPT } from './podbell.js';
+import { standing } from './smash.js';
 import * as DM from './dmath.js';
 
 /** Wake an enemy (idle -> chase) remembering where the player is; enemies near the one that woke are alerted too. */
@@ -131,19 +133,22 @@ function fireEnemyShot(w, e, def, diff, inBurst = false) {
     [vx, vz] = [vx * c - vz * sn, vx * sn + vz * c];
     vy += b * R.speed;
   } // a burst is a little off the line, shot by shot (the seeded RNG: deterministic)
-  w.enemyShots.push({
-    id: w.nextId++,
-    x: ox,
-    y: oy,
-    z: oz,
-    vx,
-    vy,
-    vz,
-    life: 4,
-    dmg: Math.round(R.damage * diff.enemyDamage),
-    src: 'enemy:' + e.kind,
-    ...(R.suppress ? { sup: R.suppress.r } : {}),
-  });
+  // (the player's own body with a shotgun: the same shot in three parts, each half as hard, podbell.js)
+  const fan = e.kept?.gun === 'scattergun' ? KEPT.fan : null;
+  for (const a of fan ?? [0])
+    w.enemyShots.push({
+      id: w.nextId++,
+      x: ox,
+      y: oy,
+      z: oz,
+      vx: a ? vx * DM.cos(a) - vz * DM.sin(a) : vx,
+      vy,
+      vz: a ? vx * DM.sin(a) + vz * DM.cos(a) : vz,
+      life: 4,
+      dmg: Math.round(R.damage * diff.enemyDamage * (fan ? KEPT.share : 1)),
+      src: 'enemy:' + e.kind,
+      ...(R.suppress ? { sup: R.suppress.r } : {}),
+    });
   emit(w, 'enemy_shot', { id: e.id, kind: e.kind, x: e.x, z: e.z, burst: inBurst });
   if (R.burst && !inBurst) {
     e.burstLeft = R.burst.count - 1;
@@ -167,7 +172,7 @@ function updateEnemyShots(w, diff, dt) {
         gone = true;
         emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
       }
-      for (const pr of map.props)
+      for (const pr of standing(w))
         if (!gone && PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) {
           gone = true;
           emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });

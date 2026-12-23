@@ -16,6 +16,7 @@ import { addMod } from './mods.js';
 import { hurtPlayer, lockQueued } from './player.js';
 import { ammoCap, armorCap } from './progress.js';
 import { rangePlayer } from './range.js';
+import { updateBell } from './podbell.js';
 import { choiceHolds, messageHeld, updateTriggers } from './script.js';
 import { doorAtCell, emit, isMelee } from './simcore.js';
 import { floorAt } from './terrain.js';
@@ -288,6 +289,7 @@ export function updateScripts(w, dt) {
   if (w.beams) updateBeams(w); // the beams follow the mirrors and the doors
   if (map.training) noteDone(w);
   updateTriggers(w);
+  updateBell(w); // the bell and the pods it opens (podbell.js; nothing on a map without one)
   if (map.range) {
     rangePlayer(w, dt);
     rangePhys(w, dt);

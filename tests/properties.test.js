@@ -13,7 +13,7 @@ import * as dm from '../src/engine/dmath.js';
 import { PLAYER, AMMO_MAX, TICK, ENEMIES } from '../src/engine/defs.js';
 import { deadzone, curve } from '../src/game/gamepad.js';
 import { pickSegment, WHEEL_SLOTS } from '../src/game/wheel.js';
-import { QualityGovernor } from '../src/game/quality.js';
+import { QUALITY, QualityGovernor } from '../src/game/quality.js';
 import { RESOLUTIONS } from '../src/game/settings.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { sepPush, SEP } from '../src/render/post.js';
@@ -33,7 +33,12 @@ function rng(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  return { next, range: (lo, hi) => lo + next() * (hi - lo), int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)), pick: (xs) => xs[Math.floor(next() * xs.length)] };
+  return {
+    next,
+    range: (lo, hi) => lo + next() * (hi - lo),
+    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    pick: (xs) => xs[Math.floor(next() * xs.length)],
+  };
 }
 /** run `body(r, seed)` for n seeded cases; a failure names its seed */
 function forAll(n, body) {
@@ -58,7 +63,16 @@ function randomPlayer(r) {
       mv = [r.pick([-1, 0, 0, 1]), r.pick([-1, 0, 1, 1, 1])];
       turn = r.pick([0, 0, r.range(-0.08, 0.08)]);
     }
-    return { move: mv, yaw: turn, pitch: 0, fire: r.next() < 0.15, use: r.next() < 0.04, weapon: r.next() < 0.01 ? r.int(0, 5) : null, sprint: r.next() < 0.2, aim: r.next() < 0.1 };
+    return {
+      move: mv,
+      yaw: turn,
+      pitch: 0,
+      fire: r.next() < 0.15,
+      use: r.next() < 0.04,
+      weapon: r.next() < 0.01 ? r.int(0, 5) : null,
+      sprint: r.next() < 0.2,
+      aim: r.next() < 0.1,
+    };
   };
 }
 // a spread of looks and mechanisms: the docks, a cradle annex, a foundry, open sky, a funicular, cars, the tide
@@ -257,7 +271,10 @@ test('P10 any sequence of keys, mouse and pad gives a legal command: movement in
       else if (op === 4) s.releaseAll();
       else {
         const c = s.sample();
-        assert.ok(c.move.every((v) => Number.isFinite(v) && v >= -1 && v <= 1), `move ${c.move}`);
+        assert.ok(
+          c.move.every((v) => Number.isFinite(v) && v >= -1 && v <= 1),
+          `move ${c.move}`,
+        );
         assert.ok(Number.isFinite(c.yaw) && Number.isFinite(c.pitch), 'finite look');
         assert.ok(c.weapon === null || (Number.isInteger(c.weapon) && c.weapon >= 0 && c.weapon < 12), `weapon ${c.weapon}`);
       }
@@ -291,7 +308,7 @@ test('P12 the weapon wheel: every push outside the centre picks exactly one real
   });
 });
 
-test('P13 the quality governor: whatever the frame times, the picture width is always one of the offered widths and never more than two rungs below the choice', () => {
+test('P13 the quality governor: whatever the frame times, the picture width is always one of the offered widths and never more than two rungs below the choice, or its floor if that is lower', () => {
   forAll(60, (r) => {
     const base = r.pick(RESOLUTIONS),
       g = new QualityGovernor(base);
@@ -301,7 +318,8 @@ test('P13 the quality governor: whatever the frame times, the picture width is a
       g.sample(ms, ms / 1000);
       const wi = RESOLUTIONS.indexOf(g.width);
       assert.ok(wi >= 0, `width ${g.width} offered`);
-      assert.ok(Math.abs(wi - bi) <= 2 && g.width <= Math.max(base, RESOLUTIONS[bi]), `width ${g.width} from ${base}`);
+      const low = Math.max(0, Math.min(bi - 2, RESOLUTIONS.indexOf(QUALITY.floorWidth)));
+      assert.ok(wi >= low && wi <= bi && g.width <= Math.max(base, RESOLUTIONS[bi]), `width ${g.width} from ${base}`);
     }
   });
 });
@@ -313,7 +331,14 @@ test('P14 salvage and the Locker: any order of runs and purchases keeps salvage 
     for (let i = 0; i < r.int(1, 40); i++) {
       if (r.next() < 0.5) {
         const total = { enemies: r.int(0, 60), items: r.int(0, 20), secrets: r.int(0, 3) };
-        const end = { time: r.range(0, 2000), kills: r.int(0, total.enemies), items: r.int(0, total.items), secrets: r.int(0, total.secrets), total, damageTaken: r.int(0, 500) };
+        const end = {
+          time: r.range(0, 2000),
+          kills: r.int(0, total.enemies),
+          items: r.int(0, total.items),
+          secrets: r.int(0, total.secrets),
+          total,
+          damageTaken: r.int(0, 500),
+        };
         const res = earn(p, r.pick(MAPS), end, r.range(60, 900));
         p = res?.progress ?? p;
       } else {
@@ -330,11 +355,13 @@ test('P14 salvage and the Locker: any order of runs and purchases keeps salvage 
 });
 
 test('P15 the caps grow with the tiers and never shrink: armour and every ammunition, tier 0 to the top', () => {
-  for (const k of Object.keys(AMMO_MAX)) for (let t = 1; t <= TRACKS.ammo.costs.length; t++) assert.ok(ammoCap(k, { ammo: t }) >= ammoCap(k, { ammo: t - 1 }), `${k} tier ${t}`);
+  for (const k of Object.keys(AMMO_MAX))
+    for (let t = 1; t <= TRACKS.ammo.costs.length; t++) assert.ok(ammoCap(k, { ammo: t }) >= ammoCap(k, { ammo: t - 1 }), `${k} tier ${t}`);
   for (let t = 1; t <= TRACKS.armor.costs.length; t++) assert.ok(armorCap({ armor: t }) > armorCap({ armor: t - 1 }), `armour tier ${t}`);
   forAll(100, (r) => {
     const junk = r.pick([-5, 1e9, NaN, 'x', null, 2.7]);
-    for (const k of Object.keys(AMMO_MAX)) assert.ok(Number.isFinite(ammoCap(k, { ammo: junk })) && ammoCap(k, { ammo: junk }) >= AMMO_MAX[k], `${k} with tier ${junk}`);
+    for (const k of Object.keys(AMMO_MAX))
+      assert.ok(Number.isFinite(ammoCap(k, { ammo: junk })) && ammoCap(k, { ammo: junk }) >= AMMO_MAX[k], `${k} with tier ${junk}`);
   });
 });
 
@@ -359,7 +386,17 @@ test('P16 the creatures map: walking distances are consistent (every reached cel
           d = at(x, z);
         if (!walkableCell(w, x, z) || !(d > 0) || !Number.isFinite(d)) continue;
         const around = [];
-        for (const [ox, oz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) around.push(at(x + ox, z + oz));
+        for (const [ox, oz] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+          [1, 1],
+          [1, -1],
+          [-1, 1],
+          [-1, -1],
+        ])
+          around.push(at(x + ox, z + oz));
         assert.ok(around.includes(d - 1), `${id} ${x},${z}: distance ${d} but no neighbour at ${d - 1} (${around})`);
       }
     }

@@ -14,11 +14,15 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
   for (const m of meshes) {
     const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     g.applyMatrix4(m.matrixWorld);
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    for (const k of Object.keys(g.attributes))
+      if (k !== 'position' && k !== 'normal' && k !== 'uv' && !(k === 'color' && m.material.vertexColors)) g.deleteAttribute(k);
     if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
     const key = m.userData.dressing ? `d:${m.material.uuid}` : m.material; // floor dressing stays tagged (floor truth)
     let b = buckets.get(key);
-    if (!b) buckets.set(key, (b = { material: m.material, dressing: !!m.userData.dressing, geoms: [] }));
+    if (!b) buckets.set(key, (b = { material: m.material, dressing: !!m.userData.dressing, geoms: [], parts: [], count: 0 }));
+    // what the simulation can break (smash.js) stays findable in the merged mesh, board by board (smashfx.js)
+    if (m.userData.prop != null) b.parts.push({ prop: m.userData.prop, start: b.count, count: g.attributes.position.count });
+    b.count += g.attributes.position.count;
     b.geoms.push(g);
   }
   for (const m of meshes) {
@@ -26,7 +30,7 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     if (disposeSources) m.geometry.dispose();
   }
   const out = [];
-  for (const { material, dressing, geoms } of buckets.values()) {
+  for (const { material, dressing, geoms, parts } of buckets.values()) {
     const merged = mergeGeometries(geoms, false);
     geoms.forEach((g) => g.dispose());
     if (!merged) continue;
@@ -34,6 +38,7 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     mesh.matrixAutoUpdate = false;
     mesh.frustumCulled = cull;
     if (dressing) mesh.userData.dressing = true;
+    if (parts.length) mesh.userData.parts = parts;
     out.push(mesh);
     root.add(mesh);
   }

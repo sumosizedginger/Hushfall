@@ -1,6 +1,6 @@
 // the automatic quality fallback designed in design/PERFORMANCE_PLAN.md. If MOST frames over the last few seconds are slow (the 60th percentile over
 // `slowMs`: more than two in five), the internal render width steps down one rung
-// (never more than `maxRungsBelow` under the player's own choice); when frames have been at the display's own rate for `upAfter` seconds it steps
+// (never more than `maxRungsBelow` under the player's own choice, or down to `floorWidth` if that is lower); when frames have been at the display's own rate for `upAfter` seconds it steps
 // back up, and waits longer each time a rung it came up to fails again.
 // Pure: it is fed frame times and says a width; the shell does the resizing. The simulation runs on a fixed step and never reads the frame rate, so
 // this changes only what is drawn.
@@ -21,6 +21,7 @@ export const QUALITY = {
   upAfter: 30,
   maxBackoff: 8,
   maxRungsBelow: 2,
+  floorWidth: 400, // (2026-12-22: from the new default of 960, two rungs stopped at 640: a weak laptop or phone needs what 480 used to give it)
   ignoreOverMs: 250,
   maxFx: 2,
 };
@@ -30,14 +31,14 @@ export const QUALITY = {
 // quiet wait and with the same backoff when a level fails again. Nothing here touches the simulation.
 
 export class QualityGovernor {
-  constructor(base = 480, opts = {}) {
+  constructor(base = 960, opts = {}) {
     this.o = { ...QUALITY, ...opts };
     this.reset(base);
   }
   /** the player's chosen width (or a new one): start again from it */
   reset(base) {
     const i = RESOLUTIONS.indexOf(base);
-    this.base = i >= 0 ? i : RESOLUTIONS.indexOf(480);
+    this.base = i >= 0 ? i : RESOLUTIONS.indexOf(960);
     this.rung = this.base;
     this.fails = {};
     this.samples = [];
@@ -83,7 +84,7 @@ export class QualityGovernor {
     const sorted = [...this.samples].sort((a, b) => a - b);
     this.level = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * o.pct))];
     if (this.level >= o.fastMs) this.quiet = 0; // the stretch of frames at the display's own rate is broken
-    const floor = Math.max(0, this.base - o.maxRungsBelow);
+    const floor = Math.max(0, Math.min(this.base - o.maxRungsBelow, RESOLUTIONS.indexOf(o.floorWidth)));
     if (this.level > o.slowMs && this.rung > floor && this.since >= o.downCooldown) {
       this.fails[this.rung] = (this.fails[this.rung] ?? 0) + 1;
       return this.move(-1);

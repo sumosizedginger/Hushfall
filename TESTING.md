@@ -52,6 +52,20 @@ Numbers below were read from the evidence files at the commit named in `validati
 | audio QA | each of 54 effects rendered ALONE is finite, non-silent, below full scale, decays; 2 score renders (combat louder than calm) | mixed loudness, overlap, music-vs-effects balance, that it sounds good |
 | render budget | draw calls / triangles at 14 vantage points (5 on the Gate 1 map, 9 on Gate 2 maps; sleeping and all-enemies-awake) are within 25% of a recorded baseline and under ceilings (350 asleep / 900 awake: engineering budgets, not measurements) | frame rate on any real machine |
 
+### Added 2026-12-22/23
+| Check | What it holds | What it does NOT prove |
+|---|---|---|
+| `tests/quay-bell.test.js` | when the bell rings, which pods open, a pod shot early, your own body in a pod | that the bell is fun or its sound bearable |
+| `tests/quay-harbour.test.js` | where the ferry, town, lighthouse and signs stand; the sky meets itself | how they look |
+| `tests/kills.test.js` | three deaths, the reel, the dropped bell; no lamp hangs from thin air | how a kill feels |
+| `tests/graphics-960.test.js` | shader names, numbers and geometry of the 960 pass | that a shader compiles: `node tools/dev/glsl-check.mjs [ID]` does that, without a browser |
+| `tests/lightfield.test.js` | the baked light is this map's and up to date; 14 s of the real view through a toll give no broken number | frame rate |
+| `tests/smash.test.js` | props, boats, decor, loot and bullet holes | speed when much breaks at once |
+| `tests/bugreport.test.js`, `tests/owner-reports-1222.test.js` | the F9 report and its inbox; the owner's first reports stay fixed | |
+| `node tools/dev/difficulty-ratio.mjs` | how hard Normal and Hard are against Easy, for a robot that dodges | how hard they are for a person: read the owner's `-play` records in `D:\Doom_bugs` |
+
+Last full run of the suite, 2026-12-23: 1,943 pass, one known failure, C2M27 Fault Line (its second bridge can sink under someone on its last step, and there is no way up). Every map's browser evidence is stale: AGENT_VERIFIED 0 of 68.
+
 ## Results (see validation/*.json for the source)
 | area | result |
 |---|---|

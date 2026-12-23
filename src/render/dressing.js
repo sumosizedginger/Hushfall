@@ -85,7 +85,12 @@ const idHash = (s) => {
  * `patch` the level's surface treatment.
  * Returns { meshes, count }.
  */
-export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch = null, wallTop = null }) {
+/** the corners of one of trims.js's boxes: five faces */
+const BOX = 30;
+export function buildDressing(
+  map,
+  { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch = null, wallTop = null, busy = null, decor = null },
+) {
   const S = map.cell,
     seed = idHash(map.id),
     D = DRESS,
@@ -119,6 +124,7 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
           nk = kind(nx, nz);
         if (k !== 'wall' || panels.has(cx + ',' + cz) || !human.has(skinOf(cx, cz)) || sector(nx, nz) || standing.has(nx + ',' + nz)) continue;
         if (nk !== 'floor' && nk !== 'outdoor') continue;
+        if (busy?.has(cx + ',' + cz)) continue; // a window is there (quayworks.js)
         // the faces on either side must be wall of the same run (a piece never hangs off a corner)
         const sx = alongX ? 1 : 0,
           sz = alongX ? 0 : 1;
@@ -130,6 +136,9 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
           mx = o[0] + (t[0] * S) / 2 + n[0] * 0.1,
           mz = o[1] + (t[1] * S) / 2 + n[1] * 0.1;
         if (!clearOf(mx, mz)) continue;
+        // what can be broken (decor.js): which boxes of the shared meshes are this piece's
+        const from = decor && Object.entries(q).map(([k, qq]) => [k, qq.idx.length]);
+        let what = null;
         const f = fl(nx, nz),
           top = nk === 'floor' ? ce(nx, nz) : f + 4,
           u0 = D.margin,
@@ -165,6 +174,7 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
             }
             q.bracket.box(o, t, n, S * 0.38 - 0.09, S * 0.62 + 0.09, D.vpipe.d + 0.04, f + 1.25, f + 1.5, S, f); // a valve box across them
           } else if (pick < 0.66) {
+            what = 'shelf';
             // shelving: two or three shelves on uprights, and what was left on them
             const ys = D.shelf.ys.filter((y) => f + y + 0.35 < top);
             // the uprights
@@ -174,6 +184,7 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
               if (r(90 + k) < 0.85) things(f + y + D.shelf.t, k * 100);
             });
           } else if (pick < 0.82) {
+            what = 'cabinet';
             // a low cabinet against the wall, its doors, and things on its top
             const ch = D.cabinet.h[0] + r(70) * (D.cabinet.h[1] - D.cabinet.h[0]);
             q.wood.box(o, t, n, u0, u1, D.cabinet.d, f - 0.02, f + ch, S, f);
@@ -182,6 +193,7 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
             for (const u of [S / 2 - 0.12, S / 2 + 0.08]) q.tin.box(o, t, n, u, u + 0.04, D.cabinet.d + 0.015, f + ch * 0.55, f + ch * 0.55 + 0.04, S, f);
             things(f + ch, 300);
           } else {
+            what = 'board';
             // a notice board with papers pinned to it
             const B = D.board;
             q.cork.box(o, t, n, u0, u1, B.d, f + B.y0, f + B.y1, S, f);
@@ -200,17 +212,26 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
             return false;
           })(); // life rings only where there is water to throw one into
           if (wet && pick < 0.5) {
+            what = 'ring';
             rings.push({ c: [o[0] + (t[0] * S) / 2 + n[0] * (D.ring.tube + 0.02), f + D.ring.y, o[1] + (t[1] * S) / 2 + n[1] * (D.ring.tube + 0.02)], n });
             q.bracket.box(o, t, n, S / 2 - 0.04, S / 2 + 0.04, 0.06, f + D.ring.y + D.ring.r - 0.04, f + D.ring.y + D.ring.r + 0.08, S, f);
           } else if (pick < (wet ? 0.78 : 0.6)) {
             q.bracket.box(o, t, n, S / 2 - 0.03, S / 2 + 0.03, 0.14, f + D.hook.y, f + D.hook.y + 0.05, S, f);
+            what = 'coil';
             ropes.push({ c: [o[0] + (t[0] * S) / 2 + n[0] * 0.08, f + D.hook.y - 0.28, o[1] + (t[1] * S) / 2 + n[1] * 0.08], n });
           } else {
+            what = 'notice';
             q.paper.box(o, t, n, u0 + 0.3, u1 - 0.3, 0.02, f + 1.3, f + 1.75, S, f);
             q.bracket.box(o, t, n, u0 + 0.28, u1 - 0.28, 0.01, f + 1.74, f + 1.78, S, f);
           }
         }
         count++;
+        if (decor && what) {
+          const id = decor.add(what, { n });
+          for (const [k, i0] of from) for (let i = i0; i < q[k].idx.length; i += BOX) q[k].parts.push({ prop: id, start: i, count: BOX });
+          if (what === 'ring') rings.at(-1).id = id;
+          if (what === 'coil') ropes.at(-1).id = id;
+        }
       }
   }
   const out = [],
@@ -233,7 +254,11 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
   };
   for (const [name, qq] of Object.entries(q)) {
     if (qq.empty) continue;
-    const m = new THREE.Mesh(qq.geometry(), mats[name]);
+    const m = new THREE.Mesh(qq.parts.length ? qq.geometry().toNonIndexed() : qq.geometry(), mats[name]);
+    if (qq.parts.length) {
+      m.userData.parts = qq.parts;
+      m.material.side = THREE.DoubleSide; // (a board that lies on its face shows its back)
+    }
     m.userData.trim = 'dressing';
     out.push(m);
   }
@@ -243,11 +268,17 @@ export function buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels,
       const g = new THREE.TorusGeometry(r, tube, 6, 16);
       g.rotateY(Math.atan2(n[0], n[1]));
       g.translate(c[0], c[1], c[2]);
-      return g;
+      return list[0].id ? g.toNonIndexed() : g;
     });
     const g = mergeGeometries(geos);
     geos.forEach((x) => x.dispose());
     const m = new THREE.Mesh(g, lam(color));
+    if (list[0].id)
+      m.userData.parts = list.map(({ id }, i) => ({
+        prop: id,
+        start: (i * g.attributes.position.count) / list.length,
+        count: g.attributes.position.count / list.length,
+      }));
     m.userData.trim = 'dressing';
     out.push(m);
   };

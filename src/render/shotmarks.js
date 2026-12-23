@@ -1,0 +1,101 @@
+// From what the simulation says about a shot (the points its pellets stopped at) to holes in the world: each is traced along its own line from the eye
+// to the face it met (surfgrid.js) and cut there (bulletholes.js). Doors, pods, lifts and lamps move, so they take none. Render only.
+import { PROPS, WALL_SKINS } from '../engine/defs.js';
+import { surfaceAt } from '../engine/surfaces.js';
+import { BulletHoles } from './bulletholes.js';
+import { SurfaceGrid, propOf } from './surfgrid.js';
+import { DECOR } from './decor.js';
+
+const SIZE = { harpoon: 1.7, rivet: 0.8, carbine: 1, scattergun: 1 };
+
+export class ShotMarks {
+  constructor(scene, lvl, map, rnd) {
+    this.map = map;
+    this.rnd = rnd;
+    this.panes = !!lvl.works; // (lit glass is the only unlit thing in a wall of a level with set pieces)
+    const moving = new Set();
+    for (const m of [lvl.doorViews, lvl.podViews, lvl.switchViews]) for (const v of m?.values?.() ?? []) moving.add(v.group ?? v);
+    for (const v of Object.values(lvl.sectorViews ?? {})) moving.add(v.group ?? v);
+    if (lvl.works?.live) moving.add(lvl.works.live);
+    const meshes = [],
+      walk = (o) => {
+        if (moving.has(o) || o.userData.swing || o.visible === false) return;
+        const m = o.material;
+        if (o.isMesh && !o.isInstancedMesh && !Array.isArray(m) && !m.transparent && !m.isShaderMaterial && o.geometry.attributes.position) meshes.push(o);
+        o.children.forEach(walk);
+      };
+    walk(lvl.group);
+    this.grid = new SurfaceGrid(meshes, map.w * map.cell, map.h * map.cell);
+    this.items = lvl.decor?.items ?? null; // what the simulation does not know of (decor.js)
+    this.lamps = null; // (a, b) => the lamp on the way; decor.js sets it
+    this.holes = new BulletHoles(lvl.field);
+    scene.add(this.holes.mesh);
+  }
+  /** what owns the face a trace met: a prop's number, a drawn thing's name, or null */
+  owner(h) {
+    return propOf(h.mesh, h.vert);
+  }
+  /** cut one where the line from the eye through `pt` meets a face, from `back` metres before it to `on` past it; the hit, or null */
+  cut(eye, pt, size, back = 1.2, on = 0.4) {
+    const d = [pt[0] - eye.x, pt[1] - eye.y, pt[2] - eye.z],
+      L = Math.hypot(...d);
+    if (L < 0.2) return null;
+    // a sign, a lamp or a bone in the way takes the shot, though the simulation let it by
+    const lamp = this.lamps?.([eye.x, eye.y, eye.z], pt);
+    const h = this.grid.hit(
+      [eye.x, eye.y, eye.z],
+      d.map((q) => q / L),
+      this.items?.size ? 0.2 : Math.max(0.2, L - back),
+      L + on,
+    );
+    if (lamp && (!h || lamp.t * L < h.t)) return { lamp: lamp.it.id, pos: pt.map((v, i) => [eye.x, eye.y, eye.z][i] + d[i] * lamp.t), d };
+    if (!h) return null;
+    const { map } = this,
+      [x, y, z] = h.pos.map((q, i) => q - h.n[i] * 0.12),
+      wall = map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)) === 'wall',
+      prop = propOf(h.mesh, h.vert),
+      named = typeof prop === 'string',
+      post =
+        prop != null
+          ? named
+            ? null
+            : map.props[prop]
+          : wall
+            ? null
+            : map.props.find((p) => PROPS[p.kind].radius > 0 && Math.hypot(p.x - x, p.z - z) < PROPS[p.kind].radius + 0.2);
+    const up = y > map.floor(Math.floor(x / map.cell), Math.floor(z / map.cell)) + 0.05,
+      family = named
+        ? (DECOR[this.items?.get(prop)?.kind]?.family ?? 'wood')
+        : this.panes && wall && h.mesh.material.isMeshBasicMaterial
+          ? 'glass'
+          : surfaceAt(map, x, y, z, up ? post : null);
+    if (family === 'water') return null;
+    const brick = family === 'stone' && wall && /brick/.test(WALL_SKINS[map.tile(Math.floor(x / map.cell), Math.floor(z / map.cell))] ?? '');
+    this.holes.add(
+      h.pos,
+      h.n,
+      brick ? 'brick' : family,
+      this.rnd,
+      size * (prop != null ? 0.75 : 1),
+      prop != null ? { prop, mesh: h.mesh, vert: h.vert } : null,
+    );
+    h.owner = prop;
+    h.d = d;
+    return h;
+  }
+  /** a volley; returns what it met of the things the simulation does not know: [{ id, pos, d }] */
+  shot(e, eye) {
+    const met = [];
+    for (const pt of e.air ? [...e.pts, ...e.air] : e.pts) {
+      const h = this.cut(eye, pt, (SIZE[e.weapon] ?? 1) * (0.85 + 0.4 * this.rnd()));
+      if (!h) continue;
+      const id = h.lamp ?? h.owner;
+      if (this.items?.has(id)) met.push({ id, pos: h.pos, d: h.d });
+    }
+    return met;
+  }
+  /** a burst against a wall blows a real bite out of it */
+  blast(e, eye) {
+    this.cut(eye, [e.x, e.y, e.z], 2.6 + 0.5 * (e.r ?? 3.4), 0.7, 0.7);
+  }
+}

@@ -1,10 +1,11 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 12,
+ "version": 16,
  "name": "Marrow Quay",
  "objective": "Reach the ferry",
- "cellSize": 2,
+ "smash": true,
+  "cellSize": 2,
  "ceilingHeight": 3.6,
  "atmosphere": {
   "fog": "#3a2c4a",
@@ -44,7 +45,7 @@
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppppppp~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppppppp~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppppppp~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~BBBBB~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
  "doors": [
@@ -119,15 +120,6 @@
    "type": "player",
    "at": [
     4,
-    16
-   ],
-   "facing": "east"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    15,
     16
    ],
    "facing": "east"
@@ -253,45 +245,6 @@
    ]
   },
   {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    21,
-    12
-   ],
-   "facing": "west",
-   "group": "yard"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    25,
-    6
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    29,
-    21
-   ],
-   "facing": "west",
-   "group": "yard"
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [
-    29,
-    23
-   ],
-   "facing": "north",
-   "group": "yard"
-  },
-  {
    "type": "pickup",
    "kind": "health_small",
    "at": [
@@ -377,7 +330,8 @@
    "at": [
     19,
     23
-   ]
+   ],
+   "yaw": 3.14
   },
   {
    "type": "prop",
@@ -385,7 +339,8 @@
    "at": [
     23,
     23
-   ]
+   ],
+   "yaw": 3.14
   },
   {
    "type": "prop",
@@ -393,7 +348,8 @@
    "at": [
     27,
     22
-   ]
+   ],
+   "yaw": 3.14
   },
   {
    "type": "prop",
@@ -444,28 +400,6 @@
    ]
   },
   {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [
-    19,
-    3
-   ],
-   "facing": "south",
-   "group": "shed",
-   "sight": 9
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [
-    26,
-    3
-   ],
-   "facing": "south",
-   "group": "shed",
-   "sight": 9
-  },
-  {
    "type": "prop",
    "kind": "lamp",
    "at": [
@@ -498,60 +432,6 @@
     27,
     4
    ]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    40,
-    16
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    44,
-    18
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    38,
-    10
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [
-    43,
-    9
-   ],
-   "facing": "south"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [
-    44,
-    25
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [
-    36,
-    24
-   ],
-   "facing": "east"
   },
   {
    "type": "pickup",
@@ -628,22 +508,6 @@
     24
    ],
    "tint": "teal"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [
-    41,
-    10
-   ]
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [
-    37,
-    25
-   ]
   },
   {
    "type": "prop",
@@ -724,34 +588,6 @@
     2,
     23
    ]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [
-    31,
-    16
-   ],
-   "facing": "west",
-   "group": "yard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [
-    45,
-    15
-   ],
-   "facing": "west"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [
-    45,
-    23
-   ],
-   "facing": "west"
   },
   {
    "type": "prop",
@@ -867,31 +703,207 @@
   },
   {
    "type": "enemy",
-   "kind": "gaunt",
+   "kind": "tollbearer",
    "at": [
     21,
-    17
+    12
    ],
-   "facing": -1.571,
-   "skill": "hard"
+   "facing": "west",
+   "group": "yard"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [
+    29,
+    21
+   ],
+   "facing": "west",
+   "group": "yard"
   },
   {
    "type": "enemy",
    "kind": "bellhand",
    "at": [
-    28,
-    18
+    31,
+    16
    ],
-   "facing": 3.142,
+   "facing": "west",
+   "group": "yard"
+  },
+  {
+   "type": "enemy",
+   "kind": "gaunt",
+   "at": [
+    29,
+    23
+   ],
+   "facing": "north",
+   "group": "yard"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [
+    39,
+    24
+   ],
+   "facing": "east",
    "skill": "hard"
+  },
+  {
+   "type": "enemy",
+   "kind": "gaunt",
+   "at": [
+    19,
+    3
+   ],
+   "facing": "south",
+   "group": "shed",
+   "sight": 9
+  },
+  {
+   "type": "enemy",
+   "kind": "gaunt",
+   "at": [
+    26,
+    3
+   ],
+   "facing": "south",
+   "group": "shed",
+   "sight": 9
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [
+    40,
+    16
+   ],
+   "facing": "west"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [
+    41,
+    20
+   ],
+   "facing": "west"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [
+    45,
+    23
+   ],
+   "facing": "west"
+  },
+  {
+   "type": "enemy",
+   "kind": "gaunt",
+   "at": [
+    43,
+    9
+   ],
+   "facing": "south"
+  },
+  {
+   "type": "enemy",
+   "kind": "gaunt",
+   "at": [
+    36,
+    19
+   ],
+   "facing": "west"
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [
-    36,
+    17,
+    16
+   ],
+   "hatch": "tollbearer",
+   "stalk": "n"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    18,
+    21
+   ],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    27,
+    14
+   ],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    22,
+    24
+   ],
+   "hatch": "tollbearer",
+   "stalk": "s"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    30,
     12
-   ]
+   ],
+   "hatch": "tollbearer",
+   "stalk": "e"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    25,
+    20
+   ],
+   "hatch": "bellhand",
+   "stalk": "s"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    18,
+    5
+   ],
+   "hatch": "gaunt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    27,
+    6
+   ],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    23,
+    3
+   ],
+   "hatch": "bellhand"
   },
   {
    "type": "prop",
@@ -899,6 +911,224 @@
    "at": [
     44,
     12
+   ],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    36,
+    12
+   ],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    41,
+    10
+   ],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    45,
+    16
+   ],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    37,
+    25
+   ],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    44,
+    25
+   ],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    36,
+    22
+   ],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    38,
+    14
+   ],
+   "torn": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [
+    42,
+    22
+   ],
+   "torn": true
+  },
+  {
+   "type": "prop",
+   "kind": "pew",
+   "at": [
+    40,
+    14
+   ],
+   "yaw": 0
+  },
+  {
+   "type": "prop",
+   "kind": "pew",
+   "at": [
+    40,
+    18
+   ],
+   "yaw": 3.141592653589793
+  },
+  {
+   "type": "prop",
+   "kind": "pew",
+   "at": [
+    44,
+    18
+   ],
+   "yaw": -1.5707963267948966
+  },
+  {
+   "type": "prop",
+   "kind": "cart",
+   "at": [
+    36,
+    20
+   ],
+   "yaw": 0.5
+  },
+  {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [
+    36,
+    8
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [
+    39,
+    8
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [
+    42,
+    8
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "cradle",
+   "at": [
+    38,
+    11
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "cart",
+   "at": [
+    44,
+    8
+   ],
+   "yaw": 1.2
+  },
+  {
+   "type": "prop",
+   "kind": "sack",
+   "at": [
+    35,
+    12
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "sack",
+   "at": [
+    43,
+    8
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "pew",
+   "at": [
+    39,
+    22
+   ],
+   "yaw": 0
+  },
+  {
+   "type": "prop",
+   "kind": "cart",
+   "at": [
+    42,
+    27
+   ],
+   "yaw": 0.2
+  },
+  {
+   "type": "prop",
+   "kind": "sack",
+   "at": [
+    41,
+    27
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "rope",
+   "at": [
+    36,
+    26
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [
+    37,
+    27
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [
+    41,
+    26
    ]
   }
  ],
@@ -930,17 +1160,76 @@
   {
    "kind": "crane",
    "at": [
-    16,
-    6
-   ]
+    12.4,
+    7.2
+   ],
+   "yaw": -2.5
   },
   {
    "kind": "gantry",
    "at": [
-    31,
-    27.5
+    32.6,
+    27.2
    ],
-   "yaw": 1.4
+   "yaw": 3
+  },
+  {
+   "kind": "ferry",
+   "at": [
+    39,
+    31.7
+   ]
+  },
+  {
+   "kind": "town",
+   "at": [
+    59,
+    17
+   ],
+   "yaw": -1.5708,
+   "w": 96,
+   "rows": 4,
+   "seed": 11,
+   "rise": 5.5
+  },
+  {
+   "kind": "town",
+   "at": [
+    18,
+    -13
+   ],
+   "yaw": 0,
+   "w": 92,
+   "rows": 3,
+   "seed": 23,
+   "rise": 5
+  },
+  {
+   "kind": "lighthouse",
+   "at": [
+    9,
+    58
+   ]
+  },
+  {
+   "kind": "sign",
+   "at": [
+    37.9,
+    18.3
+   ],
+   "yaw": 1.5707963267948966,
+   "text": "FERRY >",
+   "back": "< FERRY"
+  },
+  {
+   "kind": "sign",
+   "at": [
+    39,
+    26.7
+   ],
+   "yaw": 0,
+   "text": "FERRY",
+   "back": "FERRY"
   }
  ],
  "par": {
@@ -1024,7 +1313,7 @@
    ],
    "radius": 2.5,
    "speaker": "SIGNAL HOUSE",
-   "text": "Ferry's dead in the water. Come up through Customs Hall to the Signal House: its mains are down and I'm on the battery set at the lighthouse. I keep the lamp lit."
+   "text": "Ferry's dead in the water. Cross her deck, come up through Customs Hall to the Signal House: its mains are down and I'm on the battery set at the lighthouse. I keep the lamp lit."
   },
   {
    "id": "net-loft",
@@ -1055,27 +1344,6 @@
    "radius": 3,
    "speaker": "INES",
    "text": "That back wall's cracked right through. One good shot would bring it down."
-  },
-  {
-   "id": "bell-rung",
-   "at": [
-    0,
-    0
-   ],
-   "radius": 0.1,
-   "speaker": "INES",
-   "text": "Rang it. Rang it for the whole damned yard.",
-   "unless": "fell:bell"
-  },
-  {
-   "id": "bell-down",
-   "at": [
-    0,
-    0
-   ],
-   "radius": 0.1,
-   "speaker": "INES",
-   "text": "There. Listen to that."
   }
  ],
  "decals": [
@@ -1109,110 +1377,11 @@
   }
  ],
  "drops": {
-  "scale": 1.5
+  "scale": 1.5,
+  "hard": 1.3
  },
  "groups": [],
  "triggers": [
-  {
-   "id": "amb-dropin-1",
-   "when": "enter",
-   "at": [
-    25,
-    22
-   ],
-   "radius": 2,
-   "do": [
-    {
-     "sound": "creak"
-    },
-    {
-     "shake": 0.8
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       25,
-       14
-      ],
-      "group": "amb-dropin-1",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       17,
-       22
-      ],
-      "group": "amb-dropin-1",
-      "facing": "south",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "arrive",
-   "when": "time:2",
-   "do": [
-    {
-     "toll": "bell"
-    },
-    {
-     "shake": 0.6
-    },
-    {
-     "lights": 0.4
-    },
-    {
-     "gaze": {
-      "target": "bell",
-      "group": "yard"
-     }
-    }
-   ]
-  },
-  {
-   "id": "arrive-lit",
-   "when": "after:arrive:1.6",
-   "do": [
-    {
-     "lights": 1
-    }
-   ]
-  },
-  {
-   "id": "gun-toll",
-   "when": [
-    "enter",
-    "not:fell:bell"
-   ],
-   "at": [
-    22,
-    6
-   ],
-   "radius": 0.9,
-   "do": [
-    {
-     "toll": "bell"
-    },
-    {
-     "gaze": {
-      "target": "bell",
-      "group": "yard"
-     }
-    },
-    {
-     "shake": 0.6
-    },
-    {
-     "lights": 0.5
-    }
-   ]
-  },
   {
    "id": "gun",
    "when": "enter",
@@ -1228,15 +1397,6 @@
    ]
   },
   {
-   "id": "gun-lit",
-   "when": "after:gun-toll:1.6",
-   "do": [
-    {
-     "lights": 1
-    }
-   ]
-  },
-  {
    "id": "yard-in",
    "when": "enter",
    "at": [
@@ -1247,249 +1407,6 @@
    "do": [
     {
      "wake": "yard"
-    }
-   ]
-  },
-  {
-   "id": "toll-2",
-   "when": [
-    "after:yard-in:12",
-    "not:fell:bell"
-   ],
-   "do": [
-    {
-     "toll": "bell"
-    },
-    {
-     "shake": 0.6
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       17,
-       11
-      ],
-      "group": "yard",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "at": [
-       19,
-       24
-      ],
-      "group": "yard",
-      "facing": "north",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "toll-3",
-   "when": [
-    "after:yard-in:28",
-    "not:fell:bell"
-   ],
-   "do": [
-    {
-     "toll": "bell"
-    },
-    {
-     "shake": 0.6
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       29,
-       24
-      ],
-      "group": "yard",
-      "facing": "north",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "at": [
-       31,
-       11
-      ],
-      "group": "yard",
-      "facing": "south",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "bell-key-toll",
-   "when": [
-    "key:brass",
-    "not:fell:bell"
-   ],
-   "do": [
-    {
-     "toll": "bell"
-    },
-    {
-     "shake": 0.6
-    },
-    {
-     "lights": 0.55
-    }
-   ]
-  },
-  {
-   "id": "bell-key",
-   "when": "key:brass",
-   "do": [
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "at": [
-       41,
-       11
-      ],
-      "group": "pods",
-      "facing": "west",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       43,
-       12
-      ],
-      "group": "pods",
-      "facing": "west",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "at": [
-       35,
-       20
-      ],
-      "group": "crowd",
-      "facing": "north",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "tollbearer",
-      "at": [
-       41,
-       20
-      ],
-      "group": "crowd",
-      "facing": "north",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "bellhand",
-      "at": [
-       38,
-       24
-      ],
-      "group": "crowd",
-      "facing": "north",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "crack",
-   "when": "hits:bell:1",
-   "do": [
-    {
-     "shake": 1.2
-    },
-    {
-     "wake": "yard"
-    },
-    {
-     "message": "bell-rung"
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       17,
-       22
-      ],
-      "group": "yard",
-      "facing": "east",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [
-       31,
-       13
-      ],
-      "group": "yard",
-      "facing": "west",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "fell",
-   "when": "fell:bell",
-   "do": [
-    {
-     "shake": 1.6
-    },
-    {
-     "stagger": 3
-    }
-   ]
-  },
-  {
-   "id": "landed",
-   "when": "after:fell:1.4",
-   "do": [
-    {
-     "shake": 3
-    },
-    {
-     "sound": "great_land"
-    },
-    {
-     "lights": 0.8
-    }
-   ]
-  },
-  {
-   "id": "after-bell",
-   "when": [
-    "fell:bell",
-    "dead:yard"
-   ],
-   "do": [
-    {
-     "hush": true
-    },
-    {
-     "message": "bell-down"
     }
    ]
   }
@@ -1538,8 +1455,13 @@
     0
    ],
    "y": 19,
-   "r": 2.9,
-   "hits": 2
+   "r": 2.9
   }
- ]
+ ],
+ "bell": {
+  "first": [
+   17,
+   16
+  ]
+ }
 }

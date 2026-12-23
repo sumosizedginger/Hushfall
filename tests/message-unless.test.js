@@ -141,7 +141,6 @@ test('every shipped message with unless is held once its condition holds (a worl
     for (const c of conds) {
       if (c.startsWith('msg:')) w.messagesSeen.push(c.slice(4));
       else if (c.startsWith('key:')) w.player.keys.push(c.slice(4));
-      else if (c.startsWith('fell:')) w.targets[c.slice(5)].fell = 0;
     }
     assert.equal(conditionMet(w, { when: terms[0] }), true, `${id}: ${m.id}: the condition can be met`);
     const at = standNear(w, m)[0];

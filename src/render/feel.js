@@ -2,9 +2,33 @@
 // fails.
 export const GUN_FEEL = {
   flare: { recoil: 1, recover: 4.5, flash: 0.07, shake: 0.2, shakeT: 0.14, light: 1, fire: 0xffa848, muzzle: 0xff9040, casing: null },
-  scattergun: { recoil: 1.6, recover: 3.2, flash: 0.09, shake: 0.3, shakeT: 0.3, light: 1.25, fire: 0xffb060, muzzle: 0xffc070, casing: 'shell', casingAt: 0.45, pump: true },
+  scattergun: {
+    recoil: 1.6,
+    recover: 3.2,
+    flash: 0.09,
+    shake: 0.3,
+    shakeT: 0.3,
+    light: 1.25,
+    fire: 0xffb060,
+    muzzle: 0xffc070,
+    casing: 'shell',
+    casingAt: 0.45,
+    pump: true,
+  },
   rivet: { recoil: 0.35, recover: 7, flash: 0.045, shake: 0.05, shakeT: 0.14, light: 0.6, fire: 0xffa848, muzzle: 0xffe090, casing: 'pin', spin: true },
-  harpoon: { recoil: 2.2, recover: 2.6, flash: 0.07, shake: 0.42, shakeT: 0.3, light: 0.9, fire: 0xcffff0, muzzle: 0xcffff0, casing: null, pump: true, spin: true },
+  harpoon: {
+    recoil: 2.2,
+    recover: 2.6,
+    flash: 0.07,
+    shake: 0.42,
+    shakeT: 0.3,
+    light: 0.9,
+    fire: 0xcffff0,
+    muzzle: 0xcffff0,
+    casing: null,
+    pump: true,
+    spin: true,
+  },
   arc: { recoil: 0.15, recover: 6, flash: 0.07, shake: 0.06, shakeT: 0.14, light: 0.5, fire: 0x6ffff0, muzzle: 0x6ffff0, casing: null },
   carbine: { recoil: 0.5, recover: 7, flash: 0.04, shake: 0.08, shakeT: 0.14, light: 0.6, fire: 0xffa848, muzzle: 0xffd090, casing: 'case' },
   linethrower: { recoil: 2.6, recover: 2.8, flash: 0.1, shake: 0.55, shakeT: 0.3, light: 1.25, fire: 0xffa848, muzzle: 0xff9030, casing: null, spin: true },
@@ -75,6 +99,31 @@ export function flinchAt(t, strength) {
   return strength * (t < FLINCH.rise ? t / FLINCH.rise : (1 - (t - FLINCH.rise) / (FLINCH.fall - FLINCH.rise)) ** 2);
 }
 export const flinchStrength = (amount, maxHp) => Math.min(FLINCH.max, FLINCH.min + (FLINCH.perShare * Math.max(0, amount)) / Math.max(1, maxHp));
+
+/** a hit that took this share of a body's health in one go knocks it off balance (deathpose.js reelPose), unless it is in the middle of a blow: the
+ * tell always stays readable */
+export const REEL = { share: 0.3, rise: 0.06, fall: 0.5 };
+export function reelAt(t) {
+  if (!(t >= 0) || t > REEL.fall) return 0;
+  return t < REEL.rise ? t / REEL.rise : (1 - (t - REEL.rise) / (REEL.fall - REEL.rise)) ** 1.6;
+}
+
+/** how a body goes down: 'thrown' | 'crumple' | 'topple' (deathpose.js), by the gun and how far off it was fired (m) */
+const THROWS = { scattergun: 8, linethrower: 99, mortar: 99, harpoon: 99, mallet: 99, axe: 99 };
+const FOLDS = new Set(['flare', 'rivet', 'carbine', 'arc', 'scattergun', 'chainsaw', 'knife']);
+export function deathStyle(weapon, dist = 99) {
+  if (dist <= (THROWS[weapon] ?? -1)) return 'thrown';
+  return FOLDS.has(weapon) ? 'crumple' : 'topple';
+}
+
+/** (a Chorister drops its own head, which does not ring) */
+/** the bell a dead ringer drops: it lands `land` s after the death, hops twice more (s), lies on its side. The joint it hangs from, by creature */
+export const BELL_DROP = {
+  land: 0.5,
+  hops: [0.26, 0.15],
+  cap: 10,
+  joint: { tollbearer: ['bell', 0.38], bellhand: ['hb', 0.19], chorister: ['head', 0.16, 'silent'] },
+};
 
 /** the turn of the rig that makes a backwards topple fall away from the blow: (dx, dz) is the blow's direction in the world, `yaw` the root's */
 export function fallTurn(dx, dz, yaw) {

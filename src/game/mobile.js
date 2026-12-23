@@ -105,5 +105,14 @@ export function touchUiVisible(setting, caps, lastInput = null) {
   return !!(caps.touch && caps.coarse) || lastInput === 'touch';
 }
 
+/** a key somebody typed: a phone's volume, camera and back buttons also send keydown, and they must not take the on-screen controls away */
+export const isPlayKey = (e) => !!e?.code && e.code !== 'Unidentified' && !/^(Audio|Browser|Media|Launch|Power|Sleep|WakeUp)/.test(e.code);
+
+/**
+ * May the pad take over this frame? `out` = PadDevice.poll's result. After a finger, only a BUTTON hands the game to a pad: some Android phones
+ * report a part of themselves (a fingerprint reader) as a gamepad whose sticks never rest, which hid the thumb controls and fought them.
+ */
+export const padTakesOver = (out, lastInput) => (lastInput === 'touch' ? out.pressed.length > 0 : !!out.active);
+
 /** the pointer lock is for a mouse; a finger (or a script-driven browser) never asks for it */
 export const lockWanted = ({ automated = false, touchUi = false } = {}) => !automated && !touchUi;

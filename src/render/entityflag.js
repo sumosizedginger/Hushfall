@@ -8,6 +8,7 @@
 // creature; GameView.setPlace sets it), so a body
 // reads against a dark wall without being lit like a lamp.
 import * as THREE from 'three';
+import { glintGLSL, GLINT, isLit } from './glint.js';
 
 export const PEACE_ALPHA = 0.3;
 export const ENTITY_ALPHA = '#include <opaque_fragment>\n  gl_FragColor.a = 0.0;';
@@ -16,7 +17,10 @@ export const RIM = { color: { value: new THREE.Color(0xb8cce0) }, k: { value: 0.
 // is pulled toward two flat tones: each pixel's painted value is compared with the creature's own mean (its atlas read at the top mip level, the
 // atlas being the creature's own) and pushed to `dark` or `light` times that mean, over a soft band of +/- `band`; hue is kept. The rim grows by up
 // to `rimGain` over the same range, never past `rimMax`. Hostile and peaceful creatures alike; an unlit (basic) material is untouched.
-export const FAR = Object.freeze({ near: 9, far: 16, dark: 0.6, light: 1.3, band: 0.18, rimGain: 2.0, rimMax: 0.4 });
+export const FAR = Object.freeze({ near: 9, far: 16, dark: 0.6, light: 1.3, band: 0.18, rimGain: 2.0, rimMax: 0.3 });
+// the rim is a drawn line, not a mist: nothing until the surface has turned this far from the eye, all of it a little further (a soft power curve,
+// seen offline on the Cantor's robe the first time the rim ever ran, greyed a quarter of the body)
+export const RIM_EDGE = Object.freeze([0.7, 0.8]);
 const f = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 const RIM_GLSL = `
   #ifdef ENTITY_RIM
@@ -30,7 +34,8 @@ const RIM_GLSL = `
     outgoingLight *= mix(1.0, q, farT);
   }
   #endif
-  { float rimF = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.2); outgoingLight += uRimColor * rimF * min(uRimK * mix(1.0, ${f(FAR.rimGain)}, farT), ${f(FAR.rimMax)}); }
+  ${glintGLSL({ k: GLINT.creature })}
+  { float rimF = smoothstep(${f(RIM_EDGE[0])}, ${f(RIM_EDGE[1])}, 1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0)); outgoingLight += uRimColor * rimF * min(uRimK * mix(1.0, ${f(FAR.rimGain)}, farT), ${f(FAR.rimMax)}); }
   #endif
   #include <opaque_fragment>`;
 
@@ -39,7 +44,7 @@ const RIM_GLSL = `
  * gets the rim when `rim` is set
  */
 export function patchEntityFragment(shader, { alpha = 0, rim = false } = {}) {
-  const lit = rim && shader.fragmentShader.includes('vViewPosition') && shader.fragmentShader.includes('#include <normal_fragment_begin>');
+  const lit = rim && isLit(shader.fragmentShader);
   if (lit) {
     shader.uniforms.uRimColor = RIM.color;
     shader.uniforms.uRimK = RIM.k;

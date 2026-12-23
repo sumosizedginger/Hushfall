@@ -67,7 +67,6 @@ export const FLOOR_FAMILY = {
   floor_deck_a: 'wood',
   floor_dock_a: 'wood',
   floor_tideplank_a: 'wood',
-  cobble_wet_a: 'stone',
   floor_tile_a: 'stone',
   floor_flag_a: 'stone',
   floor_slate_a: 'stone',
@@ -112,6 +111,15 @@ export const FLOOR_FAMILY = {
   floor_loomweave_a: 'organic',
 };
 
+/** what a prop is made of; one that is not here sounds like the floor it stands on */
+const PROP_FAMILY = {
+  ...Object.fromEntries(['crate', 'crate2', 'barrel', 'stall', 'cart', 'pew', 'table', 'shelf'].map((k) => [k, 'wood'])),
+  ...Object.fromEntries(['bollard', 'lamppost', 'lighter', 'vat', 'organ', 'bellnode', 'resonator'].map((k) => [k, 'metal'])),
+  sack: 'soft',
+  rope: 'soft',
+  grave: 'stone',
+};
+
 export const SURFACE_FAMILIES = Object.freeze(['wood', 'stone', 'metal', 'earth', 'soft', 'organic', 'water']);
 
 export const familyOfFloor = (tex) => FLOOR_FAMILY[tex] ?? 'stone';
@@ -120,7 +128,8 @@ export const familyOfWall = (tex) => WALL_FAMILY[tex] ?? 'stone';
 /**
  * the family of what stopped a shot at (x, y, z). The ray stops one step inside a wall, so a wall cell means the wall; otherwise the floor under it
  */
-export function surfaceAt(map, x, y, z) {
+export function surfaceAt(map, x, y, z, prop = null) {
+  if (prop && PROP_FAMILY[prop.kind]) return PROP_FAMILY[prop.kind];
   const cx = Math.floor(x / map.cell),
     cz = Math.floor(z / map.cell),
     k = map.kind(cx, cz);

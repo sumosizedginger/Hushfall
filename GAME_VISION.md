@@ -35,7 +35,7 @@ Elite: Warden-Graft, Cantor Acolyte, Bulwark Shell, Weeping Mother.
 Bosses: Cantor (E1), Graft-Mother (E2), Grand Cantor (E3), Gate Warden (E4), Sub-Cantor, Hive Cantor, Root Bell, plus one TBD.
 
 ## Production targets (PROVISIONAL — revise with evidence)
-Art: wall/floor textures 256x256 source, sprites 128x128, weapon views 256x160, UI illustrations 320x200; painterly, nearest-neighbour final frame at low internal resolution (~480x300).
+Art: wall/floor textures 256x256 source, sprites 128x128, weapon views 256x160, UI illustrations 320x200; painterly, nearest-neighbour final frame at low internal resolution (960 pixels wide by default since 2026-12-22, the owner's choice; it was ~480x300).
 Performance: 60 FPS mainstream desktop browser, one map live at a time.
 Map size (TARGET, not yet achieved): ~10-25 min per main map at first play; enemy placements 30-120 depending on thesis. Secrets vary by map. Measured at Gate 2 (bots, not people): the nine Episode 1 maps hold 16-45 enemies and a perfect bot needs about 70-180 s per main map on normal; every par is a placeholder (2x-8x the bot). Whether a human needs the 10-25 min target is unknown and was NOT demonstrated: the maps are bigger and more varied than Marrow Quay, but nobody has timed a person. Inventory rule (audit A16/R07): each map starts at full health, with the previous map's ammunition and weapons floored at that map's authored loadout, so authored scarcity is a floor on what a campaign player has, not a ceiling.
 

@@ -9,6 +9,7 @@ import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, spawnEnemy, drainEvents, damageEnemy, hashWorld } from '../src/engine/world.js';
 import { runAction } from '../src/engine/script.js';
 import { ENEMIES, HIVE, TICK, LAMP_HOLDS } from '../src/engine/defs.js';
+import { onNormal } from './helpers.js';
 import { BEAT_TICKS, isBeatTick, beatNo, beatPhase, beatGlow, barBeat, onBeatOf } from '../src/engine/hive.js';
 import { unisonMult, groupHpFrac, phaseOf, hpCondition } from '../src/engine/phases.js';
 import { swingAt, targetOf } from '../src/engine/rootbell.js';
@@ -145,7 +146,7 @@ test("hp: a trigger condition on the share of a group's hit points; phases are s
   const H = ENEMIES.hivecantor,
     boss = mk(w, 'hivecantor', 60, 60, { state: 'chase' });
   assert.equal(phaseOf(w, boss, H), null, 'phase one');
-  boss.hp = H.hp * 0.45;
+  boss.hp = onNormal.hp(H.hp) * 0.45;
   assert.equal(phaseOf(w, boss, H), H.phases[0], 'under half: phase two');
   boss.hp = H.hp;
   assert.equal(phaseOf(w, boss, H), H.phases[0], 'it does not go back');
@@ -210,9 +211,9 @@ test('the Resonant: alone it does not ring; with company it rings on every beat,
   };
   assert.deepEqual(rings(0), [], 'alone: no ring');
   const one = rings(1);
-  assert.ok(one.length >= 1 && one[0] === R.base * 2, 'one neighbour: ' + one);
-  assert.equal(rings(3)[0], R.base * 4);
-  assert.equal(rings(9)[0], R.cap, 'the cap');
+  assert.ok(one.length >= 1 && one[0] === onNormal.dmg(R.base * 2), 'one neighbour: ' + one);
+  assert.equal(rings(3)[0], onNormal.dmg(R.base * 4));
+  assert.equal(rings(9)[0], onNormal.dmg(R.cap), 'the cap');
   assert.deepEqual(rings(2, { sleeping: true }), [], 'asleep');
 });
 
@@ -457,7 +458,7 @@ test('rooted spikes: a spike strikes where the player stood a second ago and hur
   w.pulses.length = 0;
   const b = w.player.hp;
   run(w, Math.round((B.spikes.warn + 0.3) / TICK), idle(), false);
-  assert.equal(b - w.player.hp, Math.round(B.spikes.damage), 'standing still: struck');
+  assert.equal(b - w.player.hp, onNormal.dmg(B.spikes.damage), 'standing still: struck');
   w.pulses.length = 0;
   w.spikes = [{ id: 901, x: x0, z: z0, y: w.player.y, age: 0, struck: false }];
   w.player.x = x0 + 4;

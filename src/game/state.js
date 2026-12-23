@@ -69,6 +69,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     hintAt: undefined, // the world time the last lesson (hints.js) was shown: the next waits 20 s of play
     keysAsked: new Set(), // the keys whose locked doors have been tried in this attempt (keymarks.js)
     bug: null, // the open F9 report: { back: where the player was, shot: the picture } (bugmenu.js)
+    body: null, // the player's body after a death, until the next try of that level hangs it in a pod (engine/podbell.js)
     journalFromPause: false, // the Journal was opened from the pause menu: it closes back to it
     journalPins: undefined,
     objectives: [],

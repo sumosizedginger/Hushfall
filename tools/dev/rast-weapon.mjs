@@ -26,6 +26,7 @@ import { makeMortar } from '../../src/render/models_mortar.js';
 import { makeLineThrower } from '../../src/render/models_rocket.js';
 import { makeFork } from '../../src/render/models_fork.js';
 import { weaponPose, HIP, swingTimes, swingPhase, meleePose } from '../../src/render/weapon-pose.js';
+import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 import { MELEE_MAKERS } from '../../src/render/models_melee.js';
 
 const args = process.argv.slice(2),
@@ -176,7 +177,8 @@ function render(name) {
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.5),
       k = Math.max(0, n.dot(KEY)) * 1.6;
     const em = mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : [0, 0, 0];
-    return [0, 1, 2].map((c) => Math.min(1, tex[c] * (hemi[c] * 0.5 + [KEYC.r, KEYC.g, KEYC.b][c] * k * 0.45) + em[c]));
+    const lit = [0, 1, 2].map((c) => Math.min(1, tex[c] * (hemi[c] * 0.5 + [KEYC.r, KEYC.g, KEYC.b][c] * k * 0.45) + em[c]));
+    return process.argv.includes('--glint=0') ? lit : glintAt(lit, tex, [n.x, n.y, n.z], [0, 0, 1], { k: GLINT.gun, steel: true }).map((x) => Math.min(1, x));
   };
   const sx = (x, z) => (0.5 + 0.5 * (x / (-z * tanH * (W / H)))) * W,
     sy = (y, z) => (0.5 - 0.5 * (y / (-z * tanH))) * H;

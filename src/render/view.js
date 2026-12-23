@@ -2,7 +2,16 @@
 // It never mutates the world. Effects (explosions, muzzle flash) are driven by drained sim events.
 import { paletteOf } from './palette.js';
 import { ImpactFx } from './impactfx.js';
-import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts } from './feel.js';
+import { ShotMarks } from './shotmarks.js';
+import { SmashFx } from './smashfx.js';
+import { Decor } from './decor.js';
+import { Sinking } from './sinking.js';
+import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP } from './feel.js';
+import { THROWN } from './deathpose.js';
+import { updatePods, burstPod } from './podview.js';
+import { dressKept } from './keptview.js';
+import { cellSolid } from '../engine/simcore.js';
+import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
 import { updateQuayBell, lookUp } from './quaybell.js';
 import { makeHandLantern, makePickupOil, makePickupCrate } from './models_c2.js';
@@ -21,7 +30,8 @@ import { weaponPose, meleePose, swingPhase, swingCamera, SwingClock, HIP_SCALE }
 import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
 import { markEntity, RIM } from './entityflag.js';
-import { buildLevel } from './levelmesh.js';
+import { buildLevel, WATER_Y } from './levelmesh.js';
+import { RING, answer, ringAt } from './bellring.js';
 import { mergeStatic } from './merge.js';
 import { debrisFloor, spawnGround } from './debris.js';
 import { PostPass, SEP_ON } from './post.js';
@@ -37,6 +47,9 @@ import { makeShield } from './shield.js';
 import { ringGeometry, ringMaterial } from './glowfx.js'; // rings of sound with a leading edge and a trail
 import { graftStage } from './graftstage.js';
 import { makeShadows } from './shadows.js';
+import { patchSky } from './skyseam.js';
+import { makeFire } from './fire.js';
+import { patchGunGlint } from './glint.js';
 import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
 import { Tells, tellOf } from './tells.js'; // ENEMY ACTIONS: the glint of a windup
@@ -54,6 +67,8 @@ import { makeTideView } from './tidefx.js'; // the tide
 import { makeBeltView } from './beltfx.js'; // clocked conveyors
 import { makeChimeView } from './chimefx.js';
 import { inVacuum } from '../engine/airlock.js';
+/** ?proof=0 draws a level without its set pieces and baked light, to compare */
+const PROOF = typeof location === 'undefined' || new URLSearchParams(location.search ?? '').get('proof') !== '0';
 
 // The ten creatures (look redesign L1, design/LOOK_BIBLE.md): models_choir.js, each in its own baked atlas `choir_<kind>`. The Tollbearer's graft
 // GROWS with the episode: an early graft (a small bell) in Episode 1, the great bell from Episode 2 on (render only; the hit volume is the same at
@@ -61,6 +76,10 @@ import { inVacuum } from '../engine/airlock.js';
 const ENEMY_MODELS = Object.fromEntries(
   Object.keys(CHOIR).map((kind) => [kind, (tex, map) => CHOIR[kind](tex[choirAtlasName(kind)], { stage: graftStage(map) })]),
 );
+
+/** the creatures with the three deaths and the reel (deathpose.js) */
+const DIES = new Set(['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton']);
+const ENEMIES_KIND = (w, id) => w.enemies.find((q) => q.id === id)?.kind;
 
 const NEAR = 0.1,
   FAR = 170,
@@ -139,7 +158,23 @@ export const WEAPON_LIGHT = { floor: 0.35 };
  * own muzzle for a moment (fire, a light in the WORLD, not only on the gun); a burst of light where a shot lands on a body; a cold rim of the place's
  * sky round every creature (entityflag.js RIM), weaker where the place is dark
  */
-export const POLISH_LIGHT = { hemi: 0.84, sun: 0.88, lamp: 1.32, fire: 22, fireRange: 11, pop: { r: 0.17, life: 0.11, color: 0xffe2b0 }, rim: [0.1, 0.24] };
+export const POLISH_LIGHT = { hemi: 0.84, sun: 0.88, lamp: 1.32, fire: 22, fireRange: 11, pop: { r: 0.17, life: 0.11, color: 0xffe2b0 }, rim: [0.06, 0.15] };
+/** the oval a fallen body darkens: its middle and half-widths in world metres (a little over the body, never a dot) */
+function lyingOval(body, y) {
+  const b = new THREE.Box3(),
+    v = new THREE.Vector3();
+  body.traverse((o) => {
+    const p = o.isMesh && !o.material?.transparent && o.geometry.attributes.position;
+    if (!p) return;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      if (v.y < y + 0.6) b.expandByPoint(v);
+    }
+  });
+  if (b.isEmpty()) return { x: 0, z: 0, rx: 0, rz: 0 };
+  return { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, rx: ((b.max.x - b.min.x) / 2) * 1.15, rz: ((b.max.z - b.min.z) / 2) * 1.15 };
+}
+
 export class GameView {
   constructor(renderer, tex, map, world) {
     this.renderer = renderer;
@@ -164,7 +199,7 @@ export class GameView {
     this.ambient = map.atmosphere.ambient ?? 1; // dark levels (Signal House) dim the general light: the lamps carry the scene
     this.post = new PostPass(renderer, tex.paper_grain, NEAR, FAR);
     this.setPlace(lookOf(map.atmosphere)); // the place's light and grade
-    const lvl = (this.lvl = buildLevel(map, tex));
+    const lvl = (this.lvl = buildLevel(map, tex, PROOF ? {} : { works: false }));
     scene.add(lvl.group);
     this.sunShadow = setupSunShadow(renderer, sun, lvl.group, map); // design/VISUAL_AWE_PLAN.md A3: the sun casts under open sky
     this.creatureFx = map.entities.some(
@@ -194,7 +229,9 @@ export class GameView {
     }
     this.sky = new THREE.Mesh(
       new THREE.SphereGeometry(150, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-      new THREE.MeshBasicMaterial({ map: tex['sky_' + (map.atmosphere.sky ?? 'dusk')] ?? tex.sky_dusk, side: THREE.BackSide, fog: false, depthWrite: false }),
+      patchSky(
+        new THREE.MeshBasicMaterial({ map: tex['sky_' + (map.atmosphere.sky ?? 'dusk')] ?? tex.sky_dusk, side: THREE.BackSide, fog: false, depthWrite: false }),
+      ),
     );
     this.sky.renderOrder = -1;
     scene.add(this.sky);
@@ -245,6 +282,20 @@ export class GameView {
     scene.add(this.fireLight); // look polish 7: your shot lights the room (a constant light count: it is always there, at 0 between shots)
     this.tells = new Tells(scene);
     this.impacts = new ImpactFx(scene, () => this.rnd());
+    this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
+    this.smash = map.smash ? new SmashFx(lvl, WATER_Y, () => this.rnd()) : null; // crates and casks come apart into their boards
+    this.smash?.sync(world);
+    this.decor = this.smash ? new Decor(lvl, map, this.smash, this.marks) : null; // shelves, signs, lamps: what the simulation does not know of
+    if (this.decor) this.marks.lamps = (a, b) => this.decor.lampOn(a, b);
+    this.sinking = lvl.sinkers?.length
+      ? new Sinking(
+          lvl.sinkers,
+          this.marks,
+          (...a) => this.impacts.burst(...a),
+          () => this.rnd(),
+          WATER_Y,
+        )
+      : null;
     this.casingQ = [];
     this.gore = 'full';
     this.popGeo = new THREE.IcosahedronGeometry(POLISH_LIGHT.pop.r, 1);
@@ -323,6 +374,7 @@ export class GameView {
         if (!o.isMesh) return;
         const m = o.material;
         m.onBeforeCompile = (s) => {
+          patchGunGlint(s);
           s.vertexShader = s.vertexShader.replace('#include <project_vertex>', nearDepth);
         };
         m.customProgramCacheKey = () => 'weapon-depth';
@@ -370,8 +422,6 @@ export class GameView {
     this.stuckGeo = new THREE.CylinderGeometry(0.022, 0.022, 1.0, 6);
     this.stuckMat = new THREE.MeshLambertMaterial({ color: 0xaab8bc, emissive: 0x1a3a38 });
     this.bolts = []; // the harpoon's streak (a thin teal line, 0.22 s) and the bolt it leaves standing in a wall (12 s, the newest 24)
-    this.burnDisc = new THREE.CircleGeometry(1, 24);
-    this.flameGeo = new THREE.ConeGeometry(0.2, 0.75, 6);
     this.burnViews = new Map();
     this.burnLight = new THREE.PointLight(0xff8a30, 0, 14, 2);
     scene.add(this.burnLight);
@@ -445,6 +495,7 @@ export class GameView {
     }
     // every camera motion and flash the settings can calm (render only: the sim is untouched)
     this.comfort = comfortFor({ reducedMotion, headBob, reduceFlashes });
+    this.calm = { reducedMotion, reduceFlashes };
     this.post.uniforms.uOutline.value = outline ? 1 : 0;
     this.post.uniforms.uPaint.value = paint ? 1 : 0;
     this.brightness = brightness;
@@ -536,6 +587,7 @@ export class GameView {
       if (e.type === 'dmg' && !e.killed) this.flinch(e);
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
+      else if (e.type === 'pod_burst') burstPod(this, e);
       if (e.type === 'hurt') {
         const dir = Number.isFinite(e.fx) && Number.isFinite(e.fz),
           p = this.world?.player;
@@ -544,7 +596,8 @@ export class GameView {
         // look polish 10: a blow with a source points at it (hitdir.js) and flushes the edges less // the screen flash follows the size of the hit
         // (hurtflash.js); p.hurt stays sim state
       }
-      for (const spec of decalsForEvent(e, dctx)) this.decals.add(spec); // a hit, a death, a blast, a bullet: the room keeps it
+      // a hit, a death, a blast: the room keeps it (a shot's hole is shotmarks.js's)
+      if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.decals.add(spec);
       if (e.type === 'fire') {
         const F = shotFeel(e.weapon, { charge: e.charge ?? 0, mod: e.mod ?? null, load: e.load ?? null });
         this.recoil = F.recoil;
@@ -565,6 +618,7 @@ export class GameView {
       else if (e.type === 'swing') {
         this.swingAlt = e.kind === 'jab' ? !this.swingAlt : this.swingAlt;
         this.vm.start(e.kind, e.tick * TICK);
+        this.blowAt = this.decor ? { t: 0.13, dmg: e.kind === 'jab' ? 14 : 34 } : null;
       } else if (e.type === 'melee_hit') {
         this.vm.hit(e.kind, e.killed); // the weapon sticks in the body for a moment (the view model only)
         this.hitKick = e.kind === 'heavy' || e.kind === 'axe' || e.kind === 'mallet' ? 1.4 : 0.8;
@@ -729,6 +783,23 @@ export class GameView {
         }
         this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, e.type === 'saw_kick' ? 0.4 : 0.1);
         this.shakeT = Math.max(this.shakeT || 0, 0.12);
+      } else if (e.type === 'shot_marks') {
+        const met = this.marks.shot(e, this.cam.position);
+        if (met.length) this.decor?.shot(e, met);
+      } else if (e.type === 'boat_sink') {
+        this.impacts.burst('wood', e.x, e.y, e.z, 5);
+        this.impacts.burst('water', e.x, WATER_Y, e.z, 6);
+      } else if (e.type === 'prop_hurt' || e.type === 'prop_break') {
+        const loose = this.smash?.handle(this.world, e),
+          gone = e.type === 'prop_break',
+          near = Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 12);
+        if (loose) this.marks.holes.drop(loose);
+        this.impacts.burst('wood', e.x, e.y, e.z, gone ? 5 : 1.5);
+        if (gone) {
+          this.impacts.burst('soft', e.x, e.y, e.z, 5); // the dust of years
+          this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.35 * near);
+          this.shakeT = Math.max(this.shakeT || 0, 0.22);
+        }
       } else if (e.type === 'bolt') this.addBolt(e);
       else if (e.type === 'arc') this.addArc(e);
       else if (e.type === 'impact') {
@@ -741,6 +812,8 @@ export class GameView {
         this.shakeT = Math.max(this.shakeT || 0, 0.2);
       } // a round went by close: a little jolt
       else if (e.type === 'explode') {
+        this.marks.blast(e, this.cam.position);
+        if (e.own) this.decor?.blast(this.world, e);
         this.boomT = 0;
         this.boomK = (e.r ?? 3.4) / 3.4;
         this.boomLight.position.set(e.x, e.y, e.z);
@@ -1031,8 +1104,24 @@ export class GameView {
     }
     this.tex.water_dusk.offset.x += dt * 0.0035;
     this.tex.water_dusk.offset.y += dt * 0.0022; // slow drift of the painted water
-    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK); // swings, cracks, falls
+    if (this.lvl.podViews.size || w.kept) updatePods(this, w, w.time + alpha * TICK);
+    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK); // swings
+    // the bell's ring of light, and the lamps it sets swinging (bellring.js, lightfield.js, quayworks.js)
+    const bell = w.targets?.bell,
+      hung = this.map.targets.find((t) => t.id === 'bell'), // (the world keeps when it rang; the map keeps where it hangs)
+      since = this.lvl.works && bell && hung ? w.time + alpha * TICK - bell.toll : 99;
+    {
+      const R = ringAt(since, this.calm),
+        u = this.post.uniforms;
+      if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
+      u.uRingK.value.set(R.k, R.shake);
+      this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion);
+      this.lvl.works?.update(this.time, this.calm?.reducedMotion);
+      for (const g of this.lvl.glows) g.m.color.setScalar(1 + 2.5 * (R.k > 0 ? answer(since, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
+      if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
+    }
     // the Bell breathes
+    if (this.lvl.beacon) this.lvl.beacon.rotation.y = this.time * 0.35; // the lighthouse turns, one shaft past you every nine seconds
     if (this.lvl.towerGlow) this.lvl.towerGlow.scale.setScalar(1 + 0.18 * Math.sin(this.time * 1.7) + 0.08 * Math.sin(this.time * 4.1));
     // enemies
     this.tells.begin();
@@ -1046,6 +1135,7 @@ export class GameView {
       if (!v) {
         v = ENEMY_MODELS[e.kind](this.tex, this.map);
         if (e.variant && VARIANTS[e.variant]) this.tintRig(v.root, e.variant);
+        if (e.kept) dressKept(v, e.kind, e.kept.gun);
         markEntity(v.root, { hostile: !ENEMIES[e.kind].peaceful });
         this.scene.add(v.root);
         this.enemyViews.set(e.id, v);
@@ -1132,6 +1222,13 @@ export class GameView {
         hitF = h * (Math.sin(yawNow) * v.hitDx + Math.cos(yawNow) * v.hitDz);
         hitS = -h * (Math.cos(yawNow) * v.hitDx - Math.sin(yawNow) * v.hitDz);
       }
+      let reel = 0;
+      if (v.reelT != null) {
+        v.reelT += dt;
+        // never over a blow it has begun: what is coming at you stays readable
+        if (live && !swingOn && (e.lungeT ?? -1) < 0 && (e.chargeT ?? -1) < 0) reel = reelAt(v.reelT);
+        if (v.reelT > REEL.fall) v.reelT = null;
+      }
       const stag = live && !def.node && (e.stunT ?? 0) > 0 ? 0.14 * Math.min(1, e.stunT * 4) * (1 + 0.3 * Math.sin(t * 9)) : 0;
       v.pose({
         t,
@@ -1141,6 +1238,8 @@ export class GameView {
         leanF: mv.lf + hitF - stag,
         leanS: mv.ls + hitS,
         ...(v.fall ? { fall: v.fall } : {}),
+        ...(e.dead > 0 && v.die ? { die: v.die } : {}),
+        ...(reel > 0 ? { reel } : {}),
         ...(swingOn ? { strike: def.attack.windup, dur: def.attack.duration } : {}),
         attack,
         lunge,
@@ -1210,13 +1309,28 @@ export class GameView {
         // stay
       }
     {
-      const discs = [];
+      const discs = [],
+        eye = this.cam.position,
+        close = (x, z) => Math.hypot(x - eye.x, z - eye.z) < 40;
       for (const e of w.enemies) {
         if (e.state === 'dead') continue;
         const v = this.enemyViews.get(e.id),
           def = ENEMIES[e.kind];
         if (v) discs.push({ x: v.root.position.x, y: v.root.position.y, z: v.root.position.z, r: def.radius, fade: def.flying ? 0.55 : 1 });
       }
+      // the fallen: an oval as long and as wide as the body lies, measured once when it has come to rest
+      for (const e of w.enemies) {
+        const v = e.state === 'dead' && this.enemyViews.get(e.id);
+        if (!v) continue;
+        if (!v.frozen || v.gibbed) v.lay = null;
+        else {
+          v.lay ??= lyingOval(v.frozen, e.y ?? 0);
+          if (close(e.x, e.z)) discs.push({ ...v.lay, y: v.root.position.y });
+        }
+      }
+      // what lies about to be picked up: small, and smaller as it bobs up
+      for (const it of w.pickups)
+        if (close(it.x, it.z)) discs.push({ x: it.x, y: it.y ?? 0, z: it.z, r: 0.27, fade: 1 - Math.sin(this.time * 2.2 + it.id) * 0.12 });
       this.shadows.update(discs);
     } // the floor under each creature, its collision radius; a flyer's disc is smaller (it is higher)
     // channel beams (Sexton -> corpse), node links (ring -> Cantor), the shield, tone pulses
@@ -1585,7 +1699,7 @@ export class GameView {
         this.tractor.scale.set(th, len, th);
       } else if (this.tractor) this.tractor.visible = false;
     }
-    // burning ground (the flare cannon's fire, sim state w.burns): a glowing patch, flickering flames, and one light on the nearest patch
+    // burning ground (the flare cannon's fire, sim state w.burns): a bed of embers, tongues of flame (fire.js) and one light on the nearest patch
     {
       const live = new Set();
       let near = null,
@@ -1594,43 +1708,13 @@ export class GameView {
         live.add(b.id);
         let v = this.burnViews.get(b.id);
         if (!v) {
-          const g = new THREE.Group(),
-            dm = new THREE.MeshBasicMaterial({
-              color: b.frost ? 0x8fd0ff : 0xff6a1a,
-              transparent: true,
-              opacity: 0,
-              depthWrite: false,
-              side: THREE.DoubleSide,
-            }),
-            fm = new THREE.MeshBasicMaterial({ color: b.frost ? 0xd8f2ff : 0xff9a2a, transparent: true, opacity: 0.9, depthWrite: false });
-          const disc = new THREE.Mesh(this.burnDisc, dm);
-          disc.rotation.x = -Math.PI / 2;
-          disc.scale.setScalar(b.r);
-          g.add(disc);
-          const flames = [];
-          for (let i = 0; i < 12; i++) {
-            const f = new THREE.Mesh(this.flameGeo, fm),
-              a = this.rnd() * Math.PI * 2,
-              rr = Math.sqrt(this.rnd()) * b.r * 0.85;
-            f.position.set(Math.cos(a) * rr, 0.3, Math.sin(a) * rr);
-            f.userData.seed = this.rnd() * 10;
-            g.add(f);
-            flames.push(f);
-          }
-          g.position.set(b.x, b.y + 0.03, b.z);
-          this.scene.add(g);
-          v = { g, disc, flames, dm, fm };
+          v = makeFire({ r: b.r, frost: !!b.frost, rnd: () => this.rnd() });
+          v.group.position.set(b.x, b.y + 0.03, b.z);
+          this.scene.add(v.group);
           this.burnViews.set(b.id, v);
         }
         const fade = Math.min(1, b.t / 0.7) * Math.min(1, (b.max - b.t) / 0.12 + 0.25);
-        // (b.id is a string: a number is needed here, an opacity of NaN draws BLACK: seen in the first real-game stills) v.fm.opacity = 0.9 * fade;
-        v.dm.opacity = (0.34 + 0.1 * Math.sin(this.time * 11 + b.x)) * fade;
-        for (const f of v.flames) {
-          const k = 0.55 + 0.6 * Math.abs(Math.sin(this.time * 8.5 + f.userData.seed * 3));
-          f.scale.set(1 - 0.25 * k, k * fade + 0.05, 1 - 0.25 * k);
-          f.position.y = 0.28 * k * fade;
-          f.rotation.y = this.time * 1.7 + f.userData.seed;
-        }
+        v.update(this.time, fade);
         const d = Math.hypot(b.x - this.cam.position.x, b.z - this.cam.position.z);
         if (d < nd) {
           nd = d;
@@ -1639,9 +1723,8 @@ export class GameView {
       }
       for (const [id, v] of this.burnViews)
         if (!live.has(id)) {
-          this.scene.remove(v.g);
-          v.dm.dispose();
-          v.fm.dispose();
+          this.scene.remove(v.group);
+          v.dispose();
           this.burnViews.delete(id);
         }
       if (near) this.burnLight.color.setHex(near.b.frost ? 0x9fdcff : 0xff8a30);
@@ -1754,6 +1837,14 @@ export class GameView {
     }
     // debris + explosion light
     this.impacts.update(w, dt);
+    if (this.blowAt && (this.blowAt.t -= dt) <= 0) {
+      this.decor.blow(w.player, this.blowAt.dmg);
+      this.blowAt = null;
+    }
+    this.decor?.fly(w);
+    this.smash?.update(w, dt);
+    this.sinking?.update(w, alpha);
+    this.marks.holes.update(dt);
     for (let i = this.casingQ.length - 1; i >= 0; i--) {
       const c = this.casingQ[i];
       c.t -= dt;
@@ -1795,7 +1886,8 @@ export class GameView {
         (f === 'pod'
           ? b * (0.8 + 0.2 * Math.sin(this.time * 2 + wp.x))
           : b * (0.93 + 0.05 * Math.sin(this.time * 13 + wp.z) + 0.03 * Math.sin(this.time * 31))) *
-        (1 + 0.45 * hiveBeat);
+        (1 + 0.45 * hiveBeat) *
+        (f === 'pod' && since < RING.life + RING.show * 2 ? 1 + 2 * answer(since, Math.hypot(wp.x - hung.x, wp.y - hung.y, wp.z - hung.z)) : 1);
       l.userData.d = wp.distanceToSquared(cp);
     }
     // the sun's shadow map is redrawn a few times a second (doors and lifts move), never every frame (sunshadow.js)
@@ -1972,7 +2064,11 @@ export class GameView {
       dz = en.z - w.player.z,
       d = Math.hypot(dx, dz) || 1,
       stacked = v.hitT != null && v.hitT < FLINCH.rise ? v.hitK : 0;
-    v.hitK = Math.min(FLINCH.max, stacked + flinchStrength(e.amount ?? 0, ENEMIES[en.kind]?.hp ?? 50));
+    const hp = ENEMIES[en.kind]?.hp ?? 50;
+    v.hitK = Math.min(FLINCH.max, stacked + flinchStrength(e.amount ?? 0, hp));
+    v.hitSum = (w.time === v.hitAt ? v.hitSum : 0) + (e.amount ?? 0) / hp; // (a shotgun is several hits on one tick)
+    v.hitAt = w.time;
+    if (v.hitSum >= REEL.share && DIES.has(en.kind) && !(v.reelT < 0.2)) v.reelT = 0;
     v.hitT = 0;
     v.hitDx = dx / d;
     v.hitDz = dz / d;
@@ -1990,7 +2086,15 @@ export class GameView {
       dz = dz0 / d;
     if (!v) return;
     v.hitT = null;
+    v.reelT = null;
     v.fall = fallTurn(dx, dz, v.root.rotation.y);
+    const bell = BELL_DROP.joint[e.kind];
+    if (DIES.has(e.kind)) v.die = this.dieHow(e, d, dx, dz, v.root.rotation.y);
+    if (bell && v.J?.[bell[0]] && !v.bell) {
+      v.root.updateMatrixWorld(true);
+      v.bell = this.impacts.dropBell(w, v.J[bell[0]], bell[1], dx, dz);
+      v.J[bell[0]].scale.setScalar(0.0001); // it is no longer on him
+    }
     if (bursts({ weapon: e.weapon, over: e.over ?? 0, def, gore: this.gore })) {
       const y = v.root.position.y;
       this.impacts.burstBody(v.rig ?? v.root, e.x, y, e.z, dx, dz);
@@ -1999,12 +2103,36 @@ export class GameView {
       v.root.visible = false;
     }
   }
+  /** which of the three deaths, to which side, and how far a thrown body may go before a wall, a door or another floor */
+  dieHow(e, dist, dx, dz, yaw) {
+    const w = this.world,
+      style = deathStyle(e.weapon, dist),
+      en = w.enemies.find((q) => q.id === e.id),
+      S = w.map.cell,
+      y = groundAt(w, e.x, e.z, 0.3);
+    let far = 0;
+    // (the body lies a body's length past its feet)
+    if (style === 'thrown')
+      for (let s = 0.25; s <= THROWN.dist; s += 0.25) {
+        const x = e.x + dx * (s + 1.3),
+          z = e.z + dz * (s + 1.3);
+        if (cellSolid(w, Math.floor(x / S), Math.floor(z / S)) || Math.abs(groundAt(w, e.x + dx * s, e.z + dz * s, 0.3) - y) > 0.05 || en?.lift != null) break;
+        far = s;
+      }
+    return { style, side: e.id % 2 ? 1 : -1, dist: far, lx: Math.cos(yaw) * dx - Math.sin(yaw) * dz, lz: Math.sin(yaw) * dx + Math.cos(yaw) * dz };
+  }
   /** a body stood up again: whatever it was, it is whole */
   revived(e) {
     const v = this.enemyViews.get(e.id);
     if (!v) return;
     v.gibbed = false;
     v.fall = 0;
+    v.die = null;
+    if (v.bell) {
+      this.impacts.takeBell(v.bell);
+      v.J[BELL_DROP.joint[ENEMIES_KIND(this.world, e.id)][0]].scale.setScalar(1);
+      v.bell = null;
+    }
     if (!v.frozen) v.root.visible = true;
   }
   addPop(e) {
@@ -2076,8 +2204,7 @@ export class GameView {
     for (const s of [this.scene, this.weaponScene]) s.traverse(freeMeshes);
     // a sleeping creature's own rig is out of the scene, its frozen copy is not: free both
     for (const v of this.enemyViews.values()) if (!v.root.parent) v.root.traverse(freeMeshes);
-    this.burnDisc.dispose();
-    this.flameGeo.dispose();
+    for (const v of this.burnViews.values()) v.dispose();
     this.moteGeo.dispose();
     this.moteMat.dispose();
     this.emberMat.dispose();

@@ -48,8 +48,11 @@ weapon wheel is the existing `Wheel`; the touch button just presses and releases
 
 ## Only a real phone can answer
 
-- **Performance.** The quality governor (`src/game/quality.js`) steps the pixel width down when frames are slow; the default is 480 px wide and it
-  should help, but no one has measured a phone's frame rate. Check it on one cheap Android and one iPhone.
+- **Performance.** The quality governor (`src/game/quality.js`) steps the pixel width down when frames are slow; the default is 960 px wide since
+  2026-12-22 (it was 480), it may fall to 400, and that should help, but no one has measured a phone's frame rate. Check it on one cheap Android and one iPhone.
+- **The controls themselves (2026-12-22).** The owner's mother could not move or turn on her phone. Two causes found and fixed: a level start asked
+  for the mouse lock before the thumb controls were up, and a phone part that reports itself as a gamepad (or a volume key) could take the controls
+  away. Which one she met is not known, and her phone has not been tried again.
 - **Thumb comfort.** Button positions are a first guess from the layout rules, not from holding a phone. Reach, size, and whether FIRE and the
   look-swipe fight each other (a right thumb that fires cannot also look: the design expects look with the left-over finger or fire with the left)
   are the main unknowns. A second fire button on the stick side is the obvious fix if it is awkward.

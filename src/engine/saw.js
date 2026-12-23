@@ -7,6 +7,7 @@
 import { PLAYER, ENEMIES, NOISE, eyeY } from './defs.js';
 import { emit, damageEnemy, tryMove, rayClear, hitEffects, noise } from './world.js';
 import { hitCylinder } from './hitvolume.js';
+import { hurtProp, propInReach } from './smash.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -106,6 +107,12 @@ function cutTick(w, S, st, p) {
       emit(w, 'enemy_hit', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     }
     emit(w, 'saw_hit', { x: e.x, y: e.y + ed.height * 0.55, z: e.z, killed, hard: !!hard });
+  }
+  const wood = n ? null : propInReach(w, S.reach, S.arc);
+  if (wood) {
+    hurtProp(w, wood.p, S.damage, 'blow', fx, fz);
+    n = 1;
+    near = wood.d;
   }
   st.near = n ? near : 99;
   return n;

@@ -1,5 +1,6 @@
 // The pause screen's information (the owner, 2026-11-04: "we need to put what level they are on ... it needs to be as indepth as all other menus"). PURE: the world and the
 // records in, plain data out (`pauseInfo`), and HTML from the plain data (`pauseWhereHtml`, `pauseInfoHtml`). It only reads the world; nothing here changes the game.
+import { difficultyCopy } from './difficulty.js';
 import { AMMO_LOADS, DIFFICULTY, MODS, PLAYER } from '../engine/defs.js';
 import { rankFor } from '../engine/progress.js';
 import { tally } from './ending.js';
@@ -7,7 +8,6 @@ import { clock, itemsPage, journalLog } from './journal.js';
 import { CHALLENGES, DIFFS } from './profile.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const pct = (v) => `${Math.round(v * 100)}%`;
 const RECENT = 3;
 
 /** where a map sits in the campaign, in words: { campaign, part, place } (a dev map has no slot, and says so) */
@@ -50,7 +50,7 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
     lines: map?.intro?.lines ?? [],
     difficulty: {
       name: diff.name,
-      detail: `Their blows ${pct(diff.enemyDamage)}, their health ${pct(diff.enemyHp)}, ammunition you find ${pct(diff.ammoPickup)}`,
+      detail: difficultyCopy(DIFFICULTY[w.difficulty] ? w.difficulty : 'normal').line,
     },
     objective: w.objective || '',
     run: {

@@ -7,6 +7,7 @@ export const PICKUP_NAMES = {
   health_large: 'Medical satchel',
   ammo_flare: 'Flare shells',
   armor_vest: 'Canvas flak vest',
+  armor_scrap: 'Canvas patch',
   ammo_shell: 'Shotgun shells',
   ammo_rivet: 'Rivets',
   ammo_bolt: 'Harpoon bolts',
@@ -76,7 +77,7 @@ export function pickupTier(kind) {
   const d = Object.hasOwn(PICKUPS, kind) ? PICKUPS[kind] : null;
   if (!d) return null;
   if (d.type === 'weapon' || d.type === 'key' || d.type === 'mod') return 'major';
-  if (d.type === 'armor' || d.type === 'oil' || d.type === 'load' || d.type === 'crate' || (d.type === 'health' && d.amount >= 25)) return 'medium';
+  if ((d.type === 'armor' && d.amount >= 25) || d.type === 'oil' || d.type === 'load' || d.type === 'crate' || (d.type === 'health' && d.amount >= 25)) return 'medium';
   return 'minor';
 }
 const slotLabel = (weapon) => {

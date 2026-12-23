@@ -6,14 +6,14 @@ import { sanitizeMinimap } from './minimap.js';
 import { TOUCH_SETTINGS, sanitizeTouch } from './touch.js';
 
 export const SETTINGS_VERSION = 1;
-export const RESOLUTIONS = [320, 400, 480, 640, 800, 960]; // (960 is the sharp option the owner asked for; 480 stays the default)
+export const RESOLUTIONS = [320, 400, 480, 640, 800, 960]; // (960 is the default since 2026-12-22, the owner's word: faces, hands and brick read)
 export const defaultSettings = () => ({
   version: SETTINGS_VERSION,
   sensitivity: 1,
   masterVolume: 0.8,
   sfxVolume: 1,
   musicVolume: 0.6,
-  internalWidth: 480,
+  internalWidth: 960,
   outline: true,
   paint: true,
   aimToggle: false,

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { SECRET_TELL } from '../src/engine/defs.js';
+import { doorSize } from '../src/render/secretdoor.js';
 import { shippedMap } from './helpers.js';
 
 const tex = new Proxy({}, { get: (o, k) => (o[k] ??= new THREE.Texture()) });
@@ -22,32 +23,31 @@ const bbox = (mesh) => {
   mesh.geometry.computeBoundingBox();
   return mesh.geometry.boundingBox;
 };
-test('the secret panel shows a plain tell on each open side: a bright seam as tall as the panel with halos round it, and a patch of light on the floor; ordinary doors have none', () => {
-  const panel = level.doorViews.get('4,22'),
-    tell = panel.children.filter((c) => c.isMesh && c.material.blending === THREE.AdditiveBlending);
-  assert.equal(tell.length, 1, 'one merged additive mesh rides with the panel');
-  const quads = tell[0].geometry.index.count / 6;
-  assert.equal(quads, 2 * (SECRET_TELL.halo.length + 1), 'a seam and its halos on the hut side and on the loft side');
-  const bb = bbox(tell[0]),
-    span = panel.userData.span + 0.05;
-  assert.ok(Math.abs(bb.max.y - bb.min.y - span) < 1e-6, 'the glow is as tall as the panel: ' + (bb.max.y - bb.min.y));
-  assert.ok(
-    SECRET_TELL.seam >= 0.1 && SECRET_TELL.seamOpacity >= 0.6 && SECRET_TELL.halo.length >= 2 && SECRET_TELL.spill.length >= 2,
-    'a floor under the tell constants: a quiet number cannot creep back in',
-  );
-  const col = tell[0].geometry.getAttribute('color');
-  let top = 0;
-  for (let i = 0; i < col.count; i++) top = Math.max(top, col.getX(i));
-  assert.ok(top >= 0.6 * 1.0 - 1e-6, 'the brightest vertex (the seam) is bright: ' + top);
-  const spill = level.group.children.filter(
-    (c) => c.isMesh && c.material.blending === THREE.AdditiveBlending && c !== tell[0] && bbox(c).max.y - bbox(c).min.y < 1e-6,
-  );
-  assert.equal(spill.length, 2, 'one flat mesh of light on the floor for each secret panel (PT-081: the net loft and the rope store)');
-  assert.equal(
-    spill.reduce((n, m) => n + m.geometry.index.count / 6, 0),
-    4 * SECRET_TELL.spill.length,
-    'each panel lights two sides: the floor in front and the room behind',
-  );
+test('a secret panel is a hidden DOOR on each open side: a slab whose courses do not line up, light leaking out of the gap round it, and a pool of light on the floor; a cracked one has its crack instead; ordinary doors have neither', () => {
+  const glow = (g) => g.children.filter((c) => c.isMesh && c.material.blending === THREE.AdditiveBlending),
+    brightest = (m) => Math.max(...m.geometry.getAttribute('color').array);
+  const hut = level.doorViews.get('4,22'),
+    rope = level.doorViews.get('40,5'),
+    { w, h } = doorSize(hut.userData.span + 0.05);
+  for (const [name, p] of [
+    ['hut', hut],
+    ['rope store', rope],
+  ]) {
+    assert.equal(glow(p).length, 1, name + ': one merged mesh of light rides with the panel');
+    assert.ok(brightest(glow(p)[0]) >= 0.8, name + ': bright enough to find (the owner missed a quiet one)');
+    const bb = bbox(glow(p)[0]);
+    assert.ok(bb.max.y - bb.min.y > 1.8, name + ': as tall as a door: ' + (bb.max.y - bb.min.y));
+  }
+  // the slab: two quads (the dark gap and the door) on each open side, on top of the panel's own wall
+  const quads = (p) => p.children.find((c) => c.material.blending !== THREE.AdditiveBlending).geometry.index.count / 6;
+  assert.equal(quads(hut) - quads(rope), 4, 'a gap and a slab on the hut side and on the loft side');
+  assert.ok(w >= 1.1 && h >= 1.9, 'a person fits through it');
+  assert.ok(SECRET_TELL.slip.every((v) => v > 0.05), 'its courses are out of line with the wall');
+  // the light leaks unevenly (a strip light has one brightness), and every glow ends at nothing
+  const col = [...glow(hut)[0].geometry.getAttribute('color').array].filter((_, i) => i % 3 === 0);
+  assert.ok(new Set(col.map((v) => v.toFixed(2))).size > 10 && Math.min(...col) === 0);
+  const spill = level.group.children.filter((c) => c.isMesh && c.material.blending === THREE.AdditiveBlending && bbox(c).max.y - bbox(c).min.y < 1e-6);
+  assert.equal(spill.length, 2, 'one flat mesh of light on the floor for each secret panel (the net loft and the rope store)');
   const floorY = bbox(spill[0]).min.y;
   assert.ok(floorY > 0 && floorY < 0.2, 'just above the floor: ' + floorY);
   const door = level.doorViews.get('7,19');

@@ -13,7 +13,7 @@
 // light of its own, nothing the light budget counts).
 // Pure in its inputs (a MapData and the textures), deterministic, and cheap: a few merged meshes per map. `TRIMS` holds every size.
 import * as THREE from 'three';
-import { WALL_SKINS, KEYS } from '../engine/defs.js';
+import { SECRET_TELL, WALL_SKINS, KEYS } from '../engine/defs.js';
 import { buildDressing } from './dressing.js';
 import { wallRaise } from './walltops.js';
 
@@ -48,6 +48,7 @@ export class Q {
     this.nor = [];
     this.uv = [];
     this.idx = [];
+    this.parts = []; // the boxes that can be broken: { prop, start, count } in corners (decor.js)
   }
   get empty() {
     return this.pos.length === 0;
@@ -214,7 +215,7 @@ export function faceFrame(S, cx, cz, dx, dz) {
  * `tex(name)` gives a texture, `wallTex(skin)` the
  * texture of a wall skin. `patch(material, kind)` (optional) gives the trims the level's surface treatment.
  */
-export function buildTrims(map, { tex, wallTex, patch = null }) {
+export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '#', busy = null, decor = null }) {
   const S = map.cell,
     H = map.ceiling,
     out = [],
@@ -226,9 +227,23 @@ export function buildTrims(map, { tex, wallTex, patch = null }) {
   const sector = (x, z) => map.sectorAt(x, z) >= 0;
   const panels = new Set([...map.secrets.map((s) => s.panel.join(',')), ...[...map.doors.values()].filter((d) => d.closet).map((d) => d.cx + ',' + d.cz)]);
   const isWallLike = (x, z) => kind(x, z) === 'wall' || panels.has(x + ',' + z);
+  /** a panel wears the wall beside it, so its skirting must too (it used to be iron in a brick wall) */
   const skinOf = (x, z) => {
-    const c = map.skin(x, z);
+    const c = panels.has(x + ',' + z) ? skinNear(x, z) : map.skin(x, z);
     return WALL_SKINS[c] ? c : '#';
+  };
+  // a secret DOOR reaches the floor: the skirting stops at each side of it (secretdoor.js). A cracked wall has no door and keeps its skirting.
+  const secretDoors = new Set(map.secrets.filter((s) => s.open !== 'shoot').map((s) => s.panel.join(',')));
+  const footOf = (cells) => {
+    const out = [];
+    let from = 0;
+    cells.forEach((c, i) => {
+      if (!secretDoors.has(c)) return;
+      out.push([from, (i + 0.5) * S - SECRET_TELL.width / 2 - SECRET_TELL.gap]);
+      from = (i + 0.5) * S + SECRET_TELL.width / 2 + SECRET_TELL.gap;
+    });
+    out.push([from, cells.length * S]);
+    return out;
   };
   const near = [];
   for (const d of map.doors.values()) near.push([(d.cx + 0.5) * S, (d.cz + 0.5) * S]);
@@ -300,16 +315,17 @@ export function buildTrims(map, { tex, wallTex, patch = null }) {
             { o, t, n } = faceFrame(S, c0x, c0z, dx, dz),
             q = bucket(band, cur.skin + '|lo'),
             qh = bucket(band, cur.skin + '|hi'),
-            u1 = (i - start) * S;
+            u1 = (i - start) * S,
+            foot = footOf(Array.from({ length: i - start }, (_, j) => (alongX ? start + j + ',' + L : L + ',' + (start + j))));
           if (cur.cat === 'in') {
-            q.box(o, t, n, 0, u1, TRIMS.skirt.d, cur.f - 0.02, cur.f + TRIMS.skirt.h, S, cur.f);
+            for (const [a, b] of foot) q.box(o, t, n, a, b, TRIMS.skirt.d, cur.f - 0.02, cur.f + TRIMS.skirt.h, S, cur.f);
             stats.skirt += i - start;
             if (cur.top - cur.f > 1.4) {
               qh.box(o, t, n, 0, u1, TRIMS.cornice.d, cur.top - TRIMS.cornice.h, cur.top + 0.01, S, cur.f);
               stats.cornice += i - start;
             }
           } else {
-            q.box(o, t, n, 0, u1, TRIMS.plinth.d, cur.f - 0.02, cur.f + TRIMS.plinth.h, S, cur.f);
+            for (const [a, b] of foot) q.box(o, t, n, a, b, TRIMS.plinth.d, cur.f - 0.02, cur.f + TRIMS.plinth.h, S, cur.f);
             stats.plinth += i - start;
             if (cur.top != null) {
               qh.box(o, t, n, 0, u1, TRIMS.coping.d, cur.top - TRIMS.coping.h, cur.top, S, cur.f);
@@ -463,7 +479,7 @@ export function buildTrims(map, { tex, wallTex, patch = null }) {
   }
   if (!glow.empty) out.push(glow.mesh());
   {
-    const d = buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch, wallTop });
+    const d = buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch, wallTop, busy, decor });
     out.push(...d.meshes);
     stats.dressing = d.count;
   } // what people put on their walls (dressing.js)

@@ -3,7 +3,8 @@
 // Chips and cases are one instanced mesh each, a fixed pool with no allocation per frame; the parts of a body share the rig's own geometry and
 // materials.
 import * as THREE from 'three';
-import { SURFACE_BURST, CASINGS, GIBS } from './feel.js';
+import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP } from './feel.js';
+import { cellSolid } from '../engine/simcore.js';
 import { debrisFloor, spawnGround } from './debris.js';
 
 const CHIP_CAP = 220,
@@ -31,6 +32,7 @@ export class ImpactFx {
     this.cases = makePool(new THREE.BoxGeometry(1, 1, 1), CASE_CAP, scene);
     for (const pool of [this.chips, this.cases]) pool.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pool.cap * 3), 3);
     this.parts = [];
+    this.bells = [];
   }
 
   /** one chip into the pool, the oldest going if it is full */
@@ -149,6 +151,73 @@ export class ImpactFx {
     while (this.parts.length > GIBS.cap) this.scene.remove(this.parts.shift().m);
   }
 
+  /**
+   * the bell of a dead ringer comes off (joint `o`, mouth radius `r`): thrown along (dx, dz), it lands on the beat of its own sound (BELL_DROP), hops
+   * twice and lies there. Drawn from the rig's own geometry; returns the piece, so a raised body can take it back
+   */
+  dropBell(w, o, r, dx, dz) {
+    const g = new THREE.Group(),
+      turn = new THREE.Quaternion();
+    o.updateWorldMatrix(true, false);
+    o.matrixWorld.decompose(g.position, turn, P);
+    g.quaternion.copy(turn);
+    for (const c of o.children)
+      if (c.isMesh && c.visible && !c.material.transparent && c.name !== 'clapper' && !c.material.isMeshBasicMaterial) {
+        const m = new THREE.Mesh(c.geometry, c.material);
+        m.position.copy(c.position);
+        m.quaternion.copy(c.quaternion);
+        m.scale.copy(c.scale);
+        g.add(m);
+      }
+    this.scene.add(g);
+    const spawn = spawnGround(w, g.position.x, g.position.z),
+      T = BELL_DROP.land,
+      sp = 1.1 + this.rnd() * 0.9,
+      a = Math.atan2(dx, dz) + (this.rnd() - 0.5) * 1.4,
+      b = { g, r: r * 0.8, t: 0, y0: g.position.y, from: turn, to: new THREE.Quaternion(), vx: Math.sin(a) * sp, vz: Math.cos(a) * sp, spawn, rest: false };
+    b.to.setFromEuler(new THREE.Euler(Math.PI / 2 + 0.12, this.rnd() * 6.28, 0, 'YXZ')); // on its side, the mouth a little down
+    b.up = T;
+    this.bells.push(b);
+    while (this.bells.length > BELL_DROP.cap) this.scene.remove(this.bells.shift().g);
+    return b;
+  }
+  takeBell(b) {
+    const i = this.bells.indexOf(b);
+    if (i >= 0) this.bells.splice(i, 1);
+    this.scene.remove(b.g);
+  }
+  stepBells(w, dt) {
+    const G = 13,
+      [h1, h2] = BELL_DROP.hops,
+      T = BELL_DROP.land,
+      end = T + h1 + h2,
+      S0 = w.map.cell;
+    for (const b of this.bells) {
+      if (b.rest) continue;
+      b.t = Math.min(end, b.t + dt);
+      const q = b.g.position,
+        drag = b.t < T ? 1 : 0.4,
+        nx = q.x + b.vx * drag * dt,
+        nz = q.z + b.vz * drag * dt;
+      if (cellSolid(w, Math.floor(nx / S0), Math.floor(nz / S0))) b.vx = b.vz = 0;
+      else {
+        q.x = nx;
+        q.z = nz;
+      }
+      const floor = debrisFloor(w, q.x, q.z, b.spawn) + b.r;
+      // the first flight is a parabola from where it hung to the floor in exactly T; each hop is one of its own length
+      if (b.t < T) q.y = b.y0 + (floor - b.y0) * (b.t / T) + (G / 2) * b.t * (T - b.t);
+      else {
+        const u = b.t - T,
+          s = u < h1 ? u : u - h1,
+          L = u < h1 ? h1 : h2;
+        q.y = floor + Math.max(0, (G / 2) * s * (L - s));
+      }
+      b.g.quaternion.slerpQuaternions(b.from, b.to, Math.min(1, b.t / (T + h1)));
+      if (b.t >= end) b.rest = true;
+    }
+  }
+
   stepPool(pool, w, dt, drawSize) {
     const items = pool.items;
     let n = 0;
@@ -197,6 +266,7 @@ export class ImpactFx {
   }
 
   update(w, dt) {
+    this.stepBells(w, dt);
     this.stepPool(this.chips, w, dt, (q, s) => s.setScalar(q.size * Math.min(1, q.life * 6)));
     this.stepPool(this.cases, w, dt, (q, s) => s.set(q.sx, q.sy, q.sz));
     for (let i = this.parts.length - 1; i >= 0; i--) {
@@ -241,5 +311,7 @@ export class ImpactFx {
     }
     for (const p of this.parts) this.scene.remove(p.m);
     this.parts.length = 0;
+    for (const b of this.bells) this.scene.remove(b.g);
+    this.bells.length = 0;
   }
 }

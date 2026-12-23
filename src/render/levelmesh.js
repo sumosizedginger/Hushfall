@@ -4,20 +4,42 @@
 import * as THREE from 'three';
 import { makeQuayTower } from './quaybell.js';
 import { mergeStatic } from './merge.js';
-import { WALL_SKINS, FLOOR_SKINS, SECRET_TELL, FX, lookOf } from '../engine/defs.js';
+import { footprint, standingShadows } from './shadows.js';
+import { WALL_SKINS, FLOOR_SKINS, FX, SMASH, lookOf } from '../engine/defs.js';
 /* * floors whose pattern is drawn this many times smaller than one tile a cell (the Customs Hall's checkerboard read as squares a metre wide) */
 export const FLOOR_REPEAT = { floor_tile_a: 2 };
 import { beltAtCell } from '../engine/belts.js';
 import { wallRows, cornerAO, patchFactor } from './shading.js';
 import { buildGrowth } from './growth.js';
-import { patchSurface } from './surface.js';
+import { patchSurface, wetColours } from './surface.js';
+import { secretPanel } from './secretdoor.js';
 import { buildTrims } from './trims.js';
+import { WORKS, buildWorks } from './quayworks.js';
+import { DecorList } from './decor.js';
+import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
+import { podFrom, podKey } from '../engine/pods.js';
+import { makeHatchPod, podLight } from './podmodels.js';
 import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
 import { ACCENTS } from './accents.js';
 import { buildShafts } from './shafts.js';
+import { makeFerry, makeTown, makeLighthouse, makeSign } from './models_quay.js';
+import {
+  quayBarrel,
+  quayBench,
+  quayBoat,
+  quayCaptive,
+  quayCart,
+  quayCrane,
+  quayCrate,
+  quayCrates,
+  quayLampPost,
+  quayLantern,
+  quaySacks,
+  quayStall,
+} from './props_quay.js';
 import { skylinePlan, makeSkylinePiece } from './skyline.js';
 import {
   makeCrate,
@@ -56,7 +78,7 @@ import {
   makeShaft,
 } from './models_c2.js';
 
-const WATER_Y = -0.55; // the sea; walls and pier fascia run down to just below it
+export const WATER_Y = -0.55; // the sea; walls and pier fascia run down to just below it
 class Quads {
   constructor() {
     this.pos = [];
@@ -136,47 +158,6 @@ function face(q, S, cx, cz, dx, dz, y0, y1, vBase = 0, band = 0) {
     band,
   );
 }
-/*
- * Additive glow quads in ONE mesh: each quad is a centre, two unit axes, half sizes and an intensity that goes into the vertex colour
- * (SECRET_TELL.color scaled), so one material draws all of them.
- */
-function glowBuilder() {
-  const pos = [],
-    col = [],
-    idx = [],
-    c = new THREE.Color(SECRET_TELL.color);
-  return {
-    get empty() {
-      return pos.length === 0;
-    },
-    quad(ctr, u, v, hu, hv, k) {
-      const b = pos.length / 3;
-      for (const [a, d] of [
-        [-1, -1],
-        [1, -1],
-        [1, 1],
-        [-1, 1],
-      ]) {
-        pos.push(ctr[0] + u[0] * a * hu + v[0] * d * hv, ctr[1] + u[1] * a * hu + v[1] * d * hv, ctr[2] + u[2] * a * hu + v[2] * d * hv);
-        col.push(c.r * k, c.g * k, c.b * k);
-      }
-      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-    },
-    mesh() {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      g.setIndex(idx);
-      const m = new THREE.Mesh(
-        g,
-        new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      );
-      m.renderOrder = 3;
-      m.frustumCulled = false;
-      return m;
-    },
-  };
-}
 /**
  * a horizontal cell quad; `shade(X, Z, wx, wz)` (optional) gives the brightness at each corner (X, Z the lattice point, wx, wz its world position)
  */
@@ -255,6 +236,19 @@ function faceShaded(q, S, cx, cz, dx, dz, y0, y1, vBase, foot, patch, seed, band
   }
 }
 
+/** under a baked low sun the open ground is a warmer stone: its blue paint swallowed the light */
+const YARD = new THREE.Color(1.62, 1.3, 1.0);
+/** a prop as an upright drum, for the shadow a swinging lamp throws past it: radius, height */
+const DRUM = {
+  crate: [0.62, 1.1],
+  crate2: [0.66, 2.1],
+  barrel: [0.45, 1],
+  pillar: [0.8, 9],
+  stall: [1.1, 1],
+  cart: [0.9, 0.9],
+  pew: [0.8, 0.8],
+  pod: [0.7, 1.4],
+};
 /** opts.lampBake false leaves the lamps out of the vertex colours (a test of the shading alone; a before / after picture) */
 export function buildLevel(map, tex, opts = {}) {
   const S = map.cell,
@@ -336,6 +330,10 @@ export function buildLevel(map, tex, opts = {}) {
         if (inInlay(b, x, z)) inlayOf.set(x + ',' + z, b.family);
       }
   const inlays = new Map();
+  /** how far the drawn roof is over the sim's ceiling at (x, z) in metres: a lamp that hangs in a lantern bay hangs from the bay's roof */
+  const roofUp = (x, z) => (inBay.has(Math.floor(x / S) + ',' + Math.floor(z / S)) ? BAY.rise : 0),
+    podViews = new Map(),
+    podMats = {};
   const sporeBed = map.pulses.map(() => new Quads()),
     // a bed and a knee-high mist per spore region (the view swells them on the clock, breath.js) // the sea reaches past the fog: no black gap at the
     // horizon from a high vantage
@@ -470,19 +468,35 @@ export function buildLevel(map, tex, opts = {}) {
     }
     return [t, f?.tint ?? 0xffffff];
   };
+  // the set pieces of a level that has them (quayworks.js), and its light worked out ahead of time (lightfield.js)
+  const works = opts.works === false ? null : buildWorks(map, T),
+    baked = works && opts.field !== false ? readField(tex['light_' + map.id], map) : null,
+    swings = [],
+    decor = map.smash ? new DecorList() : null, // what can be broken that the simulation does not know of (decor.js)
+    sinkers = [], // the boats that can go down (sinking.js)
+    glows = []; // the light round the secret doors: it flares as the bell's ring goes by (bellring.js)
   const lit = []; // the still surfaces of the level, for the lamp bake at the end (lampbake.js)
-  const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall') => {
+  const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall', wet = null) => {
     if (q.empty) return null;
-    const mesh = new THREE.Mesh(q.geometry(), patchSurface(new THREE.MeshLambertMaterial({ map: m, color, emissive, vertexColors: true }), surf, S));
+    const mesh = new THREE.Mesh(q.geometry(), patchSurface(new THREE.MeshLambertMaterial({ map: m, color, emissive, vertexColors: true }), surf, S, { wet }));
     parent.add(mesh);
     if (parent === group) lit.push({ geometry: mesh.geometry, surf }); // a moving floor is not baked: it is not where it was built
     return mesh;
   }; // look polish 2: every level surface varies in world space (surface.js)
   for (const [c, q] of walls) mk(q, T(WALL_SKINS[c]));
+  const wetSky = wetColours(map.atmosphere?.sky ?? 'dusk'); // what a puddle holds
   for (const [c, q] of floors) {
     const [t, tint] = skinTex(c);
     const outdoor = FLOOR_SKINS[c]?.kind === 'outdoor';
-    mk(q, t, outdoor ? (c === ':' ? 0xdde4ee : tint) : tint, outdoor ? (c === ':' ? 0x1c222b : c === 'p' ? 0x0e1116 : 0x101418) : 0x000000, group, 'floor');
+    mk(
+      q,
+      t,
+      outdoor ? (baked ? YARD : c === ':' ? 0xdde4ee : tint) : tint,
+      outdoor && !baked ? (c === ':' ? 0x1c222b : c === 'p' ? 0x0e1116 : 0x101418) : 0x000000,
+      group,
+      'floor',
+      FLOOR_SKINS[c]?.wet ? wetSky : null,
+    );
   }
   // the inlays under the bays (ceilings.js INLAY)
   for (const [fam, q] of inlays) mk(q, tex[INLAY.tex[fam]] ?? T('floor_tile_a'), INLAY.tint[fam] ?? 0xc8c0b4, 0x000000, group, 'floor');
@@ -506,7 +520,7 @@ export function buildLevel(map, tex, opts = {}) {
   for (const [key, q] of courses) {
     const [c, part] = key.split('|'),
       [t, tint] = skinTex(c);
-    mk(q, t, new THREE.Color(tint).multiplyScalar(COURSE.tint[part]), 0x000000, group, 'floor');
+    mk(q, t, new THREE.Color(tint).multiplyScalar(COURSE.tint[part]), 0x000000, group, 'floor', FLOOR_SKINS[c]?.wet ? wetSky : null);
   }
   for (const [c, q] of risers) {
     const [t] = skinTex(c);
@@ -623,11 +637,18 @@ export function buildLevel(map, tex, opts = {}) {
 
   // look polish 2 and 3: skirting, cornices, plinths and copings, pilasters on long walls, door frames with their lamps, lever halos and lamp pools
   // (trims.js: drawn only, the sim never sees them)
-  const trims = buildTrims(map, { tex: T, wallTex: (c) => T(WALL_SKINS[c]), patch: (m, k) => patchSurface(m, k, S) });
+  const trims = buildTrims(map, {
+    busy: works?.busy,
+    decor,
+    tex: T,
+    wallTex: (c) => T(WALL_SKINS[c]),
+    patch: (m, k) => patchSurface(m, k, S),
+    skinNear: wallSkinNear,
+  });
   for (const m of trims.meshes) {
     group.add(m);
     if (m.material.isMeshLambertMaterial) {
-      m.material.vertexColors = true; // (bakeMeshes gives the geometry its colours)
+      m.material.vertexColors = !baked; // (bakeMeshes gives the geometry its colours)
       lit.push({ geometry: m.geometry, surf: 'trim' });
     }
   }
@@ -655,74 +676,23 @@ export function buildLevel(map, tex, opts = {}) {
     doorViews.set(d.cx + ',' + d.cz, m);
   }
   for (const s of map.secrets) {
-    const fy = fl(s.panel[0], s.panel[1]),
-      span = ce(s.panel[0], s.panel[1]) - fy;
-    const q = new Quads();
-    for (const [dx, dz] of DIRS) face(q, S, s.panel[0], s.panel[1], dx, dz, fy, fy + span, fy);
-    // match the wall it sits in
-    const m = new THREE.Mesh(q.geometry(), new THREE.MeshLambertMaterial({ map: T(WALL_SKINS[wallSkinNear(s.panel[0], s.panel[1])]) }));
-    const holder = new THREE.Group();
-    holder.add(m);
-    holder.userData = { base: 0, span: span - 0.05 };
-    group.add(holder);
-    doorViews.set(s.panel.join(','), holder);
-    // the tell: lamplight leaking out of the seam into every open side: a bright seam the height of the panel, stepped halos round it, and a patch of
-    // light on the floor in front of it (SECRET_TELL). The seam and halos ride with
-    // the panel when it opens; the floor patch stays (it reads as light coming through the opening). Additive, vertex-coloured (intensity is in the
-    // colour), no textures: two draw calls a panel, nothing to leak when the level is disposed.
-    const wallGlow = glowBuilder(),
-      floorGlow = glowBuilder(),
-      px = (s.panel[0] + 0.5) * S,
-      pz = (s.panel[1] + 0.5) * S;
-    for (const [dx, dz] of DIRS) {
-      const nk = map.kind(s.panel[0] + dx, s.panel[1] + dz);
-      if (nk !== 'floor' && nk !== 'outdoor') continue;
-      const along = [dz, 0, -dx],
-        out = [dx, 0, dz]; // along the face, and out of it
-      SECRET_TELL.halo.forEach(([w, op], i) =>
-        wallGlow.quad([px + dx * (S / 2 + 0.008 + i * 0.002), fy + span / 2, pz + dz * (S / 2 + 0.008 + i * 0.002)], along, [0, 1, 0], w / 2, span / 2, op),
-      );
-      if (s.open === 'shoot') {
-        // a CRACK, not a seam: a jagged line of light up the face (shoot it open)
-        let sx0 = -0.05,
-          y = fy + span * 0.1;
-        const off = S / 2 + 0.016;
-        for (const [sx, h] of [
-          [0.16, 0.42],
-          [-0.13, 0.38],
-          [0.15, 0.36],
-          [-0.09, 0.32],
-          [0.07, 0.28],
-        ]) {
-          const len = Math.hypot(sx, h),
-            a = Math.atan2(sx, h),
-            sa = Math.sin(a),
-            ca = Math.cos(a),
-            dir = [dz * sa, ca, -dx * sa],
-            perp = [dz * ca, -sa, -dx * ca];
-          // (the owner missed the first one: wider and brighter, about three pixels at ten metres)
-          wallGlow.quad([px + dx * off + dz * (sx0 + sx / 2), y + h / 2, pz + dz * off - dx * (sx0 + sx / 2)], perp, dir, 0.045, len / 2 + 0.02, 1.6);
-          wallGlow.quad([px + dx * off + dz * (sx0 + sx / 2), y + h / 2, pz + dz * off - dx * (sx0 + sx / 2)], perp, dir, 0.11, len / 2 + 0.05, 0.35);
-          sx0 += sx;
-          y += h; // a soft glow round the crack
-        }
-      } else
-        wallGlow.quad(
-          [px + dx * (S / 2 + 0.016), fy + span / 2, pz + dz * (S / 2 + 0.016)],
-          along,
-          [0, 1, 0],
-          SECRET_TELL.seam / 2,
-          span / 2,
-          SECRET_TELL.seamOpacity,
-        );
-      for (const [w, d, op] of SECRET_TELL.spill) floorGlow.quad([px + dx * (S / 2), fy + 0.09, pz + dz * (S / 2)], along, out, w / 2, d / 2, op);
-    }
-    if (!wallGlow.empty) {
-      const wm = wallGlow.mesh();
-      holder.add(wm);
-      const fm = floorGlow.mesh();
-      group.add(fm);
-    }
+    // the wall it pretends to be, shaded like its neighbours, and the door in it (secretdoor.js)
+    const [cx, cz] = s.panel,
+      fy = fl(cx, cz),
+      span = ce(cx, cz) - fy,
+      q = new Quads();
+    for (const [dx, dz] of DIRS)
+      if (shaded) faceShaded(q, S, cx, cz, dx, dz, fy, fy + span, fy, sh.foot, sh.patch, 5, span);
+      else face(q, S, cx, cz, dx, dz, fy, fy + span, fy, span);
+    const skin = patchSurface(new THREE.MeshLambertMaterial({ map: T(WALL_SKINS[wallSkinNear(cx, cz)]), vertexColors: true }), 'wall', S),
+      r = secretPanel(map, s, S, fy, span, q, skin);
+    group.add(r.holder, ...r.still);
+    if (works)
+      for (const o of [r.holder, ...r.still])
+        o.traverse((q) => {
+          if (q.material?.blending === THREE.AdditiveBlending) glows.push({ m: (q.material = q.material.clone()), x: (cx + 0.5) * S, z: (cz + 0.5) * S });
+        });
+    doorViews.set(s.panel.join(','), r.holder);
   }
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
   for (const sw of map.switches) {
@@ -751,7 +721,34 @@ export function buildLevel(map, tex, opts = {}) {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
+  // what stands on the floor darkens it (shadows.js): not on a moving floor (it would stay behind), and only a hair past the thing beside a step
+  const standing = [],
+    stand = (m, fy, cx, cz) => {
+      if (map.sectorAt(cx, cz) >= 0) return;
+      const f = footprint(m, fy);
+      if (!f) return;
+      const far = 0.3 + Math.max(f.hx, f.hz),
+        level = [-1, 1].every((i) =>
+          [-1, 1].every((j) => {
+            const x = Math.floor((f.x + i * far) / S),
+              z = Math.floor((f.z + j * far) / S);
+            return map.kind(x, z) === 'wall' || Math.abs(fl(x, z) - fy) < 0.02;
+          }),
+        );
+      standing.push({ ...f, y: fy, out: level ? 0.42 : 0.05 });
+    };
+  /** a lamp whose glass and halo can be shot out (its iron stays) */
+  const flame = (r) => {
+    if (!decor) return;
+    const id = decor.add('lamp', { light: r.light });
+    r.group.traverse((o) => {
+      const c = o.material?.color;
+      if (o.isMesh && (o.material.isShaderMaterial || (o.material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6))) o.userData.prop = id;
+    });
+  };
+  let nth = 0; // (no two of the quay's own props are the same one)
   for (const p of map.props) {
+    nth++;
     if (p.kind === 'chime' || p.kind === 'chimetree') continue; // drawn by GameView from the sim's own state (chimefx.js)
     // the Mirror Array's furniture is drawn by GameView from the sim's own state (beamfx.js)
     if (p.kind === 'mirror' || p.kind === 'emitter' || p.kind === 'receiver') continue;
@@ -762,60 +759,107 @@ export function buildLevel(map, tex, opts = {}) {
       fy = fl(pcx, pcz),
       cy = hasCeil(map.kind(pcx, pcz)) ? ce(pcx, pcz) : fy + H;
     if (p.kind === 'crate') {
-      m = makeCrate(tex.crate_wood_a);
-      m.position.set(p.x, fy + 0.55, p.z);
+      m = works ? quayCrate(tex, nth) : makeCrate(tex.crate_wood_a);
+      m.position.set(p.x, works ? fy : fy + 0.55, p.z);
       m.rotation.y = yaw;
     } else if (p.kind === 'crate2') {
-      m = makeCrate2(tex.crate_wood_a);
+      m = works ? quayCrates(tex, nth) : makeCrate2(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw;
     } else if (p.kind === 'barrel') {
-      m = makeBarrel(tex.crate_wood_a);
-      m.position.set(p.x, fy + 0.5, p.z);
+      m = works ? quayBarrel(tex, nth) : makeBarrel(tex.crate_wood_a);
+      m.position.set(p.x, works ? fy : fy + 0.5, p.z);
     } else if (p.kind === 'bollard') {
       m = makeBollard();
       m.position.set(p.x, fy, p.z);
     } else if (p.kind === 'stall') {
-      m = makeStall(tex.crate_wood_a, tex.awning_stripe_a);
+      m = works ? quayStall(tex, nth) : makeStall(tex.crate_wood_a, tex.awning_stripe_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + yaw * 0.3;
     } else if (p.kind === 'pillar') {
       m = makePillar(T(WALL_SKINS[p.skin] ?? 'wall_bulkhead_a'), cy - fy);
       m.position.set(p.x, fy, p.z);
     } else if (p.kind === 'pod') {
-      const r = makePod(tex.pod_organic_a, cy);
+      if (p.hatch || p.torn) {
+        // one that opens (podmodels.js): it moves, so it stays out of the merged dressing
+        const q = podFrom(map, p),
+          v = makeHatchPod(q, tex.pod_organic_a, { up: q.open ? 0 : roofUp(p.x, p.z), dir: p.stalk, mats: podMats });
+        v.torn = !!p.torn;
+        v.group.position.set(p.x, q.look === 'sacs' ? q.floor : q.top, p.z);
+        podViews.set(podKey(p.x / S, p.z / S), v);
+        group.add(v.group);
+        v.still.position.copy(v.group.position);
+        dressing.add(v.still);
+        stand(v.still, fy, pcx, pcz);
+        if (!q.open && !p.torn) {
+          v.light = podLight(q.look);
+          v.light.position.set(p.x, v.group.position.y + v.lightAt, p.z);
+          group.add(v.light);
+          lights.push(v.light);
+        }
+        continue;
+      }
+      const r = makePod(tex.pod_organic_a, roofUp(p.x, p.z));
       m = r.group;
       m.position.set(p.x, cy, p.z);
       r.light.position.set(p.x, cy - 1.6, p.z);
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'lamp') {
-      const r = makeLamp(cy, p.tint);
+      const r = makeLamp(p.tint, roofUp(p.x, p.z));
       m = r.group;
       m.position.set(p.x, cy, p.z);
+      if (works) {
+        // it hangs from its hook and swings (lightfield.js): not merged into the still dressing
+        const up = roofUp(p.x, p.z),
+          hook = new THREE.Group(),
+          body = new THREE.Group();
+        body.add(...m.children);
+        mergeStatic(body); // (a lamp is one piece per material, not one per part)
+        hook.position.set(p.x, cy + up, p.z);
+        body.position.y = -up;
+        hook.add(body);
+        hook.traverse((o) => (o.userData.swing = true));
+        group.add(hook);
+        m = null;
+        const near = map.props
+          .filter((q) => q !== p && /crate|barrel|pillar|stall|cart|pod|pew/.test(q.kind) && Math.hypot(q.x - p.x, q.z - p.z) < 9)
+          .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
+        decor?.add('lamp', { light: r.light, swing: swings.length });
+        swings.push({
+          group: hook,
+          body,
+          light: r.light,
+          pivot: [p.x, cy + up, p.z],
+          drop: up + 0.95,
+          blocks: near.map((q) => [q.x, q.z, ...(DRUM[q.kind] ?? [0.6, 1.1])]),
+        });
+      }
       r.light.position.set(p.x, cy - 0.9, p.z);
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'lamppost') {
-      const r = makeLampPost(p.tint ?? null);
+      const r = makeLampPost(p.tint ?? null, works ? quayLampPost : null);
+      flame(r);
       m = r.group;
       m.position.set(p.x, fy, p.z);
       r.light.position.set(p.x, fy + 3.2, p.z);
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'lantern') {
-      const r = makeLantern();
+      const r = works ? quayLantern(cy - fy + roofUp(p.x, p.z)) : makeLantern();
+      flame(r);
       m = r.group;
       m.position.set(p.x, fy, p.z);
       r.light.position.set(p.x, fy + 2.3, p.z);
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'cart') {
-      m = makeCart(tex.crate_wood_a);
+      m = works ? quayCart(tex, nth) : makeCart(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + yaw;
     } else if (p.kind === 'sack') {
-      m = makeSack();
+      m = works ? quaySacks(tex, nth) : makeSack();
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw * 4;
     } else if (p.kind === 'rope') {
@@ -831,10 +875,11 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'cradle') {
-      const r = makeCradle(tex.tollbearer_atlas);
+      const r = works ? quayCaptive(tex, roofUp(p.x, p.z), nth) : makeCradle(tex.tollbearer_atlas, roofUp(p.x, p.z));
       m = r.group;
       m.position.set(p.x, cy, p.z);
-      r.light.position.set(p.x, cy - 1.8, p.z);
+      const [ox, oz] = r.light.userData.front ?? [0, 0];
+      r.light.position.set(p.x + ox, cy - 1.8, p.z + oz);
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'feedpipe') {
@@ -846,7 +891,7 @@ export function buildLevel(map, tex, opts = {}) {
       m = makeBellNode();
       m.position.set(p.x, fy, p.z);
     } else if (p.kind === 'pew') {
-      m = makePew();
+      m = works ? quayBench(tex, nth) : makePew();
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'lighter') {
@@ -873,15 +918,35 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     }
-    if (m) dressing.add(m);
+    if (m) {
+      if (map.smash && SMASH[p.kind]) m.traverse((o) => (o.userData.prop = nth - 1)); // its place in map.props
+      dressing.add(m);
+      stand(m, fy, pcx, pcz);
+    }
   }
+  if (works) {
+    // the thing worth remembering in each room, and the wires it hangs on (quayworks.js adds them right after it)
+    for (const H of decor ? (WORKS[map.id].heroes ?? []) : []) {
+      const list = works.still.children,
+        i = list.findIndex((o) => Math.hypot(...H.at.map((v, k) => v - o.position.getComponent(k))) < 1e-6);
+      if (i < 0) continue;
+      const id = decor.tag(list[i], H.kind, { n: H.kind === 'clock' ? [Math.sin(H.yaw), Math.cos(H.yaw)] : null });
+      const wires = { ship: 2, whale: 3 }[H.kind] ?? 0;
+      for (let k = 1; k <= wires; k++) list[i + k]?.traverse((o) => o.isMesh && (o.userData.prop = id));
+    }
+    dressing.add(works.still);
+    group.add(works.live);
+  }
+  if (standing.length && !baked) group.add(standingShadows(standing));
   // scenery: non-colliding landmarks, possibly far outside the playable grid
-  let towerGlow = null,
+  let boats = 0,
+    towerGlow = null,
+    beacon = null,
     quayBell = null;
   for (const sc of map.scenery) {
     let m = null;
     if (sc.kind === 'tower' && sc.great) {
-      m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas); // the bell you shoot down (quaybell.js)
+      m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas); // the bell that opens the pods (quaybell.js, podbell.js)
       quayBell = m.userData.bell;
     } else if (sc.kind === 'tower') {
       m = makeTower(tex.tower_stone_a, tex.tollbearer_atlas);
@@ -893,10 +958,16 @@ export function buildLevel(map, tex, opts = {}) {
         m.add(lamp);
       } else towerGlow = m.userData.glow;
     } else if (sc.kind === 'boat') {
-      m = makeBoat(tex.boat_hull_a);
+      m = works ? quayBoat(tex, boats++) : makeBoat(tex.boat_hull_a);
       m.position.y = -0.35;
     } else if (sc.kind === 'crane' || sc.kind === 'gantry') {
-      m = makeCrane();
+      m = works ? quayCrane(tex) : makeCrane();
+    } else if (sc.kind === 'ferry') m = makeFerry(tex);
+    else if (sc.kind === 'sign') m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0) });
+    else if (sc.kind === 'town') m = makeTown(tex, sc);
+    else if (sc.kind === 'lighthouse') {
+      m = makeLighthouse();
+      beacon = m.userData.beacon;
     } else if (sc.kind === 'arch') m = makeGateArch();
     else if (sc.kind === 'spire') m = makeSpire();
     else if (sc.kind === 'rib') m = makeRib();
@@ -917,6 +988,29 @@ export function buildLevel(map, tex, opts = {}) {
     m.position.y += sc.y ?? 0;
     m.rotation.y = sc.yaw ?? 0;
     if (sc.scale) m.scale.setScalar(sc.scale);
+    if (decor && sc.kind === 'sign') decor.tag(m, 'sign');
+    if (map.smash && sc.kind === 'boat') {
+      // she can go down: a body of her own (her corners in her own space, sinking.js)
+      const hull = new THREE.Group(),
+        i = map.scenery.indexOf(sc);
+      m.traverse((o) => o.isMesh && (o.userData.prop = 'boat:' + i));
+      hull.position.copy(m.position);
+      hull.rotation.copy(m.rotation);
+      m.position.set(0, 0, 0);
+      m.rotation.set(0, 0, 0);
+      hull.add(...(m.children.length ? m.children : [m]));
+      const at = hull.position.clone(),
+        ry = hull.rotation.y;
+      hull.position.set(0, 0, 0);
+      hull.rotation.y = 0;
+      mergeStatic(hull);
+      hull.position.copy(at);
+      hull.rotation.y = ry;
+      hull.traverse((o) => o.isMesh && (o.frustumCulled = true));
+      group.add(hull);
+      sinkers.push({ i, group: hull });
+      continue;
+    }
     dressing.add(m);
   }
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
@@ -941,6 +1035,9 @@ export function buildLevel(map, tex, opts = {}) {
           break;
         }
     }
+    // a ferry's boarding door: the gate stands against her side, not against a wall of the grid
+    const ferry = map.scenery.find((s) => s.kind === 'ferry' && Math.abs(s.x - e.x) < 0.1);
+    if (ferry) best = { n: (ferry.z - e.z - 0.1 + 0.3) / S + 0.5, dx: 0, dz: 1, rot: -Math.PI / 2 };
     best = best || { n: 1, dx: 1, dz: 0, rot: 0 };
     const dist = (best.n - 0.5) * S - 0.3;
     r.group.position.set(e.x + best.dx * dist, fl(cx, cz), e.z + best.dz * dist);
@@ -962,7 +1059,7 @@ export function buildLevel(map, tex, opts = {}) {
       ax = (acx + 0.5) * S,
       az = (acz + 0.5) * S,
       afy = fl(acx, acz);
-    const r = a.kind === 'lamp' ? makeLamp(ce(acx, acz), a.tint) : makeLampPost(a.tint);
+    const r = a.kind === 'lamp' ? makeLamp(a.tint, roofUp(ax, az)) : makeLampPost(a.tint);
     r.group.position.set(ax, a.kind === 'lamp' ? ce(acx, acz) : afy, az);
     r.light.position.set(ax, a.kind === 'lamp' ? ce(acx, acz) - 0.9 : afy + 3.2, az);
     const dim = ACCENT_DIM[map.id];
@@ -1012,7 +1109,35 @@ export function buildLevel(map, tex, opts = {}) {
   if (shafts) group.add(shafts);
   // darkness and pools of light: every lamp of the map, baked once into the still surfaces (design/VISUAL_AWE_PLAN.md A2, lampbake.js)
   group.updateMatrixWorld(true);
-  const lampBake = opts.lampBake === false ? { lamps: 0, dimmed: false, verts: 0 } : bakeMeshes(lit, lights, map, look);
+  const lampBake = opts.lampBake === false || baked ? { lamps: 0, dimmed: false, verts: 0 } : bakeMeshes(lit, lights, map, look);
+  const field = baked ? makeField(baked) : null;
+  if (field) {
+    // every still surface reads the baked light; the materials of props are shared between levels, so each gets a copy of its own
+    const own = new Map(),
+      floors = new Set(lit.filter((l) => l.surf === 'floor').map((l) => l.geometry));
+    const moving = new Set([...podViews.values()].map((v) => v.group)); // (a pod that opens changes its own materials: it is lit like a creature)
+    group.traverse((o) => {
+      const m = o.material;
+      if (!o.isMesh || !m?.isMeshLambertMaterial || m.transparent || o.userData.swing) return;
+      for (let q = o; q; q = q.parent) if (moving.has(q)) return;
+      const floor = floors.has(o.geometry),
+        key = m.uuid + floor;
+      if (!own.has(key)) {
+        let c = m;
+        if (!m.userData.surface) {
+          c = m.clone();
+          c.onBeforeCompile = m.onBeforeCompile;
+          c.customProgramCacheKey = m.customProgramCacheKey;
+        }
+        own.set(key, patchField(c, field, floor));
+      }
+      o.material = own.get(key);
+    });
+    for (const l of lights) if (l.userData.flicker !== 'pod' && !l.userData.live) l.decay = FIELD.baked; // it is in the picture: the level leaves it out
+    ownTex.push(field);
+  }
+  const swing = works && swings.length ? makeSwing(map, swings, field) : null;
+  if (swing) group.add(...swing.meshes);
   const dispose = () => {
     for (const t of ownTex) t.dispose();
     ownTex.length = 0;
@@ -1021,7 +1146,10 @@ export function buildLevel(map, tex, opts = {}) {
     group,
     lights,
     doorViews,
+    podViews,
+    roofUp,
     towerGlow,
+    beacon,
     quayBell,
     sectorViews,
     fxMats,
@@ -1032,5 +1160,11 @@ export function buildLevel(map, tex, opts = {}) {
     trims: trims.stats,
     lampBake,
     skyline: skyline.length,
+    works,
+    glows,
+    field,
+    swing,
+    decor,
+    sinkers,
   };
 }

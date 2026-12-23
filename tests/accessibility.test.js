@@ -18,26 +18,32 @@ import { texProxy, stubRenderer } from './stubs.js';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
-test("the difficulty copy is derived from DIFFICULTY: every number in it is the game's own", () => {
+test("the difficulty copy is derived from DIFFICULTY, against Easy: every number in it is the game's own", () => {
+  const E = DIFFICULTY.easy,
+    k = (v, e) => Math.abs(Math.round((v / e - 1) * 100)) + '%';
   for (const key of Object.keys(DIFFICULTY)) {
     const c = difficultyCopy(key),
       d = DIFFICULTY[key],
       text = c.facts.join(' ');
     assert.equal(c.name, d.name);
-    assert.ok(
-      text.includes(`${Math.round(d.enemyDamage * 100)}% of the standard damage`) &&
-        text.includes(`${Math.round(d.enemyHp * 100)}% of the standard health`) &&
-        text.includes(`${Math.round(d.ammoPickup * 100)}% of the standard amount`),
-      `${key}: ${text}`,
-    );
+    if (key !== 'easy')
+      for (const n of ['enemyDamage', 'enemyHp', 'ammoPickup', 'reaction']) assert.ok(text.includes(k(d[n], E[n])), `${key} ${n}: ${text}`);
+    assert.ok(text.includes(`after ${d.drop.pity} kills`));
     assert.ok(c.line.length > 20 && c.line.length < 120);
   }
-  assert.match(difficultyCopy('easy').facts[2], /wait 30% longer between attacks/);
-  assert.match(difficultyCopy('hard').facts[2], /wait 15% less between attacks/);
-  assert.match(difficultyCopy('normal').facts[2], /the standard time between attacks/);
   assert.equal(difficultyCopy('nightmare'), null);
   assert.match(difficultyNote(null), /Pick a difficulty/);
   assert.match(difficultyNote('hard'), /^<b>Hard\.<\/b>/);
+});
+
+test("Easy is the measure (the owner's first-run baseline, 2026-12-22): its numbers stand, and each step up is harder in every way", () => {
+  const { easy, normal, hard } = DIFFICULTY;
+  assert.deepEqual([easy.enemyHp, easy.enemyDamage, easy.press, easy.reaction, easy.ammoPickup], [0.75, 0.6, 0.8, 1.3, 1.5]);
+  for (const [a, b] of [
+    [easy, normal],
+    [normal, hard],
+  ])
+    assert.ok(b.enemyHp > a.enemyHp && b.enemyDamage >= a.enemyDamage && b.press > a.press && b.reaction < a.reaction && b.ammoPickup < a.ammoPickup);
 });
 
 test("the first-run line names the keys (or the pad's buttons) the player has, and follows a rebind", () => {

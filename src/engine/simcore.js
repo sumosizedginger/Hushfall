@@ -7,6 +7,7 @@ import { physBlocks } from './gravity.js';
 import { nextRandom } from './rng.js';
 import { floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
 import { moveMult } from './weapons.js';
+import { isGone, standing } from './smash.js';
 import * as DM from './dmath.js';
 
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -72,8 +73,9 @@ function propGrid(map) {
   return map._propGrid;
 }
 /** does any prop of the bucket `which` ('solid' | 'sight') pass `hit(p)`, among the props whose centre is within `reach` of (x, z) on each axis? */
-function anyPropNear(map, which, x, z, reach, hit) {
-  const g = propGrid(map),
+function anyPropNear(w, which, x, z, reach, hit) {
+  const map = w.map,
+    g = propGrid(map),
     buckets = g[which];
   if (!buckets.size) return false;
   const S = map.cell,
@@ -81,7 +83,7 @@ function anyPropNear(map, which, x, z, reach, hit) {
   for (let cz = Math.floor((z - R) / S); cz <= Math.floor((z + R) / S); cz++)
     for (let cx = Math.floor((x - R) / S); cx <= Math.floor((x + R) / S); cx++) {
       const b = buckets.get(PROP_KEY(cx, cz));
-      if (b) for (const p of b) if (hit(p)) return true;
+      if (b) for (const p of b) if (hit(p) && !(w.smash && isGone(w, p))) return true;
     }
   return false;
 }
@@ -114,7 +116,7 @@ export function blockedCircle(w, x, z, r, self = null) {
   if (
     !fly &&
     !over &&
-    anyPropNear(w.map, 'solid', x, z, r, (p) => {
+    anyPropNear(w, 'solid', x, z, r, (p) => {
       const def = PROPS[p.kind],
         pr = def.radius;
       if ((x - p.x) ** 2 + (z - p.z) ** 2 >= (r + pr) ** 2) return false;
@@ -130,6 +132,7 @@ export function blockedCircle(w, x, z, r, self = null) {
         e !== self &&
         e.state !== 'dead' &&
         (x - e.x) ** 2 + (z - e.z) ** 2 < (r + ENEMIES[e.kind].radius) ** 2 &&
+        !(self.group === 'pods' && e.group === 'pods' && (x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) && // two out of one pod may always step apart
         !(air && (self.y > (e.y ?? 0) + ENEMIES[e.kind].height + (ENEMIES[e.kind].hover ?? 0) || self.y + 1.7 < (e.y ?? 0)))
       )
         return true;
@@ -169,8 +172,9 @@ export function chaseStep(w, e, def, dt) {
  */
 export function perchTop(w, x, z, y, r) {
   let top = -Infinity;
-  anyPropNear(w.map, 'solid', x, z, r, (p) => {
+  anyPropNear(w, 'solid', x, z, r, (p) => {
     const def = PROPS[p.kind];
+    if (w.smash && isGone(w, p)) return false;
     if (def.hop && (x - p.x) ** 2 + (z - p.z) ** 2 < (r + def.radius) ** 2) {
       const t = groundAt(w, p.x, p.z, 0) + def.hop;
       if (y >= t - 0.02 && t > top) top = t;
@@ -204,7 +208,7 @@ export function tryMove(w, o, dx, dz, r) {
 /** a creature called up on a cell that holds a post or a pew stands beside it, not inside it (it could never move again: every step was blocked) */
 export function stepOutOfProp(w, e) {
   const def = ENEMIES[e.kind],
-    inside = def.flying ? null : w.map.props.find((q) => PROPS[q.kind].radius > 0 && Math.hypot(e.x - q.x, e.z - q.z) < PROPS[q.kind].radius + def.radius);
+    inside = def.flying ? null : standing(w).find((q) => PROPS[q.kind].radius > 0 && Math.hypot(e.x - q.x, e.z - q.z) < PROPS[q.kind].radius + def.radius);
   if (!inside) return;
   for (let k = 1; k <= 3; k++)
     for (let i = 0; i < 8; i++) {
@@ -254,7 +258,7 @@ export function hasLOS(w, x0, z0, x1, z1) {
     if (cellSolid(w, Math.floor(x / S), Math.floor(z / S))) return false;
     if (!flat && floorAt(w, x, z) > ya + (yb - ya) * t - 0.1) return false;
     // pillars and stacked crates hide what is behind them
-    if (anyPropNear(w.map, 'sight', x, z, 0, (p) => (x - p.x) ** 2 + (z - p.z) ** 2 < PROPS[p.kind].radius ** 2)) return false;
+    if (anyPropNear(w, 'sight', x, z, 0, (p) => (x - p.x) ** 2 + (z - p.z) ** 2 < PROPS[p.kind].radius ** 2)) return false;
   }
   return true;
 }

@@ -30,15 +30,15 @@ export function emittedEvents() {
 
 // the frozen list: a new event in src/engine fails the first test until it is added here (and its sound and caption are decided)
 const CATALOGUE = `
-air_land alarm arc armor_hit beat_off bell_crack bell_crush bell_down bell_fall bell_last bell_slam bell_strike bell_toll block bolt brood_birth brood_swell burn
+air_land alarm arc armor_hit beat_off bell_clank bell_crush bell_fall bell_last bell_slam bell_strike bell_toll block boat_sink bolt brood_birth brood_swell burn
 car_arrive car_depart charge_full charge_start chime_note chime_play chime_played chime_seq choice cinematic cue dmg door_breath door_close
 door_cycling door_listen door_locked door_open door_remote drop dry dry_feed enemy_alert enemy_call enemy_call_windup enemy_cower enemy_died
 enemy_dodge enemy_hit enemy_lunge enemy_lurch enemy_revived enemy_shot enemy_spawn enemy_strike enemy_windup exit_lock exit_locked
 exit_unlock explode fire folk_fear fork_struck graft grav_catch grav_drop grav_grab grav_punt grav_punt_prop grav_throw guard_break guard_up headshot
-hurt impact innocent jump lamp lamp_dry lamp_out level_complete lights load_cycle load_empty load_hit load_land load_none load_warn melee_hit
-mender_start mender_stop message mirror_turn node_severed objective open_hit parry phys_break phys_hit phys_respawn pickup pin player_died pool_dry
+hurt impact innocent jump kept_fell kept_rise lamp lamp_dry lamp_out level_complete lights load_cycle load_empty load_hit load_land load_none load_warn melee_hit
+mender_start mender_stop message mirror_turn node_severed objective open_hit parry phys_break phys_hit phys_respawn pickup pin player_died pod_burst pod_stir pool_dry prop_break prop_hurt
 pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring saw_hit saw_kick saw_restart saw_rev saw_stall saw_start
-saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_reflect shove_impact silence
+saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks shot_reflect shove_impact silence
 slide snipe_shot snipe_tell song_broken spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swing switch
 switch_dead switch_need tear_land tear_lob tear_windup tremor trigger vacuum_enter vacuum_leave vat_birth vat_swell vent_launch void_fall
 wade ward_hit warden_crash weapon_pickup weapon_switch
@@ -52,7 +52,7 @@ const KNOWN_GAPS = {
   uncaptioned: {},
 };
 
-const audible = (type) => soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', x: 1, z: 2 }).length > 0;
+const audible = (type) => soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', how: 'blow', x: 1, z: 2 }).length > 0;
 const captioned = Object.values(NO_CAPTION).flat();
 
 test('every event the simulation emits is in the catalogue, and the catalogue holds nothing it no longer emits', () => {

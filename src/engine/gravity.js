@@ -10,6 +10,7 @@ import { eyeY, ENEMIES, PHYS, PHYS_RULES as R, PROPS, NOISE, GRAV } from './defs
 import { floorAt, ceilingAt } from './terrain.js';
 import { hitCylinder } from './hitvolume.js';
 import { emit, damageEnemy, tryMove, cellSolid, rayClear, hitEffects, noise, wakeEnemy, forwardVec } from './world.js';
+import { standing } from './smash.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -47,7 +48,7 @@ function blockedAt(w, x, z, r, y) {
         nz = clamp(z, cz * S, (cz + 1) * S);
       if ((x - nx) ** 2 + (z - nz) ** 2 < r * r) return true;
     }
-  for (const p of w.map.props) {
+  for (const p of standing(w)) {
     const pr = PROPS[p.kind].radius;
     if (pr > 0 && (x - p.x) ** 2 + (z - p.z) ** 2 < (r + pr) ** 2 && y < floorAt(w, p.x, p.z) + 1.3) return true;
   }

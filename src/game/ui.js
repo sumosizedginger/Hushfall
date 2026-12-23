@@ -14,10 +14,10 @@ import { noiseHud } from '../engine/noisetell.js';
 const PIXEL_LABEL = {
   320: '320: very chunky (fastest)',
   400: '400: chunkier',
-  480: '480: chunky pixels (default)',
+  480: '480: chunky pixels',
   640: '640: finer',
   800: '800: finer still',
-  960: '960: sharp pixels',
+  960: '960: sharp pixels (default)',
 };
 const AMMO_LABEL = { flare: 'FLARES', shell: 'SHELLS', rivet: 'RIVETS', bolt: 'BOLTS', cell: 'CELLS', round: 'ROUNDS', rocket: 'ROCKETS' };
 // the pickup's outline beside its count (outside review 2026-11-27): shells stand (three posts), flares lie (one flat bar), so the box you run at matches the HUD
@@ -560,7 +560,7 @@ export class UI {
         .join('');
       $('run-card').innerHTML = data.runCard ?? ''; // this attempt from the stats database (stats/page.js builds and escapes it)
       $('rank-line').innerHTML =
-        `<span class="rank r-${data.rank}">${data.rank}</span><span>score ${data.score.toFixed(2)} · ${data.gain > 0 ? '+' + data.gain + ' salvage' : 'no new salvage'}${data.record && data.record.rank !== data.rank ? ' · best ' + data.record.rank : ''}${data.advice ? '<br>' + escHtml(data.advice) : ''}</span>` +
+        `<span class="rank r-${data.rank}">${data.rank}</span><span>score ${data.score.toFixed(2)} · ${data.gain > 0 ? '+' + data.gain + ' salvage' : 'no new salvage'}${data.record && data.record.rank !== data.rank ? ' · best ' + data.record.rank : ''}${data.advice ? '<div>' + escHtml(data.advice) + '</div>' : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} of ${data.lean.total} supplies</span>` : '');
       this.locker(data.progress, data.lockerNote ?? '', data.mods ?? []);
       $('complete-title').textContent = data.mapName + ' cleared';
@@ -841,6 +841,7 @@ export class UI {
       if ((e.type === 'pickup' || e.type === 'weapon_pickup') && this.showPickupCard(e.kind)) continue;
       if (e.type === 'message') this.comms(e);
       else if (e.type === 'objective') this.toast('New objective');
+      else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
       else if (e.type === 'door_remote') this.toast('Opened from elsewhere.');
       else if (e.type === 'door_breath') this.toast('It opens when the ship breathes in.');
@@ -1067,7 +1068,9 @@ export class UI {
       ? 'ENGINE HEAT'
       : noAmmo
         ? 'NO AMMO NEEDED'
-        : (AMMO_GLYPH[wd.ammo] ?? '') + (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) + (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
+        : (AMMO_GLYPH[wd.ammo] ?? '') +
+          (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) +
+          (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
     $('hud-ammo').parentElement.classList.toggle('low', (!noAmmo && have === 0) || stalled || (!!wd.saw && (p.saw?.heat ?? 0) > 0.75));
     {
       const ld = $('hud-load'),
@@ -1154,9 +1157,9 @@ export class UI {
               ? (boss.listenUntil ?? -1) > w.time
                 ? 'LISTENING: OPEN'
                 : 'GUARDED: RING A FORK'
-          : BD.echoReeds && nodes > 0
-            ? `${nodes} ${nodes === 1 ? 'REED SINGS' : 'REEDS SING'}: A SECOND RING`
-            : '';
+              : BD.echoReeds && nodes > 0
+                ? `${nodes} ${nodes === 1 ? 'REED SINGS' : 'REEDS SING'}: A SECOND RING`
+                : '';
       // the wording is the boss's: bells ring, feeders feed // the Hive Cantor's shield is its choir (unison): the count is the singers still standing
     }
     $('hud-kills').textContent = `${w.stats.kills}/${w.stats.total.enemies}`;

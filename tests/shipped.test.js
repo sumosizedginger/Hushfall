@@ -90,13 +90,16 @@ test('design contract: the secret pays out (double armour + shells: valuable at 
   assert.deepEqual(inLoft, ['ammo_shell', 'armor_vest', 'armor_vest']);
 });
 
-test('canonical routes: main and secret complete on every difficulty with every enemy dead', () => {
+test('canonical routes: main and secret complete on every difficulty with every enemy dead (but what the bell let out on the way to the ferry)', () => {
   for (const name of ['C1E1M01.main', 'C1E1M01.secret'])
     for (const difficulty of ['easy', 'normal', 'hard']) {
       const r = runRoute(map, shippedRoute(name), { seed: 1, difficulty });
       assert.equal(r.result, 'complete', `${name} ${difficulty}: ${r.failure}`);
-      // every enemy of the world is dead, the ones a scripted ambush spawned included (PT-052: Marrow Quay has a drop-in now)
-      assert.equal(r.world.stats.kills, r.world.stats.total.enemies, `${name} ${difficulty}`);
+      // every enemy of the world is dead; only what came out of a pod in the last ring, on the walk to the ferry, may be left behind (podbell.js)
+      const left = r.world.enemies.filter((e) => e.state !== 'dead'),
+        last = r.events.filter((e) => e.type === 'bell_toll').at(-1);
+      assert.ok(left.every((e) => e.group === 'pods') && left.length <= 4, `${name} ${difficulty}: ${left.map((e) => e.kind)}`);
+      if (left.length) assert.ok(r.world.time - last.tick / 60 < 20, `${name} ${difficulty}: the last ring was just before the end`);
       assert.ok(r.world.player.keys.includes('brass'));
     }
 });

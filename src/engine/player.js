@@ -32,6 +32,7 @@ import { turnMirror } from './place.js';
 import { activateSwitch, updateSectors } from './script.js';
 import { blockedCircle, perchTop, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt } from './terrain.js';
+import { standing } from './smash.js';
 import * as DM from './dmath.js';
 
 // ---------------------------------------------------------------- damage
@@ -549,7 +550,7 @@ function unstickFromProps(w, p) {
   for (let i = 0; i < 6 && blockedCircle(w, p.x, p.z, r, p); i++) {
     let best = null,
       bd = Infinity;
-    for (const q of w.map.props) {
+    for (const q of standing(w)) {
       const pr = PROPS[q.kind].radius;
       if (!(pr > 0)) continue;
       const d = Math.hypot(p.x - q.x, p.z - q.z);
