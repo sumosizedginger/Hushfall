@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E3M08",
- "version": 3,
+ "version": 4,
  "name": "The Cantor's Throat",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -255,8 +255,8 @@
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [50, 17],
-   "facing": -1.331
+   "at": [52, 17],
+   "facing": -1.341
   },
   {
    "type": "pickup",
@@ -877,8 +877,8 @@
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [50, 40],
-   "facing": -1.831
+   "at": [52, 40],
+   "facing": -1.821
   },
   {
    "type": "pickup",

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C2M13",
- "version": 6,
+ "version": 7,
  "name": "Lantern Ossuary",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -652,8 +652,8 @@
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [7, 35],
-   "facing": 4.799655442984406
+   "at": [7, 38],
+   "facing": 4.71238898038469
   },
   {
    "type": "enemy",

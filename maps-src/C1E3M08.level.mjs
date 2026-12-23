@@ -36,7 +36,8 @@ L.putAll('P', [[51, 21], [51, 36], [55, 18], [55, 39], [60, 18], [60, 39], [64, 
 L.putAll('t', [[24, 25], [24, 31], [28, 33], [33, 23]]); L.putAll('g', [[27, 31], [32, 24]]); L.put(31, 33, 'b');
 L.put(37, 31, '3'); L.put(38, 24, '1'); L.put(42, 33, 't'); L.put(41, 26, 't'); L.putAll('t', [[43, 22], [46, 36]]); L.put(45, 33, '6'); L.put(46, 27, 'x');
 // the bell: a Tollbearer or two in the corners, the reeds are entities below
-L.putAll('t', [[50, 40], [50, 17], [66, 20], [66, 37]]); L.putAll('g', [[53, 30], [53, 26]]);
+L.putAll('t', [[52, 40], [52, 17], [66, 20], [66, 37]]); // (the west two stood ON the alcoves the singers are called from, 50,17 and 50,40: both jammed, 2026-12-22)
+ L.putAll('g', [[53, 30], [53, 26]]);
 // health and ammunition on the way (the boss maps keep every box: see MAP.drops)
 putSafe([[23, 28], [34, 28], [43, 28], [50, 28], [57, 40], [57, 17]], 'H'); putSafe([[27, 28], [31, 27], [38, 30], [47, 30], [53, 22], [53, 34], [61, 24], [61, 33], [57, 12]], 'h'); putSafe([[22, 28], [48, 28], [57, 38], [57, 19]], 'v');
 putSafe([[25, 28], [29, 29], [33, 28], [37, 28], [41, 28], [45, 29], [49, 27], [52, 28], [55, 26], [55, 31], [59, 28], [62, 25]], 'a');
@@ -68,7 +69,7 @@ const layers = L.layers();
 
 const REEDS = [[51, 25], [51, 32], [63, 20], [63, 37]];
 const MAP = {
-  id: 'C1E3M08', name: 'The Cantor\'s Throat', version: 2, ceilingHeight: 4.2, par: { time: 600 },
+  id: 'C1E3M08', name: 'The Cantor\'s Throat', version: 3, ceilingHeight: 4.2, par: { time: 600 },
   atmosphere: { fog: '#2a1020', fogDensity: 0.011, sky: 'night', look: 'throat' },
   entryLoadout: { hp: 100, armor: 0, ammo: { flare: 10, shell: 14, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet'] },
   legend: { 1: { type: 'enemy', kind: 'chorister' }, 3: { type: 'enemy', kind: 'bulwark' }, 6: { type: 'enemy', kind: 'acolyte' } },
