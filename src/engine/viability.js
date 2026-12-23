@@ -127,16 +127,22 @@ export function evaluateViability(map, mainRoute, { seed = 1 } = {}) {
       },
     };
   }
-  // Normal is only about 1.5 times Easy (DIFFICULTY in defs.js), and three runs scatter by more than that: when three do not show the rise, twelve decide
+  // Normal is only about 1.5 times Easy (DIFFICULTY in defs.js), and three runs scatter by more than that: when three do not show the rise, twelve decide.
+  // And when twelve do not, forty-eight do (Marrow Quay, 2026-12-23: twelve said 29 / 24, a hundred and twenty said 22 / 29; ten lots of twelve on
+  // Easy ran from 17 to 29). More plays can only find the truth: a level that is easier on Normal still fails.
   const shows = () => damageRises(out) && damageFloor(out);
-  if (threatCount(map) > 0 && !shows())
-    for (const difficulty of DIFFS) {
-      const f = out[difficulty].fighter;
-      let sum = f.meanDamage * 3;
-      for (let sd = seed + 3; sd < seed + 12; sd++) sum += runRoute(map, mainRoute, { seed: sd, difficulty }).world.stats.damageTaken;
-      f.meanDamage = Math.round(sum / 12);
-      f.meanOf = 12;
-    }
+  for (const [had, need] of [
+    [3, 12],
+    [12, 48],
+  ])
+    if (threatCount(map) > 0 && !shows())
+      for (const difficulty of DIFFS) {
+        const f = out[difficulty].fighter;
+        let sum = f.meanDamage * had;
+        for (let sd = seed + had; sd < seed + need; sd++) sum += runRoute(map, mainRoute, { seed: sd, difficulty }).world.stats.damageTaken;
+        f.meanDamage = Math.round(sum / need);
+        f.meanOf = need;
+      }
   out.threats = threatCount(map);
   out.gate = gateSkip(map);
   // robustness: a COMPETENT player (strafes shooters) who is worse than the bot in the two ways humans are: he misses more (aim error) and he wastes

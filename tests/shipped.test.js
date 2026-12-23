@@ -116,9 +116,15 @@ test('viability: a passive runner cannot just walk through; even a perfect fight
     );
     const runs = [1, 2, 3].map((seed) => runRoute(map, main, { seed, difficulty: d }));
     assert.equal(runs[0].result, 'complete', `${d} fighter: ${runs[0].failure}`);
-    // (PT-076: the mean of three seeds, as verify-map judges the curve: with the brain one seed's Hard came in under its Normal)
-    dmg[d] = Math.round(runs.reduce((a, r) => a + r.world.stats.damageTaken, 0) / 3);
+    dmg[d] = runs.reduce((a, r) => a + r.world.stats.damageTaken, 0) / 3;
   }
+  // (three plays scatter by more than the step from Easy to Normal: when they do not show the rise, forty-eight decide, as viability.js does)
+  if (!(dmg.normal > dmg.easy && dmg.hard >= dmg.easy))
+    for (const d of Object.keys(dmg)) {
+      let sum = dmg[d] * 3;
+      for (let seed = 4; seed <= 48; seed++) sum += runRoute(map, main, { seed, difficulty: d }).world.stats.damageTaken;
+      dmg[d] = sum / 48;
+    }
   assert.ok(dmg.normal >= 10, 'normal: the perfect bot took ' + dmg.normal + ' damage');
   assert.ok(dmg.normal > dmg.easy && dmg.hard >= dmg.easy, JSON.stringify(dmg));
   assert.ok(dmg.hard < 140, 'hard is survivable by the bot with pickups: ' + dmg.hard);
