@@ -269,8 +269,8 @@ export function marksman(tex) {
 export function bulwark(tex) {
   const C = cellsOf('bulwark'),
     SEG = 30,
-    HB = 1.14,
-    RB = 1.19,
+    HB = 1.4,
+    RB = 1.02,
     // the crack: up from the lip at the front, a jagged step to the right, closing under the shoulder of the bell
     bite = { 0: [0, 6], 1: [2, 4], 2: [3, 3], 29: [0, 3], 28: [0, 1] },
     skip = (i, j) => bite[i] && j >= bite[i][0] && j <= bite[i][1];
@@ -283,13 +283,13 @@ export function bulwark(tex) {
         ['legB', 1],
       ]) {
         R.limb('hips', n, [s * 0.4, 0, 0], { a: 0.36, b: 0.4, r0: 0.17, r1: 0.12, r2: 0.09, cellA: C.flesh, cellB: C.skin, seg: 6 });
-        R.box(n + 'M', 0.2, 0.09, 0.34, C.iron, { pos: [0, -0.4, 0.05] });
+        R.box(n + 'M', 0.2, 0.09, 0.34, C.iron, { pos: [0, -0.4, 0.05], rot: [-0.45, 0, 0] });
       }
       R.joint('spine', 'hips', [0, 0.03, 0]);
-      R.lump('spine', 0.46, 1, 0.12, 4, C.flesh, { pos: [0, 0.22, 0.24], scale: [0.98, 0.8, 1.35] }); // the soft body
+      R.lump('spine', 0.46, 1, 0.12, 4, C.flesh, { pos: [0, 0.18, 0.3], scale: [0.88, 0.72, 1.22] }); // the soft body
       for (let i = 0; i < 4; i++) R.tor('spine', 0.42 - 0.03 * i, 0.028, 3, 9, C.bone, { pos: [0, 0.24, 0.02 + i * 0.16], scale: [0.97, 0.88, 1] }); // ribs, round it like hoops
       // the face: a mouth that takes up the whole of it
-      R.joint('neck', 'spine', [0, 0.28, 0.72]);
+      R.joint('neck', 'spine', [0, 0.28, 0.9]);
       R.joint('head', 'neck', [0, 0, 0]);
       R.lump('head', 0.27, 1, 0.1, 9, C.skin, { pos: [0, 0.1, 0], scale: [1.05, 0.95, 0.9] });
       R.sph('head', 0.09, 6, 4, C.iron, { pos: [0.1, 0.2, 0.2] });
@@ -306,13 +306,13 @@ export function bulwark(tex) {
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.42, 0.2, 0.55], { a: 0.56, b: 0.66, r0: 0.13, r1: 0.09, r2: 0.07, cellA: C.skin, cellB: C.skin, seg: 7 });
+        R.limb('spine', n, [s * 0.42, 0.2, 0.55], { a: 0.56, b: 0.66, r0: 0.17, r1: 0.13, r2: 0.105, cellA: C.skin, cellB: C.skin, seg: 7 });
         R.lump(n + 'M', 0.1, 0, 0.12, 4, C.skin, { pos: [0, 0, 0] }); // the elbow
-        for (const y of [-0.4, -0.5]) R.cyl(n + 'M', 0.095, 0.095, 0.05, 7, C.iron, { pos: [0, y, 0] }); // a shackle: it was chained to the bell first
+        for (const y of [-0.4, -0.5]) R.cyl(n + 'M', 0.14, 0.14, 0.06, 7, C.iron, { pos: [0, y, 0] }); // a shackle: it was chained to the bell first
         R.joint(n + 'H', n + 'M', [0, -0.66, 0]);
-        R.lump(n + 'H', 0.12, 0, 0.12, 5, C.skin, { pos: [0, 0, 0.06], scale: [1.1, 0.55, 1.25] });
+        R.lump(n + 'H', 0.16, 0, 0.12, 5, C.skin, { pos: [0, 0, 0.06], scale: [1.1, 0.55, 1.25] });
         for (const f of [-0.5, -0.17, 0.17, 0.5])
-          R.cone(n + 'H', 0.032, 0.27, 4, C.bone, { pos: [S(f) * 0.27, -0.01, 0.08 + K(f) * 0.23], rot: [PI / 2, 0, -f] });
+          R.cone(n + 'H', 0.05, 0.36, 4, C.bone, { pos: [S(f) * 0.27, -0.01, 0.08 + K(f) * 0.23], rot: [PI / 2, 0, -f] });
       }
       // THE BELL, hinged on its back edge
       R.joint('shell', null, [0, 0.26, -0.98]);
@@ -340,34 +340,9 @@ export function bulwark(tex) {
         ['halfB', 1, 0.24],
       ]) {
         R.tube(n, arc(s, 0.03, RB, a0), Array(9).fill(0.075), 5, C.bronze, { name: n + 'Lip' });
-        R.tube(n, arc(s, 0.4, RB * 0.61, s < 0 ? 0.26 : 0.46), Array(9).fill(0.04), 4, C.shellDk);
-        R.tube(n, arc(s, 0.98, RB * 0.4, 0.02), Array(9).fill(0.045), 4, C.shellDk);
-        R.tor(n, 0.09, 0.035, 4, 8, C.iron, { pos: [s * 0.09 - s * RB, HB, 0], rot: [0, s * 0.5, s * 0.45] }); // the canons it hung by
+        R.tube(n, arc(s, 0.35 * HB, RB * 0.61, s < 0 ? 0.26 : 0.46), Array(9).fill(0.04), 4, C.shellDk);
+        R.tube(n, arc(s, 0.86 * HB, RB * 0.4, 0.02), Array(9).fill(0.045), 4, C.shellDk);
       }
-      R.box('halfB', 0.5, 0.07, 0.05, C.iron, { pos: [0.16 - RB, 0.8, RB * 0.46], rot: [-0.18, 0.1, 0.3] });
-      for (const s of [-1, 1]) R.cyl('halfB', 0.05, 0.05, 0.08, 6, C.iron, { pos: [0.16 + s * 0.2 - RB, 0.8 + s * 0.06, RB * 0.46], rot: [PI / 2, 0, 0] });
-      // the headstock it swung from came down with it: a beam of old oak still strapped across the crown, snapped off at one end
-      R.joint('stock', 'shell', [0, HB, 0.98]);
-      R.box('stock', 1.36, 0.15, 0.17, C.chitinDk, { pos: [-0.12, 0.045, 0], rot: [0, 0.22, -0.1] });
-      for (const [y, l] of [
-        [0.04, 0.3],
-        [-0.03, 0.2],
-      ])
-        R.cone('stock', 0.06, l, 4, C.chitinDk, { pos: [0.6, -0.015 + y, -0.17], rot: [0, 0.22, -PI / 2 - 0.1] });
-      for (const x of [-0.24, 0.2]) R.box('stock', 0.07, 0.19, 0.21, C.iron, { pos: [x, 0.055 - 0.1 * x, 0.02 - 0.2 * x], rot: [0, 0.22, -0.1] });
-      // the torn hanger: a link and a broken end trailing down its side
-      R.tube(
-        'halfB',
-        [
-          [0.12 - RB, HB + 0.02, 0],
-          [0.46 - RB, HB - 0.02, -0.12],
-          [0.7 - RB, HB - 0.36, -0.22],
-          [0.78 - RB, HB - 0.72, -0.28],
-        ],
-        [0.035, 0.035, 0.035, 0.02],
-        4,
-        C.iron,
-      );
       R.J.lipEchoes = [...R.echo(R.J.halfALip, 1, 0.05), ...R.echo(R.J.halfBLip, 1, 0.05)];
     },
     (p, J, R) => {
@@ -393,7 +368,7 @@ export function bulwark(tex) {
       // the bell: it drags, it rocks, one heave for each pull of an arm
       // (it sits on him crooked)
       const drag = 0.07 * Math.abs(S(ph)) * w + 0.02 * (1 + S(t * 1.5)) * (1 - d);
-      J.shell.rotation.set(-0.82 * open - drag - 0.05, 0, 0.27 * (1 - 0.6 * open) + 0.05 * S(ph) * w);
+      J.shell.rotation.set(-0.82 * open - drag - 0.05, 0, 0.08 * (1 - 0.6 * open) + 0.05 * S(ph) * w);
       J.shell.position.x = 0.18;
       J.shell.position.z = -0.98 - 0.12 * lurch;
       J.rig.position.z = 0.5 * lurch;
@@ -409,7 +384,7 @@ export function bulwark(tex) {
         const c = n === 'armA' ? K(ph) : -K(ph),
           y = 0.07 - J.hips.position.y + 0.16 * Math.max(0, c) * w + 1.05 * coil - 0.02 * lurch,
           z = 1.62 + 0.24 * q * w - 0.05 * coil + 0.12 * lurch;
-        reachFor(J, n, J.hips, [s * (1.06 - 0.38 * open), y, z], { a: 0.56, b: 0.66, twist: s * 0.35 + PI });
+        reachFor(J, n, J.hips, [s * (1.15 - 0.3 * open), y, z], { a: 0.56, b: 0.66, twist: s * 0.35 + PI });
         flatten(J, n + 'H', -0.9 * coil + 0.35 * Math.max(0, c) * w);
       }
       R.ring(J.lipEchoes, open * (1 - lurch));
@@ -420,8 +395,6 @@ export function bulwark(tex) {
           rock = 0.07 * S(Math.max(0, T - 0.62) * 26) * (1 - clamp01((T - 0.62) / 0.36));
         J.shell.rotation.set(0, 0, 0);
         J.shell.position.y = 0.26 - 0.24 * fall;
-        J.stock.position.set(0.1 * fall, HB - 1.06 * fall, 0.98 - 1.15 * fall); // the beam comes down behind
-        J.stock.rotation.set(0.5 * S(PI * fall), 0.3 * fall, 0.1 * fall);
         J.halfA.rotation.z = (1.98 + rock) * fall;
         J.halfB.rotation.z = -(1.94 - rock) * fall;
         J.halfA.position.set(-RB + 0.45 * fall, 0.05 * fall, 0.98 - 0.1 * fall);
@@ -443,8 +416,6 @@ export function bulwark(tex) {
           J[n].position.set(s * RB, 0, 0.98);
         }
         J.shell.position.y = 0.26;
-        J.stock.position.set(0, HB, 0.98);
-        J.stock.rotation.set(0, 0, 0);
       }
     },
   );
@@ -454,12 +425,12 @@ export function bulwark(tex) {
 // clapper he was beaten with)
 /**
  * They rang him with it until he believed. Now he wears the bell: it is locked over his head, with a slot sawn in it, and he drags the iron clapper
- * behind him on the ground. At rest he stands with both hands on it, head bowed, like a man praying at a grave. He tells you he will strike by
+ * behind him on the ground, bent double and wide on his feet, one long arm hanging loose. He tells you he will strike by
  * heaving it up over his shoulder; it comes over the top. For the charge he holds it out before him in both arms.
  */
 export function zealot(tex) {
   const C = cellsOf('zealot'),
-    LEN = 1.22;
+    LEN = 1.127;
   return makeCreature(
     tex,
     (R) => {
@@ -479,40 +450,54 @@ export function zealot(tex) {
         R.rag('tat' + i, 0.24, 0.42 + 0.12 * ((i * 3) % 3), 0.1, 0.35, i % 2 ? C.hood : C.hoodDk, { pos: [0, -0.26, 0.03], rot: [-0.14, 0, 0] });
       }
       R.joint('spine', 'hips', [0, 0.05, 0]);
-      R.tor('spine', 0.21, 0.045, 5, 12, C.cord, { pos: [0, 0.03, 0], rot: [PI / 2, 0, 0], scale: [1.08, 0.86, 1] });
+      R.tor('hips', 0.215, 0.05, 5, 12, C.cord, { pos: [0, 0.075, 0.01], rot: [PI / 2, 0, 0], scale: [1.02, 0.92, 1] });
       // a wrestler's back on a starved belly
-      R.lump('spine', 0.19, 1, 0.1, 3, C.skin, { pos: [0, 0.17, 0], scale: [1.05, 1.15, 0.85] });
-      R.lump('spine', 0.27, 1, 0.1, 6, C.skin, { pos: [0, 0.48, -0.03], scale: [1.25, 0.95, 0.9] });
-      for (const s of [-1, 1]) R.lump('spine', 0.145, 1, 0.12, s + 8, C.skin, { pos: [s * 0.36, 0.56, -0.02], scale: [1, 1, 1] });
+      // one hunched mass from the rope to the neck, and a yoke of shoulder across the top of it
+      R.tube(
+        'spine',
+        [
+          [0, -0.04, 0],
+          [0, 0.18, -0.05],
+          [0, 0.4, -0.12],
+          [0, 0.6, -0.1],
+          [0, 0.76, 0.03],
+        ],
+        [0.19, 0.2, 0.27, 0.27, 0.13],
+        9,
+        C.skin,
+        { scale: [1.15, 1, 1] },
+      );
+      R.lump('spine', 0.27, 1, 0.08, 6, C.skin, { pos: [0, 0.57, -0.13], scale: [1.2, 0.85, 1.05] }); // the hump
+      for (const s of [-1, 1]) R.lump('spine', 0.16, 1, 0.08, s + 8, C.skin, { pos: [s * 0.34, 0.45, 0.0], scale: [1, 1, 1] });
       // the stripes on his back and across his chest, laid on one by one
       for (const [y, r, z] of [
-        [0.62, 0.35, -0.245],
-        [0.5, -0.3, -0.272],
-        [0.4, 0.28, -0.25],
-        [0.28, -0.25, -0.18],
+        [0.62, 0.35, -0.345],
+        [0.5, -0.3, -0.38],
+        [0.4, 0.28, -0.375],
+        [0.28, -0.25, -0.31],
       ])
         R.box('spine', 0.42, 0.035, 0.04, C.hood, { pos: [0, y, z], rot: [0.2, 0, r] });
-      R.box('spine', 0.4, 0.035, 0.04, C.hood, { pos: [0, 0.46, 0.22], rot: [0, 0, 0.5] });
+      R.box('spine', 0.4, 0.035, 0.04, C.hood, { pos: [0, 0.46, 0.16], rot: [0, 0, 0.5] });
       // a collar of iron, and the chain from it to the clapper's ring (drawn slack, down his front)
       R.tor('spine', 0.15, 0.04, 5, 10, C.iron, { pos: [0, 0.74, 0.02], rot: [PI / 2, 0, 0] });
       for (const [n, s] of [
         ['armA', -1],
         ['armB', 1],
       ]) {
-        R.limb('spine', n, [s * 0.38, 0.55, 0], { a: 0.36, b: 0.38, r0: 0.105, r1: 0.08, r2: 0.066, cellA: C.skin, cellB: C.skin, seg: 7 });
+        R.limb('spine', n, [s * 0.38, 0.44, 0], { a: 0.36, b: 0.38, r0: 0.105, r1: 0.08, r2: 0.066, cellA: C.skin, cellB: C.skin, seg: 7 });
         for (const y of [-0.17, -0.25, -0.33]) R.cyl(n + 'M', 0.08, 0.08, 0.05, 7, C.cord, { pos: [0, y, 0], rot: [0.1, 0, 0.08] });
         R.lump(n + 'M', 0.082, 0, 0.12, 5, C.skin, { pos: [0, -0.42, 0], scale: [1, 1.1, 1] });
       }
       // THE BELL ON HIS HEAD, a slot sawn in it, and the chin that shows under the lip
-      R.joint('neck', 'spine', [0, 0.72, 0.03]);
+      R.joint('neck', 'spine', [0, 0.8, 0.08]);
       R.cyl('neck', 0.085, 0.11, 0.18, 7, C.skin, { pos: [0, 0.05, 0] });
       R.joint('head', 'neck', [0, 0.1, 0.02]);
       R.lump('head', 0.125, 1, 0.1, 3, C.skin, { pos: [0, 0.06, 0.02], scale: [0.9, 1.1, 1] });
       R.joint('jaw', 'head', [0, -0.02, 0.05]);
       R.box('jaw', 0.13, 0.09, 0.11, C.skin, { pos: [0, -0.05, 0.04] });
       R.box('jaw', 0.1, 0.03, 0.02, C.mouth, { pos: [0, 0.0, 0.1] });
-      R.bell('head', 0.5, 0.265, C.bronze, C.bronzeDk, { pos: [0, 0.02, 0], rot: [0.06, 0, 0.05], name: 'hb', seg: 14, shape: { crown: 0.44, waist: 0.66 } });
-      R.tor('head', 0.262, 0.026, 4, 14, C.bronzeDk, { pos: [0, 0.035, 0], rot: [PI / 2 + 0.06, 0, 0] });
+      R.bell('head', 0.5, 0.33, C.bronze, C.bronzeDk, { pos: [0, 0.02, 0], rot: [0.06, 0, 0.05], name: 'hb', seg: 14, shape: { crown: 0.36, waist: 0.52 } });
+      R.tor('head', 0.325, 0.03, 4, 14, C.bronzeDk, { pos: [0, 0.035, 0], rot: [PI / 2 + 0.06, 0, 0] });
       R.tor('head', 0.05, 0.02, 4, 8, C.iron, { pos: [-0.02, 0.545, 0.03] });
       R.box('head', 0.25, 0.05, 0.05, C.mouth, { pos: [0, 0.23, 0.178], rot: [0, 0, 0.05] });
       for (const s of [-1, 1]) R.sph('head', 0.026, 5, 4, 'glow', { pos: [s * 0.062, 0.23 + s * 0.003, 0.196] });
@@ -520,7 +505,6 @@ export function zealot(tex) {
       // THE CLAPPER: a rod as thick as a wrist, an eye at one end, a ball like a cannon's at the other. Local +y runs from his hands to the ball
       R.joint('club', null, [0.4, 1.3, 0.2]);
       R.cyl('club', 0.05, 0.036, LEN + 0.12, 7, C.iron, { pos: [0, LEN / 2 - 0.06, 0] });
-      R.tor('club', 0.075, 0.026, 4, 9, C.iron, { pos: [0, -0.2, 0], rot: [0, 0.4, 0] });
       for (const y of [0.0, 0.1, 0.2]) R.cyl('club', 0.05, 0.05, 0.06, 7, C.cord, { pos: [0, y, 0], rot: [0.1, 0, 0] });
       R.lump('club', 0.19, 1, 0.07, 2, C.plateDk, { pos: [0, LEN, 0], scale: [1, 1.12, 1] });
       R.tor('club', 0.185, 0.02, 4, 12, C.bronzeDk, { pos: [0, LEN, 0], rot: [PI / 2, 0, 0] }); // bronze worn onto it by years of ringing
@@ -534,36 +518,46 @@ export function zealot(tex) {
         on = p.awake || p.walk > 0.05 || p.attack > 0 || p.lunge ? 1 : 0,
         h = humanoidPose(p, J, { stoop: 0.18, lean: 0.03, headX: 0.12, headZ: 0.04, jawOpen: 0.1, hipY: 0.92, leg: 0.92, stride: 0.5, bob: 0.03 }),
         b = blowPhases(p),
-        d = h.d,
-        bow = 1 - on;
-      J.legA.rotation.z = -0.3 + 0.12 * p.walk;
-      J.legB.rotation.z = 0.3 - 0.12 * p.walk;
+        d = h.d;
+      // he never stands up straight: the knees stay bent under the weight
+      for (const l of ['legA', 'legB']) {
+        J[l].rotation.x -= 0.5 * (1 - d);
+        J[l + 'M'].rotation.x += 0.72 * (1 - d);
+      }
+      J.legA.rotation.z = -0.55 + 0.12 * p.walk;
+      J.legB.rotation.z = 0.55 - 0.12 * p.walk;
       J.hips.position.y -= 0.1 * cr + 0.05 * ex;
-      J.spine.rotation.x += 0.16 * bow + 0.2 * ex - 0.12 * cr;
+      J.spine.rotation.x += 0.14 * (1 - b.w) * (1 - cr) * (1 - ex) * (1 - d) + 0.2 * ex - 0.12 * cr;
       J.spine.rotation.y += (0.3 * (1 - b.w) * (1 - ex) - 0.35 * b.coil * b.w) * on; // turned by the weight he drags on his right
-      J.spine.rotation.z += -0.09 * on * (1 - b.w) * (1 - ex) - 0.26 * bow; // at rest he hangs on it with his whole weight
-      J.hips.position.x -= 0.1 * bow;
-      J.head.rotation.x += 0.38 * bow - 0.25 * ex;
+      J.spine.rotation.z += -0.09 * on * (1 - b.w) * (1 - ex); // at rest he hangs on it with his whole weight
+      J.hips.position.z = -0.054 * (1 - d);
+      J.hips.position.y -= 0.09 * (1 - d); // (a wide stance is a low one)
+      J.head.rotation.x += 0.024 * (1 - b.w) * (1 - d) - 0.25 * ex;
       J.head.rotation.y -= J.spine.rotation.y * 0.8;
       // where the clapper is: [x, y, z, turn], turn 0 = ball up, half a turn = ball down, a quarter forward = straight at you
-      const grave = [0.53, 1.29, 0.27, -PI],
-        drag = [0.42, 0.93 + 0.03 * S(p.phase * 2) * p.walk, -0.12, -2.13],
+      const drag = [0.5, 0.74 + 0.03 * S(p.phase * 2) * p.walk, -0.137, -2.22],
         set = (o, q, k) => o.map((v, i) => mix(v, q[i], k));
-      let c = on ? drag : grave;
+      let c = drag,
+        side = -0.8 * (1 - d) * (1 - ease(cr)) * (ex > 0 ? 0 : 1); // how far the ball swings out to his side
       if (cr > 0) c = set(c, [0.36, 1.12, -0.25, -1.9], ease(cr));
       if (ex > 0) c = set([0.36, 1.12, -0.25, -1.9], [0.12, 1.2, 0.5, 1.5], ease(clamp01(ex * 1.0)));
       if (b.w > 0 || b.raise > 0) {
-        c = set(drag, [0.3, 1.72, -0.08, -0.62], b.raise);
+        // up and OUT to his side: seen in the real game (2026-12-23), straight up it hid behind his own bell from where you stand
+        c = set(drag, [0.42, 1.6, 0.02, -0.3], b.raise);
+        side = mix(mix(mix(side, -0.72, b.raise), 0, b.slam), -0.8, b.rec);
         c = set(c, [0.1, 1.12, 0.62, 1.86], b.slam);
         c = set(c, [drag[0], drag[1], drag[2], drag[3] + PI * 2], b.rec); // the swing carries through past his feet and out behind him again
       }
       if (d > 0) c = set(c, [0.62, 0.9, 0, -PI], d); // it lies along him
       J.club.position.set(c[0], c[1], c[2]);
-      J.club.rotation.set(c[3], 0, on && !(b.w > 0) && !ex ? 0.1 * (1 - d) : 0);
-      const two = on ? Math.max(b.w, cr, ex) : 1; // one hand drags it, two hands swing it
+      J.club.rotation.set(c[3], 0, side);
+      const two = Math.max(b.w, cr, ex); // one hand drags it, two hands swing it
       if (d === 0) {
+        // the free arm hangs out in front of him, long and open
+        J.armA.rotation.set(-0.6 + J.armA.rotation.x, 0, -0.08);
+        J.armAM.rotation.x = -0.35;
         reachFor(J, 'armB', J.club, [0.02, 0.04, 0], { a: 0.36, b: 0.42, twist: 0.35 });
-        if (two > 0) reachFor(J, 'armA', J.club, [-0.02, on ? 0.2 : -0.06, 0], { a: 0.36, b: 0.42, twist: -0.35, w: two });
+        if (two > 0) reachFor(J, 'armA', J.club, [-0.02, 0.2, 0], { a: 0.36, b: 0.42, twist: -0.35, w: two });
       }
       R.ring(J.hbEchoes, Math.max(b.w * b.coil, cr) * (0.75 + 0.25 * S(t * 30))); // the bell on his head hums before he moves
       for (let i = 0; J['tat' + i]; i++) J['tat' + i].rotation.x = -0.02 + S(t * 1.5 + i * 1.2) * 0.05 + 0.3 * p.walk * S(p.phase + i * 0.8);

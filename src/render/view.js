@@ -176,6 +176,9 @@ function lyingOval(body, y) {
   return { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, rx: ((b.max.x - b.min.x) / 2) * 1.15, rz: ((b.max.z - b.min.z) / 2) * 1.15 };
 }
 
+/** a body that has finished moving and may be frozen; the Root Bell is still being drawn up its chain for 3.5 s after it dies (rootbell.js) */
+export const fallen = (e) => e.state === 'dead' && e.dead >= 1 && !(e.rb?.mode === 'rise' && e.rb.rt < 3.5);
+
 export class GameView {
   constructor(renderer, tex, map, world) {
     this.renderer = renderer;
@@ -1165,7 +1168,7 @@ export class GameView {
       } // markEntity: enemies keep the classic ink (entityflag.js,)
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
-      if (v.frozen && ((e.state === 'idle' && !gaze) || (e.state === 'dead' && e.dead >= 1)) && Math.abs((e.y ?? 0) - v.frozenY) <= 1e-3) continue;
+      if (v.frozen && ((e.state === 'idle' && !gaze) || fallen(e)) && Math.abs((e.y ?? 0) - v.frozenY) <= 1e-3) continue;
       const s = this.prev.enemies.get(e.id) || e;
       // WORLD placement: the view owns v.root (x, z, yaw, and y = the sim's ground for this actor). v.pose() animates inside v.rig and must never
       // write the root (ground-contract.js)
@@ -1288,7 +1291,7 @@ export class GameView {
       // It freezes once its ground is steady.
       // a body that has finished falling is as still as a sleeper, so it is frozen the same way (it stays; a Sexton that raises it thaws it)
       const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) < 1e-4,
-        still = (e.state === 'idle' && !gaze && !e.job) || (e.state === 'dead' && e.dead >= 1);
+        still = (e.state === 'idle' && !gaze && !e.job) || fallen(e);
       if (v.gibbed) {
         v.root.visible = false;
         if (v.frozen) {

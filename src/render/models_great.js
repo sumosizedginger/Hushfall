@@ -721,9 +721,9 @@ export function graftmother(tex) {
       }
       for (const s of [-1, 1]) R.lump('mum', 0.27, 1, 0.08, s + 8, C.flesh, { pos: [s * 0.6, 1.62, -0.05] });
       // her head, bent round the neck of it to look at you, hair down one side
-      R.joint('throat', 'mum', [-0.2, 1.8, 0.08]);
-      R.tube('throat', [[0.04, -0.05, -0.04], [-0.16, 0.24, 0.12], [-0.28, 0.42, 0.34]], [0.17, 0.12, 0.1], 8, C.flesh); // prettier-ignore
-      R.joint('head', 'throat', [-0.3, 0.46, 0.42]);
+      R.joint('throat', 'mum', [-0.3, 1.8, 0.04]);
+      R.tube('throat', [[0.04, -0.05, -0.04], [-0.16, 0.24, 0.12], [-0.32, 0.44, 0.22]], [0.17, 0.12, 0.1], 8, C.flesh); // prettier-ignore
+      R.joint('head', 'throat', [-0.34, 0.48, 0.3]);
       R.lump('head', 0.25, 1, 0.04, 6, C.bone, { pos: [0, 0.1, 0.02], scale: [0.82, 1.22, 0.88] });
       R.lump('head', 0.27, 1, 0.05, 9, C.leg, { pos: [0, 0.17, -0.06], scale: [0.9, 1.12, 0.86] });
       R.joint('hair', 'head', [-0.12, 0.12, -0.04]);
@@ -1066,9 +1066,9 @@ function level(J, name, pitch) {
 
 // ------------------------------------------------------------------------------------------------------------------ GATE WARDEN (two hands, praying)
 /**
- * The last gate is a pair of hands. They come up out of two great bells, taller than houses, and lean together until the fingers lock; the way through
+ * The last gate is a pair of arms. They have punched up through the floor to the elbow, taller than houses, and lean together until the fingers lock; the way through
  * is between the wrists. An eye hangs there on a chain. It opens to look for you (`p.sweep`: 0 none, 0..1 the tell, 1..2 the beam; `p.aim`: the beam's
- * angle), and a ring of light stands behind it all. When it strikes, the hands come apart, go up, and come down. Beaten, they fall open.
+ * angle). When it strikes, the hands come apart, go up, and come down. Beaten, they fall open.
  */
 export function gatewarden(tex) {
   const C = cellsOf('gatewarden');
@@ -1076,42 +1076,62 @@ export function gatewarden(tex) {
     tex,
     (R) => {
       R.joint('all', null, [0, 0, 0]);
-      R.J.all.scale.setScalar(1.21);
+      R.J.all.scale.setScalar(1.225);
       for (const [n, s] of [
         ['A', -1],
         ['B', 1],
       ]) {
         const f = 'fore' + n,
           h = 'hand' + n;
-        R.joint('base' + n, 'all', [s * 1.42, 0, 0]);
-        R.box('base' + n, 1.3, 0.34, 1.3, C.stoneDk, { pos: [0, 0.17, 0] });
-        R.box('base' + n, 1.1, 0.16, 1.1, C.stone, { pos: [0, 0.42, 0] });
-        // the cuff: a bell, mouth up, that the arm has grown out of
-        R.lathe(
+        R.joint('base' + n, 'all', [s * 1.06, 0, 0]);
+        // broken ground: low slabs thrown up round the hole it came out of
+        for (const [i, [x, z, w, h2, q]] of [
+          [0.55, 0.35, 0.62, 0.3, 0.5],
+          [-0.45, 0.42, 0.55, 0.24, 2.2],
+          [-0.35, -0.5, 0.6, 0.34, 3.9],
+          [0.5, -0.45, 0.55, 0.22, 5.3],
+        ].entries())
+          R.lump('base' + n, w, 0, 0.2, i + (s > 0 ? 7 : 1), i % 2 ? C.stone : C.stoneDk, {
+            pos: [s * x, h2 * 0.4, z],
+            scale: [1.05, h2, 0.95],
+            rot: [0, q, 0],
+          });
+        for (const [i, [q, h2]] of [
+          [0.4, 0.9],
+          [2.0, 0.62],
+          [3.4, 1.0],
+          [5.0, 0.7],
+        ].entries())
+          R.cone('base' + n, 0.3, h2, 4, i % 2 ? C.stoneDk : C.stone, {
+            pos: [s * 0.08 + S(q) * 0.55, h2 * 0.36, K(q) * 0.55],
+            rot: [K(q) * 0.55, 0, -S(q) * 0.55],
+            scale: [1, 1, 0.55],
+          });
+        // the upper arm leans out, to a great knuckle of an elbow
+        R.tube(
           'base' + n,
-          churchBell(1.35, 0.6, { crown: 0.6, waist: 0.72 })
-            .filter((_, i, a) => i % 2 === 0 || i === a.length - 1)
-            .map((q) => new THREE.Vector2(q.x, 1.85 - q.y)),
-          10,
-          C.bronze,
+          [
+            [-s * 0.12, -0.05, 0],
+            [s * 0.18, 0.6, -0.04],
+            [s * 0.5, 1.2, -0.08],
+            [s * 0.66, 1.55, -0.06],
+          ],
+          [0.44, 0.42, 0.33, 0.3],
+          9,
+          C.bone,
         );
-        R.tor('base' + n, 0.6, 0.075, 4, 12, C.bronzeDk, { pos: [0, 1.83, 0], rot: [PI / 2, 0, 0] });
-        R.tor('base' + n, 0.45, 0.05, 3, 11, C.verd, { pos: [0, 1.0, 0], rot: [PI / 2, 0, 0] });
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * PI * 2 + 0.3;
-          R.lump('base' + n, 0.13, 0, 0.14, i, C.chitin, { pos: [S(a) * 0.5, 1.93, K(a) * 0.5], scale: [1, 1.3, 1] });
-        }
+        R.lump('base' + n, 0.4, 1, 0.1, s + 4, C.boneDk, { pos: [s * 0.74, 1.55, -0.1], scale: [1, 0.95, 1] });
         // the forearm: two bones and the cords between them
-        R.joint(f, 'base' + n, [0, 1.5, 0]);
+        R.joint(f, 'base' + n, [s * 0.66, 1.52, 0]);
         R.lathe(
           f,
           V2([
-            [0.36, 0],
-            [0.45, 0.45],
-            [0.46, 0.95],
-            [0.36, 1.6],
-            [0.28, 2.25],
-            [0.27, 2.62],
+            [0.34, 0],
+            [0.46, 0.4],
+            [0.46, 0.8],
+            [0.34, 1.7],
+            [0.24, 2.55],
+            [0.26, 2.95],
           ]),
           10,
           C.bone,
@@ -1122,11 +1142,10 @@ export function gatewarden(tex) {
           [0.1, 0.32],
           [0.02, -0.33],
         ])
-          R.tube(f, [[x * 1.5, 0.3, z * 1.05], [x * 1.3, 1.1, z * 1.12], [x, 2.55, z * 0.72]], [0.07, 0.08, 0.05], 4, C.boneDk); // prettier-ignore
-        for (const y of [1.35, 2.2]) R.tor(f, y < 2 ? 0.43 : 0.33, 0.06, 3, 11, C.bronze, { pos: [0, y, 0], rot: [PI / 2, 0, 0], scale: [1, 0.86, 1] }); // bracelets
-        for (let i = 0; i < 3; i++) R.cone(f, 0.12, 0.42, 5, C.chitinDk, { pos: [s * (0.42 - 0.03 * i), 0.55 + i * 0.55, 0], rot: [0, 0, -s * 1.0] });
+          R.tube(f, [[x * 1.5, 0.3, z * 1.05], [x * 1.3, 1.1, z * 1.12], [x, 2.88, z * 0.72]], [0.07, 0.08, 0.05], 4, C.boneDk); // prettier-ignore
+        for (const y of [1.45, 2.5]) R.tor(f, y < 2 ? 0.43 : 0.33, 0.06, 3, 11, C.bronze, { pos: [0, y, 0], rot: [PI / 2, 0, 0], scale: [1, 0.86, 1] }); // bracelets
         // the hand
-        R.joint(h, f, [0, 2.6, 0]);
+        R.joint(h, f, [0, 2.93, 0]);
         R.lump(h, 0.5, 1, 0.06, s + 6, C.bone, { pos: [0, 0.42, 0], scale: [0.62, 1.05, 1.12] });
         R.lump(h, 0.3, 1, 0.08, s + 2, C.bone, { pos: [-s * 0.1, 0.22, 0.42], scale: [0.8, 1.2, 0.8] }); // the root of the thumb
         for (let k = 0; k < 4; k++) {
@@ -1143,7 +1162,7 @@ export function gatewarden(tex) {
         R.tube(h, [[-s * 0.12, 0.25, 0.5], [-s * 0.2, 0.62, 0.68], [-s * 0.14, 1.02, 0.66]], [0.15, 0.12, 0.06], 6, C.bone); // prettier-ignore
       }
       // THE EYE on its chain
-      R.joint('chain', 'all', [0, 5.35, 0.12]);
+      R.joint('chain', 'all', [0, 5.55, 0.12]);
       for (let i = 0; i < 5; i++)
         R.tor('chain', 0.11, 0.035, 3, 6, C.iron, { pos: [0, -0.1 - i * 0.2, 0], rot: [0, i % 2 ? PI / 2 : 0, 0], scale: [0.8, 1.2, 1] });
       R.joint('eyeG', 'chain', [0, -1.72, 0]);
@@ -1164,23 +1183,6 @@ export function gatewarden(tex) {
         const a = (i / 6 - 0.5) * 2.2;
         R.cone('lid', 0.035, 0.3, 4, C.iron, { pos: [S(a) * 0.72, 0.04, K(a) * 0.72], rot: [1.2, a, 0], scale: [1, 1, 1] });
       } // lashes
-      // THE RING OF LIGHT behind it
-      R.joint('halo', 'all', [0, 3.7, -0.85]);
-      R.joint('ring', 'halo', [0, 0, 0]);
-      R.tor('ring', 2.05, 0.075, 3, 32, 'glow');
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * PI * 2;
-        R.ico('ring', 0.16, 0, 'glow', { pos: [K(a) * 2.05, S(a) * 2.05, 0], name: 'bead' + i });
-      }
-      // two votive bells hang from the wrists
-      for (const [n, s] of [
-        ['A', -1],
-        ['B', 1],
-      ]) {
-        R.joint('hb' + n, 'fore' + n, [-s * 0.42, 2.18, 0.1]);
-        R.bell('hb' + n, 0.5, 0.21, C.bronze, C.bronzeDk, { pos: [0, -0.62, 0], seg: 9 });
-        R.cyl('hb' + n, 0.02, 0.02, 0.16, 4, C.iron, { pos: [0, -0.06, 0] });
-      }
     },
     (p, J) => {
       const t = p.t,
@@ -1198,8 +1200,8 @@ export function gatewarden(tex) {
       ]) {
         const breathe = 0.012 * S(t * 0.8);
         // the arms lean together; for the blow they part, go back, and fall forward
-        J['fore' + n].rotation.set(-0.2 * rear * (1 - slam) + 0.62 * slam + 1.5 * d + 0.01 * S(t * 0.6 + s), 0, s * (0.13 + breathe - 0.26 * part - 0.2 * d));
-        J['hand' + n].rotation.set(-0.3 * rear * (1 - slam) + 0.7 * slam + 0.25 * d, 0, s * (0.4 + breathe - 0.5 * part - 0.4 * d));
+        J['fore' + n].rotation.set(-0.2 * rear * (1 - slam) + 0.62 * slam + 1.5 * d + 0.01 * S(t * 0.6 + s), 0, s * (0.23 + breathe - 0.25 * part - 0.3 * d));
+        J['hand' + n].rotation.set(-0.3 * rear * (1 - slam) + 0.7 * slam + 0.25 * d, 0, s * (0.3 + breathe - 0.42 * part - 0.22 * d));
         for (let k = 0; k < 4; k++) {
           // the fingers cross at the top, one hand's between the other's, and tighten one after another
           const grip = 0.03 * S(t * 1.1 - k * 0.7);
@@ -1210,17 +1212,12 @@ export function gatewarden(tex) {
       const open = d > 0 ? 0 : sw > 0 ? ease(clamp01(sw / 0.55)) : awake ? 0.68 + 0.07 * S(t * 0.9) : 0;
       J.lid.rotation.x = -open * 1.15;
       J.lid2.rotation.x = open * 0.7;
-      J.chain.position.set(0, 5.35 - 2.85 * d, 0.12 + 1.3 * d);
+      J.chain.position.set(0, 5.55 - 3.05 * d, 0.12 + 1.3 * d);
       J.chain.rotation.set(0.02 * S(t * 0.9) + 0.15 * slam, 0, 0.03 * S(t * 0.7));
       J.eyeG.rotation.y = sw > 1 ? Math.max(-1.3, Math.min(1.3, p.aim || 0)) : (sw > 0 ? (p.aim || 0) * ease(clamp01(sw)) * 0.9 : 0.12 * S(t * 0.6)) * (1 - d);
       J.iris.scale.setScalar(d > 0.05 || open < 0.12 ? 0.001 : (0.62 + 0.38 * open) * (1 + 0.05 * S(t * 3) + 0.3 * fl + (sw > 1 ? 0.12 : 0)));
+      J.slit.position.z = 0.335 + 0.44 * J.iris.scale.x; // the pupil lies on the eye, however wide it is open
       J.slit.scale.set(1 + (sw > 1 ? 0.6 : 0), open < 0.12 || d > 0.05 ? 0.001 : 0.35 + 0.65 * open, 1);
-      J.hbA.rotation.z = S(t * 1.5) * 0.1 * (1 - d) + 0.2 * rear * S(t * 9);
-      J.hbB.rotation.z = S(t * 1.3 + 2) * 0.1 * (1 - d) - 0.2 * rear * S(t * 9 + 1);
-      J.halo.position.y = 3.7 - 3 * d;
-      J.ring.rotation.z = t * 0.35 + 0.2 * rear;
-      J.ring.scale.setScalar(d > 0.1 ? 0.001 : 1 + 0.03 * S(t * 2) + 0.14 * rear + 0.05 * Math.min(1, sw));
-      for (let i = 0; i < 8; i++) J['bead' + i].scale.setScalar(d > 0.1 ? 0.001 : 0.7 + 0.5 * (0.5 + 0.5 * S(t * 3 - i)) + 1.0 * rear);
       J.rig.rotation.x = 0;
     },
     { maxLift: 8 },
@@ -1231,15 +1228,20 @@ export function gatewarden(tex) {
 // wrong)
 /**
  * You have seen this bell. It hung over the quay in the first hour of the war, whole and golden, and Ines shot at it. This is what it is a copy of:
- * split from lip to shoulder into five staves that do not quite close, black root grown through every crack and trailing where a clapper should be,
- * and a heart beating in the dark inside. The staves open like a hand for the Last Note (`p.last`). It hangs from its chain and swings.
+ * split from lip to shoulder into four staves, and at the front torn open into a mouth with a heart burning in it. Four black roots have grown out of
+ * it. While the anchors hold it hangs from its chain and swings, the roots trailing (`p.lift`); cut down, it gets up on them, leans out over you and
+ * walks. The staves open like a hand for the Last Note (`p.last`). Two rules from a blind test of its outline: it has a front, and no loop on top.
  */
 export function rootbell(tex) {
   const C = cellsOf('rootbell'),
-    H = 2.55,
+    H = 2.95,
     RL = 1.5,
-    Y0 = 1.3,
-    N = 5,
+    Y0 = 1.48,
+    N = 4,
+    AT = [1.42, 2.57, -2.57, -1.42], // where each stave stands: none at the front
+    /** half the arch it opens in front of itself, at height f (0 lip, 1 shoulder) */
+    arch = (f) => (f < 0.74 ? 0.85 * Math.sqrt(1 - (f / 0.74) ** 2) : 0),
+    hang = [0.12, 0.42, 0.42, 0.12],
     prof = churchBell(H, RL, { crown: 0.42, waist: 0.62 }).reverse(), // lip first
     /** the bell's radius at height y above its lip */
     rad = (y) => {
@@ -1250,19 +1252,22 @@ export function rootbell(tex) {
   /** one stave: a fifth of the bell with torn edges; `inside` = its raw side */
   const stave = (k, inside) => {
     const seg = 5,
-      wide = (PI * 2) / N,
       pos = [],
       uv = [],
       idx = [];
     for (let j = 0; j < prof.length; j++)
       for (let i = 0; i <= seg; i++) {
         const u = i / seg,
-          open = 0.3 * (1 - j / (prof.length - 1)) ** 0.8, // the crack is widest at the lip
+          f = j / (prof.length - 1),
+          open = 0.15 * (1 - f) ** 0.8, // the crack is widest at the lip
+          lo = k === 0 ? arch(f) - AT[0] : -0.573 + open,
+          hi = k === 3 ? -arch(f) - AT[3] : 0.573 - open,
           jag = (i === 0 || i === seg ? 1 : 0) * 0.045 * S(j * 2.6 + k * 1.7 + i),
-          a = (u - 0.5) * (wide - 2 * open) + jag,
+          a = mix(lo, hi, u) + jag,
           r = prof[j].x * (inside ? 0.93 : 1),
-          chip = j === 0 ? 0.16 * Math.max(0, S(k * 2.1 + i * 1.9)) : 0;
-        pos.push(S(a) * r, prof[j].y + chip, K(a) * r);
+          chip = j === 0 ? 0.16 * Math.max(0, S(k * 2.1 + i * 1.9)) : 0,
+          y = prof[j].y + chip - hang[k] * (1 - f) ** 2;
+        pos.push(S(a) * r, y, K(a) * r);
         uv.push(u, j / (prof.length - 1));
       }
     for (let j = 0; j < prof.length - 1; j++)
@@ -1285,120 +1290,147 @@ export function rootbell(tex) {
     tex,
     (R) => {
       R.joint('swing', null, [0, 2.15, 0]);
+      R.joint('stance', null, [0, 2.15, 0]);
       R.joint('bell', 'swing', [0, -2.15, 0]);
       R.joint('cage', 'bell', [0, Y0, 0]);
       for (let k = 0; k < N; k++) {
-        const a = (k / N) * PI * 2;
-        R.joint('turn' + k, 'cage', [0, 0, 0], [0, a, 0]);
+        R.joint('turn' + k, 'cage', [0, 0, 0], [0, AT[k], 0]);
         R.joint('st' + k, 'turn' + k, [0, H * 0.93, 0.34]); // each stave hinges at the shoulder
         const at = [0, -H * 0.93, -0.34],
-          band = (y, r, w, c) =>
+          band = (y, r, w, c, lo = -0.5, hi = 0.5) =>
             R.tube(
               'st' + k,
-              Array.from({ length: 6 }, (_, i) => [S(-0.53 + i * 0.212) * r, y - H * 0.93, K(-0.53 + i * 0.212) * r - 0.34]),
+              Array.from({ length: 6 }, (_, i) => mix(lo, hi, i / 5)).map((g) => [S(g) * r, y - H * 0.93, K(g) * r - 0.34]),
               Array(6).fill(w),
               4,
               c,
             );
         R.prim('st' + k, stave(k, false), k === 1 ? C.verd : C.bronze, { pos: at });
         R.prim('st' + k, stave(k, true), C.crack, { pos: at });
-        band(0.1, RL * 1.0, 0.09, C.bronzeDk);
-        band(H * 0.36, rad(H * 0.36) + 0.01, 0.05, C.bronzeDk);
-        band(H * 0.8, rad(H * 0.8) + 0.01, 0.05, C.bronzeDk);
-        // the root that came through beside it: up from the dark, out of the crack, and round over the next stave
-        const q = PI / N;
-        const go = [
-          // it hangs to the floor like a jellyfish's arm, comes in under the lip, out through the crack and winds up the outside
-          [q + 0.5 * S(k * 2.3), -1.28 + 0.28 * ((k * 2) % 3), 1.3 + 0.2 * S(k * 1.7)],
-          [q + 0.25 * S(k * 2.3), -0.7, 1.52],
-          [q + 0.04, -0.18, 1.34],
-          [q, 0.12, rad(0.12) + 0.1],
-          [q - 0.1, 0.62, rad(0.62) + 0.12],
-          [q + 0.14, 1.15, rad(1.15) + 0.1],
-          [q + 0.62, 1.62, rad(1.62) + 0.09],
-          [q + 1.05, 2.05, rad(2.05) + 0.08],
-          [q + 1.35, 2.5, rad(2.5) + 0.04],
-        ].map(([g, y, r]) => [S(g) * r, y, K(g) * r]);
-        R.tube('turn' + k, go, [0.025, 0.12, 0.17, 0.19, 0.15, 0.13, 0.11, 0.09, 0.05], 6, k % 2 ? C.root : C.rootDk);
-        // a branch off it, and thorns of old bone
+        band(0.06 - hang[k], RL, 0.09, C.bronzeDk);
+        band(H * 0.8, rad(H * 0.8) + 0.01, 0.06, C.bronzeDk, k === 0 ? -AT[0] : -0.57, k === 3 ? -AT[3] : 0.57);
+      }
+      // the mouth: root grown thick round the arch, and what is left of the bronze hanging in it like teeth
+      for (const s of [-1, 1])
         R.tube(
-          'turn' + k,
-          [
-            [q - 0.08, 0.6, rad(0.6) + 0.1],
-            [q - 0.42, 0.85, rad(0.85) + 0.07],
-            [q - 0.62, 1.35, rad(1.35) + 0.05],
-          ].map(([g, y, r]) => [S(g) * r, y, K(g) * r]),
-          [0.1, 0.07, 0.015],
-          5,
-          C.root,
+          'cage',
+          [0, 0.18, 0.36, 0.52, 0.66, 0.735]
+            .map((f) => [f, s * (arch(f) + 0.03)])
+            .map(([f, g]) => [S(g) * (rad(f * H) + 0.03), f * H, K(g) * (rad(f * H) + 0.03)]),
+          [0.17, 0.15, 0.14, 0.14, 0.13, 0.11],
+          6,
+          C.rootDk,
         );
-        for (const [y, g] of [
-          [0.35, -0.06],
-          [0.95, 0.06],
-          [1.6, 0.6],
-        ])
-          R.cone('turn' + k, 0.055, 0.44, 4, C.bone, {
-            pos: [S(q + g) * (rad(y) + 0.34), y + 0.06, K(q + g) * (rad(y) + 0.34)],
-            rot: [PI / 2 - 0.4, q + g, 0, 'YXZ'],
-          });
+      for (const [f, s, l] of [
+        [0.7, -0.5, 0.5],
+        [0.72, 0.12, 0.72],
+        [0.68, 0.72, 0.42],
+        [0.55, -1, 0.36],
+        [0.5, 1, 0.34],
+      ]) {
+        const g = s * arch(f);
+        R.cone('cage', 0.12, l, 4, C.bronze, { pos: [S(g) * rad(f * H), f * H - l * 0.4, K(g) * rad(f * H)], rot: [PI, 0, s * 0.25] });
+      }
+      // four roots, as thick as a man, and it walks on them: two braced in front, two dragged behind
+      for (const [i, [at, pts, rr]] of [
+        [
+          [-0.75, 2.75, 0.75],
+          [
+            [-1.0, 2.4, 1.2],
+            [-1.35, 2.05, 1.6],
+            [-1.42, 0.95, 1.75],
+            [-1.2, 0.03, 1.5],
+          ],
+          [0.14, 0.2, 0.25, 0.17, 0.03],
+        ],
+        [
+          [0.75, 2.75, 0.75],
+          [
+            [1.05, 2.45, 1.15],
+            [1.4, 2.15, 1.5],
+            [1.55, 1.05, 1.7],
+            [1.45, 0.03, 1.45],
+          ],
+          [0.14, 0.2, 0.25, 0.17, 0.03],
+        ],
+        [
+          [-0.7, 2.6, -0.8],
+          [
+            [-1.0, 1.7, -1.05],
+            [-0.95, 0.85, -1.2],
+            [-0.8, 0.22, -1.45],
+            [-0.6, 0.06, -2.0],
+          ],
+          [0.14, 0.2, 0.24, 0.16, 0.03],
+        ],
+        [
+          [0.7, 2.6, -0.8],
+          [
+            [1.0, 1.7, -1.05],
+            [1.0, 0.8, -1.15],
+            [0.9, 0.2, -1.4],
+            [0.95, 0.06, -1.9],
+          ],
+          [0.14, 0.2, 0.24, 0.16, 0.03],
+        ],
+      ].entries()) {
+        // prettier-ignore
+        R.joint('leg' + i, 'stance', [at[0], at[1] - 2.15, at[2]]);
+        R.tube(
+          'leg' + i,
+          [at, ...pts].map((q) => q.map((v, j) => v - at[j])),
+          rr,
+          7,
+          i % 2 ? C.root : C.rootDk,
+        );
       }
       // the crown it hangs by, choked in root
       R.cyl('cage', 0.36, 0.62, 0.2, 10, C.bronzeDk, { pos: [0, H + 0.02, 0] });
       R.lump('cage', 0.4, 1, 0.16, 4, C.rootDk, { pos: [0, H + 0.12, 0], scale: [1.1, 0.55, 1.1] });
-      for (const s of [-1, 1]) R.tor('cage', 0.16, 0.055, 5, 9, C.iron, { pos: [s * 0.14, H + 0.32, 0], rot: [0, 0, s * 0.35] });
-      // the heart, and what trails from it in place of a clapper
+      // the heart
       R.joint('heart', 'cage', [0, 1.05, 0]);
-      R.lump('heart', 0.86, 2, 0.1, 4, 'amber', { scale: [1, 1.2, 1] });
-      for (let i = 0; i < 5; i++) {
-        const a = i * 1.26 + 0.3,
-          L = 1.25 + 0.2 * ((i * 2) % 3);
-        R.joint('tail' + i, 'cage', [S(a) * 0.3, 0.35, K(a) * 0.3]);
-        R.tube(
-          'tail' + i,
-          [
-            [0, 0.5, 0],
-            [S(a) * 0.12, 0, K(a) * 0.12],
-            [S(a) * 0.42, -L * 0.5, K(a) * 0.42],
-            [S(a + 0.5) * 0.2, -L, K(a + 0.5) * 0.2],
-          ],
-          [0.17, 0.14, 0.1, 0.02],
-          5,
-          i % 2 ? C.root : C.rootDk,
-        );
-      }
-      R.joint('chain', 'bell', [0, 4.18, 0]);
-      for (let i = 0; i < 3; i++)
-        R.tor('chain', 0.11, 0.034, 4, 10, C.chain, { pos: [0, 0.08 + i * 0.12, 0], rot: [0, i % 2 ? PI / 2 : 0, 0], scale: [0.85, 1.35, 1] });
+      R.lump('heart', 0.66, 2, 0.1, 4, 'amber', { pos: [0, 0, 0.12], scale: [1, 1.2, 1] });
     },
     (p, J) => {
       const t = p.t,
         w = p.walk,
         ph = p.phase,
-        d = ease(clamp01(p.dead)),
+        up = ease(clamp01((p.lift ?? 0) / 1.2)), // 1 = off the floor, on its chain: it hangs true and its roots hang under it
+        dd = ease(clamp01(p.dead)),
+        d = dd * (1 - up),
         a = p.attack,
         last = p.last ?? 0,
         charge = a > 0 ? Math.min(1, a / 0.55) : 0,
         beat = Math.max(0, S(t * 3.1)) ** 3, // it beats: two knocks and a rest
         two = Math.max(0, S(t * 3.1 - 0.9)) ** 5 * 0.6;
-      J.swing.rotation.z = 0.13 + 0.3 * d + S(ph) * 0.04 * w + S(t * 0.9) * 0.012;
-      J.swing.rotation.x = -0.28 * charge + 0.03 * w * S(ph * 2);
-      const open = ease(clamp01(last)) * (1 - d);
-      J.heart.scale.setScalar(Math.max(0.001, (0.82 + 0.16 * (beat + two) + 0.3 * open + 0.28 * charge) * (1 - 1.05 * d)));
+      J.swing.rotation.z = 0.05 + 0.3 * d + S(ph) * 0.04 * w + S(t * 0.9) * 0.012;
+      J.swing.rotation.x = 0.36 * (1 - d) * (1 - up) - 0.5 * charge + 0.03 * w * S(ph * 2);
+      const open = ease(clamp01(last)) * (1 - dd);
+      J.stance.rotation.set(0, 0, 0);
+      J.heart.scale.setScalar(Math.max(0.001, (0.82 + 0.16 * (beat + two) + 0.3 * open + 0.28 * charge) * (1 - 1.05 * dd)));
       for (let k = 0; k < N; k++) {
         J['st' + k].rotation.x = -(
           0.02 +
-          0.02 * (beat + two) * (1 - d) +
+          0.02 * (beat + two) * (1 - dd) +
           0.05 * charge * (1 + 0.4 * S(t * 31 + k)) +
           0.5 * open +
-          (0.3 + 0.24 * S(k * 2.1)) * d
+          (0.3 + 0.24 * S(k * 2.1)) * dd
         ); // the staves breathe, then open; killed, they come apart
-        J['tail' + (k % 5)].rotation.set(0.1 * S(t * 1.3 + k * 1.7) + 0.25 * charge, 0, 0.1 * K(t * 1.1 + k));
       }
-      J.cage.rotation.y = t * 0.12 * (1 - d);
+      J.cage.rotation.y = 0.08 * S(t * 0.6) * (1 - d); // it looks about: it has a front
+      for (let i = 0; i < 4; i++) {
+        const q = S(ph + (i === 0 || i === 3 ? 0 : PI)),
+          s = i % 2 ? 1 : -1,
+          f = i < 2 ? 1 : -1;
+        J['leg' + i].position.y = (i < 2 ? 0.6 : 0.45) - 1.5 * d; // killed, they slide out from under it
+        J['leg' + i].rotation.set(
+          0.16 * q * w + (i < 2 ? -0.1 : 0.1) * charge - f * 0.75 * d + up * (f * 0.34 + 0.06 * S(t * 1.3 + i * 1.7)),
+          0,
+          s * (0.75 * d - 0.2 * up),
+        );
+      }
       J.cage.scale.set(1 + 0.08 * d, 1 - 0.36 * d, 1 + 0.08 * d); // and comes down on its own roots
-      J.cage.position.y = 1.3 - 0.6 * d;
-      J.chain.position.y = 4.18 - 1.52 * d;
-      J.chain.rotation.z = S(t * 1.4) * 0.03;
+      J.cage.position.y = 1.48 - 0.78 * d - 0.28 * up; // (upright it is the taller for it)
     },
     {
       maxLift: 6,
@@ -1408,7 +1440,9 @@ export function rootbell(tex) {
           tz = p.tiltZ ?? 0;
         if (tx || tz) {
           TMP.set(-tx, Math.cos(Math.hypot(tx, tz)), -tz).normalize();
-          J.swing.quaternion.multiply(new THREE.Quaternion().setFromUnitVectors(UP, TMP));
+          const q = new THREE.Quaternion().setFromUnitVectors(UP, TMP);
+          J.swing.quaternion.multiply(q);
+          J.stance.quaternion.copy(q);
         }
       },
     },

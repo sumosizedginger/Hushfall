@@ -114,7 +114,7 @@ export function makeHiveView(scene) {
       const hung = rb.mode === 'hung' || rb.mode === 'rise';
       chain.visible = hung || rb.mode === 'fall';
       if (chain.visible) {
-        tmp.set(bell.x, bell.y + (bell.lift ?? 0) + h + 0.55, bell.z);
+        tmp.set(bell.x, bell.y + (bell.lift ?? 0) + h - 0.2, bell.z);
         tmp3.set(rb.cx, B.top + 3, rb.cz);
         line(chain, tmp, tmp3, 0.13);
       }

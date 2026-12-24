@@ -36,7 +36,7 @@ export const BESTIARY = Object.freeze({
   zealot: 'A bronze soldier with a lance. It thrusts from far off and lunges: stay out of the line.',
   resonant: 'A starved man chained to a gong. He rings it with his skull, on the beat, and the ring comes along the floor. Keep moving and shoot from range.',
   hivecantor: "Conducts the Hive from above its choir. Its rings come on the Hive's beat. Break the unison, then shoot it.",
-  rootbell: 'The last bell. Its clapper swings and falls, and four anchors hold it. Cut the anchors, then shoot.',
+  rootbell: 'The last bell, torn open, with a heart in its mouth. Four anchors hold it up. Cut them and it comes down and walks. Then shoot.',
   rootanchor: 'A root that anchors the Root Bell. It never moves. Break it.',
 });
 

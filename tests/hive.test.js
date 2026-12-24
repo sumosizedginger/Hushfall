@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
+import { fallen } from '../src/render/view.js';
 import { createWorld, step, spawnEnemy, drainEvents, damageEnemy, hashWorld } from '../src/engine/world.js';
 import { runAction } from '../src/engine/script.js';
 import { ENEMIES, HIVE, TICK, LAMP_HOLDS } from '../src/engine/defs.js';
@@ -514,4 +515,13 @@ test('the pendulum and the fall are deterministic, and a normal world is not tou
   mk(w, 'tollbearer', 40, 60);
   const h0 = JSON.stringify(w.enemies[0]);
   assert.ok(!('rb' in w.enemies[0]) && !('onBeat' in w.enemies[0]) && !('ph' in w.enemies[0]) && !('chargeC' in w.enemies[0]), h0);
+});
+
+test('the Root Bell is not frozen into a statue while it is still being drawn up its chain (seen in the real game: the chain left without it)', () => {
+  const e = { state: 'dead', dead: 1, rb: { mode: 'rise', rt: 1.2 } };
+  assert.equal(fallen(e), false, 'on its way up');
+  e.rb.rt = 3.6;
+  assert.equal(fallen(e), true, 'home');
+  assert.equal(fallen({ state: 'dead', dead: 1 }), true, 'any other body');
+  assert.equal(fallen({ state: 'dead', dead: 0.5 }), false, 'still falling');
 });
