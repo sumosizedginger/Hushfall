@@ -170,7 +170,7 @@ export function decalsForEvent(e, ctx) {
       uz = (e.z - ez) / d,
       floor = floorSpot(map, e.x, e.z);
     if (floor) {
-      out.push(floorSpec(floor, 'mark', DECALS.kinds[fam + 'pool'][0], 1.3 + rnd() * 0.6, rnd, { grow: 2.2, a: 0.95 }));
+      out.push(floorSpec(floor, 'mark', DECALS.kinds[fam + 'pool'][0], 1.9 + rnd() * 0.8, rnd, { grow: 3, a: 0.95 }));
       const sm = floorSpot(map, e.x + ux * 0.55, e.z + uz * 0.55);
       if (sm)
         out.push({
@@ -221,6 +221,33 @@ export function decalsForEvent(e, ctx) {
       .sort((a, b) => a.d - b.d)
       .slice(0, 2);
     for (const hit of hits) out.push(wallSpec(map, hit, 'mark', DECALS.kinds.streak[0], e.y + 0.4, 1.7 + rnd() * 0.5, rnd, { a: 0.85, h: 2.3 }));
+  }
+  return out;
+}
+
+/** the marks of one heavy drop that landed at (x, y, z) in a wall's cell or on the floor: a splat by its size, and a run down the wall under a big one */
+export function stainSpecs(map, x, y, z, size, ichor, rnd) {
+  const sp = impactSpot(map, x, y, z);
+  if (!sp) return [];
+  const fam = ichor ? 'ichor' : 'blood',
+    d = 0.22 + 0.3 * size * (0.8 + 0.5 * rnd()),
+    base = { ring: 'splat', pos: sp.pos, n: sp.n, clip: sp.clip, tint: [1, 1, 1], a: 0.94, grow: 0 },
+    out = [{ ...base, cell: pickOf(DECALS.kinds[fam], rnd), w: d, h: d, rot: rnd() * 6.28 }];
+  if (!sp.n[1] && size > 1.25) {
+    const long = 0.45 + 0.7 * rnd(),
+      f = map.floor(Math.floor((sp.pos[0] + sp.n[0] * 0.1) / map.cell), Math.floor((sp.pos[2] + sp.n[2] * 0.1) / map.cell)),
+      h = Math.min(long, sp.pos[1] - f);
+    if (h > 0.25)
+      out.push({
+        ...base,
+        cell: DECALS.kinds.drip[0],
+        pos: [sp.pos[0], sp.pos[1] - h / 2, sp.pos[2]],
+        w: d * 0.5,
+        h,
+        rot: 0,
+        tint: TINT[fam],
+        grow: 1.6 + rnd(),
+      });
   }
   return out;
 }

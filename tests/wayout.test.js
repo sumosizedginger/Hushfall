@@ -1,8 +1,8 @@
-// "WE NEED TO PUT UP THE LEVEL 2 END SCREEN, SO PEOPLE CAN HAVE A SECOND, SAVE, PAUSE IF NEEDED" (the owner, F9, 2026-12-24): results, then the line, then the fall, and
-// no page between the ride and level 3. And the corner counter: "KILLS 56/28" after shooting at the shore from the ferry.
+// "PICKED UP, TAKEN TO THE LINE, SHOOT THE FLOWER, THEN END SCREEN" (the owner, F9, 2026-12-24, after a version that put the page before the ride), so that "people
+// can have a second, save, pause if needed". And the corner counter: "KILLS 56/28" after shooting at the shore from the ferry.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { onArrival, onNext, onWin } from '../src/game/wayout.js';
+import { held, onNext, onWin } from '../src/game/wayout.js';
 import { createWorld, step } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { LINE, stepFreight, takeUp } from '../src/engine/freight.js';
@@ -22,26 +22,37 @@ const ride = (w, pitch, s) => {
   for (let i = 0; i < s * 60 && onWin(w) === 'riding'; i++) stepFreight(w, { ...idle, pitch, fire: pitch > 0 && i % 40 === 0 });
 };
 
-test('Customs Hall: first the page, then the line, and shot loose from it straight into level 3', () => {
+test('Customs Hall: picked up, taken to the line, the flower, then the page over the held fall, and from it into level 3', () => {
   const w = won(two);
-  assert.equal(onWin(w), 'page');
-  assert.equal(onNext(w), 'lift');
+  assert.equal(onWin(w), 'line');
   assert.ok(takeUp(w));
   assert.equal(onWin(w), 'riding');
-  assert.equal(onNext(w), 'next', 'it takes her once');
+  assert.ok(!held(w));
   ride(w, LINE.up + 0.3, 30);
   assert.equal(onWin(w), 'over');
-  assert.equal(onArrival(w, three), 'fall');
+  assert.ok(held(w), 'the page lies over the picture');
+  assert.ok(w.player.y > 3, `she hangs in the air, not in the water (${w.player.y.toFixed(1)} m)`);
+  assert.equal(onNext(w, three), 'fall');
+  assert.equal(onNext(w, null), 'next', 'played again on its own: there is no next level to go to');
 });
-test('Enter on the line skips it: the next level, and not the same page a second time', () => {
+test('Enter on the line skips it: the page in the dark, and the next level simply begins', () => {
   const w = won(two);
   takeUp(w);
   ride(w, 0, 3);
   w.freight.end = w.freight.t + 0.5;
   ride(w, 0, 3);
   assert.equal(onWin(w), 'over');
-  assert.equal(onArrival(w, three), 'next');
-  assert.equal(onArrival(w, null), 'page', 'played again on its own: there is no next level to go to');
+  assert.ok(!held(w));
+  assert.equal(onNext(w, three), 'next');
+});
+test('wherever on the line she shoots herself loose, time stops before the water', () => {
+  for (const s of [LINE.own + 0.2, 12, 20, 28, LINE.tight - 0.5]) {
+    const w = won(two);
+    takeUp(w);
+    ride(w, 0, s);
+    ride(w, LINE.up + 0.3, 3);
+    assert.ok(held(w) && w.player.y > 1, `after ${s} s: ${w.player.y.toFixed(1)} m`);
+  }
 });
 test('Marrow Quay: the ferry first, then the page; any other level, and a scripted run: the page', () => {
   const w = won(one);
@@ -51,10 +62,9 @@ test('Marrow Quay: the ferry first, then the page; any other level, and a script
   assert.equal(onWin(w), 'riding');
   w.ride.t = w.ride.end;
   assert.equal(onWin(w), 'over');
-  assert.equal(onArrival(w, two), 'page');
-  assert.equal(onNext(w), 'next');
+  assert.equal(onNext(w, two), 'next');
   assert.equal(onWin(won(three)), 'page');
-  assert.equal(onNext(won(two), true), 'next');
+  assert.equal(onWin(won(two), true), 'page');
 });
 test('the corner counter keeps to the level: whoever is sent back from the ferry is counted beside it, as on the page', () => {
   const w = won(one);

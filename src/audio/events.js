@@ -188,13 +188,16 @@ export function soundsForEvent(e) {
     case 'hung_hurt':
       return [{ id: 'phys_hit', pos: at(e), gain: 0.9 }];
     case 'hung_cut':
-      return [{ id: 'wire_snap', pos: at(e), gain: e.kind === 'lamp' ? 0.5 : 1 }];
+      if (e.kind === 'drums') return [{ id: 'cargo_crash', pos: at(e), gain: 0.8 }]; // off its wall
+      return [{ id: 'wire_snap', pos: at(e), gain: e.kind === 'cargo' ? 1 : 0.5 }];
+    case 'drums_bounce':
+      return [{ id: 'drum_boom', pos: at(e) }];
     case 'hung_land':
-      return [{ id: e.kind === 'lamp' ? 'glass_burst' : 'cargo_crash', pos: at(e) }];
+      return [{ id: e.kind === 'cargo' || e.kind === 'drums' ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
     case 'boat_sink':
       return [{ id: 'hull_sink', pos: at(e) }];
     case 'decor_break': // (the view's own word: what only it knows of has broken, render/decor.js)
-      if (!e.gone) return [{ id: 'phys_hit', pos: at(e), gain: 0.7 }];
+      if (!e.gone) return [{ id: e.kick ? 'impact_soft' : 'phys_hit', pos: at(e), gain: e.kick ? 0.3 : 0.7 }];
       return [
         {
           id:
@@ -204,6 +207,8 @@ export function soundsForEvent(e) {
               clock: 'glass_burst',
               ring: 'impact_soft',
               coil: 'impact_soft',
+              litter: 'impact_soft',
+              counter: 'phys_break',
               notice: 'impact_soft',
               coat: 'impact_soft',
               bunting: 'impact_soft',

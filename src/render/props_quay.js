@@ -495,9 +495,10 @@ export function quayStall(tex, seed = 0) {
 /** a storm lantern on a chain, `drop` metres under the ceiling: { group, light }; the group's origin is the floor under it, the flame at 2.25 m */
 export function quayLantern(ceil = 3.6) {
   const k = new Kit(),
+    hook = new Kit(),
     y = 2.1;
-  k.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], 0.018, IRON);
-  k.add('plain', new THREE.CylinderGeometry(0.06, 0.1, 0.04, 8), IRON, [0, ceil - 0.02, 0]);
+  hook.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], 0.018, IRON);
+  hook.add('plain', new THREE.CylinderGeometry(0.06, 0.1, 0.04, 8), IRON, [0, ceil - 0.02, 0]);
   k.add('plain', new THREE.TorusGeometry(0.1, 0.011, 4, 12, Math.PI), IRON, [0, y + 0.32, 0]);
   k.add('plain', new THREE.ConeGeometry(0.13, 0.1, 8), 0x7a2a1e, [0, y + 0.33, 0]);
   k.add('plain', new THREE.CylinderGeometry(0.1, 0.12, 0.09, 8), 0x7a2a1e, [0, y + 0.03, 0]);
@@ -509,7 +510,30 @@ export function quayLantern(ceil = 3.6) {
   const light = new THREE.PointLight(0xffb060, 70, 14, 2);
   light.userData.base = 70;
   light.userData.flicker = 'lamp';
-  return { group: k.group(), light };
+  return { group: headed(hook, k), light };
+}
+/** a lamp in two parts: what stays, and the head that comes down when it is shot (falls.js), which says so (`userData.head`) */
+function headed(still, head) {
+  const g = still.group(),
+    h = head.group();
+  h.userData.head = true;
+  g.add(h);
+  return g;
+}
+/** a coil of rope lying loose, and its end */
+export function quayCoil(seed = 0) {
+  const k = new Kit();
+  for (let i = 0; i < 4; i++)
+    k.add(
+      'plain',
+      new THREE.TorusGeometry(0.27 - i * 0.022, 0.034, 5, 18),
+      tone(0x9a8458, 0.72 + 0.12 * i),
+      [0.012 * chance(seed, i), 0.034 + i * 0.056, 0.012 * i],
+      [Math.PI / 2 + 0.05 * (chance(seed, i + 9) - 0.5), 0, 0],
+    );
+  // prettier-ignore
+  k.tube('plain', [[0.27, 0.03, 0], [0.38, 0.03, 0.12], [0.33, 0.03, 0.32], [0.46, 0.03, 0.42]], 0.03, 0x9a8458, 10, 5);
+  return k.group();
 }
 
 const HULLS = [
@@ -843,11 +867,13 @@ export function quayDock(tex, cells, floor, S = 2) {
 }
 
 /** a dock crane on timber piles: it stands in the water, its jib toward +x, a netted load hanging from it */
-export function quayCrane(tex, loaded = true) {
-  const k = new Kit(tex),
+/** `parts`: { tower, jib } apart, for one that turns (engine/falls.js); else one group, its load drawn with it if it is `loaded` */
+export function quayCrane(tex, loaded = true, parts = false) {
+  const still = new Kit(tex),
     steel = 0x4a5258,
     st = (i) => tone(chance(i, 3) < 0.25 ? RUST : steel, 0.75 + 0.4 * chance(i, 5));
-  let n = 0;
+  let n = 0,
+    k = still;
   for (const x of [-1.3, 1.3])
     for (const z of [-1.3, 1.3]) {
       k.tube(
@@ -874,6 +900,7 @@ export function quayCrane(tex, loaded = true) {
     k.bar('plain', [s * 0.98, 2.9, -1], [s * 0.98, 2.9, 1], 0.1, st(n++));
   }
   k.add('plain', new THREE.CylinderGeometry(1.05, 1.05, 0.25, 14), st(1), [0, 5.1, 0]);
+  if (parts) k = new Kit(tex);
   // the cab: iron plates, a cracked window, the counterweight behind
   k.box('plain', 1.9, 1.75, 1.6, (x, y, z) => tone(0x5c6a4c, 0.7 + 0.4 * chance(Math.round(x * 2), y + z))(), [-0.35, 6.1, 0]);
   k.box('plain', 2.1, 0.1, 1.85, 0x3a3038, [-0.35, 7.02, 0], [0, 0, 0.05]);
@@ -903,7 +930,7 @@ export function quayCrane(tex, loaded = true) {
   }
   k.add('plain', new THREE.TorusGeometry(0.3, 0.08, 6, 12), DARK, [tip[0], tip[1], 0]);
   if (loaded) craneLoad(k, tip[0] + 0.3, 5.6, tip[1]);
-  return k.group();
+  return parts ? { tower: still.group(), jib: k.group() } : k.group();
 }
 /** the load alone, hung from (0, 0, 0): what comes down when the cable is shot (engine/falls.js). `loose` = only the cases, standing on the ground, for the wreck */
 export function quayLoad(tex, loose = false) {
@@ -1280,9 +1307,10 @@ export function quaySacks(tex, seed = 0) {
 }
 /** a gas lamp of the quay: a fluted iron post on a plinth, a ladder bar, a glazed head; the lamp at 3.3 m as before */
 export function quayLampPost(tint) {
-  const k = new Kit(),
+  const post = new Kit(),
+    k = new Kit(),
     iron = 0x2c3a3a;
-  k.add(
+  post.add(
     'plain',
     new THREE.LatheGeometry(
       [
@@ -1301,8 +1329,8 @@ export function quayLampPost(tint) {
     ),
     (x, y) => tone(y < 0.3 ? 0x3a2e28 : iron, 1)(),
   );
-  k.bar('plain', [-0.3, 2.62, 0], [0.3, 2.62, 0], 0.035, iron);
-  for (const s of [-1, 1]) k.ball('plain', 0.035, iron, [s * 0.3, 2.62, 0], [1, 1, 1], 6);
+  post.bar('plain', [-0.3, 2.62, 0], [0.3, 2.62, 0], 0.035, iron);
+  for (const s of [-1, 1]) post.ball('plain', 0.035, iron, [s * 0.3, 2.62, 0], [1, 1, 1], 6);
   k.add('plain', new THREE.CylinderGeometry(0.12, 0.1, 0.05, 6), iron, [0, 3.06, 0]);
   for (let i = 0; i < 6; i++) {
     const a = (i * TAU) / 6;
@@ -1311,7 +1339,7 @@ export function quayLampPost(tint) {
   k.add('plain', new THREE.ConeGeometry(0.26, 0.2, 6), iron, [0, 3.6, 0]);
   k.ball('plain', 0.045, iron, [0, 3.73, 0], [1, 1.4, 1], 6);
   k.add('glow', new THREE.CylinderGeometry(0.17, 0.095, 0.36, 6), tint, [0, 3.28, 0]);
-  return k.group();
+  return headed(post, k);
 }
 
 /**
@@ -1424,6 +1452,7 @@ export function quayGround(tex, G, at) {
       );
   }
   for (const [kind, x, z, a] of G.dropped) {
+    k.breaks = { kind: 'litter', loose: true, solid: true }; // (a boot pushes it along: decor.js)
     k.place([x, Math.max(0, on(x, z)) + 0.005, z], [0, a, 0]);
     if (kind === 'hat') {
       k.add('plain', new THREE.CylinderGeometry(0.2, 0.22, 0.02, 14), tone(0xc0962c, 0.85), [0, 0.03, 0], [0.09, 0, 0.05]);

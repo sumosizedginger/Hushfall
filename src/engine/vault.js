@@ -5,6 +5,7 @@
 // Plain data while it lasts: e.vault = { at, t, from: [x, y, z], to: [x, y, z], hit, broke, fists }. A leap that has begun is finished, dead or alive.
 import { emit, blockedCircle, moveClear, stepToward } from './simcore.js';
 import { floorAt, groundAt } from './terrain.js';
+import { LIP } from './panes.js';
 import { distanceField } from './nav.js';
 import * as DM from './dmath.js';
 
@@ -84,9 +85,9 @@ function fist(w, v) {
     out = Math.sign((v.to[0] - v.from[0]) * n[0] + (v.to[2] - v.from[2]) * n[1]),
     s = v.fists++ ? 0.36 : -0.36;
   emit(w, 'pane_shot', {
-    x: (at[0] + 0.5 + n[0] * out * 0.45) * S + n[1] * s,
+    x: (at[0] + 0.5 - n[0] / 2) * S + n[0] * (LIP / 2) + n[1] * s,
     y: y[0] + (y[1] - y[0]) * (s > 0 ? 0.62 : 0.4),
-    z: (at[1] + 0.5 + n[1] * out * 0.45) * S + n[0] * s,
+    z: (at[1] + 0.5 - n[1] / 2) * S + n[1] * (LIP / 2) + n[0] * s,
     dx: n[0] * out,
     dz: n[1] * out,
   });

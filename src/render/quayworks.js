@@ -3,6 +3,7 @@
 // lies against a wall, or stands on a roof, so the simulation, its collisions, sight lines and shots never see any of it.
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
+import { LIP, baysOf } from '../engine/panes.js';
 import { drain } from './steps.js';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { picture, pictureCells } from './pictures.js';
@@ -10,7 +11,7 @@ import { pierCells, trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2] };
+const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2] };
 export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M01: {
@@ -183,9 +184,11 @@ export function windowsOf(map) {
       y = (own ? 0 : map.floor(cx + n[0], cz + n[1])) + (own?.sill ?? WINDOW.sill) + h / 2,
       d = DUSK[light],
       l = Math.hypot(...d);
+    // (one that is open on both sides has its glass by the wall's outer face: engine/panes.js)
+    const at = map.panes?.has(cz * map.w + cx) ? LIP / S - 0.5 : 0.5;
     return {
       cell: [cx, cz],
-      p: [(cx + 0.5 + n[0] / 2) * S, y, (cz + 0.5 + n[1] / 2) * S],
+      p: [(cx + 0.5 + n[0] * at) * S, y, (cz + 0.5 + n[1] * at) * S],
       n: [n[0], 0, n[1]],
       t: [-n[1], 0, n[0]],
       w: own?.w ?? WINDOW.w,
@@ -633,10 +636,25 @@ function outward(m, sides = false) {
   m.geometry = out;
   return m;
 }
+/** where along its wall a brace stands: moved to the edge of a cut-away window it would have hung in front of, or null when there is no room beside it */
+function clearOfWindows(map, B, tx, tz, s, L) {
+  for (const b of new Set([...baysOf(map).values()].flat())) {
+    if (b.n[0] !== B.n[0] || b.n[1] !== B.n[1] || Math.abs((b.x - B.at[0]) * b.n[0] + (b.z - B.at[1]) * b.n[1] + b.deep) > 0.1) continue;
+    const mid = (b.x - B.at[0]) * tx + (b.z - B.at[1]) * tz,
+      same = b.t[0] * tx + b.t[1] * tz > 0,
+      lo = mid - b.side[same ? 0 : 1] - 0.16,
+      hi = mid + b.side[same ? 1 : 0] + 0.16;
+    if (s <= lo || s >= hi) continue;
+    const to = [lo, hi].filter((v) => v > 0.1 && v < L - 0.1).sort((p, q) => Math.abs(p - s) - Math.abs(q - s))[0];
+    if (to == null || Math.abs(to - s) > 1.8) return null;
+    s = to;
+  }
+  return s;
+}
 /** the panes of one window into `g`; behind them the wall is open (levelmesh.js cuts it), so a broken one shows what is really there */
 function glaze(g, w, glass, nth, out) {
   const [nx, ny] = w.bars,
-    set = { panes: [], bars: [], grid: w.bars, n: [w.n[0], w.n[2]] };
+    set = { panes: [], bars: [], grid: w.bars, n: [w.n[0], w.n[2]], cell: w.cell };
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < ny; j++) {
       const [loose, kept] = shards((i / nx - 0.5) * w.w, (j / ny - 0.5) * w.h, ((i + 1) / nx - 0.5) * w.w, ((j + 1) / ny - 0.5) * w.h, nth * 13 + i * 5 + j),
@@ -718,7 +736,8 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       const o = new THREE.Group();
       for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
       for (const c of [...o.children, ...g.children]) if (c.material === M.timber) outward(c, true);
-      o.position.set(w.p[0] - w.n[0] * S, w.p[1], w.p[2] - w.n[2] * S);
+      const deep = map.panes?.has(w.cell[1] * map.w + w.cell[0]) ? LIP : S;
+      o.position.set(w.p[0] - w.n[0] * deep, w.p[1], w.p[2] - w.n[2] * deep);
       o.rotation.y = g.rotation.y + Math.PI;
       glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;
       barred(o, glazing.at(-1));
@@ -734,9 +753,10 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       L = Math.hypot(dx, dz),
       n = Math.max(1, Math.round(L / B.step));
     for (let i = 0; i <= n; i++) {
-      const u = Math.min(L - 0.14, Math.max(0.14, (i * L) / n)) / L,
-        x = B.at[0] + dx * u,
-        z = B.at[1] + dz * u,
+      const s = clearOfWindows(map, B, dx / L, dz / L, Math.min(L - 0.14, Math.max(0.14, (i * L) / n)), L);
+      if (s == null) continue;
+      const x = B.at[0] + (dx / L) * s,
+        z = B.at[1] + (dz / L) * s,
         cx = Math.floor((x + B.n[0] * 0.5) / map.cell),
         cz = Math.floor((z + B.n[1] * 0.5) / map.cell);
       if (map.kind(cx, cz) !== 'floor' || map.kind(cx - B.n[0], cz - B.n[1]) !== 'wall') continue;
@@ -882,6 +902,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     sun: W.sun,
     busy: new Set([
       ...windows.map((w) => w.cell.join()),
+      ...[...baysOf(map).keys()].map((c) => [c % map.w, Math.floor(c / map.w)].join()),
       ...(W.taken ?? []).map((c) => c.join()),
       ...pictureCells(W.pictures, map.cell),
       ...pierCells(W.trim, W.pictures, map.cell),

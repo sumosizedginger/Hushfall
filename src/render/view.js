@@ -8,7 +8,24 @@ import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { FallsView } from './fallsview.js';
-import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP, WOUND, woundCount, LOAD_LIGHT } from './feel.js';
+import {
+  shotFeel,
+  FLINCH,
+  flinchAt,
+  flinchStrength,
+  fallTurn,
+  bursts,
+  REEL,
+  reelAt,
+  deathStyle,
+  BELL_DROP,
+  WOUND,
+  SPRAY,
+  blowPower,
+  sprayOf,
+  woundCount,
+  LOAD_LIGHT,
+} from './feel.js';
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
 import { Castaway } from './castaway.js';
@@ -52,7 +69,7 @@ import { makeCreatureFx } from './creaturefx.js'; // the Marksman's line of ligh
 import { makeHiveView } from './hivefx.js'; // the Hive Cantor's threads, the Root Bell's chain and shadow, the spikes
 import { DecalLayer } from './decals.js';
 import { makeShield } from './shield.js';
-import { ringGeometry, ringMaterial } from './glowfx.js'; // rings of sound with a leading edge and a trail
+import { puffMaterial, ringGeometry, ringMaterial } from './glowfx.js'; // rings of sound with a leading edge and a trail
 import { graftStage } from './graftstage.js';
 import { makeShadows } from './shadows.js';
 import { patchSky } from './skyseam.js';
@@ -62,7 +79,7 @@ import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
 import { Tells, tellOf } from './tells.js'; // ENEMY ACTIONS: the glint of a windup
 import { BRAIN } from '../engine/brain.js';
-import { decalsForEvent, decalsAtLoad } from './decalplace.js';
+import { decalsForEvent, decalsAtLoad, stainSpecs } from './decalplace.js';
 import { floorMarks, FLOORMARKS } from './floorscatter.js';
 import { gunFactor, gunTint, desaturateHex } from './gunlight.js';
 import { PLAYER, ENEMIES, WEAPONS, PHYS, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS } from '../engine/defs.js';
@@ -315,6 +332,7 @@ export class GameView {
     scene.add(this.fireLight); // look polish 7: your shot lights the room (a constant light count: it is always there, at 0 between shots)
     this.tells = new Tells(scene);
     this.impacts = new ImpactFx(scene, () => this.rnd());
+    this.impacts.onStain = (x, y, z, size, ichor) => this.decals.addAll(stainSpecs(map, x, y, z, size, ichor, () => this.rnd()));
     this.shedEmber = (p, vx, vy, vz) => this.impacts.ember(p, vx, vy, vz); // (what a flare leaves behind it)
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
     this.seed = SEED;
@@ -483,8 +501,8 @@ export class GameView {
     // the rocket's light and smoke, the gravity tool's beam / shock rings / movable props, and what a boom's size does
     this.rocketLight = new THREE.PointLight(0xff9a40, 0, 16, 2);
     scene.add(this.rocketLight);
-    this.puffGeo = new THREE.IcosahedronGeometry(0.16, 0);
-    this.puffMat = new THREE.MeshBasicMaterial({ color: 0xa8a29a, transparent: true, opacity: 0.55, depthWrite: false });
+    this.puffGeo = new THREE.SphereGeometry(0.19, 10, 7);
+    this.puffMat = puffMaterial(0x968e80, 0.5);
     this.puffs = [];
     this.woodMat = new THREE.MeshBasicMaterial({ color: 0x8a6a3a });
     this.shocks = [];
@@ -923,8 +941,15 @@ export class GameView {
         if (met.length) this.decor?.shot(e, met);
       } else if (e.type === 'pane_shot' || e.type === 'pane_break') {
         this.decor?.through(e);
-      } else if (e.type.startsWith('hung_')) {
+      } else if (e.type.startsWith('hung_') || e.type === 'drums_bounce') {
         this.falls?.event(e);
+        const heavy = e.type === 'drums_bounce' || (e.type === 'hung_land' && (e.kind === 'cargo' || e.kind === 'drums')),
+          near = heavy ? Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 34) : 0;
+        if (near > 0) {
+          // the ground feels it
+          this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.75 * near);
+          this.shakeT = Math.max(this.shakeT || 0, 0.35);
+        }
       } else if (e.type === 'boat_sink') {
         this.impacts.burst('wood', e.x, e.y, e.z, 5);
         this.impacts.burst('water', e.x, WATER_Y, e.z, 6);
@@ -953,7 +978,7 @@ export class GameView {
         this.shakeT = Math.max(this.shakeT || 0, 0.2);
       } // a round went by close: a little jolt
       else if (e.type === 'explode') {
-        this.marks.blast(e, this.cam.position);
+        this.marks.blast(e);
         if (e.own) this.decor?.blast(this.world, e);
         this.boomT = 0;
         this.boomK = (e.r ?? 3.4) / 3.4;
@@ -1266,7 +1291,7 @@ export class GameView {
         const c = w.triggerState?.[this.lvl.counter.by];
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
       }
-      this.lvl.tally?.update(w, dt);
+      this.lvl.tally?.update(w, dt, alpha);
       for (const g of this.lvl.glows) g.m.color.setScalar(1 + 2.5 * (R.k > 0 ? answer(since, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
     }
@@ -2004,6 +2029,8 @@ export class GameView {
     this.decor?.fly(w);
     this.decor?.flutter(dt);
     this.smash?.update(w, dt);
+    for (const o of this.smash?.kick(w, w.player, dt) ?? [])
+      if (o.it) this.decor.said.push({ type: 'decor_break', kind: o.it.kind, gone: false, kick: true, x: o.c.x, y: o.c.y, z: o.c.z });
     this.sinking?.update(w, alpha);
     this.away?.update(w, alpha, dt);
     this.line?.update(w, alpha, dt);
@@ -2312,7 +2339,8 @@ export class GameView {
       brass = bell && bell[2] !== 'silent' && !v.bell && p.y > y0 + h * WOUND.brass;
     if (brass) this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, WOUND.sparks, n + 3, true);
     const wet = this.gore !== 'full' ? WOUND.dust : DECALS.human.includes(e.kind) ? WOUND.blood : WOUND.ichor;
-    this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, wet, brass ? 2 : this.gore === 'full' ? n : Math.ceil(n / 2));
+    if (brass || this.gore !== 'full') this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, wet, brass ? 2 : Math.ceil(n / 2));
+    else this.impacts.gush(p, d.x, d.y, d.z, wet, sprayOf(blowPower(e.amount ?? 0, def.hp ?? 50)), skin * 1.7, !DECALS.human.includes(e.kind));
     v.hitP = p;
     v.hitPAt = this.world.time;
   }
@@ -2339,14 +2367,50 @@ export class GameView {
       v.bell = this.impacts.dropBell(w, v.J[bell[0]], bell[1], dx, dz);
       v.J[bell[0]].scale.setScalar(0.0001); // it is no longer on him
     }
+    this.opened(e, v, def, dx, dz);
     if (bursts({ weapon: e.weapon, over: e.over ?? 0, def, gore: this.gore })) {
       const y = v.root.position.y;
       this.impacts.burstBody(v.rig ?? v.root, e.x, y, e.z, dx, dz);
-      this.impacts.spray(e.x, y + (def.height ?? 1.8) * 0.5, e.z, DECALS.human.includes(e.kind) ? 0x7a1a14 : 0x2ad0a8);
+      const human = DECALS.human.includes(e.kind);
+      this.impacts.gush(
+        new THREE.Vector3(e.x, y + (def.height ?? 1.8) * 0.5, e.z),
+        dx,
+        0.35,
+        dz,
+        human ? WOUND.blood : WOUND.ichor,
+        { ...SPRAY.burst, k: 0.8 },
+        0,
+        !human,
+      );
       v.gibbed = true;
       this.killKick = WOUND.burst;
       v.root.visible = false;
     }
+  }
+  /** a body that is killed jets for a moment: from the neck where its bell sat, along the way the neck points while it falls; else from the wound (feel.js SPRAY) */
+  opened(e, v, def, dx, dz) {
+    if (this.gore !== 'full' || def.node || def.boss || def.peaceful || !DIES.has(e.kind)) return;
+    const ichor = !DECALS.human.includes(e.kind),
+      neck = v.bell && v.J?.[BELL_DROP.joint[e.kind][0]],
+      at = v.hitPAt === this.world.time ? v.hitP : null,
+      turn = new THREE.Quaternion();
+    if (!neck && !at) return;
+    this.impacts.jet(
+      (p, d, t) => {
+        if (this.enemyViews.get(e.id) !== v || !v.root.visible || (neck && !v.bell)) return false;
+        if (neck) {
+          neck.getWorldPosition(p);
+          d.set(0, 0.6, 0).applyQuaternion(neck.getWorldQuaternion(turn));
+          d.y += 0.65; // (as much up as out of him: a fountain while he goes over)
+        } else {
+          p.set(at.x + dx * 0.3, Math.max(v.root.position.y + 0.25, at.y - 2.2 * t * t), at.z + dz * 0.3);
+          d.set(dx * 0.35, 1, dz * 0.35);
+        }
+        return true;
+      },
+      ichor ? WOUND.ichor : WOUND.blood,
+      ichor,
+    );
   }
   /** which of the three deaths, to which side, and how far a thrown body may go before a wall, a door or another floor */
   dieHow(e, dist, dx, dz, yaw) {

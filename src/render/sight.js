@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { doorAtCell } from '../engine/simcore.js';
 import { ENEMIES } from '../engine/defs.js';
+import { baysOf } from '../engine/panes.js';
 import { windowsOf } from './quayworks.js';
 
 export const SIGHT = Object.freeze({
@@ -29,7 +30,7 @@ export class Sight {
     this.at = [Infinity, Infinity, Infinity, 0, 0];
     this.all = true;
     // windows: a wall you see through
-    this.glass = new Set([...(map.panes?.keys?.() ?? []), ...windowsOf(map).map((q) => q.cell[1] * map.w + q.cell[0])]);
+    this.glass = new Set([...baysOf(map).keys(), ...windowsOf(map).map((q) => q.cell[1] * map.w + q.cell[0])]);
     const roofed = (k) => k === 'floor' || k === 'door' || k === 'secret';
     this.sky = new Uint8Array(map.w * map.h);
     this.pass = new Int8Array(map.w * map.h); // in one look: 0 not asked yet, 1 open, -1 shut

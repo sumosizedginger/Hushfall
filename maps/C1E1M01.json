@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 21,
+ "version": 22,
  "name": "Marrow Quay",
  "objective": "Reach the ferry",
  "smash": true,
@@ -1126,7 +1126,7 @@
   },
   {
    "type": "prop",
-   "kind": "rope",
+   "kind": "coil",
    "at": [
     36,
     26
@@ -1158,7 +1158,7 @@
   },
   {
    "type": "prop",
-   "kind": "rope",
+   "kind": "coil",
    "at": [
     39,
     2
@@ -1166,7 +1166,7 @@
   },
   {
    "type": "prop",
-   "kind": "rope",
+   "kind": "coil",
    "at": [
     39,
     4
@@ -1174,7 +1174,7 @@
   },
   {
    "type": "prop",
-   "kind": "rope",
+   "kind": "coil",
    "at": [
     41,
     4
@@ -1226,20 +1226,30 @@
   {
    "kind": "crane",
    "at": [
-    13,
-    10.5
+    13.24,
+    11.5
    ],
-   "yaw": 0,
-   "load": true
+   "load": true,
+   "scale": 1.5,
+   "turn": [
+    0.24,
+    -0.95,
+    19
+   ]
   },
   {
    "kind": "gantry",
    "at": [
-    32.6,
-    27.2
+    29.2,
+    27.1
    ],
-   "yaw": 2.38,
-   "load": true
+   "load": true,
+   "scale": 1.12,
+   "turn": [
+    1.12,
+    2.7,
+    19
+   ]
   },
   {
    "kind": "ferry",

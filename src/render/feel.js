@@ -80,7 +80,7 @@ export const SURFACE_BURST = {
  * hardly any blood where the shot met the brass (`brass` = from this share of its height up, on a creature with a bell for a head); dust at reduced gore
  */
 export const WOUND = {
-  blood: [0xa81c14, 0x7a1210, 0xd0402a],
+  blood: [0xb0140e, 0x780b0a, 0xd02216],
   ichor: [0x2ad0a8, 0x178a78, 0x9ff4d8],
   dust: SURFACE_BURST.grit.colors,
   sparks: [0xfff4c0, 0xffc850, 0xff8a30],
@@ -92,6 +92,37 @@ export const WOUND = {
   kill: 0.5, // the view's own punch on a kill; on a burst body
   burst: 1,
 };
+/**
+ * THE SPRAY (the owner, 2026-12-24: "a more pronounced spray of blood would be savage"). A hit is three things: strands (beads along one line, the front one the
+ * fastest, so they draw out into a rope that breaks), a fan of fine drops out of the far side with some back at whoever fired, and a few heavy gouts. What is
+ * heavy leaves a mark where it lands, on the floor or a wall, and a big one on a wall runs. A kill opens the body: a jet from the neck of a ringer whose bell came
+ * off, from the wound of the rest, in beats that weaken while it falls. All of it is off at reduced gore
+ */
+export const SPRAY = {
+  strands: [1, 5], // for a scratch, for the biggest blow
+  beads: 8, // in each
+  drops: [7, 34],
+  crown: 0.45, // the share that goes up and out to the sides of the shot: what goes through him he hides from whoever fired
+  rise: [2.6, 5.2], // how fast that goes (m/s)
+  gouts: [1, 5],
+  speed: [4.2, 9.5],
+  jet: { beats: 5, beat: 0.27, per: 7, speed: 5.4, open: 0.55 }, // how often, how long each, drops a frame at its height, how much of a beat is open
+  burst: { strands: 12, drops: 70, gouts: 14 }, // a body that is blown apart
+  marks: 7, // new marks a frame at most
+  cap: 1100,
+};
+/** how strong a blow is, 0..1: a scratch, or half its health and more in one go */
+export const blowPower = (amount, hp) => Math.min(1, Math.max(0, amount) / Math.max(1, hp) / WOUND.share);
+const between = ([a, b], k) => Math.round(a + (b - a) * k);
+export const sprayOf = (k) => ({ strands: between(SPRAY.strands, k), drops: between(SPRAY.drops, k), gouts: between(SPRAY.gouts, k), k });
+/** how hard a jet runs `t` seconds after the kill, 0..1: beats that weaken; -1 = it is over */
+export function jetAt(t) {
+  const J = SPRAY.jet,
+    n = Math.floor(t / J.beat);
+  if (n >= J.beats) return -1;
+  const u = t / J.beat - n;
+  return u > J.open ? 0 : Math.sin((u / J.open) * Math.PI) * (1 - n / J.beats);
+}
 /** how many streaks a blow of `amount` throws off a body with `hp` */
 export const woundCount = (amount, hp) => Math.round(WOUND.n[0] + (WOUND.n[1] - WOUND.n[0]) * Math.min(1, Math.max(0, amount) / Math.max(1, hp) / WOUND.share));
 

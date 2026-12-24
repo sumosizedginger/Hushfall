@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { WEAPONS, ENEMIES, WALL_SKINS, FLOOR_SKINS } from '../src/engine/defs.js';
-import { createWorld, step, drainEvents } from '../src/engine/world.js';
+import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.js';
+import { loadMapFile } from '../src/engine/harness.js';
 import { parseMap } from '../src/engine/mapformat.js';
 import { damageEnemy } from '../src/engine/weapons.js';
 import { surfaceAt, WALL_FAMILY, FLOOR_FAMILY, SURFACE_FAMILIES } from '../src/engine/surfaces.js';
@@ -194,7 +195,11 @@ test('a shot takes something off the body where it met it: streaks that go on wi
     body.got.every((q) => WOUND.blood.includes(q.color)),
     'blood, from a man',
   );
-  assert.ok(body.got.filter((q) => q.vz < 0).length > body.got.length / 2, 'most of it goes on the way the shot went');
+  const on = body.got.filter((q) => q.vz < -0.8).length,
+    back = body.got.filter((q) => q.vz > 0.8).length,
+    up = body.got.filter((q) => q.vy > 1.5 && Math.abs(q.vz) < 1.5).length;
+  assert.ok(on > back * 2, `what goes through him goes on the way the shot went (${on}, ${back} back)`);
+  assert.ok(up > body.got.length * 0.2, `and a good part goes up and out where the one who fired can see it (${up} of ${body.got.length})`);
   assert.ok(
     body.got.every((q) => Math.abs(q.y - body.h * 0.45) < 0.25),
     'from where the shot met him',
@@ -270,4 +275,50 @@ test('J1: the marks and the ticks: a kill and a head-zone hit have their own mar
   assert.ok(audio.includes("e.type === 'dmg' && this.settings?.hitMarks === false"));
   assert.equal(soundsForEvent({ type: 'dmg', amount: 10, killed: true })[0].id, 'kill_tick');
   assert.equal(soundsForEvent({ type: 'dmg', amount: 10, killed: false })[0].pos, undefined, 'it does not fade with distance');
+});
+
+// "NOT GONNA LIE, IT FELT SATISFYING, BUT A MORE PRONOUNCED SPRAY OF BLOOD WOULD BE SAVAGE" (the owner, 2026-12-24)
+test('the spray: ropes, drops and gouts out of the far side; it marks the floor and the wall behind him, and the neck jets in beats when his bell comes off', () => {
+  const go = (gore) => {
+    const map = loadMapFile('maps/C1E1M01.json'),
+      w = createWorld(map, { seed: 3, difficulty: 'easy' }),
+      view = new GameView(stubRenderer(), texProxy(), map, w);
+    view.gore = gore;
+    w.enemies.length = 0;
+    // in the ferry hall, his back a metre and a half from its north wall
+    const e = spawnEnemy(w, 'tollbearer', 78, 29.6, 0);
+    Object.assign(w.player, { x: 78, z: 34, y: 0, yaw: 0, pitch: -0.06 });
+    const marks = () => view.decals.items.filter((q) => q?.ring === 'splat').length;
+    view.beforeStep(w);
+    step(w, { move: [0, 0], yaw: 0, pitch: 0 });
+    view.handleEvents(drainEvents(w));
+    view.render(w, 1, 1 / 60);
+    const none = marks();
+    view.impacts.wet.items.length = 0;
+    Object.assign(e, { hp: 0, state: 'dead', dead: 0 });
+    view.handleEvents([
+      { type: 'dmg', id: e.id, kind: e.kind, amount: 40, killed: true },
+      { type: 'enemy_died', id: e.id, kind: e.kind, x: e.x, z: e.z, weapon: 'rivet', over: 0 },
+    ]);
+    const first = view.impacts.wet.items.length,
+      jets = view.impacts.jets.length,
+      beats = [];
+    for (let i = 0; i < 110; i++) {
+      const before = view.impacts.wet.items.length;
+      view.render(w, 1, 1 / 60);
+      beats.push(view.impacts.wet.items.length > before);
+    }
+    const all = view.decals.items.filter((q) => q?.ring === 'splat'),
+      out = { first, jets, marks: marks() - none, wall: all.filter((q) => q.n[2] === 1 && q.pos[1] > 0.3).length, floor: all.filter((q) => q.n[1] === 1).length };
+    let starts = 0;
+    beats.forEach((b, i) => (starts += b && !beats[i - 1] && !beats[i - 2] && !beats[i - 3] ? 1 : 0));
+    view.dispose();
+    return { ...out, starts, left: view.impacts.jets.length };
+  };
+  const full = go('full'),
+    less = go('reduced');
+  assert.ok(full.first > 50, `${full.first} pieces fly (13 at most before)`);
+  assert.ok(full.jets === 1 && full.starts >= 3 && full.left === 0, `${full.starts} beats`);
+  assert.ok(full.marks > 12 && full.wall >= 2 && full.floor >= 5, JSON.stringify(full));
+  assert.ok(less.jets === 0 && less.first <= 13 && less.marks < 5, 'none of it at reduced gore: ' + JSON.stringify(less));
 });

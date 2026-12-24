@@ -189,6 +189,38 @@ export function perchTop(w, x, z, y, r) {
   return top;
 }
 
+/** the post, cask or crate that stops a body at (x, z) of radius r, the nearest */
+function postAt(w, x, z, r) {
+  let best = null,
+    near = Infinity;
+  anyPropNear(w, 'solid', x, z, r, (p) => {
+    const d = Math.hypot(x - p.x, z - p.z) - PROPS[p.kind].radius;
+    if (d < r + 0.02 && d < near && !(w.smash && isGone(w, p))) {
+      near = d;
+      best = p;
+    }
+    return false;
+  });
+  return best;
+}
+/**
+ * the player walked into something round and got nowhere (moving along x alone and z alone are both blocked): along its side instead, never slower than a
+ * third of a step, so nothing on the ground holds her (the owner, F9, 2026-12-24). On a map with smash.
+ */
+function roundIt(w, o, x0, z0, sx, sz, r) {
+  const p = postAt(w, x0 + sx, z0 + sz, r);
+  if (!p) return;
+  const l = Math.hypot(x0 - p.x, z0 - p.z) || 1,
+    tx = -(z0 - p.z) / l,
+    tz = (x0 - p.x) / l,
+    along = sx * tx + sz * tz,
+    s = Math.hypot(sx, sz),
+    k = (along < 0 ? -1 : 1) * Math.max(Math.abs(along), 0.34 * s);
+  if (Math.abs(k) <= Math.hypot(o.x - x0, o.z - z0) || blockedCircle(w, x0 + tx * k, z0 + tz * k, r, o)) return;
+  o.x = x0 + tx * k;
+  o.z = z0 + tz * k;
+}
+
 export function tryMove(w, o, dx, dz, r) {
   const y0 = o.y;
   const n = Math.min(64, Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.25))),
@@ -196,6 +228,8 @@ export function tryMove(w, o, dx, dz, r) {
     sz = dz / n; // at most 64 sub-steps (16 m a tick; play uses 1 to 3): a speed of 1e9 in a damaged save was 66 million sub-steps, a frozen tab
   for (let i = 0; i < n; i++) {
     let moved = false;
+    const x0 = o.x,
+      z0 = o.z;
     if (!blockedCircle(w, o.x + sx, o.z, r, o)) {
       o.x += sx;
       moved = true;
@@ -203,6 +237,10 @@ export function tryMove(w, o, dx, dz, r) {
     if (!blockedCircle(w, o.x, o.z + sz, r, o)) {
       o.z += sz;
       moved = true;
+    }
+    if (w.map.smash && o === w.player && (o.x - x0 !== sx || o.z - z0 !== sz) && (sx || sz)) {
+      roundIt(w, o, x0, z0, sx, sz, r);
+      moved ||= o.x !== x0 || o.z !== z0;
     }
     if (!moved) break;
   }

@@ -193,12 +193,16 @@ test('in the real level: a flare and a volley leave holes and wreckage in the vi
     p = of('crate2', 0),
     boards = piecesOf(view.smash.meshes, map.props.indexOf(p));
   assert.ok(boards.length > 50, 'the merged level still knows its boards: ' + boards.length);
-  facing(w, p, 3, 'scattergun');
+  // (since 2026-12-24 one volley up close breaks it: a rivet leaves a hole in what still stands)
+  facing(w, p, 3, 'rivet');
+  w.player.weapons.push('rivet');
+  w.player.ammo.rivet = 9;
   view.cam.position.set(w.player.x, 1.6, w.player.z);
   view.handleEvents(fire(w, 2));
   const holed = view.marks.holes.owner.filter((o) => o?.prop === map.props.indexOf(p)).length;
-  assert.ok(view.marks.holes.next >= 6 && holed >= 3, `${view.marks.holes.next} holes, ${holed} in the crates`);
-  Object.assign(w.player, { weapon: 'flare', cooldown: 0, swingT: -1 });
+  assert.ok(holed >= 1 && !isGone(w, p), `${view.marks.holes.next} holes, ${holed} in the crates`);
+  facing(w, p, 3, 'scattergun');
+  Object.assign(w.player, { cooldown: 0, swingT: -1 });
   view.handleEvents(fire(w));
   assert.ok(isGone(w, p));
   assert.equal(view.marks.holes.owner.filter((o) => o?.prop === map.props.indexOf(p)).length, 0);

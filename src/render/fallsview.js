@@ -2,7 +2,8 @@
 // they go. Everything is placed from the simulation's own times, so a loaded save finds it where it is. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
-import { HUNG, TAR, fallOf, fallen, hungOf } from '../engine/falls.js';
+import { HUNG, TAR, fallOf, fallen, hungOf, whereHung } from '../engine/falls.js';
+import { laneOf } from '../engine/rollers.js';
 import { floorAt } from '../engine/terrain.js';
 import { makeFire } from './fire.js';
 
@@ -26,16 +27,28 @@ function shade() {
   return m;
 }
 
+const LAMPS = ['lamp', 'lantern', 'lamppost'];
+
 export class FallsView {
   /** `lvl.loads` = the crane loads levelmesh built: [{ i, group, wreck: [meshes] }] */
   constructor(scene, lvl, map, { smash, decor, impacts, rnd, dust }) {
     Object.assign(this, { scene, lvl, map, smash, decor, impacts, rnd, dust });
     this.lamps = [];
     this.loads = [];
+    this.drums = []; // the halves of the counting board: their wheels are the board's own (tally.js), their frames come down here
     for (const h of hungOf(map)) {
       if (h.kind === 'lamp') {
         const n = lvl.swing?.lamps.findIndex((l) => Math.hypot(l.pivot[0] - h.x, l.pivot[2] - h.z) < 0.05) ?? -1;
         if (n >= 0) this.lamps.push({ h, n, it: [...(decor?.items.values() ?? [])].find((it) => it.swing === n) ?? null, down: false });
+        continue;
+      }
+      if (h.kind === 'lantern' || h.kind === 'lamppost') {
+        const it = [...(decor?.items.values() ?? [])].find((q) => q.hung === h.key);
+        if (it) this.lamps.push({ h, it, n: null, down: false });
+        continue;
+      }
+      if (h.kind === 'drums') {
+        this.drums.push({ h, off: false, down: false });
         continue;
       }
       const L = lvl.loads?.find((l) => l.i === h.i);
@@ -58,6 +71,20 @@ export class FallsView {
       const f = fallOf(w, l.h.key),
         t = age(f);
       if (t == null) continue;
+      if (l.n == null) {
+        // a lantern off its hook, the head of a lamp post: down beside the post, never through it
+        const side = l.h.kind === 'lamppost' ? 0.42 : 0.12,
+          far = Math.max(0.1, l.h.y - 0.25 - floorAt(w, l.h.x, l.h.z)),
+          y = Math.min(far, fallen(t)),
+          a = l.h.i * 2.4;
+        if (f.down == null || quiet) this.smash.shift(l.it.id, side * Math.cos(a) * Math.sqrt(y / far), -y, side * Math.sin(a) * Math.sqrt(y / far));
+        if (f.down == null) continue;
+        l.down = true;
+        this.decor.dark(l.it, { i: l.it.id, kind: 'lamp', x: l.h.x, y: 0.2, z: l.h.z, dx: 0, dz: 0, how: 'glass' });
+        this.decor.marks.gone.add(l.it.id);
+        if (quiet) this.smash.settle(w);
+        continue;
+      }
       if (f.down == null) this.lvl.swing.drop(l.n, fallen(t));
       else {
         l.down = true;
@@ -65,11 +92,41 @@ export class FallsView {
         if (l.it) this.decor.dark(l.it);
       }
     }
+    for (const l of this.drums) {
+      const f = l.down ? null : fallOf(w, l.h.key);
+      if (f?.at == null) continue;
+      if (!l.off) {
+        l.off = true;
+        this.smash.throw(w, { i: l.h.key, kind: 'cargo', x: l.h.x, y: l.h.y, z: l.h.z, dx: l.h.n[0], dz: l.h.n[1], how: 'shot' }, 1);
+        this.decor.marks.gone.add(l.h.key);
+      }
+      if (f.down != null) {
+        l.down = true;
+        const at = laneOf(this.map, l.h).at(-1),
+          wreck = this.lvl.tally?.wreck[l.h.key] ?? [];
+        for (const m of wreck) {
+          m.geometry.translate(at.x, floorAt(w, at.x, at.z), at.z);
+          m.visible = true;
+        }
+        this.smash.throw(w, { i: 'wreck:' + l.h.key, kind: 'cargo', x: at.x, y: 0.5, z: at.z, dx: 0, dz: 0, how: 'shot' }, 1);
+      }
+      if (quiet) this.smash.settle(w);
+    }
     for (const l of this.loads) {
       if (l.down) continue;
       const f = fallOf(w, l.h.key),
         t = age(f),
-        g = l.group;
+        g = l.group,
+        at = whereHung(w, l.h, alpha - 1); // (drawn between the last tick and this one, as everything that moves)
+      if (l.arm) {
+        // where the clock says it is
+        if (l.h.s.turn) l.arm.rotation.y = at.yaw;
+        else l.arm.position.x = l.h.s.x + at.along * (l.h.s.scale ?? 1);
+        l.yaw = at.yaw;
+        g.position.x = l.under.position.x = at.x;
+        g.position.z = l.under.position.z = at.z;
+        l.under.position.y = floorAt(w, at.x, at.z) + 0.035;
+      }
       if (t == null) {
         l.jolt = Math.max(0, l.jolt - dt * 0.7);
         const a = (calm ? 0.3 : 1) * (0.022 + 0.09 * l.jolt + 0.1 * Math.exp(-Math.max(0, since) * 0.4) * Math.min(1, since * 2));
@@ -89,8 +146,13 @@ export class FallsView {
       }
       l.down = true;
       g.visible = l.under.visible = false;
-      for (const m of l.wreck) m.visible = true;
-      this.smash?.throw(w, { i: 'cargo:' + l.i, kind: 'cargo', x: l.h.x, y: 0.5, z: l.h.z, dx: 0, dz: 0, how: 'shot' }, 1);
+      for (const m of l.wreck) {
+        const S = this.map.cell,
+          home = this.map.floor(Math.floor(l.h.x / S), Math.floor(l.h.z / S));
+        m.geometry.translate(at.x - l.h.x, floorAt(w, at.x, at.z) - home, at.z - l.h.z);
+        m.visible = true;
+      }
+      this.smash?.throw(w, { i: 'cargo:' + l.i, kind: 'cargo', x: at.x, y: 0.5, z: at.z, dx: 0, dz: 0, how: 'shot' }, 1);
       if (quiet) this.smash?.settle(w);
     }
     // the barrels that are alight: faster and higher as the time runs out
@@ -125,7 +187,9 @@ export class FallsView {
   /** the one who was hauling the load in when the bell rang still has the rope (jobs.js): from the cases to its hands, until it lets go */
   haul(w, views) {
     for (const l of this.loads) {
-      const e = l.down ? null : w.enemies.find((q) => q.job === 'haul' && q.state === 'idle' && Math.hypot(q.x - l.h.x, q.z - l.h.z) < 14),
+      const e = l.down
+          ? null
+          : w.enemies.find((q) => q.job === 'haul' && q.state === 'idle' && Math.hypot(q.x - l.group.position.x, q.z - l.group.position.z) < 14),
         J = e && fallOf(w, l.h.key)?.at == null ? views.get(e.id)?.J : null;
       if (!J?.armAM) {
         if (l.rope) l.rope.visible = false;
@@ -155,8 +219,14 @@ export class FallsView {
       const l = this.loads.find((q) => q.h.key === e.key);
       if (l) l.jolt = 1;
       this.impacts.burst('wood', e.x, e.y, e.z, 3);
-    } else if (e.type === 'hung_cut') this.impacts.burst(e.kind === 'lamp' ? 'metal' : 'soft', e.x, e.y + (e.kind === 'lamp' ? 0.2 : 1.6), e.z, 2);
-    else if (e.type === 'hung_land' && e.kind === 'lamp') {
+    } else if (e.type === 'hung_cut' && e.kind === 'drums') {
+      this.impacts.burst('metal', e.x, e.y, e.z + 0.4, 9);
+      this.impacts.burst('soft', e.x, e.y, e.z + 0.4, 6);
+    } else if (e.type === 'hung_cut') this.impacts.burst(e.kind !== 'cargo' ? 'metal' : 'soft', e.x, e.y + (e.kind !== 'cargo' ? 0.2 : 1.6), e.z, 2);
+    else if (e.type === 'drums_bounce') {
+      this.impacts.burst('soft', e.x, e.y + 0.1, e.z, 8);
+      this.dust?.(e.x, e.z);
+    } else if (e.type === 'hung_land' && LAMPS.includes(e.kind)) {
       this.impacts.burst('glass', e.x, e.y + 0.15, e.z, 4);
       this.impacts.burst('metal', e.x, e.y + 0.15, e.z, 2);
     } else if (e.type === 'hung_land') {

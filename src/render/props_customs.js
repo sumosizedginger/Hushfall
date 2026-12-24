@@ -258,17 +258,20 @@ export function slipTubes(list) {
 }
 
 /** the rail under a high roof that a load runs on: 1 unit = a metre before the scenery's scale; the load hangs at x = 8.9, y = 11.2 (falls.js HUNG.cargo) */
-export function makeHoist() {
+/** `parts`: { rail, trolley } apart, the trolley built at x = 0, for one that travels */
+export function makeHoist(parts = false) {
   const k = new Kit(),
+    t = parts ? new Kit() : k,
+    at = parts ? 0 : 8.9,
     rust = (i) => tint(chance(i, 2) < 0.4 ? 0x6a3a22 : 0x4a5258, 0.8 + 0.4 * chance(i, 7));
   for (const y of [11.32, 11.0]) k.box('plain', 16, 0.06, 0.3, rust(y), [8.9, y, 0]);
   k.box('plain', 16, 0.3, 0.06, rust(3), [8.9, 11.16, 0]);
   for (let i = 0; i < 5; i++) k.box('plain', 0.12, 0.3, 0.5, rust(i), [1.4 + i * 3.75, 11.42, 0]);
-  k.box('plain', 0.8, 0.34, 0.5, 0x2a2c30, [8.9, 11.02, 0]);
+  t.box('plain', 0.8, 0.34, 0.5, 0x2a2c30, [at, 11.02, 0]);
   for (const x of [-0.26, 0.26])
-    for (const z of [-0.2, 0.2]) k.add('plain', new THREE.CylinderGeometry(0.12, 0.12, 0.06, 10).rotateX(Math.PI / 2), IRON, [8.9 + x, 11.2, z]);
-  k.add('plain', new THREE.CylinderGeometry(0.16, 0.16, 0.36, 10).rotateX(Math.PI / 2), 0x6a3a22, [8.9, 10.86, 0]);
-  return k.group();
+    for (const z of [-0.2, 0.2]) t.add('plain', new THREE.CylinderGeometry(0.12, 0.12, 0.06, 10).rotateX(Math.PI / 2), IRON, [at + x, 11.2, z]);
+  t.add('plain', new THREE.CylinderGeometry(0.16, 0.16, 0.36, 10).rotateX(Math.PI / 2), 0x6a3a22, [at, 10.86, 0]);
+  return parts ? { rail: k.group(), trolley: t.group() } : k.group();
 }
 
 /**

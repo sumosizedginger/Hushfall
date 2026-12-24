@@ -31,7 +31,7 @@ function wheel(d) {
   mergeStatic(g);
   return g;
 }
-/** the brass box itself, its slot open: `word` on the arch over it */
+/** the brass box itself, its slot open: `word` on the arch over it. Its pieces are left apart: whoever hangs it merges it, and it comes apart into them (decor.js) */
 export function counterCase(word) {
   // built facing -z, as the lettering is
   const g = new THREE.Group(),
@@ -62,11 +62,11 @@ export function counterCase(word) {
   dome.position.set(0, 0.47, 0);
   g.add(dome);
   for (const [x, y] of [[-0.47, 0.3], [0.47, 0.3], [-0.47, -0.3], [0.47, -0.3]]) box(0.05, 0.05, 0.06, brass, x, y, 0.13); // prettier-ignore
-  mergeStatic(g);
   return g;
 }
+/** the wheels and the lever behind the case, on their own: they turn */
 export function makeCounter(reads, turns = false) {
-  const g = counterCase('PASSENGERS'),
+  const g = new THREE.Group(),
     brass = lam({ color: 0xc8923a, emissive: 0x2a1a08 });
   const lever = new THREE.Group(),
     rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 6).translate(0, 0.15, 0), brass),
@@ -99,8 +99,8 @@ export function makeCounter(reads, turns = false) {
     },
   };
 }
-/** the counter of this map, hung, or null */
-export function hangCounter(map) {
+/** the counter of this map, hung, or null: { case (still, merged), group (what turns), update, item (its name among what breaks) } */
+export function hangCounter(map, decor = null) {
   const C = COUNTERS[map.id];
   if (!C) return null;
   const v = makeCounter(C.reads, !!C.by),
@@ -110,5 +110,23 @@ export function hangCounter(map) {
   v.group.rotation.y = Math.atan2(-C.n[0], -C.n[1]);
   v.group.scale.setScalar(1.3);
   v.group.updateMatrixWorld(true);
-  return { ...v, by: C.by ?? null };
+  const box = counterCase('PASSENGERS'),
+    still = new THREE.Group();
+  box.position.copy(v.group.position);
+  box.rotation.copy(v.group.rotation);
+  box.scale.copy(v.group.scale);
+  const item = decor?.items.get(decor.tag(box, 'counter', { n: C.n })) ?? null;
+  still.add(box);
+  mergeStatic(still);
+  still.traverse((o) => (o.userData.dressing = true));
+  return {
+    ...v,
+    still,
+    by: C.by ?? null,
+    update(since) {
+      if (item?.hp <= 0)
+        v.group.visible = false; // (it has been shot off its wall)
+      else v.update(since);
+    },
+  };
 }

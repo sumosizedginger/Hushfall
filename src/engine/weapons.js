@@ -325,7 +325,7 @@ function openCrack(w, d) {
 }
 
 function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
-  emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer });
+  emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer, ...(by?.dir ? { d: by.dir } : {}) }); // (`d` the way it was flying: the hole it cuts)
   noise(w, x, z, NOISE.explosion);
   if (w.map.hasCracks)
     for (const d of w.doors)
@@ -1036,17 +1036,25 @@ function fireWeapon(w, charge = 0) {
     // the weapon is held right and low at the hip; at the sights it is centred, so the shot leaves along the crosshair
     const mRight = def.muzzle.right * (1 - p.ads),
       mDown = def.muzzle.down * (1 - 0.7 * p.ads);
-    const pos = [p.x + f[0] * def.muzzle.fwd + r[0] * mRight, eyeY(p) + f[1] * def.muzzle.fwd - mDown, p.z + f[2] * def.muzzle.fwd + r[2] * mRight];
-    const v = towardCrosshair(w, def, f, pos);
+    const m = def.steady ? forwardVec(p) : f, // (the hand is steady, the shot is not)
+      pos = [p.x + m[0] * def.muzzle.fwd + r[0] * mRight, eyeY(p) + m[1] * def.muzzle.fwd - mDown, p.z + m[2] * def.muzzle.fwd + r[2] * mRight];
+    let v = towardCrosshair(w, def, f, pos);
+    if (def.steady && !flightClear(w, pos, v, def.gravity)) {
+      // the barrel is beside the eye: behind the frame of a window, or a post, that the crosshair clears. Then it leaves from the crosshair's own line.
+      const eye = [p.x, eyeY(p), p.z],
+        out = Math.min(def.muzzle.fwd, v.at * 0.5);
+      for (let i = 0; i < 3; i++) pos[i] = eye[i] + f[i] * out;
+      v = towardCrosshair(w, def, f, pos);
+    }
     w.projectiles.push({
       id: w.nextId++,
       weapon: p.weapon,
       x: pos[0],
       y: pos[1],
       z: pos[2],
-      vx: v[0],
-      vy: v[1],
-      vz: v[2],
+      vx: v.v[0],
+      vy: v.v[1],
+      vz: v.v[2],
       life: 4,
       atk: p.atk,
       ...(ldId ? { load: ldId } : {}),
@@ -1064,29 +1072,46 @@ function lineAhead(w, eye, aim) {
   return null;
 }
 
+const CLOSE = [8, 18]; // metres: nearer than the first a flare meets the crosshair at the thing itself, beyond the second half way to it
 /**
- * the velocity of a lobbed shot that leaves the muzzle at `pos` and passes through what the crosshair rests on: the barrel is beside the eye and the
- * flare drops, and a player shooting from the hip should not have to allow for either. `f` is the aim with its scatter. Through the sights, at open
- * sky, or at a thing in your face, it flies straight on; a landmark is always led.
+ * the velocity of a lobbed shot that leaves the muzzle at `pos`, { v, at (metres to where it meets the crosshair's line) }: the barrel is beside the eye and the flare drops, and it goes where the crosshair
+ * is, from the hip and through the sights. THE OWNER'S RULE (2026-12-24): "proper physics for the shot, it just needs to go through the cross hairs at the
+ * halfway point of the arc". So the arc of a `steady` weapon crosses the line of the crosshair half way to what the crosshair rests on, and falls from there:
+ * half a metre low at 25 m, and far away a player aims a little high. Up close (CLOSE) there is no arc to see, and a barrel a hand beside the eye that crossed the
+ * line half way would pass a hand beside a lamp or a boat's edge: there it meets the line at the thing itself. `f` is the aim with its scatter. A weapon that is
+ * not steady, or a thing in your face: it leaves along the aim. A landmark (the bell, the line's pods) is led all the way.
  */
 function towardCrosshair(w, def, f, pos) {
   const p = w.player,
     eye = [p.x, eyeY(p), p.z],
     aim = forwardVec(p),
     bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
-    a = bell
-      ? { what: 'bell', far: bell.dist }
-      : w.freight
-        ? lineAhead(w, eye, aim)
-        : p.ads > 0.85 || !def.steady
-          ? null
-          : aimPoint(w, p, { maxRange: 60 }, aim),
+    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? aimPoint(w, p, { maxRange: 60 }, aim) : null,
     k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
-  if (!a || a.what === 'range' || a.far < 1.5) return [f[0] * def.speed, f[1] * def.speed, f[2] * def.speed];
-  const d = [0, 1, 2].map((i) => eye[i] + (aim[i] + (f[i] - aim[i]) * k) * a.far - pos[i]),
+  if (!a || a.far < 1.5) return { v: f.map((q) => q * def.speed), at: a?.far ?? 0 };
+  const at = a.what === 'bell' ? a.far : a.far * (1 - 0.5 * Math.min(1, Math.max(0, (a.far - CLOSE[0]) / (CLOSE[1] - CLOSE[0])))),
+    d = [0, 1, 2].map((i) => eye[i] + (aim[i] + (f[i] - aim[i]) * k) * at - pos[i]),
     len = Math.hypot(d[0], d[1], d[2]),
     t = len / def.speed;
-  return [d[0] / t, d[1] / t + (def.gravity * t) / 2, d[2] / t];
+  return { v: [d[0] / t, d[1] / t + (def.gravity * t) / 2, d[2] / t], at };
+}
+/** does a lobbed shot get to where it crosses the crosshair (`at` metres out) without touching a wall, a post or the ground? */
+function flightClear(w, pos, { v, at }, g) {
+  const half = at - 0.2,
+    t1 = half / Math.hypot(v[0], v[1], v[2]),
+    n = Math.ceil(half / 0.25);
+  for (let i = 1; i <= n; i++) {
+    const t = (t1 * i) / n,
+      x = pos[0] + v[0] * t,
+      y = pos[1] + v[1] * t - (g * t * t) / 2,
+      z = pos[2] + v[2] * t;
+    if (stopsShot(w, x, y, z) || y < floorAt(w, x, z) + 0.05) return false;
+    for (const pr of standing(w)) {
+      const r = PROPS[pr.kind].radius;
+      if (r > 0 && Math.hypot(x - pr.x, z - pr.z) < r && y < floorAt(w, pr.x, pr.z) + 1.3) return false;
+    }
+  }
+  return true;
 }
 
 /** swings, the quick bash, the fire key and the held tools */
@@ -1162,6 +1187,7 @@ export function updateProjectiles(w, dt) {
       explode(w, q.x, q.y, q.z, true, p.mods ? modDef(sd, q.weapon, p, { tier: (id) => modTier(w, id) }) : sd, struck, {
         weapon: q.weapon ?? 'flare',
         atk: q.atk ?? null,
+        dir: [q.vx / speed, q.vy / speed, q.vz / speed],
       });
     }
   }

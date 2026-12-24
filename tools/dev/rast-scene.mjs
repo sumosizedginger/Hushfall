@@ -151,7 +151,7 @@ const bodies = new Map(),
     });
 const hush = { burst() {} };
 let falls = new FallsView(scene, lvl, map, { impacts: hush, rnd: () => 0.5 });
-falls.update({ tick: 0, projectiles: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
+falls.update({ tick: 0, projectiles: [], map, sectors: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
 falls.haul({ enemies: folk }, bodies);
 scene.updateMatrixWorld(true);
 let holes = null;

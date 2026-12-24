@@ -870,7 +870,7 @@ export const DECALS = {
     damp: [14],
     soot: [15],
   },
-  rings: { pock: 96, splat: 128, mark: 96 },
+  rings: { pock: 96, splat: 420, mark: 96 },
   human: ['tollbearer', 'gaunt', 'bellhand', 'sexton', 'wardengraft'],
 };
 /*
@@ -1175,7 +1175,8 @@ export const WEAPONS = {
     burn: { r: 2.5, t: 4, dps: 9, max: 8 },
     muzzle: { fwd: 0.7, right: 0.16, down: 0.14 },
     spread: { hip: 0.035, ads: 0.003, moveFactor: 0.5 }, // radians (half-angle); hip spread grows with movement, aiming tightens it
-    steady: 0.4, // from the hip only this share of the spread is left: one flare at a time goes where you point it (weapons.js towardCrosshair)
+    // from the hip only this share of the spread is left, and its arc crosses the crosshair half way: it goes where you point it (weapons.js towardCrosshair)
+    steady: 0.4,
   },
   // hitscan close-range punch: instant, no splash, no self-damage, useless past ~15 m. The flare is the slow area-denial counterpart.
   scattergun: {
@@ -1707,6 +1708,7 @@ export const PROPS = {
   cradle: { radius: 0, blocksCell: false }, // a Vael cradle: a captive hung from the ceiling (nothing to bump into)
   feedpipe: { radius: 0, blocksCell: false }, // a grafting line's feeder hose: drops from the ceiling and runs `len` m along the floor at `yaw` (2026-11-27)
   rope: { radius: 0.3, blocksCell: false }, // coil of rope
+  coil: { radius: 0, blocksCell: false }, // one that lies loose: a boot pushes it along (render/decor.js)
   table: { radius: 0.8, blocksCell: true, hop: 0.9 },
   shelf: { radius: 0.7, blocksCell: true, blocksSight: true },
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
@@ -1733,18 +1735,18 @@ export const PROPS = {
 
 /**
  * what a prop takes before it breaks, on a map that says `smash: true` (smash.js), and how high it stands for a blast. A flare that lands on one breaks
- * it; so does one close scattergun volley (9 x 9), or a few blows. Posts, pillars and the ropes stay.
+ * it; so does a third of a scattergun volley (3 pellets of 9), or a blow or two. Posts and pillars stay.
  */
 export const SMASH = {
-  crate: { hp: 40, h: 1.1 },
-  crate2: { hp: 64, h: 2.1 },
+  crate: { hp: 24, h: 1.1 },
+  crate2: { hp: 27, h: 2.1 },
   barrel: { hp: 26, h: 1.0 },
-  stall: { hp: 55, h: 2.2 },
-  cart: { hp: 45, h: 1.0 },
-  sack: { hp: 16, h: 0.6 },
-  pew: { hp: 45, h: 1.2 },
-  table: { hp: 35, h: 0.9 },
-  shelf: { hp: 45, h: 1.8 },
+  stall: { hp: 27, h: 2.2 },
+  cart: { hp: 26, h: 1.0 },
+  sack: { hp: 9, h: 0.6 },
+  pew: { hp: 26, h: 1.2 },
+  table: { hp: 20, h: 0.9 },
+  shelf: { hp: 26, h: 1.8 },
 };
 
 /** distant, non-colliding set dressing (may lie outside the playable grid) */

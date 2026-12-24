@@ -326,7 +326,8 @@ export class Bot {
     if (hitscan) pitchWant = DM.atan2(dyE + hv + Math.min(1.0, ENEMIES[t.e.kind].height * 0.6) - PLAYER.eye, t.d);
     else {
       const flight = t.d / def.speed,
-        aimY = 1.0 + hv + 0.5 * def.gravity * flight * flight;
+        // (the arc of a steady weapon crosses the crosshair half way, so it is half as low at the target: weapons.js towardCrosshair)
+        aimY = 1.0 + hv + (def.steady ? 0.25 : 0.5) * def.gravity * flight * flight;
       pitchWant = DM.atan2(dyE + aimY - PLAYER.eye, t.d);
     }
     this.in.addPitch(clamp(pitchWant - p.pitch, -0.1, 0.1));

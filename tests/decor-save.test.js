@@ -25,9 +25,9 @@ test('whole: nothing to save; hurt and gone: both come back, quietly', () => {
   const a = decor();
   assert.equal(a.d.state(), null);
   a.d.hurt(a.d.items.get('shelf:0'), 999, [0, 1, 0], [1, 0, 0], 'shot');
-  a.d.hurt(a.d.items.get('sign:1'), 50, [0, 1, 0], [1, 0, 0], 'shot');
+  a.d.hurt(a.d.items.get('sign:1'), 10, [0, 1, 0], [1, 0, 0], 'shot');
   const s = JSON.parse(JSON.stringify(a.d.state()));
-  assert.deepEqual(s, { 'shelf:0': 0, 'sign:1': DECOR.sign.hp - 50 });
+  assert.deepEqual(s, { 'shelf:0': 0, 'sign:1': DECOR.sign.hp - 10 });
   const b = decor();
   b.d.restore(null, s);
   assert.deepEqual(b.d.state(), s);

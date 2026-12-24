@@ -17,6 +17,7 @@ import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
 import { thickTops } from './thickwalls.js';
 import { hungOf } from '../engine/falls.js';
+import { LIP, baysOf, gapAt } from '../engine/panes.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
 import { doorIron, quayPillar } from './trim.js';
@@ -42,6 +43,7 @@ import {
   quayBoat,
   quayCaptive,
   quayCart,
+  quayCoil,
   quayCrane,
   quayLoad,
   quayCrate,
@@ -170,12 +172,10 @@ function face(q, S, cx, cz, dx, dz, y0, y1, vBase = 0, band = 0) {
     band,
   );
 }
-/** a wall face with a window through it: faceShaded's rows, cut round the opening `w` (quayworks.js windowsOf) */
-function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
+/** a wall face with holes in it: faceShaded's rows, cut round each of `holes` ([from, to] along the face as one looks at it from (dx, dz), [low, high]) */
+function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, holes) {
   const a = dz ? [-dz * -1, 0] : [0, -dx], // along the wall, so that the face looks (dx, dz)
     mid = [(cx + 0.5 + dx / 2) * S, (cz + 0.5 + dz / 2) * S],
-    lo = w.p[1] - w.h / 2,
-    hi = w.p[1] + w.h / 2,
     rows = sh ? wallRows(y0, y1, sh.foot) : [[y0, 1], [y1, 1]], // prettier-ignore
     at = (y) => {
       const i = Math.max(1, rows.findIndex((r) => r[0] >= y)), // prettier-ignore
@@ -183,7 +183,7 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
         [yb, kb] = rows[i];
       return ka + ((kb - ka) * (y - ya)) / (yb - ya || 1);
     },
-    ys = [...rows.map((r) => r[0]), lo, hi].filter((y) => y >= y0 && y <= y1).sort((m, n) => m - n),
+    ys = [...rows.map((r) => r[0]), ...holes.flatMap((h) => [h[2], h[3]])].filter((y) => y >= y0 && y <= y1).sort((m, n) => m - n),
     quad = (s0, s1, ya, yb) => {
       const p = [
         [s0, ya],
@@ -205,18 +205,63 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
   for (let i = 0; i + 1 < ys.length; i++) {
     const [ya, yb] = [ys[i], ys[i + 1]];
     if (yb - ya < 1e-4) continue;
-    if (ya >= lo - 1e-6 && yb <= hi + 1e-6) {
-      quad(-S / 2, -w.w / 2, ya, yb);
-      quad(w.w / 2, S / 2, ya, yb);
-    } else quad(-S / 2, S / 2, ya, yb);
+    let from = -S / 2;
+    for (const [a0, a1, lo, hi] of holes) {
+      if (ya < lo - 1e-6 || yb > hi + 1e-6) continue;
+      if (a0 - from > 1e-4) quad(from, a0, ya, yb);
+      from = Math.max(from, a1);
+    }
+    if (S / 2 - from > 1e-4) quad(from, S / 2, ya, yb);
   }
+}
+/** the holes that cut-away windows (panes.js) leave in the face (dx, dz) of a wall cell, from left to right; [] = none */
+function holesIn(map, cx, cz, dx, dz) {
+  const S = map.cell,
+    a = dz ? [dz, 0] : [0, -dx],
+    out = [];
+  for (const b of baysOf(map).get(cz * map.w + cx) ?? []) {
+    const inner = b.n[0] === dx && b.n[1] === dz;
+    if (!inner && (b.n[0] !== -dx || b.n[1] !== -dz)) continue;
+    const g = gapAt(b, inner ? S : 0),
+      turn = a[0] * b.t[0] + a[1] * b.t[1], // (which way the face's own left is)
+      off = (b.q.at[0] - cx) * S * a[0] + (b.q.at[1] - cz) * S * a[1],
+      u = [g[0] * turn + off, g[1] * turn + off].sort((m, n) => m - n).map((v) => Math.min(S / 2, Math.max(-S / 2, v)));
+    if (u[1] - u[0] > 1e-3) out.push([...u, g[2], g[3]]);
+  }
+  return out.sort((m, n) => m[0] - n[0]);
+}
+/** the masonry of a cut-away window: the hand-deep edge that holds the glass, and from there the four slopes into the room. What stops a shot there is what is drawn */
+function embrasure(q, b) {
+  const p = (u, y, d) => [b.x + b.t[0] * u + b.n[0] * d, y, b.z + b.t[1] * u + b.n[1] * d],
+    side = (A, B, C, D, look, k) => {
+      const e = [0, 1, 2].map((i) => B[i] - A[i]),
+        f = [0, 1, 2].map((i) => D[i] - A[i]),
+        c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
+        L = Math.hypot(...c),
+        turned = c[0] * look[0] + c[1] * look[1] + c[2] * look[2] < 0,
+        n = c.map((v) => (turned ? -v : v) / L),
+        flat = Math.abs(n[1]) > 0.5,
+        pts = turned ? [D, C, B, A] : [A, B, C, D];
+      const uv = ([x, y, z]) => (flat ? [(x * b.t[0] + z * b.t[1]) / 2, (x * b.n[0] + z * b.n[1]) / 2] : [(x + z) / 2, y / 2]);
+      q.add(pts, n, pts.map(uv), Array(4).fill([k, k, k])); // prettier-ignore
+    },
+    ring = (d0, d1, g, h, k) => {
+      const t = [b.t[0], 0, b.t[1]];
+      side(p(g[0], g[2], d0), p(h[0], h[2], d1), p(h[0], h[3], d1), p(g[0], g[3], d0), t, k);
+      side(p(g[1], g[2], d0), p(h[1], h[2], d1), p(h[1], h[3], d1), p(g[1], g[3], d0), t.map((v) => -v), k); // prettier-ignore
+      side(p(g[0], g[2], d0), p(h[0], h[2], d1), p(h[1], h[2], d1), p(g[1], g[2], d0), [0, 1, 0], k);
+      side(p(g[0], g[3], d0), p(h[0], h[3], d1), p(h[1], h[3], d1), p(g[1], g[3], d0), [0, -1, 0], k);
+    };
+  ring(0, LIP, gapAt(b, 0), gapAt(b, 0), 0.62);
+  ring(LIP, b.deep, gapAt(b, LIP), gapAt(b, b.deep), 1);
 }
 /**
  * the four sides of the opening, a hand deep. A wall is a cell thick (2 m), and an opening cut through all of it was a tunnel: each face of the wall has its own
  * thin edge instead, and between them nothing is drawn, so the eye goes straight out. `back`: the edge of the wall's other face
  */
 const REVEAL = 0.24;
-function reveal(q, S, w, back = false, deep = REVEAL) {
+function reveal(q, S, w, back = false) {
+  const deep = REVEAL;
   const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * (back ? S - d : d), w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * (back ? S - d : d)],
     [x, y] = [w.w / 2, w.h / 2],
     side = (u0, v0, u1, v1, n) => {
@@ -455,10 +500,13 @@ export function* levelSteps(map, tex, opts = {}) {
           // floor to band from
           const band = nk === 'water' || nk === 'void' ? 0 : top - vb;
           const win = openings.get(cx + ',' + cz);
-          if (win && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
-            faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, win);
-            // (one that shots and creatures come through is lined all the way: what is drawn is what stops them, panes.js)
-            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2], map.panes?.has(cz * map.w + cx) ? S / 2 : REVEAL);
+          const holes = map.panes ? holesIn(map, cx, cz, dx, dz) : [];
+          if (holes.length) {
+            faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, holes);
+            for (const b of baysOf(map).get(cz * map.w + cx)) if (b.cells[0] === cz * map.w + cx && b.n[0] === dx && b.n[1] === dz) embrasure(wq, b);
+          } else if (win && !map.panes?.has(cz * map.w + cx) && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
+            faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, [[-win.w / 2, win.w / 2, win.p[1] - win.h / 2, win.p[1] + win.h / 2]]);
+            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2]);
             // the ground and the soffit go on under the wall: what is seen through the opening has no gap at its foot
             if (nk === 'outdoor')
               for (const u of [-2, -1, 0, 1, 2]) {
@@ -888,12 +936,15 @@ export function* levelSteps(map, tex, opts = {}) {
       standing.push({ ...f, y: fy, out: level ? 0.42 : 0.05 });
     };
   /** a lamp whose glass and halo can be shot out (its iron stays) */
-  const flame = (r) => {
+  const flame = (r, hung) => {
+    // `hung` = its name among what falls (engine/falls.js): the whole head of it comes down, not the glass alone
     if (!decor) return;
-    const id = decor.add('lamp', { light: r.light });
+    const id = decor.add('lamp', { light: r.light, hung }),
+      head = new Set();
+    r.group.traverse((o) => o.userData.head && o.traverse((q) => head.add(q)));
     r.group.traverse((o) => {
       const c = o.material?.color;
-      if (o.isMesh && (o.material.isShaderMaterial || (o.material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6))) o.userData.prop = id;
+      if (o.isMesh && (head.has(o) || o.material.isShaderMaterial || (o.material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6))) o.userData.prop = id;
     });
   };
   const strung = mapPods(map).filter((q) => q.strung);
@@ -998,7 +1049,7 @@ export function* levelSteps(map, tex, opts = {}) {
       lights.push(r.light);
     } else if (p.kind === 'lamppost') {
       const r = makeLampPost(p.tint ?? null, works ? quayLampPost : null);
-      flame(r);
+      flame(r, 'lamppost:' + (nth - 1));
       m = r.group;
       m.position.set(p.x, fy, p.z);
       r.light.position.set(p.x, fy + 3.2, p.z);
@@ -1006,7 +1057,7 @@ export function* levelSteps(map, tex, opts = {}) {
       lights.push(r.light);
     } else if (p.kind === 'lantern') {
       const r = works ? quayLantern(cy - fy + roofUp(p.x, p.z)) : makeLantern();
-      flame(r);
+      flame(r, 'lantern:' + (nth - 1));
       m = r.group;
       m.position.set(p.x, fy, p.z);
       r.light.position.set(p.x, fy + 2.3, p.z);
@@ -1024,6 +1075,12 @@ export function* levelSteps(map, tex, opts = {}) {
       m = makeRope();
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw * 4;
+    } else if (p.kind === 'coil') {
+      m = quayCoil(nth);
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = yaw * 4;
+      m.traverse((o) => (o.userData.solid = true));
+      decor?.tag(m, 'coil', { loose: true });
     } else if (p.kind === 'table') {
       m = works ? customsDesk(tex, nth) : makeTable(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
@@ -1097,8 +1154,9 @@ export function* levelSteps(map, tex, opts = {}) {
     // every pane of every window, and the bars between them
     if (decor)
       for (const set of works.glazing) {
-        const { panes, bars, n, twin } = set;
-        set.ids = panes.map((p) => decor.tag(p, 'pane', { n }));
+        const { panes, bars, n, twin } = set,
+          cell = set.cell[1] * map.w + set.cell[0];
+        set.ids = panes.map((p) => decor.tag(p, 'pane', { n, cell }));
         // the two faces of one window break together: pane [column, row] is [the last column less it, row] from the other side
         if (twin)
           set.ids.forEach((id, i) => {
@@ -1107,7 +1165,7 @@ export function* levelSteps(map, tex, opts = {}) {
             decor.items.get(id).twin = other;
             decor.items.get(other).twin = id;
           });
-        const id = (set.sash = decor.add('sash', { n, panes: set.ids }));
+        const id = (set.sash = decor.add('sash', { n, cell, panes: set.ids }));
         for (const b of bars) b.userData.prop = id;
         if (twin) {
           decor.items.get(id).twin = twin.sash;
@@ -1146,11 +1204,13 @@ export function* levelSteps(map, tex, opts = {}) {
       m = works ? quayBoat(tex, boats++) : makeBoat(tex.boat_hull_a);
       m.position.y = -0.35;
     } else if (sc.kind === 'crane' || sc.kind === 'gantry') {
-      m = works ? quayCrane(tex, !sc.load) : makeCrane();
-      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
+      const two = works && sc.turn ? quayCrane(tex, false, true) : null;
+      m = two?.tower ?? (works ? quayCrane(tex, !sc.load) : makeCrane());
+      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group, two?.jib));
     } else if (sc.kind === 'hoist') {
-      m = makeHoist();
-      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
+      const two = works && sc.slide ? makeHoist(true) : null;
+      m = two?.rail ?? makeHoist();
+      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group, two?.trolley));
     } else if (sc.kind === 'ferry') m = ship = makeFerry(tex);
     else if (sc.kind === 'sign')
       m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0), arm: signArm(map, sc) });
@@ -1213,11 +1273,11 @@ export function* levelSteps(map, tex, opts = {}) {
     dressing.add(m);
   }
   yield;
-  const counter = hangCounter(map); // the brass box at the ferry gate
+  const counter = hangCounter(map, decor); // the brass box at the ferry gate
   yield;
-  if (counter) group.add(counter.group);
+  if (counter) group.add(counter.group, counter.still);
   yield;
-  const tally = hangTally(map); // the counting board
+  const tally = hangTally(map, decor); // the counting board
   yield;
   if (tally) group.add(tally.group);
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
@@ -1377,8 +1437,11 @@ export function* levelSteps(map, tex, opts = {}) {
     ship: map.castoff ? ship : null,
   };
 }
-/** a crane's load as a body of its own on its cable, and (hidden) the same cases on the ground under it, for the moment it lands (fallsview.js) */
-function hangLoad(tex, map, sc, into) {
+/**
+ * a crane's load as a body of its own on its cable, and (hidden) the same cases on the ground under it, for the moment it lands (fallsview.js). `arm` = the part
+ * of the crane that goes with it: a jib that turns, a trolley on its rail
+ */
+function hangLoad(tex, map, sc, into, arm = null) {
   const i = map.scenery.indexOf(sc),
     h = hungOf(map).find((q) => q.key === 'cargo:' + i),
     group = quayLoad(tex),
@@ -1400,5 +1463,12 @@ function hangLoad(tex, map, sc, into) {
   heap.scale.setScalar(1);
   for (const m of wreck) m.visible = false;
   into.add(group, heap);
-  return { i, group, wreck, yaw };
+  if (arm) {
+    mergeStatic(arm);
+    arm.traverse((o) => o.isMesh && (o.userData.swing = true));
+    arm.position.set(sc.x, sc.y ?? 0, sc.z);
+    arm.scale.setScalar(sc.scale ?? 1);
+    into.add(arm);
+  }
+  return { i, group, wreck, yaw, arm };
 }

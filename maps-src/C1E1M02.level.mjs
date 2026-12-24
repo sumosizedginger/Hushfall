@@ -563,6 +563,11 @@ const MAP = {
   bell: { first: [7, 42] },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
+  // the two halves of the counting board: shot off the wall, their wheels go down the hall (rollers.js; drawn by render/tally.js)
+  rollers: [
+    { id: 'received', at: [68.55, 7.55, 60], n: [0, 1] },
+    { id: 'processed', at: [73.45, 7.55, 60], n: [0, 1] },
+  ],
   freight: {
     path: [
       [0, 125, 4.4, 35],
@@ -589,8 +594,9 @@ const MAP = {
   scenery: [
     { kind: 'tower', at: [-8, 40], great: true },
     { kind: 'ferry', at: [1.35, 43.5], yaw: -Math.PI / 2 },
-    { kind: 'crane', at: [8.6, 50.3], yaw: Math.PI / 2, load: true },
-    { kind: 'hoist', at: [38.6, 39.5], yaw: 0, scale: 0.78, load: true },
+    // both loads travel, and pass over somebody's head: when to shoot is the skill (falls.js)
+    { kind: 'crane', at: [13.5, 49.3], scale: 1.3, load: true, turn: [1.5, 2.75, 18] },
+    { kind: 'hoist', at: [31.53, 41], yaw: 0, scale: 0.78, load: true, slide: [2.2, 15.8, 15] },
     { kind: 'town', at: [36, -14], yaw: 0, w: 110, rows: 3, seed: 31, rise: 6 },
     { kind: 'lighthouse', at: [-38, 66] },
     { kind: 'sign', at: [14.4, 42.5], y: 0, yaw: -Math.PI / 2, text: 'CUSTOMS HALL >', back: '< FERRY' },

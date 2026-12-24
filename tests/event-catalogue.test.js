@@ -32,7 +32,7 @@ export function emittedEvents() {
 const CATALOGUE = `
 air_land alarm arc armor_hit beat_off bell_clank bell_crush bell_fall bell_last bell_lean bell_slam bell_strike bell_toll block boat_sink bolt brood_birth brood_swell burn
 car_arrive car_depart charge_full charge_start chime_note chime_play chime_played chime_seq choice cinematic crushed cue dmg door_breath door_close
-door_cycling door_listen door_locked door_open door_remote drop dry dry_feed enemy_alert enemy_call enemy_call_windup enemy_cower enemy_died
+door_cycling door_listen door_locked door_open door_remote drop drums_bounce dry dry_feed enemy_alert enemy_call enemy_call_windup enemy_cower enemy_died
 enemy_dodge enemy_hit enemy_lunge enemy_lurch enemy_revived enemy_shot enemy_spawn enemy_strike enemy_windup exit_lock exit_locked
 exit_unlock explode ferry_adrift fire folk_fear fork_struck freight_cut freight_up graft grav_catch grav_drop grav_grab grav_punt grav_punt_prop grav_throw guard_break guard_up headshot
 hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp lamp_dry lamp_out level_complete lights load_cycle load_empty load_hit load_land load_none load_warn melee_hit

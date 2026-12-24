@@ -9,15 +9,23 @@
 import { PROPS, TICK, eyeY } from './defs.js';
 import { floorAt, ceilingAt } from './terrain.js';
 import { cellSolid, forwardVec } from './world.js';
+import { stopsShot } from './panes.js';
+import { standing } from './smash.js';
+import { podAt } from './podbell.js';
+import { boatAt } from './hulks.js';
+import { hungAt } from './falls.js';
+import { overRoofs } from './bells.js';
 import { insideFuse } from './hitvolume.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
 const eyeOf = (p) => [p.x, eyeY(p), p.z];
 
-/** the point the view ray rests on, as [x, y, z] on the ground, plus what stopped it: 'floor' | 'wall' | 'ceiling' | 'prop' | 'body' | 'range' */
+/**
+ * the point the view ray rests on, as [x, y, z] on the ground, plus what stopped it: 'floor' | 'wall' | 'ceiling' | 'prop' | 'body' | 'range'. It stops at
+ * what a shell would stop at and at nothing else: a window is a hole, and what has broken is gone.
+ */
 export function aimPoint(w, p, D, f = forwardVec(p)) {
-  const map = w.map,
-    e = eyeOf(p),
+  const e = eyeOf(p),
     step = 0.25,
     n = Math.ceil(D.maxRange / step);
   let prev = e,
@@ -25,10 +33,9 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
   for (let i = 1; i <= n; i++) {
     const x = e[0] + f[0] * i * step,
       y = e[1] + f[1] * i * step,
-      z = e[2] + f[2] * i * step,
-      cx = Math.floor(x / map.cell),
-      cz = Math.floor(z / map.cell);
-    if (cellSolid(w, cx, cz)) {
+      z = e[2] + f[2] * i * step;
+    const over = overRoofs(w.map, y);
+    if (!over && stopsShot(w, x, y, z)) {
       what = 'wall';
       break;
     }
@@ -37,17 +44,21 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
       prev = [x, y, z];
       break;
     }
-    if (y > ceilingAt(w, x, z)) {
+    if (!over && y > ceilingAt(w, x, z)) {
       what = 'ceiling';
       break;
     }
     let stop = false;
-    for (const pr of map.props)
+    for (const pr of standing(w))
       if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) {
         stop = true;
         what = 'prop';
         break;
       }
+    if (!stop && (podAt(w, x, y, z) || boatAt(w, x, y, z) || hungAt(w, x, y, z))) {
+      stop = true;
+      what = 'prop';
+    }
     if (!stop)
       for (const en of w.enemies)
         if (en.state !== 'dead' && insideFuse(en, x, y, z)) {

@@ -60,16 +60,16 @@ export class ShotMarks {
     return 0.35;
   }
   /** cut one where the line from the eye through `pt` meets a face, from `back` metres before it to `on` past it; the hit, or null */
-  cut(eye, pt, size, back = 1.2, on = 0.4) {
+  cut(eye, pt, size, back = 1.2, on = 0.4, from = 0.2) {
     const d = [pt[0] - eye.x, pt[1] - eye.y, pt[2] - eye.z],
       L = Math.hypot(...d);
-    if (L < 0.2) return null;
+    if (L < 0.05) return null;
     // a sign, a lamp or a bone in the way takes the shot, though the simulation let it by
     const lamp = this.lamps?.([eye.x, eye.y, eye.z], pt);
     const h = this.grid.hit(
       [eye.x, eye.y, eye.z],
       d.map((q) => q / L),
-      this.items?.size ? 0.2 : Math.max(0.2, L - back),
+      this.items?.size ? from : Math.max(from, L - back),
       L + on,
       this.skip,
     );
@@ -120,8 +120,14 @@ export class ShotMarks {
     }
     return met;
   }
-  /** a burst against a wall blows a real bite out of it */
-  blast(e, eye) {
-    this.cut(eye, [e.x, e.y, e.z], 2.6 + 0.5 * (e.r ?? 3.4), 0.7, 0.7);
+  /**
+   * a burst against a wall blows a real bite out of it: traced along its own flight (`e.d`), from just before the place it burst. (From the eye, a wall she had
+   * walked behind since then got the hole: the owner, F9, 2026-12-24.) What did not fly marks the ground under it.
+   */
+  blast(e) {
+    const d = e.d ?? [0, -1, 0],
+      back = e.d ? 0.9 : 0.1,
+      at = [e.x, e.y, e.z];
+    this.cut({ x: e.x - d[0] * back, y: e.y - d[1] * back, z: e.z - d[2] * back }, at, 2.6 + 0.5 * (e.r ?? 3.4), back, e.d ? 0.7 : 1.1, 0);
   }
 }

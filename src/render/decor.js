@@ -9,29 +9,32 @@ import { WEAPONS } from '../engine/defs.js';
 import { cellSolid } from '../engine/simcore.js';
 
 /** what each kind takes before it goes, and what it is made of (bulletholes.js) */
+/** one fair shot brings any of them down: a third of a volley, a flare, two or three rivets (the owner, 2026-12-24: "Really? 3 shots to break this?") */
 export const DECOR = Object.freeze({
-  shelf: { hp: 60, family: 'wood' },
-  cabinet: { hp: 75, family: 'wood' },
+  shelf: { hp: 26, family: 'wood' },
+  cabinet: { hp: 27, family: 'wood' },
   board: { hp: 22, family: 'wood' },
   notice: { hp: 6, family: 'soft' },
   ring: { hp: 16, family: 'soft' },
   coil: { hp: 16, family: 'soft' },
-  sign: { hp: 210, family: 'wood' },
-  ship: { hp: 34, family: 'wood' },
-  whale: { hp: 70, family: 'stone' },
-  clock: { hp: 45, family: 'metal' },
+  sign: { hp: 27, family: 'wood' },
+  ship: { hp: 18, family: 'wood' },
+  whale: { hp: 27, family: 'stone' },
+  clock: { hp: 22, family: 'metal' },
   lamp: { hp: 1, family: 'glass' },
   pane: { hp: 1, family: 'glass' }, // one of the twelve in a window: every pellet takes one
-  sash: { hp: 70, family: 'wood' }, // and the bars between them
+  sash: { hp: 26, family: 'wood' }, // and the bars between them
   picture: { hp: 26, family: 'wood' },
-  mural: { hp: 80, family: 'wood' }, // one as wide as a cart
-  panel: { hp: 90, family: 'wood' }, // the oak a room is lined with
-  rail: { hp: 30, family: 'wood' },
-  grille: { hp: 95, family: 'wood' }, // a clerk's place: the desk, its brass bars
+  mural: { hp: 27, family: 'wood' }, // one as wide as a cart
+  panel: { hp: 27, family: 'wood' }, // the oak a room is lined with
+  rail: { hp: 22, family: 'wood' },
+  grille: { hp: 27, family: 'wood' }, // a clerk's place: the desk, its brass bars
   coat: { hp: 9, family: 'soft' },
-  tube: { hp: 40, family: 'metal' },
+  tube: { hp: 18, family: 'metal' },
   bell: { hp: 22, family: 'metal' },
   bunting: { hp: 5, family: 'soft' }, // a string of flags
+  litter: { hp: 5, family: 'soft' }, // a hat, a boot, a basket on the ground
+  counter: { hp: 24, family: 'metal' }, // a brass box that counts people
 });
 
 /** the names of a level's breakable things: { name: { id, kind, n (the way off the wall), light, swing } } */
@@ -57,7 +60,11 @@ export class DecorList {
           if (!ids.has(b))
             ids.set(
               b,
-              this.add(b.kind, { n: b.n ?? null, ...(b.light ? { light: b.light } : {}), ...(b.wave ? { wave: b.wave } : {}) }, `${b.kind}:w${this.m++}`),
+              this.add(
+                b.kind,
+                { n: b.n ?? null, ...(b.light ? { light: b.light } : {}), ...(b.wave ? { wave: b.wave } : {}), ...(b.loose ? { loose: true } : {}) },
+                `${b.kind}:w${this.m++}`,
+              ),
             );
           o.userData.prop = ids.get(b);
           if (b.solid) o.userData.solid = true;
@@ -114,7 +121,10 @@ export class Decor {
         for (let i = part.start; i < part.start + part.count; i++) box.get(it.id).expandByPoint(v.fromBufferAttribute(mesh.geometry.attributes.position, i));
       }
     for (const [id, b] of box) this.items.get(id).box = b;
-    for (const it of this.items.values()) it.hp = DECOR[it.kind].hp;
+    for (const it of this.items.values()) {
+      it.hp = DECOR[it.kind].hp;
+      if (it.loose && it.box) smash.loosen(it);
+    }
   }
   /** what is to be heard since the last call (main.js gives it to the ears and the captions) */
   heard() {
@@ -124,7 +134,7 @@ export class Decor {
   /** what is hurt or gone, for a save: { name: strength left }, or null. (A lamp on a wire is the simulation's own) */
   state() {
     const out = {};
-    for (const it of this.items.values()) if (it.swing == null && it.hp < DECOR[it.kind].hp) out[it.id] = Math.max(0, Math.round(it.hp));
+    for (const it of this.items.values()) if (it.swing == null && !it.hung && it.hp < DECOR[it.kind].hp) out[it.id] = Math.max(0, Math.round(it.hp));
     return Object.keys(out).length ? out : null;
   }
   /** a loaded save: its boards lie where they fell, its lamps are dark, and nobody hears it. A name this level does not have is passed over */
@@ -132,7 +142,7 @@ export class Decor {
     if (!state || typeof state !== 'object') return;
     for (const [id, left] of Object.entries(state)) {
       const it = this.items.get(id),
-        c = it && it.swing == null && this.at(it);
+        c = it && it.swing == null && !it.hung && this.at(it);
       if (!c || !Number.isFinite(left) || left < 0 || left >= it.hp) continue;
       const [dx, dz] = it.n ? it.n.map((v) => v * 0.7) : [0, 0],
         e = { i: id, kind: it.kind, x: c[0], y: c[1], z: c[2], dx, dz, how: 'shot' };
@@ -160,7 +170,9 @@ export class Decor {
           const q = near(a, b, [p.x, p.y - 0.18, p.z]);
           if (q.d < FLAG.hit && (!best || q.t < best.t)) best = { it, t: q.t };
         }
-      if (it.kind !== 'lamp' || it.swing != null || !this.whole(it)) continue; // (a lamp on a wire is the simulation's: engine/falls.js)
+      // (a lamp that falls is the simulation's: engine/falls.js; what a boot has pushed along is no longer where the trace would find it)
+      if (it.kind !== 'lamp' && !it.kicked) continue;
+      if (it.swing != null || it.hung || !this.whole(it)) continue;
       const q = near(a, b, this.at(it));
       if (q.d < r && (!best || q.t < best.t)) best = { it, t: q.t };
     }
@@ -180,7 +192,7 @@ export class Decor {
   /** a burst of the player's: whatever it reaches without a wall between */
   blast(w, e) {
     for (const it of this.items.values()) {
-      if (it.swing != null || !this.whole(it)) continue;
+      if (it.swing != null || it.hung || !this.whole(it)) continue;
       const c = this.at(it),
         b = it.box,
         q = b && it.swing == null ? [e.x, e.y, e.z].map((v, k) => Math.min(b.max.getComponent(k), Math.max(b.min.getComponent(k), v))) : c,
@@ -194,14 +206,13 @@ export class Decor {
   }
   /** something of theirs comes through a window: a shot takes the pane it meets, a body (`e.at` = that window's cell) all of them and the bars */
   through(e) {
-    const S = this.map.cell,
-      dir = [e.dx, 0, e.dz],
+    const dir = [e.dx, 0, e.dz],
       met = [];
     for (const it of this.items.values()) {
       if ((it.kind !== 'pane' && it.kind !== 'sash') || !this.whole(it)) continue;
       const c = this.at(it);
       if (e.at != null) {
-        if (Math.floor((c[2] - it.n[1] * 0.4) / S) * this.map.w + Math.floor((c[0] - it.n[0] * 0.4) / S) === e.at) met.push(it);
+        if (it.cell === e.at) met.push(it);
       } else if (it.kind === 'pane') {
         const d = Math.hypot(c[0] - e.x, c[1] - e.y, c[2] - e.z);
         if (d < 1.4 && (!met.length || d < met[0].d)) met.splice(0, 1, { d, it });

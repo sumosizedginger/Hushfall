@@ -150,6 +150,7 @@ export function compile(lv) {
     ...(lv.bell ? { bell: lv.bell } : {}), // the law of the bell (podbell.js), the bell itself, the windows a shot goes through, the way out
     ...(lv.targets ? { targets: lv.targets } : {}),
     ...(lv.windows ? { windows: lv.windows } : {}),
+    ...(lv.rollers ? { rollers: lv.rollers } : {}),
     ...(lv.freight ? { freight: lv.freight } : {}),
     ...(lv.training ? { training: true } : {}),
     ...(lv.range ? { range: true } : {}), // PT-016: the dev-only weapons range (see maps-dev/)

@@ -10,7 +10,7 @@ import { hiveStep } from './hivecantor.js';
 import { snipeStep } from './marksman.js';
 import { healStep } from './mender.js';
 import { distanceField, navWaypoint } from './nav.js';
-import { inPane, stopsShot } from './panes.js';
+import { atGlass, inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
 import { hurtPlayer, sightIn, strikePlayer } from './player.js';
@@ -173,7 +173,7 @@ function updateEnemyShots(w, diff, dt) {
       if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!inPane(map, q.x, q.y, q.z) && (q.y > ceilingAt(w, q.x, q.z) || stopsShot(w, q.x, q.y, q.z)))) {
         gone = true;
         emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
-      } else if (map.panes && !q.pane && inPane(map, q.x, q.y, q.z)) {
+      } else if (map.panes && !q.pane && atGlass(map, q.x, q.y, q.z)) {
         q.pane = true;
         emit(w, 'pane_shot', { x: q.x, y: q.y, z: q.z, dx: q.vx, dz: q.vz });
       }

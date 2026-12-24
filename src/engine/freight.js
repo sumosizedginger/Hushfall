@@ -1,8 +1,8 @@
 // YOU LEAVE AS FREIGHT (2026-12-23, Customs Hall; the owner: "a better idea than just standing waves"). The level is WON when the player reaches the last room,
 // and everything is settled there. Then the hall does to them what it does to everybody: a pod shuts round them, the line lifts it out through the roof,
 // and they hang in a row of people over the evening water. Nothing attacks. The gun works: a pod that is shot splits, and whoever is in it goes down to
-// the water on its threads, alive. A shot straight up parts the player's own cord, and they fall out of the sky into the next level
-// (world.js, `carry.fall`). THE CLOCK is the flower itself: its heart lights, its petals close; shut, it goes dark, opens, and there is another go.
+// the water on its threads, alive. A shot straight up parts the player's own cord; the results come up in the middle of the fall (wayout.js), and
+// from them they fall out of the sky into the next level (world.js, `carry.fall`). THE CLOCK is the flower itself: its heart lights, its petals close; shut, it goes dark, opens, and there is another go.
 // The shell starts it (`takeUp`) and steps it (`stepFreight`) once the world is complete, as it does with the ferry (castoff.js); `step` never runs it.
 // Plain data: w.freight = { t, x, y, z, end, tolls, n, freed: { pod: seconds }, cut, laps, carry }. In the map: `freight: { path, tolls, end }` (freightErrors).
 import { DIFFICULTY, TICK, WEAPONS } from './defs.js';
@@ -28,7 +28,7 @@ export const LINE = Object.freeze({
   close: 10, // from here its petals close round you: the clock
   tight: 34, // and here they have
   again: 6.5, // a second later you are back at this point of the line, for another go
-  drop: 1.7, // seconds from your own shot to the dark, and the next level
+  drop: 1.15, // seconds from your own shot until time stops, in the air (wayout.js)
   up: 0.8, // how far up that is (radians)
   sea: -0.9, // the water (metres)
 });

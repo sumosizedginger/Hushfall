@@ -1829,6 +1829,16 @@ Object.assign(SFX, {
     noise(c, out, t + 0.1, { dur: 1.3, a: 0.2, gain: 0.1, type: 'lowpass', f0: 700, f1: 200, q: 0.6, off: o.r() });
     return 1.8;
   },
+  drum_boom(c, out, t, o) {
+    // an iron wheel taller than a man comes down on a floor and rolls on: the blow, the rim ringing low, and the rumble of it going away
+    const d = drive(c, out, 1.8);
+    thump(c, d, t, 74, 24, 0.75, 0.9);
+    noise(c, d, t, { dur: 0.09, gain: 0.5, type: 'bandpass', f0: 620, f1: 200, q: 0.8, off: o.r() });
+    for (const [f, g] of [[131, 0.2], [212, 0.13], [347, 0.07]]) tone(c, out, t, { type: 'triangle', f0: f, f1: f * 0.985, d: 1.1, gain: g, lp: 1400 }); // prettier-ignore
+    for (let i = 0; i < 9; i++) thump(c, out, t + 0.22 + i * 0.13 + o.r() * 0.03, 58 + 12 * o.r(), 30, 0.12, 0.3 * (1 - i * 0.09));
+    noise(c, out, t + 0.1, { dur: 1.5, a: 0.25, gain: 0.22, type: 'lowpass', f0: 260, f1: 110, q: 0.7, off: o.r() });
+    return 1.8;
+  },
   counter_click(c, out, t, o) {
     // a counting wheel goes over: the lever, the pawl, the wheel home on its stop, and a small bell inside that nobody asked for
     noise(c, out, t, { dur: 0.02, gain: 0.25, type: 'bandpass', f0: 1800, q: 2, off: o.r() });

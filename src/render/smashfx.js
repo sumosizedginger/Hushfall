@@ -4,9 +4,10 @@
 // THE YARD CLEARS ITSELF (2026-12-23: the wreckage carpeted it): a few boards of each thing stay where they fell, the splinters are gone in some seconds.
 // Render only: where a board lands changes nothing in the simulation.
 import * as THREE from 'three';
-import { SMASH } from '../engine/defs.js';
+import { PROPS, SMASH } from '../engine/defs.js';
 import { cellSolid } from '../engine/simcore.js';
 import { floorAt } from '../engine/terrain.js';
+import { standing } from '../engine/smash.js';
 import { crumbleId } from './crumble.js';
 
 /** how many pieces of a thing stay for good, and how long the others lie before they go (seconds: at least, and up to so much more) */
@@ -130,6 +131,7 @@ export class SmashFx {
     this.walls = (lvl.crumbles ?? []).map((c) => ({ ...c, down: false }));
     this.gaps = new Set(); // the cells of the walls that are down
     this.onFall = null; // (the view's dust)
+    this.rest = []; // what lies on the ground and gives way to a boot: { list (its pieces), c, r, it (decor.js) }
   }
   /** a cracked wall whose panel the simulation has opened comes down, away from whoever shot it */
   wall(w, c, quiet) {
@@ -181,19 +183,89 @@ export class SmashFx {
     if (gone) this.swing?.clear?.(e.x, e.z);
     return (o) => o.prop === e.i && (gone || loose.some((p) => p.mesh === o.mesh && p.ids.includes(o.vert)));
   }
-  /** loosen the prop until `share` of its boards are off it */
-  throw(w, e, share) {
-    let s = this.props.get(e.i);
+  /** the pieces of prop `i`, in the order they come off: { list, off } */
+  own(i) {
+    let s = this.props.get(i);
     if (!s) {
-      const list = piecesOf(this.meshes, e.i);
+      const list = piecesOf(this.meshes, i);
       for (let k = list.length - 1; k > 0; k--) {
         const j = Math.floor(this.rnd() * (k + 1));
         [list[k], list[j]] = [list[j], list[k]];
       }
       list.sort((a, b) => (Math.max(...a.half) > 0.6 ? 1 : 0) - (Math.max(...b.half) > 0.6 ? 1 : 0)); // the small ones come loose first
-      this.props.set(e.i, (s = { list, off: 0 }));
+      this.props.set(i, (s = { list, off: 0 }));
     }
-    const to = Math.min(s.list.length, Math.round(s.list.length * share)),
+    return s;
+  }
+  /** a whole thing, moved from where it was built (a lamp on its way down) */
+  shift(i, dx, dy, dz) {
+    for (const p of this.own(i).list) {
+      p.c.copy(p.home).add(v.set(dx, dy, dz));
+      this.write(p);
+    }
+  }
+  /** a thing of decor.js that lies loose */
+  loosen(it) {
+    const c = it.box.getCenter(new THREE.Vector3());
+    this.rest.push({ it, c, r: Math.min(0.45, 0.5 * Math.max(it.box.max.x - it.box.min.x, it.box.max.z - it.box.min.z)), vx: 0, vz: 0, turn: 0 });
+  }
+  /**
+   * boots (the owner, F9, 2026-12-24: what lies on the ground should move when you walk over it): what is loose gets out of the way of `f` = { x, y, z, vx, vz }
+   * and slides on a little. Returns what was touched just now.
+   */
+  kick(w, f, dt) {
+    const met = [],
+      pace = Math.hypot(f.vx, f.vz),
+      S = w.map.cell;
+    for (const o of this.rest) {
+      if (o.it && o.it.hp <= 0) continue;
+      const dx = o.c.x - f.x,
+        dz = o.c.z - f.z,
+        d = Math.hypot(dx, dz);
+      if (pace > 0.6 && d < 0.32 + o.r && Math.abs(o.c.y - f.y) < 0.5 && dx * f.vx + dz * f.vz > 0) {
+        const l = d || 1,
+          side = 0.45 + 0.25 * this.rnd();
+        if (!o.on) met.push(o);
+        o.on = true;
+        o.vx = 0.75 * f.vx + (dx / l) * pace * side;
+        o.vz = 0.75 * f.vz + (dz / l) * pace * side;
+        o.turn = ((dx * f.vz - dz * f.vx) / (l * pace)) * 5 + (this.rnd() - 0.5) * 3;
+      }
+      if (!o.on || !(dt > 0)) continue;
+      const slow = Math.exp(-3.6 * dt),
+        free = (x, z) =>
+          !(cellSolid(w, Math.floor(x / S), Math.floor(z / S)) || floorAt(w, x, z) > floorAt(w, o.c.x, o.c.z) + 0.12) &&
+          !standing(w).some((p) => PROPS[p.kind].radius > 0 && Math.hypot(p.x - x, p.z - z) < PROPS[p.kind].radius + o.r * 0.6);
+      let mx = o.vx * dt,
+        mz = o.vz * dt;
+      if (!free(o.c.x + mx, o.c.z)) mx = o.vx = 0;
+      if (!free(o.c.x + mx, o.c.z + mz)) mz = o.vz = 0;
+      const y = floorAt(w, o.c.x + mx, o.c.z + mz) - floorAt(w, o.c.x, o.c.z),
+        a = o.turn * dt,
+        from = o.c.clone();
+      o.c.add(w3.set(mx, y, mz));
+      q.setFromAxisAngle(UP, a);
+      const spin = q.clone();
+      for (const p of (o.list ??= this.own(o.it.id).list)) {
+        p.c.sub(from).applyQuaternion(spin).add(o.c);
+        p.q.premultiply(spin);
+        this.write(p);
+      }
+      if (o.it) {
+        o.it.kicked = true;
+        o.it.box.translate(o.c.clone().sub(from));
+      }
+      o.vx *= slow;
+      o.vz *= slow;
+      o.turn *= slow;
+      if (Math.hypot(o.vx, o.vz) < 0.06) o.on = false;
+    }
+    return met;
+  }
+  /** loosen the prop until `share` of its boards are off it */
+  throw(w, e, share) {
+    const s = this.own(e.i),
+      to = Math.min(s.list.length, Math.round(s.list.length * share)),
       r = this.rnd,
       hot = e.how === 'blast',
       k = hot ? 1.5 : e.how === 'blow' ? 0.75 : 1;
@@ -305,7 +377,7 @@ export class SmashFx {
         if (!p.stay) {
           p.t = WRECK.lie + WRECK.more * this.rnd() + WRECK.go;
           this.going.push(p);
-        }
+        } else if (p.half[1] < 0.75) this.rest.push({ list: [p], c: p.c.clone(), r: Math.min(0.4, p.half[1]), vx: 0, vz: 0, turn: 0 });
       }
     }
   }

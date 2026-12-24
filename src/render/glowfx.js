@@ -42,6 +42,26 @@ void main() {
   );
 }
 
+/** dust and smoke: a ball that is thick where you look through its middle and nothing at its edge, and that thins to nothing in front of your eyes */
+export function puffMaterial(color, opacity) {
+  const u = { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity } };
+  return keepOpacity(
+    new THREE.ShaderMaterial({
+      uniforms: u,
+      transparent: true,
+      depthWrite: false,
+      vertexShader:
+        'varying vec3 vN; varying vec3 vV; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = -mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV;
+void main() {
+  float through = abs(dot(normalize(vN), normalize(vV)));
+  gl_FragColor = vec4(uColor * (0.72 + 0.28 * normalize(vN).y), uOpacity * through * through * smoothstep(0.5, 3.5, length(vV)));
+}`,
+    }),
+    u,
+  );
+}
+
 /**
  * (Art Gate 4): the shield's BELL OF SOUND (shield.js). Additive: clear where you look straight through it, glowing where you see it edge-on (a
  * resonating volume, not a pane), thin bright rings of sound

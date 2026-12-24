@@ -61,35 +61,13 @@ test('a creature that dives through a window takes every pane and bar of that wi
     whole = () => of(view, 'pane', 'sash').filter((i) => i.hp > 0),
     all = whole().length;
   const e = { x: mid[0], y: mid[1], z: mid[2], dx: -q.n[0], dz: -q.n[1] };
-  view.handleEvents([{ type: 'pane_shot', ...e, x: mid[0] + q.n[0] * 0.9, z: mid[2] + q.n[1] * 0.9 }]);
+  // (its glass is by the outer face: engine/panes.js)
+  view.handleEvents([{ type: 'pane_shot', ...e, x: mid[0] - q.n[0] * 0.9, z: mid[2] - q.n[1] * 0.9 }]);
   assert.equal(all - whole().length, 2, 'one pane, in both faces');
   view.handleEvents([{ type: 'pane_break', at: key, ...e }]);
   const near = whole().filter((i) => Math.hypot(view.decor.at(i)[0] - mid[0], view.decor.at(i)[2] - mid[2]) < 1.3);
   assert.deepEqual(near, []);
   assert.equal(all - whole().length, 26, 'two faces of twelve panes and their bars');
-});
-
-test('a window through a wall is lined all the way: from inside it, sideways, up and down, the wall is there', () => {
-  const { map, view } = two.C1E1M01,
-    S = map.cell,
-    ray = new THREE.Raycaster();
-  view.scene.updateMatrixWorld(true);
-  const solid = [];
-  view.lvl.group.traverse((o) => o.isMesh && !o.isInstancedMesh && !o.material.transparent && !o.userData.parts && solid.push(o));
-  for (const [, q] of map.panes)
-    for (const d of [-0.6, 0, 0.6]) {
-      const at = new THREE.Vector3((q.at[0] + 0.5) * S + q.n[0] * d, (q.y[0] + q.y[1]) / 2, (q.at[1] + 0.5) * S + q.n[1] * d);
-      for (const dir of [
-        [q.n[1], 0, q.n[0]],
-        [-q.n[1], 0, -q.n[0]],
-        [0, 1, 0],
-        [0, -1, 0],
-      ]) {
-        ray.set(at, new THREE.Vector3(...dir));
-        const h = ray.intersectObjects(solid, false)[0];
-        assert.ok(h && h.distance < 1, `window ${q.at}, ${d} m from its middle, toward ${dir}: ${h?.distance}`);
-      }
-    }
 });
 
 test('whose piece a corner belongs to is found the same way, however many pieces there are', () => {

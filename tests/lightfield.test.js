@@ -222,18 +222,29 @@ test('nothing of the quay runs through anything else (outside review, 2026-12-23
   const clock = W.heroes.find((h) => h.kind === 'clock');
   for (const s of [-1, 1])
     assert.ok(works.busy.has([Math.floor((clock.at[0] + s * 0.9) / map.cell), Math.floor(clock.at[2] / map.cell + 0.1)].join()), 'no pipe over the clock');
-  const box = new THREE.Box3().setFromObject(QP.quayCrane({})),
+  // the tower stands still, on what nobody walks on; the jib turns, and is over no roof wherever it is
+  const { tower, jib } = QP.quayCrane({}, false, true),
+    feet = new THREE.Box3().setFromObject(tower),
+    box = new THREE.Box3().setFromObject(jib),
+    size = crane.scale ?? 1,
     q = new THREE.Object3D();
+  for (const x of [feet.min.x, feet.max.x])
+    for (const z of [feet.min.z, feet.max.z])
+      assert.ok(
+        !['floor', 'outdoor'].includes(map.kind(Math.floor((crane.x + x * size) / map.cell), Math.floor((crane.z + z * size) / map.cell))),
+        'its legs stand where a body walks',
+      );
+  q.scale.setScalar(size);
   q.position.set(crane.x, 0, crane.z);
-  q.rotation.y = crane.yaw;
-  q.updateMatrixWorld();
-  for (const x of [box.min.x, 0, box.max.x])
-    for (const z of [-1.4, 1.4]) {
-      v.set(x, 0, z).applyMatrix4(q.matrixWorld);
-      for (const r of W.roofs) assert.ok(v.x < r.box[0] || v.x > r.box[2] || v.z < r.box[1] || v.z > r.box[3], `the crane is over a roof at ${v.x}, ${v.z}`);
-      if (x < 2)
-        assert.ok(!['floor', 'outdoor'].includes(map.kind(Math.floor(v.x / map.cell), Math.floor(v.z / map.cell))), 'its legs stand where a body walks');
-    }
+  // (it turns: everywhere it can be)
+  for (const yaw of crane.turn ? [0, 0.25, 0.5, 0.75, 1].map((k) => crane.turn[0] + (crane.turn[1] - crane.turn[0]) * k) : [crane.yaw])
+    for (const x of [box.min.x, 0, box.max.x])
+      for (const z of [-1.4, 1.4]) {
+        q.rotation.y = yaw;
+        q.updateMatrixWorld();
+        v.set(x, 0, z).applyMatrix4(q.matrixWorld);
+        for (const r of W.roofs) assert.ok(v.x < r.box[0] || v.x > r.box[2] || v.z < r.box[1] || v.z > r.box[3], `the crane is over a roof at ${v.x}, ${v.z}`);
+      }
   for (const s of map.scenery.filter((o) => o.kind === 'sign'))
     for (const p of map.props.filter((o) => o.kind === 'pillar'))
       assert.ok(Math.abs(s.x - p.x) > 3 || Math.abs(s.z - p.z) > 2.4, 'a pillar stands in front of a sign');

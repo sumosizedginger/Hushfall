@@ -68,7 +68,8 @@ export class DecalLayer {
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvClip = clip;\nvOn = position.xz;');
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec4 vClip;\nvarying vec2 vOn;')
-        .replace('#include <map_fragment>', 'if (any(lessThan(vOn, vClip.xy)) || any(greaterThan(vOn, vClip.zw))) discard;\n#include <map_fragment>');
+        .replace('#include <map_fragment>', 'if (any(lessThan(vOn, vClip.xy)) || any(greaterThan(vOn, vClip.zw))) discard;\n#include <map_fragment>')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;'); // (a smear is painted pale and coloured by its tint: its glow too)
     };
     this.mesh = new THREE.Mesh(g, this.material);
     this.mesh.renderOrder = opts.order ?? 1;

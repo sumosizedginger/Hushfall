@@ -4,13 +4,13 @@
 // materials.
 import * as THREE from 'three';
 import { freeTree } from './free.js';
-import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP, WOUND } from './feel.js';
+import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP, SPRAY, WOUND, jetAt } from './feel.js';
 import { cellSolid } from '../engine/simcore.js';
 import { debrisFloor, spawnGround } from './debris.js';
 
 const CHIP_CAP = 220,
   CASE_CAP = 48,
-  WET_CAP = 260;
+  WET_CAP = SPRAY.cap;
 const EMBERS = [0xfff0b8, 0xffb450, 0xff7a28];
 const M = new THREE.Matrix4(),
   Q = new THREE.Quaternion(),
@@ -65,6 +65,8 @@ export class ImpactFx {
     for (const pool of [this.chips, this.cases, this.wet]) pool.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pool.cap * 3), 3);
     this.parts = [];
     this.bells = [];
+    this.jets = [];
+    this.onStain = null; // (x, y, z, size, ichor): a heavy drop has landed (view.js)
   }
 
   /** one chip into the pool, the oldest going if it is full */
@@ -124,6 +126,112 @@ export class ImpactFx {
         ground: null,
       });
     }
+  }
+
+  /** one drop of it; `heavy` = it leaves a mark where it lands; `rope` = one of a strand: thin and long, so that they hang together */
+  drop(x, y, z, vx, vy, vz, size, life, color, heavy = false, ichor = false, rope = false) {
+    const it = {
+      x,
+      y,
+      z,
+      vx,
+      vy,
+      vz,
+      g: 11.5,
+      life,
+      size,
+      color,
+      ax: 0,
+      ay: this.rnd() * 6,
+      streak: heavy ? 0.13 : 0.26,
+      ground: null,
+      wall: true,
+      heavy,
+      ichor,
+    };
+    if (rope) Object.assign(it, { streak: 0.62, thin: 0.5 });
+    this.put(this.wet, it);
+  }
+
+  /**
+   * THE SPRAY of one blow (feel.js SPRAY) at p, going the way (dx, dy, dz) the blow went; `S0` = how much of each (sprayOf), `deep` = metres through the body to
+   * its far side, where most of it comes out
+   */
+  gush(p, dx, dy, dz, colors, S0, deep = 0.5, ichor = false) {
+    const r = this.rnd,
+      [lo, hi] = SPRAY.speed,
+      v0 = lo + (hi - lo) * S0.k,
+      pick = () => colors[Math.floor(r() * colors.length) % colors.length],
+      way = (wide, up = 0.12) => {
+        const x = dx + (r() - 0.5) * wide,
+          y = dy + up + (r() - 0.4) * wide,
+          z = dz + (r() - 0.5) * wide,
+          l = Math.hypot(x, y, z) || 1;
+        return [x / l, y / l, z / l];
+      },
+      [fx, fy, fz] = [p.x + dx * deep, p.y + dy * deep, p.z + dz * deep],
+      flat = Math.hypot(dx, dz) || 1,
+      // up and out to the sides of the shot, in the plane across it, a little of it toward whoever fired
+      across = () => {
+        const s = (r() - 0.5) * 2.1,
+          t = (r() - 0.7) * 0.5,
+          l = Math.hypot(s, 1, t);
+        return [((-dz / flat) * s + dx * t) / l, 1 / l, ((dx / flat) * s + dz * t) / l];
+      },
+      [r0, r1] = SPRAY.rise,
+      up = () => (r0 + (r1 - r0) * r()) * (0.75 + 0.35 * S0.k);
+    for (let s = 0; s < S0.strands; s++) {
+      const crown = s % 2 === 0,
+        [a, b, c] = crown ? across() : way(0.75, 0.2),
+        v = crown ? up() * 1.25 : v0 * (0.7 + 0.5 * r()),
+        col = pick(),
+        [x, y, z] = crown ? [p.x, p.y, p.z] : [fx, fy, fz];
+      for (let k = 0; k < SPRAY.beads; k++) {
+        const u = k / (SPRAY.beads - 1),
+          q = v * (0.3 + 0.7 * u);
+        this.drop(x, y, z, a * q, b * q, c * q, 0.6 + 0.65 * u, 0.7 + 0.5 * r(), col, k === SPRAY.beads - 1, ichor, k < SPRAY.beads - 1);
+      }
+    }
+    for (let i = 0; i < S0.drops; i++) {
+      if (r() < SPRAY.crown) {
+        const [a, b, c] = across(),
+          v = up() * (0.5 + 0.6 * r());
+        this.drop(p.x, p.y, p.z, a * v, b * v, c * v, 0.5 + 0.95 * r() * r(), 0.45 + 0.6 * r(), pick());
+        continue;
+      }
+      const back = r() < WOUND.back,
+        [a, b, c] = way(back ? 1.5 : 1.15),
+        v = v0 * (0.35 + 0.9 * r()) * (back ? -0.6 : 1);
+      if (back) this.drop(p.x, p.y, p.z, a * v, Math.abs(b * v) * 0.7, c * v, 0.35 + 0.5 * r(), 0.35 + 0.4 * r(), pick());
+      else this.drop(fx, fy, fz, a * v, b * v, c * v, 0.35 + 0.75 * r() * r(), 0.4 + 0.6 * r(), pick());
+    }
+    for (let i = 0; i < S0.gouts; i++) {
+      const [a, b, c] = way(0.9, 0.3),
+        v = v0 * (0.35 + 0.45 * r());
+      this.drop(fx, fy, fz, a * v, b * v + 0.8, c * v, 1.2 + 1.1 * r(), 1.6, colors[i % 2], true, ichor);
+    }
+  }
+
+  /** a body that has been opened: `at(p, d, t)` puts the place into p and the way it jets into d, or says false when there is nothing left to jet from */
+  jet(at, colors, ichor = false) {
+    this.jets.push({ at, colors, ichor, t: 0 });
+    if (this.jets.length > 8) this.jets.shift();
+  }
+  stepJets(dt) {
+    const J = SPRAY.jet,
+      r = this.rnd;
+    this.jets = this.jets.filter((j) => {
+      j.t += dt;
+      const k = jetAt(j.t);
+      if (k < 0 || !j.at(P, V, j.t)) return false;
+      const v = J.speed * (0.45 + 0.55 * k);
+      for (let i = Math.round(J.per * k * Math.min(2, dt * 60)); i > 0; i--) {
+        const s = v * (0.7 + 0.4 * r()),
+          heavy = r() < 0.16;
+        this.drop(P.x, P.y, P.z, V.x * s + (r() - 0.5) * 1.5, V.y * s + (r() - 0.5) * 0.9, V.z * s + (r() - 0.5) * 1.5, heavy ? 1.25 + 0.6 * r() : 0.5 + 0.6 * r(), 1.1, j.colors[i % j.colors.length], heavy, j.ichor); // prettier-ignore
+      }
+      return true;
+    });
   }
 
   /** an ember a burning thing leaves behind it */
@@ -318,8 +426,16 @@ export class ImpactFx {
         q.ax += dt * 11;
         q.ay += dt * 8;
         q.ground ??= spawnGround(w, q.x, q.z);
+        if (q.wall && cellSolid(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell))) {
+          // against a wall: the heavy ones stick to it
+          if (q.heavy) this.stain(q);
+          q.life = 0;
+          continue;
+        }
         const floor = debrisFloor(w, q.x, q.z, q.ground);
         if (q.y <= floor + 0.015) {
+          if (q.heavy) this.stain({ ...q, y: floor });
+          if (q.heavy) q.life = Math.min(q.life, 0.12); // (the mark is there now)
           q.y = floor + 0.015;
           if (q.bounced != null && q.bounced < 2 && q.vy < -1) {
             q.bounced++;
@@ -338,7 +454,7 @@ export class ImpactFx {
         V.set(q.vx, q.vy, q.vz);
         const v = V.length() || 1;
         Q.setFromUnitVectors(UP, V.divideScalar(v));
-        S.set(S.x * 0.75, S.y * (0.75 + q.streak * v), S.z * 0.75);
+        S.set(S.x * (q.thin ?? 0.75), S.y * (0.75 + q.streak * v), S.z * (q.thin ?? 0.75));
       } else {
         if (q.streak) S.z *= 0.2; // (a drop that has landed lies flat)
         E.set(q.still ? 1.57 : q.ax, q.ay, 0);
@@ -354,7 +470,13 @@ export class ImpactFx {
     if (pool.mesh.instanceColor) pool.mesh.instanceColor.needsUpdate = true;
   }
 
+  stain(q) {
+    if (this.stains++ < SPRAY.marks) this.onStain?.(q.x, q.y, q.z, q.size, q.ichor);
+  }
+
   update(w, dt) {
+    this.stains = 0;
+    this.stepJets(dt);
     this.stepBells(w, dt);
     this.stepPool(this.chips, w, dt, (q, s) => s.setScalar(q.size * Math.min(1, q.life * 6)));
     this.stepPool(this.cases, w, dt, (q, s) => s.set(q.sx, q.sy, q.sz));
@@ -404,6 +526,7 @@ export class ImpactFx {
       this.scene.remove(o);
       freeTree(o, { whole: true });
     }
+    this.jets.length = 0;
     this.parts.length = 0;
     this.bells.length = 0;
   }

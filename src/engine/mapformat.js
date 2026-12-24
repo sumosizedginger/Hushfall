@@ -240,6 +240,7 @@ export class MapData {
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
     this.bell = src.bell ?? null; // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
+    if (src.rollers) this.rollers = src.rollers; // what rolls down the hall when it is shot off its wall (rollers.js)
     if (src.freight) this.freight = src.freight; // or she is taken up on the line (freight.js)
     if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
