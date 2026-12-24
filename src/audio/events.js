@@ -189,11 +189,13 @@ export function soundsForEvent(e) {
       return [{ id: 'phys_hit', pos: at(e), gain: 0.9 }];
     case 'hung_cut':
       if (e.kind === 'drums') return [{ id: 'cargo_crash', pos: at(e), gain: 0.8 }]; // off its wall
-      return [{ id: 'wire_snap', pos: at(e), gain: e.kind === 'cargo' ? 1 : 0.5 }];
+      if (e.kind === 'stack') return [{ id: 'creak', pos: at(e), gain: 1.4 }, { id: 'phys_hit', pos: at(e), gain: 0.8 }]; // prettier-ignore
+      if (e.kind === 'casks') return [{ id: 'wire_snap', pos: at(e), gain: 0.8 }, { id: 'drum_boom', pos: at(e), gain: 0.55 }]; // prettier-ignore
+      return [{ id: 'wire_snap', pos: at(e), gain: e.kind === 'cargo' || e.kind === 'bones' ? 1 : 0.5 }];
     case 'drums_bounce':
       return [{ id: 'drum_boom', pos: at(e) }];
     case 'hung_land':
-      return [{ id: e.kind === 'cargo' || e.kind === 'drums' ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
+      return [{ id: ['cargo', 'drums', 'stack', 'casks', 'bones'].includes(e.kind) ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
     case 'boat_sink':
       return [{ id: 'hull_sink', pos: at(e) }];
     case 'decor_break': // (the view's own word: what only it knows of has broken, render/decor.js)

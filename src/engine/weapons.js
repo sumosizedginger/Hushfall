@@ -19,7 +19,7 @@ import { unisonMult } from './phases.js';
 import { hurtPlayer } from './player.js';
 import { sawStep } from './saw.js';
 import { blastBoats, boatAt, hurtBoat } from './hulks.js';
-import { hurtProp, propInReach, smashBlast, standing } from './smash.js';
+import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
@@ -438,8 +438,7 @@ function fireHitscan(w, def, cone) {
           break;
         }
         for (const pr of standing(w)) {
-          const r = PROPS[pr.kind].radius;
-          if (r > 0 && Math.abs(x - pr.x) < r && Math.abs(z - pr.z) < r && Math.hypot(x - pr.x, z - pr.z) < r && y < floorAt(w, pr.x, pr.z) + 1.3) {
+          if (inProp(w, pr, x, y, z)) {
             stop = true;
             prop = pr;
             if (pr.kind === 'chime' && w.chimes && !struckChimes.has(pr)) struckChimes.add(pr);
@@ -561,7 +560,7 @@ function fireBolt(w, def, cone) {
       break;
     }
     for (const pr of standing(w))
-      if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) {
+      if (inProp(w, pr, x, y, z)) {
         stop = true;
         prop = pr;
       }
@@ -664,7 +663,7 @@ export function rayClear(w, x0, y0, z0, x1, y1, z1, skipPhys = false) {
       z = z0 + dz * t;
     if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / map.cell), Math.floor(z / map.cell))) return false;
     for (const pr of standing(w))
-      if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) return false;
+      if (inProp(w, pr, x, y, z)) return false;
     if (!skipPhys && w.phys && physAt(w, x, y, z)) return false;
   }
   return true;
@@ -784,7 +783,7 @@ function fireArc(w, def, f = 0) {
         ny = ey + dir[1] * s,
         nz = ez + dir[2] * s;
       if (!rayClear(w, x, y, z, nx, ny, nz)) break;
-      const pr = standing(w).find((q) => PROPS[q.kind].radius > 0 && Math.hypot(nx - q.x, nz - q.z) < PROPS[q.kind].radius && ny < floorAt(w, q.x, q.z) + 1.3);
+      const pr = standing(w).find((q) => inProp(w, q, nx, ny, nz));
       if (pr) {
         hurtProp(w, pr, base, 'shot', dir[0], dir[2]);
         break;
@@ -1106,10 +1105,7 @@ function flightClear(w, pos, { v, at }, g) {
       y = pos[1] + v[1] * t - (g * t * t) / 2,
       z = pos[2] + v[2] * t;
     if (stopsShot(w, x, y, z) || y < floorAt(w, x, z) + 0.05) return false;
-    for (const pr of standing(w)) {
-      const r = PROPS[pr.kind].radius;
-      if (r > 0 && Math.hypot(x - pr.x, z - pr.z) < r && y < floorAt(w, pr.x, pr.z) + 1.3) return false;
-    }
+    for (const pr of standing(w)) if (inProp(w, pr, x, y, z)) return false;
   }
   return true;
 }
@@ -1172,7 +1168,7 @@ export function updateProjectiles(w, dt) {
         }
       }
       for (const pr of standing(w))
-        if (PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) hit = true;
+        if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
       if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)
       for (const e of w.enemies)

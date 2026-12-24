@@ -1711,6 +1711,8 @@ export const PROPS = {
   coil: { radius: 0, blocksCell: false }, // one that lies loose: a boot pushes it along (render/decor.js)
   table: { radius: 0.8, blocksCell: true, hop: 0.9 },
   shelf: { radius: 0.7, blocksCell: true, blocksSight: true },
+  stack: { radius: 0.7, blocksCell: true, blocksSight: true, tall: 3.9, box: [1, 0.3] }, // racking close to four metres high: a whole row of it goes over (topple.js)
+  casks: { radius: 0.9, blocksCell: true, blocksSight: true, tall: 1.75, box: [1, 0.95] }, // a pile of rum on one rope: it rolls (topple.js)
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
   bellnode: { radius: 0.7, blocksCell: false }, // decor twin of the boss ring nodes
   // Episode 3, Batches D and E: the second half's own furniture
@@ -1747,6 +1749,8 @@ export const SMASH = {
   pew: { hp: 26, h: 1.2 },
   table: { hp: 20, h: 0.9 },
   shelf: { hp: 26, h: 1.8 },
+  stack: { hp: 27, h: 3.9 },
+  casks: { hp: 24, h: 1.8 },
 };
 
 /** distant, non-colliding set dressing (may lie outside the playable grid) */

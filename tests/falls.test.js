@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step } from '../src/engine/world.js';
-import { HUNG, TAR, hungAt, hungOf, hurtHung } from '../src/engine/falls.js';
+import { HUNG, TAR, blastHung, hungAt, hungOf, hurtHung } from '../src/engine/falls.js';
 import { hurtProp, isGone, smashErrors } from '../src/engine/smash.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 
@@ -155,4 +155,60 @@ test('the marks of a map source are checked', () => {
     [[], { scenery: [{ kind: 'boat', at: [3, 3], load: true }] }],
   ])
     assert.equal(validateMap(level(ent, more)).ok, false);
+});
+
+// (2026-12-24: the shed where the scattergun lies has one thing in it nobody forgets, and it hung there for nothing)
+test('a skeleton on its wires: one fair shot, all ten metres of it, on whoever is under any part; beside it nobody is touched', () => {
+  const at = [[8, 5], [12, 5], [10, 7], [14, 5]], // prettier-ignore
+    w = world(
+      level(
+        at.map((q) => ({ type: 'enemy', kind: 'tollbearer', at: q, facing: 'east' })),
+        { bones: [{ id: 'whale', at: [21, 3.2, 11], long: 10 }] },
+      ),
+    );
+  assert.equal(hungOf(w.map).length, 1);
+  assert.equal(hungAt(w, 21, 1.6, 11), null, 'a shot at a head goes under it');
+  assert.equal(hungAt(w, 27.5, 3.2, 11), null, 'past its tail');
+  for (const x of [16.5, 21, 25.5]) assert.ok(hungAt(w, x, 3.2, 11), 'its nose, its ribs and its tail are all of it');
+  hurtHung(w, hungAt(w, 25.5, 3.2, 11), 27);
+  const seen = run(w, 60);
+  assert.deepEqual(w.enemies.map((e) => e.state === 'dead'), [true, true, false, false]); // prettier-ignore
+  assert.equal(seen.filter((e) => e.type === 'hung_land' && e.kind === 'bones').length, 1);
+  assert.equal(seen.filter((e) => e.type === 'crushed' && e.by === 'bones').length, 2);
+  assert.equal(hungAt(w, 21, 3.2, 11), null, 'it hangs there no more');
+  assert.equal(reload(w).smash.falls['bones:whale'].down, w.smash.falls['bones:whale'].down);
+});
+test('the bones fall when the player says so: a flare that bursts on somebody a few steps away leaves them up, one that bursts on them does not', () => {
+  const w = world(level([], { bones: [{ id: 'whale', at: [21, 3.2, 11], long: 10 }] })),
+    def = { splash: 4.4, splashDamage: 100, direct: 30 };
+  for (let i = 0; i < 3; i++) blastHung(w, 14.5, 0.9, 8, def);
+  assert.ok(hungAt(w, 21, 3.2, 11), 'three bursts on the floor beside it');
+  assert.equal(w.smash?.falls, undefined, 'not a splinter off it');
+  blastHung(w, 18, 2.9, 11, def);
+  assert.equal(hungAt(w, 21, 3.2, 11), null);
+});
+test('it does not know whose side you are on: under it the player is hurt, least on Easy, and lives', () => {
+  const hp = ['easy', 'normal', 'hard'].map((d) => {
+    const w = world(level([], { bones: [{ id: 'whale', at: [10, 3.2, 11], long: 10 }] }), d);
+    hurtHung(w, hungAt(w, 8, 3.2, 11), 27);
+    run(w, 60);
+    return w.player.hp;
+  });
+  assert.ok(hp[0] > hp[1] && hp[1] > hp[2] && hp[2] > 40 && hp[0] < 100, hp.join());
+});
+test('the shed of Marrow Quay: the bones hang where they are drawn, and from the gun you can bring them down on what comes for you', async () => {
+  const { loadMapFile } = await import('../src/engine/harness.js'),
+    { WORKS } = await import('../src/render/quayworks.js'),
+    m = loadMapFile('maps/C1E1M01.json'),
+    [b] = m.bones,
+    drawn = WORKS.C1E1M01.heroes.find((H) => H.kind === 'whale');
+  assert.deepEqual([b.at, b.long], [drawn.at, drawn.len]);
+  const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
+    shed = w.enemies.filter((e) => e.group === 'shed');
+  // both of them come from beyond it: the way from each to the gun goes under the bones
+  for (const e of shed) {
+    const k = (b.at[2] - e.z) / (13 - e.z),
+      x = e.x + (45 - e.x) * k;
+    assert.ok(k > 0 && k < 1 && Math.abs(x - b.at[0]) < b.long / 2, `${e.kind} at ${e.x},${e.z}`);
+  }
 });

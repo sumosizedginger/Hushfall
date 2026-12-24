@@ -291,7 +291,8 @@ test('what only the picture knows of breaks too: shelves, signs, lamps, the ship
   for (const it of D.items.values()) D.hurt(it, 999, D.at(it), [1, 0, 0], 'shot');
   const panes = [...D.items.values()].filter((i) => i.kind === 'pane').length;
   assert.ok(panes >= 12, 'a window is glazed');
-  assert.equal(D.heard().length, D.items.size - panes + 2, 'a whole window going is two sounds, not twelve');
+  const bones = [...D.items.values()].filter((i) => i.bones).length; // (the whale is the simulation's since it falls on people: tests/falls.test.js)
+  assert.equal(D.heard().length, D.items.size - panes - bones + 2, 'a whole window going is two sounds, not twelve');
   assert.equal(D.heard().length, 0);
   assert.equal(view.marks.holes.owner.filter((o) => o?.prop === sign.id).length, 0, 'a hole goes with its board');
   for (const it of D.items.values()) if (it.light) assert.equal(it.light.userData.base, 0);

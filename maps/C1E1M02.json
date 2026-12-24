@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M02",
- "version": 9,
+ "version": 10,
  "name": "Customs Hall",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -84,8 +84,8 @@
   "........................66666666666666666666666..66...111.......",
   ".......................6666666666666666666666666666...121.......",
   ".......................666666666666666666666666.666...111.......",
-  ".......................666666666666666666666666..66.............",
-  "........................66666666666666666666666..66.............",
+  ".......................676666666666666666666666..66.............",
+  "........................76666666666666666666666..66.............",
   "........................66666666666666666666666..66.............",
   "........................66666666666666666666666..6654321........",
   ".......................666666666666666666666666.................",
@@ -335,6 +335,17 @@
    ]
   },
   {
+   "id": "filed",
+   "when": "enter",
+   "at": [35, 24],
+   "radius": 2.6,
+   "do": [
+    {
+     "objective": "The iron key is filed at the far end of the stacks, west side"
+    }
+   ]
+  },
+  {
    "id": "iron",
    "when": "key:iron",
    "do": [
@@ -425,7 +436,7 @@
   },
   {
    "type": "pickup",
-   "kind": "key_iron",
+   "kind": "armor_vest",
    "at": [44, 10]
   },
   {
@@ -469,6 +480,11 @@
    "type": "pickup",
    "kind": "health_small",
    "at": [61, 19]
+  },
+  {
+   "type": "pickup",
+   "kind": "key_iron",
+   "at": [24, 20]
   },
   {
    "type": "pickup",
@@ -1002,195 +1018,227 @@
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 15],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 15],
+   "yaw": 1.5707963267948966,
+   "row": "A"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 15],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "B"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 15],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 15],
+   "yaw": 1.5707963267948966,
+   "row": "C"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 15],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "D"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 16],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 16],
+   "yaw": 1.5707963267948966,
+   "row": "A"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 16],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "B"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 16],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 16],
+   "yaw": 1.5707963267948966,
+   "row": "C"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 16],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "D"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 17],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 17],
+   "yaw": 1.5707963267948966,
+   "row": "A"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 17],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "B"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 17],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 17],
+   "yaw": 1.5707963267948966,
+   "row": "C"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 17],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "D"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 18],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 18],
+   "yaw": 1.5707963267948966,
+   "row": "A"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 18],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "B"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 18],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 18],
+   "yaw": 1.5707963267948966,
+   "row": "C"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 18],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "D"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 21],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 21],
+   "yaw": 1.5707963267948966,
+   "row": "E"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 21],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "F"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 21],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 21],
+   "yaw": 1.5707963267948966,
+   "row": "G"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 21],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "H"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 22],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 22],
+   "yaw": 1.5707963267948966,
+   "row": "E"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 22],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "F"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 22],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 22],
+   "yaw": 1.5707963267948966,
+   "row": "G"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 22],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "H"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 23],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 23],
+   "yaw": 1.5707963267948966,
+   "row": "E"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 23],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "F"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 23],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 23],
+   "yaw": 1.5707963267948966,
+   "row": "G"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 23],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "H"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [26, 24],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [25, 24],
+   "yaw": 1.5707963267948966,
+   "row": "E"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [27, 24],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "F"
   },
   {
    "type": "prop",
-   "kind": "shelf",
-   "at": [30, 24],
-   "yaw": -1.5707963267948966
+   "kind": "stack",
+   "at": [29, 24],
+   "yaw": 1.5707963267948966,
+   "row": "G"
   },
   {
    "type": "prop",
-   "kind": "shelf",
+   "kind": "stack",
    "at": [31, 24],
-   "yaw": 1.5707963267948966
+   "yaw": 1.5707963267948966,
+   "row": "H"
   },
   {
    "type": "enemy",
@@ -1524,29 +1572,25 @@
    "kind": "pod",
    "at": [39, 11],
    "hatch": "gaunt",
-   "n": 3,
-   "waits": "iron"
+   "n": 3
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [45, 14],
-   "hatch": "bellhand",
-   "waits": "iron"
+   "hatch": "bellhand"
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [39, 18],
-   "hatch": "tollbearer",
-   "waits": "iron"
+   "hatch": "tollbearer"
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [45, 21],
-   "hatch": "tollbearer",
-   "waits": "iron"
+   "hatch": "tollbearer"
   },
   {
    "type": "prop",
@@ -1711,6 +1755,88 @@
    "wire": 3.1
   },
   {
+   "type": "prop",
+   "kind": "pod",
+   "at": [26, 16],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [28, 17],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [30, 16],
+   "hatch": "bellhand",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [26, 23],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [28, 22],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [30, 23],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "shelf",
+   "at": [10, 28],
+   "yaw": 0
+  },
+  {
+   "type": "prop",
+   "kind": "shelf",
+   "at": [11, 28],
+   "yaw": 0
+  },
+  {
+   "type": "prop",
+   "kind": "casks",
+   "at": [12, 31],
+   "yaw": 1.5707963267948966,
+   "row": "rum"
+  },
+  {
+   "type": "prop",
+   "kind": "casks",
+   "at": [12, 32],
+   "yaw": 1.5707963267948966,
+   "row": "rum"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [11, 35],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [6, 35],
+   "hatch": "tollbearer"
+  },
+  {
    "type": "enemy",
    "kind": "tollbearer",
    "at": [28, 33],
@@ -1812,7 +1938,7 @@
    "at": [8, 33],
    "radius": 3,
    "speaker": "BOND STORE LOG",
-   "text": "Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed."
+   "text": "Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear."
   },
   {
    "id": "heavy",
@@ -1864,9 +1990,16 @@
    "text": "Outward, by the evening line: ten, checked and hung. To release, take the key. Mind the bell."
   },
   {
+   "id": "stacks",
+   "at": [32, 20],
+   "radius": 2.4,
+   "speaker": "REGISTRY NOTICE",
+   "text": "The stacks are not bolted down. Do not lean on the files."
+  },
+  {
    "id": "ironkey",
-   "at": [44, 12],
-   "radius": 3,
+   "at": [24, 20],
+   "radius": 2,
    "speaker": "COUNTER-BOOK",
    "text": "Final entry: 'Tone verified.' Then the ink stops, mid-word."
   },
@@ -1943,7 +2076,10 @@
  },
  "smash": true,
  "bell": {
-  "first": [7, 42]
+  "first": [7, 42],
+  "more": {
+   "normal": 2
+  }
  },
  "targets": [
   {

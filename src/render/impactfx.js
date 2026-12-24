@@ -228,7 +228,15 @@ export class ImpactFx {
       for (let i = Math.round(J.per * k * Math.min(2, dt * 60)); i > 0; i--) {
         const s = v * (0.7 + 0.4 * r()),
           heavy = r() < 0.16;
-        this.drop(P.x, P.y, P.z, V.x * s + (r() - 0.5) * 1.5, V.y * s + (r() - 0.5) * 0.9, V.z * s + (r() - 0.5) * 1.5, heavy ? 1.25 + 0.6 * r() : 0.5 + 0.6 * r(), 1.1, j.colors[i % j.colors.length], heavy, j.ichor); // prettier-ignore
+        this.drop(
+          ...[P.x, P.y, P.z],
+          ...[V.x * s + (r() - 0.5) * 1.5, V.y * s + (r() - 0.5) * 0.9, V.z * s + (r() - 0.5) * 1.5],
+          heavy ? 1.25 + 0.6 * r() : 0.5 + 0.6 * r(),
+          1.1,
+          j.colors[i % j.colors.length],
+          heavy,
+          j.ichor,
+        );
       }
       return true;
     });

@@ -1,4 +1,4 @@
-// WHAT HANGS OVERHEAD, COMING DOWN (engine/falls.js says when and on whom): the crane's netted cases, the ceiling lamps, and the tar barrels that burn before
+// WHAT HANGS OVERHEAD, COMING DOWN (engine/falls.js says when and on whom): the crane's netted cases, the ceiling lamps, a whale's bones, and the tar barrels that burn before
 // they go. Everything is placed from the simulation's own times, so a loaded save finds it where it is. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
@@ -27,6 +27,8 @@ function shade() {
   return m;
 }
 
+const M = new THREE.Matrix4(),
+  T = new THREE.Matrix4();
 const LAMPS = ['lamp', 'lantern', 'lamppost'];
 
 export class FallsView {
@@ -35,6 +37,7 @@ export class FallsView {
     Object.assign(this, { scene, lvl, map, smash, decor, impacts, rnd, dust });
     this.lamps = [];
     this.loads = [];
+    this.bones = [];
     this.drums = []; // the halves of the counting board: their wheels are the board's own (tally.js), their frames come down here
     for (const h of hungOf(map)) {
       if (h.kind === 'lamp') {
@@ -49,6 +52,14 @@ export class FallsView {
       }
       if (h.kind === 'drums') {
         this.drums.push({ h, off: false, down: false });
+        continue;
+      }
+      if (h.kind === 'bones') {
+        const it = [...(decor?.items.values() ?? [])].find((q) => q.kind === h.id);
+        if (!it) continue;
+        it.hung = h.key;
+        it.bones = true; // (the simulation's from here on: decor.js leaves it alone)
+        this.bones.push({ h, it, off: false, down: false });
         continue;
       }
       const L = lvl.loads?.find((l) => l.i === h.i);
@@ -92,6 +103,7 @@ export class FallsView {
         if (l.it) this.decor.dark(l.it);
       }
     }
+    for (const l of this.bones) if (!l.down) this.drop(w, l, fallOf(w, l.h.key), quiet, alpha);
     for (const l of this.drums) {
       const f = l.down ? null : fallOf(w, l.h.key);
       if (f?.at == null) continue;
@@ -184,6 +196,28 @@ export class FallsView {
       }
     }
   }
+  /** the bones, wires and all: the heavy end first, in one piece as far as the floor, and there every rib goes its own way */
+  drop(w, l, f, quiet, alpha) {
+    if (f?.at == null) return;
+    const { h, it } = l,
+      low = h.y - HUNG.bones.foot - floorAt(w, h.x, h.z),
+      t = ((f.down ?? w.tick) - f.at + (f.down == null ? alpha : 0)) * TICK,
+      y = Math.min(low, fallen(t)),
+      a = 0.13 * Math.sin(Math.PI * Math.min(1, (y / low) * 0.8));
+    if (!l.off) {
+      l.off = true;
+      this.decor.marks.gone.add(it.id);
+      this.decor.marks.holes.drop((o) => o.prop === it.id);
+    }
+    M.makeRotationZ(a)
+      .setPosition(h.x, h.y - y, h.z)
+      .multiply(T.makeTranslation(-h.x, -h.y, -h.z));
+    this.smash.carry(it.id, M);
+    if (f.down == null) return;
+    l.down = true;
+    this.smash.throw(w, { i: it.id, kind: 'whale', x: h.x, y: floorAt(w, h.x, h.z) + 0.2, z: h.z, dx: 0, dz: 0, how: 'blow' }, 1);
+    if (quiet) this.smash.settle(w);
+  }
   /** the one who was hauling the load in when the bell rang still has the rope (jobs.js): from the cases to its hands, until it lets go */
   haul(w, views) {
     for (const l of this.loads) {
@@ -222,7 +256,8 @@ export class FallsView {
     } else if (e.type === 'hung_cut' && e.kind === 'drums') {
       this.impacts.burst('metal', e.x, e.y, e.z + 0.4, 9);
       this.impacts.burst('soft', e.x, e.y, e.z + 0.4, 6);
-    } else if (e.type === 'hung_cut') this.impacts.burst(e.kind !== 'cargo' ? 'metal' : 'soft', e.x, e.y + (e.kind !== 'cargo' ? 0.2 : 1.6), e.z, 2);
+    } else if (e.type === 'hung_cut' && e.kind === 'bones') for (const s of [-3.4, 0, 3.4]) this.impacts.burst('metal', e.x + s, e.y + 0.4, e.z, 2);
+    else if (e.type === 'hung_cut') this.impacts.burst(e.kind !== 'cargo' ? 'metal' : 'soft', e.x, e.y + (e.kind !== 'cargo' ? 0.2 : 1.6), e.z, 2);
     else if (e.type === 'drums_bounce') {
       this.impacts.burst('soft', e.x, e.y + 0.1, e.z, 8);
       this.dust?.(e.x, e.z);
@@ -230,6 +265,7 @@ export class FallsView {
       this.impacts.burst('glass', e.x, e.y + 0.15, e.z, 4);
       this.impacts.burst('metal', e.x, e.y + 0.15, e.z, 2);
     } else if (e.type === 'hung_land') {
+      if (e.kind === 'bones') for (const s of [-4, -2, 2, 4]) this.impacts.burst('soft', e.x + s, e.y + 0.3, e.z, 6);
       this.impacts.burst('wood', e.x, e.y + 0.5, e.z, 9);
       this.dust?.(e.x, e.z);
     }

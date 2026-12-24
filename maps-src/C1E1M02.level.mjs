@@ -203,7 +203,7 @@ L.putAll('b', [
   [32, 12],
   [44, 18],
 ]);
-L.put(44, 10, 'i');
+L.put(24, 20, 'i'); // (version 8: at the far end of the stacks; it was on the registrar's dais)
 L.put(35, 9, 'v');
 L.putAll('r', [
   [34, 24],
@@ -422,10 +422,8 @@ L.ceiling([35, 28, 35, 29], 6); // the brass door is a door, not a gate: the cou
 // the registry: stacks back to back with windows down their west aisle, a reading stage at the north end, the iron key up on the registrar's dais
 off(box([24, 14, 32, 25]).filter(([x, z]) => L.ob[z][x] === 'F' || (x === 31 && z === 24)));
 for (const z of [15, 16, 17, 18, 21, 22, 23, 24]) {
-  prop('shelf', 26, z, { yaw: W_ });
-  prop('shelf', 27, z, { yaw: E_ });
-  prop('shelf', 30, z, { yaw: W_ });
-  prop('shelf', 31, z, { yaw: E_ });
+  // (version 8: single rows close to four metres high, each block of four within reach of the next: shot, a row goes over and takes the others along, topple.js)
+  for (const [i, x] of [25, 27, 29, 31].entries()) prop('stack', x, z, { yaw: E_, row: 'ABCDEFGH'[i + (z > 19 ? 4 : 0)] });
 }
 man('tollbearer', 28, 25, { job: 'count' });
 for (const [x, z] of box([23, 6, 32, 12])) if (L.g[z][x] !== 'W' && L.g[z][x] !== '#') L.height([x, z, x, z], z === 12 ? 7 : 8);
@@ -511,7 +509,7 @@ torn(62, 20);
 // ---- VERSION 7 (2026-12-24, the owner, F9): the keys ring for something; the last corridor is a hall of ten full pods; the way out has a key of its own ----
 const WAITS = {
   brass: [[31, 36], [39, 35], [34, 35], [34, 47]], // prettier-ignore
-  iron: [[39, 11], [45, 14], [39, 18], [45, 21]], // prettier-ignore
+  // (version 8: the iron key's are in the aisles of the stacks, below)
 };
 for (const [key, cells] of Object.entries(WAITS)) for (const at of cells) X.find((e) => e.kind === 'pod' && e.at.join() === at.join()).waits = key;
 // DISPATCH. Whoever has been processed hangs here on the evening line, ten of them, ready to go out: the line that takes Ines (freight.js) starts here. The iron
@@ -550,17 +548,32 @@ L.put(59, 22, 'H');
 L.put(61, 19, 'h');
 L.put(49, 13, 'a');
 // ---- end VERSION 7 ----
+// ---- VERSION 8 (2026-12-24, the owner: "every big fight asks its own question", "YES!") ----
+// THE REGISTRY asks: spend the stacks now, or keep them? The iron key is filed at the far end; taking it opens the pods in the aisles, and there are two blocks
+// of four rows to push over on them.
+off([[28, 13], [28, 20], [32, 14]]); // prettier-ignore
+L.height([24, 19, 24, 20], 7);
+for (const [kind, x, z, n] of [['tollbearer', 26, 16], ['gaunt', 28, 17, 2], ['bellhand', 30, 16], ['gaunt', 26, 23, 2], ['tollbearer', 28, 22], ['tollbearer', 30, 23]]) pod(kind, x, z, n ?? 1, { waits: 'iron' }); // prettier-ignore
+L.put(44, 10, 'v');
+// THE BOND STORE asks: can you hold the shot? The rum lies against the east wall on one rope, and whoever wants you has to cross its lane
+off([[12, 31], [10, 30], [11, 30], [12, 30]]); // prettier-ignore
+for (const x of [10, 11]) prop('shelf', x, 28, { yaw: S_ }); // (against the north wall: nothing stands between the gun and the rope)
+for (const z of [31, 32]) prop('casks', 12, z, { yaw: E_, row: 'rum' });
+pod('tollbearer', 11, 35);
+pod('tollbearer', 6, 35);
+// ---- end VERSION 8 ----
 
 const layers = L.layers();
 
 const MAP = {
   id: 'C1E1M02',
   name: 'Customs Hall',
-  version: 7,
+  version: 8,
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
-  // Until version 7 `more: { normal: 1 }` opened one pod more a ring on Normal; the pods that wait for a key do that work now. It was measured so: a robot that dodges took 21 damage on Easy and 21 on Normal here (60 runs each); with this, 30
-  bell: { first: [7, 42] },
+  // `more`: on Normal a ring opens two pods more. Measured, 100 runs each of a robot that dodges: 24 damage on Easy, 39 on Normal, 50 on Hard (without it Normal
+  // was as gentle as Easy: the owner's rule is one and a half times)
+  bell: { first: [7, 42], more: { normal: 2 } },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   // the two halves of the counting board: shot off the wall, their wheels go down the hall (rollers.js; drawn by render/tally.js)
@@ -619,7 +632,7 @@ const MAP = {
       speaker: 'SIGNAL HOUSE',
       text: "Calder, I have the plan sheet, room by room. I can tell you where things are. I can't tell you what is standing in them. It is the same bell: the tide took you round the point.",
     },
-    { id: 'bond', at: [8, 33], radius: 3, speaker: 'BOND STORE LOG', text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed.' },
+    { id: 'bond', at: [8, 33], radius: 3, speaker: 'BOND STORE LOG', text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear.' },
     {
       id: 'heavy',
       at: [35, 38],
@@ -651,7 +664,8 @@ const MAP = {
       speaker: 'DISPATCH BOOK',
       text: 'Outward, by the evening line: ten, checked and hung. To release, take the key. Mind the bell.',
     },
-    { id: 'ironkey', at: [44, 12], radius: 3, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
+    { id: 'stacks', at: [32, 20], radius: 2.4, speaker: 'REGISTRY NOTICE', text: 'The stacks are not bolted down. Do not lean on the files.' },
+    { id: 'ironkey', at: [24, 20], radius: 2, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
   ],
   triggers: [
     // every doorway counts her again (src/render/tally.js reads these; the number on the wall is 213 and one for each)
@@ -671,6 +685,7 @@ const MAP = {
       when: 'key:brass',
       do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }],
     },
+    { id: 'filed', when: 'enter', at: [35, 24], radius: 2.6, do: [{ objective: 'The iron key is filed at the far end of the stacks, west side' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: out through Dispatch' }] },
     { id: 'dispatch', when: 'enter', at: [50, 17], radius: 2.4, do: [{ objective: 'The shutter is locked. Its key stands in the middle of them' }] },
     { id: 'bell', when: 'key:bell', do: [{ shake: 1.6 }, { objective: 'Every pod in here is opening. The shutter, east end: fight or run' }] },

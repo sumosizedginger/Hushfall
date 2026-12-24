@@ -282,7 +282,7 @@ export function quayCrates(tex, seed = 0, supply = false) {
 }
 
 /** a cask of twelve staves, four hoops and a sunken head; r 0.4 at the belly, 1 m high */
-function cask(k, seed, wet = 0) {
+export function cask(k, seed, wet = 0) {
   const N = 12,
     r = (v) => 0.315 + 0.085 * Math.sin(Math.PI * clamp(v)) ** 0.8;
   k.sheet(

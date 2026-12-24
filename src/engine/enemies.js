@@ -1,7 +1,7 @@
 // The creatures: waking, moving, attacking, the elites and the bosses, and what they throw.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { brainStep, startStrafe } from './brain.js';
-import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, LAMP_HOLDS, NOISE, PLAYER, PROPS, SUPPRESS, TICK, duckAim } from './defs.js';
+import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, LAMP_HOLDS, NOISE, PLAYER, SUPPRESS, TICK, duckAim } from './defs.js';
 import { folkHears, folkStep } from './folk.js';
 import { physAt } from './gravity.js';
 import { hitCylinder, insideFuse } from './hitvolume.js';
@@ -25,7 +25,7 @@ import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, r
 import { acrossPane, toWindow, vaultTick } from './vault.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
-import { standing } from './smash.js';
+import { inProp, standing } from './smash.js';
 import * as DM from './dmath.js';
 
 /** Wake an enemy (idle -> chase) remembering where the player is; enemies near the one that woke are alerted too. */
@@ -178,7 +178,7 @@ function updateEnemyShots(w, diff, dt) {
         emit(w, 'pane_shot', { x: q.x, y: q.y, z: q.z, dx: q.vx, dz: q.vz });
       }
       for (const pr of standing(w))
-        if (!gone && PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) {
+        if (!gone && inProp(w, pr, q.x, q.y, q.z)) {
           gone = true;
           emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
         }

@@ -290,7 +290,7 @@ export class Decor {
     });
   }
   hurt(it, dmg, pos, dir, how) {
-    if (!it || it.hp <= 0) return;
+    if (!it || it.bones || it.hp <= 0) return;
     it.hp -= dmg;
     const gone = it.hp <= 0;
     if (gone) this.marks.gone?.add(it.id);

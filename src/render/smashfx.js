@@ -8,10 +8,27 @@ import { PROPS, SMASH } from '../engine/defs.js';
 import { cellSolid } from '../engine/simcore.js';
 import { floorAt } from '../engine/terrain.js';
 import { standing } from '../engine/smash.js';
+import { ROWED } from '../engine/topple.js';
 import { crumbleId } from './crumble.js';
 
 /** how many pieces of a thing stay for good, and how long the others lie before they go (seconds: at least, and up to so much more) */
-export const WRECK = Object.freeze({ stay: 5, wall: 16, cargo: 14, pane: 1, picture: 3, mural: 4, coat: 2, bunting: 2, panel: 3, lie: 2.5, more: 4, go: 0.7 });
+export const WRECK = Object.freeze({
+  stay: 5,
+  stack: 4,
+  cask: 2,
+  rope: 0,
+  wall: 16,
+  cargo: 14,
+  pane: 1,
+  picture: 3,
+  mural: 4,
+  coat: 2,
+  bunting: 2,
+  panel: 3,
+  lie: 2.5,
+  more: 4,
+  go: 0.7,
+});
 
 const G = 15,
   UP = new THREE.Vector3(0, 1, 0),
@@ -126,6 +143,7 @@ export class SmashFx {
     this.water = water;
     this.rnd = rnd;
     this.props = new Map();
+    this.moved = new Map(); // what is carried whole: { its runs of corners, as they were built }
     this.flying = [];
     this.going = [];
     this.walls = (lvl.crumbles ?? []).map((c) => ({ ...c, down: false }));
@@ -156,10 +174,11 @@ export class SmashFx {
     if (!w.smash) return this.settle(w);
     const still = (i, share) => this.throw(w, { i, x: w.map.props[i].x, y: 0.6, z: w.map.props[i].z, dx: 0, dz: 0, how: 'shot' }, share);
     for (const i of w.smash.gone) {
+      if (w.map.props[i].row) continue; // (toppleview.js puts a whole row where it lies)
       still(i, 1);
       this.swing?.clear?.(w.map.props[i].x, w.map.props[i].z);
     }
-    for (const [i, hp] of Object.entries(w.smash.hp)) still(+i, this.shed(hp / SMASH[w.map.props[i].kind].hp));
+    for (const [i, hp] of Object.entries(w.smash.hp)) if (!w.map.props[i].row) still(+i, this.shed(hp / SMASH[w.map.props[i].kind].hp));
     this.settle(w);
   }
   settle(w) {
@@ -178,7 +197,7 @@ export class SmashFx {
   /** an event of the simulation: the boards fly. Returns a test for what was on them (bulletholes.js `drop`) */
   handle(w, e) {
     const gone = e.type === 'prop_break';
-    if (!this.meshes.length) return null;
+    if (!this.meshes.length || ROWED.includes(e.kind)) return null; // (a row keeps its boards until it is down)
     const loose = this.throw(w, e, gone ? 1 : this.shed(e.left));
     if (gone) this.swing?.clear?.(e.x, e.z);
     return (o) => o.prop === e.i && (gone || loose.some((p) => p.mesh === o.mesh && p.ids.includes(o.vert)));
@@ -203,6 +222,44 @@ export class SmashFx {
       p.c.copy(p.home).add(v.set(dx, dy, dz));
       this.write(p);
     }
+  }
+  /** a whole thing, by `m` from where it was built, before any of it has come off (toppleview.js): its boards as one, so four metres of books cost little */
+  carry(i, m) {
+    let runs = this.moved.get(i);
+    if (!runs) {
+      runs = [];
+      for (const mesh of this.meshes)
+        for (const part of mesh.userData.parts) {
+          if (part.prop !== i || mesh.material.isShaderMaterial) continue;
+          const last = runs.at(-1);
+          if (last?.mesh === mesh && last.start + last.count === part.start) last.count += part.count;
+          else runs.push({ mesh, start: part.start, count: part.count });
+        }
+      for (const r of runs)
+        for (const [k, a] of [['at', 'position'], ['nor', 'normal']]) r[k] = r.mesh.geometry.attributes[a].array.slice(r.start * 3, (r.start + r.count) * 3); // prettier-ignore
+      this.moved.set(i, runs);
+    }
+    const e = m.elements;
+    for (const r of runs)
+      for (const [k, a, t] of [
+        ['at', 'position', 1],
+        ['nor', 'normal', 0],
+      ]) {
+        // prettier-ignore
+        const attr = r.mesh.geometry.attributes[a],
+          A = attr.array,
+          from = r[k];
+        for (let q = 0, o = r.start * 3; q < from.length; q += 3, o += 3) {
+          const x = from[q],
+            y = from[q + 1],
+            z = from[q + 2];
+          A[o] = e[0] * x + e[4] * y + e[8] * z + e[12] * t;
+          A[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13] * t;
+          A[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14] * t;
+        }
+        attr.addUpdateRange(r.start * 3, r.count * 3);
+        attr.needsUpdate = true;
+      }
   }
   /** a thing of decor.js that lies loose */
   loosen(it) {

@@ -8,6 +8,7 @@ import { ShotMarks } from './shotmarks.js';
 import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
+import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
 import {
   shotFeel,
@@ -352,6 +353,15 @@ export class GameView {
           dust: (x, z) => this.wallDust(x, z, null, 1.1),
         })
       : null; // the crane's load, the ceiling lamps, the tar barrels (engine/falls.js)
+    this.topple = map.props.some((p) => p.row)
+      ? new ToppleView(scene, map, {
+          smash: this.smash,
+          marks: this.marks,
+          impacts: this.impacts,
+          rnd: () => this.rnd(),
+          dust: (x, z) => this.wallDust(x, z, null, 1.1),
+        })
+      : null; // whole rows of props (engine/topple.js)
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
@@ -587,6 +597,7 @@ export class GameView {
     this.world = world;
     this.seed = SEED; // (what is broken already lies where it would have fallen)
     this.smash?.sync(world);
+    if (this.topple) this.topple.first = true;
     this.seed = SEED;
     for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
     this.targetWeapon = this.prevWeapon = world.player.weapon;
@@ -957,8 +968,9 @@ export class GameView {
       } else if (e.type === 'pane_shot' || e.type === 'pane_break') {
         this.decor?.through(e);
       } else if (e.type.startsWith('hung_') || e.type === 'drums_bounce') {
-        this.falls?.event(e);
-        const heavy = e.type === 'drums_bounce' || (e.type === 'hung_land' && (e.kind === 'cargo' || e.kind === 'drums')),
+        const row = e.key?.startsWith('row:');
+        (row ? this.topple : this.falls)?.event(e);
+        const heavy = e.type === 'drums_bounce' || (e.type === 'hung_land' && (row || ['cargo', 'drums', 'bones'].includes(e.kind))),
           near = heavy ? Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 34) : 0;
         if (near > 0) {
           // the ground feels it
@@ -1305,6 +1317,7 @@ export class GameView {
       this.shake(hung, R, since);
       this.falls?.update(w, this.time, dt, alpha, since, this.calm?.reducedMotion);
       this.falls?.haul(w, this.enemyViews);
+      this.topple?.update(w, dt, alpha, this.calm?.reducedMotion ? 0.35 : 1);
       if (this.lvl.counter?.by) {
         const c = w.triggerState?.[this.lvl.counter.by];
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);

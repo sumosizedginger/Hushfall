@@ -6,11 +6,11 @@
 // landing point is pushed out to it (a mortar cannot be fired at your own boots).
 // The arc is exact for the sim's own integrator (projectiles lose `g * dt` of vertical speed THEN move: see the projectile loop in world.js), so the
 // shell lands on the point to a few centimetres. Everything here is pure and deterministic.
-import { PROPS, TICK, eyeY } from './defs.js';
+import { TICK, eyeY } from './defs.js';
 import { floorAt, ceilingAt } from './terrain.js';
 import { cellSolid, forwardVec } from './world.js';
 import { stopsShot } from './panes.js';
-import { standing } from './smash.js';
+import { inProp, standing } from './smash.js';
 import { podAt } from './podbell.js';
 import { boatAt } from './hulks.js';
 import { hungAt } from './falls.js';
@@ -50,7 +50,7 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
     }
     let stop = false;
     for (const pr of standing(w))
-      if (PROPS[pr.kind].radius > 0 && Math.hypot(x - pr.x, z - pr.z) < PROPS[pr.kind].radius && y < floorAt(w, pr.x, pr.z) + 1.3) {
+      if (inProp(w, pr, x, y, z)) {
         stop = true;
         what = 'prop';
         break;

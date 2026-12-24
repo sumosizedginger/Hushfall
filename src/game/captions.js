@@ -76,10 +76,20 @@ export const CAPTIONS = {
   song_broken: T('The song breaks off: the Cantor staggers', { where: true }),
   seal_shatter: T('A seal shatters', { where: true }),
   prop_lit: T('Burning tar hisses', { where: true, danger: true }),
-  hung_cut: T((e) => ({ cargo: 'A cable snaps: the load is falling', drums: 'The counting wheels break loose' })[e.kind] ?? 'A lamp comes down', {
-    where: true,
-    danger: true,
-  }),
+  hung_cut: T(
+    (e) =>
+      ({
+        cargo: 'A cable snaps: the load is falling',
+        bones: 'Wires part: the whale is coming down',
+        drums: 'The counting wheels break loose',
+        stack: 'A tall stack groans and leans',
+        casks: 'A rope parts: the casks are rolling',
+      })[e.kind] ?? 'A lamp comes down',
+    {
+      where: true,
+      danger: true,
+    },
+  ),
   drums_bounce: T('The great wheels roll down the hall', { where: true, danger: true }),
   door_cycling: T('The lock is cycling'),
   door_listen: T('The door is listening: stay quiet', { where: true }),

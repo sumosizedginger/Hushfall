@@ -1,0 +1,183 @@
+// WHOLE ROWS GO OVER (src/engine/topple.js, 2026-12-24): the archive's stacks fall like dominoes on whoever is between them, the bonded rum rolls down the store. Each is a
+// question of when to shoot, so what is held here is what the player has to be able to trust: which way it goes, that there is time to get out, whom it takes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createWorld, spawnEnemy, step } from '../src/engine/world.js';
+import { PROPS, SMASH, TICK, WEAPONS } from '../src/engine/defs.js';
+import { MapData, validateMap } from '../src/engine/mapformat.js';
+import { CASKS, TOPPLE, leanOf, rowOf, rowState, rowsOf } from '../src/engine/topple.js';
+import { hurtProp, inProp, isGone } from '../src/engine/smash.js';
+import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
+
+const E = Math.PI / 2,
+  stack = (row, x, z0, n = 3) => Array.from({ length: n }, (_, i) => ({ type: 'prop', kind: 'stack', at: [x, z0 + i], yaw: E, row })),
+  casks = (row, x, z0, n = 2) => Array.from({ length: n }, (_, i) => ({ type: 'prop', kind: 'casks', at: [x, z0 + i], yaw: E, row }));
+const level = (entities = [], more = {}) => ({
+  format: 1,
+  id: 'ROWS',
+  version: 1,
+  name: 'Rows',
+  objective: 'x',
+  smash: true,
+  cellSize: 2,
+  ceilingHeight: 4.2,
+  grid: ['####################', ...Array.from({ length: 10 }, () => '#..................#'), '####################'],
+  entities: [{ type: 'player', at: [2, 9], facing: 'east' }, { type: 'exit', at: [18, 10], id: 'out' }, ...entities],
+  ...more,
+});
+const world = (src, difficulty = 'normal') => {
+  assert.deepEqual(validateMap(src).errors, []);
+  return createWorld(new MapData(src), { seed: 5, difficulty });
+};
+const run = (w, n, seen = [], each = null) => {
+  for (let i = 0; i < n; i++) {
+    each?.(w);
+    step(w, { move: [0, 0] });
+    seen.push(...w.events.splice(0));
+  }
+  return seen;
+};
+const FOUR = [...stack('a', 5, 3), ...stack('b', 7, 3), ...stack('c', 9, 3), ...stack('d', 11, 3)],
+  prop = (w, row) => w.map.props.find((p) => p.row === row);
+/** asleep on its feet, so that it stands where it was put */
+const put = (w, x, z, kind = 'tollbearer') => {
+  const e = spawnEnemy(w, kind, x, z, 0);
+  e.stunT = 99;
+  return e;
+};
+
+test('one shot at one end: the four rows go over one after another, away from it, and take everything between them', () => {
+  const w = world(level(FOUR)),
+    seen = [];
+  const between = [13, 17, 21, 25].map((x) => put(w, x, 9)),
+    before = put(w, 8.2, 9), // on the shooter's side of the first row
+    beside = put(w, 17, 17);
+  hurtProp(w, prop(w, 'a'), 3 * WEAPONS.scattergun.damage, 'shot', 1, 0);
+  assert.deepEqual(Object.keys(w.smash.rows), ['a']);
+  run(w, Math.ceil(5 / TICK), seen);
+  const cut = seen.filter((e) => e.type === 'hung_cut').map((e) => e.key),
+    down = seen.filter((e) => e.type === 'hung_land').map((e) => e.key);
+  assert.deepEqual(cut, ['row:a', 'row:b', 'row:c', 'row:d']);
+  assert.deepEqual(down, ['row:a', 'row:b', 'row:c', 'row:d']);
+  for (const e of between) assert.equal(e.state, 'dead', `the one at ${e.x}`);
+  assert.notEqual(before.state, 'dead');
+  assert.notEqual(beside.state, 'dead');
+  assert.equal(seen.filter((e) => e.type === 'crushed' && e.by === 'stack').length, 4);
+  assert.ok(w.map.props.filter((p) => p.row).every((p) => isGone(w, p)));
+});
+test('it goes away from the blow, from either side; along the row, away from the player', () => {
+  const go = (dx, dz, px) => {
+    const w = world(level(stack('a', 9, 3)));
+    w.player.x = px;
+    hurtProp(w, prop(w, 'a'), 99, 'shot', dx, dz);
+    return rowState(w, 'a').dir;
+  };
+  assert.deepEqual([go(1, 0, 5), go(-1, 0, 30), go(0.5, 0.8, 5), go(0, 1, 5), go(0, 1, 30)], [1, -1, 1, 1, -1]);
+});
+test('there is time to get out from under it: more than a second, slow to start, and the first half of it is no more than a lean', () => {
+  const r = rowOf(world(level(stack('a', 9, 3))).map, 'a');
+  assert.ok(r.ways[1].ticks * TICK >= 1.1, `${r.ways[1].ticks * TICK} s`);
+  assert.ok(leanOf(r.ways[1].ticks * TICK * 0.5) < 0.35);
+  for (let t = 0; t < TOPPLE.secs; t += TICK) assert.ok(leanOf(t + TICK) >= leanOf(t));
+  // a player who walks as soon as it creaks is clear from the middle of the aisle
+  const w = world(level([...stack('a', 5, 3, 2), ...stack('b', 7, 3, 2)]));
+  w.player.x = 13;
+  w.player.z = 9.4;
+  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  const hp = w.player.hp;
+  for (let i = 0; i < 200; i++) step(w, { move: [0, -1] });
+  assert.equal(w.player.hp, hp);
+});
+test('it does not care whose side you are on: under it the player is hurt, half as much on Easy, and lives', () => {
+  const took = {};
+  for (const d of ['easy', 'normal', 'hard']) {
+    const w = world(level(stack('a', 9, 3)), d);
+    w.player.x = 21;
+    w.player.z = 9;
+    hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+    run(w, 120);
+    took[d] = 100 - w.player.hp;
+  }
+  assert.ok(took.easy > 10 && took.easy < took.normal && took.normal < took.hard && took.hard < 60, JSON.stringify(took));
+});
+test('against a wall it leans and still takes who is under it; a row out of its reach stands', () => {
+  const w = world(level([...stack('a', 17, 3), ...stack('b', 12, 3), ...stack('c', 7, 3)])),
+    e = put(w, 36.8, 9),
+    r = rowOf(w.map, 'a');
+  assert.ok(r.ways[1].room < TOPPLE.tall && r.ways[1].ticks < r.ways[-1].ticks);
+  assert.equal(r.ways[-1].next, null, 'ten metres off');
+  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  run(w, 150);
+  assert.equal(e.state, 'dead');
+  assert.equal(rowState(w, 'b'), undefined);
+});
+test('a shot stops at any height of a stack and in the seam between two, and goes over a pile of casks', () => {
+  const w = world(level([...stack('a', 9, 3), ...casks('k', 3, 3)])),
+    p = prop(w, 'a'),
+    k = prop(w, 'k');
+  assert.ok(inProp(w, p, p.x, 3.7, p.z) && inProp(w, p, p.x, 3.7, p.z + 0.99) && !inProp(w, p, p.x, 3.95, p.z));
+  assert.ok(!inProp(w, p, p.x + 0.4, 1, p.z), 'its face is where it is drawn');
+  assert.ok(inProp(w, k, k.x, 1.5, k.z) && !inProp(w, k, k.x, 1.9, k.z));
+});
+test('the casks roll the length of the room and over everyone in the lane, once each, and nobody beside it', () => {
+  const src = level([...casks('k', 1, 3), { type: 'prop', kind: 'crate', at: [8, 3] }]),
+    w = world(src),
+    seen = [];
+  const lane = [6, 14, 24, 34].map((x) => put(w, x, 8)),
+    beside = [put(w, 14, 13), put(w, 24, 13)];
+  hurtProp(w, prop(w, 'k'), SMASH.casks.hp, 'shot', -1, 0); // (shot from the front: there is a wall behind them)
+  assert.equal(rowState(w, 'k').dir, 1);
+  run(w, Math.ceil(9 / TICK), seen);
+  for (const e of lane) assert.equal(e.state, 'dead', `the one at ${e.x}`);
+  for (const e of beside) assert.notEqual(e.state, 'dead');
+  assert.equal(seen.filter((e) => e.type === 'crushed' && e.by === 'casks').length, 4);
+  assert.ok(
+    isGone(
+      w,
+      w.map.props.find((p) => p.kind === 'crate'),
+    ),
+    'and through the furniture',
+  );
+  const last = seen.find((e) => e.type === 'hung_land' && e.kind === 'casks');
+  assert.ok(last.x > 36, `they broke at ${last.x}`);
+  const lane2 = rowOf(w.map, 'k').ways[1].lane;
+  assert.ok(lane2.length * TICK > 2.5 && Math.max(...lane2.map((d, i) => (d - (lane2[i - 1] ?? 0)) / TICK)) <= CASKS.top + 1e-6);
+});
+test('a save half way down goes on from there and ends the same; a save the map could not have made is refused', () => {
+  const src = level(FOUR),
+    a = world(src);
+  const who = put(a, 21, 9);
+  hurtProp(a, prop(a, 'a'), 99, 'shot', 1, 0);
+  run(a, 70);
+  const s = parseSave(JSON.stringify(makeSave(a, 'mid-level')));
+  assert.ok(s.ok, s.reason);
+  const loaded = loadWorld(s.save, () => a.map),
+    b = loaded.world;
+  assert.ok(b, loaded.reason);
+  run(a, 300);
+  run(b, 300);
+  assert.deepEqual(b.smash.rows, a.smash.rows);
+  assert.equal(b.enemies.find((e) => e.id === who.id).state, 'dead');
+  for (const bad of [
+    { zz: { at: 1, dir: 1 } },
+    { a: { at: 1, dir: 0 } },
+    { a: { at: 1e9, dir: 1 } },
+    { a: { at: 5, down: 2, dir: 1 } },
+    { a: { at: 1, dir: 1, hit: [1] } },
+    7,
+  ]) {
+    const t = JSON.parse(JSON.stringify(makeSave(a, 'mid-level')));
+    t.world.smash.rows = bad;
+    assert.ok(!loadWorld(parseSave(JSON.stringify(t)).save, () => a.map).ok, JSON.stringify(bad));
+  }
+});
+test('the map says which stand together: one kind, one line, no gap, and only where things break', () => {
+  const bad = (ents, more) => validateMap(level(ents, more)).errors.join('\n');
+  assert.match(bad(stack('a', 5, 3).map((e, i) => (i ? e : { ...e, row: undefined }))), /row/);
+  assert.match(bad([...stack('a', 5, 3), ...stack('a', 5, 7)]), /row a/);
+  assert.match(bad([...stack('a', 5, 3), ...casks('a', 5, 6, 1)]), /row a/);
+  assert.match(bad([{ type: 'prop', kind: 'crate', at: [5, 5], row: 'a' }]), /row/);
+  assert.match(bad(stack('a', 5, 3), { smash: false }), /row/);
+  assert.equal(rowsOf(new MapData(level([]))).length, 0);
+  for (const k of ['stack', 'casks']) assert.ok(PROPS[k].blocksCell && SMASH[k].hp <= 3 * WEAPONS.scattergun.damage, k + ': one fair shot');
+});

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 22,
+ "version": 23,
  "name": "Marrow Quay",
  "objective": "Reach the ferry",
  "smash": true,
@@ -1364,6 +1364,16 @@
    "text": "The harbour crew, still in their oilskins. Something is wearing them."
   },
   {
+   "id": "shed-whale",
+   "at": [
+    22,
+    8
+   ],
+   "radius": 1.3,
+   "speaker": "MUSEUM CARD",
+   "text": "The Marrow Whale. Hung on three wires, by public subscription. Kindly do not disturb."
+  },
+  {
    "id": "shed-manifest",
    "at": [
     22,
@@ -1715,6 +1725,17 @@
    16
   ]
  },
+ "bones": [
+  {
+   "id": "whale",
+   "at": [
+    46.5,
+    3.3,
+    10.4
+   ],
+   "long": 10.5
+  }
+ ],
  "castoff": {
   "path": [
    [

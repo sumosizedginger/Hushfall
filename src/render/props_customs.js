@@ -2,7 +2,7 @@
 // under the gallery, the numbers people were stood on, the bells in the roof, the front of the building. All painted by vertex with props_quay.js's kit, so a
 // piece is one mesh for each of its few materials. Drawn only: sizes are the simulation's (defs.js PROPS).
 import * as THREE from 'three';
-import { Kit, chance } from './props_quay.js';
+import { Kit, cask as caskOf, chance } from './props_quay.js';
 import { lettering } from './models_quay.js';
 import { bas } from './models.js';
 
@@ -106,6 +106,152 @@ export function customsShelf(tex, seed = 0, goods = false) {
     }
   }
   return k.group();
+}
+
+const LEDGERS = [0x8a2f26, 0x35505a, 0x7a6a34, 0x3c4a34, 0x584058, 0x5a3a26];
+/** a run of ledgers, spines out: for each book its back and its top, in one piece. From `x`, `w` metres of them, on a board at `y`; `f` = 1 | -1 the side */
+function spines(k, x, y, w, z, f, seed) {
+  const pos = [],
+    nor = [],
+    col = [],
+    quad = (a, b, c, d, n, paint) => {
+      for (const v of f > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]) (pos.push(...v), nor.push(...n), col.push(paint));
+    };
+  const c0 = new THREE.Color();
+  for (let i = 0, at = x; at < x + w - 0.05 && i < 24; i++) {
+    const c = chance(seed, i),
+      d = chance(i, seed + 5),
+      wide = Math.min(x + w - at, 0.055 + 0.065 * d),
+      h = 0.31 + 0.11 * c,
+      zz = z * f,
+      back = (z - 0.23) * f;
+    if (c > 0.07) {
+      const p = c0.setHex(LEDGERS[Math.floor(d * 6) % 6]).multiplyScalar(0.95 + 0.65 * c).toArray(), // prettier-ignore
+        e = wide - 0.007,
+        band = y + h * (0.62 + 0.14 * d),
+        gilt = c0.setHex(d > 0.45 ? BRASS : PAPER).toArray();
+      quad([at, y, zz], [at + e, y, zz], [at + e, band, zz], [at, band, zz], [0, 0, f], p);
+      quad([at, band, zz], [at + e, band, zz], [at + e, band + 0.045, zz], [at, band + 0.045, zz], [0, 0, f], gilt);
+      quad([at, band + 0.045, zz], [at + e, band + 0.045, zz], [at + e, y + h, zz], [at, y + h, zz], [0, 0, f], p);
+      quad([at, y + h, zz], [at + e, y + h, zz], [at + e, y + h, back], [at, y + h, back], [0, 1, 0], c0.setHex(PAPER).multiplyScalar(0.7).toArray());
+    }
+    at += wide;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  let i = 0;
+  k.add('plain', g, () => col[i++]);
+}
+export const STACK = Object.freeze({ tiers: 7, up: 0.53, foot: 0.12 });
+/**
+ * two metres of the archive, close to four high, filed on both sides (engine/topple.js: a whole row of these goes over). `end` = [is the row's end at -x, at
+ * +x]: there the oak panel with the row's letter on it; some carry a ladder on the brass rail
+ */
+export function customsStack(tex, seed = 0, { end = [false, false], mark = 'A' } = {}) {
+  const k = new Kit(tex),
+    H = 3.9,
+    { tiers, up, foot: low } = STACK;
+  k.shade = (x, y) => 0.62 + 0.38 * Math.min(1, y / 1.1);
+  for (const x of [-0.98, 0.98]) for (const z of [-0.24, 0.24]) k.box('plain', 0.045, H - 0.08, 0.045, IRON, [x, H / 2 - 0.04, z]); // prettier-ignore
+  k.box('wood', 2, 0.11, 0.56, oak(0.5), [0, 0.055, 0]);
+  for (let i = 0; i < tiers; i++) k.box('wood', 1.98, 0.035, 0.52, oak(0.75 + 0.35 * chance(seed, i)), [0, low + i * up, 0]);
+  k.box('plain', 1.98, 0.42 * tiers + 0.3, 0.02, 0x2a1c14, [0, H * 0.46, 0]); // the dark between the two sides
+  k.box('wood', 2, 0.1, 0.6, oak(1.25), [0, H - 0.05, 0]);
+  for (let i = 0; i < tiers; i++)
+    for (const f of [1, -1]) {
+      const y = low + 0.018 + i * up,
+        s = seed * 31 + i * 7 + (f > 0 ? 0 : 3),
+        boxes = chance(s, 40) < 0.24;
+      // one half of a board is sometimes deed boxes with their cards
+      for (const [n, x] of [-0.95, 0.01].entries()) {
+        if (boxes && n === (s & 1)) {
+          for (const q of [0, 1, 2]) {
+            const c = tint([0x4a4a44, 0x3a4438, 0x5a3a2a][Math.floor(chance(s, q) * 3)], 0.9 + 0.5 * chance(q, s));
+            k.box('plain', 0.28, 0.3, 0.22, c, [x + 0.16 + q * 0.31, y + 0.15, 0.13 * f]);
+            k.box('plain', 0.14, 0.09, 0.01, PAPER, [x + 0.16 + q * 0.31, y + 0.18, 0.244 * f]);
+          }
+        } else spines(k, x, y, 0.94, 0.235, f, s + n * 100);
+      }
+      if (chance(s, 77) < 0.3) k.box('plain', 0.16, 0.07, 0.008, PAPER, [-0.5 + chance(s, 78), y - 0.018, 0.268 * f]);
+    }
+  // the ladder's rail, a hand under the cornice
+  for (const f of [1, -1]) k.bar('plain', [-1, H - 0.32, 0.3 * f], [1, H - 0.32, 0.3 * f], 0.03, BRASS);
+  if (seed % 5 === 1) {
+    const f = seed % 2 ? 1 : -1,
+      x = (chance(seed, 60) - 0.5) * 0.8;
+    for (const s of [-0.2, 0.2]) k.bar('wood', [x + s, 0.02, 0.72 * f], [x + s, H - 0.3, 0.33 * f], 0.05, oak(1.5));
+    for (let i = 1; i < 11; i++) {
+      const u = i / 11;
+      k.bar('wood', [x - 0.2, u * (H - 0.3), (0.72 - 0.39 * u) * f], [x + 0.2, u * (H - 0.3), (0.72 - 0.39 * u) * f], 0.035, oak(1.7));
+    }
+  }
+  // deed boxes nobody could file, on top
+  for (let i = 0; i < 3; i++) {
+    if (chance(seed, 90 + i) >= 0.55) continue;
+    k.box('plain', 0.34, 0.16 + 0.08 * chance(i, seed), 0.3, tint(0x5a4a34, 1), [-0.6 + i * 0.55, H + 0.07, 0.06], [0, chance(seed, i) - 0.5, 0]);
+  }
+  const words = [];
+  end.forEach((on, n) => {
+    if (!on) return;
+    const s = n ? 1 : -1,
+      x = s * 1.0;
+    k.box('wood', 0.06, H - 0.06, 0.62, oak(1.1), [x, H / 2 - 0.03, 0]);
+    for (const [y, h] of [[0.75, 1.1], [3.1, 1.1]]) k.box('wood', 0.03, h, 0.44, oak(0.72), [x + s * 0.03, y, 0]); // prettier-ignore
+    k.box('plain', 0.03, 0.62, 0.46, BRASS, [x + s * 0.032, 1.92, 0]);
+    k.box('plain', 0.03, 0.54, 0.38, PAPER, [x + s * 0.04, 1.92, 0]);
+    const w = new THREE.Group();
+    lettering(w, mark, bas({ color: INK }), 0, 0, 0.1);
+    w.position.set(x + s * 0.062, 1.92, 0);
+    w.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+    words.push(w);
+  });
+  const g = k.group();
+  for (const w of words) g.add(w);
+  g.traverse((o) => o.isMesh && (o.userData.solid = true)); // (a board, a run of books: each comes off as one piece, however far over it leans by then)
+  return g;
+}
+
+/** where the three casks of one heap lie: [along the lane, up], and how long and thick one is */
+export const HEAP = Object.freeze({ at: [[-0.475, 0.47], [0.475, 0.47], [0, 1.293]], long: 1.72, r: 0.47 }); // prettier-ignore
+/** a heap of the bonded rum, its casks along x, held by one rope over the top (engine/topple.js). `i` = its place in map.props: each cask can roll by itself */
+export function customsCasks(tex, seed = 0, i = 0) {
+  const g = new THREE.Group(),
+    k = new Kit(tex);
+  HEAP.at.forEach(([z, y], n) => {
+    const c = new Kit(tex);
+    c.shade = (x, yy) => 0.55 + 0.45 * Math.min(1, yy / 0.9);
+    c.at.compose(
+      new THREE.Vector3(-HEAP.long / 2, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(chance(seed, n) * 6, 0, -Math.PI / 2, 'XYZ')),
+      new THREE.Vector3(HEAP.r / 0.4, HEAP.long, HEAP.r / 0.4),
+    );
+    caskOf(c, seed * 3 + n);
+    // both ends closed, and what is in it burnt into the wood
+    for (const s of [-1, 1])
+      c.place([s * (HEAP.long / 2 - 0.05), y, z]).add('wood', new THREE.CylinderGeometry(0.37, 0.37, 0.03, 18).rotateZ(Math.PI / 2), oak(1.5));
+    const o = c.group();
+    for (const s of [-1, 1]) {
+      const w = new THREE.Group();
+      lettering(w, 'RUM', bas({ color: 0x2a130c }), 0, 0, 0.034);
+      w.position.set(s * (HEAP.long / 2 - 0.026), y, z);
+      w.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
+      o.add(w);
+    }
+    o.traverse((q) => q.isMesh && (q.userData.prop = `cask:${i}:${n}`));
+    g.add(o);
+  });
+  // the wedges, and the rope: pale, with a red rag on it, over the top and down to a ring on each side
+  for (const s of [-1, 1]) for (const x of [-0.6, 0.6]) k.box('wood', 0.24, 0.16, 0.2, oak(1.6), [x, 0.07, s * 1.02], [s * 0.5, 0, 0]); // prettier-ignore
+  const over = [[0, 0.03, -1.12], [0, 0.72, -0.98], [0, 1.52, -0.42], [0, 1.79, 0], [0, 1.52, 0.42], [0, 0.72, 0.98], [0, 0.03, 1.12]]; // prettier-ignore
+  k.tube('plain', over, 0.036, (t) => tint(0xd8c088, 0.85 + 0.25 * (Math.floor(t * 60) % 2))(), 28, 6);
+  for (const s of [-1, 1]) {
+    k.add('plain', new THREE.TorusGeometry(0.09, 0.022, 6, 14).rotateY(Math.PI / 2), IRON, [0, 0.08, s * 1.13]);
+    k.sheet('plain', 3, 4, (u, v) => [0.02 + u * 0.26, 0.86 - v * 0.34 - 0.05 * Math.sin(u * 5), s * (0.99 + 0.03 * Math.sin(v * 6 + u * 3))], 0xc8281c);
+  }
+  g.add(...k.group().children);
+  return g;
 }
 
 /** a column of the Long Room, `h` metres: a stone foot, an iron shaft in flutes, bands, a capital that opens like a tide-lily under the beams */

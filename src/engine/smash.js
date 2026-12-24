@@ -9,6 +9,7 @@ import { floorAt } from './terrain.js';
 import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
 import { TAR, fallErrors, lightBarrel } from './falls.js';
+import { rowErrors, tip } from './topple.js';
 import * as DM from './dmath.js';
 
 function known(w) {
@@ -22,6 +23,22 @@ function known(w) {
 export const isGone = (w, p) => !!w.smash && known(w).gone.has(p);
 /** the static props that still stand (the map's own list until something breaks) */
 export const standing = (w) => (w.smash ? known(w).left : w.map.props);
+/**
+ * is this point of a shot's path inside that prop? Round, and 1.3 m high for a shot, unless PROPS says `tall` (metres) or `box` [half its width, half its
+ * depth]: a straight-sided thing that stands square to the walls
+ */
+export function inProp(w, pr, x, y, z) {
+  const P = PROPS[pr.kind],
+    r = P.radius,
+    dx = Math.abs(x - pr.x),
+    dz = Math.abs(z - pr.z);
+  if (!(r > 0)) return false;
+  if (P.box) {
+    const turned = Math.abs(Math.round((pr.yaw ?? 0) / (Math.PI / 2))) % 2 === 1;
+    if ((turned ? dz : dx) > P.box[0] || (turned ? dx : dz) > P.box[1]) return false;
+  } else if (dx >= r || dz >= r || Math.hypot(dx, dz) >= r) return false;
+  return y < floorAt(w, pr.x, pr.z) + (P.tall ?? 1.3);
+}
 /** can this prop be broken on this map? */
 export const canBreak = (w, p) => !!w.map.smash && !!SMASH[p.kind];
 
@@ -45,6 +62,7 @@ export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
     emit(w, 'prop_hurt', { ...at, left: left / S.hp });
     return false;
   }
+  if (p.row) return tip(w, p.row, dx, dz, emit); // the whole row of them goes
   delete s.hp[i];
   s.gone.push(i);
   emit(w, 'prop_break', at);
@@ -98,6 +116,6 @@ export function smashErrors(map, s, tick = Infinity) {
   if (!Object.entries(s.hp).every(([i, v]) => ok(i) && v > 0 && v <= SMASH[map.props[+i].kind].hp)) return ['a damaged prop has impossible hit points'];
   if (s.dice !== undefined && !(Number.isInteger(s.dice?.rngState) && Number.isInteger(s.dice.dry) && s.dice.dry >= 0))
     return ['the dice of the broken props are damaged'];
-  const hung = fallErrors(map, s, tick);
+  const hung = [...fallErrors(map, s, tick), ...rowErrors(map, s, tick)];
   return hung.length ? hung : boatErrors(map, s.boats, tick);
 }
