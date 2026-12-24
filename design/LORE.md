@@ -12,6 +12,8 @@ The owner, 2026-10-11: "ALL DECISIONS ARE YOURS, KNOW PLAYERS ARE GOING TO WANT 
 
 **Marrow Quay, added 2026-12-22 (what the level now shows; most of it is never said in words).** The Vael hang what they take in pods, one shape for each thing that grows in them, and the bell on the quay opens them. They keep the player too: die, and on the next try your own body hangs near where you fell, in your sou'wester, and comes out with the gun you died holding ("the Kept"). The ferry is the ORRIN, moored dark and overgrown; the town stands on its two hills behind, and the lighthouse is still lit, by the Signal House.
 
+**The ferry (added 2026-12-23).** Her engines never turn: she is dead in the water, as SIGNAL HOUSE says and as the copy in C2M23 repeats. The great bell's toll parts her mooring lines and the TIDE takes her, with Ines aboard, and sets her down under Customs Hall.
+
 ## 2. The facts of Campaign 2 (new, mine)
 - **The Vael think in chorus.** A Vael cannot hold a thought alone; a thought is held by being answered. Their world, **Anselm-Nine**, is going quiet: its air is thin and dry, its sea is gone, and the deep stone that used to ring the whole planet as one voice has cooled and stopped. Alone, a Vael frays. In a crowd of voices it is whole. So they need voices, and they have run out of their own.
 - **Anselm-Nine is the name the Gate gave.** The Vael do not name things in words. Port Marrow's harbour office keeps a catalogue of lights and bearings; "Anselm" is the old Marrow name for the fog-bell on the north pier, rung on the ninth stroke of the tide table. Ines calls the world that because the first thing she hears on the beach is a bell on the ninth stroke. (A reader who wants the origin finds it in M01's log; nobody has to.)

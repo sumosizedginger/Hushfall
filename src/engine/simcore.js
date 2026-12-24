@@ -3,6 +3,7 @@
 import { beltAtCell, beltPush } from './belts.js';
 import { carDeckY } from './cars.js';
 import { DOOR, ENEMIES, FLOW, FX, PLAYER, PROPS, STEP, WEAPONS } from './defs.js';
+import { deckBlocks, overDeck } from './ferry.js';
 import { physBlocks } from './gravity.js';
 import { nextRandom } from './rng.js';
 import { floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
@@ -30,7 +31,7 @@ export const doorAtCell = (w, cx, cz) => w.doors.find((d) => d.cx === cx && d.cz
 export function cellSolid(w, cx, cz) {
   const m = w.map,
     k = m.kind(cx, cz);
-  if (k === 'wall') return true;
+  if (k === 'wall') return !(w.ride && (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h)); // (the open sea past the map's edge, castoff.js)
   if (k === 'door' || k === 'secret') {
     const d = doorAtCell(w, cx, cz);
     return !d || d.open < DOOR.passableAt;
@@ -92,8 +93,10 @@ function anyPropNear(w, which, x, z, reach, hit) {
 export function blockedCircle(w, x, z, r, self = null) {
   const S = w.map.cell,
     fly = !!(self && self.kind && ENEMIES[self.kind]?.flying),
+    aboard = !!w.ride && overDeck(w, x, z, 1),
     air = !!(self && self.air); // a flyer (Drone-Gill) is stopped by walls and closed doors only: not by water, ledges or props
-  for (let cz = Math.floor((z - r) / S); cz <= Math.floor((z + r) / S); cz++)
+  if (aboard && !fly && deckBlocks(w, x, z, r)) return true; // the ferry's rail and saloon, not the water under her
+  for (let cz = Math.floor((z - r) / S); !aboard && cz <= Math.floor((z + r) / S); cz++)
     for (let cx = Math.floor((x - r) / S); cx <= Math.floor((x + r) / S); cx++) {
       if (!(fly ? cellSolid(w, cx, cz) : blocksMove(w, cx, cz, air))) continue;
       const nx = clamp(x, cx * S, (cx + 1) * S),

@@ -1,6 +1,6 @@
 // WHAT HANGS AND STANDS ABOUT, AND BREAKS (the owner, F9, 2026-12-23: "if it is a prop or light or something we should be able to destroy it"). Shelves, cabinets,
 // notice boards, signs, the model ship, the whale, the clock, every lamp: drawn only (the simulation never sees them: no cover, no obstacle), so their
-// breaking is drawn only too, and a loaded save finds them whole. Only on a map that says `smash: true`. Walls, doors and iron stay.
+// breaking is drawn only too; a save carries the list beside the world (`state`, `restore`). Only on a map that says `smash: true`. Walls, doors and iron stay.
 // A piece is tagged when the level is built (`userData.prop` = its name, a string; the simulation's own props carry a number) and comes apart like a crate
 // (smashfx.js). A lamp loses its glass and its light: a baked one is taken out of the baked picture (lightfield.js `dim`).
 import * as THREE from 'three';
@@ -76,6 +76,28 @@ export class Decor {
   heard() {
     let glass = 0;
     return this.said.splice(0).filter((e) => e.kind !== 'pane' || glass++ < 2); // (nine panes of one volley are one crash)
+  }
+  /** what is hurt or gone, for a save: { name: strength left }, or null. (A lamp on a wire is the simulation's own) */
+  state() {
+    const out = {};
+    for (const it of this.items.values()) if (it.swing == null && it.hp < DECOR[it.kind].hp) out[it.id] = Math.max(0, Math.round(it.hp));
+    return Object.keys(out).length ? out : null;
+  }
+  /** a loaded save: its boards lie where they fell, its lamps are dark, and nobody hears it. A name this level does not have is passed over */
+  restore(w, state) {
+    if (!state || typeof state !== 'object') return;
+    for (const [id, left] of Object.entries(state)) {
+      const it = this.items.get(id),
+        c = it && it.swing == null && this.at(it);
+      if (!c || !Number.isFinite(left) || left < 0 || left >= it.hp) continue;
+      const [dx, dz] = it.n ? it.n.map((v) => v * 0.7) : [0, 0],
+        e = { i: id, kind: it.kind, x: c[0], y: c[1], z: c[2], dx, dz, how: 'shot' };
+      it.hp = left;
+      if (left === 0) this.marks.gone?.add(id);
+      if (it.kind === 'lamp') this.dark(it, e);
+      else this.smash.throw(null, it.kind === 'pane' ? { ...e, how: 'pane' } : e, left === 0 ? 1 : this.smash.shed(left / DECOR[it.kind].hp));
+    }
+    this.smash.settle(w);
   }
   /** where it is now: a hanging lamp moves */
   at(it) {

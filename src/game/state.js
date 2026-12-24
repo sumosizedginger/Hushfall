@@ -9,7 +9,7 @@ import { CaptionFeed } from './captions.js';
 export function makeShellState({ storage, settings, firstMap }) {
   return {
     // the session: what is being played
-    mode: 'title', // title | playing | paused | dying | dead | ending | complete | epilogue | cinematic
+    mode: 'title', // title | playing | paused | dying | dead | ending | complete | epilogue | cinematic | photo
     world: null,
     view: null,
     loop: null,
@@ -21,6 +21,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     // the campaign run's salvage, upgrade tiers and per-map records (engine/progress.js); saved with every save, reset by a new game
     progress: newProgress(),
     lastEarn: undefined,
+    banked: false, // this level's win is written down (main.js bankLevel): at the end, or as the ferry leaves with the player on her
     lockerNote: undefined,
     loadedSlot: undefined,
     sinceLoad: undefined,
@@ -68,6 +69,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     journalTab: 'map',
     hintAt: undefined, // the world time the last lesson (hints.js) was shown: the next waits 20 s of play
     keysAsked: new Set(), // the keys whose locked doors have been tried in this attempt (keymarks.js)
+    photo: null, // the flying camera of photo mode: { cam (photo.js), back: 'playing' | 'paused' }
     bug: null, // the open F9 report: { back: where the player was, shot: the picture } (bugmenu.js)
     body: null, // the player's body after a death, until the next try of that level hangs it in a pod (engine/podbell.js)
     journalFromPause: false, // the Journal was opened from the pause menu: it closes back to it

@@ -1041,7 +1041,8 @@ export function buildLevel(map, tex, opts = {}) {
   let boats = 0,
     towerGlow = null,
     beacon = null,
-    quayBell = null;
+    quayBell = null,
+    ship = null;
   for (const sc of map.scenery) {
     let m = null;
     if (sc.kind === 'tower' && sc.great) {
@@ -1062,7 +1063,7 @@ export function buildLevel(map, tex, opts = {}) {
     } else if (sc.kind === 'crane' || sc.kind === 'gantry') {
       m = works ? quayCrane(tex, !sc.load) : makeCrane();
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
-    } else if (sc.kind === 'ferry') m = makeFerry(tex);
+    } else if (sc.kind === 'ferry') m = ship = makeFerry(tex);
     else if (sc.kind === 'sign') m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0) });
     else if (sc.kind === 'town') m = makeTown(tex, sc);
     else if (sc.kind === 'lighthouse') {
@@ -1109,6 +1110,15 @@ export function buildLevel(map, tex, opts = {}) {
       hull.traverse((o) => o.isMesh && (o.frustumCulled = true));
       group.add(hull);
       sinkers.push({ i, group: hull });
+      continue;
+    }
+    if (m === ship && map.castoff) {
+      // the tide takes her when the level is won (castaway.js): a body of her own
+      const at = m.position.clone();
+      m.position.set(0, 0, 0);
+      mergeStatic(m);
+      m.position.copy(at);
+      group.add(m);
       continue;
     }
     dressing.add(m);
@@ -1271,6 +1281,7 @@ export function buildLevel(map, tex, opts = {}) {
     crumbles,
     loads,
     counter,
+    ship: map.castoff ? ship : null,
   };
 }
 /** a crane's load as a body of its own on its cable, and (hidden) the same cases on the ground under it, for the moment it lands (fallsview.js) */

@@ -1,6 +1,15 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-23 (the owner, of the boat ending: "Now this I fuckin' love!", then "build it like John Carmack and Tim Sweeney just walked in the door") **MARROW QUAY VERSION 20: THE FERRY ENDING, PHOTO MODE, THE DOCK, GULLS AND SMOKE, SAVES, MUFFLED SOUND.** On `quay-bell`; `main` untouched. Seen in the real game (hidden runs, pointer-lock count 0), NOT PLAYED, no new sound heard. EXACT NEXT TASK: the owner plays it on Easy (PT-099) and keeps or bins the ferry ride; then a stranger plays two minutes; then they say Marrow Quay is finished.
+  - THE FERRY (`src/engine/castoff.js`, `ferry.js`, drawn by `src/render/castaway.js`; the map's `castoff` field): stepping aboard still wins the level, and time, rank and what you carry on are settled at that moment. Then the bell's toll parts her lines, the tide takes her past the quay for 44 s, and the bell throws 31 pods; one can be shot out of the air. Health never falls below 45. Enter ends it. A ride is never saved.
+  - PHOTO MODE (`src/game/photo.js`): F7 or the pause page. Fly, zoom, tilt; Enter or a click saves a picture; H hides the help.
+  - THE STONE DOCK is laid in blocks with a coping, rings, tyres and height marks (`quayDock`); marked loading bays and weeds in the yard; gulls that take off when you come near or shoot, and smoke (`src/render/harbourlife.js`).
+  - SAVES: broken shelves, signs and lamps stay broken after loading (`Decor.state` / `restore`, beside the world in the save).
+  - MUFFLING (`src/audio/muffle.js`): a sound with a wall or a shut door between you and it is dull and quieter.
+  - STORY: the ferry is still "dead in the water"; her engines never turn. The tide moves her, so C2M23 stays true.
+  - WHAT A TEST CAUGHT: the first path took the ferry through the pier. `tests/castoff.test.js` now walks her hull along the whole path.
+  - CHECKED: full suite 1,966 of 1,969 plus 13 new tests: the three were the C2M27 bridge (fixed next, see above) and two real slips of this version (the photo click sat in the game's own mouse handler; three new overlays were not named in the scene rule), both fixed and rerun green. Difficulty over 150 runs each unchanged (Easy 14, Normal 22, Hard 30). Light rebaked, no trap, no key skipped, 51 shader programs compile, build and validate OK.
 - 2026-12-23 (the owner's play of Marrow Quay, five F9 notes and a sixth: "close to a fuckin' 8/10") **FIVE REPORTS FIXED, MARROW QUAY VERSION 19.** On `quay-bell`; `main` untouched. Seen in the real game (three short hidden runs, pointer-lock count 0), not played. EXACT NEXT TASK: the owner answers the 8/10 suggestions (PT-098: a last stand at the ferry, first); then build what they pick.
   - HOLES IN THE AIR (all maps with `smash`): the faces of a broken barrel stayed in the grid that shots are traced against, so its own blast cut a hole where it had stood. `ShotMarks.gone` + `skip`; also after loading a save. `fit`: a hole is no larger than the face it is on.
   - THE SECOND CRANE: the scenery `gantry` had a painted load. Turned over the quay (yaw 2.38) with `load: true`; `falls.js` takes both kinds.

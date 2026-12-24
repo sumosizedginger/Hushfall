@@ -8,6 +8,9 @@
 - **Bullet holes** that suit brick, wood, metal and glass, on every level.
 - **New bodies for the whole cast**, every boss included, and deaths that depend on how you killed them.
 - **The harbour fights with you.** Drop the crane's load on somebody, shoot down a lamp, set off a tar barrel (red band). Climb the cargo for a better view.
+- **The ferry leaves with you on it.** Finish Marrow Quay and the bell throws everything it has left. Shoot, or watch.
+- **Photo mode.** F7: fly, zoom, save the picture.
+- **Sounds behind walls** and shut doors are muffled.
 - **A bug button.** F9 takes a picture and a note.
 
 ### Changed
@@ -21,6 +24,7 @@
 ### Fixed
 - Flares fired from the hip go where the crosshair points.
 - Creatures stuck on ledges or inside benches.
+- Broken shelves, signs and lamps stay broken when you load a save.
 - Two causes of touch controls not working on phones.
 
 ## V1.0.1: the movement update

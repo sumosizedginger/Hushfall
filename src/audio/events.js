@@ -5,6 +5,7 @@ import { BELL_DROP } from '../render/feel.js'; // (data: when the dropped bell i
 
 /** Events the sim emits that are deliberately silent (with the reason), so a new event without a sound fails the coverage test. */
 export const SILENT_EVENTS = {
+  ride_over: 'shell-only: the ferry is out of reach and the results come up; the level was won long before',
   enemy_alert_idle: 'reserved',
   cinematic: 'shell-only: a map trigger named a story scene; the shell plays it (cinematics.js) and its own cues carry the sounds',
   choice: 'shell-only: a remembered choice was made (a wing of the Undercantor Halls); the shell keeps it in progress.choices and nothing is heard',
@@ -453,6 +454,16 @@ export function soundsForEvent(e) {
       return [{ id: 'innocent_toll', delay: 0.5 }]; // and the count of the one who was never an enemy
     case 'pod_stir':
       return [{ id: 'pod_stir', pos: at(e) }, ...(e.look === 'amber' ? [{ id: 'pod_hum', pos: at(e) }] : [])];
+    case 'gull_cry':
+      return [{ id: 'gull_cry', pos: at(e), gain: 0.7 }]; // (the view's own word, harbourlife.js)
+    case 'ferry_adrift':
+      return [{ id: 'lines_part' }]; // under your feet: heard centred
+    case 'pod_hurl':
+      return [{ id: 'pod_hurl', gain: 0.75 }]; // a long way up, for the whole harbour
+    case 'pod_land':
+      return [{ id: 'pod_land', pos: at(e) }];
+    case 'sky_pop':
+      return [{ id: 'sky_pop', pos: at(e) }];
     case 'pod_burst':
       return [{ id: 'pod_burst', pos: at(e) }];
     case 'kept_rise':

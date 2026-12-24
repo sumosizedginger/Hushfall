@@ -1,6 +1,8 @@
 // AudioEngine: owns the WebAudio graph and turns sim state + drained events into sound. It only READS the world.
 // Browsers keep an AudioContext suspended until a user gesture: unlock() is called from real input events and is idempotent.
 import { BellDrops } from './belldrop.js';
+import { muffle } from './muffle.js';
+import { cellSolid } from '../engine/simcore.js';
 import { surfaceAt } from '../engine/surfaces.js';
 import { impulse, ROOMS, DUCKS, roomFor, STEP_OF_FAMILY } from './rooms.js';
 import { zoneBeat } from '../engine/hive.js';
@@ -179,7 +181,16 @@ export class AudioEngine {
       p.positionX.value = pos[0];
       p.positionY.value = 1.2;
       p.positionZ.value = pos[1];
-      g.connect(p);
+      const M = this.world ? muffle((x, z) => cellSolid(this.world, x, z), this.world.map.cell, this.world.player.x, this.world.player.z, ...pos) : null;
+      if (M && c.createBiquadFilter) {
+        // a wall or a shut door between (muffle.js)
+        const f = c.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = M.hz;
+        g.gain.value = gain * M.gain;
+        g.connect(f);
+        f.connect(p);
+      } else g.connect(p);
       head = p;
       p.connect(this.sfxBus);
       p.connect(this.reverbSend);
@@ -252,6 +263,7 @@ export class AudioEngine {
   update(world, dt, map) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     this.clock += dt;
+    this.world = world;
     const c = this.ctx,
       p = world?.player;
     if (!this.musicFailed) {

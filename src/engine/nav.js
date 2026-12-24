@@ -8,6 +8,7 @@
 // once per map, the doors once per door state), the floor height is looked up lazily into a typed array,
 // the flood runs on integers, and the cache holds MAX_FIELDS fields. The distances are exactly the ones the old code made (tests/nav-fast.test.js
 // plays the old code against the new on every shipped map).
+import { deckWay, overDeck } from './ferry.js';
 import { PROPS, STEP } from './defs.js';
 import { cellSolid } from './world.js';
 import { DOOR } from './defs.js';
@@ -184,6 +185,12 @@ function fieldFor(w, tcx, tcz) {
 
 /** The centre of the neighbouring cell an actor at (x,z) should walk to, to get to (tx,tz); null if there is no route (or it is already there). */
 export function navWaypoint(w, x, z, tx, tz) {
+  if (w.ride) {
+    if (overDeck(w, x, z)) return { ...deckWay(w, x, z, tx, tz), dist: 1 };
+    const s = w.map.castoff.shore; // the ferry is out of reach: they keep pace with her along the quay
+    tx = Math.min(s[2], Math.max(s[0], tx));
+    tz = Math.min(s[3], Math.max(s[1], tz));
+  }
   const m = w.map,
     S = m.cell,
     W = m.w,

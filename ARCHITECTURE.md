@@ -56,6 +56,8 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Props that break, and what falls out | `smash.js`, `SMASH` in `defs.js`, `drops.js` `openSupply` (props with `supply: true`) | `smashfx.js` (`WRECK`: what stays lying), `crumble.js` (a cracked wall as stones) | maps with `smash: true` |
 | Boats that sink | `hulks.js` | `sinking.js` | maps with `smash: true` |
 | The crane's load, falling lamps, tar barrels, hollow walls | `falls.js` | `fallsview.js` | maps with `smash: true` that place them |
+| The ferry ride after the win | `castoff.js`, `ferry.js` (state `w.ride`, only after `complete`; never saved) | `castaway.js` | maps with a `castoff` field (C1E1M01) |
+| Gulls and smoke | none (drawn only) | `harbourlife.js` | `WORKS.<map>.life` in `quayworks.js` |
 | Monsters at their old jobs (`job` on an enemy) | none: drawn only | `jobs.js` | Marrow Quay |
 | The passenger counter | the trigger `counted` | `paxcounter.js` | C1E1M01, C2M23 |
 | Shelves, signs, lamps, window panes, the whale | none: the simulation does not know them, so a loaded save finds them whole | `decor.js` | maps with `smash: true` |

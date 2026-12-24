@@ -2,6 +2,7 @@
 // validateMap() never throws; it returns every problem it can find so authors can fix a map in one pass.
 import { podRules } from './pods.js';
 import { toyErrors } from './falls.js';
+import { rideErrors } from './castoff.js';
 import { afterRules, targetRules } from './bells.js';
 import {
   TICK,
@@ -236,6 +237,7 @@ export class MapData {
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
     this.bell = src.bell ?? null; // { first: [cx, cz] }: this level is under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
+    if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
@@ -322,7 +324,7 @@ export function validateMap(src) {
   try {
     const r = validateMapChecks(src),
       bad = (src.entities ?? []).findIndex((e) => badSupply(e, src)),
-      toys = toyErrors(src);
+      toys = [...toyErrors(src), ...rideErrors(src)];
     if (toys.length) return { ...r, ok: false, errors: [...r.errors, ...toys] };
     return bad < 0 ? r : { ...r, ok: false, errors: [...r.errors, `entity ${bad}: supply: true is for a prop that breaks, on a map with smash`] };
   } catch (e) {

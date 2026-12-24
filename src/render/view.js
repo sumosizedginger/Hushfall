@@ -10,6 +10,9 @@ import { FallsView } from './fallsview.js';
 import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
+import { Castaway } from './castaway.js';
+import { HarbourLife } from './harbourlife.js';
+import { WORKS } from './quayworks.js';
 import { dressKept } from './keptview.js';
 import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
@@ -239,6 +242,16 @@ export class GameView {
     );
     this.sky.renderOrder = -1;
     scene.add(this.sky);
+    if (!map.hasVoid) {
+      // the dome ends at the horizon and the sea is cut off short of it: between them stood a strip of nothing, a black line
+      this.haze = new THREE.Mesh(
+        new THREE.CylinderGeometry(149, 149, 26, 24, 1, true).translate(0, -13, 0),
+        new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false }),
+      );
+      this.haze.material.color = scene.fog.color; // (the same object: it follows the fog)
+      this.haze.renderOrder = -1;
+      this.sky.add(this.haze);
+    }
     {
       const below = tex['sky_' + (map.atmosphere.sky ?? 'dusk') + '_below']; // a map with open sky has a lower dome too: the world beneath the feet
       if (map.hasVoid && below) {
@@ -312,6 +325,8 @@ export class GameView {
           WATER_Y,
         )
       : null;
+    this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
+    this.life = WORKS[map.id]?.life && this.smash ? new HarbourLife(scene, WORKS[map.id].life, () => this.rnd()) : null; // gulls, smoke
     this.casingQ = [];
     this.gore = 'full';
     this.popGeo = new THREE.IcosahedronGeometry(POLISH_LIGHT.pop.r, 1);
@@ -562,6 +577,12 @@ export class GameView {
       s.yaw = e.yaw;
     }
   }
+  /** the player has been put somewhere else: the eye goes with them, it does not fly there */
+  snap(w) {
+    this.beforeStep(w);
+    this.eyeBase = w.player.y ?? 0;
+    this.lastLook = null;
+  }
   /** a thin teal cylinder from a to b (created on first use, moved every frame) */
   beam(key, ax, ay, az, bx, by, bz, radius) {
     let m = this.beams.get(key);
@@ -600,10 +621,13 @@ export class GameView {
       },
     };
     for (const e of events) {
+      if (this.life && (e.type === 'fire' || e.type === 'explode' || e.type === 'bell_toll'))
+        this.life.bang(e.x ?? this.cam.position.x, e.z ?? this.cam.position.z);
       if (e.type === 'dmg' && !e.killed) this.flinch(e);
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
       else if (e.type === 'pod_burst') burstPod(this, e);
+      else if (this.away) this.away.event(e);
       if (e.type === 'hurt') {
         const dir = Number.isFinite(e.fx) && Number.isFinite(e.fz),
           p = this.world?.player;
@@ -1099,8 +1123,8 @@ export class GameView {
       m.position.y = LAMP_Y + 0.012 * Math.sin(this.time * 1.9) - 0.05 * (1 - this.lampK);
       m.rotation.z = 0.05 * Math.sin(this.time * 1.3);
     }
-    this.cam.rotation.set(lookPitch + (p.kick + ck.pitch) * C.kick, lookYaw, (roll + ck.roll) * C.kick);
-    if (this.cine) this.cam.rotation.set(this.cine.pitch, this.cine.yaw, 0); // (ck: the camera's own kick in a swing, see FEEL in weapon-pose.js)
+    this.cam.rotation.set(lookPitch + (p.kick + ck.pitch) * C.kick, lookYaw, (roll + ck.roll + (this.away?.sway(this.time) ?? 0)) * C.kick);
+    if (this.cine) this.cam.rotation.set(this.cine.pitch, this.cine.yaw, this.cine.roll ?? 0); // (ck: the camera's own kick in a swing, see FEEL in weapon-pose.js)
     this.airK += ((w.player.air ? 1 : 0) - this.airK) * Math.min(1, dt * 6); // the view opens a little in the air
     const adsFov = (this.baseFov ?? VIEW.fov) * ((WEAPONS[p.weapon].adsFov ?? VIEW.adsFov) / VIEW.fov),
       fov =
@@ -1873,6 +1897,12 @@ export class GameView {
     this.decor?.fly(w);
     this.smash?.update(w, dt);
     this.sinking?.update(w, alpha);
+    this.away?.update(w, alpha, dt);
+    this.life?.update(w.player, this.time, dt, this.calm?.reducedMotion);
+    if (this.life?.cry) {
+      this.decor?.said.push({ type: 'gull_cry', ...this.life.cry });
+      this.life.cry = null;
+    }
     this.marks.holes.update(dt);
     for (let i = this.casingQ.length - 1; i >= 0; i--) {
       const c = this.casingQ[i];

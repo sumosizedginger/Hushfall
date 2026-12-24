@@ -1571,6 +1571,64 @@ export const SFX = {
     noise(c, out, t + 0.22, { dur: 0.4, a: 0.02, gain: 0.3, type: 'lowpass', f0: 900, f1: 200, off: o.r() });
     return 0.7;
   },
+  // a gull put up: three falling cries, each shorter
+  gull_cry(c, out, t, o) {
+    const k = 0.92 + 0.2 * o.r();
+    for (const [d, L, g] of [
+      [0, 0.34, 0.12],
+      [0.36, 0.26, 0.1],
+      [0.62, 0.2, 0.07],
+    ]) {
+      tone(c, out, t + d, { type: 'sawtooth', f0: 1350 * k, f1: 820 * k, a: 0.03, d: L, gain: g, lp: 3600, vib: 24 });
+      tone(c, out, t + d, { type: 'triangle', f0: 2050 * k, f1: 1250 * k, a: 0.03, d: L * 0.8, gain: g * 0.5 });
+    }
+    return 1;
+  },
+  // the ferry's mooring lines part one after another and the hull groans as the tide takes her
+  lines_part(c, out, t, o) {
+    for (const [d, f, g] of [
+      [0, 210, 0.6],
+      [0.34, 170, 0.75],
+      [0.95, 140, 0.9],
+    ]) {
+      crack(c, out, t + d, 0.34 * g, o.r());
+      tone(c, out, t + d, { type: 'triangle', f0: f * 2.4, f1: f * 0.5, a: 0.002, d: 0.34, gain: 0.3 * g, vib: 28 });
+      thump(c, out, t + d + 0.02, 120, 44, 0.2, 0.5 * g);
+    }
+    for (const [d, f, g] of [
+      [1.2, 58, 0.24],
+      [2.3, 47, 0.2],
+    ]) {
+      tone(c, out, t + d, { type: 'sawtooth', f0: f, f1: f * 1.4, a: 0.35, d: 1.3, gain: g, lp: 420, vib: 5 });
+      noise(c, out, t + d, { dur: 1.3, a: 0.3, gain: g * 0.7, type: 'bandpass', f0: 260, f1: 480, q: 6, off: o.r() });
+    }
+    noise(c, out, t + 1.1, { dur: 2.6, a: 0.8, gain: 0.16, type: 'lowpass', f0: 700, f1: 260, off: o.r() });
+    return 4;
+  },
+  // the bell flings a pod: the swing of it, and a wet whistle going over
+  pod_hurl(c, out, t, o) {
+    noise(c, out, t, { dur: 0.5, a: 0.08, gain: 0.3, type: 'bandpass', f0: 260, f1: 900, q: 1.4, off: o.r() });
+    tone(c, out, t + 0.15, { type: 'triangle', f0: 620 + 90 * o.r(), f1: 240, a: 0.25, d: 1.5, gain: 0.1, vib: 11 });
+    return 1.8;
+  },
+  pod_land(c, out, t, o) {
+    thump(c, out, t, 130, 34, 0.42, 1);
+    noise(c, out, t, { dur: 0.3, gain: 0.55, type: 'lowpass', f0: 1600, f1: 240, off: o.r() });
+    noise(c, out, t + 0.05, { dur: 0.42, a: 0.02, gain: 0.34, type: 'bandpass', f0: 1300, f1: 340, q: 0.9, off: o.r() });
+    return 0.8;
+  },
+  // one shot out of the sky: a wet crack and a small bright chord, the sound of having got it
+  sky_pop(c, out, t, o) {
+    crack(c, out, t, 0.4, o.r());
+    noise(c, out, t, { dur: 0.34, gain: 0.5, type: 'bandpass', f0: 2100, f1: 420, q: 0.8, off: o.r() });
+    thump(c, out, t, 190, 60, 0.2, 0.6);
+    for (const [d, f] of [
+      [0.03, 523],
+      [0.09, 784],
+    ])
+      bell(c, out, t + d, f, { decay: 0.8, gain: 0.09, ratio: 2, index: 0.8 });
+    return 1;
+  },
   gaunt_screech(c, out, t, o) {
     tone(c, out, t, { type: 'sawtooth', f0: 700, f1: 1500, a: 0.04, d: 0.42, gain: 0.26, lp: 3200, vib: 40 });
     noise(c, out, t, { dur: 0.4, gain: 0.18, type: 'highpass', f0: 2200, off: o.r() });

@@ -114,7 +114,8 @@ export const MIGRATIONS = {
   },
 };
 
-export function makeSave(w, kind, { now = 0, progress = null } = {}) {
+/** `decor`: what the picture knows is broken (render/decor.js `state`): shelves, signs, wall lamps. The simulation never reads it */
+export function makeSave(w, kind, { now = 0, progress = null, decor = null } = {}) {
   const save = {
     magic: SAVE_MAGIC,
     version: SAVE_VERSION,
@@ -126,6 +127,7 @@ export function makeSave(w, kind, { now = 0, progress = null } = {}) {
     carry: kind === 'mid-level' && w.levelStart ? JSON.parse(JSON.stringify(w.levelStart)) : carryOver(w),
   }; // a mid-level save's carry is what the LEVEL began with: it is what a map-changed fallback or Retry must restore
   if (kind === 'mid-level') save.world = JSON.parse(JSON.stringify(w));
+  if (kind === 'mid-level' && decor) save.decor = decor;
   return save;
 }
 

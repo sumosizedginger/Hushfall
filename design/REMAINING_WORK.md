@@ -34,10 +34,13 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 - [x] **Monsters at their old jobs:** one hauls a rope, one counts crates, one scrubs the deck, until they notice you.
 - [x] **Your own body in the pod** turns its head after you.
 - [x] **The climb:** cargo stacks up to a stone terrace, a supply crate and armour on top. Optional; skips nothing.
-- [ ] THE SHADER CHECK (`node tools/dev/glsl-check.mjs C1E1M01`): needs the graphics card, waits for the owner to say it is free.
+- [x] The shader check (`node tools/dev/glsl-check.mjs C1E1M01`): all 51 compile on the owner's card.
 - [ ] The owner plays it.
 
 ### Round 4: before we leave Marrow Quay
+- [x] **The ferry ending**, rough version (map version 20): the owner plays it and keeps it or bins it (PT-099).
+- [x] The stone dock, loading bays, weeds, gulls and smoke.
+- [ ] A stranger plays it for two minutes.
 - [ ] The owner plays Easy again and says it is finished.
 - [x] The stuck-monster fix `ff1ed55` is merged.
 
@@ -49,9 +52,9 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 - [ ] **The owner plays the other 67 levels:** all have the new monsters and difficulty, none has been played that way.
 - [ ] **C2M27 Fault Line:** the bridge that can strand the player (the one failing test).
 - [ ] **Working pods** on the 12 other levels that hang them as scenery.
-- [ ] **Mid-level saves** bring shelves, signs and lamps back whole.
-- [ ] **Sounds muffled by walls and doors** (the room echo exists, this does not).
-- [ ] **Photo mode.**
+- [x] **Mid-level saves** keep shelves, signs and lamps broken (2026-12-23).
+- [x] **Sounds muffled by walls and doors** (2026-12-23, `src/audio/muffle.js`; not heard by anybody yet).
+- [x] **Photo mode** (2026-12-23, F7).
 
 ### Round 6: before the public gets it
 - [ ] Firefox, a laptop, and the phone of the owner's mother, at the new 960 default.
@@ -66,12 +69,12 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 | 3 Connected destruction | Crane, lamps and barrels in round 3. NOT TAKEN for now: burst pipes, junction boxes, drifting boats, shots through cover. |
 | 4 Environmental storytelling | Taken as a habit for each level as we reach it, not as a separate job. |
 | 5 Harbour motion | Foam in round 1. NOT TAKEN for now: one wind for everything. Height is the owner's call (round 3). |
-| 6 Acoustics | Hollow walls in round 3, muffling in round 5. Echo by room exists. |
+| 6 Acoustics | Hollow walls in round 3, muffling built 2026-12-23. Echo by room exists. |
 | 7 Physical deaths | Mostly exists (three deaths by weapon, dropped bells). NOT TAKEN: injuries by body part. |
 | 8 Player memory | The body in the pod exists; the head turn is in round 3, pods elsewhere in round 5. |
 | 9 Signature discoveries | The passenger counter, round 2. The best idea in the document. |
 | 10 Identity for all 68 levels | One signature idea a level, when we reach it (round 5). |
-| 11 Photo mode | Round 5. |
+| 11 Photo mode | Built 2026-12-23. |
 | 12 Performance and checks | Already how we work. |
 
 ## 0. Where the project stood on 2026-11-14

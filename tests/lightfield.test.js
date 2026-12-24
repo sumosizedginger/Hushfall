@@ -108,8 +108,9 @@ test('no set piece stands where a body walks: over head height, or against a wal
         const f = map.floor(Math.floor(v.x / map.cell), Math.floor(v.z / map.cell)),
           byWall = [0.24, -0.24].some((d) => !open(v.x + d, v.z) || !open(v.x, v.z + d)),
           // the boards on the side of a stack of cargo: within 11 cm of ground at least that high (solid to a body, like a wall; map version 18)
-          onSide = [0.11, 0, -0.11].some((d) =>
-            [-0.11, 0, 0.11]
+          // (version 20: 24 cm, as for a wall above, for the tyres and rings on the stone dock; a body keeps 32)
+          onSide = [0.24, 0, -0.24].some((d) =>
+            [-0.24, 0, 0.24]
               .map((q) => [v.x + d, v.z + q])
               .some(([x, z]) => open(x, z) && map.floor(Math.floor(x / map.cell), Math.floor(z / map.cell)) >= v.y - 0.16),
           );

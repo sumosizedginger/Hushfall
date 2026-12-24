@@ -11,6 +11,7 @@ import { emit, rand, stepOutOfProp, tryMove, cellSolid } from './simcore.js';
 import { spawnEnemy, wakeEnemy } from './world.js';
 import { floorAt, fxAt } from './terrain.js';
 import { distanceField } from './nav.js';
+import { flyingPod, popPod } from './castoff.js';
 import { inPod, mapPods, podFrom, podKey } from './pods.js';
 import * as DM from './dmath.js';
 
@@ -149,6 +150,7 @@ function open(w, q, shot = false) {
 
 /** a shot reached a shut pod: it splits now, and all of it falls out at once */
 export function shootPod(w, q) {
+  if (q.t0 !== undefined) return popPod(w, q); // one the bell has thrown (castoff.js)
   if (!shut(w, q)) return;
   open(w, q, true);
   const s = w.pods[q.key];
@@ -156,11 +158,16 @@ export function shootPod(w, q) {
 }
 /** the shut pod a point is inside of, or null (nothing at all on a map without a bell) */
 export function podAt(w, x, y, z) {
+  if (w.ride) {
+    const q = flyingPod(w, x, y, z);
+    if (q) return q;
+  }
   if (w.map.bell) for (const q of podsOf(w)) if (inPod(q, x, y, z) && shut(w, q)) return q;
   return null;
 }
 /** a blast opens every shut pod it touches */
 export function blastPods(w, x, y, z, r) {
+  if (w.ride) for (const q of w.ride.pods) if (!q.down && Math.hypot(x - q.x, y - q.y, z - q.z) < 1.2 + r * 0.5) popPod(w, q);
   if (w.map.bell) for (const q of podsOf(w)) if (shut(w, q) && Math.hypot(x - q.x, (y - q.y) / q.tall, z - q.z) < q.r + r * 0.35) shootPod(w, q);
 }
 /** a fist, a hammer or a saw reaches a pod: the nearest in the arc of the blow */

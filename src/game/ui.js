@@ -92,6 +92,7 @@ export class UI {
     $('btn-journal-close').onclick = () => this.h.resume();
     $('btn-journal-record').onclick = () => this.h.openRecord('pause');
     $('btn-resume').onclick = () => this.h.resume();
+    $('btn-photo').onclick = () => this.h.photo();
     $('btn-pause-journal').onclick = () => this.h.pauseJournal();
     $('btn-save').onclick = () => this.h.quickSave();
     $('btn-load').onclick = () => this.h.quickLoad();
@@ -558,6 +559,7 @@ export class UI {
         ['Time', `${fmtTime(s.time)}${data.par ? `  (gold ${fmtTime(data.par * RANK.time[0][0])} · par ${fmtTime(data.par)})` : ''}`],
         ['Damage taken', String(s.damageTaken)],
         ['Supplies taken', (s.total?.items ? `${s.items} of ${s.total.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
+        ...(data.ride ? [['The ferry', `${data.ride.sent} sent back · ${data.ride.sky} shot out of the sky`]] : []),
         ['Difficulty', DIFFICULTY[data.difficulty].name],
       ]
         .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`)
@@ -1008,6 +1010,28 @@ export class UI {
       el.classList.remove('hidden');
       this._ctlT = setTimeout(() => this.controlsHide(), dur);
     }, delay);
+  }
+  /** photo mode: everything over the picture goes (as in a story scene) but one line of help, or none when `text` is '' */
+  photo(on, text = '') {
+    document.body.classList.toggle('in-cine', on);
+    $('photo-help').classList.toggle('hidden', !on || !text);
+    $('photo-help').textContent = text;
+  }
+  /** the picture was taken */
+  photoFlash() {
+    const el = $('photo-flash');
+    el.style.transition = 'none';
+    el.style.opacity = '0.7';
+    void el.offsetWidth;
+    el.style.transition = '';
+    el.style.opacity = '0';
+  }
+  /** black over the picture, 0..1 (the ferry's cut from the pier to her deck) */
+  dim(k) {
+    k = Math.min(1, Math.max(0, k));
+    if (k === this._dim) return;
+    this._dim = k;
+    $('dim').style.opacity = String(k);
   }
   controlsHide() {
     clearTimeout(this._ctlT);

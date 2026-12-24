@@ -38,6 +38,7 @@ export const ACTION_LABELS = {
   map: 'Automap',
   pause: 'Pause',
   bug: 'Report a bug (picture and note)',
+  photo: 'Photo mode (fly the camera, save a picture)',
 };
 export const SLOTS = 2;
 /** one-line controls reminder built from the CURRENT bindings (title, pause, and the first minute of a run) */

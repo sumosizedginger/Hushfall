@@ -737,6 +737,104 @@ export function quayStack(tex, cells, floor, S = 2) {
   return k.group();
 }
 
+/**
+ * the stone dock in the middle of the yard (the heights are the map's own): dressed blocks laid in courses, a worn coping along every edge you can stand on,
+ * iron rings with a line made fast, tyres hung where the boats used to rub, the height painted on in white, and flags on top. `dock` = its cells
+ */
+export function quayDock(tex, cells, floor, S = 2) {
+  const k = new Kit(tex),
+    own = new Set(cells.map((c) => c.join())),
+    STONE = [0x5c5458, 0x4c4a54, 0x6a5c52, 0x47474f];
+  for (const [cx, cz] of cells) {
+    const top = floor(cx, cz),
+      seed = cx * 7 + cz * 13,
+      x0 = (cx + 0.5) * S,
+      z0 = (cz + 0.5) * S;
+    // the top: big flags, no two level
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++)
+        k.box('plain', S / 2 - 0.05, 0.03, S / 2 - 0.05, tone(STONE[Math.floor(chance(seed + i, j) * 4) % 4], 0.8 + 0.4 * chance(seed, i * 2 + j)), [
+          x0 + (i - 0.5) * (S / 2),
+          top + 0.002 + 0.006 * chance(seed, 9 + i + j),
+          z0 + (j - 0.5) * (S / 2),
+        ]);
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const low = floor(cx + dx, cz + dz);
+      if (low == null || low >= top - 0.01) continue;
+      const a = Math.atan2(dx, dz),
+        at = (u, y, out) => [x0 + dx * (S / 2 + out) + dz * u, y, z0 + dz * (S / 2 + out) - dx * u],
+        rows = Math.max(1, Math.round((top - 0.1 - low) / 0.42)),
+        h = (top - 0.1 - low) / rows;
+      for (let q = 0; q < rows; q++) {
+        // broken joints: the odd courses start with half a block; the lowest is dark with damp
+        const cuts = q % 2 ? [-1, -0.45, 0.4, 1] : [-1, -0.1, 1];
+        for (let i = 0; i + 1 < cuts.length; i++) {
+          const w = ((cuts[i + 1] - cuts[i]) * S) / 2,
+            c = chance(seed + q * 3 + dx, i * 5 + dz),
+            damp = q === 0 ? 0.55 : 0.95;
+          k.box(
+            'plain',
+            w - 0.035,
+            h - 0.03,
+            0.07,
+            tone(STONE[Math.floor(c * 4) % 4], damp * (0.85 + 0.5 * chance(i + q, seed + dx))),
+            at(((cuts[i] + cuts[i + 1]) * S) / 4, low + (q + 0.5) * h, 0.012 + 0.035 * c),
+            [0, a, 0.012 * (c - 0.5)],
+          );
+          if (q === 0 && c > 0.55)
+            // green where the wet comes up
+            k.box('plain', w * 0.7, h * 0.4, 0.02, tone(0x4a6a3c, 0.8 + 0.4 * c), at(((cuts[i] + cuts[i + 1]) * S) / 4, low + h * 0.2, 0.06), [0, a, 0]);
+        }
+      }
+      // the coping, two stones to a side, one of them chipped
+      for (const s of [-1, 1])
+        k.box('plain', S / 2 - 0.03, 0.13, 0.34, tone(0x7c6c60, 0.8 + 0.45 * chance(seed + s, dx + 2 * dz)), at((s * S) / 4, top - 0.055, -0.08), [
+          0,
+          a,
+          0.01 * s * chance(seed, s),
+        ]);
+      const pick = chance(seed * 3 + dx * 5, dz * 7 + 1);
+      if (top - low > 0.9 && pick < 0.42) {
+        // a tyre on a chain
+        k.add('plain', new THREE.TorusGeometry(0.29, 0.115, 8, 16), tone(0x26242a, 1), at(0.3, low + 0.52, 0.11), [0, a, 0]);
+        for (const s of [-1, 1]) k.bar('plain', at(0.3 + s * 0.12, low + 0.78, 0.12), at(0.3 + s * 0.34, top - 0.05, 0.09), 0.035, tone(RUST, 0.9));
+      } else if (top - low > 0.4 && pick < 0.8) {
+        // a mooring ring and what is left of a line
+        const y = Math.min(top - 0.24, low + 0.72);
+        k.box('plain', 0.2, 0.2, 0.03, tone(IRON, 0.9), at(-0.25, y, 0.055), [0, a, 0]);
+        k.add('plain', new THREE.TorusGeometry(0.13, 0.024, 6, 14), tone(RUST, 1.2), at(-0.25, y - 0.12, 0.09), [0.25, a, 0]);
+        if (pick < 0.62)
+          k.tube(
+            'plain',
+            [at(-0.25, y - 0.24, 0.1), at(-0.2, y - 0.4, 0.13), at(0.02, Math.max(low + 0.03, y - 0.62), 0.16), at(0.35, low + 0.03, 0.2)],
+            0.026,
+            0xa89060,
+            8,
+            6,
+          );
+      }
+    }
+  }
+  // the height in white on one face for each step up: metres, as a pilot would want them
+  const said = new Set();
+  for (const [cx, cz] of cells) {
+    const top = floor(cx, cz),
+      low = floor(cx, cz + 1);
+    if (low == null || own.has([cx, cz + 1].join()) || said.has(top) || top < 0.9) continue;
+    said.add(top);
+    const x = (cx + 0.5) * S,
+      z = (cz + 1) * S + 0.058;
+    for (let i = 0; i < Math.round((top - low) / 0.25); i++)
+      k.box('plain', i % 2 ? 0.16 : 0.3, 0.035, 0.012, 0xe4dcc8, [x + 0.62 - (i % 2 ? 0.07 : 0), low + 0.16 + i * 0.25, z]);
+  }
+  return k.group();
+}
+
 /** a dock crane on timber piles: it stands in the water, its jib toward +x, a netted load hanging from it */
 export function quayCrane(tex, loaded = true) {
   const k = new Kit(tex),
@@ -1254,6 +1352,52 @@ export function quayGround(tex, G, at) {
       );
     }
   }
+  // a loading bay marked out in lime wash, worn where the carts went over it
+  for (const [x0, z0, x1, z1, bars] of G.bays ?? []) {
+    const line = (ax, az, bx, bz) => {
+      const L = Math.hypot(bx - ax, bz - az),
+        n = Math.round(L / 0.42);
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n,
+          c = chance(ax + i * 1.7, az + bz);
+        if (c < 0.3) continue; // (gone)
+        k.box(
+          'plain',
+          (L / n) * (0.75 + 0.25 * c),
+          0.006,
+          0.1 + 0.05 * c,
+          tone(0x8a8274, 0.6 + 0.5 * c),
+          [ax + (bx - ax) * u, 0.013, az + (bz - az) * u],
+          [0, -Math.atan2(bz - az, bx - ax), 0],
+        );
+      }
+    };
+    line(x0, z0, x1, z0);
+    line(x1, z0, x1, z1);
+    line(x1, z1, x0, z1);
+    line(x0, z1, x0, z0);
+    for (let i = 1; i <= bars; i++) line(x0 + ((x1 - x0) * i) / (bars + 1), z1, x0 + ((x1 - x0) * (i + 0.8)) / (bars + 1), z0);
+  }
+  // weeds in the joints, thickest along the kerbs and the foot of the walls
+  for (const [x0, z0, x1, z1, n] of G.weeds ?? [])
+    for (let i = 0; i < n; i++) {
+      const u = chance(i, x0 + z0),
+        x = x0 + (x1 - x0) * u + 0.3 * (chance(i, 3) - 0.5),
+        z = z0 + (z1 - z0) * u + 0.3 * (chance(i, 4) - 0.5),
+        y = on(x, z);
+      if (y < -1) continue;
+      for (let j = 0; j < 5; j++) {
+        const a = j * 1.3 + i,
+          h = 0.09 + 0.17 * chance(i, j);
+        k.add(
+          'plain',
+          new THREE.ConeGeometry(0.022, h, 3),
+          tone([0x5a7a34, 0x7a8a3a, 0x8a7a3a][(i + j) % 3], 0.8 + 0.5 * chance(j, i)),
+          [x + 0.05 * Math.cos(a), y + h * 0.45, z + 0.05 * Math.sin(a)],
+          [0.5 * Math.sin(a), 0, -0.5 * Math.cos(a)],
+        );
+      }
+    }
   // papers from the customs shed, blown over the stones
   const [px, pz, pw, pd, pn] = G.papers;
   for (let i = 0; i < pn; i++) {

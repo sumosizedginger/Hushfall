@@ -6,8 +6,10 @@ import trainingSrc from '../../maps-dev/TRAINING.json';
 import * as THREE from 'three';
 import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
 import { GameView } from '../render/view.js';
-import { createWorld, step, drainEvents, useTarget, carryOver } from '../engine/world.js';
+import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
+import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
+import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
 import { lockBusy } from '../engine/airlock.js';
 import { automated, askLock, retryLock } from './lockpolicy.js';
 import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, isPlayKey, padTakesOver, IOS_HINT } from './mobile.js';
@@ -219,6 +221,7 @@ const ui = new UI({
         })
       : null,
   pauseJournal: () => openJournal(true),
+  photo: () => openPhoto(),
   hasMaps: () => Object.keys(g.profile.maps).length > 0,
   canAgain: () => !!g.profile.again,
   playAgain: () => {
@@ -727,13 +730,15 @@ function closeRecord() {
   else ui.show('pause', { canLoad: hasQuick() });
 }
 /** a gate, a key, a silenced bell: the game keeps a checkpoint by itself, the moment it is safe to */
+/** a save of this moment: the world, and what only the picture knows is smashed */
+const saveHere = () => makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress, decor: g.view?.decor?.state() ?? null });
 function keepCheckpoint(events) {
-  if (settings.checkpoints === false || g.replay) return;
+  if (settings.checkpoints === false || g.replay || g.world.ride) return;
   if (earnsCheckpoint(events)) g.checkPending = true;
   if (!g.checkPending || !safeToSave(g.world, g.checkAt ?? -99)) return;
   g.checkPending = false;
   g.checkAt = g.world.time;
-  if (!storeSave(store, 'check', () => makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress }))) ui.toast('Checkpoint');
+  if (!storeSave(store, 'check', () => saveHere())) ui.toast('Checkpoint');
 }
 const checkpointSave = () => {
   if (settings.checkpoints === false || g.replay) return null;
@@ -793,6 +798,7 @@ function applySave(save, slot) {
   }
   g.progress = sanitizeProgress(save.progress); // the salvage, upgrades and records the save was made with
   startLevel({ world: r.world, note: r.degraded, atStart: save.kind === 'level-start' || !!r.degraded });
+  if (save.kind === 'mid-level' && !r.degraded) g.view?.decor?.restore(g.world, save.decor);
   g.loadedSlot = slot;
   g.sinceLoad = 0;
   return true;
@@ -875,6 +881,8 @@ function startLevel({
   g.cine = null;
   ui.cine(null); // a level never starts under the overlay of a story scene that was playing
   g.loadedSlot = null;
+  g.banked = false;
+  ui.dim(0);
   g.sinceLoad = 0;
   g.unread = new Set();
   ui.setUnread(0); // (applySave sets them again after this: a save that breaks the game in its first three seconds is set aside,)
@@ -955,7 +963,25 @@ function nextLevel() {
   startLevel({ mapId: id, difficulty: g.difficulty, seed: g.seed + 1, carry: nextCarry() });
 }
 /** the inventory the next level starts with: what the player holds, with the upgrade tiers as bought in the Locker */
-const nextCarry = () => ({ ...carryOver(g.world), upgrades: { ...g.progress.upgrades } });
+const nextCarry = () => ({ ...rideCarry(g.world), upgrades: { ...g.progress.upgrades } });
+/** the win is written down, once: the rank, the salvage it pays (only the improvement over this map's best), the record, the next level's save */
+function bankLevel() {
+  if (g.banked) return;
+  g.banked = true;
+  g.nextId = g.replay ? null : nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (id) => !!MAPS[id]);
+  g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
+  g.progress = g.lastEarn.progress;
+  g.lockerNote = '';
+  g.profile = recordFinish(g.profile, g.mapId, g.difficulty, {
+    end: g.world.endStats,
+    rank: g.lastEarn.result.rank,
+    par: MAPS[g.mapId].par?.time,
+    docs: g.world.map.messages.filter((m) => g.world.messagesSeen.includes(m.id) && isDocument(m.speaker || '')).map((m) => m.id),
+  });
+  saveProfile(storage, g.profile);
+  if (!g.replay) commitProgress();
+  logAttempt('complete');
+}
 /** the intermission screen's data: the stats, the rank this run earned, the salvage it paid, the Locker */
 function completeData() {
   const m = MAPS[g.mapId],
@@ -964,6 +990,7 @@ function completeData() {
     runCard: runCardHtml(statsCard()),
     nextName: g.nextId ? mapName(CAMPAIGN, g.nextId) : null,
     stats: g.world.endStats,
+    ride: g.world.ride ? { sent: g.world.ride.sent, sky: g.world.ride.sky } : null,
     par: m.par?.time,
     difficulty: g.difficulty,
     mapName: m.name,
@@ -1224,6 +1251,7 @@ function endCinematic() {
   requestLock();
 }
 function quitToTitle() {
+  ui.dim(0);
   if (g.mode === 'playing' || g.mode === 'paused') logAttempt('quit');
   statsEnd('quit');
   cancelWheel();
@@ -1257,7 +1285,7 @@ function pause() {
  */
 const bug = new BugMenu({ onSave: () => saveBug(), onCancel: () => closeBug() });
 function openBug() {
-  if (ui.screen === 'bug' || g.mode === 'cinematic') return;
+  if (ui.screen === 'bug' || g.mode === 'cinematic' || g.mode === 'photo') return;
   const back = { mode: g.mode, screen: ui.screen };
   if (g.view && g.world) g.view.render(g.world, 1, 0, null); // WebGL forgets a frame once it is shown: one drawn now (behind a menu too) can be photographed
   const shot = takePicture(canvas);
@@ -1275,6 +1303,57 @@ function openBug() {
   shot.done.then(() => {
     if (g.bug?.shot === shot) bug.preview(shot.canvas);
   });
+}
+/* PHOTO MODE (photo.js): F7 in play or from the pause menu. The world stands still; Esc goes back to where it was opened from */
+function openPhoto() {
+  if (!g.view || !g.world || (g.mode !== 'playing' && g.mode !== 'paused')) return;
+  const back = g.mode,
+    c = g.view.cam;
+  cancelWheel();
+  g.input.releaseAll();
+  audio.setMuffled(true);
+  g.photo = { back, cam: new PhotoCamera({ x: c.position.x, y: c.position.y, z: c.position.z, yaw: c.rotation.y, pitch: c.rotation.x, fov: c.fov }) };
+  g.mode = 'photo';
+  ui.show(null);
+  photoHelp();
+  if (!g.locked) requestLock(true);
+}
+const photoHelp = () => ui.photo(!!g.photo, g.photo?.cam.help ? (g.padActive ? PHOTO_HELP.pad : PHOTO_HELP.keys) : '');
+function closePhoto() {
+  const back = g.photo?.back;
+  g.photo = null;
+  photoHelp();
+  g.view?.setCinematic(null);
+  g.mode = 'paused';
+  if (back === 'playing' && (g.locked || g.lockFailed || g.padActive)) resume();
+  else ui.show('pause', { canLoad: hasQuick() });
+}
+/** the picture as it stands, without a word on it, into the player's downloads */
+function takePhoto() {
+  g.view.setCinematic(g.photo.cam.pose);
+  g.view.render(g.world, 1, 0, null); // (WebGL forgets a frame once it is shown: drawn again, then read at once)
+  const name = photoName(MAPS[g.mapId].name, new Date());
+  canvas.toBlob((b) => {
+    if (!b) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  }, 'image/png');
+  g.photo.cam.shots++;
+  ui.photoFlash();
+  audio.play('phys_hit', { gain: 0.4 });
+}
+function photoKey(e) {
+  const P = g.photo.cam;
+  e.preventDefault();
+  if (e.code === 'Escape' || (g.input.bindings.photo || []).includes(e.code)) closePhoto();
+  else if (e.code === 'Enter') takePhoto();
+  else if (e.code === 'KeyH') {
+    P.help = !P.help;
+    photoHelp();
+  } else P.key(e.code, true);
 }
 function closeBug(toast = '') {
   if (!g.bug) return;
@@ -1305,7 +1384,7 @@ async function saveBug() {
     });
     let save = null;
     try {
-      if (g.world) save = JSON.stringify(makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress }));
+      if (g.world) save = JSON.stringify(saveHere());
     } catch {
       /* dead or finished: there is no moment to go back to */
     }
@@ -1361,10 +1440,11 @@ function resume() {
 }
 function quickSave() {
   if (!g.world) return;
+  if (g.world.ride) return ui.toast('Your win is already saved');
   const playing = g.mode === 'playing'; // F5 during play: save and keep playing, tell the player with a toast
   statsSave();
   try {
-    store.write('quick', makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress }));
+    store.write('quick', saveHere());
     if (playing) ui.toast('Quick saved');
     else ui.show('pause', { note: 'Saved.', canLoad: true });
   } catch (e) {
@@ -1418,6 +1498,28 @@ function useName() {
   return n.touch ? 'USE' : n.pad ? padGlyph(settings.padBindings.use?.[0], g.pad.family) : prettyCode(g.input.bindings.use?.[0]);
 }
 
+/**
+ * the level is won. Where a ferry waits, the win is written down and the tide takes her with the player on her deck (engine/castoff.js): play goes on
+ * till the ride is over or Enter ends it. True while she is under way
+ */
+function rideOn() {
+  const w = g.world;
+  if (w.ride) {
+    if (w.ride.t < w.ride.end) {
+      ui.dim(Math.max(1 - w.ride.t / 1.3, (w.ride.t - w.ride.end + 1.4) / 1.4));
+      return true;
+    }
+    ui.dim(1);
+    return false;
+  }
+  if (g.manual || !w.map.castoff) return false;
+  statsEnd('complete');
+  bankLevel();
+  castOff(w);
+  ui.dim(1);
+  ui.tip(`Her lines have parted: the tide has her. The bell throws pods: shoot them out of the air. ${prettyCode('Enter')} ends it.`, 1200, 7000);
+  return true;
+}
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
 function stepOnce() {
   if (g.mode !== 'playing') return;
@@ -1442,7 +1544,8 @@ function stepOnce() {
   } // UI-only toggle: the sim keeps running under the map
   try {
     g.view.beforeStep(g.world);
-    step(g.world, cmd);
+    if (g.world.ride) stepRide(g.world, cmd);
+    else step(g.world, cmd);
   } catch (e) {
     // a corrupt world must end the session with a reason, not freeze the loop (audit R13)
     console.error(e);
@@ -1497,7 +1600,7 @@ function stepOnce() {
     g.timer = 1.4;
     g.input.releaseAll();
     document.exitPointerLock?.();
-  } else if (g.world.status === 'complete') {
+  } else if (g.world.status === 'complete' && !rideOn()) {
     statsEnd('complete');
     cancelWheel();
     g.mode = 'ending';
@@ -1520,9 +1623,17 @@ document.addEventListener('pointerlockchange', () => {
     g.lockFailed = false;
     ui.setPointerHint('');
   } else if (g.mode === 'playing') pause();
+  else if (g.mode === 'photo') closePhoto(); // (Esc gives the mouse back: the browser takes that key for itself)
 });
 document.addEventListener('pointerlockerror', lockDenied);
 let dragging = false;
+// in photo mode a click takes the picture (this listener only; the one below is the game's)
+canvas.addEventListener('mousedown', () => {
+  if (g.mode !== 'photo' || g.touchOn) return;
+  if (g.locked) takePhoto();
+  else if (g.lockFailed) dragging = true;
+  else requestLock(true);
+});
 canvas.addEventListener('mousedown', (e) => {
   if (g.mode !== 'playing' || g.touchOn) return; // (a finger's own emulated mouse press is not a mouse: no lock, no shot)
   if (!g.locked && !g.lockFailed) {
@@ -1568,6 +1679,10 @@ canvas.addEventListener(
   (e) => {
     // wheel = weapon cycle (tap-latched). A mouse notch is ~100 units; a trackpad flick is many small events: accumulate, then step once with a short
     // cooldown
+    if (g.mode === 'photo') {
+      e.preventDefault();
+      g.photo.cam.zoom(-Math.sign(e.deltaY));
+    }
     if (g.mode !== 'playing') return;
     e.preventDefault();
     const now = performance.now();
@@ -1592,6 +1707,8 @@ const adsSensScale = () => {
   return 1 + (r * (settings.adsSens ?? 1) - 1) * a;
 }; // the zoom RATIO is constant, so this holds at any base FOV
 addEventListener('mousemove', (e) => {
+  if (g.mode === 'photo' && (g.locked || (g.lockFailed && dragging)))
+    g.photo.cam.look(...[e.movementX, settings.mouseInvertY ? -e.movementY : e.movementY].map((v) => v * 0.0022 * settings.sensitivity));
   if (g.mode === 'playing' && (g.locked || (g.lockFailed && dragging))) {
     if (g.wheel.open) g.wheel.feed(e.movementX, e.movementY);
     else {
@@ -1614,6 +1731,15 @@ addEventListener('keydown', (e) => {
     }
     return;
   } // typing a note is not playing
+  if (g.mode === 'photo') {
+    if (!e.repeat) photoKey(e);
+    return;
+  }
+  if ((g.input.bindings.photo || []).includes(e.code) && !g.capture && (g.mode === 'playing' || (g.mode === 'paused' && ui.screen === 'pause'))) {
+    e.preventDefault();
+    if (!e.repeat) openPhoto();
+    return;
+  }
   if ((g.input.bindings.bug || []).includes(e.code) && !g.capture) {
     e.preventDefault();
     if (!e.repeat) openBug();
@@ -1706,6 +1832,11 @@ addEventListener('keydown', (e) => {
     quickLoad();
     return;
   }
+  if (g.mode === 'playing' && g.world?.ride && e.code === 'Enter') {
+    e.preventDefault();
+    g.world.ride.t = Math.max(g.world.ride.t, g.world.ride.end - 1.4); // the picture goes dark and the results come up
+    return;
+  }
   if (g.mode === 'playing' && (g.input.bindings.weaponLast || []).includes(e.code)) {
     e.preventDefault();
     g.padActive = false;
@@ -1720,9 +1851,10 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => {
   if ((g.input.bindings.weaponLast || []).includes(e.code)) lastWeaponUp();
+  g.photo?.cam.key(e.code, false);
   g.input.keyUp(e.code);
 });
-addEventListener('blur', () => pause());
+addEventListener('blur', () => (g.mode === 'photo' ? g.photo.cam.down.clear() : pause()));
 addEventListener('gamepadconnected', () => {
   g.padWasConnected = false;
 });
@@ -1996,6 +2128,16 @@ function pollPad(dt) {
     }
     return;
   }
+  if (g.mode === 'photo') {
+    const v = (i) => gp?.buttons?.[i]?.value ?? 0;
+    g.photo.pad = { side: out.move[0], fwd: out.move[1], up: v(7) - v(6) };
+    g.photo.cam.look(-out.look[0], -out.look[1]);
+    if (out.pressed.includes('Pad12')) g.photo.cam.zoom(2);
+    if (out.pressed.includes('Pad13')) g.photo.cam.zoom(-2);
+    if (out.pressed.includes('Pad0')) takePhoto();
+    else if (out.pressed.includes('Pad1')) closePhoto();
+    return;
+  }
   if (!playing) {
     g.input.setAnalog(0, 0);
     padMenu(out, dt);
@@ -2146,19 +2288,7 @@ function frameBody(now) {
     else if (g.timer <= 0 && finaleHolds(dt)) {
       /* a campaign's last transmission is still being said: it finishes before the epilogue (round 1, Codex 4) */
     } else if (g.timer <= 0) {
-      g.nextId = g.replay ? null : nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (id) => !!MAPS[id]);
-      g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
-      g.progress = g.lastEarn.progress;
-      g.lockerNote = ''; // the rank, the salvage it pays (only the improvement over this map's best), the record
-      g.profile = recordFinish(g.profile, g.mapId, g.difficulty, {
-        end: g.world.endStats,
-        rank: g.lastEarn.result.rank,
-        par: MAPS[g.mapId].par?.time,
-        docs: g.world.map.messages.filter((m) => g.world.messagesSeen.includes(m.id) && isDocument(m.speaker || '')).map((m) => m.id),
-      });
-      saveProfile(storage, g.profile);
-      if (!g.replay) commitProgress();
-      logAttempt('complete');
+      bankLevel();
       const ending = g.replay ? null : endingFor(CAMPAIGN, g.mapId, g.world.endStats?.dest);
       if (ending) {
         g.profile = keepForAgain(g.profile, nextCarry());
@@ -2174,6 +2304,7 @@ function frameBody(now) {
     g.ending.seq = stepSequence(g.ending.seq, g.ending.def.cards, dt);
     syncEpilogue();
   } else if (g.mode === 'title' && ui.screen === 'credits') stepCredits(raw > 0.25 ? 0 : dt);
+  else if (g.mode === 'photo') g.view.setCinematic(g.photo.cam.step(Math.min(raw, 0.05), g.photo.pad));
   else if (g.mode === 'cinematic') {
     if (!g.manual) stepCinematic(raw > 0.25 ? 0 : dt);
     // (g.manual: the dev test hook owns the clock) // (a long hitch, a background tab: the scene waits, it does not leap)
@@ -2189,8 +2320,8 @@ function frameBody(now) {
   }
   {
     const mm = settings.minimap ?? 'small';
-    miniCanvas.classList.toggle('hidden', !!showMap || g.mode === 'cinematic');
-    if (!showMap && g.world && g.mode === 'playing' && mm !== 'off') {
+    miniCanvas.classList.toggle('hidden', !!showMap || !!g.world?.ride || g.mode === 'cinematic' || g.mode === 'photo');
+    if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !g.world.ride) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
         g.miniModel.keyMarks = keyMarks(g.world, g.keysAsked);
@@ -2201,9 +2332,14 @@ function frameBody(now) {
     } else g.miniModel = null;
   } // the corner map, redrawn every few frames from the same model as the big one
   if (g.view && g.world) {
-    g.view.render(g.world, g.mode === 'playing' ? alpha : 1, dt, g.mode === 'playing' && !g.manual ? g.input.pendingLook(alpha) : null);
+    g.view.render(
+      g.world,
+      g.mode === 'playing' ? alpha : 1,
+      g.mode === 'photo' ? 0 : dt,
+      g.mode === 'playing' && !g.manual ? g.input.pendingLook(alpha) : null,
+    );
     if (g.view.decor?.said.length) audio.handleEvents(g.view.decor.heard()); // a lamp, a shelf: what only the picture knows has broken
-    ui.hud(g.world, g.mode !== 'title' && g.mode !== 'cinematic');
+    ui.hud(g.world, g.mode !== 'title' && g.mode !== 'cinematic' && g.mode !== 'photo');
     ui.captions(settings.captions && g.mode === 'playing' ? g.captions.lines(g.world.time) : []);
   } else {
     ui.hud(null, false);

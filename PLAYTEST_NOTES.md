@@ -809,3 +809,13 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 4. "If you shoot out a window, shouldn't you be able to see outside?" The wall behind was solid with a painted sunset. Now it is a hole. You still cannot shoot or climb through.
 5. "it still feels like something is missing gameplay wise, and graphically to make it a true banger. I would like your suggestions". MEASURED FROM THEIR RUN: no kill between 104 s and 271 s, and none from 305 s to the end at 409 s: 271 of 409 seconds with nothing dying, and no last fight. The suggestions are with the owner; nothing is built.
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
+**Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
+
+## PT-099 Â· Marrow Quay version 20 Â· BUILT, awaiting the owner
+**Try, on Easy:**
+1. Finish the level and step on the ferry. Keep your best gun loaded. Shoot, or only watch. KEEP IT OR BIN IT?
+2. Shoot a pod while it is still in the air.
+3. Press F7 anywhere, fly about, press Enter: a picture lands in your downloads.
+4. Walk up to the gulls on the quay's edge; fire a gun near them.
+5. Break a shelf, a sign and a lamp, save, load: they stay broken.
+6. Stand behind a wall or a shut door while something growls or the bell rings: does it sound like it is on the other side?

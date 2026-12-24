@@ -16,6 +16,8 @@ const EXEMPT = {
   card: 'the arrival title card: hiding it would replay its animation after a scene that starts in its first seconds',
   automap: 'drawn only while the map is open, and a scene starts with it closed',
   wheel: 'the weapon wheel is cancelled when a scene starts',
+  'photo-help': 'photo mode borrows the scene rule to clear the screen, and this is its own line; empty and hidden in a real scene',
+  'photo-flash': "photo mode's shutter, a fifth of a second of white; nothing in a scene fires it",
   'range-hud': "the dev range's readout, never in a shipped map",
 };
 

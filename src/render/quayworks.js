@@ -3,7 +3,7 @@
 // lies against a wall, or stands on a roof, so the simulation, its collisions, sight lines and shots never see any of it.
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
-import { chance, Kit, quayGround, quayStack } from './props_quay.js';
+import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
 const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3] };
@@ -34,6 +34,33 @@ export const WORKS = Object.freeze({
       { box: [76, 2, 86, 13.9], y: 4, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
       { box: [66, 14, 94, 58], y: 4, rise: 4.6, axis: 'z', over: 0.18, open: [27, 37], chimney: [86, 50] },
     ],
+    // the stone dock in the middle of the yard: every raised cell that is not cargo
+    dock: [24, 13, 32, 16],
+    // gulls and smoke (harbourlife.js): where they stand, how many are always up, the middle and reach of their rounds, the chimneys
+    life: {
+      perches: [
+        [12, 7.45, 45],
+        [15.5, 7.45, 45],
+        [16.6, 7.45, 45],
+        [43, 7.05, 11],
+        [50, 7.05, 11],
+        [51.2, 7.05, 11],
+        [36.4, 0.04, 51.4],
+        [46.6, 0.04, 51.4],
+        [57.8, 0.04, 51.4],
+        [30.9, 0.04, 23.4],
+        [80, 8.65, 30],
+        [80, 8.65, 48],
+      ],
+      aloft: 9,
+      over: [44, 52, 30],
+      smoke: [
+        [21, 8.9, 47, 0.55, 0x8a7f8c],
+        [38, 8.5, 8, 0.5, 0x8a7f8c],
+        [2, 9, -62, 4.6, 0x4a3b52],
+        [104, 10, -58, 5.6, 0x52405a],
+      ],
+    },
     // cargo to climb (the heights are the map's own)
     stack: [[30, 13], [30, 14], [31, 12], [32, 12], [31, 13], [32, 13], [31, 14], [32, 14]], // prettier-ignore
     heroes: [
@@ -72,6 +99,17 @@ export const WORKS = Object.freeze({
         [30.28, 18.2, 30.28, 30],
         [30.28, 38, 30.28, 51.8],
         [30.6, 51.75, 65.8, 51.75],
+      ],
+      bays: [
+        [34.4, 43.6, 40.6, 48.4, 5],
+        [54.6, 40.4, 60.6, 45, 4],
+      ],
+      weeds: [
+        [30.5, 18.4, 30.5, 51, 34],
+        [31, 18.4, 64, 18.4, 30],
+        [65.6, 19, 65.6, 50, 26],
+        [48, 32.3, 60, 32.3, 12],
+        [41.9, 20, 41.9, 50, 18],
       ],
       papers: [36, 18.6, 20, 15, 34],
       // they dropped what they held and walked to the bell: a line of it across the yard, toward the tower
@@ -609,6 +647,14 @@ export function buildWorks(map, T, { fade = true } = {}) {
         return map.kind(...c) === 'outdoor' ? map.floor(...c) : null;
       }),
     );
+  const deep = (x, z) => (map.solid?.(x, z) || map.kind(x, z) === 'wall' ? null : map.floor(x, z));
+  if (W.dock) {
+    const cells = [],
+      [x0, z0, x1, z1] = W.dock,
+      cargo = new Set((W.stack ?? []).map((c) => c.join()));
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (map.floor(x, z) > 0.1 && !cargo.has([x, z].join())) cells.push([x, z]);
+    still.add(quayDock({}, cells, deep, map.cell));
+  }
   if (W.stack)
     still.add(
       quayStack({ crate_wood_a: T('crate_wood_a') }, W.stack, (x, z) => (map.solid?.(x, z) || map.kind(x, z) === 'wall' ? null : map.floor(x, z)), map.cell),

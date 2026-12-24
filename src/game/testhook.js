@@ -2,7 +2,8 @@
 // builds contain none of it. Actions travel through the real input layer + fixed step; the only state writers are the
 // clearly-labelled setup_* helpers.
 import { Bot } from '../engine/bot.js';
-import { hashWorld, spawnEnemy, updateBeams, damageEnemy } from '../engine/world.js';
+import { castOff } from '../engine/castoff.js';
+import { step, hashWorld, spawnEnemy, updateBeams, damageEnemy } from '../engine/world.js';
 import { groundAt } from '../engine/terrain.js';
 import { PLAYER, ENEMIES, lookOf } from '../engine/defs.js';
 import { sanitizeProgress, earn } from '../engine/progress.js';
@@ -156,6 +157,13 @@ export function installTestHook(app) {
       return snap();
     },
     render,
+    // the ferry's ride (engine/castoff.js), which a scripted run never starts by itself: win the level here, then `tick` it
+    castOff() {
+      const x = g.world.map.exits[0];
+      Object.assign(g.world.player, { x: x.x, z: x.z, y: 0, keys: ['brass'] });
+      step(g.world, { move: [0, 0] });
+      return castOff(g.world);
+    },
     pause: app.pause,
     resume: app.resume,
     save: () => app.quickSave(),

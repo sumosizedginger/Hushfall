@@ -5,6 +5,7 @@ import { STEP, FX, LOWG, TIDE, MOVE } from './defs.js';
 import { sporeOnAt } from './breath.js';
 import { tideLevel } from './tide.js';
 import { carDeckY } from './cars.js';
+import { deckY } from './ferry.js';
 
 const isFlat = (m) => m.flat && m.sectors.length === 0;
 
@@ -22,6 +23,7 @@ export function floorAt(w, x, z) {
   const m = w.map;
   if (isFlat(m)) return 0;
   const f = cellFloor(w, Math.floor(x / m.cell), Math.floor(z / m.cell));
+  if (w.ride) return Math.max(f, deckY(w, x, z)); // the ferry under way (castoff.js)
   return m.cars.length ? Math.max(f, carDeckY(m, w.time, x, z)) : f;
 }
 
@@ -34,6 +36,7 @@ export function groundAt(w, x, z, r) {
   const S = m.cell,
     cars = m.cars.length;
   let g = cellFloor(w, Math.floor(x / S), Math.floor(z / S));
+  if (w.ride) g = Math.max(g, deckY(w, x, z));
   if (cars) g = Math.max(g, carDeckY(m, w.time, x, z));
   for (const [dx, dz] of [
     [r, 0],

@@ -1,18 +1,18 @@
 {
   "mapId": "C1E1M01",
-  "mapVersion": 19,
+  "mapVersion": 20,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "c0e571c",
+  "codeVersion": "7d0cf41",
   "dirtyTree": true,
   "dirtySource": false,
-  "mapSha": "b709e2122d4264b8",
+  "mapSha": "ee336897b8207e6a",
   "assetVersion": "1cfaae1232321e5e",
-  "engineSha": "209fec2f37149dc3",
+  "engineSha": "4dd8889d696c40af",
   "sources": {
-    "engine": "209fec2f37149dc3",
-    "render": "482aa8ce77231429",
-    "game": "81bf0cb9b266c0bb",
-    "audio": "9b579da1a914813a",
+    "engine": "4dd8889d696c40af",
+    "render": "d0270d6795e3173a",
+    "game": "188a93425b184d05",
+    "audio": "8901954627eeb29e",
     "assets": "1cfaae1232321e5e",
     "verifier": "dc53ea5e33492500",
     "probes": "9341865212479e10"
@@ -28,7 +28,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 5396,
-      "finalHash": "29873527",
+      "finalHash": "84c0949b",
       "kills": 25,
       "secrets": 0,
       "items": 3,
@@ -41,7 +41,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 5950,
-      "finalHash": "078aeae2",
+      "finalHash": "01e1b11e",
       "kills": 28,
       "secrets": 0,
       "items": 2,
@@ -54,7 +54,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 6239,
-      "finalHash": "8f1bdc84",
+      "finalHash": "61cbc620",
       "kills": 32,
       "secrets": 0,
       "items": 3,
@@ -67,7 +67,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 5939,
-      "finalHash": "0815bb6c",
+      "finalHash": "0708a810",
       "kills": 28,
       "secrets": 2,
       "items": 5,
@@ -80,7 +80,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 6897,
-      "finalHash": "94e85c5d",
+      "finalHash": "dd337d01",
       "kills": 28,
       "secrets": 2,
       "items": 6,
@@ -93,7 +93,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 6635,
-      "finalHash": "969fc586",
+      "finalHash": "6ce8e282",
       "kills": 32,
       "secrets": 2,
       "items": 6,
@@ -107,7 +107,7 @@
     "seed": 1,
     "reachedExit": true,
     "ticks": 5950,
-    "finalHash": "078aeae2",
+    "finalHash": "01e1b11e",
     "proves": "one valid tested path; not balance, fun, or full exploration"
   },
   "counts": {
@@ -500,7 +500,7 @@
       {
         "name": "this map's real-game evidence ran on THIS map file (sha matches)",
         "ok": false,
-        "detail": "validation/browser/C1E1M01.json: 3b640d854f0c0908 vs b709e2122d4264b8"
+        "detail": "validation/browser/C1E1M01.json: 3b640d854f0c0908 vs ee336897b8207e6a"
       },
       {
         "name": "this map's real-game evidence ran on THIS map's route files",
@@ -521,5 +521,5 @@
   },
   "humanReview": null,
   "knownBlockers": [],
-  "notes": "Generated: map v19, 11 enemies, 14 items, 2 secret(s). Automated evidence only (bot through the real input layer + headless Chrome); no human review, no real-GPU performance, no listening test."
+  "notes": "Generated: map v20, 11 enemies, 14 items, 2 secret(s). Automated evidence only (bot through the real input layer + headless Chrome); no human review, no real-GPU performance, no listening test."
 }
