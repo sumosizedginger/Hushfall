@@ -289,6 +289,7 @@ export class GameView {
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
     this.smash = map.smash ? new SmashFx(lvl, WATER_Y, () => this.rnd()) : null; // crates and casks come apart into their boards
     this.smash?.sync(world);
+    for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
     if (this.smash) this.smash.onFall = (x, z, c) => this.wallDust(x, z, c);
     this.decor = this.smash ? new Decor(lvl, map, this.smash, this.marks) : null; // shelves, signs, lamps: what the simulation does not know of
     if (this.decor) this.marks.lamps = (a, b) => this.decor.lampOn(a, b);
@@ -810,6 +811,7 @@ export class GameView {
         const loose = this.smash?.handle(this.world, e),
           gone = e.type === 'prop_break',
           near = Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 12);
+        if (gone) this.marks.gone.add(e.i);
         if (loose) this.marks.holes.drop(loose);
         this.impacts.burst('wood', e.x, e.y, e.z, gone ? 5 : 1.5);
         if (gone) {

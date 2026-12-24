@@ -31,6 +31,7 @@ export const TAR = Object.freeze({
   def: { splash: 4.4, splashDamage: 120, direct: 0, knock: 1.7, selfDamage: 0.42, burn: { r: 2, t: 4.5, dps: 10, max: 8 } },
 });
 
+const CRANES = ['crane', 'gantry'];
 const lists = new WeakMap();
 /** everything that hangs on a map: [{ key, kind, x, y (its middle), z, cable (top of the rope, cargo only), i }] */
 export function hungOf(map) {
@@ -45,7 +46,7 @@ export function hungOf(map) {
       l.push({ key: 'lamp:' + i, kind: 'lamp', i, x: p.x, y: map.ceilingAt(cx, cz) - HUNG.lamp.under, z: p.z });
     });
     map.scenery.forEach((s, i) => {
-      if (s.kind !== 'crane' || !s.load) return;
+      if (!CRANES.includes(s.kind) || !s.load) return;
       const k = s.scale ?? 1,
         C = HUNG.cargo,
         yaw = s.yaw ?? 0;
@@ -183,7 +184,8 @@ export function toyErrors(src) {
     if (e.job != null && (e.type !== 'enemy' || !JOBS.includes(e.job))) bad.push(`entity ${i}: job must be one of ${JOBS.join(', ')}, on an enemy`);
   });
   (src.scenery ?? []).forEach((s, i) => {
-    if (s.load != null && (s.kind !== 'crane' || s.load !== true || !src.smash)) bad.push(`scenery #${i}: load: true is for a crane, on a map with smash`);
+    if (s.load != null && (!CRANES.includes(s.kind) || s.load !== true || !src.smash))
+      bad.push(`scenery #${i}: load: true is for a crane, on a map with smash`);
   });
   return bad;
 }

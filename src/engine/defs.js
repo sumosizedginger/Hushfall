@@ -40,13 +40,14 @@ export const PLAYER = {
  * were (a step is STEP, a drop is any distance). Lazy: a player who never presses jump or crouch has none of this in their state.
  *  jump  : `vy` and `g` make a hop of vy^2 / 2g = 1.4 m (0.75 s in the air; clears the props that carry a `hop` height). `steer`: how much of the ground's pull the air keeps (a body in the air
  *          keeps the speed it left with; it never goes faster than the sprint). `climb`: how much higher than a step a jump may mount (a ledge up to
- *          STEP + climb). `buffer`: a press this long before landing still counts. Not allowed where the floor is a void or a vent plate throws you.
+ *          STEP + climb = 1.5 m, once the arc has carried the feet to within a step of its top: what the eye says you can reach, you can;
+ *          the owner, F9, 2026-12-23). `buffer`: a press this long before landing still counts. Not allowed where the floor is a void or a vent plate throws you.
  *  crouch: the eye drops to `eye` over `blend` s; walking speed x `speed`; no sprint. Standing again needs room (`room` m above the feet).
  *  slide : sprint, then crouch: the body keeps its speed in a straight line for `time` s, easing down to a crouched walk; the eye is `eye`; guns work.
  *          `cooldown` s after it ends before the next. `minSpeed`: slower than this is a crouch, not a slide.
  */
 export const MOVE = {
-  jump: { vy: 7.5, g: 20, steer: 0.55, climb: 0.4, buffer: 0.12, landSlow: 1 },
+  jump: { vy: 7.5, g: 20, steer: 0.55, climb: 0.9, buffer: 0.12, landSlow: 1 },
   crouch: { eye: 1.0, blend: 0.12, speed: 0.55, room: 1.9, aimDrop: 0.9 },
   slide: { time: 1.2, eye: 0.85, cooldown: 0, minSpeed: 7, endSpeed: 0.5 },
 };

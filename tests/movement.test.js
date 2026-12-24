@@ -10,7 +10,19 @@ import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { MOVE, PLAYER, STEP, TICK, eyeY, duckAim } from '../src/engine/defs.js';
 import { InputState } from '../src/engine/input.js';
 
-const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false, ...o });
+const idle = (o = {}) => ({
+  move: [0, 0],
+  yaw: 0,
+  pitch: 0,
+  fire: false,
+  aim: false,
+  sprint: false,
+  use: false,
+  weapon: null,
+  weaponStep: 0,
+  map: false,
+  ...o,
+});
 const EAST = -Math.PI / 2; // yaw that faces +x
 const CAP = PLAYER.speed * PLAYER.sprintMult;
 /** a corridor of open floor, x 1..W-2, z 1..3; `ledge` = [x, code] raises the floor from cell x on (code = half-metres: '2' is 1.0 m) */
@@ -18,9 +30,7 @@ const corridor = ({ W = 40, ledge = null, vents = null, tile = ':' } = {}) => {
   const row = tile.repeat(W - 2);
   const grid = ['#'.repeat(W), '#' + row + '#', '#' + row + '#', '#' + row + '#', '#'.repeat(W)];
   const heights = grid.map((r, z) =>
-    z === 0 || z === 4
-      ? '.'.repeat(W)
-      : Array.from({ length: W }, (_, x) => (ledge && x >= ledge[0] && x < W - 1 ? ledge[1] : '.')).join(''),
+    z === 0 || z === 4 ? '.'.repeat(W) : Array.from({ length: W }, (_, x) => (ledge && x >= ledge[0] && x < W - 1 ? ledge[1] : '.')).join(''),
   );
   return {
     format: 1,
@@ -115,11 +125,12 @@ test('no double jump; a press just before landing is remembered, one long before
   assert.ok(!far.player.air && far.player.y === 0, 'down and still');
 });
 
-test('a hop mounts a ledge up to a step and a bit (1.0 m), not one of 1.5 m, and a walk mounts neither', () => {
+test('a hop mounts a ledge of 1.0 m and of 1.5 m, not one of 2 m, and a walk mounts none of them', () => {
   const go = (code, hop) => {
     const w = world(corridor({ ledge: [12, code] }));
     Object.assign(w.player, { x: 17 });
     run(w, 160, (i) => idle({ move: [0, 1], jump: hop && i < 140 && i % 25 === 0 }));
+    run(w, 60);
     return { x: w.player.x, y: w.player.y };
   };
   const walk = go('2', false);
@@ -127,10 +138,12 @@ test('a hop mounts a ledge up to a step and a bit (1.0 m), not one of 1.5 m, and
   const hop1 = go('2', true);
   assert.ok(hop1.x > 24.5 && Math.abs(hop1.y - 1) < 1e-9, 'a hopper stands on it: ' + JSON.stringify(hop1));
   const hop15 = go('3', true);
-  assert.ok(hop15.x < 23.9 && hop15.y === 0, 'a hop does not make 1.5 m: ' + JSON.stringify(hop15));
+  assert.ok(hop15.x > 24.5 && Math.abs(hop15.y - 1.5) < 1e-9, 'and on 1.5 m, the height of the quay dock: ' + JSON.stringify(hop15));
+  const hop2 = go('4', true);
+  assert.ok(hop2.x < 23.9 && hop2.y === 0, 'a hop does not make 2 m: ' + JSON.stringify(hop2));
   const small = go('1', false);
   assert.ok(small.x > 24.5, 'the 0.5 m step is still just walked');
-  assert.ok(STEP + MOVE.jump.climb >= 1 - 1e-9 && STEP + MOVE.jump.climb < 1.5, 'the numbers this test relies on');
+  assert.ok(STEP + MOVE.jump.climb >= 1.5 - 1e-9 && STEP + MOVE.jump.climb < 2, 'the numbers this test relies on');
 });
 
 test('a hop is refused where a vent plate throws you, and where there is no room to stand', () => {
@@ -186,7 +199,10 @@ test('slide: sprint, then crouch: the speed is kept, the line is straight, it ea
   }
   assert.ok(Math.abs(t * TICK - MOVE.slide.time) < 0.1, 'a slide lasts ' + t * TICK + ' s');
   assert.ok(Math.max(...speeds) <= Math.max(v0, CAP) + 1e-6, 'never faster than it began');
-  assert.ok(speeds.every((s, i) => i === 0 || s <= speeds[i - 1] + 1e-9), 'only slows');
+  assert.ok(
+    speeds.every((s, i) => i === 0 || s <= speeds[i - 1] + 1e-9),
+    'only slows',
+  );
   assert.ok(Math.abs(w.player.z - z0) < 1e-6, 'straight: no sideways drift');
   assert.ok(!(w.player.slideCd > 0), 'no cooldown: a slide chainer may slide again');
   run(w, 90, () => SPRINT());
@@ -251,7 +267,17 @@ test('the speed never passes the sprint and the body never ends up in a wall, of
     const apex = MOVE.jump.vy ** 2 / (2 * MOVE.jump.g);
     for (let i = 0; i < 3000; i++) {
       if (i % 7 === 0) held = { jump: rnd() < 0.5, crouch: rnd() < 0.5, sprint: rnd() < 0.7 };
-      step(w, idle({ move: [rnd() < 0.3 ? rnd() * 2 - 1 : 0, rnd() < 0.8 ? 1 : -1], yaw: (rnd() - 0.5) * 0.4, jump: held.jump && i % 3 === 0, crouch: held.crouch, crouchEdge: held.crouch && !was, sprint: held.sprint }));
+      step(
+        w,
+        idle({
+          move: [rnd() < 0.3 ? rnd() * 2 - 1 : 0, rnd() < 0.8 ? 1 : -1],
+          yaw: (rnd() - 0.5) * 0.4,
+          jump: held.jump && i % 3 === 0,
+          crouch: held.crouch,
+          crouchEdge: held.crouch && !was,
+          sprint: held.sprint,
+        }),
+      );
       was = held.crouch;
       drainEvents(w);
       const p = w.player;
@@ -266,7 +292,15 @@ test('the speed never passes the sprint and the body never ends up in a wall, of
 
 test('the same inputs give the same world twice, and a save in the middle of a hop or a slide loads and carries on identically', () => {
   const script = (i) =>
-    i < 60 ? SPRINT() : i === 60 ? SPRINT({ jump: true }) : i < 100 ? SPRINT({ crouch: i > 80 }) : i === 100 ? SPRINT({ crouch: true, crouchEdge: true }) : SPRINT({ crouch: true });
+    i < 60
+      ? SPRINT()
+      : i === 60
+        ? SPRINT({ jump: true })
+        : i < 100
+          ? SPRINT({ crouch: i > 80 })
+          : i === 100
+            ? SPRINT({ crouch: true, crouchEdge: true })
+            : SPRINT({ crouch: true });
   const a = world(),
     b = world();
   run(a, 160, script);

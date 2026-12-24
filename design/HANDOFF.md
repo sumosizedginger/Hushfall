@@ -15,7 +15,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 - **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure; after rounds 2 and 3, 1,949 of 1,954 with everything but this one then fixed and rerun**, C2M27 Fault Line (a bridge that can strand the player).
 - **The browser evidence is stale** (AGENT_VERIFIED 0 of 68) until one long regeneration, which needs the owner's named yes.
 - **The owner's last two full runs, on Easy:** 45 and 9 damage, both ending on full health and armour, about 60 frames a second. That was with luck deciding the loot; since round 1 only 8 marked crates drop anything. Watch whether Easy has its bite back.
-- **What was in flight:** rounds 1 to 3, the climb (map version 18) and thirteen new monster bodies are BUILT, the monsters SEEN in the real game, and NOT PLAYED. Next: the owner plays Marrow Quay and looks at the monsters (a pictures sheet of old beside new); fix what they report.
+- **Newest (2026-12-23, evening): the owner played version 18 and called it close to 8/10.** Their five reports are fixed in version 19 (PT-098); what they want next is their answer to the suggestions there.
+- **What was in flight before that:** rounds 1 to 3, the climb (map version 18) and thirteen new monster bodies are BUILT, the monsters SEEN in the real game, and NOT PLAYED. Next: the owner plays Marrow Quay and looks at the monsters (a pictures sheet of old beside new); fix what they report.
 - **Waits for the graphics card** (ask first, they may be gaming): `node tools/dev/glsl-check.mjs C1E1M01`. Until it runs, the new shaders (shivering glass, rings on the water) are unchecked.
 
 ## Decisions already made (do not reopen)

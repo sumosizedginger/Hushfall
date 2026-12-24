@@ -5,7 +5,12 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { hungOf } from '../src/engine/falls.js';
 import { STEP } from '../src/engine/defs.js';
+import * as THREE from 'three';
 import { COUNTERS } from '../src/render/paxcounter.js';
+import { buildLevel } from '../src/render/levelmesh.js';
+import { windowsOf } from '../src/render/quayworks.js';
+import { ShotMarks } from '../src/render/shotmarks.js';
+import { texProxy } from './stubs.js';
 
 const map = loadMapFile('maps/C1E1M01.json'),
   S = map.cell,
@@ -70,11 +75,48 @@ test('both counters hang on a wall, facing a floor', () => {
 
 test('the crane hangs its load over open ground, and no tar barrel stands beside what must be taken', () => {
   const load = hungOf(map).filter((h) => h.kind === 'cargo');
-  assert.equal(load.length, 1);
-  assert.equal(map.kind(Math.floor(load[0].x / S), Math.floor(load[0].z / S)), 'outdoor');
+  assert.equal(load.length, 2, 'both cranes: what looks the same works the same');
+  for (const l of load) assert.equal(map.kind(Math.floor(l.x / S), Math.floor(l.z / S)), 'outdoor');
   const tar = map.props.filter((p) => p.volatile);
   assert.ok(tar.length >= 4 && tar.length <= 6);
   for (const p of tar)
     for (const q of map.entities.filter((e) => e.type === 'pickup').map((e) => ({ kind: e.kind, x: (e.at[0] + 0.5) * S, z: (e.at[1] + 0.5) * S })))
       if (/key|weapon/.test(q.kind)) assert.ok(Math.hypot(p.x - q.x, p.z - q.z) > 5, `${q.kind} by a tar barrel`);
+});
+
+test('a window is an opening: its two faces break together, and no wall is drawn across it (the owner, F9, 2026-12-23)', () => {
+  const lvl = buildLevel(map, texProxy()),
+    items = [...lvl.decor.items.values()],
+    pairs = items.filter((i) => i.twin && (i.kind === 'pane' || i.kind === 'sash'));
+  assert.ok(pairs.length > 20, 'paired panes: ' + pairs.length);
+  for (const i of pairs) {
+    const o = lvl.decor.items.get(i.twin);
+    assert.equal(o.twin, i.id);
+    assert.equal(o.kind, i.kind);
+    assert.ok(o.n[0] === -i.n[0] && o.n[1] === -i.n[1], 'the other face');
+  }
+  lvl.group.updateMatrixWorld(true);
+  const paired = windowsOf(map).filter((w) => map.kind(w.cell[0] - w.n[0], w.cell[1] - w.n[2]) === 'outdoor');
+  assert.ok(paired.length >= 4);
+  for (const w of paired) {
+    const from = new THREE.Vector3(...w.p.map((v, k) => v + w.n[k] * 0.6 + w.t[k] * 0.12)),
+      ray = new THREE.Raycaster(from, new THREE.Vector3(...w.n.map((v) => -v)), 0, 3.2),
+      wall = ray.intersectObject(lvl.group, true).filter((h) => h.object.geometry.attributes.sTop && Math.abs(h.face.normal.y) < 0.5);
+    assert.equal(wall.length, 0, 'wall across the window at ' + w.cell);
+  }
+});
+
+test('what has broken takes no more holes: a blast where a barrel stood cuts none in the air (the owner, F9, 2026-12-23)', () => {
+  const lvl = buildLevel(map, texProxy()),
+    marks = new ShotMarks(new THREE.Scene(), lvl, map, () => 0.5),
+    i = map.props.findIndex((p) => p.volatile),
+    b = map.props[i],
+    y = map.floor(Math.floor(b.x / S), Math.floor(b.z / S)),
+    hit = () => marks.grid.hit([b.x + 0.07, y + 2, b.z + 0.05], [0, -1, 0], 0, 5, marks.skip);
+  const before = hit();
+  assert.equal(marks.owner(before), i, 'the barrel is in the way');
+  marks.gone.add(i);
+  const after = hit();
+  assert.ok(after, 'the ground under it');
+  assert.notEqual(marks.owner(after), i, 'and the trace goes through to it');
 });

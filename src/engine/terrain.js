@@ -52,7 +52,7 @@ export function tooHigh(w, o, x, z, r) {
   if (isFlat(m)) return false;
   const S = m.cell;
   let y0 = o.y ?? 0;
-  // a hop may mount a ledge only a little more than a step high, however high the arc has carried the feet (defs.js MOVE.jump.climb)
+  // a hop may mount a ledge STEP + climb high at most, however high the arc has carried the feet (defs.js MOVE.jump.climb)
   if (o.air?.jump) y0 = Math.min(y0, groundAt(w, o.x, o.z, r) + MOVE.jump.climb);
   const cars = m.cars.length;
   for (const [dx, dz] of [

@@ -1079,7 +1079,7 @@ function updateEnemy(w, e, diff, dt) {
   if (fp && stepClear(w, e.x, e.z, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
     ax = fp.x;
     az = fp.z;
-  } else if (!e.hold && (!sees || !stepClear(w, e.x, e.z, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
+  } else if (!e.hold && def.speed > 0 && (!sees || !stepClear(w, e.x, e.z, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
     const wp = navWaypoint(w, e.x, e.z, tx, tz);
     if (wp && wp.dist > 0) {
       ax = wp.x;

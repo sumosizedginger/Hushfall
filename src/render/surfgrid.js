@@ -48,8 +48,8 @@ export class SurfaceGrid {
       v.fromBufferAttribute(o.pos, j).applyMatrix4(o.m);
     });
   }
-  /** the first face from `p` along the unit vector `d`, between t0 and t1 metres: { t, pos, n (toward the shooter), mesh, vert } or null */
-  hit(p, d, t0, t1) {
+  /** the first face from `p` along the unit vector `d`, between t0 and t1 metres: { t, pos, n (toward the shooter), mesh, vert } or null; `skip(mesh, vert)` = not there any more */
+  hit(p, d, t0, t1, skip = null) {
     let best = null;
     const seen = new Set();
     for (let s = t0; s <= t1 + 0.25; s += 0.25) {
@@ -85,6 +85,7 @@ export class SurfaceGrid {
         if (v < 0 || u + v > 1) continue;
         const t = (e2x * qx + e2y * qy + e2z * qz) / det;
         if (t < t0 || t > t1 || (best && t >= best.t)) continue;
+        if (skip?.(this.of[list[i]].mesh, list[i + 1] * 3)) continue;
         const n = [e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x],
           l = Math.hypot(...n) || 1,
           f = (n[0] * d[0] + n[1] * d[1] + n[2] * d[2] > 0 ? -1 : 1) / l;

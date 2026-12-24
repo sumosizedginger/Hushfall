@@ -153,6 +153,7 @@ export class Decor {
             d.map((v) => v / L),
             0,
             L,
+            this.marks.skip,
           ),
         it = h && this.items.get(this.marks.owner(h));
       if (it && this.whole(it)) this.hurt(it, 999, h.pos, d, 'blast');
@@ -162,14 +163,17 @@ export class Decor {
   hurt(it, dmg, pos, dir, how) {
     if (!it || it.hp <= 0) return;
     it.hp -= dmg;
-    const gone = it.hp <= 0,
-      l = Math.hypot(dir[0], dir[2]) || 1,
+    const gone = it.hp <= 0;
+    if (gone) this.marks.gone?.add(it.id);
+    const l = Math.hypot(dir[0], dir[2]) || 1,
       // off a wall it falls into the room, whichever way the shot went
       [dx, dz] = it.n ? [it.n[0] * 0.7, it.n[1] * 0.7] : [dir[0] / l, dir[2] / l],
       c = this.at(it),
       e = { i: it.id, kind: it.kind, x: it.n ? c[0] : pos[0], y: pos[1], z: it.n ? c[2] : pos[2], dx, dz, how };
     if (it.kind === 'lamp') this.dark(it, e);
     else {
+      if (gone) for (const p of it.panes ?? []) this.hurt(this.items.get(p), 99, pos, dir, how); // no bars, nothing to hold the glass
+      if (gone && it.twin) this.hurt(this.items.get(it.twin), 99, pos, dir, how); // the same pane in the wall's other face
       const loose = this.smash.throw(
         null,
         { ...e, how: it.kind === 'pane' ? 'pane' : gone ? how : 'shot' },

@@ -17,7 +17,7 @@ import { crumbleWall } from './crumble.js';
 import { hungOf } from '../engine/falls.js';
 import { hangCounter } from './paxcounter.js';
 import { buildTrims } from './trims.js';
-import { WORKS, buildWorks } from './quayworks.js';
+import { WINDOW, WORKS, buildWorks, windowsOf } from './quayworks.js';
 import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
@@ -161,6 +161,67 @@ function face(q, S, cx, cz, dx, dz, y0, y1, vBase = 0, band = 0) {
     null,
     band,
   );
+}
+/** a wall face with a window through it: faceShaded's rows, cut round the opening `w` (quayworks.js windowsOf) */
+function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
+  const a = dz ? [-dz * -1, 0] : [0, -dx], // along the wall, so that the face looks (dx, dz)
+    mid = [(cx + 0.5 + dx / 2) * S, (cz + 0.5 + dz / 2) * S],
+    lo = w.p[1] - w.h / 2,
+    hi = w.p[1] + w.h / 2,
+    rows = sh ? wallRows(y0, y1, sh.foot) : [[y0, 1], [y1, 1]], // prettier-ignore
+    at = (y) => {
+      const i = Math.max(1, rows.findIndex((r) => r[0] >= y)), // prettier-ignore
+        [ya, ka] = rows[i - 1],
+        [yb, kb] = rows[i];
+      return ka + ((kb - ka) * (y - ya)) / (yb - ya || 1);
+    },
+    ys = [...rows.map((r) => r[0]), lo, hi].filter((y) => y >= y0 && y <= y1).sort((m, n) => m - n),
+    quad = (s0, s1, ya, yb) => {
+      const p = [
+        [s0, ya],
+        [s1, ya],
+        [s1, yb],
+        [s0, yb],
+      ].map(([s, y]) => [mid[0] + a[0] * s, y, mid[1] + a[1] * s]);
+      q.add(
+        p,
+        [dx, 0, dz],
+        p.map((r) => [(r[0] + r[2]) / S, (r[1] - vBase) / S]),
+        p.map((r) => {
+          const v = sh ? at(r[1]) * patchFactor(r[0] + r[2], r[1], sh.patch, 5) : 1;
+          return [v, v, v];
+        }),
+        band,
+      );
+    };
+  for (let i = 0; i + 1 < ys.length; i++) {
+    const [ya, yb] = [ys[i], ys[i + 1]];
+    if (yb - ya < 1e-4) continue;
+    if (ya >= lo - 1e-6 && yb <= hi + 1e-6) {
+      quad(-S / 2, -w.w / 2, ya, yb);
+      quad(w.w / 2, S / 2, ya, yb);
+    } else quad(-S / 2, S / 2, ya, yb);
+  }
+}
+/** the four sides of the opening, as deep as the wall is thick */
+function reveal(q, S, w) {
+  const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * d, w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * d],
+    [x, y] = [w.w / 2, w.h / 2],
+    side = (u0, v0, u1, v1, n) => {
+      const L = Math.hypot(u1 - u0, v1 - v0),
+        p = [at(u0, v0, 0), at(u1, v1, 0), at(u1, v1, S), at(u0, v0, S)],
+        e = [0, 1, 2].map((k) => p[1][k] - p[0][k]),
+        f = [0, 1, 2].map((k) => p[2][k] - p[0][k]),
+        c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
+        turned = c[0] * n[0] + c[1] * n[1] + c[2] * n[2] < 0,
+        uv = [[0, 0], [0, L / S], [1, L / S], [1, 0]]; // prettier-ignore
+      q.add(turned ? p.reverse() : p, n, turned ? uv.reverse() : uv, Array(4).fill([0.62, 0.62, 0.62]));
+    },
+    t = w.t;
+  side(-x, -y, -x, y, t);
+  side(x, -y, x, y, t.map((v) => -v)); // prettier-ignore
+  side(-x, -y, x, -y, [0, 1, 0]);
+  side(-x, y, x, y, [0, -1, 0]);
 }
 /**
  * a horizontal cell quad; `shade(X, Z, wx, wz)` (optional) gives the brightness at each corner (X, Z the lattice point, wx, wz its world position)
@@ -344,6 +405,7 @@ export function buildLevel(map, tex, opts = {}) {
     sporeMist = map.pulses.map(() => new Quads());
   const sectorQ = map.sectors.map(() => ({ top: new Map(), skirt: new Map() }));
 
+  const openings = new Map(windowsOf(map).map((w) => [w.cell.join(), w])); // the walls with a window in them
   for (let cz = 0; cz < map.h; cz++)
     for (let cx = 0; cx < map.w; cx++) {
       const k = map.kind(cx, cz),
@@ -361,7 +423,11 @@ export function buildLevel(map, tex, opts = {}) {
           // A8: the face's height above its own floor, for the wall's three courses (surface.js); a wall dropping into water or the void has no
           // floor to band from
           const band = nk === 'water' || nk === 'void' ? 0 : top - vb;
-          if (shaded) faceShaded(wq, S, cx, cz, dx, dz, base, top, vb, sh.foot, sh.patch, 5, band);
+          const win = openings.get(cx + ',' + cz);
+          if (win && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
+            faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, win);
+            if (dx === win.n[0] && dz === win.n[2]) reveal(wq, S, win);
+          } else if (shaded) faceShaded(wq, S, cx, cz, dx, dz, base, top, vb, sh.foot, sh.patch, 5, band);
           else face(wq, S, cx, cz, dx, dz, base, top, vb, band);
         }
         continue;
@@ -949,10 +1015,23 @@ export function buildLevel(map, tex, opts = {}) {
     if (decor) for (const { o, n } of works.ropes) decor.tag(o, 'coil', { n });
     // every pane of every window, and the bars between them
     if (decor)
-      for (const { panes, bars, n } of works.glazing) {
-        for (const p of panes) decor.tag(p, 'pane', { n });
-        const id = decor.add('sash', { n });
+      for (const set of works.glazing) {
+        const { panes, bars, n, twin } = set;
+        set.ids = panes.map((p) => decor.tag(p, 'pane', { n }));
+        // the two faces of one window break together: pane [column, row] is [the last column less it, row] from the other side
+        if (twin)
+          set.ids.forEach((id, i) => {
+            const [nx, ny] = WINDOW.bars,
+              other = twin.ids[(nx - 1 - Math.floor(i / ny)) * ny + (i % ny)];
+            decor.items.get(id).twin = other;
+            decor.items.get(other).twin = id;
+          });
+        const id = (set.sash = decor.add('sash', { n, panes: set.ids }));
         for (const b of bars) b.userData.prop = id;
+        if (twin) {
+          decor.items.get(id).twin = twin.sash;
+          decor.items.get(twin.sash).twin = id;
+        }
       }
     dressing.add(works.still);
     group.add(works.live);

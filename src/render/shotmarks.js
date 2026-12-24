@@ -28,12 +28,36 @@ export class ShotMarks {
     this.grid = new SurfaceGrid(meshes, map.w * map.cell, map.h * map.cell);
     this.items = lvl.decor?.items ?? null; // what the simulation does not know of (decor.js)
     this.lamps = null; // (a, b) => the lamp on the way; decor.js sets it
+    this.gone = new Set(); // what has broken: its faces are still in the grid, and a hole cut in one hangs in the air (the owner, F9, 2026-12-23)
     this.holes = new BulletHoles(lvl.field);
     scene.add(this.holes.mesh);
   }
   /** what owns the face a trace met: a prop's number, a drawn thing's name, or null */
   owner(h) {
     return propOf(h.mesh, h.vert);
+  }
+  skip = (mesh, vert) => this.gone.size > 0 && this.gone.has(propOf(mesh, vert));
+  /** the largest hole up to `size` that the face at `h` is wide enough for: no splinters past the edge of a window frame */
+  fit(h, size) {
+    const l = Math.hypot(h.n[0], h.n[2]),
+      flat = l < 0.3,
+      u = flat ? [1, 0, 0] : [h.n[2] / l, 0, -h.n[0] / l],
+      v = flat ? [0, 0, 1] : [0, 1, 0],
+      back = h.n.map((q) => -q);
+    for (let s = size; s > 0.35; s *= 0.6) {
+      const r = 0.13 * s,
+        held = [u, v, u.map((q) => -q), v.map((q) => -q)].filter((o) =>
+          this.grid.hit(
+            h.pos.map((q, k) => q + o[k] * r + h.n[k] * 0.06),
+            back,
+            0,
+            0.12,
+            this.skip,
+          ),
+        );
+      if (held.length === 4) return s;
+    }
+    return 0.35;
   }
   /** cut one where the line from the eye through `pt` meets a face, from `back` metres before it to `on` past it; the hit, or null */
   cut(eye, pt, size, back = 1.2, on = 0.4) {
@@ -47,10 +71,11 @@ export class ShotMarks {
       d.map((q) => q / L),
       this.items?.size ? 0.2 : Math.max(0.2, L - back),
       L + on,
+      this.skip,
     );
     if (lamp && (!h || lamp.t * L < h.t)) return { lamp: lamp.it.id, pos: pt.map((v, i) => [eye.x, eye.y, eye.z][i] + d[i] * lamp.t), d };
     // out through a broken window, or against what is left of its glass
-    if (!h || h.mesh.material.userData.sky || (h.mesh.material.userData.window && propOf(h.mesh, h.vert) == null)) return null;
+    if (!h || (h.mesh.material.userData.window && propOf(h.mesh, h.vert) == null)) return null;
     const { map } = this,
       [x, y, z] = h.pos.map((q, i) => q - h.n[i] * 0.12),
       wall = map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)) === 'wall',
@@ -77,7 +102,7 @@ export class ShotMarks {
       h.n,
       brick ? 'brick' : family,
       this.rnd,
-      size * (prop != null ? 0.75 : 1),
+      this.fit(h, size * (prop != null ? 0.75 : 1)),
       prop != null ? { prop, mesh: h.mesh, vert: h.vert } : null,
     );
     h.owner = prop;

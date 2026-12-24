@@ -13,7 +13,7 @@ const ids = fs.readdirSync(path.join(root, 'maps')).filter((f) => f.endsWith('.j
 
 test('a hop climbs exactly STEP + climb, and no more, in the reach analysis', () => {
   assert.ok(Math.abs(HOP - (STEP + MOVE.jump.climb)) < 1e-12);
-  assert.ok(HOP < 1.0 + 1e-9, 'a hop never mounts a metre');
+  assert.ok(HOP < 1.5 + 1e-9, 'a hop never mounts more than a metre and a half');
 });
 
 test('no shipped map lets a hop skip a key gate (unless listed as known)', () => {

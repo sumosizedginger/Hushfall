@@ -462,19 +462,6 @@ function brace(M, x, z, n, top) {
   return m;
 }
 
-// what is seen through a hole in a pane, from the sill up: the last light over the town, or a room with a lamp in it
-const OUTSIDE = [
-    [1.5, 0.86, 0.42],
-    [1.15, 0.5, 0.42],
-    [0.52, 0.27, 0.5],
-    [0.2, 0.15, 0.36],
-  ],
-  INSIDE = [
-    [0.05, 0.03, 0.04],
-    [0.13, 0.07, 0.05],
-    [0.5, 0.25, 0.09],
-    [0.24, 0.11, 0.06],
-  ];
 /** glass put together from shards that cannot be told from a whole pane until it breaks: the loose ones, and those the putty keeps */
 function shards(x0, y0, x1, y1, seed) {
   const j = (a, b, k) => a + (b - a) * (0.28 + 0.44 * chance(seed, k)),
@@ -508,16 +495,8 @@ const flat = (pts, z, mat, color = [1, 1, 1]) => {
   g.setAttribute('color', new THREE.Float32BufferAttribute(pts.flatMap(() => color), 3)); // prettier-ignore
   return new THREE.Mesh(g, mat);
 };
-/** the panes of one window into `g`, with what lies behind them */
-function glaze(g, w, glass, sky, view, nth, out) {
-  const back = new THREE.PlaneGeometry(w.w, w.h, 1, view.length - 1),
-    at = back.attributes.position,
-    col = [];
-  for (let i = 0; i < at.count; i++) col.push(...view[Math.round((at.getY(i) / w.h + 0.5) * (view.length - 1))]);
-  back.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const b = new THREE.Mesh(back, sky);
-  b.position.z = 0.012;
-  g.add(b);
+/** the panes of one window into `g`; behind them the wall is open (levelmesh.js cuts it), so a broken one shows what is really there */
+function glaze(g, w, glass, nth, out) {
   const [nx, ny] = WINDOW.bars,
     set = { panes: [], bars: [], n: [w.n[0], w.n[2]] };
   for (let i = 0; i < nx; i++)
@@ -527,7 +506,7 @@ function glaze(g, w, glass, sky, view, nth, out) {
       p.userData.shards = true;
       set.panes.push(p);
       g.add(p);
-      if (kept.length) g.add(flat(kept, 0.045, glass));
+      if (kept.length) set.bars.push(flat(kept, 0.045, glass)); // (the splinters in the putty go with the bars)
     }
   out.push(set);
   return set;
@@ -558,10 +537,8 @@ export function buildWorks(map, T, { fade = true } = {}) {
     face: new THREE.MeshBasicMaterial({ color: 0xe8a860 }),
     glass: new THREE.MeshBasicMaterial({ color: new THREE.Color(...W.sun.color).multiplyScalar(1.5), vertexColors: true, side: THREE.DoubleSide }),
     lamplit: new THREE.MeshBasicMaterial({ color: 0xe8a860, vertexColors: true, side: THREE.DoubleSide }),
-    sky: new THREE.MeshBasicMaterial({ vertexColors: true }),
   };
   M.glass.userData.window = M.lamplit.userData.window = true;
-  M.sky.userData.sky = true;
   for (const m of [M.glass, M.lamplit]) {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms);
@@ -582,7 +559,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
       P = WINDOW.proud;
     g.position.set(...w.p);
     g.rotation.y = Math.atan2(w.n[0], w.n[2]);
-    const inner = glaze(g, w, M.glass, M.sky, OUTSIDE, nth, glazing);
+    const inner = glaze(g, w, M.glass, nth, glazing);
     for (const s of [-1, 1])
       g.add(
         slab(F, w.h + F * 2, P * 2, M.timber, s * (w.w / 2 + F / 2), 0, 0),
@@ -601,7 +578,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
       for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
       o.position.set(w.p[0] - w.n[0] * S, w.p[1], w.p[2] - w.n[2] * S);
       o.rotation.y = g.rotation.y + Math.PI;
-      glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, M.sky, INSIDE, nth + 50, glazing);
+      glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;
       barred(o, glazing.at(-1));
       still.add(o);
     }
