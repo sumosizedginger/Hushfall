@@ -15,7 +15,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 - **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure; after rounds 2 and 3, 1,949 of 1,954 with everything but this one then fixed and rerun**, C2M27 Fault Line (a bridge that can strand the player).
 - **The browser evidence is stale** (AGENT_VERIFIED 0 of 68) until one long regeneration, which needs the owner's named yes.
 - **The owner's last two full runs, on Easy:** 45 and 9 damage, both ending on full health and armour, about 60 frames a second. That was with luck deciding the loot; since round 1 only 8 marked crates drop anything. Watch whether Easy has its bite back.
-- **What was in flight:** rounds 1 to 3, the climb (map version 18) and thirteen new monster bodies are BUILT, tested without a browser, and NOT PLAYED. Next: the owner plays Marrow Quay and looks at the monsters (a pictures sheet of old beside new); fix what they report.
+- **What was in flight:** rounds 1 to 3, the climb (map version 18) and thirteen new monster bodies are BUILT, the monsters SEEN in the real game, and NOT PLAYED. Next: the owner plays Marrow Quay and looks at the monsters (a pictures sheet of old beside new); fix what they report.
 - **Waits for the graphics card** (ask first, they may be gaming): `node tools/dev/glsl-check.mjs C1E1M01`. Until it runs, the new shaders (shivering glass, rings on the water) are unchecked.
 
 ## Decisions already made (do not reopen)
@@ -40,7 +40,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Traps that cost time
 
-- **No headless Chrome without a fresh yes for that job.** Check without a browser instead: `node tools/dev/rast-scene.mjs` (a picture of a level), `rast-creature.mjs` (a monster), `glsl-check.mjs C1E1M01` (do the shaders compile), `sfx-render.mjs <folder> <sound,...>` (a sound as a WAV, with numbers).
+- **Short hidden-browser looks at the game are allowed (standing yes, 2026-12-23, limits in AGENTS.md "Machine load"); long Chrome jobs still need a fresh yes.** `tools/dev/shoot-beasts.mjs` films the monsters. Check without a browser instead: `node tools/dev/rast-scene.mjs` (a picture of a level), `rast-creature.mjs` (a monster), `glsl-check.mjs C1E1M01` (do the shaders compile), `sfx-render.mjs <folder> <sound,...>` (a sound as a WAV, with numbers).
 - **The baked light belongs to one version of the level.** Change the map, `quayworks.js`, `props_quay.js` or the bake tool, then run `node tools/bake-light.mjs C1E1M01` (about 3 minutes).
 - **The owner's own game server is running.** Never stop it, and never kill node or Chrome by name.
 - **Line endings are mixed.** Do not run prettier over `src/render` as a whole, and do not use `sed -i` on documents.
