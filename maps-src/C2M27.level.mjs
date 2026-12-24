@@ -29,12 +29,15 @@ for (let z = SZ0; z <= SZ1; z++) for (let x = 86; x <= 92; x++) setCell(L, x, z,
 // the bridges: the first (x 38..40) and the second (x 78..80) sink once crossed; the third (x 106..108) is the optional one to the south road's cache
 const sectors = [], triggers = [];
 const bridge = (id, x, from, sinkAtZ) => {
-  const cells = []; for (let z = RZ0; z <= RZ1; z++) for (let dx = 0; dx <= 2; dx++) { cells.push([x + dx, z]); setCell(L, x + dx, z, DECK, 0); }
+  const far = from === 'north' ? [RZ1, RZ1 - 1, RZ1 - 2] : [RZ0, RZ0 + 1, RZ0 + 2]; // the three rows at the far lip: the stair (2026-12-23: they sank with the deck, and left somebody on the last row in a pit with no way up)
+  const cells = []; for (let z = RZ0; z <= RZ1; z++) for (let dx = 0; dx <= 2; dx++) { if (!far.includes(z)) cells.push([x + dx, z]); setCell(L, x + dx, z, DECK, 0); }
   // the far end: a stair out of the pit once the deck has sunk
   if (from === 'north') for (let k = 0; k < 3; k++) for (let dx = 0; dx <= 2; dx++) setCell(L, x + dx, RZ1 - 2 + k, SHELF, 2 + k - 0);
   else for (let k = 0; k < 3; k++) for (let dx = 0; dx <= 2; dx++) setCell(L, x + dx, RZ0 + 2 - k, SHELF, 2 + k - 0);
   sectors.push({ id, cells, low: 0.5, high: 2, speed: 1.5, start: 'high' });
-  triggers.push({ id: 'warn-' + id, when: 'enter', at: [x + 1, from === 'north' ? RZ0 + 3 : RZ1 - 3], radius: 2.5, do: [{ tremor: 0.6 }] }, { id: 'sink-' + id, when: 'enter', at: [x + 1, sinkAtZ], radius: 2.5, do: [{ sector: { id, to: 'low' } }, { tremor: 1 }] });
+  // level with the deck while it is up; then the first row stays at the lip and the other two stop half a metre and a metre down: a stair
+  for (const k of [1, 2]) sectors.push({ id: `${id}-step${k}`, cells: [0, 1, 2].map((dx) => [x + dx, far[k]]), low: 2 - 0.5 * k, high: 2, speed: 1.5, start: 'high' });
+  triggers.push({ id: 'warn-' + id, when: 'enter', at: [x + 1, from === 'north' ? RZ0 + 3 : RZ1 - 3], radius: 2.5, do: [{ tremor: 0.6 }] }, { id: 'sink-' + id, when: 'enter', at: [x + 1, sinkAtZ], radius: 2.5, do: [{ sector: { id, to: 'low' } }, { sector: { id: id + '-step1', to: 'low' } }, { sector: { id: id + '-step2', to: 'low' } }, { tremor: 1 }] });
 };
 bridge('bridge1', 38, 'north', SZ0 + 2); bridge('bridge2', 78, 'south', NZ1 - 2); bridge('bridge3', 106, 'north', SZ0 + 2);
 // the front: a strip of both roads falls every twelve seconds, three times, from the west end (a metre a second); the view shakes before every other one
@@ -76,7 +79,7 @@ FUN.secretRoom({ id: 'cellar', search: { region: [3, 3, 124, 40], prefer: [110, 
 
 
 const MAP = {
-  id: 'C2M27', name: 'Fault Line', version: 3, ceilingHeight: 4.2, par: { time: 480 },
+  id: 'C2M27', name: 'Fault Line', version: 4, ceilingHeight: 4.2, par: { time: 480 },
   atmosphere: { look: 'fault', sky: 'root', fog: '#20100a', fogDensity: 0.008 },
   noiseTell: true,                                                                                                                   // PT-071 R19: the noise readout of Silent Roots returns, combined with the falling front: everything on both roads is asleep, and the front is behind you
   entryLoadout: { hp: 100, armor: 50, ammo: { flare: 20, shell: 30, rivet: 200, bolt: 18, cell: 50, round: 50, rocket: 6 }, weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'arc', 'carbine'] },

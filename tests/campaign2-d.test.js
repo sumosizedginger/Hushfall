@@ -109,8 +109,8 @@ test('every route of Act D reaches its exit on all three difficulties, and only 
     {
       const won = [1, 2, 3].filter((seed) => runRoute(map, route(id), { seed, difficulty: 'hard' }).result === 'complete');
       assert.ok(won.length >= 2, `${id} main hard: ${won.length} of 3 seeds`);
-    // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
-    // in the big fights)
+      // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
+      // in the big fights)
     }
     if (SRC[id].secrets.length) {
       const m = runRoute(map, route(id), { seed: 1 }),
@@ -209,11 +209,15 @@ test('C2M27, Fault Line: a front of falling stones from the west end that a play
     'a strip every twelve seconds, six cells (a metre a second)',
   );
   assert.deepEqual(
-    s.sectors.map((q) => q.id),
+    s.sectors.map((q) => q.id).filter((id) => !/-step/.test(id)),
     ['bridge1', 'bridge2', 'bridge3'],
   );
-  for (const q of s.sectors) {
+  for (const q of s.sectors.filter((o) => !/-step/.test(o.id))) {
     assert.equal(q.high - q.low, 1.5, 'a metre and a half');
+    // the stair stays when the deck goes: from the sunk deck to the lip no step is over half a metre, and none of it is the deck's own
+    const steps = s.sectors.filter((o) => o.id.startsWith(q.id + '-step'));
+    assert.deepEqual([q.low, ...steps.map((o) => o.low).sort((a, b) => a - b), q.high], [0.5, 1, 1.5, 2]);
+    assert.ok(steps.every((o) => o.high === q.high && o.cells.every((c) => !q.cells.some((d) => d.join() === c.join()))));
   }
   // a player who does not run is caught by the front: standing at the west end for two minutes is hurt by the stones
   const idle = (o = {}) => ({
