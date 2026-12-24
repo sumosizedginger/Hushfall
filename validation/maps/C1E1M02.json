@@ -2,7 +2,7 @@
   "mapId": "C1E1M02",
   "mapVersion": 8,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "241d916",
+  "codeVersion": "fbb099b",
   "dirtyTree": true,
   "dirtySource": false,
   "mapSha": "d49b09a89eb8730a",
@@ -10,7 +10,7 @@
   "engineSha": "7c96443e77ae1671",
   "sources": {
     "engine": "7c96443e77ae1671",
-    "render": "9b20e0d9e128512b",
+    "render": "d15687dc33b2f216",
     "game": "ae1261d45463e0e7",
     "audio": "545cf9e216d200a7",
     "assets": "792fcaeab66ce502",

@@ -36,7 +36,7 @@ import { MELEE_MAKERS, makePickupMelee } from './models_melee.js';
 import { weaponPose, meleePose, swingPhase, swingCamera, SwingClock, HIP_SCALE } from './weapon-pose.js';
 import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
-import { markEntity, RIM } from './entityflag.js';
+import { markEntity, setHostile, RIM } from './entityflag.js';
 import { buildLevel, WATER_Y } from './levelmesh.js';
 import { RING, answer, ringAt } from './bellring.js';
 import { mergeStatic } from './merge.js';
@@ -1278,6 +1278,10 @@ export class GameView {
         this.enemyViews.set(e.id, v);
         v.first = sleeperOf(e);
       } // markEntity: enemies keep the classic ink (entityflag.js,)
+      if (!v.calm !== (e.state !== 'dead')) {
+        v.calm = e.state === 'dead';
+        setHostile(v.root, !v.calm); // who is still alive reads at a glance
+      }
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
       if (v.frozen && ((e.state === 'idle' && !gaze) || fallen(e)) && !carried(v, e)) continue;

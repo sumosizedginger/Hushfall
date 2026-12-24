@@ -10,6 +10,7 @@ import { damageEnemy } from '../src/engine/weapons.js';
 import { surfaceAt, WALL_FAMILY, FLOOR_FAMILY, SURFACE_FAMILIES } from '../src/engine/surfaces.js';
 import { GUN_FEEL, SURFACE_BURST, CASINGS, shotFeel, bursts, flinchAt, flinchStrength, fallTurn, FLINCH, GIBS, WOUND, woundCount } from '../src/render/feel.js';
 import { GameView } from '../src/render/view.js';
+import { PEACE_ALPHA } from '../src/render/entityflag.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { SFX as synthRecipes } from '../src/audio/synth.js';
 import { texProxy, stubRenderer } from './stubs.js';
@@ -136,6 +137,28 @@ test('J2: a hit flicks the body away from the blow, by what it took, and is gone
   assert.ok(during < before - 0.02, `it leans back: ${before} -> ${during}`);
   for (let i = 0; i < 30; i++) view.render(w, 0, 1 / 60);
   assert.ok(Math.abs(v.rig.rotation.x - before) < 0.02, 'and comes back');
+  view.dispose();
+});
+
+test('the red goes out of its outline the moment it dies, and comes back if it is raised; the living next to it keeps its own', () => {
+  const { w, view } = viewOf(),
+    [a, b] = w.enemies.filter((e) => e.kind === 'tollbearer'),
+    ink = (e) => {
+      const all = new Set();
+      view.enemyViews.get(e.id).root.traverse((o) => o.isMesh && o.material.userData.ink && all.add(o.material.userData.ink.value));
+      return [...all];
+    },
+    look = () => (view.render(w, 1, 1 / 60), [ink(a), ink(b)]);
+  assert.deepEqual(look(), [[0], [0]], 'alive: both red');
+  a.state = 'dead';
+  a.dead = 0.02;
+  assert.deepEqual(look(), [[PEACE_ALPHA], [0]], 'the first frame of its fall');
+  a.dead = 1;
+  look();
+  assert.deepEqual(look(), [[PEACE_ALPHA], [0]], 'and lying there');
+  a.state = 'chase';
+  a.dead = 0;
+  assert.deepEqual(look(), [[0], [0]], 'a Sexton got to it');
   view.dispose();
 });
 

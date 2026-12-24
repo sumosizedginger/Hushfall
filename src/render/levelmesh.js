@@ -797,7 +797,7 @@ export function* levelSteps(map, tex, opts = {}) {
       doorViews.set(d.cx + ',' + d.cz, holder);
       continue;
     }
-    const m = makeDoorSlab(d.breath ? (tex.door_gill_a ?? T('door_hatch_a')) : T('door_hatch_a'), S, span, map.doorAxis(d.cx, d.cz));
+    const m = makeDoorSlab(d.breath ? (tex.door_gill_a ?? T('door_hatch_a')) : T('door_hatch_a'), S, span, map.doorAxis(d.cx, d.cz), !d.breath);
     if (!d.breath) {
       const iron = doorIron(S, span, map.doorAxis(d.cx, d.cz), DOOR_THICK, d.key);
       mergeStatic(iron, { cull: true }); // (thirty-odd bolts and bars, one thing to draw)

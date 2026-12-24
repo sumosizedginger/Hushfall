@@ -816,7 +816,8 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **Please look at, on Easy, F9 for anything wrong:**
 1. The press of the button: does Marrow Quay start at once?
 2. Any monster, any gun: something comes off it where you hit it (blood, sparks from the bell), the view jumps a little at a kill. Too much, too little?
-3. The flare in flight: a burning round with a tail, no longer a yellow ball.
+3. The flare in flight: a burning round with a tail, no longer a yellow ball. The shotgun throws a round shell, no longer a brick.
+   A monster's red outline goes black the moment it dies: red means alive. Does that help in a crowd?
 4. Customs Hall: the front of the house from the yard, the stair with the portraits, the Lost Property room, the reading room's far end.
 5. Any door: iron, hinges, a barred pane; a locked one shows its keyhole and the key's colour.
 6. Anything that floats, flickers or pokes through.

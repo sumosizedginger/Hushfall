@@ -158,7 +158,7 @@ export function fallTurn(dx, dz, yaw) {
 
 /** a spent case: its size in metres, its colour */
 export const CASINGS = {
-  shell: { size: [0.03, 0.03, 0.07], color: 0xb0342a, life: 4, speed: 2.4 },
+  shell: { size: [0.024, 0.024, 0.07], color: 0xb0342a, life: 4, speed: 2.4 },
   pin: { size: [0.012, 0.012, 0.04], color: 0x8a8a88, life: 2.2, speed: 2.6 },
   case: { size: [0.016, 0.016, 0.05], color: 0xc8a048, life: 3, speed: 2.8 },
 };

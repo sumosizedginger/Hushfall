@@ -69,6 +69,7 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Customs Hall's own pieces and table | none | `works_customs.js`, `props_customs.js` | `WORKS.C1E1M02` |
 | Pictures on walls (posters, charts, portraits, the sailings board) and their lamps | none | `pictures.js` (its lamps are in the baked light) | `WORKS.<map>.pictures` |
 | Joinery: piers, cornices, trusses, stair edges, handrails, piles, the iron on every door | none | `trim.js` (the doors through `levelmesh.js`) | `WORKS.<map>.trim`; doors on every map |
+| Red outline = alive | none: read from `e.state` | `entityflag.js` `setHostile` (a uniform on each creature's own material) | every map |
 | A flare in flight; blood, sparks and embers | none: read from the `dmg` events | `flareround.js`; `feel.js` `WOUND`, `view.js` `wound`, `impactfx.js` `spurt`, `ember` | every map |
 | Loading without a wait: the next level is built behind the title, a slice at a time | none | `src/game/prebuild.js`, `steps.js` | every map |
 | Giving memory back to the graphics card | none | `free.js`: `keep()` marks what all levels share; the rest goes with its level | every map |

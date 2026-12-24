@@ -49,8 +49,7 @@ export function makeFlareRound(color = 0xff9a38) {
       to.add(o);
       return o;
     };
-  add(g, shapes.halo, mat(color, 1, 0.07)).scale.setScalar(0.42);
-  add(g, shapes.halo, mat(color, 1, 0.13)).scale.setScalar(0.24);
+  for (const r of [0.4, 0.32, 0.25, 0.19, 0.14]) add(g, shapes.halo, mat(color, 1, 0.035)).scale.setScalar(r); // (thin shells: a glow, not a disc)
   add(g, shapes.tail, mat(color, 1, 0.5));
   add(g, shapes.thread, mat(0xffd890, 1, 0.45));
   add(g, shapes.body, mat(color, 1.4, 0.8));

@@ -41,9 +41,9 @@ const RIM_GLSL = `
 
 /**
  * patch one compiled fragment shader (MeshLambert / MeshBasic) so it writes alpha 0 (or `alpha` for a peaceful creature); a lit (Lambert) shader also
- * gets the rim when `rim` is set
+ * gets the rim when `rim` is set; `ink` = a uniform that holds the alpha instead, so that one creature can change its own (setHostile)
  */
-export function patchEntityFragment(shader, { alpha = 0, rim = false } = {}) {
+export function patchEntityFragment(shader, { alpha = 0, rim = false, ink = null } = {}) {
   const lit = rim && isLit(shader.fragmentShader);
   if (lit) {
     shader.uniforms.uRimColor = RIM.color;
@@ -58,6 +58,12 @@ export function patchEntityFragment(shader, { alpha = 0, rim = false } = {}) {
     '#include <opaque_fragment>',
     '#include <opaque_fragment>\n  gl_FragColor.a = ' + (alpha === 0 ? '0.0' : alpha.toFixed(2)) + ';',
   );
+  if (ink && shader.fragmentShader.includes('#include <common>')) {
+    shader.uniforms.uInk = ink;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uInk;')
+      .replace('gl_FragColor.a = 0.0;', 'gl_FragColor.a = 0.0;\n  gl_FragColor.a = uInk;');
+  }
 }
 
 /**
@@ -72,13 +78,20 @@ export function markEntity(root, { hostile = true, rim = true } = {}) {
       if (!m || m.transparent || m.userData.entity) continue;
       const prev = m.onBeforeCompile;
       m.userData.entity = true;
+      const ink = hostile ? (m.userData.ink = { value: 0 }) : null;
       m.onBeforeCompile = (shader, renderer) => {
         prev?.call(m, shader, renderer);
-        patchEntityFragment(shader, { alpha, rim });
+        patchEntityFragment(shader, { alpha, rim, ink });
       };
       m.customProgramCacheKey = () => 'entity' + (hostile ? '' : '-peace') + (rim ? '-rim' : '');
       m.needsUpdate = true;
     }
   });
   return root;
+}
+/** a creature marked hostile: the red goes out of its outline when it is dead (`on` false) and comes back if it is raised. Each owns its materials */
+export function setHostile(root, on) {
+  root.traverse((o) => {
+    if (o.isMesh && o.material.userData?.ink) o.material.userData.ink.value = on ? 0 : PEACE_ALPHA;
+  });
 }

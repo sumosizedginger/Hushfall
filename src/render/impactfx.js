@@ -21,6 +21,30 @@ const M = new THREE.Matrix4(),
   UP = new THREE.Vector3(0, 1, 0),
   C = new THREE.Color();
 
+/** a spent case, a metre long along z: a tube with a thicker, brighter foot. It is drawn without light, so its round is in its own shades */
+function caseShape() {
+  const tube = new THREE.LatheGeometry(
+      [
+        [0.3, -0.5],
+        [0.5, -0.47],
+        [0.5, 0.34],
+        [0.62, 0.36],
+        [0.62, 0.5],
+        [0, 0.5],
+      ].map(([r, y]) => new THREE.Vector2(r, y)),
+      12,
+    ),
+    P = tube.attributes.position,
+    tint = [];
+  for (let i = 0; i < P.count; i++) {
+    const foot = P.getY(i) > 0.35 ? 1.55 : 1,
+      k = foot * (0.78 + 0.5 * (P.getX(i) + P.getZ(i)));
+    tint.push(k, k, k);
+  }
+  tube.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+  return tube.rotateX(Math.PI / 2);
+}
+
 function makePool(geo, cap, scene, how = {}) {
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, ...how }), cap);
   mesh.frustumCulled = false;
@@ -34,7 +58,7 @@ export class ImpactFx {
     this.scene = scene;
     this.rnd = rnd;
     this.chips = makePool(new THREE.TetrahedronGeometry(0.06), CHIP_CAP, scene);
-    this.cases = makePool(new THREE.BoxGeometry(1, 1, 1), CASE_CAP, scene);
+    this.cases = makePool(caseShape(), CASE_CAP, scene, { vertexColors: true });
     // what is wet or burning: too small for the ink, which would only make it black, so it leaves no depth for the ink to find
     this.wet = makePool(new THREE.OctahedronGeometry(0.06, 1), WET_CAP, scene, { depthWrite: false });
     this.wet.mesh.renderOrder = 3;

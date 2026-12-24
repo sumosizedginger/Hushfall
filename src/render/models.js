@@ -566,11 +566,15 @@ export function makePickup(kind, tex, weaponTex, gunTex) {
 }
 
 /** Sliding door slab. axis 'x' = wall line runs east-west (slab spans x). keyed doors get a brass lock plate. */
-export function makeDoorSlab(tex, cell, H, axis) {
+export function makeDoorSlab(tex, cell, H, axis, hatch = true) {
   const w = axis === 'x' ? cell : DOOR_THICK,
     d = axis === 'x' ? DOOR_THICK : cell;
   const g = new THREE.Group();
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshLambertMaterial({ map: tex }));
+  const box = new THREE.BoxGeometry(w, H, d, axis === 'x' ? 2 : 1, 1, axis === 'x' ? 1 : 2),
+    { position: P, uv } = box.attributes;
+  // the painted hatch has a brass plate in its middle, where the barred pane is now: each half of the door wears the clean boards beside it
+  for (let i = 0; hatch && i < uv.count; i++) uv.setX(i, Math.abs(axis === 'x' ? P.getX(i) : P.getZ(i)) < 0.01 ? 1 : 0.635);
+  const slab = new THREE.Mesh(box, new THREE.MeshLambertMaterial({ map: tex }));
   slab.position.y = H / 2;
   g.add(slab);
   return g; // (its ironwork: trim.js doorIron)
