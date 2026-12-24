@@ -1,9 +1,7 @@
-// EPISODE 1'S NEW MUSIC AS DATA (design/MUSIC_PLAN.md, 2026-12-23): two place tunes, the Cantor's piece, and what each of the nine levels does with its
+// EPISODE 1'S NEW MUSIC AS DATA (design/MUSIC_PLAN.md, 2026-12-23): the place tunes, the Cantor's piece, and what each of the nine levels does with its
 // tune. Notes only; score.js turns them into events. Every tune here is original.
-//
-// What is new against the first eight themes: a phrase may give the length of each bar (`bars`), so a waltz can lose a beat; `style: 'waltz'` plays the
-// chords as bass, chord, chord; `morse` spells something on a far radio; `breath` is the air the Cantor takes before every ring; `phases` gives a boss's
-// piece a part for each part of the fight.
+// The first set was a waltz, a radio tune and a boss's piece, all played by the harbour's band; the owner kept the waltz (Lamplighter Hill) and heard "the
+// first song reworked" in the others. So a piece now brings its own drums, bass, moving strings and second melody.
 
 const LOW = 'cello';
 
@@ -186,177 +184,395 @@ const streets = {
   },
 };
 
-// THE TOWER (Signal House, the Bell Tower, the Lighthouse Cellar): one bell, and a voice on the radio that nearly makes a tune and never lands on the note
-// it wants. Between phrases somebody is sending a number. Battle: the tune finds its feet, and the number becomes the riff.
-const TOWER_CHORDS = {
-  B1: ['B2', 'D3', 'F#3'],
-  G1: ['G2', 'B2', 'D3'],
-  A1: ['A2', 'C#3', 'E3'],
-  E2: ['E3', 'G3', 'B3'],
-  'F#1': ['F#2', 'A#2', 'C#3'],
-  D2: ['D3', 'F#3', 'A3'],
-};
-const TOWER_TUNE = [
-  [['B4', 2], ['D5', 2]], // prettier-ignore
-  [['C#5', 2], [null, 1], ['B4', 1]], // prettier-ignore
-  [['B4', 1], ['A4', 1], ['G4', 2]], // prettier-ignore
-  [['A4', 4]],
-  [['B4', 2], ['D5', 2]], // prettier-ignore
-  [['E5', 1], ['D5', 1], ['B4', 2]], // prettier-ignore
-  [['C#5', 2], ['A#4', 2]], // prettier-ignore
-  [['B4', 4]],
-];
-const TOWER_ROOTS = ['B1', 'B1', 'G1', 'A1', 'B1', 'E2', 'F#1', 'B1'];
-const TOWER_HIGH = [
-  [['D5', 3], ['B4', 1]], // prettier-ignore
-  [['C#5', 3], ['A4', 1]], // prettier-ignore
-  [['B4', 1], ['C#5', 1], ['D5', 2]], // prettier-ignore
-  [['F#5', 4]],
-  [['G5', 2], ['F#5', 1], ['D5', 1]], // prettier-ignore
-  [['F#5', 2], ['D5', 2]], // prettier-ignore
-  [['E5', 1], ['D5', 1], ['B4', 2]], // prettier-ignore
-  [['C#5', 2], ['A#4', 2]], // prettier-ignore
-];
-const TOWER_HIGH_ROOTS = ['G1', 'A1', 'B1', 'B1', 'G1', 'D2', 'E2', 'F#1'];
 // the number as a rhythm, short and long: 2, 1, 3
 const two = (n) => [[n, 0.5], [n, 0.5], [n, 1], [n, 1], [n, 1]], // prettier-ignore
   one = (n) => [[n, 0.5], [n, 1], [n, 1], [n, 1], [null, 0.5]], // prettier-ignore
   three = (n) => [[n, 0.5], [n, 0.5], [n, 0.5], [n, 1], [n, 1], [null, 0.5]]; // prettier-ignore
 
-const tower = {
-  name: 'tower',
+// ---- the second set (2026-12-23, after the owner heard the first): each piece has a band of its own (score.js: `drums`, `arp`, `lines`, `band`) ----
+/** bars from text: 'C4 .5 G4 1 - 2.5 | ...', a note and its beats, `-` for silence */
+const bars = (s) =>
+    s.split('|').map((bar) => {
+      const w = bar.trim().split(/\s+/),
+        out = [];
+      for (let i = 0; i < w.length; i += 2) out.push([w[i] === '-' ? null : w[i], Number(w[i + 1])]);
+      return out;
+    }),
+  tune = (s) => bars(s).flat(),
+  chords = (s) => s.split('|').map((c) => c.trim().split(/\s+/));
+
+// THE COUNT (Customs Hall, the Fishmarket): C minor over a broken beat. Three knocks on one note and a reach that falls back: one, two, three, and you.
+const COUNT_A =
+  'C4 .5 C4 .5 C4 .5 Ab4 1 G4 1.5 | C4 .5 C4 .5 C4 .5 F4 1 Eb4 1.5 | C4 .5 D4 .5 Eb4 .5 Bb4 1 Ab4 .5 G4 1 | D4 .5 Eb4 .5 B3 3 |' +
+  'C4 .5 C4 .5 C4 .5 C5 1 Bb4 1.5 | Ab4 .5 G4 .5 F4 .5 G4 1 Eb4 1.5 | F4 .5 Eb4 .5 Db4 .5 Ab4 1 F4 1.5 |';
+const COUNT_B = 'C5 3 Bb4 .5 Ab4 .5 | G4 3 Eb4 1 | Ab4 1.5 G4 .5 F4 1 C5 1 | B4 3 D5 1 | Eb5 3 D5 .5 C5 .5 | C5 2 Ab4 2 | Db5 2 Ab4 1 F4 1 | G4 3 - 1';
+const KNOCKS = ['Eb4', 'Bb3', 'C4', 'D4', 'G4', 'Eb4', 'F4', 'D4'].map((n) => `- 2.5 ${n} .5 ${n} .5 ${n} .5`).join('|');
+// (no G under the reach to A flat: the owner heard that rub as "the start is off")
+const COUNT_A_CHORDS = chords('C2 Eb3 C4 Eb4 | Ab1 Ab3 C4 Eb4 | F2 Ab3 C4 Eb4 | G2 F3 B3 D4 | Bb1 G3 C4 Eb4 | Ab1 Ab3 C4 Eb4 | Db2 F3 Ab3 Db4 | C2 G3 C4 Eb4');
+const COUNT_B_CHORDS = chords('Ab1 Ab3 C4 Eb4 | G2 G3 Bb3 Eb4 | F2 Ab3 C4 F4 | G2 G3 B3 D4 | C2 G3 C4 Eb4 | Ab1 Ab3 C4 Eb4 | Db2 F3 Ab3 Db4 | G2 F3 B3 D4');
+const count = {
+  name: 'count',
   calm: {
-    bpm: 50,
+    bpm: 100,
     meter: 4,
-    bell: 'B2',
-    bellGain: 0.13,
-    voices: { mel: 'radio', pad: 'harmonium', melGain: 0.21, padGain: 1 },
+    bell: null,
+    voices: { mel: 'piano', pad: 'strings', melGain: 0.2, padGain: 0.55 },
     phrases: [
       {
-        mel: [['B3', 2], [null, 0.5], ['D4', 1.5], ['C#4', 2], [null, 2], ['B3', 1], ['A3', 1], ['F#3', 2], [null, 1], ['A3', 3]], // prettier-ignore
-        chords: [
-          ['B1', 'F#2', 'B2', 'D3'],
-          ['F#2', 'C#3', 'F#3', 'A3'],
-          ['G2', 'D3', 'G3', 'B3'],
-          ['A2', 'E3', 'A3', 'C#4'],
+        mel: tune(COUNT_A + 'D4 .5 B3 .5 C4 3'),
+        chords: COUNT_A_CHORDS,
+        drums: { kick: 'x.....x..x......', snap: '....x.......x...', hat: '..o...o...o...o.', stamp: '..............o.' },
+        bass: 'x.....x..x....o.',
+      },
+      {
+        mel: tune(COUNT_B),
+        chords: COUNT_B_CHORDS,
+        voices: { mel: 'strings', melGain: 0.1 },
+        lines: [{ voice: 'piano', gain: 0.13, pan: -0.35, mel: tune(KNOCKS) }],
+        drums: { kick: 'x.....x..x......', snap: '....x.......x..o', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'x.....x..x..x...',
+      },
+      {
+        // the whole hall hums it
+        mel: tune(COUNT_A + 'D4 .5 B3 .5 C4 3'),
+        chords: COUNT_A_CHORDS,
+        lines: [
+          {
+            voice: 'monks',
+            gain: 0.075,
+            pan: 0.2,
+            mel: tune(
+              COUNT_A.replace(/4 /g, '3 ')
+                .replace(/5 (?=1)/g, '4 ')
+                .replace('B3 3', 'B2 3') + 'D3 .5 B2 .5 C3 3',
+            ),
+          },
+          { voice: 'strings', gain: 0.05, pan: -0.3, mel: tune('Eb4 4 | Ab4 4 | Ab4 2 C5 2 | D5 2 B4 2 | Eb5 4 | C5 4 | Db5 2 Ab4 2 | G4 4') },
         ],
-        rest: 5,
+        drums: { kick: 'x.....x..x....x.', snap: '....x..o....x..o', hat: 'o.o.o.o.o.o.o.oo', clank: '..........o.....' },
+        bass: 'x.x...x..x..x...',
+        rest: 2,
+      },
+      {
+        // the works behind the wall
+        mel: tune('C3 1.5 Db3 .5 C3 2 | F3 1.5 Eb3 .5 Db3 2 | C3 1.5 Bb2 .5 Ab2 2 | B2 3 - 1'),
+        chords: chords('C2 G2 C3 Eb3 | Db2 Ab2 Db3 F3 | Ab1 Eb3 Ab3 C4 | G1 D3 F3 B3'),
+        voices: { mel: 'cello', melGain: 0.15 },
+        lines: [{ voice: 'piano', gain: 0.1, pan: -0.5, mel: tune('- 2.5 C5 .5 C5 .5 C5 .5 | - 4 | - 2.5 C5 .5 C5 .5 C5 .5 | - 4') }],
+        drums: { kick: 'x.....x.........', clank: '....x.......o...', grind: '........o.......' },
+        rest: 0,
+      },
+      {
+        // two bars of the beat alone: it walks in before the tune does
+        mel: [[null, 8]],
+        chords: chords('C2 Eb3 C4 | C2 Eb3 C4'),
+        drums: { kick: 'x.....x..x......', snap: '....x.......x...', hat: '..o...o...o...o.', stamp: '..............o.' },
+        bass: 'x.....x..x....o.',
+        rest: 0,
+      },
+    ],
+    order: [4, 0, 1, 2, 3, 1, 2],
+    rest: 0,
+  },
+  battle: {
+    bpm: 140,
+    meter: 4,
+    roots: [
+      ...['C2', 'Ab1', 'F1', 'G1', 'C2', 'Ab1', 'Db2', 'G1'],
+      ...['Ab1', 'Eb2', 'F1', 'G1', 'C2', 'Ab1', 'Db2', 'G1'],
+      ...['C2', 'C2', 'Db2', 'Db2', 'C2', 'C2', 'Ab1', 'G1'],
+    ],
+    chords: {
+      C2: ['C3', 'Eb3', 'G3'],
+      Ab1: ['Ab2', 'C3', 'Eb3'],
+      F1: ['F2', 'Ab2', 'C3'],
+      G1: ['G2', 'B2', 'D3'],
+      Db2: ['Db3', 'F3', 'Ab3'],
+      Eb2: ['Eb3', 'G3', 'Bb3'],
+    },
+    lead: [
+      ...bars(COUNT_A + 'G4 .5 F4 .5 D4 .5 B3 2.5'),
+      ...bars(COUNT_B),
+      ...bars(
+        'C5 .5 C5 .5 C5 .5 - 1 G4 .5 Ab4 .5 B4 .5 | C5 .5 C5 .5 C5 .5 - 2.5 | Db5 .5 Db5 .5 Db5 .5 - 1 Ab4 .5 Bb4 .5 C5 .5 | Db5 .5 Db5 .5 Db5 .5 - 2.5 |' +
+          'Eb5 .5 Eb5 .5 Eb5 .5 - 1 C5 .5 D5 .5 Eb5 .5 | G5 .5 G5 .5 G5 .5 - 2.5 | Ab5 1.5 G5 .5 F5 1 Eb5 1 | D5 2 B4 2',
+      ),
+    ],
+    band: [
+      {
+        lead: 'rust',
+        gain: 0.17,
+        double: ['strings', 1, 0.05],
+        stabs: 'x.x.x...........',
+        drums: { kick: 'X.....x..xX.....', snap: '....X..o....X..o', hat: 'x.o.x.o.x.o.x.o.', clank: '..............x.' },
+        bass: 'X.x.X.xX.x.xX.x.',
+      },
+      {
+        lead: 'strings',
+        gain: 0.12,
+        double: ['choir', 0, 0.05],
+        arp: ['spicc', '0321032103210321', 0.05],
+        drums: { kick: 'X.......x.x.....', snap: '........X.......', taiko: 'x.....x.......xx', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'X...x...X...x...',
+      },
+      {
+        lead: 'rust',
+        gain: 0.17,
+        double: ['brass', 0, 0.05],
+        stabs: 'x.x.x...........',
+        drums: { kick: 'X.X.X.....x..x..', snap: '........X.....x.', clank: '......x.......x.', taiko: 'x.x.x...........' },
+        bass: 'X.X.X.....X.X.X.',
+      },
+    ],
+    bell: 'C2',
+    killBell: 'G2',
+    ringBell: 'C3',
+    clear: ['C2', 'G2', 'C3', 'Eb3', 'G3'],
+  },
+};
+
+// THE SIGNAL (Signal House, the Lighthouse Cellar): E minor, always moving. A call that leaps a fifth and is answered a step higher each time; it starts
+// low on a cello, a woman's voice takes it up, and then the strings have it. The number is still being sent underneath.
+const SIGNAL_A =
+  'E4 1 B4 2 A4 .5 G4 .5 | A4 1 F#4 1 D4 2 | G4 1 D5 2 C5 .5 B4 .5 | A4 3 B4 1 | C5 1.5 B4 .5 A4 1 G4 1 | F#4 1 G4 1 A4 2 | B4 1.5 G4 .5 E4 2 | F#4 1 D#4 3';
+const SIGNAL_B = 'C5 2 E5 2 | B4 3 G4 1 | C5 1 A4 1 F4 2 | F#4 3 B4 1 | C5 2 E5 1 G5 1 | F#5 2 D5 2 | E5 4 | E5 2 - 2';
+const SIGNAL_A_CHORDS = chords('E2 E3 G3 B3 | D2 F#3 A3 D4 | G2 G3 B3 D4 | A2 E3 A3 E4 | C2 E3 G3 C4 | D2 F#3 A3 D4 | E2 E3 G3 B3 | B1 F#3 A3 D#4');
+const SIGNAL_B_CHORDS = chords('A2 E3 A3 C4 | G2 E3 G3 B3 | F2 F3 A3 C4 | B1 F#3 A3 D#4 | C2 E3 G3 C4 | D2 F#3 A3 D4 | E2 E3 G#3 B3 | E2 E3 G#3 B3');
+const TURN = ['pluck', '1.2.3.1.2.3.2.3.', 0.12];
+const signal = {
+  name: 'signal',
+  calm: {
+    bpm: 112,
+    meter: 4,
+    bell: null,
+    voices: { mel: 'voice', pad: 'strings', melGain: 0.13, padGain: 0.5 },
+    phrases: [
+      {
+        // low, on a cello (it was the radio: too shrill for the owner, and rightly)
+        mel: tune(SIGNAL_A.replace(/([A-G]#?)(\d)/g, (_, n, o) => n + (o - 1))),
+        chords: SIGNAL_A_CHORDS,
+        voices: { mel: 'cello', melGain: 0.17 },
+        arp: TURN,
+        drums: { taiko: 'x.....o...o.....' },
+        bass: 'x.....x...x.....',
+      },
+      {
+        mel: tune(SIGNAL_B),
+        chords: SIGNAL_B_CHORDS,
+        arp: TURN,
+        lines: [{ voice: 'cello', gain: 0.09, pan: -0.3, mel: tune('A3 4 | G3 4 | F3 4 | F#3 2 A3 2 | G3 4 | A3 2 F#3 2 | G#3 4 | B3 4') }],
+        drums: { taiko: 'x.....o...o.....', hat: '..o...o...o...o.' },
+        bass: 'x.....x...x.....',
+      },
+      {
+        // the strings have it
+        mel: tune(SIGNAL_A),
+        chords: SIGNAL_A_CHORDS,
+        voices: { mel: 'strings', melGain: 0.12 },
+        arp: ['spicc', '1.2.3.1.2.3.2.3.', 0.07],
+        lines: [
+          { voice: 'horn', gain: 0.07, pan: -0.3, mel: tune('B3 4 | A3 4 | B3 2 D4 2 | C4 4 | E4 4 | D4 2 C4 2 | B3 4 | A3 2 B3 2') },
+          { voice: 'voice', gain: 0.05, pan: 0.4, mel: tune('- 4 | - 4 | - 4 | E5 4 | G5 4 | F#5 4 | E5 4 | D#5 4') },
+        ],
+        drums: { taiko: 'x..x..x...x.x...', hat: 'o.o.o.o.o.o.o.o.', snare: '............o.oo' },
+        bass: 'x..x..x...x.x...',
       },
       {
         // nobody speaks; the number is sent
         mel: [[null, 16]],
-        morse: { at: 2.5, text: '213' },
-        chords: [
-          ['B1', 'F#2', 'B2', 'F#3'],
-          ['B1', 'F#2', 'B2', 'D3'],
-          ['G2', 'D3', 'G3', 'B3'],
-          ['B1', 'F#2', 'B2', 'D3'],
-        ],
-        rest: 2,
-      },
-      {
-        mel: [['F#4', 1.5], ['E4', 0.5], ['D4', 2], ['C#4', 1], [null, 1], ['D4', 2], ['E4', 2], ['C#4', 1], [null, 1], ['B3', 1], ['C#4', 3]], // prettier-ignore
-        chords: [
-          ['B1', 'F#2', 'B2', 'D3'],
-          ['G2', 'D3', 'G3', 'B3'],
-          ['A2', 'E3', 'A3', 'C#4'],
-          ['F#2', 'C#3', 'F#3', 'A#3'],
-        ],
-        rest: 5,
-      },
-      {
-        // under the floor
-        mel: [['B2', 3], ['C#3', 1], ['D3', 2], ['A2', 2], ['G2', 3], ['A2', 1], ['F#2', 4]], // prettier-ignore
-        chords: [
-          ['B1', 'F#2', 'B2', 'D3'],
-          ['D2', 'A2', 'D3', 'F#3'],
-          ['G1', 'D2', 'G2', 'B2'],
-          ['F#2', 'C#3', 'F#3', 'A#3'],
-        ],
-        voices: { mel: LOW, melGain: 0.14 },
-        rest: 4,
-      },
-      {
-        // for a moment the harbour's hymn comes through, and is lost
-        mel: [['B3', 1], ['D4', 1], ['F#4', 1], ['E4', 1.5], ['D4', 0.5], ['C#4', 1], [null, 10]], // prettier-ignore
-        static: [6, 6.4, 7.5, 9, 9.3, 12],
-        chords: [
-          ['B1', 'F#2', 'B2', 'D3'],
-          ['E2', 'B2', 'E3', 'G3'],
-          ['B1', 'F#2', 'B2', 'F#3'],
-          ['B1', 'F#2', 'B2', 'F#3'],
-        ],
-        rest: 3,
+        morse: { at: 1, text: '213' },
+        chords: chords('E2 E3 G3 B3 | C2 E3 G3 C4 | A2 E3 A3 C4 | B1 F#3 A3 B3'),
+        arp: TURN,
+        drums: { taiko: 'x.....o.........', clank: '............o...' },
       },
     ],
-    order: [0, 1, 3, 2, 4, 1, 0, 3, 2],
-    rest: 4,
+    order: [0, 1, 2, 3, 0, 1, 2, 3],
+    rest: 0,
   },
   battle: {
-    bpm: 128,
+    bpm: 154,
     meter: 4,
-    roots: [...TOWER_ROOTS, ...TOWER_HIGH_ROOTS, ...['B1', 'G1', 'F#1', 'B1', 'B1', 'G1', 'F#1', 'B1']],
-    chords: TOWER_CHORDS,
-    lead: [...TOWER_TUNE, ...TOWER_HIGH, two('B4'), one('D5'), three('C#5'), [['B4', 4]], two('D5'), one('B4'), three('A#4'), [['B4', 4]]],
-    bell: 'B2',
-    killBell: 'F#2',
-    ringBell: 'B2',
-    clear: ['B1', 'F#2', 'B2', 'D3', 'F#3'],
+    roots: [
+      ...['E2', 'D2', 'G1', 'A1', 'C2', 'D2', 'E2', 'B1'],
+      ...['A1', 'E2', 'F1', 'B1', 'C2', 'D2', 'E1', 'E1'],
+      ...['E2', 'C2', 'A1', 'B1', 'E2', 'G1', 'F1', 'B1'],
+    ],
+    chords: {
+      E2: ['E3', 'G3', 'B3'],
+      D2: ['D3', 'F#3', 'A3'],
+      G1: ['G2', 'B2', 'D3'],
+      A1: ['A2', 'C3', 'E3'],
+      C2: ['C3', 'E3', 'G3'],
+      B1: ['B2', 'D#3', 'F#3'],
+      F1: ['F2', 'A2', 'C3'],
+      E1: ['E2', 'G#2', 'B2'],
+    },
+    lead: [...bars(SIGNAL_A), ...bars(SIGNAL_B), two('E5'), one('E5'), three('E5'), [['D#5', 4]], two('G5'), one('G5'), three('A5'), [['F#5', 4]]], // prettier-ignore
+    band: [
+      {
+        lead: 'strings',
+        gain: 0.13,
+        double: ['horn', -1, 0.08],
+        arp: ['spicc', '0340340340340343', 0.07],
+        drums: { taiko: 'X..x..x.X..x..x.', snare: '....x..o....x.oo', hat: 'x.x.x.x.x.x.x.x.' },
+        bass: 'X..x..x.X..x..x.',
+      },
+      {
+        lead: 'voice',
+        gain: 0.14,
+        double: ['strings', -1, 0.07],
+        arp: ['spicc', '0123432101234321', 0.06],
+        drums: { taiko: 'X.....x...x.....', snare: '........x.......', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'X.......x...x...',
+      },
+      {
+        lead: 'brass',
+        gain: 0.075,
+        double: ['strings', 0, 0.07],
+        arp: ['spicc', '0000300030003003', 0.08],
+        stabs: 'x.......x.......',
+        drums: { taiko: 'X.x.X..xX.x.X.xx', snare: '....X.......X.xx', clank: 'x.......x.......' },
+        bass: 'X.xxX.xxX.xxX.xx',
+      },
+    ],
+    bell: 'E2',
+    killBell: 'B1',
+    ringBell: 'E3',
+    clear: ['E2', 'B2', 'E3', 'G#3', 'B3'],
   },
 };
 
-// THE CANTOR (the boss of the Bell Tower): the tower's tune taken over by a choir that breathes in before every ring. It sings alone and slowly; at half
-// health the tower's own tune breaks in over it; near the end there is only the number, counted at the player.
+// THE CHANT (the Bell Tower; the Cantor's own fight): men's voices in one line, F minor with its second note flattened until it hurts, and no hurry to
+// explain itself. Then harmony under it, then women's voices over it. It ends on the major chord every time, which is worse.
+const CHANT =
+  'C4 2 Db4 .5 C4 .5 Bb3 1 | C4 1 Ab3 1 F3 2 | Ab3 1 Bb3 1 C4 1 Eb4 1 | Db4 1 C4 3 | F4 2 Eb4 .5 Db4 .5 C4 1 | Db4 1 Bb3 1 Gb3 2 | Gb3 1 Ab3 .5 Gb3 .5 Eb3 2 | F3 4';
+const DESCANT = 'Ab4 4 | F4 2 Ab4 2 | C5 4 | C5 2 Ab4 2 | Db5 3 C5 1 | Bb4 4 | Bb4 2 Gb4 2 | A4 4';
+const CHANT_CHORDS = chords('F2 C3 F3 Ab3 | Db2 F3 Ab3 C4 | Ab1 Eb3 Ab3 C4 | F2 C3 F3 Ab3 | Bb1 F3 Bb3 Db4 | Gb2 Gb3 Bb3 Db4 | Eb2 Gb3 Bb3 Eb4 | F2 C3 F3 A3');
+const FALL = 'C5 3 Db5 1 | Db5 2 Bb4 2 | C5 3 Eb5 1 | Db5 4 | F5 3 Eb5 1 | Gb5 2 Eb5 2 | E5 4 | F5 4';
+const RISE =
+  'F5 3 Eb5 1 | C5 4 | Db5 3 C5 1 | Ab4 4 | Bb4 2 Db5 2 | F5 2 Ab5 2 | Gb5 3 F5 1 | E5 4 |' +
+  'F5 2 Ab5 2 | Eb5 3 C5 1 | Db5 2 F5 2 | C5 4 | Gb5 2 F5 1 Eb5 1 | F5 2 Ab5 2 | Bb5 2 Ab5 1 Gb5 1 | G5 2 E5 2';
+const TOLL = ['F5', 'Gb5', 'Ab5', 'Bb5'].map((n) => `${n} .5 ${n} .5 ${n} .5 - 2.5`).join('|') + '| C5 3 Db5 1 | Eb5 2 C5 2 | Db5 2 Bb4 2 | E5 4';
+const RISE_ROOTS = ['Db2', 'Ab1', 'Bb1', 'F2', 'Gb1', 'Db2', 'Eb2', 'C2'];
+const PULSE = ['spicc', '0030030030030303', 0.07];
+const chantBattle = {
+  bpm: 144,
+  meter: 4,
+  breath: 8,
+  roots: [
+    ...['F2', 'Db2', 'Ab1', 'F2', 'Bb1', 'Gb1', 'Eb2', 'F2'],
+    ...['F2', 'Gb1', 'F2', 'Gb1', 'Db2', 'Eb2', 'C2', 'F2'],
+    ...RISE_ROOTS,
+    ...RISE_ROOTS,
+    ...['F2', 'Gb1', 'Db2', 'Gb1', 'F2', 'Ab1', 'Gb1', 'C2'],
+  ],
+  chords: {
+    F2: ['F3', 'Ab3', 'C4'],
+    Db2: ['Db3', 'F3', 'Ab3'],
+    Ab1: ['Ab2', 'C3', 'Eb3'],
+    Bb1: ['Bb2', 'Db3', 'F3'],
+    Gb1: ['Gb2', 'Bb2', 'Db3'],
+    Eb2: ['Eb3', 'Gb3', 'Bb3'],
+    C2: ['C3', 'E3', 'G3'],
+  },
+  lead: [...bars(CHANT), ...bars(FALL), ...bars(RISE), ...bars(TOLL)],
+  band: [
+    {
+      lead: 'monks',
+      gain: 0.17,
+      double: ['monks', -1, 0.09],
+      arp: PULSE,
+      drums: { taiko: 'X.....X...x.x...', clank: '........x.......' },
+      bass: 'X.....X...x.....',
+    },
+    {
+      lead: 'choir',
+      gain: 0.14,
+      double: ['monks', -1, 0.12],
+      arp: PULSE,
+      stabs: 'x.....x.........',
+      drums: { taiko: 'X..x..X...x.x.xx', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.' },
+      bass: 'X..x..X...x.x...',
+    },
+    {
+      lead: 'strings',
+      gain: 0.14,
+      double: ['voice', 0, 0.07],
+      arp: ['spicc', '0123432101234321', 0.06],
+      drums: { taiko: 'X.....x...x...x.', snare: '....x.......x..o', hat: 'x.o.x.o.x.o.x.o.' },
+      bass: 'X.x.X.x.X.x.X.x.',
+    },
+    {
+      lead: 'strings',
+      gain: 0.14,
+      double: ['choir', 0, 0.09],
+      arp: ['spicc', '0340340340340343', 0.07],
+      drums: { taiko: 'X..x..x.X..x..x.', snare: '....X.......X.oo', hat: 'x.x.x.x.x.x.x.x.' },
+      bass: 'X.xxX.xxX.xxX.xx',
+    },
+    {
+      lead: 'choir',
+      gain: 0.16,
+      double: ['brass', 0, 0.06],
+      arp: ['spicc', '0000000000000000', 0.08],
+      stabs: 'x.x.x...........',
+      drums: { taiko: 'X.X.X...x.x.xxxx', snare: '........X.....x.', clank: 'x.x.x...........' },
+      bass: 'X.X.X...X.X.XXXX',
+    },
+  ],
+  bell: 'F1',
+  killBell: 'C2',
+  ringBell: 'F2',
+  clear: ['F1', 'C2', 'F2', 'A2', 'C3'],
+};
+const chant = {
+  name: 'chant',
+  calm: {
+    bpm: 80,
+    meter: 4,
+    bell: 'F2',
+    bellGain: 0.12,
+    voices: { mel: 'monks', pad: 'monks', melGain: 0.18, padGain: 0.7 },
+    phrases: [
+      { mel: tune(CHANT), chords: CHANT_CHORDS.map(() => ['F2', 'C3']), rest: 0 },
+      { mel: tune(CHANT), chords: CHANT_CHORDS, drums: { taiko: 'x.........o.....' }, rest: 0 },
+      {
+        mel: tune(CHANT),
+        chords: CHANT_CHORDS,
+        voices: { pad: 'strings', padGain: 0.9 },
+        lines: [{ voice: 'voice', gain: 0.1, pan: -0.25, mel: tune(DESCANT) }],
+        arp: ['spicc', '1.2.3.2.1.2.3.2.', 0.05],
+        drums: { taiko: 'x.....o...x.....' },
+        rest: 2,
+      },
+      {
+        // the women alone, and something scraping in the shaft
+        mel: tune('Ab4 3 Gb4 1 | F4 4 | Gb4 2 Eb4 2 | F4 4'),
+        chords: chords('Db2 Ab2 Db3 F3 | Bb1 F3 Bb3 Db4 | Eb2 Bb2 Eb3 Gb3 | F2 C3 F3 A3'),
+        voices: { mel: 'voice', pad: 'strings', melGain: 0.12, padGain: 0.7 },
+        drums: { grind: '........o.......' },
+        rest: 0,
+      },
+    ],
+    order: [0, 1, 2, 3, 1, 2, 3],
+    rest: 0,
+  },
+  battle: chantBattle,
+};
 const cantor = {
   name: 'cantor',
-  calm: tower.calm,
+  calm: chant.calm,
   battle: {
-    bpm: 116,
-    meter: 4,
-    voices: { lead: 'choir', leadGain: 0.13 },
-    breath: 4,
+    ...chantBattle,
     phases: [
       [0, 16],
       [16, 16],
       [32, 8],
     ],
-    roots: [
-      ...['B1', 'B1', 'A1', 'B1', 'B1', 'E2', 'F#1', 'B1'],
-      ...['B1', 'G1', 'F#1', 'B1', 'E2', 'D2', 'F#1', 'B1'],
-      ...TOWER_ROOTS,
-      ...TOWER_HIGH_ROOTS,
-      ...['B1', 'G1', 'F#1', 'B1', 'B1', 'G1', 'F#1', 'F#1'],
-    ],
-    chords: TOWER_CHORDS,
-    lead: [
-      [['B4', 4]],
-      [['D5', 4]],
-      [['C#5', 2], ['A4', 2]], // prettier-ignore
-      [['F#4', 3], [null, 1]], // prettier-ignore
-      [['B4', 4]],
-      [['E5', 4]],
-      [['D5', 1], ['C#5', 3]], // prettier-ignore
-      [['B4', 3], [null, 1]], // prettier-ignore
-      [['F#5', 4]],
-      [['D5', 2], ['B4', 2]], // prettier-ignore
-      [['C#5', 4]],
-      [['D5', 2], [null, 2]], // prettier-ignore
-      [['G4', 2], ['B4', 2]], // prettier-ignore
-      [['A4', 4]],
-      [['A#4', 4]],
-      [['B4', 3], [null, 1]], // prettier-ignore
-      ...TOWER_TUNE,
-      ...TOWER_HIGH,
-      ...[two('B4'), one('B4'), three('C#5'), two('D5'), two('F#5'), one('G5'), three('F#5'), [['A#5', 4]]],
-    ],
-    bell: 'B1',
-    killBell: 'F#2',
-    ringBell: 'B2',
-    clear: ['B1', 'F#2', 'B2', 'D3', 'F#3'],
   },
 };
 
-export const E1_THEMES = { streets, tower, cantor };
+export const E1_THEMES = { streets, count, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the
@@ -365,14 +581,14 @@ export const E1_THEMES = { streets, tower, cantor };
  */
 export const E1_LEVELS = {
   C1E1M01: { tune: 'harbour' },
-  C1E1M02: { tune: 'streets' },
-  C1E1M03: { tune: 'streets', key: 2, tempo: 1.1, lead: 'fiddle', from: 1 },
+  C1E1M02: { tune: 'count' },
+  C1E1M03: { tune: 'count', key: 2, tempo: 1.12, lead: 'fiddle', from: 1 },
   C1E1M04: { tune: 'streets', key: -5, tempo: 0.78, lead: 'glass', without: ['stamp'], from: 4 },
   C1E1M05: { tune: 'streets', key: -2, tempo: 0.9, lead: 'musicbox', from: 2 },
   C1E1M06: { tune: 'harbour', key: -3, tempo: 1.08, lead: 'reed', from: 3 },
-  C1E1M07: { tune: 'tower' },
-  C1E1M08: { tune: 'tower', key: -2, tempo: 0.9, lead: 'choir', without: ['morse'], from: 3, boss: { cantor: 'cantor' } },
-  C1E1S01: { tune: 'tower', key: 3, lead: 'musicbox', from: 4 },
+  C1E1M07: { tune: 'signal' },
+  C1E1M08: { tune: 'chant', boss: { cantor: 'cantor' } },
+  C1E1S01: { tune: 'signal', key: -3, tempo: 0.94, lead: 'horn', from: 3 },
 };
-/** false until the owner has listened to the sound files and said yes (design/MUSIC_PLAN.md, "Order of work"): the game plays the harbour's tune */
-export const E1_ON = false;
+/** the owner listened and said yes (2026-12-23); false = the whole episode plays the harbour's tune, as before */
+export const E1_ON = true;

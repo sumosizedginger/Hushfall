@@ -14,6 +14,7 @@ export const ROOM_OF_LOOK = {
   harbour: 'town',
   dusk: 'town',
   customs: 'town',
+  longroom: 'hall',
   moon: 'town',
   cellar: 'town',
   signal: 'town',

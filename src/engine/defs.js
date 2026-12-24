@@ -296,6 +296,15 @@ export const LOOKS = {
     // institutional: cold tubes, grey-green, drained // the lamps brighter, so its dark has highlights in it (it measured murky: dark on average AND a
     // narrow spread)
   },
+  // Customs Hall since version 5: the same drained grey-green rooms with the last sun coming in low from the harbour side
+  longroom: {
+    hemi: [0xb0b4c4, 0x2a2c3a, 1.7],
+    sun: [0xffb070, 1.7, [-14, 7, -4]],
+    lamp: 1.4,
+    exposure: 1,
+    grade: GR([0.88, 0.98, 1.06], [1.16, 1.02, 0.84], 1.06),
+    shade: { foot: 0.35, ao: 0.4, patch: 0.1 },
+  },
   moon: {
     hemi: [0x6c84b8, 0x181e34, 1.5],
     sun: [0x9cb4ff, 1.0, [7, 13, -9]],
@@ -1745,6 +1754,7 @@ export const SCENERY = {
   sign: {}, // a painted board hung from the ceiling: { text, back } (over head height: nothing to bump into)
   crane: {},
   gantry: {},
+  hoist: {}, // a rail under a high ceiling with a load on it (Customs Hall)
   arch: {},
   spire: {},
   rib: {},

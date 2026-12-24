@@ -45,7 +45,7 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 - [x] The stuck-monster fix `ff1ed55` is merged.
 
 ### Round 5: the rest of the game
-- [ ] **Level 2 (C1E1M02 Customs Hall)** to Marrow Quay's standard: light, props, smashing, and one signature idea of its own (GPT's: automated counting). Then level by level.
+- [ ] (rough version built 2026-12-23, PT-100, waits for the owner's play) **Level 2 (C1E1M02 Customs Hall)** to Marrow Quay's standard: light, props, smashing, and one signature idea of its own (GPT's: automated counting). Then level by level.
 - [x] **New bodies** for the last thirteen (2026-12-23). Any one the owner dislikes can go back: the old ones are in git, commit `3c8fe63`.
 - [ ] **Music:** a tune for every place, boss pieces, a version for each level. `design/MUSIC_PLAN.md`, Episode 1 first.
 - [ ] **Stacked floors** (walk over AND under): `design/STACKED_FLOORS_PLAN.md`, a feature of the engine (`design/ENGINE_PROJECT.md`), after the engine is separated. First real use: the catwalk on Marrow Quay's crane.

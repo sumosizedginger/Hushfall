@@ -143,6 +143,7 @@ export function compile(lv) {
     ...(lv.dev ? { dev: true } : {}),
     ...(lv.devEnding ? { devEnding: lv.devEnding } : {}),
     ...(lv.chimes ? { chimes: lv.chimes } : {}), // PT-038: the hand lantern and the chime phrases
+    ...(lv.smash ? { smash: true } : {}), // things break (src/engine/smash.js)
     ...(lv.training ? { training: true } : {}),
     ...(lv.range ? { range: true } : {}), // PT-016: the dev-only weapons range (see maps-dev/)
   };

@@ -31,7 +31,7 @@ export const TAR = Object.freeze({
   def: { splash: 4.4, splashDamage: 120, direct: 0, knock: 1.7, selfDamage: 0.42, burn: { r: 2, t: 4.5, dps: 10, max: 8 } },
 });
 
-const CRANES = ['crane', 'gantry'];
+const CRANES = ['crane', 'gantry', 'hoist'];
 const lists = new WeakMap();
 /** everything that hangs on a map: [{ key, kind, x, y (its middle), z, cable (top of the rope, cargo only), i }] */
 export function hungOf(map) {
@@ -43,7 +43,7 @@ export function hungOf(map) {
       if (p.kind !== 'lamp') return;
       const cx = Math.floor(p.x / map.cell),
         cz = Math.floor(p.z / map.cell);
-      l.push({ key: 'lamp:' + i, kind: 'lamp', i, x: p.x, y: map.ceilingAt(cx, cz) - HUNG.lamp.under, z: p.z });
+      l.push({ key: 'lamp:' + i, kind: 'lamp', i, x: p.x, y: map.ceilingAt(cx, cz) - HUNG.lamp.under - (p.wire ?? 0), z: p.z });
     });
     map.scenery.forEach((s, i) => {
       if (!CRANES.includes(s.kind) || !s.load) return;
@@ -179,6 +179,8 @@ export function fallErrors(map, s, tick) {
 export function toyErrors(src) {
   const bad = [];
   (src.entities ?? []).forEach((e, i) => {
+    // `wire`: so many metres of wire more under a high ceiling
+    if (e.wire != null && (e.kind !== 'lamp' || !(e.wire > 0 && e.wire <= 12))) bad.push(`entity ${i}: wire (metres, up to 12) is for a ceiling lamp`);
     if (e.volatile != null && (e.type !== 'prop' || e.kind !== 'barrel' || e.volatile !== true || e.supply || e.movable || !src.smash))
       bad.push(`entity ${i}: volatile: true is for a barrel without supplies, on a map with smash`);
     if (e.job != null && (e.type !== 'enemy' || !JOBS.includes(e.job))) bad.push(`entity ${i}: job must be one of ${JOBS.join(', ')}, on an enemy`);

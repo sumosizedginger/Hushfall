@@ -145,7 +145,7 @@ test('the score: notes, spectra and every event of the harbour theme are finite;
     T.battle.lead.every((bar) => bar.reduce((s, [, b]) => s + b, 0) === T.battle.meter),
     'every bar of the battle tune is exactly one bar long',
   );
-  assert.equal(THEMES[themeFor('C1E1M03')].name, E1_ON ? 'streets' : 'harbour');
+  assert.equal(THEMES[themeFor('C1E1M03')].name, E1_ON ? 'count' : 'harbour');
   assert.equal(themeFor('RANGE'), null);
   assert.equal(themeFor('C2M10'), 'deep');
   assert.equal(themeFor('C2M04'), 'threshold');
@@ -344,7 +344,7 @@ test('the real audio engine drives the real music on Marrow Quay without throwin
     a.update(w, 1 / 60, map);
   }
   assert.equal(a.musicFailed, undefined, 'the music never failed');
-  assert.equal(a.music.theme, 'harbour');
+  assert.equal(THEMES[a.music.theme].name, 'harbour');
   w.enemies.forEach((e, i) => {
     if (i < 4) {
       e.state = 'chase';

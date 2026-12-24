@@ -11,8 +11,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 ## Where it stands
 
 - **The public game is version 1.0.1** (`main`). Everything since is on branch `quay-bell`, which IS on GitHub as a backup. Push `quay-bell` freely; never push `main` without the owner's word, because the website publishes from it.
-- **The work is on Marrow Quay (C1E1M01) alone.** Level 2 starts only when the owner says Marrow Quay is finished.
-- **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure; after rounds 2 and 3, 1,949 of 1,954 with everything but this one then fixed and rerun**, C2M27 Fault Line (a bridge that can strand the player).
+- **The work is on level 2, Customs Hall (C1E1M02), since 2026-12-23 at the owner's word.** Version 5 is a rough version for them to play (PT-100). Marrow Quay version 20 still waits for their Easy play (PT-099).
+- **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure; after rounds 2 and 3, 1,949 of 1,954 with everything but this one then fixed and rerun**. The known failure was C2M27 Fault Line's bridge, fixed since (`54435a5`).
 - **The browser evidence is stale** (AGENT_VERIFIED 0 of 68) until one long regeneration, which needs the owner's named yes.
 - **The owner's last two full runs, on Easy:** 45 and 9 damage, both ending on full health and armour, about 60 frames a second. That was with luck deciding the loot; since round 1 only 8 marked crates drop anything. Watch whether Easy has its bite back.
 - **Newest (2026-12-23, night): Marrow Quay version 20 is built and NOT PLAYED:** the ferry ending, photo mode (F7), the stone dock, gulls and smoke, saves that keep broken things broken, sounds muffled by walls (PT-099). Next: the owner plays it on Easy and keeps or bins the ferry ride.

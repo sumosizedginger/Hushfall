@@ -18,11 +18,15 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { buildTree, gather, nodeTextures, tracer } from './dev/raytrace.mjs';
 
 const PASSES = process.argv.includes('--quick') ? 2 : 3;
+/** the files only one level's pieces come from */
+const OWN = { C1E1M02: ['src/render/works_customs.js', 'src/render/props_customs.js'] };
 /** what a map's light depends on: the map, the set pieces and this tool */
 export const lightHash = (id) =>
   createHash('sha256')
     .update(
-      ['maps/' + id + '.json', 'src/render/quayworks.js', 'src/render/props_quay.js', 'tools/bake-light.mjs'].map((f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).join('\n'),
+      ['maps/' + id + '.json', 'src/render/quayworks.js', 'src/render/props_quay.js', 'tools/bake-light.mjs', ...(OWN[id] ?? [])]
+        .map((f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'))
+        .join('\n'),
     )
     .digest('hex')
     .slice(0, 16);
@@ -96,9 +100,9 @@ async function main() {
     rays: quick ? 64 : 320,
     fine: quick ? 24 : 96,
     next: new Int32Array(new SharedArrayBuffer(4)),
-    prev: new Float32Array(new SharedArrayBuffer(L.nx * FIELD.ny * L.nz * 6 * 4)),
-    out: new Float32Array(new SharedArrayBuffer(L.nx * FIELD.ny * L.nz * 6 * 4)),
-    ok: new Uint8Array(new SharedArrayBuffer(L.nx * FIELD.ny * L.nz)),
+    prev: new Float32Array(new SharedArrayBuffer(L.nx * L.ny * L.nz * 6 * 4)),
+    out: new Float32Array(new SharedArrayBuffer(L.nx * L.ny * L.nz * 6 * 4)),
+    ok: new Uint8Array(new SharedArrayBuffer(L.nx * L.ny * L.nz)),
     floor: new Float32Array(new SharedArrayBuffer(L.fx * L.fz * 3 * 4)),
   };
   console.log(`${id}: ${tris.N.length / 3} triangles, ${lamps.length} lamps, ${shared.windows.length} windows, ${jobs} workers`);
@@ -123,7 +127,7 @@ async function main() {
     console.log(`bounce ${i + 1}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
   await pass('floor');
-  const png = write(shared);
+  const png = write(shared, map);
   fs.writeFileSync(`assets/baked/light_${id}.png`, png);
   const f = 'assets/baked/light.json',
     all = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
@@ -135,7 +139,7 @@ async function main() {
 /** points inside a wall take the light of their free neighbours, so a surface never reads the dark of the wall behind it */
 function settle({ L, out, ok }) {
   const { nx, nz } = L,
-    ny = FIELD.ny,
+    ny = L.ny,
     at = (x, y, z) => (z * ny + y) * nx + x;
   let good = Uint8Array.from(ok);
   for (let r = 0; r < 3; r++) {
@@ -170,28 +174,46 @@ function settle({ L, out, ok }) {
   }
 }
 
-function write({ L, out, floor, grid, S, w }) {
+/** nobody reads the light more than a metre over a roof: does this point lie there? */
+function overRoof(map, L, x, y, z) {
+  let top = 0;
+  for (const a of [-1, 0, 1])
+    for (const b of [-1, 0, 1]) {
+      const cx = Math.floor((x * FIELD.step + a) / map.cell),
+        cz = Math.floor((z * FIELD.step + b) / map.cell);
+      if (cx < 0 || cz < 0 || cx >= map.w || cz >= map.h || map.kind(cx, cz) === 'wall') continue;
+      top = Math.max(top, map.kind(cx, cz) === 'floor' ? map.ceilingAt(cx, cz) : 99);
+    }
+  return y * FIELD.step > top + 0.8;
+}
+
+function write({ L, out, floor, grid, S, w }, map) {
+  // a tall level has twice the layers: a coarser direction, one step in two of light, and nothing at all over the low roofs, or it is too big for the web
+  const tall = L.ny > FIELD.ny,
+    fine = tall ? 8 : 2,
+    dim = tall ? 2 : 1;
   const img = new PNG({ width: L.width, height: L.height }),
     enc = (e) => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, e) / FIELD.max))),
     put = (x, y, c) => img.data.set([...c, 255], (y * L.width + x) * 4);
   for (let i = 3; i < img.data.length; i += 4) img.data[i] = 255;
   for (let z = 0; z < L.nz; z++)
-    for (let y = 0; y < FIELD.ny; y++)
+    for (let y = 0; y < L.ny; y++)
       for (let x = 0; x < L.nx; x++) {
-        const o = ((z * FIELD.ny + y) * L.nx + x) * 6,
+        const o = ((z * L.ny + y) * L.nx + x) * 6,
           px = (y % FIELD.cols) * L.nx + x,
           py = Math.floor(y / FIELD.cols) * L.nz + z,
           s = [3, 4, 5].map((k) => out[o + k]),
-          l = Math.max(1, Math.hypot(...s));
+          l = Math.max(1, Math.hypot(...s)),
+          dead = tall && overRoof(map, L, x, y, z);
         put(
           px,
           py,
-          [0, 1, 2].map((k) => enc(out[o + k])),
+          [0, 1, 2].map((k) => (dead ? 0 : Math.min(255, Math.round(enc(out[o + k]) / dim) * dim))),
         );
         put(
           px,
           L.vol + py,
-          s.map((v) => Math.round((v / l) * 63.5 + 63.5) * 2),
+          s.map((v) => (dead ? 128 : Math.min(255, Math.round(((v / l) * 127 + 127) / fine) * fine))),
         ); // (seven bits are plenty for a direction, and pack better)
       }
   // the ground, its noise taken out without softening the shadows' edges, and walls filled in from the floor beside them
@@ -223,7 +245,7 @@ function work(D) {
   const { L, S, w: MW, h: MH, grid, height, tris, lamps, windows, beam, sky, sun, prev, out, ok, floor } = D,
     { N, A, E } = tris,
     hit = tracer(D.tree),
-    ny = FIELD.ny,
+    ny = L.ny,
     { nx, nz } = L;
   let seed = 1;
   const rnd = () => {
@@ -263,7 +285,7 @@ function work(D) {
     for (const W of windows) {
       const v = [W.p[0] - p[0], W.p[1] - p[1], W.p[2] - p[2]],
         far = Math.hypot(...v);
-      if (far > 16 || v[0] * W.n[0] + v[2] * W.n[2] >= -0.05) continue;
+      if (far > W.far || v[0] * W.n[0] + v[2] * W.n[2] >= -0.05) continue;
       // the sun through the panes
       const q = W.dir.map((x) => -x),
         f = face(q);
@@ -347,6 +369,15 @@ function work(D) {
   function probes(z) {
     for (let x = 0; x < nx; x++) {
       const cell = grid[Math.floor((z * FIELD.step) / S) * MW + Math.floor((x * FIELD.step) / S)];
+      // (inside a block of wall nobody reads the light)
+      const wx = Math.floor((x * FIELD.step) / S),
+        wz = Math.floor((z * FIELD.step) / S);
+      let deep = cell === 0;
+      for (let a = -1; a <= 1 && deep; a++) for (let b = -1; b <= 1 && deep; b++) deep = (grid[(wz + b) * MW + wx + a] ?? 0) === 0;
+      if (deep) {
+        for (let y = 0; y < ny; y++) (out.fill(0, ((z * ny + y) * nx + x) * 6, ((z * ny + y) * nx + x) * 6 + 6), (ok[(z * ny + y) * nx + x] = 0));
+        continue;
+      }
       for (let y = 0; y < ny; y++) {
         const i = (z * ny + y) * nx + x,
           p = [(x + 0.5) * FIELD.step, (y + 0.5) * FIELD.step, (z + 0.5) * FIELD.step],

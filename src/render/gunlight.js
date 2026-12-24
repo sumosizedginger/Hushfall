@@ -12,6 +12,7 @@ import { LOOKS } from '../engine/defs.js';
 export const GUN_LIGHT = {
   dusk: 0.64,
   customs: 1.05,
+  longroom: 1.05,
   moon: 0.95,
   cradle: 0.94,
   steppe: 1.19,

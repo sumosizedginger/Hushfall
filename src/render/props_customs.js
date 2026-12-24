@@ -1,0 +1,303 @@
+// THE CUSTOMS HOUSE'S OWN PROPS AND SET PIECES (2026-12-23, level 2): the clerks' desks, the archive's racking, the columns of the Long Room, the positions
+// under the gallery, the numbers people were stood on, the bells in the roof, the front of the building. All painted by vertex with props_quay.js's kit, so a
+// piece is one mesh for each of its few materials. Drawn only: sizes are the simulation's (defs.js PROPS).
+import * as THREE from 'three';
+import { Kit, chance } from './props_quay.js';
+import { lettering } from './models_quay.js';
+import { bas, lam } from './models.js';
+
+const BRASS = 0xc8923a,
+  IRON = 0x2e3236,
+  INK = 0x17131a,
+  PAPER = 0xe8dcb8,
+  OAK = [1.15, 0.92, 0.7];
+const oak = (k) => () => OAK.map((v) => v * k);
+const tint = (hex, k) => () => new THREE.Color(hex).multiplyScalar(k).toArray();
+const foot = (x, y) => 0.6 + 0.4 * Math.min(1, Math.max(0, y / 0.5));
+
+/** a clerk's desk, 1.5 m of it, its clerk's side at -z: panelled front, a sloped top, the ledger open, stamps, a shaded lamp on one in three */
+export function customsDesk(tex, seed = 0) {
+  const k = new Kit(tex);
+  k.shade = foot;
+  k.box('wood', 1.46, 0.76, 0.06, oak(0.9), [0, 0.42, 0.4]);
+  for (const x of [-0.48, 0, 0.48]) {
+    k.box('wood', 0.4, 0.56, 0.03, oak(1.35), [x, 0.43, 0.44]);
+    k.box('wood', 0.3, 0.44, 0.03, oak(0.8), [x, 0.43, 0.455]);
+  }
+  k.box('wood', 1.54, 0.1, 0.1, oak(0.55), [0, 0.05, 0.42]);
+  for (const s of [-1, 1]) {
+    k.box('wood', 0.34, 0.78, 0.74, oak(0.95), [s * 0.56, 0.4, 0.02]);
+    for (let i = 0; i < 3; i++) {
+      k.box('wood', 0.28, 0.2, 0.03, oak(1.4), [s * 0.56, 0.18 + i * 0.24, -0.36]);
+      k.box('plain', 0.08, 0.025, 0.03, BRASS, [s * 0.56, 0.18 + i * 0.24, -0.385]);
+    }
+  }
+  k.box('wood', 1.6, 0.06, 0.96, oak(1.6), [0, 0.83, 0]);
+  k.box('plain', 1.3, 0.008, 0.62, 0x2c4a3c, [0, 0.866, -0.06]); // the baize
+  k.box('wood', 1.56, 0.12, 0.05, oak(1.2), [0, 0.91, 0.44]);
+  // the ledger, its two pages and what was written on them
+  const a = (chance(seed, 1) - 0.5) * 0.4;
+  k.place([-0.18 + 0.2 * chance(seed, 2), 0.875, -0.08], [0, a, 0]);
+  k.box('plain', 0.62, 0.02, 0.42, 0x5a2420, [0, 0.01, 0]);
+  for (const s of [-1, 1]) {
+    k.box('plain', 0.28, 0.03, 0.38, PAPER, [s * 0.146, 0.034, 0], [0, 0, s * 0.05]);
+    for (let i = 0; i < 6; i++) k.box('plain', 0.1 + 0.12 * chance(seed + i, s), 0.004, 0.012, INK, [s * 0.146, 0.055, -0.13 + i * 0.05], [0, 0, s * 0.05]);
+  }
+  k.place([0.5, 0.87, -0.1]);
+  if (seed % 3 === 0) {
+    // a lamp with a green glass shade: a glimmer, no light of its own
+    k.add('plain', new THREE.CylinderGeometry(0.09, 0.11, 0.03, 12), BRASS, [0, 0.015, 0]);
+    k.bar('plain', [0, 0.02, 0], [0, 0.34, 0], 0.022, BRASS);
+    k.add('glow', new THREE.CylinderGeometry(0.06, 0.15, 0.11, 10, 1, true), 0x3f9a5c, [0, 0.38, 0], [0, 0, 0], [1.3, 1, 0.8]);
+  } else {
+    for (let i = 0; i < 3; i++) {
+      k.add('plain', new THREE.CylinderGeometry(0.03, 0.035, 0.05, 8), [0x8a1a14, 0x1a1a22, BRASS][i], [i * 0.1 - 0.1, 0.025, 0.05 * (i % 2)]);
+      k.add('wood', new THREE.CylinderGeometry(0.014, 0.022, 0.1, 6), oak(0.8), [i * 0.1 - 0.1, 0.1, 0.05 * (i % 2)]);
+    }
+    for (let i = 0; i < 5; i++)
+      k.box('plain', 0.24, 0.012, 0.32, tint(PAPER, 0.8 + 0.2 * chance(seed, i)), [0, 0.008 + i * 0.013, -0.24], [0, chance(i, seed) * 0.5, 0]);
+  }
+  k.place();
+  return k.group();
+}
+
+/** a bay of the archive, 1.3 m by 2.3: iron uprights, five boards, every person filed. Its front is +z; the back is slatted. `goods` = the bond store's */
+export function customsShelf(tex, seed = 0, goods = false) {
+  const k = new Kit(tex);
+  k.shade = (x, y) => 0.7 + 0.3 * Math.min(1, y / 0.7);
+  for (const x of [-0.64, 0.64]) for (const z of [-0.24, 0.24]) k.box('plain', 0.05, 2.3, 0.05, IRON, [x, 1.15, z]);
+  for (const x of [-0.64, 0.64]) k.bar('plain', [x, 0.2, -0.24], [x, 2.1, 0.24], 0.025, IRON);
+  for (let i = 0; i < 5; i++) k.box('wood', 1.32, 0.04, 0.54, oak(0.8 + 0.3 * chance(seed, i)), [0, 0.14 + i * 0.52, 0]);
+  for (let i = 0; i < 4; i++) k.box('wood', 1.28, 0.13, 0.02, oak(0.45), [0, 0.3 + i * 0.55, -0.25]);
+  const cols = goods ? [0x8a6a3a, 0x6a5a48, 0x55686a, 0x7a4a30] : [0x7a2c24, 0x35505a, 0x6a5a34, 0x3c4a34, 0x584058];
+  for (let r = 0; r < 4; r++) {
+    const y = 0.16 + r * 0.52;
+    let x = -0.58;
+    for (let i = 0; x < 0.5 && i < 12; i++) {
+      const c = chance(seed * 7 + r, i),
+        d = chance(i, seed + r * 3);
+      if (goods) {
+        const w = 0.2 + 0.24 * c;
+        if (d > 0.15)
+          k.box(d > 0.5 ? 'wood' : 'plain', w, 0.18 + 0.24 * d, 0.4, d > 0.5 ? oak(1.2) : cols[Math.floor(c * 4)], [x + w / 2, y + 0.09 + 0.12 * d, 0]);
+        x += w + 0.04;
+      } else if (c < 0.24) {
+        // a deed box with its label
+        k.box('plain', 0.3, 0.3, 0.42, tint(0x4a4a44, 0.8 + 0.5 * d), [x + 0.16, y + 0.15, 0.02]);
+        k.box('plain', 0.14, 0.09, 0.01, PAPER, [x + 0.16, y + 0.17, 0.235]);
+        x += 0.33;
+      } else if (c < 0.32) x += 0.14;
+      else {
+        const w = 0.05 + 0.05 * d,
+          h = 0.3 + 0.1 * c;
+        k.box('plain', w, h, 0.32, tint(cols[Math.floor(d * 5) % 5], 0.8 + 0.4 * c), [x + w / 2, y + h / 2, 0.06], [0, 0, d > 0.86 ? 0.16 : 0]);
+        k.box('plain', w * 0.7, 0.05, 0.005, d > 0.5 ? BRASS : PAPER, [x + w / 2, y + h * 0.7, 0.222]);
+        x += w + 0.008;
+      }
+    }
+  }
+  return k.group();
+}
+
+/** a column of the Long Room, `h` metres: a stone foot, an iron shaft in flutes, bands, a capital that opens like a tide-lily under the beams */
+export function hallColumn(h) {
+  const k = new Kit(),
+    stone = 0x8c8a90;
+  k.shade = (x, y) => 0.55 + 0.45 * Math.min(1, y / 1.6);
+  k.box('plain', 1.12, 0.34, 1.12, stone, [0, 0.17, 0]);
+  k.box('plain', 0.98, 0.2, 0.98, tint(stone, 1.15), [0, 0.44, 0]);
+  k.add('plain', new THREE.TorusGeometry(0.4, 0.09, 8, 20).rotateX(Math.PI / 2), tint(stone, 1.2), [0, 0.6, 0]);
+  const top = h - 1.15;
+  k.sheet(
+    'plain',
+    40,
+    8,
+    (u, v) => {
+      const a = -u * Math.PI * 2,
+        r = (0.39 - 0.09 * v) * (1 - 0.07 * (Math.round(u * 40) % 2));
+      return [Math.sin(a) * r, 0.62 + (top - 0.62) * v, Math.cos(a) * r];
+    },
+    (u, v) => tint(0x4c6460, (0.85 + 0.3 * (Math.round(u * 40) % 2)) * (0.9 + 0.2 * v))(),
+  );
+  for (const y of [1.25, 2.9, top - 0.05]) {
+    k.add('plain', new THREE.CylinderGeometry(0.43, 0.43, 0.09, 20), BRASS, [0, y, 0]);
+    k.add('plain', new THREE.CylinderGeometry(0.4, 0.4, 0.17, 20), tint(BRASS, 0.6), [0, y, 0]);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    // prettier-ignore
+    k.tube('plain', [[Math.sin(a) * 0.3, top, Math.cos(a) * 0.3], [Math.sin(a) * 0.36, top + 0.5, Math.cos(a) * 0.36],
+      [Math.sin(a) * 0.74, top + 0.86, Math.cos(a) * 0.74], [Math.sin(a) * 0.82, top + 0.7, Math.cos(a) * 0.82]],
+      (t) => 0.1 - 0.06 * t, 0x5a7470, 8, 6);
+  }
+  k.add('plain', new THREE.CylinderGeometry(0.62, 0.3, 0.8, 16), tint(0x4c6460, 0.8), [0, top + 0.42, 0]);
+  k.box('plain', 1.5, 0.28, 1.5, tint(stone, 0.9), [0, h - 0.16, 0]);
+  // where it is iron to iron with the roof
+  for (const s of [-1, 1]) {
+    k.bar('plain', [s * 0.3, top - 0.7, 0], [s * 2.1, h - 0.12, 0], 0.13, IRON);
+    k.bar('plain', [0, top - 0.7, s * 0.3], [0, h - 0.12, s * 2.1], 0.13, IRON);
+  }
+  return k.group();
+}
+
+/** a position in the wall under the gallery: a brass grille over a sill, its number, the blind half down. `lit` = somebody's lamp is on behind it. Faces +z */
+export function grille(n, lit) {
+  const k = new Kit(),
+    g = k.group.bind(k);
+  k.box('plain', 1.5, 1.35, 0.05, lit ? tint(0x6a4a22, 1) : 0x0e0d14, [0, 1.75, 0.03]);
+  if (lit) k.box('glow', 1.3, 0.5, 0.01, tint(0xffb45a, 0.95), [0, 1.45, 0.062]);
+  for (const s of [-1, 1]) k.box('wood', 0.14, 2.35, 0.17, oak(0.55), [s * 0.82, 1.18, 0.085]);
+  k.box('wood', 1.78, 0.2, 0.2, oak(0.6), [0, 2.4, 0.1]);
+  k.box('wood', 1.78, 0.1, 0.22, oak(0.9), [0, 1.05, 0.11]);
+  k.box('wood', 1.5, 1, 0.08, oak(0.4), [0, 0.5, 0.04]);
+  for (const s of [-1, 1]) k.box('wood', 0.62, 0.78, 0.04, oak(0.62), [s * 0.35, 0.5, 0.09]);
+  for (let i = 0; i < 9; i++) k.box('plain', 0.025, 1.28, 0.025, BRASS, [-0.66 + i * 0.165, 1.74, 0.13]);
+  for (const y of [1.3, 1.75, 2.2]) k.box('plain', 1.5, 0.03, 0.03, BRASS, [0, y, 0.13]);
+  if (n % 2 === 0) for (let i = 0; i < 6; i++) k.box('plain', 1.42, 0.11, 0.02, tint(0xc8b88a, 0.55 + 0.1 * (i % 2)), [0, 2.28 - i * 0.115, 0.08]);
+  const o = g(),
+    plate = new THREE.Group();
+  lettering(plate, String(n), bas({ color: 0xe8c878 }), 0, -0.002, 0.045);
+  plate.rotation.y = Math.PI;
+  plate.position.set(0, 2.4, 0.205);
+  o.add(plate);
+  return o;
+}
+
+/** the places on the floor: a brass square and a number in each, read by somebody walking east. [[x, z, number, fresh], ...] in metres, the floor at `y` */
+export function floorNumbers(list, y) {
+  const g = new THREE.Group(),
+    k = new Kit(),
+    old = bas({ color: 0xe0c47c }),
+    red = bas({ color: 0xff4a2a });
+  const flat = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0));
+  for (const [x, z, n, fresh] of list) {
+    const c = fresh ? 0xe84020 : 0xb89848,
+      h = 0.5;
+    for (const s of [-1, 1]) {
+      k.box('plain', 0.05, 0.012, h * 2, c, [x + s * h, y + 0.012, z]);
+      k.box('plain', h * 2, 0.012, 0.05, c, [x, y + 0.012, z + s * h]);
+    }
+    const o = new THREE.Group();
+    lettering(o, String(n), fresh ? red : old, 0, 0, 0.052);
+    o.applyMatrix4(flat);
+    o.position.set(x, y + 0.02, z);
+    g.add(o);
+  }
+  g.add(...k.group().children);
+  return g;
+}
+
+/** bells hung in the roof: [[x, y (its lip), z, size, the ceiling], ...] */
+export function roofBells(list) {
+  const k = new Kit(),
+    // prettier-ignore
+    prof = [[0.02, 1.0], [0.16, 0.98], [0.25, 0.86], [0.29, 0.6], [0.36, 0.3], [0.5, 0.06], [0.54, 0], [0.47, 0.02], [0.3, 0.3],
+      [0.2, 0.7]].map(([x, y]) => new THREE.Vector2(x, y));
+  list.forEach(([x, y, z, s, top], i) => {
+    const c = 0.7 + 0.5 * chance(i, 3);
+    k.add(
+      'plain',
+      new THREE.LatheGeometry(prof, 12),
+      (px, py) => tint(py < 0.12 ? 0xd8a848 : 0x9a6a30, c)(),
+      [x, y, z],
+      [0, 0, 0.05 * (chance(i, 1) - 0.5)],
+      [s, s, s],
+    );
+    k.ball('plain', 0.1 * s, INK, [x, y + 0.04 * s, z]);
+    k.bar('plain', [x, y + 0.98 * s, z], [x, top, z], 0.018, INK);
+    // what made it one of theirs
+    if (i % 3 === 0) k.add('glow', new THREE.TorusGeometry(0.4 * s, 0.014, 4, 16).rotateX(Math.PI / 2), 0x2fae9c, [x, y + 0.3 * s, z]);
+  });
+  return k.group();
+}
+
+/** brass tubes that carried slips from the doors to the counting board: [[points in metres], ...] */
+export function slipTubes(list) {
+  const k = new Kit();
+  for (const pts of list)
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const A = new THREE.Vector3(...pts[i]),
+        B = new THREE.Vector3(...pts[i + 1]),
+        L = A.distanceTo(B),
+        q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()),
+        e = new THREE.Euler().setFromQuaternion(q),
+        m = A.clone().add(B).multiplyScalar(0.5).toArray();
+      k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, L, 10), 0xb8843a, m, [e.x, e.y, e.z]);
+      for (let d = 0.6; d < L; d += 2.2)
+        k.add(
+          'plain',
+          new THREE.CylinderGeometry(0.1, 0.1, 0.1, 10),
+          0x6a4a20,
+          A.clone()
+            .lerp(B, d / L)
+            .toArray(),
+          [e.x, e.y, e.z],
+        );
+      k.ball('plain', 0.1, 0x8a6228, pts[i]);
+    }
+  return k.group();
+}
+
+/** the rail under a high roof that a load runs on: 1 unit = a metre before the scenery's scale; the load hangs at x = 8.9, y = 11.2 (falls.js HUNG.cargo) */
+export function makeHoist() {
+  const k = new Kit(),
+    rust = (i) => tint(chance(i, 2) < 0.4 ? 0x6a3a22 : 0x4a5258, 0.8 + 0.4 * chance(i, 7));
+  for (const y of [11.32, 11.0]) k.box('plain', 16, 0.06, 0.3, rust(y), [8.9, y, 0]);
+  k.box('plain', 16, 0.3, 0.06, rust(3), [8.9, 11.16, 0]);
+  for (let i = 0; i < 5; i++) k.box('plain', 0.12, 0.3, 0.5, rust(i), [1.4 + i * 3.75, 11.42, 0]);
+  k.box('plain', 0.8, 0.34, 0.5, 0x2a2c30, [8.9, 11.02, 0]);
+  for (const x of [-0.26, 0.26])
+    for (const z of [-0.2, 0.2]) k.add('plain', new THREE.CylinderGeometry(0.12, 0.12, 0.06, 10).rotateX(Math.PI / 2), IRON, [8.9 + x, 11.2, z]);
+  k.add('plain', new THREE.CylinderGeometry(0.16, 0.16, 0.36, 10).rotateX(Math.PI / 2), 0x6a3a22, [8.9, 10.86, 0]);
+  return k.group();
+}
+
+/**
+ * the front of the building as the yard sees it, over the low roofs: brick between stone, tall lit windows, a cornice, the name; and the lantern on the ridge.
+ * F = { x (the face, looking toward -x), z0, z1, y0, y1, windows: [z, ...], sill, tall, name, ridge: [x, y, z] }
+ */
+export function customsFront(F, M, slab) {
+  const g = new THREE.Group(),
+    k = new Kit(),
+    { x, z0, z1, y0, y1 } = F,
+    L = z1 - z0,
+    zm = (z0 + z1) / 2,
+    stone = 0xa89c94;
+  g.add(slab(0.5, y1 - y0, L, M.brick, x + 0.25, (y0 + y1) / 2, zm));
+  k.box('plain', 0.95, 0.34, L + 0.9, stone, [x + 0.1, y1 + 0.1, zm]);
+  k.box('plain', 0.7, 0.2, L + 0.5, tint(stone, 0.7), [x + 0.1, y1 - 0.18, zm]);
+  k.box('plain', 0.62, 0.26, L, tint(stone, 0.85), [x + 0.14, F.sill - 0.5, zm]);
+  for (let z = z0; z <= z1 + 0.1; z += L / 20) if (z < z1) k.box('plain', 0.5, 0.26, 0.4, tint(stone, 0.9), [x - 0.2, y1 - 0.4, z + L / 40]);
+  for (const z of [z0 + 0.4, z1 - 0.4])
+    for (let i = 0; y0 + i * 0.6 < y1 - 0.6; i++)
+      k.box('plain', 0.62, 0.56, i % 2 ? 0.7 : 1, tint(stone, 0.8 + 0.2 * chance(i, z)), [x + 0.14, y0 + 0.3 + i * 0.6, z]);
+  for (const z of F.windows) {
+    k.box('plain', 0.3, F.tall + 0.5, 2.0, tint(stone, 0.95), [x + 0.04, F.sill + F.tall / 2, z]);
+    k.box('glow', 0.06, F.tall, 1.4, (px, py) => tint(0xffa850, 0.5 + 0.4 * (py / F.tall + 0.5))(), [x - 0.12, F.sill + F.tall / 2, z]);
+    k.box('plain', 0.08, F.tall, 0.07, INK, [x - 0.14, F.sill + F.tall / 2, z]);
+    for (let i = 1; i < 5; i++) k.box('plain', 0.08, 0.06, 1.4, INK, [x - 0.14, F.sill + (F.tall * i) / 5, z]);
+    k.box('plain', 0.5, 0.2, 2.3, stone, [x - 0.02, F.sill - 0.2, z]);
+    k.box('plain', 0.42, 0.5, 0.5, tint(stone, 1.15), [x - 0.02, F.sill + F.tall + 0.3, z]);
+  }
+  // the lantern on the ridge: louvres, a cap, a vane
+  const [rx, ry, rz] = F.ridge;
+  k.box('plain', 3.2, 1.2, 3.2, stone, [rx, ry + 0.2, rz]);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('plain', 0.36, 2.2, 0.36, tint(stone, 0.9), [rx + a * 1.2, ry + 1.9, rz + b * 1.2]);
+  for (let i = 0; i < 7; i++)
+    for (const s of [-1, 1]) {
+      k.box('plain', 0.12, 0.05, 2.1, 0x4a3a34, [rx + s * 1.2, ry + 1.05 + i * 0.29, rz], [0, 0, s * 0.6]);
+      k.box('plain', 2.1, 0.05, 0.12, 0x4a3a34, [rx, ry + 1.05 + i * 0.29, rz + s * 1.2], [s * -0.6, 0, 0]);
+    }
+  k.box('glow', 1.6, 1.8, 1.6, 0x1f8f82, [rx, ry + 1.9, rz]); // (whatever is in there is not the watchman)
+  k.box('plain', 3.3, 0.26, 3.3, stone, [rx, ry + 3.1, rz]);
+  k.add('plain', new THREE.SphereGeometry(1.45, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x4f8a78, [rx, ry + 3.2, rz], [0, 0, 0], [1, 1.15, 1]);
+  k.bar('plain', [rx, ry + 4.8, rz], [rx, ry + 7.2, rz], 0.08, INK);
+  k.bar('plain', [rx - 0.9, ry + 6.4, rz], [rx + 0.9, ry + 6.4, rz], 0.06, INK);
+  g.add(...k.group().children);
+  const name = new THREE.Group();
+  lettering(name, F.name, lam({ color: 0xf0d8a0, emissive: 0x4a3818 }), 0, 0, 0.16);
+  name.rotation.y = Math.PI / 2;
+  name.position.set(x - 0.22, F.sill + F.tall + 1.15, zm);
+  g.add(name);
+  return g;
+}

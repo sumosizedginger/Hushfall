@@ -16,8 +16,10 @@ import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
 import { hungOf } from '../engine/falls.js';
 import { hangCounter } from './paxcounter.js';
+import { hangTally } from './tally.js';
+import { customsDesk, customsShelf, hallColumn, makeHoist } from './props_customs.js';
 import { buildTrims } from './trims.js';
-import { WINDOW, WORKS, buildWorks, windowsOf } from './quayworks.js';
+import { WORKS, buildWorks, windowsOf } from './quayworks.js';
 import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
@@ -835,7 +837,8 @@ export function buildLevel(map, tex, opts = {}) {
     const pcx = Math.floor(p.at[0]),
       pcz = Math.floor(p.at[1]),
       fy = fl(pcx, pcz),
-      cy = hasCeil(map.kind(pcx, pcz)) ? ce(pcx, pcz) : fy + H;
+      cy = hasCeil(map.kind(pcx, pcz)) ? ce(pcx, pcz) : fy + H,
+      lampTop = cy;
     if (p.kind === 'crate') {
       m = works ? quayCrate(tex, nth, p.supply) : makeCrate(tex.crate_wood_a);
       m.position.set(p.x, works ? fy : fy + 0.55, p.z);
@@ -855,7 +858,7 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + yaw * 0.3;
     } else if (p.kind === 'pillar') {
-      m = makePillar(T(WALL_SKINS[p.skin] ?? 'wall_bulkhead_a'), cy - fy);
+      m = works && cy - fy > 6 ? hallColumn(cy - fy) : makePillar(T(WALL_SKINS[p.skin] ?? 'wall_bulkhead_a'), cy - fy);
       m.position.set(p.x, fy, p.z);
     } else if (p.kind === 'pod') {
       if (p.hatch || p.torn) {
@@ -884,12 +887,15 @@ export function buildLevel(map, tex, opts = {}) {
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'lamp') {
-      const r = makeLamp(p.tint, roofUp(p.x, p.z));
+      const more = p.wire ?? 0, // (metres of wire under a high ceiling)
+        cy = lampTop - more,
+        rise = roofUp(p.x, p.z) + more,
+        r = makeLamp(p.tint, rise);
       m = r.group;
       m.position.set(p.x, cy, p.z);
       if (works) {
         // it hangs from its hook and swings (lightfield.js): not merged into the still dressing
-        const up = roofUp(p.x, p.z),
+        const up = rise,
           hook = new THREE.Group(),
           body = new THREE.Group();
         body.add(...m.children);
@@ -945,11 +951,11 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = yaw * 4;
     } else if (p.kind === 'table') {
-      m = makeTable(tex.crate_wood_a);
+      m = works ? customsDesk(tex, nth) : makeTable(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
-      m.rotation.y = (p.yaw ?? 0) + yaw * 0.3;
+      m.rotation.y = (p.yaw ?? 0) + yaw * (works ? 0.06 : 0.3);
     } else if (p.kind === 'shelf') {
-      m = makeShelf(tex.crate_wood_a);
+      m = works ? customsShelf(tex, nth, map.floor(pcx, pcz) < 2) : makeShelf(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'cradle') {
@@ -1021,7 +1027,7 @@ export function buildLevel(map, tex, opts = {}) {
         // the two faces of one window break together: pane [column, row] is [the last column less it, row] from the other side
         if (twin)
           set.ids.forEach((id, i) => {
-            const [nx, ny] = WINDOW.bars,
+            const [nx, ny] = set.grid,
               other = twin.ids[(nx - 1 - Math.floor(i / ny)) * ny + (i % ny)];
             decor.items.get(id).twin = other;
             decor.items.get(other).twin = id;
@@ -1062,6 +1068,9 @@ export function buildLevel(map, tex, opts = {}) {
       m.position.y = -0.35;
     } else if (sc.kind === 'crane' || sc.kind === 'gantry') {
       m = works ? quayCrane(tex, !sc.load) : makeCrane();
+      if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
+    } else if (sc.kind === 'hoist') {
+      m = makeHoist();
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
     } else if (sc.kind === 'ferry') m = ship = makeFerry(tex);
     else if (sc.kind === 'sign') m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0) });
@@ -1125,6 +1134,8 @@ export function buildLevel(map, tex, opts = {}) {
   }
   const counter = hangCounter(map); // the brass box at the ferry gate
   if (counter) group.add(counter.group);
+  const tally = hangTally(map); // the counting board
+  if (tally) group.add(tally.group);
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
   const skyline = skylinePlan(map);
   for (const p of skyline) dressing.add(makeSkylinePiece(p));
@@ -1222,7 +1233,7 @@ export function buildLevel(map, tex, opts = {}) {
   // darkness and pools of light: every lamp of the map, baked once into the still surfaces (design/VISUAL_AWE_PLAN.md A2, lampbake.js)
   group.updateMatrixWorld(true);
   const lampBake = opts.lampBake === false || baked ? { lamps: 0, dimmed: false, verts: 0 } : bakeMeshes(lit, lights, map, look);
-  const field = baked ? makeField(baked) : null;
+  const field = baked ? makeField(baked, swings.length) : null;
   if (field) {
     // every still surface reads the baked light; the materials of props are shared between levels, so each gets a copy of its own
     const own = new Map(),
@@ -1281,6 +1292,7 @@ export function buildLevel(map, tex, opts = {}) {
     crumbles,
     loads,
     counter,
+    tally,
     ship: map.castoff ? ship : null,
   };
 }

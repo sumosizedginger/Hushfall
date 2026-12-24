@@ -64,6 +64,8 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Bullet holes | none | `shotmarks.js`, `surfgrid.js`, `bulletholes.js` | every map |
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |
+| Customs Hall's own pieces and table | none | `works_customs.js`, `props_customs.js` | `WORKS.C1E1M02` |
+| The counting board | none (reads the `count-` triggers and the kills) | `tally.js` | `TALLY` in that file, triggers in the map source |
 | Three deaths, the reel, the dropped bell | none | `deathpose.js`, `feel.js`, `src/audio/belldrop.js` | every map |
 | Fire, glint on metal, the sky's seam, secret doors | none | `fire.js`, `glint.js`, `skyseam.js`, `secretdoor.js` | every map |
 | Every finished run filed next to the F9 reports | none | `src/game/playbox.js` | development build on localhost |

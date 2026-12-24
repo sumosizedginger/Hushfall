@@ -178,21 +178,30 @@ export class Music {
       rel = fin(ev.rel, V.rel),
       gain = Math.max(0, fin(ev.gain)),
       end = t0 + dur + rel;
-    const osc = c.createOscillator();
-    osc.setPeriodicWave(this._wave(ev.voice, f));
-    if (ev.glide > 20) {
-      osc.frequency.setValueAtTime(ev.glide, t0);
-      osc.frequency.setTargetAtTime(f, t0, 0.04);
-    } else osc.frequency.setValueAtTime(f, t0);
-    const g = c.createGain();
+    const g = c.createGain(),
+      ens = V.ens ?? [[0, 0]],
+      each = 1 / Math.sqrt(ens.length);
+    const oscs = ens.map(([cents, side]) => {
+      const o = c.createOscillator(),
+        k = 2 ** (cents / 1200);
+      o.setPeriodicWave(this._wave(ev.voice, f));
+      if (ev.glide > 20) {
+        o.frequency.setValueAtTime(ev.glide * k, t0);
+        o.frequency.setTargetAtTime(f * k, t0, 0.04);
+      } else o.frequency.setValueAtTime(f * k, t0);
+      o.connect(side ? this._dest({ pan: side }, g) : g);
+      return o;
+    });
     g.gain.setValueAtTime(0, t0);
-    g.gain.linearRampToValueAtTime(gain, t0 + att);
+    const full = gain * each,
+      first = full * (V.swell ?? 1);
+    g.gain.linearRampToValueAtTime(first, t0 + att);
+    if (V.swell) g.gain.linearRampToValueAtTime(full, t0 + att + (dur - att) * 0.6);
     if (V.decay) g.gain.setTargetAtTime(0, t0 + att, V.decay);
     else {
-      g.gain.setValueAtTime(gain, t0 + dur);
+      g.gain.setValueAtTime(full, t0 + dur);
       g.gain.linearRampToValueAtTime(0, end);
     }
-    osc.connect(g);
     g.connect(this._dest(ev, V.bus === 'drive' ? this.drive : this.clean));
     let lfo = null;
     if (ev.vib > 0) {
@@ -202,13 +211,15 @@ export class Music {
       lg.gain.setValueAtTime(0, t0);
       lg.gain.linearRampToValueAtTime(ev.vib, t0 + Math.min(0.6, dur));
       lfo.connect(lg);
-      lg.connect(osc.detune);
+      for (const o of oscs) lg.connect(o.detune);
       lfo.start(t0);
       lfo.stop(end + 0.05);
     }
-    osc.start(t0);
-    osc.stop(end + 0.05);
-    this.live.push({ g, osc, lfo, end, section });
+    for (const o of oscs) {
+      o.start(t0);
+      o.stop(end + 0.05);
+    }
+    this.live.push({ g, oscs, lfo, end, section });
   }
   _bell(ev, t0) {
     const c = this.ctx,
@@ -297,6 +308,29 @@ export class Music {
         this._sweep(t0, b * 1.6, b, 0.06, gain, 0.22, 0.7, dest);
         break;
       }
+      case 'snap': // a slack snare, close to the ear
+        this._noise(t0, 0.25, gain, dest, 'bandpass', 2400, 0.05);
+        this._noise(t0, 0.3, gain * 0.5, dest, 'lowpass', 900, 0.07);
+        this._sweep(t0, 240, 170, 0.02, gain * 0.7, 0.045, 0.3, dest);
+        break;
+      case 'taiko': // a drum as wide as a door
+        this._sweep(t0, 120, 52, 0.05, gain, 0.28, 1.4, dest);
+        this._sweep(t0, 210, 96, 0.03, gain * 0.35, 0.12, 0.7, dest);
+        this._noise(t0, 0.05, gain * 0.35, dest, 'lowpass', 700, 0.012);
+        break;
+      case 'clank': // a pipe struck in the next room
+        for (const [r, a, d] of [
+          [1, 1, 0.22],
+          [1.47, 0.8, 0.3],
+          [2.09, 0.6, 0.16],
+          [3.33, 0.35, 0.1],
+        ])
+          this._sweep(t0, 392 * r * 1.01, 392 * r, 0.03, gain * a * 0.6, d, d * 5, dest);
+        this._noise(t0, 0.05, gain * 0.8, dest, 'bandpass', 3000, 0.01);
+        break;
+      case 'grind': // rust on rust, for about a second
+        for (let i = 0; i < 14; i++) this._noise(t0 + i * 0.075, 0.09, gain * Math.sin(((i + 1) * Math.PI) / 15), dest, 'bandpass', 420 + 330 * this.r(), 0.03);
+        break;
       case 'anvil':
         for (const [r, a, d] of [
           [1, 1, 0.35],
@@ -349,7 +383,7 @@ export class Music {
       try {
         v.g.gain.cancelScheduledValues(t);
         v.g.gain.setTargetAtTime(0, t, 0.05);
-        v.osc.stop(t + 0.4);
+        for (const o of v.oscs) o.stop(t + 0.4);
         v.lfo?.stop(t + 0.4);
       } catch {
         /* already stopped */

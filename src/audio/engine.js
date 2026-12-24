@@ -394,7 +394,7 @@ export class AudioEngine {
       this.nextCreak = this.clock + 9 + this.rand() * 14;
     }
     // out on a quay the water slaps the stones now and then, somewhere off to one side
-    if (!interior && !silent && this.clock > (this.nextLap ?? 0) && (map.atmosphere?.look ?? 'harbour') === 'harbour') {
+    if (!interior && !silent && this.clock > (this.nextLap ?? 0) && ['harbour', 'longroom'].includes(map.atmosphere?.look ?? 'harbour')) {
       const a = this.rand() * Math.PI * 2;
       this.play('water_lap', { pos: [p.x + Math.cos(a) * 9, p.z + Math.sin(a) * 9], gain: 0.35 + 0.3 * this.rand() });
       this.nextLap = this.clock + 2.5 + this.rand() * 6;

@@ -69,7 +69,7 @@ A level names a tune and a few changes, so a version costs four lines and not a 
 
 ## 4. Order of work
 
-1. **Episode 1.** WRITTEN 2026-12-23, off until the owner says yes (`E1_ON`). `streets`, `tower`, the Cantor's piece, the per-level versions. The owner listens and says yes or no before anything else is written.
+1. **Episode 1.** ON since the owner's yes (`E1_ON`, 2026-12-23). First set 2026-12-23: they kept the waltz (`streets`: the Chandlery, Lamplighter Hill) and binned the rest ("town music for an RPG", "the first song reworked", "too slow"). Second set the same day: `count`, `signal`, `chant` and the Cantor's fight, each with a band of its own. **A new piece must bring its own drums, bass, moving figure, second melody and lead: new notes on the harbour's band sound like the harbour.** The owner said yes to the second set. **Their ear:** loves the fight beats and low voices, dislikes shrill leads and long slow openings.
 2. The second pass on `works`, `choir` and `gate`, with `salt` and `graft`, and bosses two to four.
 3. Campaign 2, act by act.
 

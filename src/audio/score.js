@@ -32,6 +32,12 @@ export const SPECTRA = {
   pluck: (f, k) => (1 / k ** 1.25) * (res(f, 350, 500, 1) + 0.12),
   radio: (f, k) => (1 / k ** 0.35) * res(f, 1150, 750, 1) * (f > 380 && f < 2700 ? 1 : 0.02),
   beep: (f, k) => (k === 1 ? 1 : k === 3 ? 0.08 : 0),
+  // a section of strings; men's voices on 'oh'; one woman's on 'ah'; a piano nobody has tuned; a low guitar through a broken amplifier
+  strings: (f, k) => (1 / k ** 0.75) * (res(f, 500, 500, 0.9) + res(f, 1300, 900, 0.6) + res(f, 3200, 1500, 0.3) + 0.05),
+  monks: (f, k) => (1 / k ** 0.65) * (res(f, 400, 170, 1) + res(f, 780, 180, 0.65) + res(f, 2500, 400, 0.12) + 0.015),
+  voice: (f, k) => (1 / k ** 0.8) * (res(f, 820, 420, 1) + res(f, 1250, 300, 0.5) + res(f, 2900, 500, 0.3) + 0.05),
+  piano: (f, k) => (1 / k ** 1.35) * (k === 7 ? 0.3 : 1),
+  rust: (f, k) => (1 / k ** 0.7) * (res(f, 380, 500, 0.8) + res(f, 1700, 900, 0.5) + 0.06),
   glass: (f, k) => (k === 1 ? 1 : k === 2 ? 0.22 : k === 3 ? 0.1 : k === 4 ? 0.05 : k === 6 ? 0.03 : 0) * (f < 5000 ? 1 : 0.2),
 };
 /** the voices that are pitched notes (the rest are drums and the bell) and how each one moves */
@@ -51,8 +57,15 @@ export const VOICES = {
   pluck: { att: 0.005, rel: 0.25, bus: 'clean', decay: 0.32 },
   radio: { att: 0.09, rel: 0.12, bus: 'drive' },
   beep: { att: 0.006, rel: 0.02, bus: 'clean' },
+  // (`ens`: so many players, [cents off, how far to the side]; `swell`: a long note grows)
+  strings: { att: 0.13, rel: 0.45, bus: 'clean', swell: 0.7, ens: [[-9, -0.6], [3, 0], [10, 0.6]] }, // prettier-ignore
+  spicc: { att: 0.008, rel: 0.12, bus: 'clean', decay: 0.13, spectrum: 'strings', ens: [[-7, -0.4], [7, 0.4]] }, // prettier-ignore
+  monks: { att: 0.16, rel: 0.5, bus: 'clean', swell: 0.8, ens: [[-11, -0.5], [2, 0.1], [9, 0.5]] }, // prettier-ignore
+  voice: { att: 0.12, rel: 0.4, bus: 'clean', swell: 0.65 },
+  piano: { att: 0.003, rel: 0.35, bus: 'clean', decay: 0.75, ens: [[-3, -0.15], [4, 0.15]] }, // prettier-ignore
+  rust: { att: 0.006, rel: 0.12, bus: 'drive', decay: 0.7 },
 };
-export const DRUMS = ['kick', 'snare', 'hat', 'tomH', 'tomL', 'anvil', 'crash', 'boom', 'bell', 'stamp', 'static', 'breath'];
+export const DRUMS = ['kick', 'snare', 'hat', 'tomH', 'tomL', 'anvil', 'crash', 'boom', 'bell', 'stamp', 'static', 'breath', 'snap', 'taiko', 'clank', 'grind'];
 
 /** the imaginary coefficients of a PeriodicWave for `voice` at `f0` (index 0 is the DC term, always 0); harmonics stop at maxHz */
 export function harmonics(voice, f0, maxHz = 6000) {
@@ -1049,7 +1062,31 @@ export function shift(n, k) {
   return SHARP[((s % 12) + 12) % 12] + Math.floor(s / 12);
 }
 // how hard each lead has to play to be as loud as the harbour's cello (measured: tools/dev/score-preview.mjs)
-const LEAD_GAIN = { musicbox: 0.34, reed: 0.16, fiddle: 0.18, glass: 0.13, choir: 0.15 };
+const LEAD_GAIN = { musicbox: 0.34, reed: 0.16, fiddle: 0.18, glass: 0.13, choir: 0.15, horn: 0.11 };
+// ---- a band of its own: patterns of sixteenths, a bar long ('X' hard, 'x', 'o' soft, '.' nothing) ----
+const HIT = { X: 1, x: 0.7, o: 0.35 };
+const KIT = { kick: 0.8, snare: 0.3, snap: 0.42, hat: 0.1, taiko: 0.58, clank: 0.12, grind: 0.12, stamp: 0.25 };
+const SIDE = { hat: 0.35, clank: 0.55, stamp: 0.45, grind: -0.5, snare: -0.1 };
+/** the drums of a pattern set between sixteenths a and b, from beat `t` */
+function hits(drums, a, b, t, loud = 1) {
+  const ev = [];
+  for (const [voice, row] of Object.entries(drums ?? {}))
+    for (let i = a; i < b; i++) if (HIT[row[i]]) ev.push({ at: t + (i - a) / 4, voice, gain: KIT[voice] * HIT[row[i]] * loud, pan: SIDE[voice] ?? 0 });
+  return ev;
+}
+/** a figure that runs through the chord: a digit is a note of it, past the last one an octave up */
+function run([voice, row, gain], notes, a, b, t) {
+  const ev = [];
+  for (let i = a; i < b; i++) {
+    if (!/\d/.test(row[i] ?? '.')) continue;
+    const k = Number(row[i]),
+      f = notes[k % notes.length] * 2 ** Math.floor(k / notes.length);
+    ev.push({ at: t + (i - a) / 4, dur: 0.24, voice, f, gain: gain * (i % 4 ? 0.8 : 1.1), pan: i % 2 ? 0.45 : -0.45 });
+  }
+  return ev;
+}
+const lowNotes = (row, f, a, b, t, gain) =>
+  [...row.slice(a, b)].flatMap((c, i) => (HIT[c] ? [{ at: t + i / 4, dur: 0.3, voice: 'bass', f, gain: gain * HIT[c], pan: 0 }] : []));
 /** theme `T` as level version `V` wants it: { key, tempo, lead, without, from } */
 export function arrange(T, V) {
   const k = V.key ?? 0,
@@ -1065,7 +1102,12 @@ export function arrange(T, V) {
       bpm: C.bpm * (V.tempo ?? 1),
       bell: up(C.bell),
       voices: { ...C.voices, ...(V.lead ? { mel: V.lead, melGain: LEAD_GAIN[V.lead] ?? 0.13 } : null) },
-      phrases: C.phrases.map((P) => ({ ...P, mel: tune(P.mel), chords: P.chords.map((c) => c.map(up)) })),
+      phrases: C.phrases.map((P) => ({
+        ...P,
+        mel: tune(P.mel),
+        lines: P.lines?.map((l) => ({ ...l, mel: tune(l.mel) })),
+        chords: P.chords.map((c) => c.map(up)),
+      })),
       order: [...order.slice(from), ...order.slice(0, from)],
       without: V.without ?? [],
     },
@@ -1144,7 +1186,20 @@ export function calmPhrase(theme, i) {
   if (C.stamp && !off('stamp')) bars.forEach((n, b) => n < C.meter && ev.push({ at: starts[b] + n - 0.5, voice: 'stamp', gain: C.stamp, pan: 0.45 }));
   for (const at of P.static ?? []) ev.push({ at, voice: 'static', gain: 0.05, pan: 0.2 });
   if (P.morse && !off('morse'))
-    ev.push(...morse(P.morse.text).map(([t, d]) => ({ at: P.morse.at + t * 0.15, dur: d * 0.15, voice: 'beep', f: 740, gain: 0.03, pan: 0.5 })));
+    ev.push(...morse(P.morse.text).map(([t, d]) => ({ at: P.morse.at + t * 0.15, dur: d * 0.15, voice: 'beep', f: 494, gain: 0.03, pan: 0.5 })));
+  P.chords.forEach((ch, b) => {
+    const n = bars[b] * 4;
+    if (P.drums && !off('drums')) ev.push(...hits(P.drums, 0, n, starts[b], 0.5));
+    if (P.bass) ev.push(...lowNotes(P.bass, NOTE(ch[0]), 0, n, starts[b], 0.09));
+    if (P.arp) ev.push(...run(P.arp, ch.map(NOTE), 0, n, starts[b]));
+  });
+  for (const l of P.lines ?? []) {
+    let at = 0;
+    for (const [n, b] of l.mel) {
+      if (n) ev.push({ at, dur: b - 0.02, voice: l.voice, f: NOTE(n), gain: l.gain, pan: l.pan, vib: 14 });
+      at += b;
+    }
+  }
   if (C.tick)
     for (let b = 0; b < P.chords.length * C.meter; b++)
       // the works keep time: an anvil on two and four
@@ -1185,6 +1240,26 @@ export function battleBeat(theme, bar, q, level) {
   const B = THEMES[theme].battle,
     root = NOTE(B.roots[bar % B.roots.length]),
     ev = [];
+  if (B.band) {
+    const P = B.band[Math.floor(bar / 8) % B.band.length],
+      a = q * 4,
+      notes = B.chords[B.roots[bar % B.roots.length]].map(NOTE);
+    if (level === 1) {
+      // it has heard something: the low half of the band, holding back
+      ev.push(...lowNotes(P.bass, root, a, a + 4, 0, 0.08), ...hits({ [P.drums.taiko ? 'taiko' : 'kick']: P.drums.taiko ?? P.drums.kick }, a, a + 4, 0, 0.45));
+    } else if (level >= 2) {
+      ev.push(...hits(P.drums, a, a + 4, 0), ...lowNotes(P.bass, root, a, a + 4, 0, 0.12));
+      if (P.arp) ev.push(...run(P.arp, notes.map((f) => f * 2), a, a + 4, 0)); // prettier-ignore
+    }
+    if (level === 3) {
+      ev.push(...hits({ hat: 'x.xxx.xxx.xxx.xx', taiko: 'X.......X...x.xx' }, a, a + 4, 0, 0.6));
+      if (!P.arp) ev.push(...run(['spicc', '0303030303030303', 0.05], notes.map((f) => f * 2), a, a + 4, 0)); // prettier-ignore
+    }
+    if (B.breath && level >= 2 && bar % B.breath === B.breath - 1 && q === B.meter - 1) ev.push({ at: 0, voice: 'breath', gain: 0.3, pan: 0 });
+    if (level >= 2 && bar % 8 === 0 && q === 0)
+      ev.push({ at: 0, voice: 'crash', gain: 0.16, pan: 0.3 }, { at: 0, voice: 'bell', f: NOTE(B.ringBell), gain: 0.2, pan: 0 });
+    return ev;
+  }
   if (level === 1) {
     ev.push({ at: 0, voice: 'kick', gain: q % 2 ? 0.25 : 0.45 }, { at: 0.5, voice: 'anvil', gain: 0.035, pan: 0.6 });
     if (q === 0) ev.push({ at: 0, dur: B.meter - 0.1, voice: 'bass', f: root, gain: 0.07, pan: 0, held: true });
@@ -1225,6 +1300,7 @@ export function battleBar(theme, bar, level, prevF = 0) {
   const B = THEMES[theme].battle,
     ev = [];
   if (level < 2) return { events: ev, lastF: prevF };
+  if (B.band) return bandBar(B, bar, level, prevF);
   const root = B.roots[bar % B.roots.length];
   B.chords[root].forEach((n, j) => ev.push({ at: 0, dur: B.meter - 0.1, voice: 'chordBrass', f: NOTE(n), gain: 0.03, pan: [-0.5, 0, 0.5][j] }));
   let t = 0,
@@ -1250,6 +1326,33 @@ export function battleBar(theme, bar, level, prevF = 0) {
     B.chords[root].forEach((n, j) => ev.push({ at: 0, dur: B.meter, voice: 'choir', f: NOTE(n) * 2, gain: 0.03, pan: [-0.7, 0, 0.7][j], vib: 20 }));
     ev.push({ at: 0, voice: 'bell', f: NOTE(B.ringBell ?? 'D3'), gain: 0.12, pan: -0.4 });
   }
+  return { events: ev, lastF: last };
+}
+
+/** the long notes of a bar for a piece with its own band: the tune, who doubles it (an octave up or down), the chords held or struck */
+function bandBar(B, bar, level, prevF) {
+  const P = B.band[Math.floor(bar / 8) % B.band.length],
+    ch = B.chords[B.roots[bar % B.roots.length]].map(NOTE),
+    ev = [];
+  if (P.stabs)
+    [...P.stabs].forEach((c, i) => {
+      if (HIT[c]) ch.forEach((f, j) => ev.push({ at: i / 4, dur: 0.3, voice: 'chordBrass', f, gain: 0.05, pan: [-0.5, 0, 0.5][j] }));
+    });
+  ch.forEach((f, j) => ev.push({ at: 0, dur: B.meter - 0.05, voice: 'strings', f, gain: P.stabs ? 0.025 : 0.045, pan: [-0.6, 0.1, 0.6][j] }));
+  let t = 0,
+    last = prevF;
+  for (const [n, b] of B.lead[bar % B.lead.length]) {
+    if (n) {
+      const f = NOTE(n),
+        long = b - 0.05;
+      ev.push({ at: t, dur: long, voice: P.lead, f, gain: P.gain, pan: -0.05, vib: 14, glide: last });
+      if (P.double) ev.push({ at: t, dur: long, voice: P.double[0], f: f * 2 ** P.double[1], gain: P.double[2], pan: 0.25, vib: 12 });
+      if (level === 3) ev.push({ at: t, dur: long, voice: 'brass', f, gain: 0.04, pan: 0.3 });
+      last = f;
+    } else last = 0;
+    t += b;
+  }
+  if (level === 3) ch.forEach((f, j) => ev.push({ at: 0, dur: B.meter, voice: 'choir', f: f * 2, gain: 0.035, pan: [-0.7, 0, 0.7][j], vib: 18 }));
   return { events: ev, lastF: last };
 }
 

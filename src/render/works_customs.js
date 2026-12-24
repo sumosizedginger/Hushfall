@@ -1,0 +1,148 @@
+// CUSTOMS HALL'S SET PIECES (2026-12-23): the table buildWorks reads (quayworks.js WORKS; the same fields as Marrow Quay's) and the pieces only this level
+// has, put up by `customsPieces`. In metres, but a window's wall and a counter's place, which are in cells.
+import * as THREE from 'three';
+import { customsFront, floorNumbers, grille, roofBells, slipTubes } from './props_customs.js';
+import { chance } from './props_quay.js';
+
+const TALL = { w: 1.5, h: 3.1, sill: 4.95, bars: [3, 6], far: 30 };
+export const CUSTOMS = {
+  windows: [
+    // the Long Room's west wall, over the roofs of the vestibule: the last sun lies across the floor to the rostrum
+    ...[31, 33, 35, 37, 39, 41, 45, 47].map((z) => [[22, z], [1, 0], 'west', TALL]),
+    // the bond store's bay, the registry's reading nooks
+    ...[30, 31, 32].map((z) => [[2, z], [1, 0], 'yard']),
+    ...[11, 12, 13, 17, 18, 19, 23, 24, 25].map((z) => [[22, z], [1, 0], 'yard']),
+  ],
+  sun: { color: [1, 0.55, 0.24], power: 8.5, sky: [0.62, 0.5, 0.62], glow: 2.4 },
+  braces: [
+    { at: [10, 56], to: [26, 56], n: [0, 1], step: 4 },
+    { at: [10, 72], to: [26, 72], n: [0, -1], step: 4 },
+    { at: [48, 56], to: [64, 56], n: [0, -1], step: 4 },
+    { at: [76, 56], to: [92, 56], n: [0, -1], step: 4 },
+  ],
+  roofs: [
+    { box: [6, 53, 32, 74.4], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
+    { box: [32.4, 64, 43.9, 94.6], y: 4.6, rise: 2.6, axis: 'z' },
+    { box: [44.2, 57.6, 99.6, 98.8], y: 10.3, rise: 5.4, axis: 'x', chimney: [60, 66] },
+  ],
+  front: {
+    x: 44,
+    z0: 58,
+    z1: 98.4,
+    y0: 3.4,
+    y1: 10.2,
+    windows: [63, 67, 71, 75, 79, 83, 91, 95],
+    sill: 5.1,
+    tall: 2.9,
+    name: 'CUSTOMS HOUSE',
+    ridge: [51, 15.2, 78.2],
+  },
+  life: {
+    perches: [
+      [12, 9.05, 63.7],
+      [14.2, 9.05, 63.7],
+      [22, 9.05, 63.7],
+      [44.3, 10.5, 66],
+      [44.3, 10.5, 84],
+      [44.3, 10.5, 86.5],
+      [5, 1.04, 78.4],
+      [22, 1.04, 77.2],
+      [4.6, 0.04, 93],
+      [17.4, 2.06, 86.6],
+    ],
+    aloft: 8,
+    over: [4, 84, 28],
+    smoke: [
+      [27, 10.6, 60, 0.6, 0x8a7f8c],
+      [60, 17.6, 66, 0.8, 0x7a7080],
+      [96, 12, -40, 5, 0x4a3b52],
+    ],
+  },
+  stack: [
+    [8, 42], [8, 43], [9, 43], [8, 44], [9, 44], [8, 45], // the yard's cargo
+    [46, 41], [47, 41], [47, 40], [47, 39], [47, 38], [48, 38], [49, 38], [48, 39], [49, 39], [48, 40], [49, 40], // the seized goods
+  ], // prettier-ignore
+  dock: [3, 38, 13, 40],
+  heroes: [{ kind: 'clock', at: [71, 5.35, 97.92], yaw: Math.PI, r: 1.35 }],
+  ground: {
+    rails: [{ gauge: 1.35, path: [[24, 79], [23.4, 82], [22, 86], [21.5, 92], [21.5, 97.8]] }], // prettier-ignore
+    drains: [[20.6, 78, 97]],
+    kerbs: [[4.24, 80.2, 4.24, 95.8]],
+    bays: [[24.4, 89, 30, 95.4, 4]],
+    weeds: [
+      [4.6, 80.4, 4.6, 95, 16],
+      [30.6, 80, 30.6, 96, 22],
+      [8, 97.4, 14, 97.4, 8],
+    ],
+    papers: [40, 17, 87, 11, 8],
+    dropped: [
+      ['hat', 9.2, 84.4, 0.6],
+      ['boot', 11.4, 86.8, 1.9],
+      ['lamp', 12.6, 83.2, 0.4],
+      ['hat', 25.4, 86.4, 2.2],
+      ['coil', 5.6, 90.4, 0.3],
+      ['boot', 28.4, 85.6, 0.9],
+      ['fish', 6.4, 82, 2.6],
+    ],
+  },
+  bunting: [],
+  // the numbers people stood on, three rows of eight to the last one the notice speaks of; and one more, by the door, not dry yet
+  numbers: { at: [49.2, 90.4], step: [1.75, 2.1], cols: 6, rows: 4, from: 189, fresh: [49.6, 87, 213] },
+  positions: { z: 66, from: 61.2, step: 2.45, count: 9, lit: [2, 7] },
+  // [x0, x1, z0, z1, how many along, across]
+  bells: [54, 92, 70, 95, 9, 4],
+  tubes: [
+    [
+      [65.4, 7.6, 60.24],
+      [47, 7.6, 60.24],
+    ],
+    [
+      [46.24, 7.6, 61],
+      [46.24, 7.6, 84.7],
+      [46.24, 2.5, 84.7],
+    ],
+    [
+      [76.6, 7.6, 60.24],
+      [81, 7.6, 60.24],
+    ],
+  ],
+  // the wall cells the counting board and the boxes at the doors hang on: no shelf, no pipe there
+  taken: [...Array.from({ length: 13 }, (_, i) => [29 + i, 29]), [22, 42], [16, 42], [9, 36], [34, 28], [37, 19], [59, 16]],
+};
+
+/** what only this level has, into `still` */
+export function customsPieces(W, map, M, slab, still) {
+  still.add(customsFront(W.front, M, slab));
+  const { at, step, cols, rows, from, fresh } = W.numbers,
+    list = [];
+  for (let i = 0; i < cols * rows; i++) list.push([at[0] + Math.floor(i / rows) * step[0], at[1] + (i % rows) * step[1], from + i, false]);
+  list.push([...fresh, true]);
+  still.add(
+    floorNumbers(
+      list.filter(([x, z]) => map.kind(Math.floor(x / 2), Math.floor(z / 2)) === 'floor' && map.floor(Math.floor(x / 2), Math.floor(z / 2)) === 0),
+      0,
+    ),
+  );
+  const P = W.positions;
+  for (let i = 0; i < P.count; i++) {
+    const x = P.from + i * P.step,
+      cell = [Math.floor(x / 2), Math.floor(P.z / 2)];
+    if (map.floor(cell[0], cell[1]) > 0 || map.floor(cell[0], cell[1] - 1) < 2) continue; // (the stairs)
+    const g = grille(i + 1, P.lit.includes(i));
+    g.position.set(x, 0, P.z);
+    still.add(g);
+  }
+  const [x0, x1, z0, z1, nx, nz] = W.bells,
+    bells = [];
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < nz; j++) {
+      const x = x0 + ((i + 0.5 * (j % 2)) / nx) * (x1 - x0) + chance(i, j) - 0.5,
+        z = z0 + (j / (nz - 1)) * (z1 - z0) + chance(j, i) - 0.5,
+        s = 0.55 + 0.5 * chance(i * 3, j);
+      if (Math.hypot(x - 85, z - 80) < 3 || (x > 70 && z < 73)) continue; // (the hoist; the board's own sight line)
+      bells.push([x, 6.3 + 1.1 * chance(i, j * 5), z, s, map.ceilingAt(Math.floor(x / 2), Math.floor(z / 2)) + 0.1]);
+    }
+  still.add(roofBells(bells));
+  still.add(slipTubes(W.tubes));
+  void THREE;
+}

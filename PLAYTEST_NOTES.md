@@ -811,6 +811,9 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-100 · C1E1M02 Customs Hall version 5 · OPEN (awaiting the owner's play)
+**What to try, on Easy:** climb the cargo in the yard; shoot down the crane's load and the hoist's load; read the board over the brass door, walk through doors, kill something, read it again; climb the seized goods in the east; stand on the rostrum in a fight. **Unsure:** Normal is no harder than Easy here yet; whether the music changes at the right moments; the frame rate on a slower computer.
+
 ## PT-099 Â· Marrow Quay version 20 Â· BUILT, awaiting the owner
 **Try, on Easy:**
 1. Finish the level and step on the ferry. Keep your best gun loaded. Shoot, or only watch. KEEP IT OR BIN IT?

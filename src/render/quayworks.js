@@ -4,10 +4,12 @@
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
+import { CUSTOMS, customsPieces } from './works_customs.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3] };
+const DUSK = { quay: [0.42, -0.72, 0.62], ferry: [0.86, -0.6, 0.3], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2] };
 export const WORKS = Object.freeze({
+  C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M01: {
     // [the wall's cell, the way into the room, which light]
     windows: [
@@ -152,10 +154,11 @@ export const WINDOW = Object.freeze({ w: 1.36, sill: 1.12, top: 2.92, bars: [3, 
 export function windowsOf(map) {
   const W = WORKS[map.id];
   if (!W) return [];
-  const S = map.cell,
-    h = WINDOW.top - WINDOW.sill;
-  return W.windows.map(([[cx, cz], n, light]) => {
-    const y = map.floor(cx + n[0], cz + n[1]) + WINDOW.sill + h / 2,
+  const S = map.cell;
+  // (`own` = a window that is not the quay's size: { w, h, sill, bars, far (how many metres in its light is worth following) })
+  return W.windows.map(([[cx, cz], n, light, own]) => {
+    const h = own?.h ?? WINDOW.top - WINDOW.sill,
+      y = (own ? 0 : map.floor(cx + n[0], cz + n[1])) + (own?.sill ?? WINDOW.sill) + h / 2,
       d = DUSK[light],
       l = Math.hypot(...d);
     return {
@@ -163,8 +166,10 @@ export function windowsOf(map) {
       p: [(cx + 0.5 + n[0] / 2) * S, y, (cz + 0.5 + n[1] / 2) * S],
       n: [n[0], 0, n[1]],
       t: [-n[1], 0, n[0]],
-      w: WINDOW.w,
+      w: own?.w ?? WINDOW.w,
       h,
+      bars: own?.bars ?? WINDOW.bars,
+      far: own?.far ?? 16,
       dir: d.map((v) => v / l),
     };
   });
@@ -178,7 +183,7 @@ export function throughWindow(w, p) {
     u = q[0] * w.t[0] + q[2] * w.t[2] + w.w / 2,
     v = q[1] + w.h / 2;
   if (u < 0 || v < 0 || u > w.w || v > w.h) return 0;
-  const [a, b] = WINDOW.bars,
+  const [a, b] = w.bars ?? WINDOW.bars,
     fu = (u / w.w) * a,
     fv = (v / w.h) * b,
     eu = (WINDOW.bar * a) / w.w,
@@ -535,8 +540,8 @@ const flat = (pts, z, mat, color = [1, 1, 1]) => {
 };
 /** the panes of one window into `g`; behind them the wall is open (levelmesh.js cuts it), so a broken one shows what is really there */
 function glaze(g, w, glass, nth, out) {
-  const [nx, ny] = WINDOW.bars,
-    set = { panes: [], bars: [], n: [w.n[0], w.n[2]] };
+  const [nx, ny] = w.bars,
+    set = { panes: [], bars: [], grid: w.bars, n: [w.n[0], w.n[2]] };
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < ny; j++) {
       const [loose, kept] = shards((i / nx - 0.5) * w.w, (j / ny - 0.5) * w.h, ((i + 1) / nx - 0.5) * w.w, ((j + 1) / ny - 0.5) * w.h, nth * 13 + i * 5 + j),
@@ -603,7 +608,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
         slab(F, w.h + F * 2, P * 2, M.timber, s * (w.w / 2 + F / 2), 0, 0),
         slab(w.w + F * 4, F * (s < 0 ? 1.4 : 1), P * (s < 0 ? 4 : 2.6), M.timber, 0, s * (w.h / 2 + F / 2), 0),
       );
-    const [a, b] = WINDOW.bars;
+    const [a, b] = w.bars;
     const barred = (to, set) => {
       for (let i = 1; i < a; i++) set.bars.push(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.045));
       for (let i = 1; i < b; i++) set.bars.push(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.045));
@@ -670,6 +675,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
         still.add(beam(c.toArray(), [c.x, map.ceilingAt(Math.floor(c.x / map.cell), Math.floor(c.z / map.cell)) + 0.9, c.z], 0.014, M.dark));
       }
   }
+  if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {
     const o = coil(L, i);
@@ -746,6 +752,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
     sun: W.sun,
     busy: new Set([
       ...windows.map((w) => w.cell.join()),
+      ...(W.taken ?? []).map((c) => c.join()),
       // the wall behind a clock: no pipe or shelf across its face
       ...W.heroes
         .filter((H) => H.kind === 'clock')
@@ -783,8 +790,8 @@ function air(windows, sun, uniforms) {
     const len = ((w.p[1] + w.h / 2) / -w.dir[1]) * 0.98,
       at = (u, v, d) => [0, 1, 2].map((k) => w.p[k] + w.t[k] * u * w.w + (k === 1 ? v * w.h : 0) + w.dir[k] * d);
     // thin sheets between the glazing bars, brightest at the glass, gone before the floor
-    for (let i = 0; i < WINDOW.bars[0]; i++) {
-      const u = (i + 0.5) / WINDOW.bars[0] - 0.5,
+    for (let i = 0; i < w.bars[0]; i++) {
+      const u = (i + 0.5) / w.bars[0] - 0.5,
         b = pos.length / 3;
       pos.push(...at(u, -0.5, 0.03), ...at(u, 0.5, 0.03), ...at(u, 0.5, len), ...at(u, -0.5, len * 0.42));
       for (const k of [0.05, 0.05, 0, 0]) col.push(c[0] * k, c[1] * k, c[2] * k);

@@ -12,6 +12,7 @@ attack/**/dist/
 # pictures and audio never enter git (PT-050): a tool writes them to disk, the task deletes them; only text is tracked under review/
 review/**/*.png
 review/**/*.wav
+review/**/*.mp3
 review/**/*.jpg
 review/**/*.jpeg
 review/**/*.gif

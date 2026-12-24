@@ -16,7 +16,8 @@ export const KEEP = Object.freeze({ dark: 0.3, lit: 0.95, from: 0.25, to: 2.6 })
 export const AIR = Object.freeze({ least: [0.17, 0.16, 0.27], sun: 4.4, sky: [0.5, 0.56, 0.95] });
 /** the ceiling lamps: the shade's edge (cosines from its axis), what leaks past it, how far the light is softened near the bulb, the swing */
 export const SWING = Object.freeze({
-  max: 8,
+  max: 16, // (a level's shader is built for the lamps it has, eight at least)
+  few: 8,
   blocks: 3,
   edge: [0.42, 0.56],
   spill: 0.24,
@@ -28,16 +29,23 @@ export const SWING = Object.freeze({
   reach: 13,
 });
 
+/** layers of the picture: five metres, or as high as the highest ceiling the map names (Customs Hall's Long Room has nine) */
+const tallest = (map) => {
+  let top = 0;
+  for (let z = 0; map.ceilingRows && z < map.h; z++) for (let x = 0; x < map.w; x++) if (map.kind(x, z) === 'floor') top = Math.max(top, map.ceilingAt(x, z));
+  return Math.max(FIELD.ny, Math.ceil(top / FIELD.step / FIELD.cols) * FIELD.cols);
+};
 /** where things are in the picture */
 export function fieldLayout(map) {
   const w = map.w * map.cell,
     d = map.h * map.cell,
     nx = Math.round(w / FIELD.step),
     nz = Math.round(d / FIELD.step),
-    rows = Math.ceil(FIELD.ny / FIELD.cols),
+    ny = tallest(map),
+    rows = Math.ceil(ny / FIELD.cols),
     fx = Math.round(w / FIELD.fine),
     fz = Math.round(d / FIELD.fine);
-  return { w, d, h: FIELD.ny * FIELD.step, nx, nz, rows, fx, fz, width: Math.max(nx * FIELD.cols, fx), vol: nz * rows, height: nz * rows * 2 + fz };
+  return { w, d, h: ny * FIELD.step, nx, ny, nz, rows, fx, fz, width: Math.max(nx * FIELD.cols, fx), vol: nz * rows, height: nz * rows * 2 + fz };
 }
 
 /** the picture's bytes (RGBA) cut into its three parts, or null if it is not this map's size */
@@ -45,13 +53,13 @@ export function readField(img, map) {
   const L = fieldLayout(map);
   if (!img || img.width !== L.width || img.height !== L.height) return null;
   const cut = (top) => {
-    const out = new Uint8Array(L.nx * FIELD.ny * L.nz * 4);
-    for (let y = 0; y < FIELD.ny; y++)
+    const out = new Uint8Array(L.nx * L.ny * L.nz * 4);
+    for (let y = 0; y < L.ny; y++)
       for (let z = 0; z < L.nz; z++) {
         const sx = (y % FIELD.cols) * L.nx,
           sy = top + Math.floor(y / FIELD.cols) * L.nz + z,
           from = (sy * L.width + sx) * 4;
-        out.set(img.data.subarray(from, from + L.nx * 4), (z * FIELD.ny + y) * L.nx * 4);
+        out.set(img.data.subarray(from, from + L.nx * 4), (z * L.ny + y) * L.nx * 4);
       }
     return out;
   };
@@ -78,7 +86,7 @@ export function fieldAt(F, p, n, onFloor = false) {
       i = (z * F.fx + x) * 4;
     return [0, 1, 2].map((k) => (F.floor[i + k] / 255) ** 2 * FIELD.max);
   }
-  const size = [F.nx, FIELD.ny, F.nz],
+  const size = [F.nx, F.ny, F.nz],
     g = q.map((v, k) => clamp(v * size[k] - 0.5, 0, size[k] - 1)),
     b = g.map(Math.floor),
     f = g.map((v, k) => v - b[k]),
@@ -89,7 +97,7 @@ export function fieldAt(F, p, n, onFloor = false) {
       w = o.reduce((a, v, k) => a * (v ? f[k] : 1 - f[k]), 1);
     if (!w) continue;
     const [x, y, z] = o.map((v, k) => Math.min(size[k] - 1, b[k] + v)),
-      i = ((z * FIELD.ny + y) * F.nx + x) * 4;
+      i = ((z * F.ny + y) * F.nx + x) * 4;
     for (let k = 0; k < 3; k++) {
       e[k] += (w * F.light[i + k]) / 255;
       s[k] += w * ((F.side[i + k] / 255) * 2 - 1);
@@ -128,14 +136,14 @@ function blocked(p, v, [x, z, r, top]) {
 }
 
 const g = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
-export const fieldParsGLSL = (floor) => /* glsl */ `
+export const fieldParsGLSL = (floor, max = SWING.few) => /* glsl */ `
 varying vec3 vLfW;
 uniform sampler3D tLfLight, tLfSide;
 uniform sampler2D tLfFloor;
 uniform vec3 uLfSize;
 uniform float uLfK;
-uniform vec4 uSwP[${SWING.max}], uSwBox[${SWING.max}], uSwBlock[${SWING.max * SWING.blocks}];
-uniform vec3 uSwAxis[${SWING.max}], uSwColor[${SWING.max}];
+uniform vec4 uSwP[${max}], uSwBox[${max}], uSwBlock[${max * SWING.blocks}];
+uniform vec3 uSwAxis[${max}], uSwColor[${max}];
 vec3 lfTotal;
 float lfIn;
 vec3 lfNormal() {
@@ -165,7 +173,7 @@ void lfRead() {
   lfTotal = e * e * max(0.12, 1.0 + 2.0 * dot(s, n));`
   }
   lfTotal *= ${g(FIELD.max)};
-  for (int i = 0; i < ${SWING.max}; i++) {
+  for (int i = 0; i < ${max}; i++) {
     vec4 b = uSwBox[i];
     if (uSwP[i].w <= 0.0 || vLfW.x < b.x || vLfW.z < b.y || vLfW.x > b.z || vLfW.z > b.w) continue;
     vec3 v = uSwP[i].xyz - vLfW;
@@ -203,9 +211,10 @@ export function fieldLightsGLSL(chunk = THREE.ShaderChunk.lights_fragment_begin)
 }
 
 /** what the level's materials share: the textures and the lamps' uniforms */
-export function makeField(F) {
+export function makeField(F, lamps = 0) {
+  const max = Math.min(SWING.max, Math.max(SWING.few, lamps));
   const vol = (data) => {
-    const t = new THREE.Data3DTexture(data, F.nx, FIELD.ny, F.nz);
+    const t = new THREE.Data3DTexture(data, F.nx, F.ny, F.nz);
     t.format = THREE.RGBAFormat;
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.unpackAlignment = 1;
@@ -223,11 +232,11 @@ export function makeField(F) {
     tLfFloor: { value: floor },
     uLfSize: { value: new THREE.Vector3(F.w, F.h, F.d) },
     uLfK: { value: 1 },
-    uSwP: { value: v4(SWING.max) },
-    uSwBox: { value: v4(SWING.max) },
-    uSwBlock: { value: v4(SWING.max * SWING.blocks) },
-    uSwAxis: { value: v3(SWING.max).map((v) => v.set(0, -1, 0)) },
-    uSwColor: { value: v3(SWING.max) },
+    uSwP: { value: v4(max) },
+    uSwBox: { value: v4(max) },
+    uSwBlock: { value: v4(max * SWING.blocks) },
+    uSwAxis: { value: v3(max).map((v) => v.set(0, -1, 0)) },
+    uSwColor: { value: v3(max) },
   };
   /**
    * a baked lamp at p goes out (decor.js): its own straight light is taken out of the picture where no wall stands between, never below a third of what was
@@ -263,7 +272,7 @@ export function makeField(F) {
           }
       };
     each(F.nx, F.nz, (x, z, h2) => {
-      for (let y = 0; y < FIELD.ny; y++) take(F.light, ((z * FIELD.ny + y) * F.nx + x) * 4, h2 + (((y + 0.5) / FIELD.ny) * F.h - p[1]) ** 2, 0.5);
+      for (let y = 0; y < F.ny; y++) take(F.light, ((z * F.ny + y) * F.nx + x) * 4, h2 + (((y + 0.5) / F.ny) * F.h - p[1]) ** 2, 0.5);
     });
     each(F.fx, F.fz, (x, z, h2, wx, wz) => {
       const dy = p[1] - map.floor(Math.floor(wx / map.cell), Math.floor(wz / map.cell));
@@ -271,7 +280,7 @@ export function makeField(F) {
     });
     uniforms.tLfLight.value.needsUpdate = uniforms.tLfFloor.value.needsUpdate = true;
   };
-  return { F, uniforms, dim, dispose: () => [uniforms.tLfLight, uniforms.tLfSide, uniforms.tLfFloor].forEach((t) => t.value.dispose()) };
+  return { F, max, uniforms, dim, dispose: () => [uniforms.tLfLight, uniforms.tLfSide, uniforms.tLfFloor].forEach((t) => t.value.dispose()) };
 }
 
 /** a Lambert material of the level reads the field (after whatever onBeforeCompile it already has) */
@@ -285,11 +294,11 @@ export function patchField(mat, field, floor = false) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vLfW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLfW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${fieldParsGLSL(floor)}`)
+      .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${fieldParsGLSL(floor, field.max)}`)
       .replace('#include <color_fragment>', `${keepGLSL}#include <color_fragment>`)
       .replace('#include <lights_fragment_begin>', fieldLightsGLSL());
   };
-  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|field' + (floor ? '-floor' : '');
+  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|field' + (floor ? '-floor' : '') + (field.max ?? '');
   mat.userData.field = true;
   return mat;
 }

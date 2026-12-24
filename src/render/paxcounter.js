@@ -31,7 +31,8 @@ function wheel(d) {
   mergeStatic(g);
   return g;
 }
-export function makeCounter(reads, turns = false) {
+/** the brass box itself, its slot open: `word` on the arch over it */
+export function counterCase(word) {
   // built facing -z, as the lettering is
   const g = new THREE.Group(),
     brass = lam({ color: 0xc8923a, emissive: 0x2a1a08 }),
@@ -56,12 +57,17 @@ export function makeCounter(reads, turns = false) {
   // the arch over it with its name, a bell on top, a lever at the side
   box(1.0, 0.19, 0.08, dark, 0, 0.36, -0.02);
   for (const y of [0.265, 0.455]) box(1.04, 0.022, 0.1, brass, 0, y, -0.02);
-  lettering(g, 'PASSENGERS', cream, 0.36, -0.062, 0.0152);
+  lettering(g, word, cream, 0.36, -0.062, 0.0152);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), brass);
   dome.position.set(0, 0.47, 0);
   g.add(dome);
   for (const [x, y] of [[-0.47, 0.3], [0.47, 0.3], [-0.47, -0.3], [0.47, -0.3]]) box(0.05, 0.05, 0.06, brass, x, y, 0.13); // prettier-ignore
   mergeStatic(g);
+  return g;
+}
+export function makeCounter(reads, turns = false) {
+  const g = counterCase('PASSENGERS'),
+    brass = lam({ color: 0xc8923a, emissive: 0x2a1a08 });
   const lever = new THREE.Group(),
     rod = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 6).translate(0, 0.15, 0), brass),
     knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6).translate(0, 0.32, 0), lam({ color: 0x8a1a14 }));

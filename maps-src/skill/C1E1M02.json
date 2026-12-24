@@ -19,14 +19,6 @@
    "facing": 3.142
   },
   {
-   "kind": "gaunt",
-   "at": [
-    11,
-    40
-   ],
-   "facing": 1.03
-  },
-  {
    "kind": "bellhand",
    "at": [
     28,
@@ -43,12 +35,36 @@
    "facing": -1.571
   },
   {
+   "kind": "bellhand",
+   "at": [
+    35,
+    40
+   ],
+   "facing": 1.571
+  },
+  {
    "kind": "gaunt",
    "at": [
-    33,
-    35
+    37,
+    36
    ],
-   "facing": -1.571
+   "facing": 1.571
+  },
+  {
+   "kind": "gaunt",
+   "at": [
+    36,
+    21
+   ],
+   "facing": 0
+  },
+  {
+   "kind": "bellhand",
+   "at": [
+    41,
+    12
+   ],
+   "facing": 1.571
   }
  ],
  "doors": [

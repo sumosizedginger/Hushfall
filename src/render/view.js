@@ -1169,6 +1169,7 @@ export class GameView {
         const c = w.triggerState?.[this.lvl.counter.by];
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
       }
+      this.lvl.tally?.update(w, dt);
       for (const g of this.lvl.glows) g.m.color.setScalar(1 + 2.5 * (R.k > 0 ? answer(since, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
     }
