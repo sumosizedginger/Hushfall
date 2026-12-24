@@ -47,9 +47,13 @@ export function fieldLayout(map) {
   return { w, d, h: ny * FIELD.step, nx, ny, nz, rows, fx, fz, width: Math.max(nx * FIELD.cols, fx), vol: nz * rows, height: nz * rows * 2 + fz };
 }
 
-/** the picture's bytes (RGBA) cut into its three parts, or null if it is not this map's size */
+/**
+ * the picture's bytes (RGBA) cut into its three parts, or null if it is not this map's size. `img.coming` = a promise of them: the level is built now and
+ * its light poured in when it lands (paintings.js, makeField)
+ */
 export function readField(img, map) {
   const L = fieldLayout(map);
+  if (img?.coming) return { ...L, light: null, side: null, floor: null, coming: img.coming.then((pixels) => readField(pixels, map)) };
   if (!img || img.width !== L.width || img.height !== L.height) return null;
   const cut = (top) => {
     const out = new Uint8Array(L.nx * L.ny * L.nz * 4);
@@ -219,12 +223,12 @@ export function makeField(F, lamps = 0) {
     t.format = THREE.RGBAFormat;
     t.minFilter = t.magFilter = THREE.LinearFilter;
     t.unpackAlignment = 1;
-    t.needsUpdate = true;
+    t.needsUpdate = !!data;
     return t;
   };
   const floor = new THREE.DataTexture(F.floor, F.fx, F.fz, THREE.RGBAFormat);
   floor.minFilter = floor.magFilter = THREE.LinearFilter;
-  floor.needsUpdate = true;
+  floor.needsUpdate = !!F.floor;
   const v4 = (n) => Array.from({ length: n }, () => new THREE.Vector4()),
     v3 = (n) => Array.from({ length: n }, () => new THREE.Vector3());
   const uniforms = {
@@ -244,7 +248,9 @@ export function makeField(F, lamps = 0) {
    * a baked lamp at p goes out (decor.js): its own straight light is taken out of the picture where no wall stands between, never below a third of what was
    * there (that is what the rest of the place gives)
    */
+  const out = []; // lamps that went out before the light was here (a saved game with broken lamps, on a slow line)
   const dim = (map, p, light) => {
+    if (!F.light) return void out.push([map, p, light]);
     const reach = Math.min(12, light.distance || 12),
       power = (light.userData.base ?? 60) * SWING.power,
       c = [light.color.r, light.color.g, light.color.b],
@@ -282,6 +288,18 @@ export function makeField(F, lamps = 0) {
     });
     uniforms.tLfLight.value.needsUpdate = uniforms.tLfFloor.value.needsUpdate = true;
   };
+  F.coming?.then((R) => {
+    if (!R) return console.error('the baked light is not the size of its level');
+    for (const [part, t] of [
+      ['light', uniforms.tLfLight.value],
+      ['side', uniforms.tLfSide.value],
+      ['floor', uniforms.tLfFloor.value],
+    ]) {
+      t.image.data = F[part] = R[part];
+      t.needsUpdate = true;
+    }
+    for (const lamp of out) dim(...lamp);
+  });
   return { F, uniforms, dim, dispose: () => [uniforms.tLfLight, uniforms.tLfSide, uniforms.tLfFloor].forEach((t) => t.value.dispose()) };
 }
 

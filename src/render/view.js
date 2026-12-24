@@ -529,7 +529,7 @@ export class GameView {
     this.waiting ??= 0;
     const end = performance.now() + 4,
       back = () => this.waiting--;
-    while (this.toAsk.length && this.waiting < 3 && performance.now() < end) {
+    while (this.toAsk.length && this.waiting < 6 && performance.now() < end) {
       this.waiting++;
       Promise.resolve(this.post.prepareOne(this.toAsk.pop())).then(back, back);
     }

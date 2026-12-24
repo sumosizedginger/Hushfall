@@ -8,7 +8,7 @@ So: no lessons. One game at a time, this one first, and room to try wild things 
 
 | # | What | Done when |
 |---|---|---|
-| 1 | It loads fast. **DONE 2026-12-23**, see the numbers in `PRODUCTION_LOG.md` | `tools/dev/probe-load.mjs`: levels 1 and 2 load as fast as level 3; `probe-build.mjs`: what a stranger waits for. LEFT: 13 MB of paintings on a slow line (7 s), because every level's are fetched before the first starts |
+| 1 | It loads fast. **DONE 2026-12-23**, see the numbers in `PRODUCTION_LOG.md` | `tools/dev/probe-load.mjs`: levels 1 and 2 load as fast as level 3; `probe-build.mjs`: what a stranger waits for. Each level waits only for its own paintings (`src/render/paintings.js`), so a phone line gets level 1 as fast as this computer |
 | 1b | Nothing piles up in memory. **DONE 2026-12-23** | `tools/dev/probe-leaks.mjs`: every number flat after the second round; `tests/leaks.test.js` |
 | 2 | Nothing to see through (done), nothing floating, poking through or flickering (built 2026-12-23, `float-hunt.mjs`, awaits the owner's play) | a whole play without an F9 note about it |
 | 3 | Game feel: each gun, each hit, each death (first pass 2026-12-23: wounds, sparks, the kill's kick, the burning flare; the owner has not felt it) | one creature in an empty room is fun to shoot |

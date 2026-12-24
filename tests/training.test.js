@@ -35,7 +35,7 @@ test('the yard is a valid map, says what it is, and ships', () => {
   assert.equal(s.range, true, 'you cannot die in it');
   assert.ok(!fs.existsSync(path.join(ROOT, 'maps', 'TRAINING.json')), 'not one of the campaign');
   const main = flatSource('src/game/main.js');
-  assert.ok(main.includes("from '../../maps-dev/TRAINING.json'") && main.includes('MAPS.TRAINING = parseMap(trainingSrc)'), 'in every build');
+  assert.ok(main.includes("from '../../maps-dev/TRAINING.json'") && /new Levels\(\[[^;]*trainingSrc\]\)/.test(main), 'in every build');
   assert.ok(main.includes('!w.map.training'), 'the dev readout does not show in it');
 });
 

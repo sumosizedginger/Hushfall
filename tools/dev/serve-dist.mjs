@@ -4,6 +4,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { bugInbox } from './bug-inbox.mjs';
 
@@ -54,13 +55,13 @@ export function makeServer(base = dist) {
         res.writeHead(404, { 'content-type': 'text/plain' });
         return res.end('not found');
       }
-      res.writeHead(200, {
-        'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'content-length': st.size,
-        'cache-control': 'no-cache',
-      });
+      const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+        // code and text travel packed, as GitHub Pages sends them (checked on the live site, 2026-12-24)
+        packed = /text|json|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
+      res.writeHead(200, { 'content-type': type, ...(packed ? { 'content-encoding': 'gzip' } : { 'content-length': st.size }), 'cache-control': 'no-cache' });
       if (req.method === 'HEAD') return res.end();
-      fs.createReadStream(file).pipe(res);
+      const body = fs.createReadStream(file);
+      (packed ? body.pipe(zlib.createGzip({ level: 6 })) : body).pipe(res);
     });
   });
 }

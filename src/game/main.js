@@ -4,10 +4,11 @@ import { earnsCheckpoint, safeToSave } from './checkpoints.js';
 import { nextHint, keyNamer } from './hints.js';
 import trainingSrc from '../../maps-dev/TRAINING.json';
 import * as THREE from 'three';
-import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
+import { openPaintings, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
 import { GameView, LEVEL_OPTS } from '../render/view.js';
 import { levelSteps } from '../render/levelmesh.js';
 import { Prebuild } from './prebuild.js';
+import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, underSky, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
@@ -22,7 +23,6 @@ import { makeShellState } from './state.js';
 import CAMPAIGN from '../../CAMPAIGN_MANIFEST.json';
 import { nextMapId, mapName } from './campaign.js';
 import { FixedLoop } from '../engine/loop.js';
-import { parseMap } from '../engine/mapformat.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
 import { newProgress, sanitizeProgress, earn, buy, buyMod, rankAdvice, leanRun } from '../engine/progress.js';
@@ -63,22 +63,14 @@ import { SCENE, SCENES } from './scenes.js';
 const canvas = document.getElementById('c'),
   mapCanvas = document.getElementById('automap'),
   miniCanvas = document.getElementById('minimap');
-const MAPS = {};
-for (const src of Object.values(import.meta.glob('../../maps/*.json', { eager: true, import: 'default' }))) {
-  const m = parseMap(src);
-  MAPS[m.id] = m;
-} // validates at load
+// every level's file is here, and none is opened before somebody asks for it (levels.js)
+const levels = new Levels([...Object.values(import.meta.glob('../../maps/*.json', { eager: true, import: 'default' })), trainingSrc]),
+  MAPS = levels.shelf;
 // the dev-only weapons range lives in maps-dev/, never in maps/ (it is not a campaign map and no validation, status or test counts it); loaded only
 // by the dev server
-MAPS.TRAINING = parseMap(trainingSrc); // the training yard is one of no campaign, but it ships
 const devMapsReady = import.meta.env.DEV
   ? Promise.all(
-      Object.values(import.meta.glob('../../maps-dev/*.json', { import: 'default' })).map((load) =>
-        load().then((src) => {
-          const m = parseMap(src);
-          MAPS[m.id] = m;
-        }),
-      ),
+      Object.values(import.meta.glob('../../maps-dev/*.json', { import: 'default' })).map((load) => load().then((src) => MAPS[src.id] || levels.add(src))),
     )
   : Promise.resolve();
 const rangeMeter = new RangeMeter(),
@@ -135,14 +127,8 @@ canvas.addEventListener('webglcontextlost', (e) => {
   document.exitPointerLock?.();
   fatal('The graphics context was lost (a GPU reset or driver hiccup). Reload the page to continue: a quick save is not affected.');
 });
-let tex = null; // the paintings: they arrive behind the title, which does not wait for them (`begin` does)
-const painted = loadAll().then(
-  (t) => (tex = t),
-  (err) => {
-    fatal('Could not load the painted textures: ' + err.message);
-    throw err;
-  },
-);
+const paint = openPaintings(), // they arrive behind the title, which waits for none of them; a level waits for its own (paintings.js)
+  { tex } = paint;
 for (const id of ['title-art', 'ending-art']) {
   const im = document.getElementById(id);
   im?.addEventListener?.('load', () => im.classList.toggle('hires', im.naturalWidth >= 640));
@@ -150,11 +136,8 @@ for (const id of ['title-art', 'ending-art']) {
 document.getElementById('title-art').src = titleArtUrl();
 // FREEZE F9: the plates an epilogue changes to are fetched ahead, so a card never waits for its picture: the tower of a new player's opening now, those of the
 // campaigns' ends (2 MB, hours away) once the levels have theirs
-new Image().src = coldTowerUrl();
-painted.then(
-  () => [endingArtUrl(), endingCoastUrl(), endingLampDarkUrl(), endingArt2Url()].forEach((u) => (new Image().src = u)),
-  () => {},
-);
+if (!settings.coldOpenSeen) new Image().src = coldTowerUrl();
+const endingPlates = () => [endingArtUrl(), endingCoastUrl(), endingLampDarkUrl(), endingArt2Url()].forEach((u) => (new Image().src = u));
 
 const FIRST_MAP = 'C1E1M01'; // a new game always starts here (audit A17: it used to re-enter the last map played)
 const g = makeShellState({ storage, settings, firstMap: FIRST_MAP });
@@ -168,7 +151,7 @@ g.statsNote = 'The stats are still starting.';
 g.statsScope = 'pt';
 g.statsLastRun = null;
 import('./stats/boot.js')
-  .then((m) => m.bootStats(referenceRows({ manifest: CAMPAIGN, maps: MAPS, weapons: WEAPONS, enemies: ENEMIES })))
+  .then((m) => m.bootStats(referenceRows({ manifest: CAMPAIGN, maps: levels.files, weapons: WEAPONS, enemies: ENEMIES })))
   .then(
     (S) => {
       g.stats = S;
@@ -199,9 +182,20 @@ g.padSprintHeld = false;
 g.capturePad = null;
 g.wheelMuffled = false; // the controller and the weapon wheel (gamepad.js, wheel.js)
 
+/** every painting in the order it will be needed: the likely level's, then the yard's and every level's after it, then what the ends of the campaigns show */
+async function fetchPaintings() {
+  const first = likelyMap(),
+    order = CAMPAIGN.maps.map((m) => m.id).filter((id) => levels.files[id]),
+    from = Math.max(0, order.indexOf(first)),
+    next = [...order.slice(from), ...order.slice(0, from)].map((id) => levels.files[id]);
+  await paint.want(next[0]);
+  await paint.rest([levels.files.TRAINING, ...next]);
+  endingPlates();
+  await paint.all();
+}
 /**
- * every button that leads into a level: the loading page is up before anything heavy starts, so the press is answered at once; then the paintings, if
- * they are still on their way, and the level. `idOf` names the level, for the page
+ * every button that leads into a level: the loading page is up before anything heavy starts, so the press is answered at once; its
+ * paintings are sent for, and the level is built while they come (curtain waits for them). `idOf` names the level
  */
 const begin =
   (go, idOf = () => null) =>
@@ -209,18 +203,18 @@ const begin =
     if (g.manual) return go(...a); // the dev test hook wants its level now
     if (g.beginning) return;
     g.beginning = true;
-    ui.show('loading', { name: MAPS[idOf(...a)]?.name });
-    painted.then(() =>
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          g.beginning = false;
-          try {
-            go(...a);
-          } catch (e) {
-            crash(e, 1);
-          }
-        }),
-      ),
+    const file = levels.files[idOf(...a)];
+    ui.show('loading', { name: file?.name });
+    if (file) paint.want(file);
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        g.beginning = false;
+        try {
+          go(...a);
+        } catch (e) {
+          crash(e, 1);
+        }
+      }),
     );
   };
 
@@ -272,11 +266,14 @@ const ui = new UI({
     g.replay = false;
     g.progress = newProgress();
     g.progress = { ...g.progress, upgrades: { ...carry.upgrades } };
-    begin(() => startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry }))();
+    begin(
+      () => startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry }),
+      () => FIRST_MAP,
+    )();
   },
   openMaps: () => {
     if (g.mode !== 'title') return;
-    ui.mapsScreen(mapRows(CAMPAIGN, MAPS, g.profile, isDocument));
+    ui.mapsScreen(mapRows(CAMPAIGN, levels.files, g.profile, isDocument));
     ui.show('maps');
   },
   closeMaps: () => {
@@ -359,7 +356,10 @@ const ui = new UI({
   closeCredits: () => closeCredits(),
   openRecord: (from) => openRecord(from),
   closeRecord: () => closeRecord(),
-  replayScene: begin((id) => replayScene(id)),
+  replayScene: begin(
+    (id) => replayScene(id),
+    (id) => SCENE[id]?.map,
+  ),
   openStats: (from) => openStats(from),
   closeStats: () => closeStats(),
   statsScope: (sc) => {
@@ -748,7 +748,7 @@ const titleProgress = () => {
 };
 function openRecord(from) {
   g.recordFrom = from === 'title' ? 'title' : 'pause';
-  const view = recordView(CAMPAIGN, MAPS, g.recordFrom === 'title' ? titleProgress() : g.progress);
+  const view = recordView(CAMPAIGN, levels.files, g.recordFrom === 'title' ? titleProgress() : g.progress);
   ui.show('record', {
     view,
     counts: recordCounts(view),
@@ -930,7 +930,7 @@ function restartLevel() {
 /** the level the title's buttons most likely lead to: what Continue would load, or the first one */
 const likelyMap = () => {
   const id = newestSaves()[0]?.[1].save.mapId;
-  return MAPS[id] ? id : FIRST_MAP;
+  return levels.files[id] ? id : FIRST_MAP;
 };
 /** the next level's mesh, built a slice a frame while the player reads or rides (prebuild.js) */
 const ahead = new Prebuild((id) => levelSteps(MAPS[id], tex, LEVEL_OPTS));
@@ -939,20 +939,29 @@ const ahead = new Prebuild((id) => levelSteps(MAPS[id], tex, LEVEL_OPTS));
  * or on the way out of a level the one that follows
  */
 function lookAhead(asked = false) {
-  if (!tex || ((g.manual || automated()) && !asked)) return;
+  if ((g.manual || automated()) && !asked) return;
   if (g.mode === 'title' || g.coldThen) {
-    if (g.spare) return g.spare.askSlowly();
+    if (g.spare) return drawAhead();
     if (g.view) return;
     if (!ahead.id) ahead.want(likelyMap());
-    if (ahead.step(9)) warmUp(); // (a page to read stands still: more than half of each frame may go into the level)
-  } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && MAPS[g.nextId]) {
+    if (ahead.step(13)) warmUp(); // (a page to read stands still: most of each frame may go into the level)
+  } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && levels.files[g.nextId]) {
     ahead.want(g.nextId);
     ahead.step(g.mode === 'playing' ? 2 : 6);
   }
 }
+/** the shaders of that view a few at a time; then, once, its first picture where nobody sees it: the card has its shapes and paintings too (0.4 s of a still page) */
+function drawAhead() {
+  const v = g.spare;
+  if (!v.askSlowly() || v.drawn || !paint.here(levels.files[v.map.id])) return;
+  v.drawn = true;
+  v.render(v.world, 1, 0);
+  renderer.setRenderTarget(null);
+  renderer.clear();
+}
 /** the whole view of the level the title's buttons lead to: made from the mesh above, and the card starts on its shaders while the player reads the menu */
 function warmUp(id = likelyMap()) {
-  if (g.view || g.spare || !tex) return;
+  if (g.view || g.spare) return;
   try {
     const world = createWorld(MAPS[id], { seed: 1, difficulty: g.difficulty });
     g.spare = new GameView(renderer, tex, MAPS[id], world, ahead.take(id));
@@ -964,11 +973,20 @@ function warmUp(id = likelyMap()) {
     g.spare = null;
   }
 }
-/** the loading page stays over a level until the card has its shaders and the first picture is drawn behind it. True while it is up */
+/** the loading page stays over a level until its paintings are here, the card has its shaders and the first picture is drawn behind it. True while it is up */
 function curtain(now) {
   if (!g.curtain) return false;
   const { at, lift } = g.curtain;
   if (!g.manual && g.view) {
+    const file = levels.files[g.mapId];
+    if (!paint.here(file)) {
+      const lost = paint.missing(file);
+      if (!lost) return (ui.loaded(now - at > 1500 ? paint.share(file) : 1), true); // (a number only for a wait worth one)
+      g.curtain = null;
+      quitToTitle();
+      fatal(`The painting ${lost} did not arrive: the connection seems to be down. Reload the page to try again; your saves are kept.`);
+      return true;
+    }
     if (!g.view.ready && now - at < 10000) return true;
     if (!g.curtain.drawn) {
       g.curtain.drawn = true;
@@ -1006,6 +1024,7 @@ function startLevel({
   const map = MAPS[world ? world.mapId : mapId];
   g.world = world || createWorld(map, { seed, difficulty, carry, choices: g.progress?.choices ?? null });
   g.mapId = g.world.mapId;
+  paint.want(levels.files[g.mapId]);
   if (g.body) hangBody(g.world, g.body);
   g.body = null; // (another level, or a second load: it is not there any more)
   if (atStart) g.progress = attemptReset(g.progress, g.mapId);
@@ -1098,7 +1117,7 @@ const nextCarry = () => ({ ...(freightCarry(g.world) ?? rideCarry(g.world)), upg
 function bankLevel() {
   if (g.banked) return;
   g.banked = true;
-  g.nextId = g.replay ? null : nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (id) => !!MAPS[id]);
+  g.nextId = g.replay ? null : nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (id) => !!levels.files[id]);
   g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
   g.progress = g.lastEarn.progress;
   g.lockerNote = '';
@@ -1538,7 +1557,7 @@ function openJournal(fromPause = false) {
   g.mode = 'paused';
   g.input.releaseAll();
   document.exitPointerLock?.();
-  const log = journalLog({ maps: MAPS, progress: g.progress, mapId: g.mapId, unread: g.unread, seen: g.world.messagesSeen, manifest: CAMPAIGN });
+  const log = journalLog({ maps: levels.files, progress: g.progress, mapId: g.mapId, unread: g.unread, seen: g.world.messagesSeen, manifest: CAMPAIGN });
   g.journalTab = openTab(log.newCount);
   g.journalPins = log.pins; // the Log by level, with a pin on the Map page for every line said on this one
   ui.show('journal', {
@@ -2542,6 +2561,7 @@ function doorPrompt(w) {
     );
   return `[${useName()}] open`;
 }
+fetchPaintings();
 resize();
 if (!hasAgreed(storage) || observatory.needsAsk) ui.show('observatory', { ask: observatory.needsAsk });
 else {
@@ -2585,7 +2605,7 @@ if (import.meta.env.DEV)
     }
   }); // the range's slow motion: watch a swing at a tenth of its speed in the real game
 if (import.meta.env.DEV)
-  Promise.all([import('./testhook.js'), painted]).then(([m]) =>
+  Promise.all([import('./testhook.js'), paint.all()]).then(([m]) =>
     m.installTestHook({
       lookAhead,
       curtain,

@@ -814,7 +814,7 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 ## PT-104 · The night shift: levels 1 and 2 faster, cleaner, handsomer, and better to shoot in · OPEN (awaiting the owner's play)
 **Asked (2026-12-23, 22:08):** "get this to something John Carmack and Tim Sweeney would be proud of, no memory leaks, fast loading, and beautiful as fuck."
 **Please look at, on Easy, F9 for anything wrong:**
-1. The press of the button: does Marrow Quay start at once?
+1. The press of the button: does Marrow Quay start at once? (0.3 s here, if you give the title a few seconds the first time.)
 2. Any monster, any gun: something comes off it where you hit it (blood, sparks from the bell), the view jumps a little at a kill. Too much, too little?
 3. The flare in flight: a burning round with a tail, no longer a yellow ball. The shotgun throws a round shell, no longer a brick.
    A monster's red outline goes black the moment it dies: red means alive. Does that help in a crowd?

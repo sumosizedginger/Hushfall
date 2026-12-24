@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { shareTexture } from './free.js';
 import { WALL_SKINS, FLOOR_SKINS } from '../engine/defs.js';
 import { CHOIR_KINDS, choirAtlasName } from './choir_cells.js';
+import { Paintings } from './paintings.js';
 
 // Vite resolves + hashes these at build time, so dev and production builds use the same code path.
 const urls = import.meta.glob(['../../assets/baked/*.png', '!../../assets/baked/enemy_tollbearer_idle.png', '!../../assets/baked/weapon_flarecannon.png'], {
@@ -11,29 +12,8 @@ const urls = import.meta.glob(['../../assets/baked/*.png', '!../../assets/baked/
 });
 const URL_BY_NAME = Object.fromEntries(Object.entries(urls).map(([p, u]) => [p.split('/').pop().replace('.png', ''), u]));
 
-const loader = new THREE.TextureLoader();
 const CHOIR_ATLASES = CHOIR_KINDS.map(choirAtlasName); // the ten creature atlases (models_choir.js)
 const ATLASES = new Set(['tollbearer_atlas', 'flarecannon_atlas', 'props_atlas', 'decals_atlas', 'decals_floor_atlas', 'guns_atlas', ...CHOIR_ATLASES]);
-
-export function loadTex(name, { repeat = true, srgb = true } = {}) {
-  const url = URL_BY_NAME[name];
-  if (!url) return Promise.reject(new Error('unknown baked texture ' + name));
-  return new Promise((resolve, reject) =>
-    loader.load(
-      url,
-      (t) => {
-        t.magFilter = THREE.NearestFilter; // crisp texels up close
-        t.minFilter = THREE.NearestMipmapLinearFilter; // no shimmer at distance
-        t.anisotropy = 4;
-        if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-        resolve(shareTexture(t));
-      },
-      undefined,
-      () => reject(new Error('failed to load texture ' + name)),
-    ),
-  );
-}
 
 // Textures that are not skins (props, atlases, the title art, water) are listed here. Wall and floor SKINS come from the skin tables in defs.js and
 // SKIES from the baked files themselves,
@@ -62,60 +42,32 @@ const NAMES = [...new Set([...FIXED, ...SKIES, ...Object.values(WALL_SKINS), ...
 
 /**
  * The painted skies are not periodic: wrapped round the dome their left and right edges meet in a hard vertical seam (audit A12). Cross-fade the last
- * B columns into the first B and drop them, so the
- * image tiles horizontally. (Browser only: it draws through a canvas.)
+ * B columns into the first B and drop them, so the image tiles horizontally. A cosmetic fix must never take the game down: any canvas failure keeps the
+ * original picture (audit R10)
  */
-function makeSeamlessUnsafe(t) {
-  const img = t.image;
-  if (typeof document === 'undefined' || !img?.width) return t;
-  const W = img.width,
-    H = img.height,
-    B = Math.round(W * 0.125),
-    W2 = W - B,
-    src = document.createElement('canvas');
-  src.width = W;
-  src.height = H;
-  const sc = src.getContext('2d');
-  sc.drawImage(img, 0, 0);
-  const a = sc.getImageData(0, 0, W, H).data,
-    out = new Uint8ClampedArray(W2 * H * 4);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W2; x++)
-      for (let c = 0; c < 4; c++) {
-        const o = a[(y * W + x) * 4 + c];
-        out[(y * W2 + x) * 4 + c] = x >= B ? o : Math.round(a[(y * W + W2 + x) * 4 + c] * (1 - x / B) + o * (x / B));
-      }
-  const dst = document.createElement('canvas');
-  dst.width = W2;
-  dst.height = H;
-  dst.getContext('2d').putImageData(new ImageData(out, W2, H), 0, 0);
-  const nt = new THREE.CanvasTexture(dst);
-  nt.magFilter = t.magFilter;
-  nt.minFilter = t.minFilter;
-  nt.wrapS = nt.wrapT = t.wrapS;
-  nt.colorSpace = t.colorSpace;
-  nt.anisotropy = t.anisotropy;
-  t.dispose();
-  return shareTexture(nt);
-}
-
-/** a cosmetic fix must never take the game down: any canvas failure keeps the original sky (audit R10) */
-function makeSeamless(t) {
+function seamless(img) {
   try {
-    return makeSeamlessUnsafe(t);
+    const W = img.width,
+      H = img.height,
+      B = Math.round(W * 0.125),
+      W2 = W - B,
+      a = pixelsOf(img).data,
+      out = new Uint8ClampedArray(W2 * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W2; x++)
+        for (let c = 0; c < 4; c++) {
+          const o = a[(y * W + x) * 4 + c];
+          out[(y * W2 + x) * 4 + c] = x >= B ? o : Math.round(a[(y * W + W2 + x) * 4 + c] * (1 - x / B) + o * (x / B));
+        }
+    const dst = document.createElement('canvas');
+    dst.width = W2;
+    dst.height = H;
+    dst.getContext('2d').putImageData(new ImageData(out, W2, H), 0, 0);
+    return dst;
   } catch {
-    return t;
+    return img;
   }
 }
-
-/** a picture, still packed: its bytes are opened by pixelsOf when a level needs them */
-const loadImage = (url) =>
-  new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('failed to load ' + url));
-    img.src = url;
-  });
 /** a picture's bytes: { width, height, data } */
 function pixelsOf(img) {
   const c = document.createElement('canvas');
@@ -126,57 +78,58 @@ function pixelsOf(img) {
   return g.getImageData(0, 0, img.width, img.height);
 }
 
-/** make(value) runs the first time somebody asks for out[name], not while the site is opening */
-const whenAsked = (out, name, make) =>
-  Object.defineProperty(out, name, {
-    enumerable: true,
-    configurable: true,
-    get() {
-      const value = make();
-      Object.defineProperty(out, name, { value, enumerable: true, configurable: true, writable: true });
-      return value;
-    },
-  });
-
-export async function loadAll() {
-  const out = {},
-    // a cosmetic layer must never take the game down: a build without the baked file goes on without it, and says so
-    optional = (name, note, other) =>
-      loadTex(name, { repeat: false }).then(
-        (t) => ((t.needsUpdate = true), (out[name] = t)),
-        () => {
-          console.warn(`${name} is not baked: ${note}`);
-          out[name] = other;
-        },
-      ),
-    clear = () => new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
-  await Promise.all([
-    ...NAMES.map(async (n) => {
-      out[n] = await loadTex(n, { repeat: !ATLASES.has(n) && n !== 'ui_title_art' && n !== 'door_hatch_a' });
-    }),
-    optional('decals_atlas', 'no marks will be drawn', clear()),
-    optional('decals_floor_atlas', 'the floors carry no marks', clear()), // the marks floors carry before anyone fights on them (floorscatter.js)
-    optional('guns_atlas', 'the guns use the old weapon atlas', null), // the guns' own materials
-    loadTex('paper_grain', { srgb: false }).then((t) => (out.paper_grain = t)),
-    // the baked light of the levels that have it (lightfield.js): read as plain numbers when its level is built (13 MB a level once opened, so it is not
-    // kept), and the level is drawn without it if anything goes wrong
-    ...Object.keys(URL_BY_NAME)
-      .filter((n) => n.startsWith('light_'))
-      .map(async (n) => {
-        const img = await loadImage(URL_BY_NAME[n]).catch((e) => (console.warn(n + ': no baked light', e), null));
-        Object.defineProperty(out, n, { enumerable: true, get: () => img && pixelsOf(img) });
-      }),
-  ]);
-  out.guns_atlas ??= out.flarecannon_atlas;
-  for (const n of SKIES) {
-    const painted = out[n];
-    whenAsked(out, n, () => makeSeamless(painted)); // every painted sky, sewn when a level first stands under it
+/** a picture over the wire, still packed. A line that drops for a moment gets two more chances */
+async function load(name, soon) {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.fetchPriority = soon ? 'high' : 'low';
+        const done = (then) => () => ((img.onload = img.onerror = null), then());
+        img.onload = done(() => resolve(img));
+        img.onerror = done(() => reject(new Error('failed to load ' + name)));
+        img.src = URL_BY_NAME[name];
+      });
+    } catch (e) {
+      if (tries === 3) throw e;
+      await new Promise((ok) => setTimeout(ok, 700 * tries));
+    }
   }
+}
+
+/** the empty painting, set up as it will be used, and what happens when its picture comes */
+function make(name) {
+  const t = shareTexture(new THREE.Texture()),
+    sky = name.startsWith('sky_'),
+    paper = name === 'paper_grain';
+  t.name = name;
+  t.magFilter = paper ? THREE.LinearFilter : THREE.NearestFilter; // crisp texels up close
+  t.minFilter = paper ? THREE.LinearFilter : THREE.NearestMipmapLinearFilter; // no shimmer at distance
+  t.generateMipmaps = !paper;
+  t.anisotropy = 4;
+  if (!ATLASES.has(name) && name !== 'ui_title_art' && name !== 'door_hatch_a') t.wrapS = t.wrapT = THREE.RepeatWrapping;
   // the wainscot is at the bottom of the tile and plain plaster above it: it must not repeat up a tall wall
-  out.wall_plaster_a.wrapT = THREE.ClampToEdgeWrapping;
-  out.paper_grain.magFilter = out.paper_grain.minFilter = THREE.LinearFilter;
-  out.paper_grain.generateMipmaps = false;
-  return out;
+  if (name === 'wall_plaster_a') t.wrapT = THREE.ClampToEdgeWrapping;
+  if (!paper) t.colorSpace = THREE.SRGBColorSpace;
+  return {
+    value: t,
+    fill: (img) => {
+      t.image = sky ? seamless(img) : img;
+      t.needsUpdate = true;
+    },
+  };
+}
+
+/** every painting of the game, none of them fetched yet (paintings.js) */
+export function openPaintings() {
+  const has = (n) => n in URL_BY_NAME,
+    spare = ['decals_atlas', 'decals_floor_atlas', 'guns_atlas'], // marks on floors and walls, the guns' own materials: a build without them goes on
+    lights = Object.keys(URL_BY_NAME).filter((n) => n.startsWith('light_')),
+    paint = new Paintings({ names: [...new Set([...NAMES, 'paper_grain', ...spare, ...lights])].filter(has), load, make, read: pixelsOf, spare }),
+    { tex } = paint;
+  for (const n of ['decals_atlas', 'decals_floor_atlas']) if (!has(n)) tex[n] = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+  if (!has('guns_atlas')) Object.defineProperty(tex, 'guns_atlas', { get: () => tex.flarecannon_atlas });
+  return paint;
 }
 export const titleArtUrl = () => URL_BY_NAME.ui_title_art;
 /* * the picture behind the campaign epilogue: its own painting once baked, the Gate's sky until then (the game never depends on the bake) */

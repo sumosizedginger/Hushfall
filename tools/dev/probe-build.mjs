@@ -1,7 +1,7 @@
 // WHAT A STRANGER WAITS FOR (2026-12-23): the finished build in dist/, not the development page, opened by a browser that has never seen the game, at three
 // speeds of connection. Prints when the title can be read, how much was fetched by then and in all, and how long the button takes: from the click on a
 // difficulty to the opening picture, and from skipping that to the level. Run `npm run build` first; through tools/dev/low.ps1 on a free machine; about a minute.
-//   GPU=1 node tools/dev/probe-build.mjs <out.json> [--fast]
+//   GPU=1 node tools/dev/probe-build.mjs <out.json> [--fast] [--hurry]      (--hurry: somebody who presses at once, half a second after the title)
 import puppeteer from 'puppeteer';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,7 +11,7 @@ import { refuseLock, reportLock } from './lockguard.mjs';
 
 const only = process.argv.includes('--fast'), // (this computer's own speed alone)
   LINES = { 'this computer': null, 'home (50 Mbit/s)': [50, 20], 'phone (10 Mbit/s)': [10, 60] },
-  READ = 8000, // ms somebody looks at the title before they press
+  READ = process.argv.includes('--hurry') ? 500 : 8000, // ms somebody looks at the title before they press
   OUT = process.argv[2],
   server = makeServer(),
   out = {};

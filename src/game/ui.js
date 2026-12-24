@@ -513,6 +513,10 @@ export class UI {
       this._wheelSvg = svg + note;
     }
   }
+  /** the loading page on a slow line: how much of the level's paintings is here (0 to 1) */
+  loaded(share) {
+    $('loading-sub').textContent = share < 1 ? `Loading ${Math.floor(share * 100)}%` : 'Loading';
+  }
   show(name, data = {}) {
     for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
     this.screen = name;
@@ -529,7 +533,10 @@ export class UI {
       for (const id of ['btn-obs-agree']) $(id).classList.toggle('hidden', ask);
       $(ask ? 'btn-obs-yes' : 'btn-obs-agree').focus();
     }
-    if (name === 'loading') $('loading-name').textContent = data.name ?? '';
+    if (name === 'loading') {
+      $('loading-name').textContent = data.name ?? '';
+      this.loaded(1);
+    }
     if (name === 'title') {
       $('btn-continue').style.display = data.canContinue ? '' : 'none';
       $('btn-continue').textContent = (data.canContinue && this.h.continueLabel?.()) || 'Continue';
