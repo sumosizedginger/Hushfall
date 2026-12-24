@@ -5,6 +5,8 @@ import { BELL_DROP } from '../render/feel.js'; // (data: when the dropped bell i
 
 /** Events the sim emits that are deliberately silent (with the reason), so a new event without a sound fails the coverage test. */
 export const SILENT_EVENTS = {
+  pane_shot: 'the glass itself is heard (decor_break)',
+  pane_break: 'the glass itself is heard (decor_break)',
   ride_over: 'shell-only: the ferry is out of reach and the results come up; the level was won long before',
   enemy_alert_idle: 'reserved',
   cinematic: 'shell-only: a map trigger named a story scene; the shell plays it (cinematics.js) and its own cues carry the sounds',
@@ -196,8 +198,18 @@ export function soundsForEvent(e) {
       return [
         {
           id:
-            { lamp: 'glass_burst', pane: 'glass_burst', clock: 'glass_burst', ring: 'impact_soft', coil: 'impact_soft', notice: 'impact_soft' }[e.kind] ??
-            'crate_burst',
+            {
+              lamp: 'glass_burst',
+              pane: 'glass_burst',
+              clock: 'glass_burst',
+              ring: 'impact_soft',
+              coil: 'impact_soft',
+              notice: 'impact_soft',
+              coat: 'impact_soft',
+              bunting: 'impact_soft',
+              tube: 'phys_break',
+              bell: 'small_bell',
+            }[e.kind] ?? 'crate_burst',
           pos: at(e),
         },
       ];

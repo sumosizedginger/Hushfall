@@ -21,9 +21,11 @@ export const CUSTOMS = {
     { at: [76, 56], to: [92, 56], n: [0, -1], step: 4 },
   ],
   roofs: [
-    // the registry and the excise stair: seen from the line (freight.js)
-    { box: [45.6, 9.6, 99.9, 57.9], y: 8.7, loft: true, low: 7.15, walls: 'nwe', rise: 4.4, axis: 'x', chimney: [84, 24] },
-    { box: [95.6, 29, 126.4, 42.4], y: 7.5, loft: true, low: 7.2, walls: 'nes', rise: 2.6, axis: 'x' },
+    // the registry, Dispatch and the gate behind it: seen from the line (freight.js)
+    { box: [45.6, 9.6, 97.7, 57.9], y: 8.7, loft: true, low: 7.15, walls: 'nwe', rise: 4.4, axis: 'x', chimney: [84, 24] },
+    { box: [97.6, 23.6, 120.4, 46.4], y: 8.4, loft: true, low: 7.9, walls: 'nwes', rise: 3.8, axis: 'x' },
+    { box: [120.3, 29, 126.4, 42.4], y: 7.5, rise: 1.6, axis: 'z', walls: 'nes' },
+    { box: [97.6, 46.5, 102.4, 60.4], y: 7.5, rise: 1.4, axis: 'z', walls: 'es' },
     { box: [6, 53, 32, 75.9], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
     { box: [32.4, 64, 43.9, 94.6], y: 4.6, rise: 2.6, axis: 'z' },
     { box: [44.2, 57.6, 102.4, 98.8], y: 14.7, walls: 'nes', rise: 5.8, axis: 'x', chimney: [60, 66] },
@@ -122,8 +124,11 @@ export const CUSTOMS = {
       { from: [94, 24], to: [94, 56], n: [-1, 0], step: 4, first: 1, top: 7.2 },
       { from: [76, 56], to: [94, 56], n: [0, -1], step: 4, first: 1, top: 7.2 },
     ],
-    cornice: [[44, 58, 98, 98], [46, 24, 66, 56, 'oak'], [76, 24, 94, 56, 'oak']], // prettier-ignore
+    cornice: [[44, 58, 98, 98], [46, 24, 66, 56, 'oak'], [76, 24, 94, 56, 'oak'], [98, 24, 120, 46]], // prettier-ignore
     trusses: [
+      // Dispatch: the two rails its pods came in along
+      { a: [98, 31], b: [120, 31], y: 7.7, h: 0.5 },
+      { a: [98, 39], b: [120, 39], y: 7.7, h: 0.5 },
       { a: [46, 73], b: [96, 73], y: 8.95 },
       { a: [46, 89], b: [96, 89], y: 8.95 },
       { a: [55, 58], b: [55, 98], y: 8.8, h: 0.7 },
@@ -132,11 +137,15 @@ export const CUSTOMS = {
     edges: [
       [44, 56, 104, 98],
       [44, 14, 98, 56],
+      [96, 24, 120, 46],
       [62, 75, 78, 86, true],
     ],
     rails: [
-      [[96.2, 4.18, 38], [121.6, 1.0, 38], [0, -1]],
-      [[96.2, 4.18, 34], [119.8, 1.22, 34], [0, 1]],
+      // down either stair of Dispatch
+      ...[[46, -1], [24, 1]].flatMap(([z, s]) => [
+        [[98.2, 4.1, z], [101.4, 4.1, z], [0, s]],
+        [[101.4, 4.1, z], [113, 1.2, z], [0, s]],
+      ]),
     ].map(([a, b, n]) => [a, b].map((p) => [p[0], p[1], p[2] + n[1] * 0.12]).concat([n])), // prettier-ignore
   },
   pictures: [
@@ -144,9 +153,10 @@ export const CUSTOMS = {
     { kind: 'chart', at: [44, 2.1, 82], n: [-1, 0], w: 3.7, lamp: 24 },
     { kind: 'home', at: [44, 1.95, 90], n: [-1, 0], w: 1.4, lamp: 18 },
     { kind: 'light', at: [44, 1.95, 92.4], n: [-1, 0], w: 1.4, lamp: 18 },
-    // the stair's other wall; the room of what nobody came back for
-    { kind: 'orrin', at: [102, 4.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
-    { kind: 'home', at: [110, 3.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
+    // Dispatch: what the harbour promised, down its north stair, and the line's own name over the way out; the room of what nobody came back for
+    { kind: 'orrin', at: [102.6, 4.95, 24], n: [0, 1], w: 1.15, lamp: 15 },
+    { kind: 'home', at: [107, 3.85, 24], n: [0, 1], w: 1.15, lamp: 15 },
+    { kind: 'sign', at: [120, 4.7, 35], n: [-1, 0], w: 5.2, lamp: 20, text: 'THE EVENING LINE' },
     { kind: 'sign', at: [39, 3.1, 66], n: [0, 1], w: 5.2, lamp: 14, text: 'LOST PROPERTY' },
     // the reading room's far wall; and what is painted over the desks
     { kind: 'chart', at: [56.6, 6.1, 16], n: [0, 1], w: 7.4, lamp: 34 },
@@ -160,10 +170,10 @@ export const CUSTOMS = {
     // the bond store, from the yard
     { kind: 'ghost', at: [11, 2.75, 76], n: [0, 1], w: 8.6, text: 'BONDED', lamp: 0, color: 0x7a3a30, seed: 3 },
     { kind: 'ghost', at: [23.4, 2.75, 76], n: [0, 1], w: 8.6, text: 'STORES', lamp: 0, color: 0x7a3a30, seed: 5 },
-    // the excise stair: the Collectors, going down. Each wore his bell a little lower
-    ...[98, 102, 106, 110, 114, 118, 121].map((x, i) => ({
+    // the south stair of Dispatch: the Collectors, going down. Each wore his bell a little lower
+    ...[99, 101, 103, 105, 107, 109, 111].map((x, i) => ({
       kind: 'portrait',
-      at: [x, [4.85, 4.35, 3.85, 3.35, 2.85, 2.35, 1.85][i], 38],
+      at: [x, [5, 5, 4.5, 4, 3.5, 3, 2.5][i], 46],
       n: [0, -1],
       w: 0.92,
       lamp: 13,
@@ -192,7 +202,7 @@ export const CUSTOMS = {
     ],
   ],
   // the wall cells the counting board and the boxes at the doors hang on: no shelf, no pipe there
-  taken: [...Array.from({ length: 13 }, (_, i) => [29 + i, 29]), [22, 42], [16, 42], [9, 36], [34, 28], [37, 19], [59, 16]],
+  taken: [...Array.from({ length: 13 }, (_, i) => [29 + i, 29]), [22, 42], [16, 42], [9, 36], [34, 28], [37, 19], [48, 15]],
 };
 
 /** what only this level has, into `still` */

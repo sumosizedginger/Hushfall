@@ -1,5 +1,6 @@
 // WHAT HANGS AND STANDS ABOUT, AND BREAKS (the owner, F9, 2026-12-23: "if it is a prop or light or something we should be able to destroy it"). Shelves, cabinets,
-// notice boards, signs, the model ship, the whale, the clock, every lamp: drawn only (the simulation never sees them: no cover, no obstacle), so their
+// notice boards, signs, the model ship, the whale, the clock, every lamp, and since 2026-12-24 every picture with its lamp, the oak, the rails, the coats,
+// the tubes and the bells under the roof ("all but the walls"): drawn only (the simulation never sees them: no cover, no obstacle), so their
 // breaking is drawn only too; a save carries the list beside the world (`state`, `restore`). Only on a map that says `smash: true`. Walls, doors and iron stay.
 // A piece is tagged when the level is built (`userData.prop` = its name, a string; the simulation's own props carry a number) and comes apart like a crate
 // (smashfx.js). A lamp loses its glass and its light: a baked one is taken out of the baked picture (lightfield.js `dim`).
@@ -22,17 +23,49 @@ export const DECOR = Object.freeze({
   lamp: { hp: 1, family: 'glass' },
   pane: { hp: 1, family: 'glass' }, // one of the twelve in a window: every pellet takes one
   sash: { hp: 70, family: 'wood' }, // and the bars between them
+  picture: { hp: 26, family: 'wood' },
+  mural: { hp: 80, family: 'wood' }, // one as wide as a cart
+  panel: { hp: 90, family: 'wood' }, // the oak a room is lined with
+  rail: { hp: 30, family: 'wood' },
+  grille: { hp: 95, family: 'wood' }, // a clerk's place: the desk, its brass bars
+  coat: { hp: 9, family: 'soft' },
+  tube: { hp: 40, family: 'metal' },
+  bell: { hp: 22, family: 'metal' },
+  bunting: { hp: 5, family: 'soft' }, // a string of flags
 });
 
 /** the names of a level's breakable things: { name: { id, kind, n (the way off the wall), light, swing } } */
 export class DecorList {
   constructor() {
     this.items = new Map();
+    this.n = 0;
+    this.m = 0;
   }
-  add(kind, more = {}) {
-    const id = kind + ':' + this.items.size;
+  add(kind, more = {}, id = `${kind}:${this.n++}`) {
     this.items.set(id, { id, kind, ...more });
     return id;
+  }
+  /**
+   * everything under `root` that says what it breaks as: `userData.breaks` = { kind, n, light, solid, holds }, one object for one thing, on a mesh or on the
+   * group round it; `holds` = the others that go when it goes; `wave` = the flags on a string (quayworks.js). (Their names are counted on their own: a save knows the older ones by number)
+   */
+  collect(root) {
+    const ids = new Map(),
+      walk = (o, was) => {
+        const b = o.userData.breaks ?? was;
+        if (o.isMesh && b) {
+          if (!ids.has(b))
+            ids.set(
+              b,
+              this.add(b.kind, { n: b.n ?? null, ...(b.light ? { light: b.light } : {}), ...(b.wave ? { wave: b.wave } : {}) }, `${b.kind}:w${this.m++}`),
+            );
+          o.userData.prop = ids.get(b);
+          if (b.solid) o.userData.solid = true;
+        }
+        for (const c of o.children) walk(c, b);
+      };
+    walk(root, null);
+    for (const [b, id] of ids) if (b.holds) this.items.get(id).panes = b.holds.map((h) => ids.get(h)).filter(Boolean);
   }
   /** everything under `o` belongs to a new piece of this kind */
   tag(o, kind, more) {
@@ -42,6 +75,16 @@ export class DecorList {
   }
 }
 
+const FLAG = {
+  fall: 1.7,
+  sway: 0.5,
+  hit: 0.24,
+  m: new THREE.Matrix4(),
+  e: new THREE.Euler(),
+  q: new THREE.Quaternion(),
+  v: new THREE.Vector3(),
+  one: new THREE.Vector3(1, 1, 1),
+};
 const near = (a, b, p) => {
   // how far the point p is from the piece of line a-b
   const d = b.map((v, k) => v - a[k]),
@@ -60,6 +103,7 @@ export class Decor {
     this.items = lvl.decor?.items ?? new Map();
     this.said = [];
     this.was = new Map();
+    this.down = []; // strings of flags on their way to the ground: { it, t }
     const box = new Map(),
       v = new THREE.Vector3();
     for (const mesh of smash.meshes)
@@ -94,6 +138,7 @@ export class Decor {
         e = { i: id, kind: it.kind, x: c[0], y: c[1], z: c[2], dx, dz, how: 'shot' };
       it.hp = left;
       if (left === 0) this.marks.gone?.add(id);
+      if (left === 0 && it.wave) it.wave.at.forEach((_, i) => this.hang(it, i, 99));
       if (it.kind === 'lamp') this.dark(it, e);
       else this.smash.throw(null, it.kind === 'pane' ? { ...e, how: 'pane' } : e, left === 0 ? 1 : this.smash.shed(left / DECOR[it.kind].hp));
     }
@@ -106,10 +151,15 @@ export class Decor {
     return b ? [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2] : null;
   }
   whole = (it) => it.hp > 0 && !!this.at(it);
-  /** the first unbroken lamp on the way from a to b, or null: { it, t (share of the way) } */
+  /** the first unbroken lamp, or flag on its string, on the way from a to b, or null: { it, t (share of the way) } */
   lampOn(a, b, r = 0.27) {
     let best = null;
     for (const it of this.items.values()) {
+      if (it.wave && this.whole(it))
+        for (const p of it.wave.at) {
+          const q = near(a, b, [p.x, p.y - 0.18, p.z]);
+          if (q.d < FLAG.hit && (!best || q.t < best.t)) best = { it, t: q.t };
+        }
       if (it.kind !== 'lamp' || it.swing != null || !this.whole(it)) continue; // (a lamp on a wire is the simulation's: engine/falls.js)
       const q = near(a, b, this.at(it));
       if (q.d < r && (!best || q.t < best.t)) best = { it, t: q.t };
@@ -141,6 +191,23 @@ export class Decor {
         open = !cellSolid(w, Math.floor((e.x + (q[0] - e.x) * t) / this.map.cell), Math.floor((e.z + (q[2] - e.z) * t) / this.map.cell));
       if (open) this.hurt(it, 90 * (1 - d / e.r) + 8, [e.x, e.y, e.z], [c[0] - e.x, c[1] - e.y, c[2] - e.z], 'blast');
     }
+  }
+  /** something of theirs comes through a window: a shot takes the pane it meets, a body (`e.at` = that window's cell) all of them and the bars */
+  through(e) {
+    const S = this.map.cell,
+      dir = [e.dx, 0, e.dz],
+      met = [];
+    for (const it of this.items.values()) {
+      if ((it.kind !== 'pane' && it.kind !== 'sash') || !this.whole(it)) continue;
+      const c = this.at(it);
+      if (e.at != null) {
+        if (Math.floor((c[2] - it.n[1] * 0.4) / S) * this.map.w + Math.floor((c[0] - it.n[0] * 0.4) / S) === e.at) met.push(it);
+      } else if (it.kind === 'pane') {
+        const d = Math.hypot(c[0] - e.x, c[1] - e.y, c[2] - e.z);
+        if (d < 1.4 && (!met.length || d < met[0].d)) met.splice(0, 1, { d, it });
+      }
+    }
+    for (const q of met) this.hurt(q.it ?? q, 999, [e.x, e.y, e.z], dir, 'dive');
   }
   /** fists and found weapons: the nearest thing in front, between knee and reach */
   blow(p, dmg, reach = 1.9) {
@@ -182,14 +249,44 @@ export class Decor {
     }
     this.was = now;
   }
+  /** a flag of a cut string, `t` seconds after: down, to and fro, and flat on the ground */
+  hang(it, i, t) {
+    const { at, first, turn, mesh } = it.wave,
+      p = at[i],
+      ground = this.map.floor(Math.floor(p.x / this.map.cell), Math.floor(p.z / this.map.cell)) + 0.03 + (i % 3) * 0.004,
+      late = ((i * 7) % 5) * 0.12, // (the string goes from where it was cut; they do not fall as one)
+      s = Math.max(0, t - late),
+      y = Math.max(ground, p.y - FLAG.fall * s * Math.min(1, s * 1.6)),
+      lies = y <= ground,
+      k = Math.min(s, 1.8),
+      a = Math.sin(k * 4.2 + i) - Math.sin(i),
+      flat = lies ? 1 : Math.min(1, s * 0.5);
+    FLAG.v.set(p.x + a * FLAG.sway * Math.cos(turn), y, p.z - a * FLAG.sway * Math.sin(turn));
+    FLAG.e.set((Math.PI / 2) * flat + (lies ? 0 : a * 0.5), turn + a * 0.7, 0, 'YXZ');
+    mesh.setMatrixAt(first + i, FLAG.m.compose(FLAG.v, FLAG.q.setFromEuler(FLAG.e), FLAG.one));
+    mesh.instanceMatrix.needsUpdate = true;
+    return lies;
+  }
+  /** where flag `i` of a string is now */
+  flagAt(it, i) {
+    it.wave.mesh.getMatrixAt(it.wave.first + i, FLAG.m);
+    return new THREE.Vector3().setFromMatrixPosition(FLAG.m);
+  }
+  flutter(dt) {
+    this.down = this.down.filter((q) => {
+      q.t += dt;
+      return q.it.wave.at.map((_, i) => this.hang(q.it, i, q.t)).includes(false);
+    });
+  }
   hurt(it, dmg, pos, dir, how) {
     if (!it || it.hp <= 0) return;
     it.hp -= dmg;
     const gone = it.hp <= 0;
     if (gone) this.marks.gone?.add(it.id);
+    if (gone && it.wave) this.down.push({ it, t: 0 });
     const l = Math.hypot(dir[0], dir[2]) || 1,
       // off a wall it falls into the room, whichever way the shot went
-      [dx, dz] = it.n ? [it.n[0] * 0.7, it.n[1] * 0.7] : [dir[0] / l, dir[2] / l],
+      [dx, dz] = it.n && how !== 'dive' ? [it.n[0] * 0.7, it.n[1] * 0.7] : [dir[0] / l, dir[2] / l],
       c = this.at(it),
       e = { i: it.id, kind: it.kind, x: it.n ? c[0] : pos[0], y: pos[1], z: it.n ? c[2] : pos[2], dx, dz, how };
     if (it.kind === 'lamp') this.dark(it, e);
@@ -217,7 +314,7 @@ export class Decor {
       this.lvl.field?.dim(this.map, c, L);
     }
     // the pool of light on the ground under it (trims.js)
-    for (const g of (this.pools ??= this.lvl.group.children.filter((o) => o.userData.trimGlow).map((o) => o.geometry))) {
+    for (const g of L.userData.wall ? [] : (this.pools ??= this.lvl.group.children.filter((o) => o.userData.trimGlow).map((o) => o.geometry))) {
       const P = g.attributes.position,
         y = this.map.floor(Math.floor(c[0] / this.map.cell), Math.floor(c[2] / this.map.cell)) + 0.05;
       for (let i = 0; i < P.count; i++)

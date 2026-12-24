@@ -33,6 +33,7 @@ export class Kit {
     };
     this.parts = new Map();
     this.at = new THREE.Matrix4();
+    this.breaks = null; // what is added next belongs to this breakable thing (decor.js): { kind, n, ... }
     this.shade = null; // (x, y, z) in the prop's own space -> a factor on the paint: grime
   }
   /** what is added next stands at `p`, turned by `r` (x, y, z), scaled by `s` */
@@ -55,6 +56,7 @@ export class Kit {
         for (let c = 0; c < 3; c++) col[i * 3 + c] *= k;
       }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    if (this.breaks) g.userData.breaks = this.breaks;
     if (!this.parts.has(mat)) this.parts.set(mat, []);
     this.parts.get(mat).push(g);
     return this;
@@ -128,7 +130,12 @@ export class Kit {
   }
   group() {
     const g = new THREE.Group();
-    for (const [mat, list] of this.parts) for (const geo of list) g.add(new THREE.Mesh(geo, this.mats[mat]()));
+    for (const [mat, list] of this.parts)
+      for (const geo of list) {
+        const m = new THREE.Mesh(geo, this.mats[mat]());
+        if (geo.userData.breaks) m.userData.breaks = geo.userData.breaks;
+        g.add(m);
+      }
     return g;
   }
 }

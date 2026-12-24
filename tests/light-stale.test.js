@@ -32,6 +32,17 @@ for (const id of ['C1E1M01', 'C1E1M02']) {
       now,
     );
   });
+  test(`${id}: a line of the story, an objective or what sets a thing off does not make it stale (it was twenty minutes of work for one sentence)`, () => {
+    const now = lightHash(id);
+    for (const change of [
+      (m) => (m.messages[0].text += '!'),
+      (m) => m.triggers.pop(),
+      (m) => (m.intro.title = 'X'),
+      (m) => (m.outro = 'X'),
+      (m) => (m.par = {}),
+    ])
+      assert.equal(after(id, change), now, String(change));
+  });
   test(`${id}: a crate, a lamp, a wall or a height that changes DOES make it stale`, () => {
     const now = lightHash(id),
       prop = (m, kind) => m.entities.find((e) => e.type === 'prop' && e.kind === kind);

@@ -1,6 +1,6 @@
 // The Vael's pods: what a map may say about them, where they hang and what comes out. WHEN one opens is podbell.js. No world import here: the map
 // format, the save checks and the view all read this file.
-// A prop { kind: 'pod', hatch: '<creature>', n } holds creatures; { kind: 'pod', torn: true } has been empty for a while; a plain one is scenery.
+// A prop { kind: 'pod', hatch: '<creature>', n, waits: '<key>', strung } holds creatures; { kind: 'pod', torn: true } has been empty for a while; a plain one is scenery.
 import { DEFAULT_CEILING, ENEMIES } from './defs.js';
 
 export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
@@ -50,6 +50,8 @@ export function podFrom(map, p) {
     tall: v.tall,
     hatch: p.hatch,
     n: p.n ?? 1,
+    waits: p.waits ?? null, // the key whose ring opens it, and no other ring
+    strung: !!p.strung, // it hangs on one line with its neighbours: a shot shakes them open too
     kept: p.kept ?? null,
   };
 }
@@ -66,6 +68,8 @@ export function podRules(src, err) {
     if (p.hatch != null && (!POD_LOOK[p.hatch] || !ENEMIES[p.hatch])) err(`${tag}: hatch must be one of ${Object.keys(POD_LOOK).join(', ')}`);
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
+    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && e.kind === 'key_' + p.waits))
+      err(`${tag}: it waits for the ${p.waits} key, and there is none`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));
     if (seen.has(k)) err(`${tag}: two pods in one cell`);

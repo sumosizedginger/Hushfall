@@ -806,16 +806,23 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     still.add(o);
   }
   // bunting: a cord that sags and small flags that blow in the wind
-  const flags = [];
+  const flags = [],
+    waves = [];
   for (const [a, b] of W.bunting) {
     yield;
     const at = (u) => new THREE.Vector3(...a).lerp(new THREE.Vector3(...b), u).add(new THREE.Vector3(0, -Math.sin(Math.PI * u) * 0.3, 0)),
-      n = Math.round(at(0).distanceTo(at(1)) / 0.62);
+      n = Math.round(at(0).distanceTo(at(1)) / 0.62),
+      wave = { at: [], first: flags.length, turn: Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2, mesh: null },
+      breaks = { kind: 'bunting', n: null, wave }; // (a shot at a flag cuts its string: decor.js)
+    waves.push(wave);
     for (let i = 0; i < n; i++) {
-      still.add(beam(at(i / n).toArray(), at((i + 1) / n).toArray(), 0.014, M.dark, 3));
+      const cord = beam(at(i / n).toArray(), at((i + 1) / n).toArray(), 0.014, M.dark, 3);
+      cord.userData.breaks = breaks;
+      still.add(cord);
       const c = at(i / n);
-      if (i && map.floor(Math.floor(c.x / map.cell), Math.floor(c.z / map.cell)) < 0.3)
-        flags.push([at(i / n), Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2, flags.length]);
+      if (!i || map.floor(Math.floor(c.x / map.cell), Math.floor(c.z / map.cell)) >= 0.3) continue;
+      wave.at.push(c);
+      flags.push([c, wave.turn, flags.length]);
     }
   }
   if (flags.length) {
@@ -842,6 +849,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     });
     I.frustumCulled = false;
     I.userData.dressing = true;
+    for (const q of waves) q.mesh = I;
     live.add(I);
   }
   // the lit air under every window, and the dust in it

@@ -1,7 +1,7 @@
-// C1E1M02 CUSTOMS HALL: a key hunt through a looping civic hall with ambush closets.
-// New ideas: floor heights (a raised gallery and registry), triggered closets, the iron key, the Riveter driver.
-// Route: landing yard -> (bond store: Riveter driver) -> vestibule -> grand hall -> stairs to the gallery (brass key) -> brass door -> registry -> iron key
-//        -> iron door -> descending stair corridor -> exit. Secret: the Lost Property office behind the vestibule wall.
+// C1E1M02 CUSTOMS HALL: a key hunt through a looping civic hall where every key rings the bell for the pods that wait for it.
+// New ideas: floor heights (a raised gallery and registry), pods that wait for a key, the first Heavy, the iron key, the Riveter driver.
+// Route: landing yard -> (bond store: Riveter driver) -> vestibule -> the Long Room (brass key on the rostrum) -> stairs to the gallery -> brass door -> registry
+//        -> iron key -> iron door -> Dispatch (ten pods, the shutter's key) -> the line. Secrets: the Lost Property office, the seized goods.
 import { Level } from '../tools/mapkit/builder.mjs';
 import { floorBorder } from '../tools/mapkit/accents.mjs';
 import { Shape, laneOf } from '../tools/mapkit/shape.mjs';
@@ -64,7 +64,7 @@ L.putAll('t', [
 L.put(13, 40, 'g');
 L.putAll('h', [[5, 47]]);
 L.put(4, 40, 'a');
-// bond store: shelves, the Riveter driver on a table, one guard and a closet Gaunt
+// bond store: shelves, the Riveter driver on a table, one guard and a Gaunt
 L.putAll('F', [
   [5, 30],
   [5, 32],
@@ -508,17 +508,59 @@ pod('bellhand', 57, 18);
 torn(62, 20);
 // (who is there only on Hard: maps-src/skill; Easy and Normal have the same creatures, the owner's rule)
 // ---- end VERSION 5 ----
+// ---- VERSION 7 (2026-12-24, the owner, F9): the keys ring for something; the last corridor is a hall of ten full pods; the way out has a key of its own ----
+const WAITS = {
+  brass: [[31, 36], [39, 35], [34, 35], [34, 47]], // prettier-ignore
+  iron: [[39, 11], [45, 14], [39, 18], [45, 21]], // prettier-ignore
+};
+for (const [key, cells] of Object.entries(WAITS)) for (const at of cells) X.find((e) => e.kind === 'pod' && e.at.join() === at.join()).waits = key;
+// DISPATCH. Whoever has been processed hangs here on the evening line, ten of them, ready to go out: the line that takes Ines (freight.js) starts here. The iron
+// door opens on a gallery with the whole hall under it; the key of the shutter stands on the counter in the middle of them, and taking it rings the bell.
+L.room([49, 12, 59, 22], { floor: 'g', wall: 'C' });
+L.height([48, 17, 60, 18], 0);
+L.height([48, 17, 48, 18], 6);
+L.height([49, 12, 50, 22], 6);
+L.stairs([51, 12, 55, 12], 'x', 5, 1);
+L.stairs([51, 22, 55, 22], 'x', 5, 1);
+L.height([54, 16, 56, 18], 1);
+L.height([55, 17, 55, 17], 2);
+L.ceiling([49, 12, 59, 22], 8);
+L.wall([60, 18, 60, 18], 'C');
+L.door(60, 17, { key: 'bell' });
+off(box([48, 15, 60, 20]));
+for (let i = X.length - 1; i >= 0; i--) if (X[i].kind === 'pod' && ['53,17', '57,18'].includes(X[i].at.join())) X.splice(i, 1);
+L.put(55, 17, 'q');
+const LINE_A = ['tollbearer', 'gaunt', 'tollbearer', 'bellhand', 'tollbearer'],
+  LINE_B = ['bellhand', 'tollbearer', 'gaunt', 'tollbearer', 'tollbearer'];
+for (let i = 0; i < 5; i++) {
+  pod(LINE_A[i], 51 + i * 2, 15, LINE_A[i] === 'gaunt' ? 2 : 1, { waits: 'bell', strung: true });
+  pod(LINE_B[i], 51 + i * 2, 19, LINE_B[i] === 'gaunt' ? 2 : 1, { waits: 'bell', strung: true });
+}
+// something to stand behind, something to shoot, something to find
+prop('crate2', 57, 13);
+prop('crate', 52, 13, { supply: true });
+prop('crate2', 52, 21);
+prop('crate', 58, 21, { supply: true });
+prop('barrel', 59, 13, { volatile: true });
+prop('barrel', 53, 21, { volatile: true });
+prop('barrel', 57, 17, { volatile: true });
+for (const [x, z] of [[55, 17], [55, 13], [55, 21]]) prop('lamp', x, z, { tint: x === 55 && z === 17 ? 'warm' : 'cool', wire: 3.1 }); // prettier-ignore
+L.put(49, 21, 'H');
+L.put(59, 22, 'H');
+L.put(61, 19, 'h');
+L.put(49, 13, 'a');
+// ---- end VERSION 7 ----
 
 const layers = L.layers();
 
 const MAP = {
   id: 'C1E1M02',
   name: 'Customs Hall',
-  version: 6,
+  version: 7,
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
-  // `more`: on Normal every ring opens one pod more. A robot that dodges took 21 damage on Easy and 21 on Normal here (60 runs each); with this, 30
-  bell: { first: [7, 42], more: { normal: 1 } },
+  // Until version 7 `more: { normal: 1 }` opened one pod more a ring on Normal; the pods that wait for a key do that work now. It was measured so: a robot that dodges took 21 damage on Easy and 21 on Normal here (60 runs each); with this, 30
+  bell: { first: [7, 42] },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   freight: {
@@ -569,7 +611,7 @@ const MAP = {
       at: [3, 44],
       radius: 3,
       speaker: 'SIGNAL HOUSE',
-      text: "Calder, I have the hall's plan sheet. I can tell you where things are. I can't tell you what is standing in them. And that is the same bell: the tide only took you round the point.",
+      text: "Calder, I have the plan sheet, room by room. I can tell you where things are. I can't tell you what is standing in them. It is the same bell: the tide took you round the point.",
     },
     { id: 'bond', at: [8, 33], radius: 3, speaker: 'BOND STORE LOG', text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed.' },
     {
@@ -595,7 +637,14 @@ const MAP = {
     },
     { id: 'gallery', at: [31, 31], radius: 3, speaker: 'REGISTER', text: 'Last page. 212 received, 424 processed. The second count is the Graft.' },
     { id: 'again', at: [35, 31], radius: 1.6, speaker: 'INES', text: 'One of me came in. That board says different, and it is still going up.' },
-    { id: 'registry', at: [35, 26], radius: 3, speaker: 'INES', text: 'They take people. Then they file them.' },
+    { id: 'registry', at: [35, 19], radius: 4, speaker: 'INES', text: 'They take people. Then they file them.' },
+    {
+      id: 'dispatch',
+      at: [50, 17],
+      radius: 2.2,
+      speaker: 'DISPATCH BOOK',
+      text: 'Outward, by the evening line: ten, checked and hung. To release, take the key. Mind the bell.',
+    },
     { id: 'ironkey', at: [44, 12], radius: 3, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
   ],
   triggers: [
@@ -607,7 +656,7 @@ const MAP = {
       ['gallery', 35, 31, 2.2],
       ['registry', 35, 26, 1.6],
       ['office', 44, 12, 3],
-      ['stair', 58, 17, 1.6],
+      ['stair', 49, 17, 1.6],
     ].map(([id, x, z, radius]) => ({ id: 'count-' + id, when: 'enter', at: [x, z], radius, do: [{ sound: 'counter_click' }] })),
     { id: 'start', when: 'start', do: [{ objective: 'Into the Customs House: the brass key is on the rostrum in the Long Room' }] },
     { id: 'bond-rivets', when: 'enter', at: [8, 29], radius: 1.6, do: [{ objective: 'Rivets in hand: into the vestibule and the hall' }] },
@@ -616,7 +665,9 @@ const MAP = {
       when: 'key:brass',
       do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }],
     },
-    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: get out' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: out through Dispatch' }] },
+    { id: 'dispatch', when: 'enter', at: [50, 17], radius: 2.4, do: [{ objective: 'The shutter is locked. Its key stands in the middle of them' }] },
+    { id: 'bell', when: 'key:bell', do: [{ shake: 1.6 }, { objective: 'Every pod in here is opening. The shutter, east end: fight or run' }] },
   ],
   quality: { enemies: [14, 30], botSeconds: [90, 460], mechanics: ['heights', 'triggers', 'keys>=2'], skins: 5 },
 };

@@ -97,6 +97,17 @@ export class SurfaceGrid {
 }
 /** which breakable prop owns this corner of a merged mesh (its place in map.props), or null */
 export function propOf(mesh, vert) {
-  for (const p of mesh.userData.parts ?? []) if (vert >= p.start && vert < p.start + p.count) return p.prop;
+  const parts = mesh.userData.parts;
+  if (!parts) return null;
+  // (they lie one after the other, thousands of them on a level where everything breaks, and this is asked for every pellet)
+  let lo = 0,
+    hi = parts.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1,
+      p = parts[mid];
+    if (vert < p.start) hi = mid - 1;
+    else if (vert >= p.start + p.count) lo = mid + 1;
+    else return p.prop;
+  }
   return null;
 }

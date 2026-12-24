@@ -17,7 +17,7 @@ const args = process.argv.slice(2),
       .join('=') ?? d;
 
 if (args[0] === 'one') {
-  const [, id, d, seeds, ov] = args;
+  const [, id, d, seeds, ov, part = 0, parts = 1] = args;
   const { DIFFICULTY } = await import('../../src/engine/defs.js'),
     { loadMapFile, loadRouteFile, runRoute } = await import('../../src/engine/harness.js');
   Object.assign(DIFFICULTY[d], JSON.parse(ov));
@@ -26,7 +26,7 @@ if (args[0] === 'one') {
   const top = (w) => {
     if (w.player.hp > 0 && w.player.hp < 45) w.player.hp = 100;
   };
-  for (let seed = 1; seed <= Number(seeds); seed++) {
+  for (let seed = 1 + Number(part); seed <= Number(seeds); seed += Number(parts)) {
     const r = runRoute(map, route, { seed, difficulty: d, weave: 2, onTick: top });
     if (r.result === 'complete') console.log(Math.round(r.world.stats.damageTaken)); // (a stuck robot soaks damage for minutes: not a run)
   }
@@ -34,15 +34,19 @@ if (args[0] === 'one') {
   const ids = args.filter((a) => !a.startsWith('--')),
     maps = ids.length ? ids : LEVELS,
     seeds = opt('seeds', '8'),
-    jobs = maps.flatMap((m) => DS.map((d) => [m, d])),
+    // one level's seeds are shared out as well: the slowest difficulty of one level used to be a single long job while nine processes stood idle
+    parts = Math.max(1, Math.min(Number(seeds), Math.floor(30 / (maps.length * DS.length)) * 2)),
+    jobs = maps.flatMap((m) => DS.flatMap((d) => Array.from({ length: parts }, (_, k) => [m, d, k]))),
+    got = {},
     mean = {};
-  const run = ([m, d]) =>
+  const run = ([m, d, k]) =>
     new Promise((ok) => {
       let out = '';
-      const p = spawn(process.execPath, [import.meta.filename, 'one', m, d, seeds, opt(d, '{}')]);
+      const p = spawn(process.execPath, [import.meta.filename, 'one', m, d, seeds, opt(d, '{}'), k, parts]);
       p.stdout.on('data', (x) => (out += x));
       p.on('close', () => {
-        const v = out.trim().split('\n').filter(Boolean).map(Number);
+        const v = ((got[m] ??= {})[d] ??= []);
+        v.push(...out.trim().split('\n').filter(Boolean).map(Number));
         (mean[m] ??= {})[d] = { n: v.length, dmg: v.sort((a, b) => a - b)[v.length >> 1] ?? 0, mean: v.reduce((a, x) => a + x, 0) / (v.length || 1) }; // (the typical run: one robot wedged behind a crate soaks a thousand and drags the mean)
         ok();
       });

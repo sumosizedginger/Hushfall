@@ -445,8 +445,9 @@ test('the drawing: every pod is drawn, trembles, splits and dims; yours is hung 
   assert.equal(lookUp({ toll: 10, at: -9 }, 10 + BELL.look + 0.01), 0);
 });
 
-test('a level may have its bell open more pods on a difficulty: Customs Hall does on Normal, and nowhere else', () => {
+test('a level may have its bell open more pods on a difficulty, and only there', () => {
   const map = shippedMap('C1E1M02');
+  map.bell = { ...map.bell, more: { normal: 1 } };
   const rung = (difficulty) => {
     const w = createWorld(map, { seed: 3, difficulty });
     Object.assign(w.player, { x: 34.5 * S, z: 34.5 * S }); // in the Long Room, among the pods

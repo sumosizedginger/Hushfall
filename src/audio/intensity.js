@@ -20,6 +20,7 @@ export const INTENSITY = {
   hurtPer: 25,
   hurtCap: 1.5, // damage taken in the last 5 s adds (damage / 25), at most 1.5
   kill: [8, 0.8, 1.6], // each kill of the last 8 s adds 0.8, at most 1.6 (only while something is still after you)
+  tire: [0.06, 0.4, 1.8], // every second of crescendo lifts line3 by 0.06 (at most 1.8), and it sinks back by 0.4 of that a second: a peak is earned again each time
   hold3: 5, // the crescendo stays at least this long once it has come, while anything is after you
   low: [35, 0.8],
   veryLow: [20, 1.5], // hit points under 35 add 0.8, under 20 add 1.5 (only while something is after you)
@@ -63,7 +64,7 @@ export function dangerOf(world, recentHurt = 0) {
   }
   return { score, engaged: n, boss };
 }
-const levelFor = ({ score, engaged: n, boss }) => (boss ? 3 : n === 0 ? 0 : score >= INTENSITY.line3 ? 3 : score >= INTENSITY.line2 ? 2 : 1);
+const levelFor = ({ score, engaged: n, boss }, line3) => (boss ? 3 : n === 0 ? 0 : score >= line3 ? 3 : score >= INTENSITY.line2 ? 2 : 1);
 
 /** the tracker: feed it the world every frame (and the hurt events as they come); `level` is what the score should play */
 export class IntensityTracker {
@@ -74,6 +75,7 @@ export class IntensityTracker {
     this.kills = [];
     this.seen = null; // the world's kill count at the last look
     this.top = 0; // seconds of this crescendo so far
+    this.tired = 0; // how much the last ones have lifted the line of the next
     this.clock = 0;
     this.danger = { score: 0, engaged: 0, boss: false };
   }
@@ -84,6 +86,7 @@ export class IntensityTracker {
     this.kills.length = 0;
     this.seen = null;
     this.top = 0;
+    this.tired = 0;
   }
   hurt(amount) {
     if (Number.isFinite(amount) && amount > 0) this.hurts.push([this.clock, amount]);
@@ -109,7 +112,10 @@ export class IntensityTracker {
       d = (this.danger = dangerOf(world, recent)),
       step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
     this._momentum(world, d);
-    const want = levelFor(d);
+    const [up, off, most] = INTENSITY.tire,
+      line3 = INTENSITY.line3 + this.tired;
+    this.tired = Math.min(most, Math.max(0, this.tired + step * (this.level === 3 ? up : -up * off)));
+    const want = levelFor(d, line3);
     this.top = this.level === 3 ? this.top + step : 0;
     if (want >= this.level) {
       this.level = want;
@@ -117,7 +123,7 @@ export class IntensityTracker {
       return this.level;
     }
     // level 1 drops to 0 only when nothing is after you any more
-    const line = this.level === 3 ? INTENSITY.line3 : this.level === 2 ? INTENSITY.line2 : 0;
+    const line = this.level === 3 ? line3 : this.level === 2 ? INTENSITY.line2 : 0;
     const spent = this.level < 3 || d.engaged === 0 || this.top >= INTENSITY.hold3,
       under = this.level === 1 ? d.engaged === 0 : spent && !d.boss && d.score < line * INTENSITY.down;
     this.below = under ? this.below + (Number.isFinite(dt) ? dt : 0) : 0;

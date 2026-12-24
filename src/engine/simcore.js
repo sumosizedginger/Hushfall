@@ -4,6 +4,7 @@ import { beltAtCell, beltPush } from './belts.js';
 import { carDeckY } from './cars.js';
 import { DOOR, ENEMIES, FLOW, FX, PLAYER, PROPS, STEP, WEAPONS } from './defs.js';
 import { deckBlocks, overDeck } from './ferry.js';
+import { inPane } from './panes.js';
 import { physBlocks } from './gravity.js';
 import { nextRandom } from './rng.js';
 import { floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
@@ -259,7 +260,10 @@ export function hasLOS(w, x0, z0, x1, z1) {
     const t = i / n,
       x = x0 + (x1 - x0) * t,
       z = z0 + (z1 - z0) * t;
-    if (cellSolid(w, Math.floor(x / S), Math.floor(z / S))) return false;
+    if (cellSolid(w, Math.floor(x / S), Math.floor(z / S))) {
+      if (!inPane(w.map, x, ya + (yb - ya) * t + (flat ? 1.4 : 0), z)) return false;
+      continue; // through a window
+    }
     if (!flat && floorAt(w, x, z) > ya + (yb - ya) * t - 0.1) return false;
     // pillars and stacked crates hide what is behind them
     if (anyPropNear(w, 'sight', x, z, 0, (p) => (x - p.x) ** 2 + (z - p.z) ** 2 < PROPS[p.kind].radius ** 2)) return false;

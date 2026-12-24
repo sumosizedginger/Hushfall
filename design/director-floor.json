@@ -64,7 +64,7 @@
    "loops": 1,
    "topShare": 51,
    "symmetry": 0.42,
-   "walk": 1310
+   "walk": 1419
   },
   "C1E1M03": {
    "density": 24,
@@ -1135,7 +1135,7 @@
   }
  },
  "lowered": {
-  "C1E1M02": "PT-083 D3: the second level of the game was harder than the four after it on Normal; a shooter and a gaunt now stand only on Hard, one slow melee creature breaks the long walk",
+  "C1E1M02": "PT-083 D3: the second level of the game was harder than the four after it on Normal; a shooter and a gaunt now stand only on Hard, one slow melee creature breaks the long walk; PT-105: its size may be 1419 cells and not 1310, because the owner asked for a room of ten pods before the end (Dispatch, 81 creatures in all, 57 for every thousand cells)",
   "C2M17": "PT-083 D3: the opener of Act C was the peak of its stretch on Normal; four creatures now stand only on Hard"
  }
 }

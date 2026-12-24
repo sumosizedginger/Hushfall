@@ -51,18 +51,19 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 
 | System | Simulation | Drawn / heard | Where |
 |---|---|---|---|
-| The bell and its pods: when it rings, the nearest pods open | `podbell.js` (the rule, `LAW`), `pods.js` (what hangs in them), `bells.js` | `quaybell.js`, `podmodels.js`, `podview.js`, `bellring.js` | Marrow Quay |
+| The bell and its pods: when it rings, the nearest pods open. A pod with `waits: '<key>'` opens when that key is taken, wherever the player stands; pods with `strung` hang on one cord and shake their neighbours open | `podbell.js` (the rule, `LAW`), `pods.js` (what hangs in them, and what is wrong with a map's pods), `bells.js` | `quaybell.js`, `podmodels.js` (`podCords`), `podview.js`, `bellring.js` | Marrow Quay, Customs Hall |
 | The Kept: your body hangs in a pod on the next try (memory only, never saved) | `podbell.js` `bodyOf`, `hangBody` | `keptview.js` | Marrow Quay |
 | Props that break, and what falls out | `smash.js`, `SMASH` in `defs.js`, `drops.js` `openSupply` (props with `supply: true`) | `smashfx.js` (`WRECK`: what stays lying), `crumble.js` (a cracked wall as stones) | maps with `smash: true` |
 | Boats that sink | `hulks.js` | `sinking.js` | maps with `smash: true` |
 | The crane's load, falling lamps, tar barrels, hollow walls | `falls.js` | `fallsview.js` | maps with `smash: true` that place them |
 | Leaving as freight, after the win | `freight.js` (state `w.freight`, only after `complete`; never saved) | `freightview.js` | maps with a `freight` field (C1E1M02) |
-| Windows a shot goes through | `panes.js` | `levelmesh.js` `faceOpen`, `reveal` | maps with `windows` (C1E1M01) |
+| Windows a shot goes through, both ways, and thin creatures too | `panes.js` (the hole), `vault.js` (onto the sill, crouch, dive: `vault` in a creature's `defs.js` entry) | `levelmesh.js` `faceOpen`, `reveal`; `decor.js` (the glass) | maps with `windows` (C1E1M01) |
 | The ferry ride after the win | `castoff.js`, `ferry.js` (state `w.ride`, only after `complete`; never saved) | `castaway.js` | maps with a `castoff` field (C1E1M01) |
 | Gulls and smoke | none (drawn only) | `harbourlife.js` | `WORKS.<map>.life` in `quayworks.js` |
 | Monsters at their old jobs (`job` on an enemy) | none: drawn only | `jobs.js` | Marrow Quay |
 | The passenger counter | the trigger `counted` | `paxcounter.js` | C1E1M01, C2M23 |
-| Shelves, signs, lamps, window panes, the whale | none: the simulation does not know them, so a loaded save finds them whole | `decor.js` | maps with `smash: true` |
+| Shelves, signs, lamps, window panes, the whale, and whatever a level hangs on its walls (pictures, panels, rails, grilles, coats, pipes) | none: the simulation does not know them; a save keeps the list of what is broken | `decor.js`. A `Kit` part tagged `breaks` is found by `DecorList.collect`; how it falls apart is `DECOR` there and `WRECK` in `smashfx.js` | maps with `smash: true` |
+| What follows a win: the ferry then the page, or the page then the line and the fall | none | `src/game/wayout.js` (pure), `rideOn`, `liftOff`, `fallOn` in `main.js` | every level |
 | Bullet holes | none | `shotmarks.js`, `surfgrid.js`, `bulletholes.js` | every map |
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |

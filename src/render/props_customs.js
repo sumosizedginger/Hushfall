@@ -165,6 +165,7 @@ export function grille(n, lit) {
   if (n % 2 === 0) for (let i = 0; i < 6; i++) k.box('plain', 1.42, 0.11, 0.02, tint(0xc8b88a, 0.55 + 0.1 * (i % 2)), [0, 2.28 - i * 0.115, 0.08]);
   const o = g(),
     plate = new THREE.Group();
+  o.userData.breaks = { kind: 'grille', n: [0, 1] };
   lettering(plate, String(n), bas({ color: 0xe8c878 }), 0, -0.002, 0.045);
   plate.rotation.y = Math.PI;
   plate.position.set(0, 2.4, 0.205);
@@ -204,6 +205,7 @@ export function roofBells(list) {
       [0.2, 0.7]].map(([x, y]) => new THREE.Vector2(x, y));
   list.forEach(([x, y, z, s, top], i) => {
     const c = 0.7 + 0.5 * chance(i, 3);
+    k.breaks = { kind: 'bell', n: null, solid: true };
     k.add(
       'plain',
       new THREE.LatheGeometry(prof, 12),
@@ -230,11 +232,13 @@ export function slipTubes(list) {
         B = new THREE.Vector3(...pts[i + 1]),
         L = A.distanceTo(B),
         q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()),
-        e = new THREE.Euler().setFromQuaternion(q),
-        m = A.clone().add(B).multiplyScalar(0.5).toArray();
-      k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, L, 10), 0xb8843a, m, [e.x, e.y, e.z]);
-      for (let d = 0.6; d < L; d += 2.2) {
-        const c = A.clone().lerp(B, d / L);
+        e = new THREE.Euler().setFromQuaternion(q);
+      // in lengths of about two metres, each with its collar and its bracket: a length is shot out of the run
+      const parts = Math.max(1, Math.round(L / 2.2));
+      for (let j = 0; j < parts; j++) {
+        const c = A.clone().lerp(B, (j + 0.5) / parts);
+        k.breaks = { kind: 'tube', n: null, solid: true };
+        k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, L / parts, 10), 0xb8843a, c.toArray(), [e.x, e.y, e.z]);
         k.bar(
           'plain',
           c.toArray(),

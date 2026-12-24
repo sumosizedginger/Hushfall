@@ -1,5 +1,6 @@
 // Automap model: what the player has actually seen, as plain data. The sim records exploration (deterministic, saved);
 // this module only turns it into a drawable description, so it is testable without a canvas.
+import { killsShown } from './castoff.js';
 import { cellSolid } from './world.js';
 import { KEYS } from './defs.js';
 import { noiseTell } from './noisetell.js';
@@ -117,7 +118,7 @@ export function automapModel(w) {
     switches,
     noise: m.noiseTell ? { x: w.player.x, z: w.player.z, r: noiseTell(w).radius } : null,
     player: { x: w.player.x, z: w.player.z, yaw: w.player.yaw },
-    kills: w.stats.kills,
+    kills: killsShown(w).level,
     secrets: w.stats.secrets,
     totals: w.stats.total,
     exploredCount: cells.length,

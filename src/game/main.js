@@ -9,11 +9,12 @@ import { GameView, LEVEL_OPTS } from '../render/view.js';
 import { levelSteps } from '../render/levelmesh.js';
 import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
-import { createWorld, step, drainEvents, underSky, useTarget } from '../engine/world.js';
+import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
 import { freightCarry, LINE, stepFreight, takeUp } from '../engine/freight.js';
+import { onArrival, onNext, onWin } from './wayout.js';
 import { lockBusy } from '../engine/airlock.js';
 import { automated, askLock, retryLock } from './lockpolicy.js';
 import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, isPlayKey, padTakesOver, IOS_HINT } from './mobile.js';
@@ -218,6 +219,10 @@ const begin =
     );
   };
 
+const leave = begin(
+  () => nextLevel(),
+  () => g.nextId,
+);
 const ui = new UI({
   newGame: (d, { skipOffer = false } = {}) => {
     g.replay = false;
@@ -341,10 +346,7 @@ const ui = new UI({
     () => g.mapId,
   ),
   quitToTitle: () => quitToTitle(),
-  nextLevel: begin(
-    () => nextLevel(),
-    () => g.nextId,
-  ),
+  nextLevel: () => liftOff() || leave(),
   savePoint: () => openSavePoint(),
   savedBack: () => closeSavePoint(),
   continueLabel: () => {
@@ -1649,17 +1651,18 @@ function useName() {
 }
 
 /**
- * the level is won. Where a ferry waits, the win is written down and the tide takes her with the player on her deck (engine/castoff.js): play goes on
- * till the ride is over or Enter ends it. True while she is under way
+ * the level is won (what follows what: wayout.js). Where a ferry waits, the win is written down and the tide takes her with the player on her deck
+ * (engine/castoff.js): play goes on till the ride is over or Enter ends it. True while she, or the line, is under way
  */
 function rideOn() {
-  const w = g.world;
-  const r = way(w);
+  const w = g.world,
+    r = way(w),
+    now = onWin(w, g.manual);
   if (r) {
-    if (r.t < r.end) {
+    if (now === 'riding') {
       const roof = w.freight ? 1.25 - Math.abs(r.t - LINE.out + 0.55) / 0.75 : 0; // (it is dark inside the roof)
       const shut = !w.freight || r.cut != null ? 0 : Math.max(r.t - LINE.tight, r.laps ? 1 - (r.t - LINE.again) / 1.2 : 0); // (it closed on you; it opens)
-      ui.dim(Math.max(w.freight ? roof : 1 - r.t / 1.3, shut, (r.t - r.end + 1.4) / 1.4));
+      ui.dim(Math.max(w.freight ? Math.max(roof, r.laps ? 0 : 1 - r.t / 0.9) : 1 - r.t / 1.3, shut, (r.t - r.end + 1.4) / 1.4));
       // the flower is the clock and its heart the hint; only somebody it has already closed on is told in words
       if (w.freight?.laps && !g.lineTold) {
         g.lineTold = true;
@@ -1670,28 +1673,39 @@ function rideOn() {
     ui.dim(1);
     return false;
   }
-  if (g.manual || !(w.map.castoff || w.map.freight)) return false;
+  if (now !== 'ferry') return false;
   statsEnd('complete');
   bankLevel();
-  if (w.map.freight) {
-    takeUp(w);
-    g.lineTold = false;
-    ui.tip(`Counted, and taken. The gun is still in your hands. ${prettyCode('Enter')} skips this.`, 4200, 6000);
-    return true;
-  }
   castOff(w);
   ui.dim(1);
   ui.tip(`Her lines have parted: the tide has her. The bell throws pods: shoot them out of the air. ${prettyCode('Enter')} ends it.`, 1200, 7000);
   return true;
 }
-/** shot loose from the line, with a level under the open sky to land in: no page between, you fall straight into it. True when that happened */
+/** Customs Hall: the results are read, and the pod that shut round her takes her out of the page (engine/freight.js). True when it did */
+function liftOff() {
+  const w = g.world;
+  if (g.mode !== 'complete' || !g.nextId || onNext(w, g.manual) !== 'lift' || !takeUp(w)) return false;
+  g.lineTold = false;
+  ui.dim(1);
+  ui.clearOverlays();
+  ui.show(null);
+  g.input.releaseAll();
+  g.mode = 'playing';
+  requestLock();
+  ui.tip(`Counted, and taken. The gun is still in your hands. ${prettyCode('Enter')} skips this.`, 4200, 6000);
+  return true;
+}
+/**
+ * the line is behind her: shot loose, with a level under the open sky to land in, she falls straight into it; skipped, it simply begins. No page between, the results
+ * were read before. True when that happened
+ */
 function fallOn() {
   const w = g.world,
-    next = MAPS[g.nextId];
-  if (w.freight?.cut == null || !next || !underSky(next)) return false;
+    to = onArrival(w, MAPS[g.nextId]);
+  if (to === 'page') return false;
   const n = w.freight.n,
     note = `${w.map.name}: rank ${g.lastEarn.result.rank}${n ? `, ${n} cut loose` : ''}${g.lastEarn.gain ? `, ${g.lastEarn.gain} salvage` : ''}`;
-  startLevel({ mapId: g.nextId, difficulty: g.difficulty, seed: g.seed + 1, carry: { ...nextCarry(), fall: true }, note });
+  startLevel({ mapId: g.nextId, difficulty: g.difficulty, seed: g.seed + 1, carry: { ...nextCarry(), ...(to === 'fall' ? { fall: true } : {}) }, note });
   return true;
 }
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
@@ -2453,6 +2467,7 @@ function frameBody(now) {
     }
   } else if (g.mode === 'ending') {
     g.timer -= dt;
+    if (g.world?.map.freight && !g.manual) ui.dim(1 - g.timer / 0.9); // (the pod shuts round her: the page comes up in its dark)
     if (g.timer <= 0 && MAPS[g.mapId].training) {
       settings.trainingDone = true;
       saveSettings(storage, settings);

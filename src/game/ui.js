@@ -5,6 +5,7 @@ import { weaponIcon } from './wheel.js';
 import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
 import { KEYS, PLAYER, AMMO_MAX, DIFFICULTY, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
+import { killsShown } from '../engine/castoff.js';
 import { activeLoad, loadsOf } from '../engine/ammoloads.js';
 import { modMarks } from '../engine/mods.js';
 import { gravTarget } from '../engine/gravity.js';
@@ -1199,7 +1200,9 @@ export class UI {
                 : '';
       // the wording is the boss's: bells ring, feeders feed // the Hive Cantor's shield is its choir (unison): the count is the singers still standing
     }
-    $('hud-kills').textContent = `${w.stats.kills}/${w.stats.total.enemies}`;
+    const kills = killsShown(w);
+    $('hud-kills').textContent = `${kills.level}/${w.stats.total.enemies}`;
+    $('hud-ride').textContent = kills.ride == null ? '' : `FERRY ${kills.ride}`;
     $('hud-secrets').textContent = `${w.stats.secrets}/${w.stats.total.secrets}`;
   }
   setPointerHint(text) {

@@ -189,6 +189,8 @@ export function stepRide(w, cmd) {
   if (r.t >= r.end) emit(w, 'ride_over', { sent: r.sent, sky: r.sky });
   return true;
 }
+/** the numbers of the corner: the level's own kills, and beside them (`ride`, null on dry land) whoever was sent back from the ferry or shot out of the sky */
+export const killsShown = (w) => (w.ride ? { level: w.ride.kills0, ride: w.stats.kills - w.ride.kills0 + w.ride.sky } : { level: w.stats.kills, ride: null });
 /** what the player takes to the next level: what they had when they stepped aboard */
 export const rideCarry = (w) => w.ride?.carry ?? carryOver(w);
 

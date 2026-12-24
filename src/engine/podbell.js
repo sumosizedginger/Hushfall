@@ -1,10 +1,12 @@
 // THE LAW OF THE BELL (the owner, 2026-12-22): WHEN THE BELL RINGS, THE NEAREST PODS OPEN. It rings for three reasons and no other:
-//   taken  the player took a key or a new weapon: always, at once
+//   taken  the player took a key or a new weapon: always, at once. Pods that WAIT for that key (`waits` in the map) all open; if none does, the nearest
 //   shot   the player shot it (the owner, 2026-12-23): at once, but never while it still swings from the ring before (`rest`); then a shot only clanks
 //   quiet  the fight is over, or down to its last creature, for 8 to 14 s (drawn anew each time), after the first fight. The bell draws back first (`lead`)
 // and once as the player arrives, for one pod in plain sight: that ring is the lesson. A pod opens once and is never refilled, so it cannot go on for
 // ever; with no pod left to open, the quiet stays quiet. Pods open on the beat of the fight music. A shot opens a pod early, and what falls out is hurt.
 // THE KEPT: where the player died last, the Vael hang the body; the next try finds it there, in a pod like the others, with the gun it died holding.
+// (A pod that waits for a key opens for no other ring: by the time a key was taken the quiet had opened everything, and the bell rang for nothing. The
+// owner, 2026-12-24. A shot opens it like any other; where they hang on one line, `strung`, a shot shakes its neighbours open as well.)
 // Lazy state: `w.bell`, `w.pods`, `w.kept`; a map without a `bell` has none of them and is what it always was.
 import { ENEMIES, FX, TICK, WEAPONS } from './defs.js';
 import { emit, rand, stepOutOfProp, tryMove, cellSolid } from './simcore.js';
@@ -19,6 +21,7 @@ import * as DM from './dmath.js';
 export const LAW = {
   beat: 60 / 126, // seconds: the harbour's battle music
   tremble: 3, // beats a pod shakes before it opens
+  many: [6, 2], // a ring for so many pods or more opens one every so many beats, not every beat: each can be seen coming
   arrive: 2, // seconds into the level: the first ring
   quiet: [8, 14], // seconds of quiet: at most `few` creatures after you that have seen you in the last `lose` seconds
   few: 1,
@@ -30,6 +33,7 @@ export const LAW = {
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
   lead: 1.8, // seconds it leans back before a ring of the quiet: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
+  strung: 4.6, // metres along the line that a shot shakes
   dark: 0.5, // the light while it rings, and for how long
   darkFor: 1.6,
   pop: 0.6, // beats between the creatures of one cluster
@@ -61,14 +65,14 @@ export function podsOf(w) {
 const shut = (w, q) => (w.pods?.[q.key]?.open ?? null) === null;
 const still = (w, q) => !w.pods?.[q.key];
 
-/** the shut pods a creature could walk to the player from, the nearest first */
+/** the shut pods a creature could walk to the player from, the nearest first (not those that wait for a key) */
 export function nearPods(w) {
   const S = w.map.cell,
     W = w.map.w,
     d = distanceField(w, Math.floor(w.player.x / S), Math.floor(w.player.z / S)),
     far = (q) => d[Math.floor(q.z / S) * W + Math.floor(q.x / S)];
   return podsOf(w)
-    .filter((q) => still(w, q) && far(q) >= 0)
+    .filter((q) => !q.waits && still(w, q) && far(q) >= 0)
     .sort((a, b) => far(a) - far(b) || (a.key < b.key ? -1 : 1));
 }
 
@@ -90,12 +94,15 @@ function prizeNear(w) {
 /** seconds until the light of a ring reaches a place */
 export const reaches = (t, x, y, z) => (t ? Math.max(0, Math.hypot(x - t.x, y - t.y, z - t.z) - LAW.ring.start) / LAW.ring.speed : 0);
 
-/** the bell rings: `why` is 'arrive', 'taken', 'shot' or 'quiet' */
-export function ringBell(w, why) {
+/** the bell rings: `why` is 'arrive', 'taken' (`key`: which key), 'shot' or 'quiet' */
+export function ringBell(w, why, key = null) {
   const b = state(w),
     t = w.map.targets[0],
-    near =
-      why === 'arrive'
+    p = w.player,
+    own = key ? podsOf(w).filter((q) => q.waits === key && still(w, q)) : [],
+    near = own.length
+      ? own.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z) || (a.key < c.key ? -1 : 1))
+      : why === 'arrive'
         ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
         : nearPods(w).slice(0, (why === 'quiet' ? LAW.calm : LAW[why])[w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
   b.last = w.time;
@@ -113,7 +120,7 @@ export function ringBell(w, why) {
   if (t) for (const e of w.enemies) if (e.state === 'idle') e.yaw = DM.atan2(t.x - e.x, t.z - e.z);
   near.forEach((q, i) => {
     const lit = reaches(t, q.x, q.y, q.z), // the light touches it, it shakes for a beat at least, and it opens on a beat
-      beats = Math.max(LAW.tremble + i, Math.ceil(lit / LAW.beat) + 1);
+      beats = Math.max(LAW.tremble + i * (near.length >= LAW.many[0] ? LAW.many[1] : 1), Math.ceil(lit / LAW.beat) + 1);
     (w.pods ??= {})[q.key] = { stir: w.time + lit, due: w.time + beats * LAW.beat, open: null, out: 0 };
     emit(w, 'pod_stir', { x: q.x, z: q.z, look: q.look });
   });
@@ -157,6 +164,13 @@ export function shootPod(w, q) {
   open(w, q, true);
   const s = w.pods[q.key];
   for (; s.out < q.n; s.out++) hatch(w, q, s.out, true);
+  if (q.strung)
+    podsOf(w)
+      .filter((o) => o.strung && still(w, o) && Math.hypot(o.x - q.x, o.z - q.z) < LAW.strung)
+      .forEach((o, i) => {
+        w.pods[o.key] = { stir: w.time, due: w.time + (LAW.tremble + i) * LAW.beat, open: null, out: 0 };
+        emit(w, 'pod_stir', { x: o.x, z: o.z, look: o.look });
+      });
 }
 /** the shut pod a point is inside of, or null (nothing at all on a map without a bell) */
 export function podAt(w, x, y, z) {
@@ -214,8 +228,8 @@ export function updateBell(w) {
     if (w.time >= LAW.arrive) ringBell(w, 'arrive');
     return;
   }
-  if (w.events.some((e) => e.tick === w.tick && (e.type === 'weapon_pickup' || (e.type === 'pickup' && e.kind.startsWith('key_')))))
-    return ringBell(w, 'taken');
+  const got = w.events.find((e) => e.tick === w.tick && (e.type === 'weapon_pickup' || (e.type === 'pickup' && e.kind.startsWith('key_'))));
+  if (got) return ringBell(w, 'taken', got.type === 'pickup' ? got.kind.slice(4) : null);
   if (w.time - b.last >= LAW.rest && w.events.some((e) => e.tick === w.tick && e.type === 'bell_clank')) return ringBell(w, 'shot');
   const after = w.enemies.filter(hunts);
   if (after.length) b.fought = true;

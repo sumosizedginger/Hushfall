@@ -509,6 +509,13 @@ export const FRAMES = {
   pattern: [0x3a2a20, 0.02, 0.05],
 };
 
+/** a lamp over a picture as decor.js breaks it: its light is only in the baked picture, and goes out of it (lightfield.js `dim`) */
+const lampOf = ({ p, c, i, reach }, n) => ({
+  kind: 'lamp',
+  n,
+  light: { position: new THREE.Vector3(...p), color: new THREE.Color(...c), distance: reach, userData: { base: i, wall: true } },
+});
+
 /** one picture, its frame and its lamp, facing +z, its middle at the origin */
 export function picture(P) {
   if (P.kind === 'ghost') {
@@ -519,10 +526,12 @@ export function picture(P) {
     return o;
   }
   const k = new Kit(),
+    lit = pictureLamps([P]).map((l) => lampOf(l, P.n)),
     g = new THREE.Group(),
     h = TALL[P.kind],
     s = P.w,
     [color, t, d] = FRAMES[P.kind] ?? [0x3a2a20, 0.035, 0.035];
+  g.userData.breaks = { kind: P.w > 3 ? 'mural' : 'picture', n: P.n, holds: lit };
   k.place([0, (-h / 2) * s, 0.012], [0, 0, 0], s);
   k.box('plain', 1, h, 0.01, 0x2a2018, [0, h / 2, -0.005]);
   const paper = new Paper(k, s),
@@ -538,10 +547,12 @@ export function picture(P) {
     const row = lampRow(P.w),
       wide = Math.min(1.2, (0.34 * s) / Math.sqrt(row.length) + 0.12);
     const arm = (x) => [[x, top - 0.02, 0.01], [x, top + 0.17, 0.1], [x, top + 0.2, 0.3]]; // prettier-ignore
-    for (const u of row) {
+    for (const [i, u] of row.entries()) {
       for (const x of wide > 0.7 ? [u - wide * 0.36, u + wide * 0.36] : [u]) k.tube('plain', arm(x), () => 0.014, BRASS, 6, 5);
       k.add('plain', new THREE.CylinderGeometry(0.055, 0.055, wide, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), BRASS, [u, top + 0.19, 0.32]);
+      k.breaks = lit[i];
       k.box('glow', wide * 0.92, 0.018, 0.07, 0xffdc98, [u, top + 0.165, 0.32]);
+      k.breaks = null;
     }
   }
   g.add(...k.group().children);

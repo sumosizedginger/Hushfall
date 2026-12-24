@@ -281,6 +281,32 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   return v;
 }
 
+/** pods on one line: the cord from each to the next, so it can be seen that a shot at one shakes the others (podbell.js) */
+export function podCords(pods, reach) {
+  const out = new THREE.Group(),
+    dark = lam({ color: 0x4a2a58 }),
+    vein = bas({ color: SKIN.husk.glow }),
+    end = (q) => new THREE.Vector3(q.x, q.look === 'sacs' ? q.floor + 0.45 : q.y + 1.15, q.z);
+  for (const [i, a] of pods.entries())
+    for (const b of pods.slice(i + 1)) {
+      if (Math.hypot(a.x - b.x, a.z - b.z) >= reach) continue;
+      const [p, q] = [end(a), end(b)],
+        at = (u, dy = 0) =>
+          p
+            .clone()
+            .lerp(q, u)
+            .add(new THREE.Vector3(0, dy - 0.55 * Math.sin(Math.PI * u), 0)),
+        curve = new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map((u) => at(u)));
+      out.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.05, 5), dark));
+      for (let k = 1; k < 7; k++) {
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.055 + 0.02 * (k % 2), 6, 5), vein);
+        bead.position.copy(at(k / 7, -0.05));
+        out.add(bead);
+      }
+    }
+  return out;
+}
+
 /** a cluster of sacs on the floor: as many bursts as creatures, each burst its own few sacs */
 function sacs(v, S, q, { skin, torn, dark, glow }) {
   const bed = new THREE.Mesh(new THREE.SphereGeometry(0.72, 11, 5, 0, Math.PI * 2, 0, Math.PI / 2), dark),

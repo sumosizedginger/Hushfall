@@ -21,13 +21,16 @@ import { buildTree, gather, nodeTextures, tracer } from './dev/raytrace.mjs';
 const PASSES = process.argv.includes('--quick') ? 2 : 3;
 /** the files only one level's pieces come from */
 const OWN = { C1E1M02: ['src/render/works_customs.js', 'src/render/props_customs.js'] };
-/** what a map's light depends on: the map without its monsters (they are not in the light: tests/light-stale.test.js), the set pieces and this tool */
+/** the parts of a map that are words, or say when a thing happens: they throw no light */
+const WORDS = ['messages', 'intro', 'outro', 'objective', 'triggers', 'par'];
+/** what a map's light depends on: the map without its monsters and its words (they are not in the light: tests/light-stale.test.js), the set pieces and this tool */
 export const lightHash = (id, map = JSON.parse(fs.readFileSync('maps/' + id + '.json', 'utf8'))) =>
   createHash('sha256')
     .update(
       ['src/render/quayworks.js', 'src/render/props_quay.js', 'src/render/pictures.js', 'src/render/trim.js', 'tools/bake-light.mjs', ...(OWN[id] ?? [])]
         .map((f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'))
-        .join('\n') + JSON.stringify({ ...map, version: 0, entities: map.entities.filter((e) => e.type !== 'enemy') }),
+        .join('\n') +
+        JSON.stringify({ ...map, ...Object.fromEntries(WORDS.map((k) => [k, 0])), version: 0, entities: map.entities.filter((e) => e.type !== 'enemy') }),
     )
     .digest('hex')
     .slice(0, 16);
@@ -240,7 +243,7 @@ function write({ L, out, floor, grid, S, w }, map) {
         }
       put(x, L.vol * 2 + z, n ? c.map((v) => enc(v / n)) : [0, 0, 0]);
     }
-  return PNG.sync.write(img, { colorType: 2, deflateLevel: 9 });
+  return PNG.sync.write(img, { colorType: 2, deflateLevel: 9, filterType: 4, deflateStrategy: 1 }); // (the same picture a tenth smaller than with the usual settings)
 }
 
 function work(D) {

@@ -13,7 +13,7 @@ So: no lessons. One game at a time, this one first, and room to try wild things 
 | 2 | Nothing to see through (done), nothing floating, poking through or flickering (built 2026-12-23, `float-hunt.mjs`, awaits the owner's play) | a whole play without an F9 note about it |
 | 3 | Game feel: each gun, each hit, each death (first pass 2026-12-23: wounds, sparks, the kill's kick, the burning flare; the owner has not felt it) | one creature in an empty room is fun to shoot |
 | 4 | Composition: what the eye meets on entering each place (first pass 2026-12-23: pictures, joinery, the Customs House front) | the owner can say what each view wants them to look at |
-| 5 | Every big fight asks its own question | the owner can tell the fights apart from memory |
+| 5 | Every big fight asks its own question (first pass 2026-12-24: Marrow's hall fights back through its windows; every key in Customs Hall opens the pods that wait for it; the Dispatch Hall is ten of them on one cord) | the owner can tell the fights apart from memory |
 | 6 | Sound: the space, the hits, the quiet | nothing annoys, nothing is missed with the eyes shut |
 | 7 | Weak laptops and Firefox (first pass 2026-12-24, imitated: with this processor at a quarter of its speed both levels' worst views are under 12 ms, `probe-weak.mjs`; no real laptop, and there is no Firefox on this computer) | measured there, not assumed |
 | 8 | Somebody new plays while the owner watches and says nothing | they finish both levels without help |

@@ -27,8 +27,9 @@ import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
-import { podFrom, podKey } from '../engine/pods.js';
-import { makeHatchPod, PodHeads, podLight } from './podmodels.js';
+import { mapPods, podFrom, podKey } from '../engine/pods.js';
+import { LAW } from '../engine/podbell.js';
+import { makeHatchPod, podCords, PodHeads, podLight } from './podmodels.js';
 import { gateAt } from './passage.js';
 import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
@@ -215,17 +216,17 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
  * thin edge instead, and between them nothing is drawn, so the eye goes straight out. `back`: the edge of the wall's other face
  */
 const REVEAL = 0.24;
-function reveal(q, S, w, back = false) {
+function reveal(q, S, w, back = false, deep = REVEAL) {
   const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * (back ? S - d : d), w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * (back ? S - d : d)],
     [x, y] = [w.w / 2, w.h / 2],
     side = (u0, v0, u1, v1, n) => {
       const L = Math.hypot(u1 - u0, v1 - v0),
-        p = [at(u0, v0, 0), at(u1, v1, 0), at(u1, v1, REVEAL), at(u0, v0, REVEAL)],
+        p = [at(u0, v0, 0), at(u1, v1, 0), at(u1, v1, deep), at(u0, v0, deep)],
         e = [0, 1, 2].map((k) => p[1][k] - p[0][k]),
         f = [0, 1, 2].map((k) => p[2][k] - p[0][k]),
         c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
         turned = c[0] * n[0] + c[1] * n[1] + c[2] * n[2] < 0,
-        uv = [[0, 0], [0, L / S], [REVEAL / S, L / S], [REVEAL / S, 0]]; // prettier-ignore
+        uv = [[0, 0], [0, L / S], [deep / S, L / S], [deep / S, 0]]; // prettier-ignore
       q.add(turned ? p.reverse() : p, n, turned ? uv.reverse() : uv, Array(4).fill([0.62, 0.62, 0.62]));
     },
     t = w.t;
@@ -456,7 +457,8 @@ export function* levelSteps(map, tex, opts = {}) {
           const win = openings.get(cx + ',' + cz);
           if (win && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
             faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, win);
-            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2]);
+            // (one that shots and creatures come through is lined all the way: what is drawn is what stops them, panes.js)
+            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2], map.panes?.has(cz * map.w + cx) ? S / 2 : REVEAL);
             // the ground and the soffit go on under the wall: what is seen through the opening has no gap at its foot
             if (nk === 'outdoor')
               for (const u of [-2, -1, 0, 1, 2]) {
@@ -894,6 +896,8 @@ export function* levelSteps(map, tex, opts = {}) {
       if (o.isMesh && (o.material.isShaderMaterial || (o.material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6))) o.userData.prop = id;
     });
   };
+  const strung = mapPods(map).filter((q) => q.strung);
+  if (strung.length) dressing.add(podCords(strung, LAW.strung));
   let nth = 0; // (no two of the quay's own props are the same one)
   yield;
   for (const p of map.props) {
@@ -1110,6 +1114,7 @@ export function* levelSteps(map, tex, opts = {}) {
           decor.items.get(twin.sash).twin = id;
         }
       }
+    decor?.collect(works.still);
     dressing.add(works.still);
     group.add(works.live);
   }

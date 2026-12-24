@@ -185,6 +185,14 @@ function lyingOval(body, y) {
 /** a body that has finished moving and may be frozen; the Root Bell is still being drawn up its chain for 3.5 s after it dies (rootbell.js) */
 export const fallen = (e) => e.state === 'dead' && e.dead >= 1 && !(e.rb?.mode === 'rise' && e.rb.rt < 3.5);
 /** a frozen body whose floor has taken it somewhere else since (a lift, the ferry under way): it must be drawn live again */
+/** a leap through a window (vault.js): the crouch before it, then the body laid out flat to pass between sill and head */
+const leapAt = (e, def) => {
+  const V = def.vault,
+    t = e.vault?.t;
+  if (!V || t == null) return { lunge: 0, lean: 0 };
+  const u = Math.min(1, Math.max(0, (t - V.crouch) / V.fly));
+  return { lunge: t < V.crouch ? -(t / V.crouch) : 1, lean: 0.95 * Math.sin(Math.PI * u) };
+};
 const carried = (v, e) => Math.abs(e.x - v.frozenAt[0]) + Math.abs((e.y ?? 0) - v.frozenAt[1]) + Math.abs(e.z - v.frozenAt[2]) > 1e-3;
 
 export class GameView {
@@ -913,6 +921,8 @@ export class GameView {
       } else if (e.type === 'shot_marks') {
         const met = this.marks.shot(e, this.cam.position);
         if (met.length) this.decor?.shot(e, met);
+      } else if (e.type === 'pane_shot' || e.type === 'pane_break') {
+        this.decor?.through(e);
       } else if (e.type.startsWith('hung_')) {
         this.falls?.event(e);
       } else if (e.type === 'boat_sink') {
@@ -1321,7 +1331,7 @@ export class GameView {
         mv.ls += ((live && !fast ? Math.max(-1.5, Math.min(1.5, (vx * fz - vz * fx) / ref)) * -0.07 : 0) - mv.ls) * k;
       }
       const L = def.lunge,
-        lunge = L && (e.lungeT ?? -1) >= 0 ? (e.lungeT < L.windup ? -(e.lungeT / L.windup) : 1) : 0; // -1..0 crouch, 1 dash
+        lunge = L && (e.lungeT ?? -1) >= 0 ? (e.lungeT < L.windup ? -(e.lungeT / L.windup) : 1) : leapAt(e, def).lunge; // -1..0 crouch, 1 dash
       // the attack pose comes from whichever windup is running: a swing, a Warden's shoulder-down charge, a Sexton's raised staff, the Cantor's arms
       // up before a pulse
       // (a Bellhand calling for help lifts its bell as for a shot, brain.js)
@@ -1381,7 +1391,7 @@ export class GameView {
         walk: Math.max(e.walk, 0.6 * mv.turn),
         phase: e.phase + mv.ph,
         look,
-        leanF: mv.lf + hitF - stag,
+        leanF: mv.lf + hitF - stag + leapAt(e, def).lean,
         leanS: mv.ls + hitS,
         ...(v.fall ? { fall: v.fall } : {}),
         ...(e.dead > 0 && v.die ? { die: v.die } : {}),
@@ -1992,6 +2002,7 @@ export class GameView {
       this.blowAt = null;
     }
     this.decor?.fly(w);
+    this.decor?.flutter(dt);
     this.smash?.update(w, dt);
     this.sinking?.update(w, alpha);
     this.away?.update(w, alpha, dt);

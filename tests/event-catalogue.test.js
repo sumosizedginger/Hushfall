@@ -36,7 +36,7 @@ door_cycling door_listen door_locked door_open door_remote drop dry dry_feed ene
 enemy_dodge enemy_hit enemy_lunge enemy_lurch enemy_revived enemy_shot enemy_spawn enemy_strike enemy_windup exit_lock exit_locked
 exit_unlock explode ferry_adrift fire folk_fear fork_struck freight_cut freight_up graft grav_catch grav_drop grav_grab grav_punt grav_punt_prop grav_throw guard_break guard_up headshot
 hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp lamp_dry lamp_out level_complete lights load_cycle load_empty load_hit load_land load_none load_warn melee_hit
-line_freed mender_start mender_stop message mirror_turn node_severed objective open_hit parry phys_break phys_hit phys_respawn pickup pin player_died pod_burst pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit
+line_freed mender_start mender_stop message mirror_turn node_severed objective open_hit pane_break pane_shot parry phys_break phys_hit phys_respawn pickup pin player_died pod_burst pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit
 pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick saw_restart saw_rev saw_stall saw_start
 saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks shot_reflect shove_impact silence
 sky_pop slide snipe_shot snipe_tell song_broken spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swing switch

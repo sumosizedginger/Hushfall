@@ -61,7 +61,7 @@
       "kind": "main",
       "order": 2,
       "name": "Customs Hall",
-      "gameplayThesis": "Key hunt through a looping hall with ambush closets",
+      "gameplayThesis": "Key hunt through a looping hall where every key rings the bell",
       "narrativePurpose": "Evidence of the harvest: manifests, bodies counted twice",
       "next": "C1E1M03",
       "secretExit": null,

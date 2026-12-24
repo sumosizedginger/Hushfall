@@ -10,6 +10,7 @@ import { hiveStep } from './hivecantor.js';
 import { snipeStep } from './marksman.js';
 import { healStep } from './mender.js';
 import { distanceField, navWaypoint } from './nav.js';
+import { inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
 import { hurtPlayer, sightIn, strikePlayer } from './player.js';
@@ -21,6 +22,7 @@ import { sweepStep } from './sweep.js';
 import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
 import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns } from './weapons.js';
+import { acrossPane, toWindow, vaultTick } from './vault.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
 import { standing } from './smash.js';
@@ -168,9 +170,12 @@ function updateEnemyShots(w, diff, dt) {
       q.x += (q.vx * dt) / n;
       q.y += (q.vy * dt) / n;
       q.z += (q.vz * dt) / n;
-      if (q.y < floorAt(w, q.x, q.z) + 0.05 || q.y > ceilingAt(w, q.x, q.z) || cellSolid(w, Math.floor(q.x / map.cell), Math.floor(q.z / map.cell))) {
+      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!inPane(map, q.x, q.y, q.z) && (q.y > ceilingAt(w, q.x, q.z) || stopsShot(w, q.x, q.y, q.z)))) {
         gone = true;
         emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
+      } else if (map.panes && !q.pane && inPane(map, q.x, q.y, q.z)) {
+        q.pane = true;
+        emit(w, 'pane_shot', { x: q.x, y: q.y, z: q.z, dx: q.vx, dz: q.vz });
       }
       for (const pr of standing(w))
         if (!gone && PROPS[pr.kind].radius > 0 && Math.hypot(q.x - pr.x, q.z - pr.z) < PROPS[pr.kind].radius && q.y < floorAt(w, pr.x, pr.z) + 1.3) {
@@ -956,6 +961,28 @@ function swingStep(w, e, def, diff, dt, dist, dy) {
   }
 }
 
+/** nobody where it last saw you: it looks round, and goes back to sleep */
+function giveUp(e, dt) {
+  if (e.lost <= 8 && ordinary(e)) {
+    // ENEMY ACTIONS: it looks round where it lost you before it gives up (tactics.js `search`)
+    const Sr = TACTICS.search;
+    if (e.searchT === undefined) {
+      e.searchT = Sr.t;
+      e.searchYaw = e.yaw;
+    }
+    e.searchT -= dt;
+    e.yaw = e.searchYaw + DM.sin((Sr.t - e.searchT) * Sr.rate) * Sr.sweep;
+    e.walk *= 0.9;
+    if (e.searchT > 0) return;
+  }
+  if (e.searchT !== undefined) {
+    delete e.searchT;
+    delete e.searchYaw;
+  }
+  e.state = 'idle';
+  e.walk = 0;
+}
+
 function updateEnemy(w, e, diff, dt) {
   const p = w.player,
     def = ENEMIES[e.kind];
@@ -971,6 +998,10 @@ function updateEnemy(w, e, diff, dt) {
   } else if (e.slowImm > 0) e.slowImm = Math.max(0, e.slowImm - dt);
   if (e.intCd > 0) e.intCd = Math.max(0, e.intCd - dt);
   if (e.hold) holdUpkeep(w, e, dt, emit); // a range target: heal when left alone, stand up again after a kill (range.js)
+  if (e.vault && vaultTick(w, e, def, dt, () => strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage)))) {
+    if (e.state === 'dead') e.dead = Math.min(1, e.dead + dt / 0.9);
+    return;
+  }
   // every state rides a moving floor: a corpse, a staggered Warden or a ring node on the funicular car keep standing on it
   e.y = groundAt(w, e.x, e.z, def.radius);
   // the Root Bell's clapper hangs on a pendulum (rootbell.js): its place is a function of the clock
@@ -1026,6 +1057,8 @@ function updateEnemy(w, e, diff, dt) {
     dist = Math.hypot(dx, dz),
     dyv = Math.abs(p.y - e.y); // dyv: an enemy cannot hit someone standing on a ledge two metres above it
   const sees = dist < (e.sightR ?? sightIn(w, def)) && p.hp > 0 && hasLOS(w, e.x, e.z, p.x, p.z);
+  const past = sees && acrossPane(w, e.x, e.z, p.x, p.z), // it looks at you through a window: no arm is that long
+    arm = past ? Infinity : dist;
   if (sees) {
     e.lastX = p.x;
     e.lastZ = p.z;
@@ -1050,27 +1083,10 @@ function updateEnemy(w, e, diff, dt) {
     tz = sees || e.hunt ? p.z : (e.lastZ ?? p.z),
     // a `hunt` creature (a wave out of the dock's gates) always knows where you stand and never goes back to sleep
     tdist = Math.hypot(tx - e.x, tz - e.z);
-  if (!sees && !e.hunt && !def.boss && !def.bell && !def.hive && e.attackT < 0 && (e.lungeT ?? -1) < 0 && (tdist < 1.2 || e.lost > 8)) { // a boss never sleeps again
-    if (e.lost <= 8 && ordinary(e)) {
-      // ENEMY ACTIONS: it looks round where it lost you before it gives up (tactics.js `search`)
-      const Sr = TACTICS.search;
-      if (e.searchT === undefined) {
-        e.searchT = Sr.t;
-        e.searchYaw = e.yaw;
-      }
-      e.searchT -= dt;
-      e.yaw = e.searchYaw + DM.sin((Sr.t - e.searchT) * Sr.rate) * Sr.sweep;
-      e.walk *= 0.9;
-      if (e.searchT > 0) return;
-    }
-    if (e.searchT !== undefined) {
-      delete e.searchT;
-      delete e.searchYaw;
-    }
-    e.state = 'idle';
-    e.walk = 0;
-    return;
+  if (!sees && !e.hunt && !def.boss && !def.bell && !def.hive && e.attackT < 0 && (e.lungeT ?? -1) < 0 && (tdist < 1.2 || e.lost > 8)) {
+    return giveUp(e, dt); // (a boss never sleeps again)
   }
+  if (def.vault && w.map.panes && !e.hold && e.attackT < 0 && (e.lungeT ?? -1) < 0 && (sees || e.hunt) && toWindow(w, e, def, dt)) return;
   // steering: straight at the target when it is in view and the ground allows it; otherwise follow the distance field around walls, doors and ledges
   let ax = tx,
     az = tz;
@@ -1116,7 +1132,7 @@ function updateEnemy(w, e, diff, dt) {
     })
   )
     return; // the clapper (rootbell.js): hung and falling take the tick, on the ground the ordinary code below runs
-  if (def.charge && chargeStep(w, e, def, diff, dt, sees, dist, dyv)) return;
+  if (def.charge && chargeStep(w, e, def, diff, dt, sees && !past, dist, dyv)) return;
   if (def.support && !e.hold && supportStep(w, e, def, dt, sees, dist)) return;
   if (
     def.snipe &&
@@ -1181,7 +1197,7 @@ function updateEnemy(w, e, diff, dt) {
   if (def.brood && !e.hold && motherStep(w, e, def, diff, dt, sees, dist)) return;
   if (def.ward && !e.hold && acolyteStep(w, e, def, diff, dt, sees, dist)) return;
   // the brain (brain.js): a dodge, a run across, a lurch, a circle, a cower, a call
-  if (def.brain && !e.hold && brainStep(brainCtx(w, e, def, diff, dt, sees, dist))) return;
+  if (def.brain && !e.hold && brainStep(brainCtx(w, e, def, diff, dt, sees && (!past || !!def.ranged), dist))) return;
   if (def.lunge) {
     const L = def.lunge;
     e.lungeCd = Math.max(0, (e.lungeCd || 0) - dt);
@@ -1200,7 +1216,7 @@ function updateEnemy(w, e, diff, dt) {
         tryMove(w, e, DM.sin(e.yaw) * L.speed * dt, DM.cos(e.yaw) * L.speed * dt, def.radius);
         e.walk = 1;
         e.phase += dt * def.gait;
-        if (dist < def.attack.reach * 0.7 && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.dashCos)) hit();
+        if (arm < def.attack.reach * 0.7 && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.dashCos)) hit();
       } else {
         e.lungeT = -1;
         e.lungeCd = L.cooldown * diff.reaction;
@@ -1220,7 +1236,7 @@ function updateEnemy(w, e, diff, dt) {
         return;
       }
     }
-    if (sees && e.attackT < 0 && e.lungeCd <= 0 && dist >= L.min && dist <= L.max && beatOk(w, e) && takeTurn(w, e, 'melee')) {
+    if (sees && e.attackT < 0 && e.lungeCd <= 0 && arm >= L.min && arm <= L.max && beatOk(w, e) && takeTurn(w, e, 'melee')) {
       e.lungeT = 0;
       e.lungeHit = false;
       emit(w, 'enemy_lunge', { id: e.id, kind: e.kind, x: e.x, z: e.z });
@@ -1237,7 +1253,7 @@ function updateEnemy(w, e, diff, dt) {
       if (R && dist >= R.minRange)
         fireEnemyShot(w, e, def, diff); // ranged: toll a shot
       else {
-        if (dist < def.attack.reach && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.cos)) {
+        if (arm < def.attack.reach && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.cos)) {
           const res = strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage), !!def.boss || def.attack.damage >= 28 || !!def.attack.heavy);
           if (def.attack.knock && (res === 'hit' || res === 'broken'))
             tryMove(w, p, DM.sin(e.yaw) * def.attack.knock, DM.cos(e.yaw) * def.attack.knock, PLAYER.radius);
@@ -1268,7 +1284,7 @@ function updateEnemy(w, e, diff, dt) {
   } else if (!e.hold && (def.flying || def.retreat) && R && sees && dist < (R.keep ?? R.minRange) && retreatStep(w, e, def, dt)) {
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * def.gait;
-  } else if (!e.hold && (sees ? !(dist <= engage && dyv < 1.6) : tdist > 1.2)) {
+  } else if (!e.hold && (sees ? !((R ? dist : arm) <= engage && dyv < 1.6) : tdist > 1.2)) {
     chaseStep(w, e, def, dt);
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * (def.gait ?? 5.2);
@@ -1290,7 +1306,7 @@ function updateEnemy(w, e, diff, dt) {
     else if (!def.strafe || !sees) e.walk = Math.max(0, e.walk - dt * 3);
     if (
       sees &&
-      dist <= def.attack.range + 0.1 &&
+      arm <= def.attack.range + 0.1 &&
       dyv < 1.6 &&
       e.cd <= 0 &&
       beatOk(w, e) &&

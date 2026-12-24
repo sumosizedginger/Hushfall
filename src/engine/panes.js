@@ -1,5 +1,5 @@
-// A WINDOW IS A HOLE FOR A SHOT (the owner, 2026-12-23: "like a window, both ways"). A wall cell with a window in it is still a wall for bodies and for what a
-// creature can see, but a player's shot that crosses it inside the opening goes on to the other side. A map lists the windows with a place on both sides:
+// A WINDOW IS A HOLE FOR A SHOT (the owner, 2026-12-23: "like a window, both ways"). A wall cell with a window in it is still a wall for bodies, but eyes
+// (simcore.js `hasLOS`) and shots, the player's and the creatures', go through its opening from both sides; vault.js says who dives through it. A map lists the windows with a place on both sides:
 // { at: [cx, cz], n: [nx, nz] (into the room), w (metres), y: [low, high] }; tests/panes.test.js holds the list to the windows that are drawn.
 import { cellSolid } from './simcore.js';
 

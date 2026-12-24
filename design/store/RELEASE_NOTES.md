@@ -4,11 +4,13 @@
 
 ### New
 - **Marrow Quay, rebuilt.** A harbour with a ferry, a town and a lighthouse, real bounced light, and a bell that opens pods full of trouble.
-- **Smash it.** On Marrow Quay crates, barrels, shelves, signs and lamps break, boats sink, and windows shatter pane by pane. Crates with cream straps and an orange diamond always hold something.
+- **Smash it.** On the first two levels crates, barrels, shelves, signs, lamps, pictures and nearly everything else that hangs on a wall breaks, boats sink, and windows shatter pane by pane. Crates with cream straps and an orange diamond always hold something.
 - **Bullet holes** that suit brick, wood, metal and glass, on every level.
 - **New bodies for the whole cast**, every boss included, and deaths that depend on how you killed them.
 - **The harbour fights with you.** Drop the crane's load on somebody, shoot down a lamp, set off a tar barrel (red band). Climb the cargo for a better view.
 - **The ferry leaves with you on it.** Finish Marrow Quay and the bell throws everything it has left. Shoot, or watch.
+- **Windows work both ways.** What you shoot at through one shoots back, and the thin ones come through it.
+- **Customs Hall, rebuilt.** Every key sets off the pods that wait for it, and the last hall holds ten. Then you leave as freight.
 - **Photo mode.** F7: fly, zoom, save the picture.
 - **Sounds behind walls** and shut doors are muffled.
 - **A bug button.** F9 takes a picture and a note.

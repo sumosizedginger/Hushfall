@@ -43,6 +43,7 @@ export function tellOf(e, distToPlayer = 99) {
     if (wu > 0 && e.attackT < wu) return { k: e.attackT / wu, ranged: !!d.ranged && distToPlayer >= d.ranged.minRange };
   }
   if (d.lunge && (e.lungeT ?? -1) >= 0 && e.lungeT < d.lunge.windup) return { k: e.lungeT / d.lunge.windup, ranged: false };
+  if (d.vault && e.vault && e.vault.t < d.vault.crouch) return { k: e.vault.t / d.vault.crouch, ranged: false };
   const C = e.chargeC ?? d.charge;
   if (C && (e.chargeT ?? -1) >= 0 && e.chargeT < C.windup) return { k: e.chargeT / C.windup, ranged: false };
   // the groan before a Tollbearer's surge

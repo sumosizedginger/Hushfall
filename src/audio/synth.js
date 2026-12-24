@@ -1865,6 +1865,15 @@ Object.assign(SFX, {
     }
     return 1.2;
   },
+  small_bell(c, out, t, o) {
+    // one of the bells under the roof of Customs Hall comes down: struck once, dull, and it does not ring on; its rope, its fall
+    const f = 392 + 90 * o.r();
+    bell(c, out, t, f, { decay: 0.7, gain: 0.14, ratio: 2.7, index: 1.1 });
+    noise(c, out, t, { dur: 0.05, gain: 0.16, type: 'bandpass', f0: 1500, q: 1, off: o.r() });
+    bell(c, out, t + 0.62, f * 0.94, { decay: 0.3, gain: 0.1, ratio: 2.3, index: 1.6 });
+    thump(c, out, t + 0.62, 130, 62, 0.09, 0.4);
+    return 1.4;
+  },
   crate_burst(c, out, t, o) {
     // the blow, the planks CRUNCHING (dozens of tiny breaks, thickest at the start), one long board tearing, and the pieces knocking down
     const d = drive(c, out, 1.7);

@@ -169,12 +169,15 @@ export function* trimSteps(T, map, still, pictures = []) {
     k = new Kit();
   for (const R of [...(T.piers ?? []), ...(T.oak ?? [])]) {
     yield;
-    const { n, top } = R;
+    const { n, top } = R,
+      oak = T.oak?.includes(R);
     for (const [x, z] of pierSpots(R, pictures)) {
       const side = [-0.45, 0.45].map((s) => [x + n[1] * s, z + n[0] * s]);
+      k.breaks = oak ? { kind: 'panel', n } : null; // (stone is the wall's)
       if (side.every(([a, b]) => map.kind(...cell(a + n[0] * 0.5, b + n[1] * 0.5)) === 'floor' && map.kind(...cell(a - n[0] * 0.5, b - n[1] * 0.5)) === 'wall'))
-        pier(k, x, z, n, map.floor(...cell(x + n[0] * 0.5, z + n[1] * 0.5)), top, T.oak?.includes(R) ? OAK : STONE);
+        pier(k, x, z, n, map.floor(...cell(x + n[0] * 0.5, z + n[1] * 0.5)), top, oak ? OAK : STONE);
     }
+    k.breaks = null;
   }
   const bar = (n, w, h, d, c, x, y, z, out) => k.box('plain', n[0] ? d : w, h, n[0] ? w : d, c, [x + n[0] * out, y, z + n[1] * out]);
   for (const [x0, z0, x1, z1, wood] of T.cornice ?? []) {
@@ -221,16 +224,21 @@ export function* trimSteps(T, map, still, pictures = []) {
     const A = new THREE.Vector3(...a),
       B = new THREE.Vector3(...b),
       L = A.distanceTo(B);
-    k.bar('plain', a, b, 0.075, tone(OAK, 1.2));
-    for (let u = 0.5; u < L; u += 1.9) {
-      const p = A.clone().lerp(B, u / L);
-      k.bar('plain', [p.x, p.y, p.z], [p.x - n[0] * 0.12, p.y - 0.12, p.z - n[1] * 0.12], 0.03, BRASS);
+    // in lengths of two metres, each on its own bracket: a length breaks out of it
+    for (let i = 0, m = Math.max(1, Math.round(L / 1.9)); i < m; i++) {
+      const [q, p, r] = [i, i + 0.5, i + 1].map((u) => A.clone().lerp(B, u / m).toArray()); // prettier-ignore
+      k.breaks = { kind: 'rail', n };
+      k.bar('plain', q, r, 0.075, tone(OAK, 1.2));
+      k.bar('plain', p, [p[0] - n[0] * 0.12, p[1] - 0.12, p[2] - n[1] * 0.12], 0.03, BRASS);
     }
+    k.breaks = null;
   }
   for (const [i, { at, n }] of (T.lost ?? []).entries()) {
     yield;
     k.place([at[0], map.floor(...cell(at[0] + n[0], at[1] + n[1])), at[1]], [0, Math.atan2(n[0], n[1]), 0]);
+    k.breaks = { kind: 'shelf', n };
     lostRack(k, i * 13 + 1);
+    k.breaks = null;
     k.place();
   }
   for (const [i, { from, to, y }] of (T.coats ?? []).entries()) {
@@ -248,7 +256,9 @@ export function* trimSteps(T, map, still, pictures = []) {
         [x, z] = at(u);
       if (chance(s, 31) > 0.14) {
         k.place([x, y - 0.03, z], [0, yaw + 0.5 * (chance(s, 32) - 0.5), 0]);
+        k.breaks = { kind: 'coat', n: null };
         emptyCoat(k, s, chance(s, 33) < 0.24);
+        k.breaks = null;
         k.place();
       }
       u += 0.3 + 0.16 * chance(s, 34);
