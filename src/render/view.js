@@ -3,6 +3,7 @@
 import { paletteOf } from './palette.js';
 import { ImpactFx } from './impactfx.js';
 import { makeFlareRound, stepFlareRound } from './flareround.js';
+import { runXray, sunTint } from './xray.js';
 import { ShotMarks } from './shotmarks.js';
 import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
@@ -520,6 +521,20 @@ export class GameView {
     this.ripples = []; // the boss's shield is bands of plates (shield.js), and a hit it absorbs sends a ring of sound out
     this.beforeStep(world);
     for (const o of this.own()) keep(o);
+    this.wardrobe();
+  }
+  /**
+   * one hidden thing for every material that only shows itself in a fight: its shader is made with the level's own and stays. (tools/dev/probe-hitch.mjs, 2026-12-24:
+   * the first shot of a level stood still for 200 ms, and every fire made its two shaders anew and threw them away, 5 to 300 ms each time; the test is
+   * tests/late-shaders.test.js)
+   */
+  wardrobe() {
+    this.kept = new THREE.Group();
+    for (const m of this.own()) if (m instanceof THREE.Material) this.kept.add(new THREE.Mesh(this.puffGeo, m));
+    this.keptFire = makeFire({ rnd: () => 0.5 });
+    this.kept.add(this.keptFire.group, makeFlareRound());
+    this.kept.visible = false;
+    this.scene.add(this.kept);
   }
   /** the shapes and materials this view made for its short-lived things (sparks, bolts, tears): many wear them, `dispose` frees them all by itself */
   own() {
@@ -1272,6 +1287,9 @@ export class GameView {
     this.tex.water_dusk.offset.y += dt * 0.0022; // slow drift of the painted water
     if (this.lvl.podViews.size || w.kept) updatePods(this, w, w.time + alpha * TICK);
     if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK, w.bell?.lean); // swings
+    this.xray = runXray(this.xray, dt); // (X: the picture peeled apart, xray.js)
+    this.post.uniforms.uXray.value.set(this.xray?.mode ?? 0, this.xray?.at ?? 0);
+    if (this.xray) this.post.uniforms.uXraySun.value.set(...sunTint(this.sun.color.r, this.sun.color.g, this.sun.color.b));
     // the bell's ring of light, and the lamps it sets swinging (bellring.js, lightfield.js, quayworks.js)
     const bell = w.targets?.bell,
       hung = this.map.targets.find((t) => t.id === 'bell'), // (the world keeps when it rang; the map keeps where it hangs)

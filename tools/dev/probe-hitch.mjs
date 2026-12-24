@@ -17,7 +17,14 @@ const server = await createServer({ root, logLevel: 'error', server: { port: 530
 await server.listen();
 const browser = await puppeteer.launch({
   headless: true,
-  args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11', '--mute-audio', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'],
+  args: [
+    '--ignore-gpu-blocklist',
+    '--enable-gpu',
+    '--use-angle=d3d11',
+    '--mute-audio',
+    '--enable-precise-memory-info',
+    '--autoplay-policy=no-user-gesture-required',
+  ],
 });
 const page = await browser.newPage(),
   errors = [];
@@ -54,7 +61,9 @@ await page.evaluateOnNewDocument(() => {
   wrap(['linkProgram', 'compileShader'], 'shader');
   wrap(['getProgramParameter', 'getProgramInfoLog', 'getShaderInfoLog', 'getShaderParameter'], 'wait');
   wrap(['texImage2D', 'texSubImage2D', 'texImage3D', 'texStorage2D', 'generateMipmap'], 'picture');
-  wrap(['bufferData', 'bufferSubData'], 'shape', (a) => a[a.length === 5 ? 2 : 1]?.byteLength ?? 0);
+  wrap(['bufferData', 'bufferSubData'], 'shape', (a) =>
+    a.length === 5 ? a[4] * (a[2].BYTES_PER_ELEMENT ?? 1) : (a[a.length === 3 && typeof a[1] === 'number' ? 2 : 1]?.byteLength ?? 0),
+  );
   wrap(['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'multiDrawElementsWEBGL'], 'draw');
 });
 await page.goto(`http://localhost:${server.config.server.port}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -74,7 +83,46 @@ const res = await page.evaluate(
     t.realtime(false);
     t.startBot(route);
     const V = t.view(),
-      heard = V.handleEvents;
+      heard = V.handleEvents,
+      R = V.renderer,
+      had = new Set(R.info.programs),
+      // which things wear the shaders that were not there a frame ago
+      late = () => {
+        const fresh = R.info.programs.filter((p) => !had.has(p));
+        if (!fresh.length) return [];
+        const by = new Map();
+        for (const [name, sc] of [
+          ['level', V.scene],
+          ['gun', V.weaponScene],
+          ['post', V.post.scene],
+        ])
+          sc.traverse((o) => {
+            for (const m of [o.material].flat())
+              if (m && fresh.includes(R.properties.get(m).currentProgram)) {
+                let q = o,
+                  way = '';
+                for (; q; q = q.parent) if (q.name) way = q.name + '/' + way;
+                by.set(
+                  R.properties.get(m).currentProgram,
+                  `${name}:${way}${m.type}${o.isInstancedMesh ? '(many)' : ''}#${m.color?.getHexString?.() ?? ''}${m.name ?? ''} ${o.geometry?.type}`,
+                );
+              }
+          });
+        // (and what sets it apart from the nearest one there was: three.js names a shader by all that went into it)
+        const apart = (p) => {
+          const k = String(p.cacheKey).split(',');
+          let best = null;
+          for (const o of had) {
+            const j = String(o.cacheKey).split(','),
+              d = k.map((v, i) => (v === j[i] ? '' : `${i}:${String(j[i]).slice(0, 40)}>${v.slice(0, 40)}`)).filter(Boolean);
+            if (!best || d.length < best.length) best = d;
+          }
+          return `{${best?.slice(0, 5).join(' ')}}`;
+        };
+        const list = fresh.map((p) => 'LATE ' + (by.get(p) ?? p.name + '?') + apart(p));
+        for (const p of fresh) had.add(p);
+        return list;
+      };
     let said = [],
       view = 0;
     V.handleEvents = function (ev) {
@@ -93,7 +141,16 @@ const res = await page.evaluate(
       await frame(); // what the last frame did is all there now: the bot's step, then the game's own picture
       const at = performance.now(),
         h = performance.memory.usedJSHeapSize;
-      out.push({ t: at - T0, gap: at - last, sim, view, draw: window.__page, heap: (h - heap) / 1e6, gl: JSON.parse(JSON.stringify(window.__gl)), said });
+      out.push({
+        t: at - T0,
+        gap: at - last,
+        sim,
+        view,
+        draw: window.__page,
+        heap: (h - heap) / 1e6,
+        gl: JSON.parse(JSON.stringify(window.__gl)),
+        said: [...said, ...late()],
+      });
       last = at;
       heap = h;
       said = [];
@@ -124,7 +181,14 @@ for (const [n, k] of [
   ['both', work],
 ])
   console.log(n.padEnd(30), 'half', q(k, 0.5), ' 95%', q(k, 0.95), ' 99%', q(k, 0.99), ' 99.9%', q(k, 0.999), ' worst', q(k, 1), 'ms');
-console.log('frames over 20 ms apart:', f.filter((x) => x.gap > 20).length, ' work over 8 ms:', f.filter((x) => work(x) > 8).length, ' over 16 ms:', f.filter((x) => work(x) > 16).length);
+console.log(
+  'frames over 20 ms apart:',
+  f.filter((x) => x.gap > 20).length,
+  ' work over 8 ms:',
+  f.filter((x) => work(x) > 8).length,
+  ' over 16 ms:',
+  f.filter((x) => work(x) > 16).length,
+);
 const line = (x) =>
   `${(x.t / 1000).toFixed(2)}s gap ${x.gap.toFixed(1)} rules ${x.sim.toFixed(1)} (view ${x.view.toFixed(1)}) draw ${x.draw.toFixed(1)} heap ${x.heap.toFixed(1)}MB ` +
   ['shader', 'wait', 'picture', 'shape', 'draw']

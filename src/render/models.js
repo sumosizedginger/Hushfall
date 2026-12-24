@@ -43,27 +43,48 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 export function makeRigGrounder(root, rig, maxLift = 3) {
   const parts = [];
   rig.traverse((o) => {
-    const pos = o.isMesh && o.geometry?.attributes?.position;
-    if (pos) parts.push({ o, a: pos.array, n: pos.count, s: pos.itemSize });
+    if (o.isMesh && o.geometry?.attributes?.position) parts.push({ o, corners: cornersOf(o.geometry) });
   });
   return function ground(settle = false) {
     rig.position.y = 0;
     root.updateMatrixWorld(true);
     const base = root.matrixWorld.elements[13];
     let low = Infinity;
-    for (const { o, a, n, s } of parts) {
-      const e = o.matrixWorld.elements,
-        m1 = e[1],
-        m5 = e[5],
-        m9 = e[9],
-        m13 = e[13];
-      for (let i = 0, k = 0; i < n; i++, k += s) {
-        const y = m1 * a[k] + m5 * a[k + 1] + m9 * a[k + 2] + m13;
-        if (y < low) low = y;
-      }
-    }
+    for (let i = 0; i < parts.length; i++) low = Math.min(low, lowest(parts[i].corners, parts[i].o.matrixWorld.elements));
     rig.position.y = low < base ? Math.min(maxLift, base - low) : settle && Number.isFinite(low) ? base - low : 0;
   };
+}
+/** how low the lowest of these corners (x, y, z, x, ...) comes under the matrix `e` */
+function lowest(a, e) {
+  const m1 = e[1],
+    m5 = e[5],
+    m9 = e[9];
+  let low = Infinity;
+  for (let k = 0; k < a.length; k += 3) {
+    const y = m1 * a[k] + m5 * a[k + 1] + m9 * a[k + 2];
+    if (y < low) low = y;
+  }
+  return low + e[13];
+}
+const CORNERS = new WeakMap();
+/** a shape's corners, each of them once (a flat-shaded shape has every corner in it for each of its faces: this runs for every creature in every frame) */
+function cornersOf(g) {
+  let c = CORNERS.get(g);
+  if (c) return c;
+  const p = g.attributes.position,
+    seen = new Set(),
+    out = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i),
+      key = x + ',' + y + ',' + z;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(x, y, z);
+  }
+  CORNERS.set(g, (c = new Float32Array(out)));
+  return c;
 }
 
 // ---------------------------------------------------------------- Tollbearer

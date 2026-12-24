@@ -17,8 +17,8 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const PHOTO_KEYS = Object.freeze({
   KeyW: ['fwd', 1], ArrowUp: ['fwd', 1], KeyS: ['fwd', -1], ArrowDown: ['fwd', -1],
   KeyD: ['side', 1], ArrowRight: ['side', 1], KeyA: ['side', -1], ArrowLeft: ['side', -1],
-  Space: ['up', 1], KeyE: ['up', 1], KeyC: ['up', -1], KeyQ: ['up', -1], ControlLeft: ['up', -1],
-  KeyZ: ['roll', 1], KeyX: ['roll', -1], ShiftLeft: ['fast', 1], ShiftRight: ['fast', 1],
+  Space: ['up', 1], KeyC: ['up', -1], ControlLeft: ['up', -1],
+  KeyQ: ['roll', 1], KeyE: ['roll', -1], KeyZ: ['roll', 1], ShiftLeft: ['fast', 1], ShiftRight: ['fast', 1],
 }); // prettier-ignore
 
 export class PhotoCamera {
@@ -30,6 +30,7 @@ export class PhotoCamera {
     this.down = new Set();
     this.shots = 0;
     this.help = true;
+    this.peel = 0; // the X-ray: which of xray.js PEELS
   }
   key(code, on) {
     if (!PHOTO_KEYS[code]) return false;
@@ -87,6 +88,6 @@ export function photoName(mapName, date) {
   return `hushfall-${slug}-${date.getFullYear()}${n(date.getMonth() + 1)}${n(date.getDate())}-${n(date.getHours())}${n(date.getMinutes())}${n(date.getSeconds())}.png`;
 }
 export const PHOTO_HELP = {
-  keys: 'WASD fly · Space / C up, down · Shift fast · mouse look · wheel zoom · Z / X tilt · click or Enter SAVES THE PICTURE · H hides this · Esc back',
-  pad: 'Left stick fly · right stick look · triggers up, down · D-pad zoom · A SAVES THE PICTURE · B back',
+  keys: 'WASD fly · Space / C up, down · Shift fast · mouse look · wheel zoom · Q / E tilt · X peels the picture apart · click or Enter SAVES THE PICTURE · H hides this · Esc back',
+  pad: 'Left stick fly · right stick look · triggers up, down · D-pad zoom · X peels the picture apart · A SAVES THE PICTURE · B back',
 };

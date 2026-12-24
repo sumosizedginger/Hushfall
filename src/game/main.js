@@ -12,6 +12,7 @@ import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
+import { PEELS } from '../render/xray.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
 import { freightCarry, LINE, stepFreight, takeUp } from '../engine/freight.js';
 import { held, onNext, onWin } from './wayout.js';
@@ -1475,6 +1476,7 @@ function closePhoto() {
   const back = g.photo?.back;
   g.photo = null;
   photoHelp();
+  if (g.view) g.view.xray = null;
   g.view?.setCinematic(null);
   g.mode = 'paused';
   if (back === 'playing' && (g.locked || g.lockFailed || g.padActive)) resume();
@@ -1497,11 +1499,19 @@ function takePhoto() {
   ui.photoFlash();
   audio.play('phys_hit', { gain: 0.4 });
 }
+/** X: in photo mode the next of the X-ray's pictures, in play the sweep (xray.js) */
+function peel() {
+  if (!g.view) return;
+  if (g.mode === 'photo') g.view.xray = PEELS[(g.photo.cam.peel = (g.photo.cam.peel + 1) % PEELS.length)];
+  else if (g.mode === 'playing') g.view.xray = g.view.xray ? null : { mode: 1, at: 0 };
+}
+const isXray = (e) => (g.input.bindings.xray || []).includes(e.code);
 function photoKey(e) {
   const P = g.photo.cam;
   e.preventDefault();
   if (e.code === 'Escape' || (g.input.bindings.photo || []).includes(e.code)) closePhoto();
   else if (e.code === 'Enter') takePhoto();
+  else if (isXray(e)) peel();
   else if (e.code === 'KeyH') {
     P.help = !P.help;
     photoHelp();
@@ -1908,6 +1918,11 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) openPhoto();
     return;
   }
+  if (isXray(e) && !g.capture && g.mode === 'playing') {
+    e.preventDefault();
+    if (!e.repeat) peel();
+    return;
+  }
   if ((g.input.bindings.bug || []).includes(e.code) && !g.capture) {
     e.preventDefault();
     if (!e.repeat) openBug();
@@ -2303,6 +2318,7 @@ function pollPad(dt) {
     g.photo.cam.look(-out.look[0], -out.look[1]);
     if (out.pressed.includes('Pad12')) g.photo.cam.zoom(2);
     if (out.pressed.includes('Pad13')) g.photo.cam.zoom(-2);
+    if (out.pressed.includes('Pad2')) peel();
     if (out.pressed.includes('Pad0')) takePhoto();
     else if (out.pressed.includes('Pad1')) closePhoto();
     return;

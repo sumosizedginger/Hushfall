@@ -39,6 +39,7 @@ export const ACTIONS = [
   'crouch',
   'bug',
   'photo',
+  'xray',
 ];
 // Fire has no Ctrl default: Ctrl+W/T/N are browser shortcuts
 export const DEFAULT_BINDINGS = {
@@ -78,6 +79,7 @@ export const DEFAULT_BINDINGS = {
   crouch: ['ControlLeft', 'KeyC'],
   bug: ['F9'],
   photo: ['F7'],
+  xray: ['KeyX'],
 };
 const TURN_RATE = 2.2,
   LOOK_RATE = 1.6; // rad/s for keyboard turning

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RING_GLSL, RING_INK_GLSL, RING_UNIFORMS } from './bellring.js';
 import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
 import { TURN_GLSL } from './creases.js';
+import { XRAY_FN, XRAY_GLSL, XRAY_GUN } from './xray.js';
 
 /**
  * counter-change round hostile creatures (see the shader): rings at r1 and r2 internal pixels (at 480 wide; scaled with the internal width), the
@@ -51,6 +52,7 @@ float invZ(vec2 uv) {
 ${TURN_GLSL}
 vec3 toSRGB(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
 vec3 shoulder(vec3 x) { vec3 y = max(x, vec3(0.0)) * uShoulderPre; return y * (1.0 + uShoulder) / (1.0 + uShoulder * y); }
+${XRAY_FN}
 
 /** the painted grade: paper tooth, value steps on luminance, the place's shadow and light tints, saturation (the world and the held weapon both wear it) */
 vec3 paint(vec3 col, float p1, float p2) {
@@ -142,11 +144,17 @@ ${RING_GLSL}
   // glow: what is brighter than the threshold lights the pixels round it (haze.js)
 ${GLOW_GLSL}
 
+  // the X-ray (xray.js)
+${XRAY_GLSL}
   // THE HELD WEAPON (look polish 1): drawn into its own target at WEAPON_DENSITY times the world's pixels (it was the screen's own resolution: a smooth gun pasted over a chunky world), so it is finer than the world but in the same pixel language. It wears the same
   // painted grade; its ink is a clean line where its opaque silhouette ends (sleeves fading in the sights are not inked). Its colour is premultiplied by its coverage (blended over a clear target).
   if (uWeapon > 0.5) {
     vec4 wc = texture2D(tWeapon, vUv);
-    if (wc.a > 0.003) col = mix(col, paint(toSRGB(shoulder(wc.rgb / wc.a * uExposure)), p1, p2), wc.a);
+    if (wc.a > 0.003) {
+      vec3 gun = paint(toSRGB(shoulder(wc.rgb / wc.a * uExposure)), p1, p2);
+${XRAY_GUN}
+      col = mix(col, gun, wc.a);
+    }
     if (uOutline > 0.5) {
       vec2 wp = 1.25 / uWRes;
       float s0 = step(0.94, wc.a), sl = step(0.94, texture2D(tWeapon, vUv - vec2(wp.x, 0.0)).a), sr = step(0.94, texture2D(tWeapon, vUv + vec2(wp.x, 0.0)).a);
@@ -247,6 +255,8 @@ export class PostPass {
       uRingK: { value: new THREE.Vector2() },
       uGlow: { value: 0 },
       uGlowThr: { value: GLOW.threshold },
+      uXray: { value: new THREE.Vector2() },
+      uXraySun: { value: new THREE.Vector3(1, 1, 1) },
     };
     this.scene.add(
       new THREE.Mesh(
