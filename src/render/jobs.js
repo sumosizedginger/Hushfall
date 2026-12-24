@@ -9,6 +9,16 @@ const S = Math.sin,
   set = (o, x, y, z) => o && o.rotation.set(x, y ?? o.rotation.y, z ?? o.rotation.z);
 
 export const JOB_POSES = {
+  /** a great cracked bell stood on the floor, and nothing under it: the lip down, the arms drawn in. Once in a while it settles */
+  bell(t, J) {
+    const settle = ease((S(t * 0.37) - 0.93) / 0.06) * S(t * 21) * 0.012;
+    J.shell.rotation.set(settle, 0, settle * 0.6);
+    J.shell.position.set(0, 0.02, -0.98);
+    J.hips.position.set(0, 0.24, -0.1);
+    for (const n of ['armA', 'armB', 'legA', 'legB']) J[n].scale.setScalar(0.01);
+    J.spine.scale.setScalar(0.7);
+    J.eye.scale.setScalar(0.01);
+  },
   /** hand over hand, the weight thrown back at each pull; now and then it stops and looks up along the rope */
   haul(t, J) {
     const c = t * 0.62,

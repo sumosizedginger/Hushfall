@@ -14,6 +14,7 @@ const VOLUME = {
   amber: { down: 1.75, r: 0.5, tall: 2.3 },
   kept: { down: 1.9, r: 0.62, tall: 1.6 },
 };
+const LONGEST = 4.3; // metres from the floor to where a pod hangs from
 export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch] ?? 'husk'));
 
 /** what a map's pods are, in a form the rules and the view share */
@@ -32,13 +33,16 @@ export function podFrom(map, p) {
     v = VOLUME[look],
     floor = map.floor(cx, cz),
     open = map.kind(cx, cz) === 'outdoor',
-    top = open ? floor + DEFAULT_CEILING : map.ceilingAt(cx, cz);
+    roof = map.ceilingAt(cx, cz),
+    // in a tall room it comes down on a long cord, to where a face is level with yours
+    top = open ? floor + DEFAULT_CEILING : Math.min(roof, floor + LONGEST);
   return {
     key: podKey(cx, cz),
     x: p.x,
     z: p.z,
     floor,
     top,
+    cord: open ? 0 : roof - top, // metres of cord over it
     open,
     look,
     y: v.up != null ? floor + v.up : top - v.down,
@@ -81,7 +85,8 @@ export function podErrors(snap) {
     .map(([k]) => 'pod ' + k + ' has a bad value');
   const b = snap.bell,
     k = snap.kept;
-  if (b != null && (![b.calm, b.wait, b.last, b.rings].every(num) || !(b.dark === null || num(b.dark)) || !(b.lean == null || num(b.lean)))) bad.push('the bell has a bad value');
+  if (b != null && (![b.calm, b.wait, b.last, b.rings].every(num) || !(b.dark === null || num(b.dark)) || !(b.lean == null || num(b.lean))))
+    bad.push('the bell has a bad value');
   if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
   return bad;
 }

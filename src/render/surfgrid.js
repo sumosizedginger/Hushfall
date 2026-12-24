@@ -72,7 +72,7 @@ export class SurfaceGrid {
           py = d[2] * e2x - d[0] * e2z,
           pz = d[0] * e2y - d[1] * e2x,
           det = e1x * px + e1y * py + e1z * pz;
-        if (Math.abs(det) < 1e-9) continue;
+        if (Math.abs(det) < 1e-9 || (det < 0 && this.of[list[i]].mesh.material.side === THREE.FrontSide)) continue; // (the back of a face is not drawn)
         const sx = p[0] - a.x,
           sy = p[1] - a.y,
           sz = p[2] - a.z,

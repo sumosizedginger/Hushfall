@@ -3,6 +3,7 @@
 // clearly-labelled setup_* helpers.
 import { Bot } from '../engine/bot.js';
 import { castOff } from '../engine/castoff.js';
+import { takeUp } from '../engine/freight.js';
 import { step, hashWorld, spawnEnemy, updateBeams, damageEnemy } from '../engine/world.js';
 import { groundAt } from '../engine/terrain.js';
 import { PLAYER, ENEMIES, lookOf } from '../engine/defs.js';
@@ -160,9 +161,9 @@ export function installTestHook(app) {
     // the ferry's ride (engine/castoff.js), which a scripted run never starts by itself: win the level here, then `tick` it
     castOff() {
       const x = g.world.map.exits[0];
-      Object.assign(g.world.player, { x: x.x, z: x.z, y: 0, keys: ['brass'] });
+      Object.assign(g.world.player, { x: x.x, z: x.z, y: 0, keys: ['brass', 'iron'] });
       step(g.world, { move: [0, 0] });
-      return castOff(g.world);
+      return g.world.map.freight ? takeUp(g.world) : castOff(g.world);
     },
     pause: app.pause,
     resume: app.resume,

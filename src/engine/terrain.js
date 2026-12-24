@@ -21,6 +21,7 @@ export function cellFloor(w, cx, cz) {
 }
 export function floorAt(w, x, z) {
   const m = w.map;
+  if (w.freight) return -2; // over the water, on the line (freight.js)
   if (isFlat(m)) return 0;
   const f = cellFloor(w, Math.floor(x / m.cell), Math.floor(z / m.cell));
   if (w.ride) return Math.max(f, deckY(w, x, z)); // the ferry under way (castoff.js)
@@ -73,6 +74,7 @@ export function tooHigh(w, o, x, z, r) {
 }
 /** ceiling above sea level at a point: the interior cell's ceiling, or Infinity in the open */
 export function ceilingAt(w, x, z) {
+  if (w.freight) return Infinity;
   const m = w.map,
     cx = Math.floor(x / m.cell),
     cz = Math.floor(z / m.cell),

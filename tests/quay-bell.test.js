@@ -328,7 +328,7 @@ test('you are never hung in your own face: die on the first step, or by a checkp
     n = restartWorld(w);
   assert.ok(hangBody(n, body));
   assert.ok(Math.hypot(n.kept.x - n.player.x, n.kept.z - n.player.z) >= KEPT.fromStart * S - 0.01);
-  const other = createWorld(shippedMap('C1E1M02'), { seed: 1 });
+  const other = createWorld(shippedMap('C1E1M03'), { seed: 1 });
   assert.equal(hangBody(other, body), false);
   assert.equal('kept' in other, false);
   other.player.hp = 0;
@@ -397,7 +397,7 @@ test('a map may only say what makes sense; a map without a bell is what it alway
     false,
     'a pod that nothing opens',
   );
-  const plain = createWorld(shippedMap('C1E1M02'), { seed: 1 });
+  const plain = createWorld(shippedMap('C1E1M03'), { seed: 1 });
   for (let i = 0; i < 200; i++) step(plain, cmd());
   for (const k of ['bell', 'pods', 'kept', 'targets']) assert.equal(k in plain, false, k);
   assert.ok(new MapData(shippedSrc('C1E1M01')));

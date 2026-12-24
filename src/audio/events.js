@@ -458,6 +458,15 @@ export function soundsForEvent(e) {
       return [{ id: 'gull_cry', pos: at(e), gain: 0.7 }]; // (the view's own word, harbourlife.js)
     case 'ferry_adrift':
       return [{ id: 'lines_part' }]; // under your feet: heard centred
+    case 'freight_up':
+      return [
+        { id: 'pod_stir', gain: 1 },
+        { id: 'lines_part', delay: 1.2, gain: 0.8 },
+      ]; // it shuts round you: heard centred
+    case 'line_freed':
+      return [{ id: 'sky_pop', pos: at(e) }];
+    case 'freight_cut':
+      return [{ id: 'lines_part' }];
     case 'pod_hurl':
       return [{ id: 'pod_hurl', gain: 0.75 }]; // a long way up, for the whole harbour
     case 'pod_land':

@@ -22,6 +22,10 @@ import { mapFeel } from './map-feel.mjs';
 import { roomGraph } from './roomgraph.mjs';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
 
+/** a bell that opens pods is the ambush of its level: once as you arrive, and once for each key or weapon you take (engine/podbell.js) */
+const bellRings = (map) =>
+  map.bell && mapPods(map).some((q) => q.hatch) ? 1 + map.entities.filter((e) => e.type === 'pickup' && /^(key|weapon)_/.test(e.kind)).length : 0;
+
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // ---- the rules (tunable; change them here, not in the callers)
 // -------------------------------------------------------------------------------------------------------------------------------------
@@ -97,7 +101,7 @@ export function auditMap(src) {
   const keys = map.entities.filter((e) => e.type === 'pickup' && /^key_/.test(e.kind)).length;
   const triggers = (map.triggers ?? []).length;
   const switches = map.entities.filter((e) => e.type === 'switch');
-  const ambushes = [...(map.triggers ?? []), ...switches].filter((t) => hasAction(t.do, 'spawn') || hasAction(t.do, 'wake')).length;
+  const ambushes = [...(map.triggers ?? []), ...switches].filter((t) => hasAction(t.do, 'spawn') || hasAction(t.do, 'wake')).length + bellRings(map);
   const secrets = (map.secrets ?? []).length,
     sym = mirror(map, walk),
     rg = roomGraph(map);

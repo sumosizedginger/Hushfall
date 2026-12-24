@@ -31,7 +31,7 @@ export const doorAtCell = (w, cx, cz) => w.doors.find((d) => d.cx === cx && d.cz
 export function cellSolid(w, cx, cz) {
   const m = w.map,
     k = m.kind(cx, cz);
-  if (k === 'wall') return !(w.ride && (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h)); // (the open sea past the map's edge, castoff.js)
+  if (k === 'wall') return !w.freight && !(w.ride && (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h)); // (the open sea past the map's edge, castoff.js)
   if (k === 'door' || k === 'secret') {
     const d = doorAtCell(w, cx, cz);
     return !d || d.open < DOOR.passableAt;

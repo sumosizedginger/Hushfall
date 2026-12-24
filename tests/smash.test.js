@@ -169,6 +169,7 @@ test('a hurt prop sheds a few boards, small ones first; a loaded save finds the 
 test('a pellet is traced to the face it met, and a hole is a flat fan in one mesh that is recycled', () => {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(4, 4));
   wall.position.set(2, 1, 5);
+  wall.rotation.y = Math.PI; // (its drawn side to the shooter: from behind it is not there, like the glass of a window)
   const grid = new SurfaceGrid([wall], 10, 10),
     h = grid.hit([2.3, 1.2, 1], [0, 0, 1], 0.2, 8);
   assert.ok(Math.abs(h.t - 4) < 1e-6 && h.n[2] < -0.99, 'the face looks back at the shooter');
@@ -237,15 +238,15 @@ test('a flare against a moored boat holes her; she sinks once, shots pass over h
 test('a marked crate ALWAYS leaves something, what the player is shortest of; an unmarked one never does; a full box does not follow', () => {
   const supplies = map.props.filter((p) => p.supply),
     run = (hp, armor, full, only) => {
-    const w = quiet(),
-      kinds = [];
-    Object.assign(w.player, { hp, armor });
-    if (full) w.player.ammo = { flare: 999, shell: 999 };
-    const n0 = w.pickups.length;
-    for (const p of map.props) if (SMASH[p.kind] && (only === undefined || !!p.supply === only)) hurtProp(w, p, 999, 'shot');
-    for (const it of w.pickups.slice(n0)) kinds.push(it.kind);
-    return kinds;
-  };
+      const w = quiet(),
+        kinds = [];
+      Object.assign(w.player, { hp, armor });
+      if (full) w.player.ammo = { flare: 999, shell: 999 };
+      const n0 = w.pickups.length;
+      for (const p of map.props) if (SMASH[p.kind] && (only === undefined || !!p.supply === only)) hurtProp(w, p, 999, 'shot');
+      for (const it of w.pickups.slice(n0)) kinds.push(it.kind);
+      return kinds;
+    };
   const hurt = run(40, 90),
     bare = run(100, 0);
   assert.ok(supplies.length >= 6, 'enough of them to learn the mark');
@@ -353,7 +354,10 @@ test('wreckage clears: what lies in the way is gone within seconds, and a few pi
     view = new GameView(stubRenderer(), texProxy(), map, w);
   const p = map.props.find((q) => q.kind === 'crate2') ?? map.props.find((q) => q.kind === 'crate');
   hurtProp(w, p, 999, 'shot');
-  view.smash.handle(w, drainEvents(w).find((e) => e.type === 'prop_break'));
+  view.smash.handle(
+    w,
+    drainEvents(w).find((e) => e.type === 'prop_break'),
+  );
   assert.ok(view.smash.flying.length > 5);
   for (let i = 0; i < 1200; i++) view.smash.update(w, 1 / 60);
   assert.equal(view.smash.flying.length, 0);

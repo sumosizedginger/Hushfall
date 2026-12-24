@@ -71,9 +71,17 @@ export const TORN = { stir: -99, due: -99, open: -99, out: 0 };
 /** every frame: `views` is the level's map of pod key -> parts */
 export function updatePods(view, w, t) {
   const views = view.lvl.podViews;
+  const near = (v, r = 15) => Math.hypot(w.player.x - v.group.position.x, w.player.z - v.group.position.z) < r;
   if (w.kept) keptPod(view, w);
   let i = 0;
-  for (const [k, v] of views) poseHatchPod(v, v.torn ? TORN : w.pods?.[k], t, i++ * 1.7);
+  for (const [k, v] of views) {
+    const s = v.torn ? TORN : w.pods?.[k],
+      p = w.player;
+    poseHatchPod(v, s, t, i++ * 1.7);
+    // whoever is in there knows where you are
+    if (v.heads && !(s?.open != null) && near(v)) watch(v, p, view.dt ?? 1 / 60);
+  }
+  view.lvl.podHeads?.update((v) => near(v, 18));
 }
 /** the body inside knows you: at whichever window you stand, the head comes round to it, slowly, and two points of light with it */
 export function watch(v, p, dt = 1) {
@@ -99,7 +107,7 @@ function keptPod(view, w) {
     views = view.lvl.podViews;
   if (views.has(key)) return watch(views.get(key), w.player, view.dt ?? 1 / 60);
   const q = podFrom(view.map, { x: w.kept.x, z: w.kept.z, kept: true }),
-    v = makeHatchPod(q, view.tex.pod_organic_a, { up: q.open ? 0 : view.lvl.roofUp(q.x, q.z) });
+    v = makeHatchPod(q, view.tex.pod_organic_a, { up: q.open ? 0 : view.lvl.roofUp(q.x, q.z) + q.cord });
   v.group.add(v.still);
   v.group.position.set(q.x, q.top, q.z);
   views.set(key, v);

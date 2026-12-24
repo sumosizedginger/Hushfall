@@ -560,6 +560,7 @@ export class UI {
         ['Damage taken', String(s.damageTaken)],
         ['Supplies taken', (s.total?.items ? `${s.items} of ${s.total.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
         ...(data.ride ? [['The ferry', `${data.ride.sent} sent back · ${data.ride.sky} shot out of the sky`]] : []),
+        ...(data.line ? [['The line', `${data.line.n} cut loose`]] : []),
         ['Difficulty', DIFFICULTY[data.difficulty].name],
       ]
         .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`)

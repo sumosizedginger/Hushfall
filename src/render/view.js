@@ -11,6 +11,7 @@ import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, ree
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
 import { Castaway } from './castaway.js';
+import { Lineway } from './freightview.js';
 import { HarbourLife } from './harbourlife.js';
 import { WORKS } from './quayworks.js';
 import { dressKept } from './keptview.js';
@@ -327,6 +328,7 @@ export class GameView {
           WATER_Y,
         )
       : null;
+    this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
     this.life = WORKS[map.id]?.life && this.smash ? new HarbourLife(scene, WORKS[map.id].life, () => this.rnd()) : null; // gulls, smoke
     this.casingQ = [];
@@ -629,6 +631,7 @@ export class GameView {
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
       else if (e.type === 'pod_burst') burstPod(this, e);
+      else if (this.line?.event(e)) continue;
       else if (this.away) this.away.event(e);
       if (e.type === 'hurt') {
         const dir = Number.isFinite(e.fx) && Number.isFinite(e.fz),
@@ -1901,6 +1904,7 @@ export class GameView {
     this.smash?.update(w, dt);
     this.sinking?.update(w, alpha);
     this.away?.update(w, alpha, dt);
+    this.line?.update(w, alpha, dt);
     this.life?.update(w.player, this.time, dt, this.calm?.reducedMotion);
     if (this.life?.cry) {
       this.decor?.said.push({ type: 'gull_cry', ...this.life.cry });

@@ -31,10 +31,16 @@ export const WORKS = Object.freeze({
     ],
     // x0, z0, x1, z1, the eaves' height, the rise, the ridge's axis; `open` = where the slates are gone
     roofs: [
-      { box: [8, 38, 24, 52], y: 4, rise: 3.4, axis: 'x', chimney: [21, 47], vane: true },
-      { box: [34, 4, 58, 18], y: 4, rise: 3, axis: 'x', chimney: [38, 8] },
-      { box: [76, 2, 86, 13.9], y: 4, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
-      { box: [66, 14, 94, 58], y: 4, rise: 4.6, axis: 'z', over: 0.18, open: [27, 37], chimney: [86, 50] },
+      { box: [8, 38, 24, 52], y: 4, loft: true, rise: 3.4, axis: 'x', chimney: [21, 47], vane: true },
+      { box: [34, 4, 58, 18], y: 4, loft: true, rise: 3, axis: 'x', chimney: [38, 8] },
+      { box: [76, 2, 86, 13.9], y: 4, loft: true, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
+      // its two wings, the rooms each side of the rope store, the net loft
+      { box: [57.6, 5.7, 64.3, 16.3], y: 3.95, loft: true, rise: 2.2, axis: 'x', over: 0.35 },
+      { box: [27.7, 5.7, 34.4, 16.3], y: 3.95, loft: true, rise: 2.2, axis: 'x', over: 0.35 },
+      { box: [67.7, 7.7, 76.3, 15], y: 3.95, loft: true, rise: 1.9, axis: 'x', over: 0.3 },
+      { box: [85.7, 9.7, 94.3, 15], y: 3.95, loft: true, rise: 1.6, axis: 'x', over: 0.3 },
+      { box: [1.7, 39.7, 8.6, 50.3], y: 3.95, loft: true, rise: 2.2, axis: 'z', over: 0.35 },
+      { box: [66, 14, 94, 58], y: 4, loft: true, rise: 4.6, axis: 'z', over: 0.18, chimney: [86, 50] },
     ],
     // the stone dock in the middle of the yard: every raised cell that is not cargo
     dock: [24, 13, 32, 16],
@@ -223,7 +229,8 @@ const tri = (pts, mat, uv = null) => {
   return new THREE.Mesh(g, mat);
 };
 
-function gable(R, M) {
+/** `low`: how high the walls under it reach. What is between them and the eaves is boarded up, and there is a loft floor: from up on the cargo you look at a building */
+function gable(R, M, low = R.y, loft = low) {
   const [x0, z0, x1, z1] = R.box,
     g = new THREE.Group(),
     alongX = R.axis === 'x',
@@ -272,6 +279,31 @@ function gable(R, M) {
       ]
     : [[0, len]];
   for (const [a, b] of parts) for (const s of [1, -1]) strip(a, b, s);
+  const V = (l0, l1, side) => [P(l0, side, low - 0.06), P(l1, side, low - 0.06), P(l1, side, R.y + 0.06), P(l0, side, R.y + 0.06)],
+    quad = (q, turn, mat) => {
+      if (turn) q.reverse();
+      g.add(tri([q[0], q[1], q[2], q[0], q[2], q[3]], mat));
+    };
+  if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * half), s > 0 !== alongX, M.timber);
+  if (loft < R.y - 0.05) for (const [a, b] of parts) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], alongX, M.dark);
+  if (R.open && loft < R.y - 0.05)
+    // where the slates are gone the loft's boards are half gone too
+    for (let l = R.open[0] - (alongX ? x0 : z0), i = 0; l < R.open[1] - (alongX ? x0 : z0); l += 0.42, i++) {
+      const from = -half + (chance(i, 3) < 0.3 ? half * (0.5 + chance(i, 5)) : 0),
+        to = half - (chance(i, 7) < 0.3 ? half * (0.5 + chance(i, 11)) : 0);
+      if (chance(i, 13) < 0.16) continue;
+      quad([P(l, from, loft + 0.02), P(l + 0.36, from, loft + 0.02), P(l + 0.36, to, loft + 0.02), P(l, to, loft + 0.02)], alongX, M.timber);
+    }
+  // the outside of the walls under it, for whoever sees the building from the water (a way out by air, engine/freight.js)
+  for (const s of R.walls ?? '') {
+    const Z = s === 'n' ? z0 : z1,
+      X = s === 'w' ? x0 : x1,
+      q =
+        s === 'n' || s === 's'
+          ? [[x0, -1.6, Z], [x1, -1.6, Z], [x1, R.y + 0.05, Z], [x0, R.y + 0.05, Z]] // prettier-ignore
+          : [[X, -1.6, z0], [X, -1.6, z1], [X, R.y + 0.05, z1], [X, R.y + 0.05, z0]]; // prettier-ignore
+    quad(q, s === 'n' || s === 'e', M.brick);
+  }
   // the gable walls
   for (const [l, f] of [
     [0.02, 1],
@@ -538,6 +570,24 @@ const flat = (pts, z, mat, color = [1, 1, 1]) => {
   g.setAttribute('color', new THREE.Float32BufferAttribute(pts.flatMap(() => color), 3)); // prettier-ignore
   return new THREE.Mesh(g, mat);
 };
+/** only what faces out of the wall: from behind, through the other face's broken window, a frame is not there */
+function outward(m) {
+  const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry,
+    n = g.attributes.normal,
+    keep = [];
+  for (let i = 0; i < n.count; i += 3) if (n.getZ(i) > 0.5) keep.push(i, i + 1, i + 2);
+  const out = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(g.attributes))
+    out.setAttribute(
+      k,
+      new THREE.Float32BufferAttribute(
+        keep.flatMap((i) => Array.from({ length: a.itemSize }, (_, c) => a.getComponent(i, c))),
+        a.itemSize,
+      ),
+    );
+  m.geometry = out;
+  return m;
+}
 /** the panes of one window into `g`; behind them the wall is open (levelmesh.js cuts it), so a broken one shows what is really there */
 function glaze(g, w, glass, nth, out) {
   const [nx, ny] = w.bars,
@@ -578,8 +628,8 @@ export function buildWorks(map, T, { fade = true } = {}) {
     hull: lam({ color: 0xb4623a, emissive: 0x24100a, side: THREE.DoubleSide }),
     sail: lam({ color: 0xf4e8cc, emissive: 0x2a2018, side: THREE.DoubleSide }),
     face: new THREE.MeshBasicMaterial({ color: 0xe8a860 }),
-    glass: new THREE.MeshBasicMaterial({ color: new THREE.Color(...W.sun.color).multiplyScalar(1.5), vertexColors: true, side: THREE.DoubleSide }),
-    lamplit: new THREE.MeshBasicMaterial({ color: 0xe8a860, vertexColors: true, side: THREE.DoubleSide }),
+    glass: new THREE.MeshBasicMaterial({ color: new THREE.Color(...W.sun.color).multiplyScalar(1.5), vertexColors: true }),
+    lamplit: new THREE.MeshBasicMaterial({ color: 0xe8a860, vertexColors: true }),
   };
   M.glass.userData.window = M.lamplit.userData.window = true;
   for (const m of [M.glass, M.lamplit]) {
@@ -610,8 +660,8 @@ export function buildWorks(map, T, { fade = true } = {}) {
       );
     const [a, b] = w.bars;
     const barred = (to, set) => {
-      for (let i = 1; i < a; i++) set.bars.push(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.045));
-      for (let i = 1; i < b; i++) set.bars.push(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.045));
+      for (let i = 1; i < a; i++) set.bars.push(outward(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.045)));
+      for (let i = 1; i < b; i++) set.bars.push(outward(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.045)));
       to.add(...set.bars);
     };
     // from outside: the same window, lamplight behind it, in the wall's other face
@@ -619,6 +669,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
     if (map.kind(w.cell[0] - w.n[0], w.cell[1] - w.n[2]) === 'outdoor') {
       const o = new THREE.Group();
       for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
+      for (const c of [...o.children, ...g.children]) if (c.material === M.timber) outward(c);
       o.position.set(w.p[0] - w.n[0] * S, w.p[1], w.p[2] - w.n[2] * S);
       o.rotation.y = g.rotation.y + Math.PI;
       glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;
@@ -644,7 +695,12 @@ export function buildWorks(map, T, { fade = true } = {}) {
       loose.push([x + B.n[0] * 0.8, map.ceilingAt(cx, cz) - 0.12, z + B.n[1] * 0.8]);
     }
   }
-  for (const R of W.roofs) still.add(gable(R, M));
+  for (const R of W.roofs) {
+    const [x0, z0, x1, z1] = R.box.map((v) => Math.floor(v / map.cell));
+    const under = [];
+    if (R.loft) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (map.kind(x, z) === 'floor') under.push(map.ceilingAt(x, z));
+    still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), Math.min(R.y, Math.max(0, ...under) || R.y)));
+  }
   if (W.ground)
     still.add(
       quayGround({ crate_wood_a: T('crate_wood_a') }, W.ground, (x, z) => {

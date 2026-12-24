@@ -14,8 +14,6 @@ L.room([2, 38, 15, 48], { floor: 's', wall: 'C' }); // landing yard (open air)
 L.room([4, 28, 13, 35], { floor: 'f', wall: 'W' });
 L.room([8, 36, 8, 36], { floor: 'f', wall: 'W' });
 L.door(8, 37); // bond store + its door
-L.room([15, 31, 15, 31], { floor: 'f', wall: 'W' });
-L.closet(14, 31); // bond-store closet
 L.room([17, 40, 21, 46], { floor: 't', wall: 'P' });
 L.door(16, 43); // vestibule
 L.room([17, 33, 21, 38], { floor: 'f', wall: 'W' }); // lost property (secret)
@@ -25,10 +23,6 @@ L.door(22, 43); // the grand hall
 L.height([23, 30, 47, 32], 6); // gallery, 3 m up
 L.stairs([24, 33, 29, 34], 'x', 1, 6);
 L.stairs([41, 33, 46, 34], 'x', 6, 1); // west flight up (east), east flight up (west)
-for (const x of [28, 33, 38, 43]) {
-  L.room([x, 50, x, 50], { floor: 't', wall: 'P' });
-  L.closet(x, 49);
-} // hall closets (open when the brass key is taken)
 L.room([24, 8, 46, 27], { floor: 'c', wall: 'W', height: 6 }); // registry wing, 3 m up
 L.room([35, 28, 35, 28], { floor: 'c', wall: 'W', height: 6 });
 L.door(35, 29, { key: 'brass' });
@@ -39,19 +33,9 @@ L.wall([37, 8, 37, 27], 'W');
 L.rect([37, 12, 37, 13], 'c');
 L.rect([37, 20, 37, 21], 'c');
 L.height([43, 9, 45, 11], 7); // the iron key's dais (+0.5 m)
-for (const x of [26, 30, 40, 44]) {
-  L.room([x, 6, x, 6], { floor: 'c', wall: 'W', height: 6 });
-  L.closet(x, 7);
-} // registry closets (open when the iron key is taken)
 L.door(47, 17, { key: 'iron' }); // iron door east
 L.room([48, 17, 60, 18], { floor: 'g', wall: 'C' });
 L.stairs([48, 17, 60, 18], 'x', 6, 0, 2); // the excise stair: 3 m down in twelve cells
-L.room([52, 15, 52, 15], { floor: 'g', wall: 'C' });
-L.height([52, 15, 52, 15], 4);
-L.closet(52, 16);
-L.room([56, 20, 56, 20], { floor: 'g', wall: 'C' });
-L.height([56, 20, 56, 20], 2);
-L.closet(56, 19);
 L.room([61, 15, 62, 20], { floor: 'g', wall: 'I' }); // exit vestibule
 L.secretPanel(19, 39);
 
@@ -97,7 +81,6 @@ L.put(8, 32, 'f');
 L.put(8, 31, 't');
 L.put(6, 29, 'M');
 L.put(12, 35, 'r');
-L.put(15, 31, 'g');
 // vestibule
 L.putAll('f', [
   [18, 41],
@@ -172,9 +155,7 @@ L.putAll('b', [
   [40, 31],
   [44, 32],
 ]);
-L.put(46, 30, 'k');
 L.put(24, 31, 'H');
-L.put(45, 31, 'v');
 L.putAll('r', [
   [25, 32],
   [43, 30],
@@ -184,12 +165,6 @@ L.putAll('e', [
   [39, 32],
 ]);
 // hall closets (Gaunts)
-L.putAll('g', [
-  [28, 50],
-  [33, 50],
-  [38, 50],
-  [43, 50],
-]);
 // registry: reading room stacks, antechamber, excise office with the dais
 for (const x of [25, 28, 31]) for (const z of [14, 15, 16, 17, 18, 21, 22, 23, 24, 25]) L.put(x, z, 'F');
 L.putAll('f', [
@@ -252,19 +227,7 @@ L.putAll('h', [
   [38, 26],
 ]);
 L.put(44, 25, 'H');
-L.putAll('g', [
-  [26, 6],
-  [30, 6],
-  [40, 6],
-  [44, 6],
-]);
 // excise stair and the exit
-L.putAll('t', [
-  [52, 15],
-  [56, 20],
-]);
-L.put(62, 16, 'b');
-L.put(62, 19, 't');
 L.put(59, 17, 'h');
 L.put(56, 17, 'H');
 L.put(58, 18, 'r');
@@ -314,7 +277,7 @@ E.secretRoom({
   rewards: ['v', 'r', 'H'],
   message: { speaker: 'INES', text: 'Seized goods, bricked up and never logged. Customs kept a few things for itself.' },
 }); // PT-081: a second secret of another kind, a cracked wall
-E.dropIn({ at: [40, 31], radius: 2, cells: E.around([40, 31], { n: 2, min: 5, max: 9 }), kind: 'g' }); // PT-081 (the 160 m walk with nothing awake: up the stair, along the gallery to the brass door): two Gaunts come over the balustrade
+E.dropIn({ at: [33, 31], radius: 2.4, cells: E.around([33, 31], { n: 2, min: 5, max: 9 }), kind: 'g' }); // PT-081 (the 160 m walk with nothing awake: up the stair, along the gallery to the brass door): two Gaunts come over the balustrade
 E.bypass({ from: [20, 46], to: [24, 48] }); // PT-081: a servants' passage from the vestibule into the hall: the route walks 60 cells round
 // ---- end PT-081 ----
 
@@ -433,7 +396,6 @@ for (const z of [38, 39, 41, 42]) {
   prop('table', 40, z, { yaw: E_ });
 }
 for (const x of [31, 32, 38, 39, 40]) prop('pew', x, 45, { yaw: N_ });
-prop('crate', 35, 39, { supply: true });
 prop('barrel', 30, 35, { volatile: true });
 prop('barrel', 44, 46, { volatile: true });
 prop('barrel', 24, 36, { supply: true });
@@ -449,7 +411,6 @@ for (const [x, z, h] of [
 ])
   L.height([x, z, x, z], h);
 L.height([48, 38, 49, 40], 5);
-off([[45, 31]]);
 L.put(48, 38, 'v');
 prop('crate', 49, 40, { supply: true });
 L.ceiling([35, 28, 35, 29], 6); // the brass door is a door, not a gate: the counting board hangs over it
@@ -482,6 +443,64 @@ prop('pew', 34, 19, { yaw: E_ });
 prop('crate', 24, 9, { supply: true });
 prop('crate', 38, 23, { supply: true });
 prop('barrel', 45, 23, { volatile: true });
+// ---- VERSION 6 (2026-12-23, the owner's plan talk: the bell of the first level, monsters in pods, more of them, the first Heavy, no last stand) ----
+// The queue. People were told to stand on their number until the bell called them, and they are still standing there, hung up in rows. The bell across the
+// water is Marrow Quay's own, seen through the tall west windows, and it calls three at a time.
+const pod = (hatch, x, z, n = 1, more = {}) => prop('pod', x, z, { hatch, ...(n > 1 ? { n } : {}), ...more }),
+  torn = (x, z) => prop('pod', x, z, { torn: true });
+off([
+  // who stands about: fewer, and each for a reason
+  ...[[33, 45], [37, 45], [44, 40], [25, 46], [45, 46], [35, 40], [35, 41], [30, 31], [44, 32], [19, 45]], // prettier-ignore
+  ...[[25, 13], [28, 20], [39, 25], [45, 24], [38, 10], [32, 12], [30, 12], [30, 26], [42, 12], [42, 25]], // prettier-ignore
+]);
+// the yard: one in plain sight as you land, to say what the bell is for
+pod('tollbearer', 7, 42, 1, { stalk: 'w' });
+pod('gaunt', 13, 46, 2);
+pod('bellhand', 5, 46, 1, { stalk: 's' });
+// the bond store: the riveter lies between them
+pod('gaunt', 6, 31, 2);
+pod('tollbearer', 9, 34);
+pod('tollbearer', 12, 31);
+// the vestibule
+pod('tollbearer', 20, 45);
+// the Long Room: two files from the door to the rostrum, a row along the south wall, one at each stair, brood under the gallery
+for (const [x, z] of [[25, 39], [28, 39], [25, 42], [28, 43], [31, 47], [34, 47], [37, 47], [44, 39], [44, 43]]) pod('tollbearer', x, z); // prettier-ignore
+for (const [x, z] of [[41, 46], [31, 36], [39, 35]]) pod('bellhand', x, z); // prettier-ignore
+pod('gaunt', 34, 35, 3);
+pod('gaunt', 24, 46, 3);
+pod('gaunt', 45, 36, 3);
+pod('bellhand', 30, 31);
+pod('tollbearer', 41, 31);
+torn(36, 34);
+torn(45, 47);
+// and the last of the queue, still on their feet: they look at whoever comes in
+for (const [x, z] of [[30, 44], [32, 44], [34, 44]]) man('tollbearer', x, z, { facing: 'west' }); // prettier-ignore
+man('bellhand', 38, 44, { facing: 'west' });
+man('gaunt', 37, 36, { facing: 'west' });
+man('bellhand', 44, 32, { facing: 'west' });
+// THE FIRST HEAVY: a great cracked bell stands on the rostrum with the brass key in front of it. Whoever takes the key finds out what the bell is
+man('bulwark', 35, 41, { facing: 'north', job: 'bell', group: 'heavy' });
+L.put(35, 39, 'k');
+L.put(24, 48, 'H');
+L.put(46, 30, 'v');
+// the registry: filed
+pod('tollbearer', 25, 13);
+pod('gaunt', 28, 13, 3);
+pod('tollbearer', 28, 20);
+pod('tollbearer', 32, 25);
+pod('bellhand', 32, 14);
+pod('tollbearer', 35, 21);
+pod('tollbearer', 35, 14);
+pod('gaunt', 39, 11, 3);
+pod('bellhand', 45, 14);
+pod('tollbearer', 39, 18);
+pod('tollbearer', 45, 21);
+pod('gaunt', 42, 24, 3);
+torn(30, 26);
+// the excise stair
+pod('tollbearer', 53, 17);
+pod('bellhand', 57, 18);
+torn(62, 20);
 // (who is there only on Hard: maps-src/skill; Easy and Normal have the same creatures, the owner's rule)
 // ---- end VERSION 5 ----
 
@@ -490,29 +509,43 @@ const layers = L.layers();
 const MAP = {
   id: 'C1E1M02',
   name: 'Customs Hall',
-  version: 5,
+  version: 6,
   smash: true,
+  // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
+  bell: { first: [7, 42] },
+  targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
+  // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
+  freight: {
+    path: [
+      [0, 125, 4.4, 35],
+      [2.2, 125, 4.6, 35],
+      [3.4, 125, 13.5, 35],
+      [6, 124, 17.5, 29],
+      [10, 113, 18.5, 8],
+      [13, 98, 17.5, -3],
+      [29, 10, 16.5, -7],
+      [37, -34, 15, -9],
+      [48, -92, 11, -28],
+    ],
+    tolls: [8.5, 17, 25.5, 34],
+    end: 42,
+  },
   ceilingHeight: 4.2,
   par: { time: 600 },
   atmosphere: { fog: '#2a3038', fogDensity: 0.012, sky: 'dusk', look: 'longroom' },
   intro: { title: 'CUSTOMS HALL', lines: ['Every ship that ever came to Port Marrow was counted here.', 'The lamps are lit. Nobody lit them.'] },
-  outro: 'The counters never did agree on how many of her there were. Next: Fishmarket Rows, where the town tried to run.',
+  outro: 'Received 220. Processed: not her. Next: Fishmarket Rows, where the line comes down.',
   objective: 'Find a way into the hall',
   entryLoadout: { hp: 100, armor: 0, ammo: { flare: 8, shell: 16 }, weapons: ['flare', 'scattergun'] }, // arriving from Marrow Quay with the scattergun
   ...layers,
   scenery: [
+    { kind: 'tower', at: [-8, 40], great: true },
     { kind: 'ferry', at: [1.35, 43.5], yaw: -Math.PI / 2 },
     { kind: 'crane', at: [8.6, 50.3], yaw: Math.PI / 2, load: true },
     { kind: 'hoist', at: [38.6, 39.5], yaw: 0, scale: 0.78, load: true },
     { kind: 'town', at: [36, -14], yaw: 0, w: 110, rows: 3, seed: 31, rise: 6 },
     { kind: 'lighthouse', at: [-38, 66] },
     { kind: 'sign', at: [14.4, 42.5], y: 0, yaw: -Math.PI / 2, text: 'CUSTOMS HALL >', back: '< FERRY' },
-  ],
-  groups: [
-    { name: 'hall-closet', rect: [28, 50, 43, 50] },
-    { name: 'reg-closet', rect: [26, 6, 44, 6] },
-    { name: 'stair', rect: [52, 15, 56, 20] },
-    { name: 'bond-closet', rect: [15, 31, 15, 31] },
   ],
   secrets: [
     {
@@ -530,9 +563,16 @@ const MAP = {
       at: [3, 44],
       radius: 3,
       speaker: 'SIGNAL HOUSE',
-      text: "Calder, I have the hall's plan sheet. Keys upstairs, registry on the way out. I can tell you where things are. I can't tell you what is standing in them.",
+      text: "Calder, I have the hall's plan sheet. I can tell you where things are. I can't tell you what is standing in them. And that is the same bell: the tide only took you round the point.",
     },
     { id: 'bond', at: [8, 33], radius: 3, speaker: 'BOND STORE LOG', text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed.' },
+    {
+      id: 'heavy',
+      at: [35, 38],
+      radius: 2,
+      speaker: 'CUSTOMS NOTICE',
+      text: 'Item 1: one church bell, cracked. Item 2: contents of same, alive. Do not lift.',
+    },
     {
       id: 'notice',
       at: [19, 43],
@@ -545,9 +585,9 @@ const MAP = {
       at: [26, 44],
       radius: 4,
       speaker: 'INES',
-      text: "Bells. Dozens of them, and every one in tune with the next. That's what wrong sounds like.",
+      text: "They queued. They hung them up where they stood, and they're still queuing.",
     },
-    { id: 'gallery', at: [46, 31], radius: 3, speaker: 'REGISTER', text: 'Last page. 212 received, 424 processed. The second count is the Graft.' },
+    { id: 'gallery', at: [31, 31], radius: 3, speaker: 'REGISTER', text: 'Last page. 212 received, 424 processed. The second count is the Graft.' },
     { id: 'again', at: [35, 31], radius: 1.6, speaker: 'INES', text: 'One of me came in. That board says different, and it is still going up.' },
     { id: 'registry', at: [35, 26], radius: 3, speaker: 'INES', text: 'They take people. Then they file them.' },
     { id: 'ironkey', at: [44, 12], radius: 3, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
@@ -563,43 +603,12 @@ const MAP = {
       ['office', 44, 12, 3],
       ['stair', 58, 17, 1.6],
     ].map(([id, x, z, radius]) => ({ id: 'count-' + id, when: 'enter', at: [x, z], radius, do: [{ sound: 'counter_click' }] })),
-    { id: 'start', when: 'start', do: [{ objective: 'Find the brass key upstairs (gallery, east end)' }] },
-    {
-      id: 'bond-rivets',
-      when: 'enter',
-      at: [8, 29],
-      radius: 1.6,
-      do: [{ open: [14, 31] }, { wake: 'bond-closet' }, { objective: 'Rivets in hand: into the vestibule and the hall' }],
-    },
-    {
-      id: 'brass',
-      when: 'key:brass',
-      do: [
-        { open: [28, 49] },
-        { open: [33, 49] },
-        { open: [38, 49] },
-        { open: [43, 49] },
-        { wake: 'hall-closet' },
-        { shake: 1.2 },
-        { objective: 'The closets are open. Then the brass door on the gallery' },
-      ],
-    },
-    {
-      id: 'iron',
-      when: 'key:iron',
-      do: [
-        { open: [26, 7] },
-        { open: [30, 7] },
-        { open: [40, 7] },
-        { open: [44, 7] },
-        { wake: 'reg-closet' },
-        { shake: 1.2 },
-        { objective: 'Iron door, east wall: get out' },
-      ],
-    },
-    { id: 'stair', when: 'enter', at: [54, 17], radius: 2.5, do: [{ open: [52, 16] }, { open: [56, 19] }, { wake: 'stair' }] },
+    { id: 'start', when: 'start', do: [{ objective: 'Into the Customs House: the brass key is on the rostrum in the Long Room' }] },
+    { id: 'bond-rivets', when: 'enter', at: [8, 29], radius: 1.6, do: [{ objective: 'Rivets in hand: into the vestibule and the hall' }] },
+    { id: 'brass', when: 'key:brass', do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: get out' }] },
   ],
-  quality: { enemies: [30, 46], botSeconds: [90, 420], mechanics: ['heights', 'closets', 'triggers', 'keys>=2'], skins: 5 },
+  quality: { enemies: [14, 30], botSeconds: [90, 460], mechanics: ['heights', 'triggers', 'keys>=2'], skins: 5 },
 };
 
 // PT-021: the props set down in the new bays (after every other entity: no id shifts)
@@ -623,7 +632,7 @@ MAP.decals = [
 // ---- end PT-021 marks and growth ----
 
 // ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----
-MAP.drops = { scale: 1.15 }; // PT-081: the gallery's ambush costs shells; on Hard the slack fell under 1.5
+MAP.drops = { scale: 1 }; // PT-081: the gallery's ambush costs shells; on Hard the slack fell under 1.5
 
 E.apply(MAP); // PT-081: the cracked-wall secret joins the map
 

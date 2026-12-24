@@ -25,7 +25,7 @@ import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield
 import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
 import { podFrom, podKey } from '../engine/pods.js';
-import { makeHatchPod, podLight } from './podmodels.js';
+import { makeHatchPod, PodHeads, podLight } from './podmodels.js';
 import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
 import { ACCENTS } from './accents.js';
@@ -205,18 +205,22 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, w) {
     } else quad(-S / 2, S / 2, ya, yb);
   }
 }
-/** the four sides of the opening, as deep as the wall is thick */
-function reveal(q, S, w) {
-  const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * d, w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * d],
+/**
+ * the four sides of the opening, a hand deep. A wall is a cell thick (2 m), and an opening cut through all of it was a tunnel: each face of the wall has its own
+ * thin edge instead, and between them nothing is drawn, so the eye goes straight out. `back`: the edge of the wall's other face
+ */
+const REVEAL = 0.24;
+function reveal(q, S, w, back = false) {
+  const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * (back ? S - d : d), w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * (back ? S - d : d)],
     [x, y] = [w.w / 2, w.h / 2],
     side = (u0, v0, u1, v1, n) => {
       const L = Math.hypot(u1 - u0, v1 - v0),
-        p = [at(u0, v0, 0), at(u1, v1, 0), at(u1, v1, S), at(u0, v0, S)],
+        p = [at(u0, v0, 0), at(u1, v1, 0), at(u1, v1, REVEAL), at(u0, v0, REVEAL)],
         e = [0, 1, 2].map((k) => p[1][k] - p[0][k]),
         f = [0, 1, 2].map((k) => p[2][k] - p[0][k]),
         c = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]],
         turned = c[0] * n[0] + c[1] * n[1] + c[2] * n[2] < 0,
-        uv = [[0, 0], [0, L / S], [1, L / S], [1, 0]]; // prettier-ignore
+        uv = [[0, 0], [0, L / S], [REVEAL / S, L / S], [REVEAL / S, 0]]; // prettier-ignore
       q.add(turned ? p.reverse() : p, n, turned ? uv.reverse() : uv, Array(4).fill([0.62, 0.62, 0.62]));
     },
     t = w.t;
@@ -428,7 +432,15 @@ export function buildLevel(map, tex, opts = {}) {
           const win = openings.get(cx + ',' + cz);
           if (win && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
             faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, win);
-            if (dx === win.n[0] && dz === win.n[2]) reveal(wq, S, win);
+            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2]);
+            // the ground and the soffit go on under the wall: what is seen through the opening has no gap at its foot
+            if (nk === 'outdoor')
+              for (const u of [-2, -1, 0, 1, 2]) {
+                const [gx, gz] = [cx + Math.abs(dz) * u, cz + Math.abs(dx) * u];
+                if (map.kind(gx, gz) !== 'wall') continue;
+                flatQuad(bucket(floors, floorSkinAt(cx + dx, cz + dz)), S, gx, gz, fl(cx + dx, cz + dz), true, shaded ? floorShade(3) : undefined);
+                flatQuad(bucket(ceils, 'timber'), S, gx, gz, top, false, shaded ? floorShade(11) : undefined);
+              }
           } else if (shaded) faceShaded(wq, S, cx, cz, dx, dz, base, top, vb, sh.foot, sh.patch, 5, band);
           else face(wq, S, cx, cz, dx, dz, base, top, vb, band);
         }
@@ -864,7 +876,7 @@ export function buildLevel(map, tex, opts = {}) {
       if (p.hatch || p.torn) {
         // one that opens (podmodels.js): it moves, so it stays out of the merged dressing
         const q = podFrom(map, p),
-          v = makeHatchPod(q, tex.pod_organic_a, { up: q.open ? 0 : roofUp(p.x, p.z), dir: p.stalk, mats: podMats });
+          v = makeHatchPod(q, tex.pod_organic_a, { up: q.open ? 0 : roofUp(p.x, p.z) + q.cord, dir: p.stalk, mats: podMats, shared: true });
         v.torn = !!p.torn;
         v.group.position.set(p.x, q.look === 'sacs' ? q.floor : q.top, p.z);
         podViews.set(podKey(p.x / S, p.z / S), v);
@@ -1261,6 +1273,8 @@ export function buildLevel(map, tex, opts = {}) {
   }
   const swing = works && swings.length ? makeSwing(map, swings, field) : null;
   if (swing) group.add(...swing.meshes);
+  const podHeads = new PodHeads(podViews.values()); // who is in them, all in one go
+  for (const m of podHeads.meshes) group.add(m);
   const dispose = () => {
     for (const t of ownTex) t.dispose();
     ownTex.length = 0;
@@ -1270,6 +1284,7 @@ export function buildLevel(map, tex, opts = {}) {
     lights,
     doorViews,
     podViews,
+    podHeads,
     roofUp,
     towerGlow,
     beacon,

@@ -88,10 +88,20 @@ export function arrivalInventory(carry, entry) {
     armor: Math.max(carry.armor ?? 0, entry.armor ?? 0),
     ammo,
     weapons,
+    ...(carry.fall ? { fall: true } : {}),
     ...(carry.upgrades ? { upgrades: carry.upgrades } : {}),
     ...(carry.loads ? { loads: carry.loads, loadSel: carry.loadSel ?? {}, loadSeen: carry.loadSeen ?? {} } : {}),
     ...(carry.mods ? { mods: carry.mods } : {}),
   }; // the persistent upgrade tiers ride along: they are never part of a map's authored loadout
+}
+
+/** does a level start in the open, so that somebody can fall into it? */
+export const underSky = (map) => map.kind(Math.floor(map.spawn.x / map.cell), Math.floor(map.spawn.z / map.cell)) === 'outdoor';
+/** cut loose from the line (freight.js): the level begins with you falling into it. Retry (levelStart) starts on the ground */
+function dropIn(p) {
+  p.y += 22;
+  p.pitch = -0.55;
+  p.air = { vy: -10, g: 14, bx: 0, bz: 0, sx: 0, sz: 0, t: 0, low: p.y - 23 };
 }
 
 export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null, ammoScale = null, choices = null } = {}) {
@@ -208,6 +218,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
     } else if (e.type === 'pickup') w.pickups.push({ id: w.nextId++, kind: e.kind, x: e.x, z: e.z, y: floorAt(w, e.x, e.z) });
   }
   w.player.y = groundAt(w, w.player.x, w.player.z, PLAYER.radius);
+  if (carry?.fall && underSky(map)) dropIn(w.player);
   if (map.movables?.length) w.phys = spawnPhys(w, map); // props the gravity tool can lift (only a map that lists them has any)
   for (const d of map.doors.values()) {
     const on = d.breath ? (gateOpen(d.breath, 0) ? 1 : 0) : d.startOpen ? 1 : 0;

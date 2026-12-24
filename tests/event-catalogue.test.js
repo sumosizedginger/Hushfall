@@ -34,9 +34,9 @@ air_land alarm arc armor_hit beat_off bell_clank bell_crush bell_fall bell_last 
 car_arrive car_depart charge_full charge_start chime_note chime_play chime_played chime_seq choice cinematic crushed cue dmg door_breath door_close
 door_cycling door_listen door_locked door_open door_remote drop dry dry_feed enemy_alert enemy_call enemy_call_windup enemy_cower enemy_died
 enemy_dodge enemy_hit enemy_lunge enemy_lurch enemy_revived enemy_shot enemy_spawn enemy_strike enemy_windup exit_lock exit_locked
-exit_unlock explode ferry_adrift fire folk_fear fork_struck graft grav_catch grav_drop grav_grab grav_punt grav_punt_prop grav_throw guard_break guard_up headshot
+exit_unlock explode ferry_adrift fire folk_fear fork_struck freight_cut freight_up graft grav_catch grav_drop grav_grab grav_punt grav_punt_prop grav_throw guard_break guard_up headshot
 hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp lamp_dry lamp_out level_complete lights load_cycle load_empty load_hit load_land load_none load_warn melee_hit
-mender_start mender_stop message mirror_turn node_severed objective open_hit parry phys_break phys_hit phys_respawn pickup pin player_died pod_burst pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit
+line_freed mender_start mender_stop message mirror_turn node_severed objective open_hit parry phys_break phys_hit phys_respawn pickup pin player_died pod_burst pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit
 pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick saw_restart saw_rev saw_stall saw_start
 saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks shot_reflect shove_impact silence
 sky_pop slide snipe_shot snipe_tell song_broken spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swing switch
@@ -81,7 +81,8 @@ test('every catalogued event is heard or declared silent', () => {
 test('every catalogued event that makes a sound has a caption or a line in NO_CAPTION', () => {
   const gaps = CATALOGUE.filter((t) => audible(t) && !CAPTIONS[t] && !captioned.includes(t) && !(t in KNOWN_GAPS.uncaptioned));
   assert.deepEqual(gaps, [], 'a sounded event has no caption and no NO_CAPTION line (src/game/captions.js)');
-  for (const t of Object.keys(KNOWN_GAPS.uncaptioned)) assert.ok(audible(t) && !CAPTIONS[t] && !captioned.includes(t), `${t} is no longer a gap: take it out of KNOWN_GAPS`);
+  for (const t of Object.keys(KNOWN_GAPS.uncaptioned))
+    assert.ok(audible(t) && !CAPTIONS[t] && !captioned.includes(t), `${t} is no longer a gap: take it out of KNOWN_GAPS`);
 });
 
 test('report: names the consumers handle that the simulation never emits (shell events and dead handlers)', () => {

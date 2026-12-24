@@ -6,10 +6,11 @@ import trainingSrc from '../../maps-dev/TRAINING.json';
 import * as THREE from 'three';
 import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
 import { GameView } from '../render/view.js';
-import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
+import { createWorld, step, drainEvents, underSky, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
+import { freightCarry, LINE, stepFreight, takeUp } from '../engine/freight.js';
 import { lockBusy } from '../engine/airlock.js';
 import { automated, askLock, retryLock } from './lockpolicy.js';
 import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, isPlayKey, padTakesOver, IOS_HINT } from './mobile.js';
@@ -729,11 +730,13 @@ function closeRecord() {
   if (g.recordFrom === 'title') ui.show('title', { canContinue: canContinue() });
   else ui.show('pause', { canLoad: hasQuick() });
 }
+/** the way out, once the level is won: the ferry adrift (castoff.js) or the line (freight.js) */
+const way = (w) => w?.ride ?? w?.freight ?? null;
 /** a gate, a key, a silenced bell: the game keeps a checkpoint by itself, the moment it is safe to */
 /** a save of this moment: the world, and what only the picture knows is smashed */
 const saveHere = () => makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress, decor: g.view?.decor?.state() ?? null });
 function keepCheckpoint(events) {
-  if (settings.checkpoints === false || g.replay || g.world.ride) return;
+  if (settings.checkpoints === false || g.replay || way(g.world)) return;
   if (earnsCheckpoint(events)) g.checkPending = true;
   if (!g.checkPending || !safeToSave(g.world, g.checkAt ?? -99)) return;
   g.checkPending = false;
@@ -963,7 +966,7 @@ function nextLevel() {
   startLevel({ mapId: id, difficulty: g.difficulty, seed: g.seed + 1, carry: nextCarry() });
 }
 /** the inventory the next level starts with: what the player holds, with the upgrade tiers as bought in the Locker */
-const nextCarry = () => ({ ...rideCarry(g.world), upgrades: { ...g.progress.upgrades } });
+const nextCarry = () => ({ ...(freightCarry(g.world) ?? rideCarry(g.world)), upgrades: { ...g.progress.upgrades } });
 /** the win is written down, once: the rank, the salvage it pays (only the improvement over this map's best), the record, the next level's save */
 function bankLevel() {
   if (g.banked) return;
@@ -991,6 +994,7 @@ function completeData() {
     nextName: g.nextId ? mapName(CAMPAIGN, g.nextId) : null,
     stats: g.world.endStats,
     ride: g.world.ride ? { sent: g.world.ride.sent, sky: g.world.ride.sky } : null,
+    line: g.world.freight ? { n: g.world.freight.n } : null,
     par: m.par?.time,
     difficulty: g.difficulty,
     mapName: m.name,
@@ -1440,7 +1444,7 @@ function resume() {
 }
 function quickSave() {
   if (!g.world) return;
-  if (g.world.ride) return ui.toast('Your win is already saved');
+  if (way(g.world)) return ui.toast('Your win is already saved');
   const playing = g.mode === 'playing'; // F5 during play: save and keep playing, tell the player with a toast
   statsSave();
   try {
@@ -1504,20 +1508,44 @@ function useName() {
  */
 function rideOn() {
   const w = g.world;
-  if (w.ride) {
-    if (w.ride.t < w.ride.end) {
-      ui.dim(Math.max(1 - w.ride.t / 1.3, (w.ride.t - w.ride.end + 1.4) / 1.4));
+  const r = way(w);
+  if (r) {
+    if (r.t < r.end) {
+      const roof = w.freight ? 1.25 - Math.abs(r.t - LINE.out + 0.55) / 0.75 : 0; // (it is dark inside the roof)
+      const shut = !w.freight || r.cut != null ? 0 : Math.max(r.t - LINE.tight, r.laps ? 1 - (r.t - LINE.again) / 1.2 : 0); // (it closed on you; it opens)
+      ui.dim(Math.max(w.freight ? roof : 1 - r.t / 1.3, shut, (r.t - r.end + 1.4) / 1.4));
+      // the flower is the clock and its heart the hint; only somebody it has already closed on is told in words
+      if (w.freight?.laps && !g.lineTold) {
+        g.lineTold = true;
+        ui.tip('It opens again. The flower that holds you is over your head, and its heart is lit.', 1500, 7000);
+      }
       return true;
     }
     ui.dim(1);
     return false;
   }
-  if (g.manual || !w.map.castoff) return false;
+  if (g.manual || !(w.map.castoff || w.map.freight)) return false;
   statsEnd('complete');
   bankLevel();
+  if (w.map.freight) {
+    takeUp(w);
+    g.lineTold = false;
+    ui.tip(`Counted, and taken. The gun is still in your hands. ${prettyCode('Enter')} skips this.`, 4200, 6000);
+    return true;
+  }
   castOff(w);
   ui.dim(1);
   ui.tip(`Her lines have parted: the tide has her. The bell throws pods: shoot them out of the air. ${prettyCode('Enter')} ends it.`, 1200, 7000);
+  return true;
+}
+/** shot loose from the line, with a level under the open sky to land in: no page between, you fall straight into it. True when that happened */
+function fallOn() {
+  const w = g.world,
+    next = MAPS[g.nextId];
+  if (w.freight?.cut == null || !next || !underSky(next)) return false;
+  const n = w.freight.n,
+    note = `${w.map.name}: rank ${g.lastEarn.result.rank}${n ? `, ${n} cut loose` : ''}${g.lastEarn.gain ? `, ${g.lastEarn.gain} salvage` : ''}`;
+  startLevel({ mapId: g.nextId, difficulty: g.difficulty, seed: g.seed + 1, carry: { ...nextCarry(), fall: true }, note });
   return true;
 }
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
@@ -1544,7 +1572,8 @@ function stepOnce() {
   } // UI-only toggle: the sim keeps running under the map
   try {
     g.view.beforeStep(g.world);
-    if (g.world.ride) stepRide(g.world, cmd);
+    if (g.world.freight) stepFreight(g.world, cmd);
+    else if (g.world.ride) stepRide(g.world, cmd);
     else step(g.world, cmd);
   } catch (e) {
     // a corrupt world must end the session with a reason, not freeze the loop (audit R13)
@@ -1601,6 +1630,7 @@ function stepOnce() {
     g.input.releaseAll();
     document.exitPointerLock?.();
   } else if (g.world.status === 'complete' && !rideOn()) {
+    if (fallOn()) return;
     statsEnd('complete');
     cancelWheel();
     g.mode = 'ending';
@@ -1832,9 +1862,10 @@ addEventListener('keydown', (e) => {
     quickLoad();
     return;
   }
-  if (g.mode === 'playing' && g.world?.ride && e.code === 'Enter') {
+  if (g.mode === 'playing' && way(g.world) && e.code === 'Enter') {
     e.preventDefault();
-    g.world.ride.t = Math.max(g.world.ride.t, g.world.ride.end - 1.4); // the picture goes dark and the results come up
+    const r = way(g.world);
+    if (r.t < r.end - 1.4) r.end = r.t + 1.4; // the picture goes dark and the results come up
     return;
   }
   if (g.mode === 'playing' && (g.input.bindings.weaponLast || []).includes(e.code)) {
@@ -2320,8 +2351,8 @@ function frameBody(now) {
   }
   {
     const mm = settings.minimap ?? 'small';
-    miniCanvas.classList.toggle('hidden', !!showMap || !!g.world?.ride || g.mode === 'cinematic' || g.mode === 'photo');
-    if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !g.world.ride) {
+    miniCanvas.classList.toggle('hidden', !!showMap || !!way(g.world) || g.mode === 'cinematic' || g.mode === 'photo');
+    if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !way(g.world)) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
         g.miniModel.keyMarks = keyMarks(g.world, g.keysAsked);

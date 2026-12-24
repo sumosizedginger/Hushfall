@@ -78,7 +78,10 @@ export function compile(lv) {
   // creature placed while six of the kinds the campaign introduces stood on fewer than fifteen spots). ROSTER_SWAPS with ROSTER_ID tries other
   // swaps without editing the file (tools/dev/tune-roster.mjs --swaps)
   {
-    const swaps = process.env.ROSTER_ID === lv.id && process.env.ROSTER_SWAPS ? JSON.parse(process.env.ROSTER_SWAPS) : (ROSTER_SWAPS[lv.id] ?? []).map(({ why, ...s }) => s);
+    const swaps =
+      process.env.ROSTER_ID === lv.id && process.env.ROSTER_SWAPS
+        ? JSON.parse(process.env.ROSTER_SWAPS)
+        : (ROSTER_SWAPS[lv.id] ?? []).map(({ why, ...s }) => s);
     if (lv.roster) applyRoster(entities, geo, lv.roster, lv.id);
     // (an empty map with a campaign slot's id, a map:new scaffold, has nothing to swap: the swaps were planned for the shipped map)
     if (swaps.length && entities.some((e) => e.type === 'enemy')) applyRoster(entities, geo, { plan: swaps, strict: true }, lv.id + ':swaps');
@@ -144,6 +147,10 @@ export function compile(lv) {
     ...(lv.devEnding ? { devEnding: lv.devEnding } : {}),
     ...(lv.chimes ? { chimes: lv.chimes } : {}), // PT-038: the hand lantern and the chime phrases
     ...(lv.smash ? { smash: true } : {}), // things break (src/engine/smash.js)
+    ...(lv.bell ? { bell: lv.bell } : {}), // the law of the bell (podbell.js), the bell itself, the windows a shot goes through, the way out
+    ...(lv.targets ? { targets: lv.targets } : {}),
+    ...(lv.windows ? { windows: lv.windows } : {}),
+    ...(lv.freight ? { freight: lv.freight } : {}),
     ...(lv.training ? { training: true } : {}),
     ...(lv.range ? { range: true } : {}), // PT-016: the dev-only weapons range (see maps-dev/)
   };

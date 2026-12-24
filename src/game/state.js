@@ -22,6 +22,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     progress: newProgress(),
     lastEarn: undefined,
     banked: false, // this level's win is written down (main.js bankLevel): at the end, or as the ferry leaves with the player on her
+    lineTold: false, // on the line (engine/freight.js): the word about the player's own cord has been said
     lockerNote: undefined,
     loadedSlot: undefined,
     sinceLoad: undefined,

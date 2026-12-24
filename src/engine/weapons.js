@@ -1,5 +1,7 @@
 // The player's weapons: damage and what a hit does, blasts, shots, the arc, swings, the fire key.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
+import { stopsShot } from './panes.js';
+import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
 import { TARGET, overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
 import { blastPods, keptFell, podAt, shootPod, swingPod } from './podbell.js';
@@ -430,7 +432,7 @@ function fireHitscan(w, def, cone) {
         x += f[0] * 0.25;
         y += f[1] * 0.25;
         z += f[2] * 0.25;
-        if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / map.cell), Math.floor(z / map.cell))) {
+        if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || stopsShot(w, x, y, z)) {
           stop = true;
           if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
           break;
@@ -553,7 +555,7 @@ function fireBolt(w, def, cone) {
     x += f[0] * 0.25;
     y += f[1] * 0.25;
     z += f[2] * 0.25;
-    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / map.cell), Math.floor(z / map.cell))) {
+    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || stopsShot(w, x, y, z)) {
       stop = true;
       if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
       break;
@@ -1055,6 +1057,13 @@ function fireWeapon(w, charge = 0) {
   hidden(w, '_fireTick', w.tick); // the creatures read it later in this same tick (a dodge); never saved, never hashed
 }
 
+/** the pod of the line the crosshair is on (freight.js): a flare is led to it as to the bell */
+function lineAhead(w, eye, aim) {
+  for (let far = 2; far < 60; far += 0.5)
+    if (linePod(w, eye[0] + aim[0] * far, eye[1] + aim[1] * far, eye[2] + aim[2] * far, 0.25)) return { what: 'bell', far };
+  return null;
+}
+
 /**
  * the velocity of a lobbed shot that leaves the muzzle at `pos` and passes through what the crosshair rests on: the barrel is beside the eye and the
  * flare drops, and a player shooting from the hip should not have to allow for either. `f` is the aim with its scatter. Through the sights, at open
@@ -1065,7 +1074,13 @@ function towardCrosshair(w, def, f, pos) {
     eye = [p.x, eyeY(p), p.z],
     aim = forwardVec(p),
     bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
-    a = bell ? { what: 'bell', far: bell.dist } : p.ads > 0.85 || !def.steady ? null : aimPoint(w, p, { maxRange: 60 }, aim),
+    a = bell
+      ? { what: 'bell', far: bell.dist }
+      : w.freight
+        ? lineAhead(w, eye, aim)
+        : p.ads > 0.85 || !def.steady
+          ? null
+          : aimPoint(w, p, { maxRange: 60 }, aim),
     k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
   if (!a || a.what === 'range' || a.far < 1.5) return [f[0] * def.speed, f[1] * def.speed, f[2] * def.speed];
   const d = [0, 1, 2].map((i) => eye[i] + (aim[i] + (f[i] - aim[i]) * k) * a.far - pos[i]),
@@ -1123,9 +1138,7 @@ export function updateProjectiles(w, dt) {
       q.x += (q.vx * dt) / n;
       q.y += (q.vy * dt) / n;
       q.z += (q.vz * dt) / n;
-      const cx = Math.floor(q.x / map.cell),
-        cz = Math.floor(q.z / map.cell);
-      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || cellSolid(w, cx, cz)))) hit = true;
+      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || stopsShot(w, q.x, q.y, q.z)))) hit = true;
       if (map.targets.length) {
         const bell = targetAt(w, q.x, q.y, q.z);
         if (bell) {

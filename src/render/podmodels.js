@@ -61,31 +61,69 @@ function petal(prof, i, n, mat, top) {
 }
 
 /** the head of the one you were: in a keel of its own, so that it can come round after you (podview.js `watch`) */
-function watching(g, dark) {
+function watching(g, dark, shared) {
   const head = new THREE.Group(),
     ball = new THREE.SphereGeometry(0.1, 8, 6),
     eye = bas({ color: 0x3fffe0 }),
-    put = (geo, m, x, y, z, sx, sy, sz, rz = 0) => {
-      const o = new THREE.Mesh(geo, m);
+    put = (m, x, y, z, sx, sy, sz) => {
+      const o = new THREE.Mesh(ball, m);
       o.position.set(x, y, z);
       o.scale.set(sx, sy, sz);
-      o.rotation.z = rz;
-      o.userData.keep = true;
-      head.add(o);
       return o;
     };
-  put(ball, dark, 0, 0.07, 0, 0.95, 1.25, 0.6);
-  put(ball, dark, 0, 0.17, 0.005, 1.95, 0.16, 0.7);
-  put(ball, dark, 0, 0.21, 0, 1.05, 0.7, 0.6);
-  const eyes = [-1, 1].map((s) => put(ball, eye, s * 0.038, 0.08, 0.062, 0.2, 0.14, 0.2));
+  // (each head is two things to draw, its dark and its eyes: a level has a hundred of them)
+  const eyes = new THREE.Group(),
+    skull = new THREE.Group();
+  skull.add(put(dark, 0, 0.07, 0, 0.95, 1.25, 0.6), put(dark, 0, 0.17, 0.005, 1.95, 0.16, 0.7), put(dark, 0, 0.21, 0, 1.05, 0.7, 0.6));
+  for (const s of [-1, 1]) eyes.add(put(eye, s * 0.038, 0.08, 0.062, 0.2, 0.14, 0.2));
+  for (const part of shared ? [] : [skull, eyes]) {
+    mergeStatic(part);
+    part.traverse((o) => o.isMesh && (o.userData.keep = true));
+    head.add(part);
+  }
   head.position.set(-0.02, 0.21, 0.1);
   head.rotation.z = 0.2;
+  eyes.visible = !shared;
   g.add(head);
-  return { head, eyes, turn: 0 };
+  return { head, eyes: [eyes], turn: 0, parts: [skull, eyes] };
+}
+
+/** the heads of all the pods of a level in two draws (a level has a hundred): the two shapes once, and a list of where they are. `views`: the pods, made with `shared` */
+export class PodHeads {
+  constructor(views) {
+    this.rows = [...views].flatMap((v) => (v.heads ?? []).map((h) => ({ v, h, still: false })));
+    this.meshes = [];
+    if (!this.rows.length) return;
+    this.meshes = this.rows[0].h.parts.map((part) => {
+      mergeStatic(part);
+      const one = part.children[0],
+        m = new THREE.InstancedMesh(one.geometry, one.material, this.rows.length);
+      m.frustumCulled = false;
+      m.userData.keep = true;
+      return m;
+    });
+    this.update();
+  }
+  /** after the pods are posed: only a head whose pod is `near` (or that has just changed) is put again */
+  update(near = () => true) {
+    const none = new THREE.Matrix4().makeScale(0, 0, 0);
+    let moved = false;
+    this.rows.forEach((q, i) => {
+      const gone = !q.v.body.visible,
+        busy = !gone && near(q.v);
+      if (q.still && !busy && q.gone === gone) return;
+      q.still = !busy;
+      q.gone = gone;
+      moved = true;
+      if (!gone) q.h.head.updateWorldMatrix(true, false);
+      this.meshes.forEach((m, k) => m.setMatrixAt(i, gone || (k && !q.h.eyes[0].visible) ? none : q.h.head.matrixWorld));
+    });
+    if (moved) for (const m of this.meshes) m.instanceMatrix.needsUpdate = true;
+  }
 }
 
 /** somebody is in there: a pale window in the skin with a dark, folded shape against it */
-function windowOf(glow, dark, r, y, ang, hat, heads) {
+function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
   const g = new THREE.Group(),
     put = (geo, x, py, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
       const m = new THREE.Mesh(geo, dark);
@@ -106,7 +144,7 @@ function windowOf(glow, dark, r, y, ang, hat, heads) {
   put(ball, 0.06, -0.4, 0.07, 0.55, 1.2, 0.4, -0.2); // the feet
   put(ball, -0.13, 0.02, 0.1, 0.32, 1.5, 0.4, 0.5); // an arm, the hand flat on the skin
   put(ball, -0.2, 0.14, 0.1, 0.42, 0.5, 0.35);
-  if (heads) heads.push({ ang, ...watching(g, dark) });
+  if (heads) heads.push({ ang, ...watching(g, dark, shared) });
   else if (hat) {
     put(ball, 0.02, 0.38, 0.1, 1.9, 0.18, 0.5, 0.12);
     put(ball, 0.02, 0.42, 0.09, 1.05, 0.7, 0.5, 0.12);
@@ -190,7 +228,7 @@ function stalk(mat, dir, h) {
  * `still`: what never moves (stalk, rods, the bed of the sacs), which the caller puts where it likes. What an open pod shows is built by `tear()` when
  * it opens.
  */
-export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {} } = {}) {
+export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = false } = {}) {
   const S = SKIN[q.look],
     group = new THREE.Group(),
     still = new THREE.Group(),
@@ -212,7 +250,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {} } = {}) {
     crown = mid + prof[prof.length - 1].y;
   body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, amber ? 9 : 11), 0.45), skin));
   if (amber) amberParts(body, dark, glow, tex);
-  else huskParts(body, dark, glow, q.look === 'kept' ? (v.heads = []) : null);
+  else huskParts(body, dark, glow, (v.heads = []), shared);
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
   const cords = [
@@ -337,10 +375,10 @@ function amberParts(body, dark, glow, tex) {
 }
 
 /** three windows, and the sinews that hold it shut between them */
-function huskParts(body, dark, glow, heads) {
+function huskParts(body, dark, glow, heads, shared) {
   const shadow = bas({ color: 0x07110f });
   for (let i = 0; i < 3; i++) {
-    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads));
+    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads, shared));
     const a = i * 2.094 + 1.047,
       path = new THREE.CatmullRomCurve3(
         [

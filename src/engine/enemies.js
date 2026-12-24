@@ -35,7 +35,7 @@ export function wakeEnemy(w, e, loud, scripted = false) {
   if (loud) emit(w, 'enemy_alert', { id: e.id, kind: e.kind, x: e.x, z: e.z });
   if (!scripted)
     for (const o of w.enemies)
-      if (o.state === 'idle' && Math.hypot(o.x - e.x, o.z - e.z) < 12 && hasLOS(w, e.x, e.z, o.x, o.z)) {
+      if (o.state === 'idle' && o.job !== 'bell' && Math.hypot(o.x - e.x, o.z - e.z) < 12 && hasLOS(w, e.x, e.z, o.x, o.z)) {
         o.state = 'chase';
         o.lost = 0;
         o.lastX = w.player.x;
@@ -54,7 +54,7 @@ export function noise(w, x, z, radius) {
       folkHears(w, e, x, z, radius);
       continue;
     } // a peaceful creature runs from it instead of waking
-    if (e.state !== 'idle') continue;
+    if (e.state !== 'idle' || e.job === 'bell') continue; // (one that passes for a bell sleeps till the map or a blow wakes it)
     const d = Math.hypot(e.x - x, e.z - z);
     if (d < radius && (d < NOISE.closeRange || hasLOS(w, x, z, e.x, e.z))) wakeEnemy(w, e, false);
   }
@@ -1042,7 +1042,7 @@ function updateEnemy(w, e, diff, dt) {
     return;
   } // a range target that cannot see you goes back to its post and its heading
   if (e.state === 'idle') {
-    if (sees) wakeEnemy(w, e, true);
+    if (sees && e.job !== 'bell') wakeEnemy(w, e, true);
     else return;
   } else if (!sees) e.lost = (e.lost || 0) + dt;
   // hunt: head for the last place the player was seen; give up after a while (or on arrival) and go back to sleep

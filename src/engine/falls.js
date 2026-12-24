@@ -191,5 +191,6 @@ export function toyErrors(src) {
   });
   return bad;
 }
-/** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes */
-export const JOBS = ['haul', 'count', 'scrub'];
+/** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a
+ * church bell: it is deaf and blind until a blow or the map's own `wake` */
+export const JOBS = ['haul', 'count', 'scrub', 'bell'];

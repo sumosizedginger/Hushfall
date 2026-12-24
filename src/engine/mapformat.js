@@ -3,7 +3,9 @@
 import { podRules } from './pods.js';
 import { toyErrors } from './falls.js';
 import { rideErrors } from './castoff.js';
+import { freightErrors } from './freight.js';
 import { afterRules, targetRules } from './bells.js';
+import { paneErrors, panesOf } from './panes.js';
 import {
   TICK,
   LOWG,
@@ -234,9 +236,11 @@ export class MapData {
     this.par = src.par ?? null;
     this.scenery = (src.scenery || []).map((s) => ({ ...s, x: (s.at[0] + 0.5) * this.cell, z: (s.at[1] + 0.5) * this.cell }));
     // landmarks every gun can hit (bells.js)
+    this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
     this.bell = src.bell ?? null; // { first: [cx, cz] }: this level is under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
+    if (src.freight) this.freight = src.freight; // or she is taken up on the line (freight.js)
     if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
@@ -324,7 +328,7 @@ export function validateMap(src) {
   try {
     const r = validateMapChecks(src),
       bad = (src.entities ?? []).findIndex((e) => badSupply(e, src)),
-      toys = [...toyErrors(src), ...rideErrors(src)];
+      toys = [...toyErrors(src), ...rideErrors(src), ...freightErrors(src), ...paneErrors(src)];
     if (toys.length) return { ...r, ok: false, errors: [...r.errors, ...toys] };
     return bad < 0 ? r : { ...r, ok: false, errors: [...r.errors, `entity ${bad}: supply: true is for a prop that breaks, on a map with smash`] };
   } catch (e) {

@@ -8,7 +8,7 @@ import { DECK, ferryAt } from '../engine/ferry.js';
 import { poseHatchPod } from './podview.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
 
-export const CAST = Object.freeze({ pool: 14, big: 1.75, lie: 5.5, shrink: 1.2, tail: 7, sway: 0.011 });
+export const CAST = Object.freeze({ pool: 14, big: 1.75, lie: 5.5, shrink: 1.2, tail: 7, sway: 0.011, righting: 4 });
 const UP = 1.2; // the pod's own middle under its hook
 const C = SKIN.husk;
 
@@ -86,6 +86,7 @@ export class Castaway {
     this.view = view;
     this.ship = ship;
     this.water = water;
+    this.lean = [ship.rotation.x, ship.rotation.z];
     this.pods = [];
     for (let i = 0; i < CAST.pool; i++) {
       const q = thrown(view.tex);
@@ -127,6 +128,8 @@ export class Castaway {
       t = Math.max(0, r.t - (1 - alpha) * TICK),
       at = ferryAt(w.map.castoff.path, t);
     this.ship.position.set(at.x, this.ship.position.y, at.z);
+    const up = Math.min(1, t / CAST.righting); // moored she leans on the pier; afloat she comes level, before anything lands on her deck
+    this.ship.rotation.set(this.lean[0] * (1 - up) ** 2, this.ship.rotation.y, this.lean[1] * (1 - up) ** 2);
     this.wash.material.uniforms.u_t.value = t;
     this.wash.material.uniforms.u_k.value = Math.min(1, t / 3);
     if (t > this.next && dt > 0) {
