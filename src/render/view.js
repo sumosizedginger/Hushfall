@@ -45,6 +45,7 @@ import { PostPass, SEP_ON } from './post.js';
 import { lightWeights } from './lightbudget.js';
 import { hazeFor, glowFor, easeHaze } from './haze.js';
 import { SUN_SHADOW, placeSun, setupSunShadow, setSunShadow } from './sunshadow.js';
+import { hideUnseen, showAll, Sight, updateShown } from './sight.js';
 import { beatGlow, zoneBeat } from '../engine/hive.js';
 import { eyeColor } from './eyes.js'; // eyes as state
 import { makeCreatureFx } from './creaturefx.js'; // the Marksman's line of light and the Mender's tether
@@ -213,6 +214,8 @@ export class GameView {
     this.setPlace(lookOf(map.atmosphere)); // the place's light and grade
     const lvl = (this.lvl = built ?? buildLevel(map, tex, LEVEL_OPTS));
     scene.add(lvl.group);
+    scene.matrixWorldAutoUpdate = false; // (updateShown, sight.js)
+    this.sight = new Sight(map);
     this.sunShadow = setupSunShadow(renderer, sun, lvl.group, map); // design/VISUAL_AWE_PLAN.md A3: the sun casts under open sky
     this.creatureFx = map.entities.some(
       (q) => q.type === 'enemy' && (ENEMIES[q.kind]?.snipe || ENEMIES[q.kind]?.heal || ENEMIES[q.kind]?.node || ENEMIES[q.kind]?.boss),
@@ -1910,7 +1913,11 @@ export class GameView {
     // doors
     for (const d of w.doors) {
       const v = this.lvl.doorViews.get(d.cx + ',' + d.cz);
-      if (v) v.position.y = (v.userData.base ?? 0) + d.open * (v.userData.span ?? this.map.ceiling - 0.05);
+      if (!v) continue;
+      v.position.y = (v.userData.base ?? 0) + d.open * (v.userData.span ?? this.map.ceiling - 0.05);
+      // all the way up it is inside the wall; where the roof is low it stood out over it like a chimney, to be seen from the street
+      if (d.open >= 1) v.visible = false;
+      else if (d.secretId == null) v.visible = true; // (a cracked wall that fell stays down)
     }
     w.sectors.forEach((s, i) => {
       const v = this.lvl.sectorViews[i];
@@ -2198,7 +2205,10 @@ export class GameView {
     if (!this.asked) this.askShaders();
     if (this.quiet) return;
     // look polish 1: the weapon into its own crisp target
+    hideUnseen(this, w, this.sunShadow?.on && this.renderer.shadowMap.needsUpdate); // (what stands in rooms the eye cannot reach, sight.js)
+    updateShown(this.scene);
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
+    showAll(this);
   }
 
   /** Release GPU resources owned by this view (textures are shared and owned by the app). */

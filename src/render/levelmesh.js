@@ -15,6 +15,7 @@ import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
+import { thickTops } from './thickwalls.js';
 import { hungOf } from '../engine/falls.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
@@ -425,6 +426,8 @@ export function* levelSteps(map, tex, opts = {}) {
     sporeMist = map.pulses.map(() => new Quads());
   const sectorQ = map.sectors.map(() => ({ top: new Map(), skirt: new Map() }));
 
+  const thick = thickTops(map, wallTop);
+  yield;
   const openings = new Map(windowsOf(map).map((w) => [w.cell.join(), w])); // the walls with a window in them
   for (let cz = 0; cz < map.h; cz++)
     for (let cx = 0; cx < map.w; cx++) {
@@ -439,8 +442,9 @@ export function* levelSteps(map, tex, opts = {}) {
           const nk = map.kind(cx + dx, cz + dz);
           if (nk === 'wall') {
             // a taller stretch of wall has an end, and is not a card that stands on the next one
-            const next = wallTop(cx + dx, cz + dz);
-            if (next > -Infinity && next < top - 0.05) face(bucket(walls, WALL_SKINS[skin] ? skin : '#'), S, cx, cz, dx, dz, next, top, next, 0);
+            const next = thick(cx + dx, cz + dz); // (a block of rock that nothing is drawn for is as high as the low wall before it)
+            // its foot stands in the lower one, so that there is no slit
+            if (next > -Infinity && next < top - 0.05) face(bucket(walls, WALL_SKINS[skin] ? skin : '#'), S, cx, cz, dx, dz, next - 0.6, top, next, 0);
             continue;
           }
           const base = nk === 'water' ? WATER_Y : nk === 'void' ? -6 : fl(cx + dx, cz + dz) - 0.05;
@@ -490,7 +494,10 @@ export function* levelSteps(map, tex, opts = {}) {
           flatQuad(bucket(ceils, ceilFams.get(cx + ',' + cz) ?? 'timber'), S, cx, cz, ce(cx, cz), false, shaded ? floorShade(11) : undefined);
         for (const [dx, dz] of DIRS) {
           const nk = map.kind(cx + dx, cz + dz);
-          if (hasCeil(nk) && ce(cx + dx, cz + dz) < ce(cx, cz) - 1e-6) face(ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
+          if (!hasCeil(nk) || ce(cx + dx, cz + dz) >= ce(cx, cz) - 1e-6) continue;
+          face(ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
+          // and its outside: over the roof of a porch one looked into the hall behind it
+          if (thick.sky) face(bucket(walls, wallSkinNear(cx + dx, cz + dz)), S, cx, cz, dx, dz, ce(cx + dx, cz + dz), ce(cx, cz), ce(cx + dx, cz + dz), 0);
         }
       }
       // risers: where this cell stands above a walkable neighbour (stairs, terraces, ledges) and the drop to the water

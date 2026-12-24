@@ -229,8 +229,9 @@ export function makeField(F, lamps = 0) {
   const floor = new THREE.DataTexture(F.floor, F.fx, F.fz, THREE.RGBAFormat);
   floor.minFilter = floor.magFilter = THREE.LinearFilter;
   floor.needsUpdate = !!F.floor;
-  const v4 = (n) => Array.from({ length: n }, () => new THREE.Vector4()),
-    v3 = (n) => Array.from({ length: n }, () => new THREE.Vector3());
+  // the lamps' numbers lie flat, as the card wants them: a list of vectors was packed again by three.js for every material in every picture (a quarter of the
+  // processor's time on the first two levels)
+  const flat = (n) => new Float32Array(n);
   const uniforms = {
     tLfLight: { value: vol(F.light) },
     tLfSide: { value: vol(F.side) },
@@ -238,11 +239,11 @@ export function makeField(F, lamps = 0) {
     uLfSize: { value: new THREE.Vector3(F.w, F.h, F.d) },
     uLfK: { value: 1 },
     uSwN: { value: Math.min(max, lamps) },
-    uSwP: { value: v4(max) },
-    uSwBox: { value: v4(max) },
-    uSwBlock: { value: v4(max * SWING.blocks) },
-    uSwAxis: { value: v3(max).map((v) => v.set(0, -1, 0)) },
-    uSwColor: { value: v3(max) },
+    uSwP: { value: flat(max * 4) },
+    uSwBox: { value: flat(max * 4) },
+    uSwBlock: { value: flat(max * SWING.blocks * 4) },
+    uSwAxis: { value: flat(max * 3).map((_, i) => (i % 3 === 1 ? -1 : 0)) },
+    uSwColor: { value: flat(max * 3) },
   };
   /**
    * a baked lamp at p goes out (decor.js): its own straight light is taken out of the picture where no wall stands between, never below a third of what was
@@ -390,9 +391,9 @@ export function makeSwing(map, list, field) {
     parts.push({ mesh, of: s.of, bulb: !!material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6 });
   }
   lamps.forEach((l, i) => {
-    U?.uSwBox.value[i].set(...l.box);
-    U?.uSwColor.value[i].set(l.light.color.r, l.light.color.g, l.light.color.b);
-    l.blocks.slice(0, SWING.blocks).forEach((b, k) => U?.uSwBlock.value[i * SWING.blocks + k].set(...b));
+    U?.uSwBox.value.set(l.box, i * 4);
+    U?.uSwColor.value.set([l.light.color.r, l.light.color.g, l.light.color.b], i * 3);
+    l.blocks.slice(0, SWING.blocks).forEach((b, k) => U?.uSwBlock.value.set(b, (i * SWING.blocks + k) * 4));
   });
   /** `since` = seconds since the bell last rang (any large number if never); `still` = the player asked for less motion */
   const update = (time, since = 99, still = false, sway = 1) => {
@@ -411,8 +412,8 @@ export function makeSwing(map, list, field) {
       l.light.position.set(...l.p);
       l.power = l.out ? 0 : (l.light.userData.base ?? 110) * SWING.power * (0.95 + 0.05 * Math.sin(time * 13 + l.ph));
       l.color = [l.light.color.r, l.light.color.g, l.light.color.b];
-      U?.uSwP.value[i].set(...l.p, l.power);
-      U?.uSwAxis.value[i].set(...l.axis);
+      U?.uSwP.value.set([...l.p, l.power], i * 4);
+      U?.uSwAxis.value.set(l.axis, i * 3);
       l.group.updateMatrix();
       l.at.copy(l.group.matrix).multiply(low.makeTranslation(0, l.body?.position.y ?? 0, 0)); // (a lamp on a longer rod hangs lower from its hook)
     });
@@ -426,7 +427,7 @@ export function makeSwing(map, list, field) {
   const clear = (x, z) =>
     lamps.forEach((l, i) =>
       l.blocks.slice(0, SWING.blocks).forEach((b, k) => {
-        if (Math.hypot(b[0] - x, b[1] - z) < 0.05) U?.uSwBlock.value[i * SWING.blocks + k].set(0, 0, 0, 0);
+        if (Math.hypot(b[0] - x, b[1] - z) < 0.05) U?.uSwBlock.value.fill(0, (i * SWING.blocks + k) * 4, (i * SWING.blocks + k + 1) * 4);
       }),
     );
   /** its bulb is shot out: the shade still swings, dark (decor.js) */

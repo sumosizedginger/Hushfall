@@ -824,6 +824,7 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 7. Close to a pod, a barrel or a body: no more thin lines like a wire model.
 8. Customs Hall upstairs: oak posts, a storm at sea, a chalk board that counts, and a drawing titled PATTERN 3. Lost Property: look up. Marrow Quay's iron shed says MARROW QUAY; the yard says BONDED STORES.
 9. Anything that floats, flickers or pokes through.
+10. New at 04:30: what stands behind walls is no longer drawn, which makes a slow computer faster. You should never be able to tell. If a pod, a door, a pickup or a creature ever POPS into view, F9 at once.
 
 ## PT-103 · The owner's play of PT-102, 2026-12-23 21:10 to 21:21, Easy, six F9 notes · FIXED-IN-CODE (awaiting the owner)
 **Runs:** Marrow Quay 165 s, 31 of 31 kills, 20 damage, lowest health 91. Customs Hall 324 s, 73 kills, 46 damage, lowest health 69.

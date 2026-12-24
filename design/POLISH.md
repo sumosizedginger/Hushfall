@@ -15,7 +15,7 @@ So: no lessons. One game at a time, this one first, and room to try wild things 
 | 4 | Composition: what the eye meets on entering each place (first pass 2026-12-23: pictures, joinery, the Customs House front) | the owner can say what each view wants them to look at |
 | 5 | Every big fight asks its own question | the owner can tell the fights apart from memory |
 | 6 | Sound: the space, the hits, the quiet | nothing annoys, nothing is missed with the eyes shut |
-| 7 | Weak laptops and Firefox | measured there, not assumed |
+| 7 | Weak laptops and Firefox (first pass 2026-12-24, imitated: with this processor at a quarter of its speed both levels' worst views are under 12 ms, `probe-weak.mjs`; no real laptop, and there is no Firefox on this computer) | measured there, not assumed |
 | 8 | Somebody new plays while the owner watches and says nothing | they finish both levels without help |
 
 Then level 3 (`design/THE_TAKING.md`). Nothing goes to `main` until the owner says so.
