@@ -20,6 +20,7 @@ import { emit } from './simcore.js';
 import { floorAt } from './terrain.js';
 import { hurtProp, standing } from './smash.js';
 import { openSupply } from './drops.js';
+import { tearPods } from './podbell.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
 import { rowRules, updateRows } from './topple.js';
 import * as DM from './dmath.js';
@@ -169,6 +170,7 @@ function land(w, h, at, ignite) {
     hurtPlayer(w, Math.round(H.you * OURS[w.difficulty] * (1 - 0.5 * (d / H.hit))), { x, z }, heavy ? 'hazard:load' : 'hazard:lamp');
   if (H.burn) ignite(w, x, y + 0.1, z, H.burn);
   if (!heavy) return;
+  tearPods(w, (q) => apart(h, { x, z }, q.x, q.z) < H.hit && Math.abs(q.floor - y) < HUNG.reach);
   for (const q of [...standing(w)]) if (apart(h, { x, z }, q.x, q.z) < H.hit - 0.3 + PROPS[q.kind].radius) hurtProp(w, q, 999, 'blast', q.x - x, q.z - z);
   if (h.kind === 'cargo') openSupply(w, x, z); // the cases were somebody's stores
 }
@@ -195,6 +197,7 @@ function roll(w, h, f) {
     hit.push(0); // (0 is the player)
     hurtPlayer(w, Math.round(ROLL.you * OURS[w.difficulty]), { x: at.x, z: at.z }, 'hazard:load');
   }
+  tearPods(w, (q) => reach({ x: q.x, z: q.z, y: q.floor }, 0.4));
   for (const q of [...standing(w)]) if (reach({ x: q.x, z: q.z, y: floorAt(w, q.x, q.z) }, PROPS[q.kind].radius)) hurtProp(w, q, 999, 'blast', h.n[0], h.n[1]);
 }
 
@@ -212,6 +215,7 @@ const byRow = (w) => ({
   emit,
   crush: (e, dmg, r) => crush(w, r, e, dmg),
   her: (dmg, x, z) => hurtPlayer(w, Math.round(dmg * OURS[w.difficulty]), { x, z }, 'hazard:load'),
+  pods: (test) => tearPods(w, (q) => test({ x: q.x, z: q.z, y: q.floor })),
   props(test, dx, dz) {
     for (const q of [...standing(w)]) if (test(q)) hurtProp(w, q, 999, 'blast', dx, dz);
   },

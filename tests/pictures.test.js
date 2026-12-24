@@ -8,8 +8,9 @@ import { GHOST, inked, wear } from '../src/render/ghostsign.js';
 import { FRAMES, picture, tallOf } from '../src/render/pictures.js';
 import { WORKS } from '../src/render/quayworks.js';
 import { buildTree, gather, nodeTextures, tracer } from '../tools/dev/raytrace.mjs';
+import { FINISHED } from './helpers.js';
 
-const IDS = ['C1E1M01', 'C1E1M02'];
+const IDS = FINISHED;
 /** the box of one picture hung at the origin, facing +z */
 const boxOf = (P) => new THREE.Box3().setFromObject(picture({ ...P, at: [0, 0, 0], n: [0, 1] }));
 

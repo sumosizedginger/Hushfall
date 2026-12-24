@@ -67,7 +67,8 @@ function floorIndex(root, cell = 2) {
     n = new THREE.Vector3(),
     e1 = new THREE.Vector3(),
     e2 = new THREE.Vector3();
-  root.traverse((o) => {
+  // (visible: what a crane's load leaves on the ground is built with the level and hidden until it has come down, so nobody sees it there)
+  root.traverseVisible((o) => {
     if (!o.isMesh) return;
     const m = o.material;
     if (Array.isArray(m) || m?.transparent || m?.visible === false || o.userData?.dressing) return;

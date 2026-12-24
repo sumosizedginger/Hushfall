@@ -9,6 +9,9 @@
 - **New bodies for the whole cast**, every boss included, and deaths that depend on how you killed them.
 - **The harbour fights with you.** Drop the crane's load on somebody, shoot down a lamp, set off a tar barrel (red band). Climb the cargo for a better view.
 - **The ferry leaves with you on it.** Finish Marrow Quay and the bell throws everything it has left. Shoot, or watch.
+- **Fights you can win with the room.** Bring the whale down on them. Push over an archive, row after row (mind the pods that hang between them). Cut the rope on the rum.
+- **More blood**, and it goes where the shot went.
+- **X-ray.** Press X: the picture comes apart into shapes, paint, light and ink. In photo mode X stops at each layer.
 - **Windows work both ways.** What you shoot at through one shoots back, and the thin ones come through it.
 - **Customs Hall, rebuilt.** Every key sets off the pods that wait for it, and the last hall holds ten. Then you leave as freight.
 - **Photo mode.** F7: fly, zoom, save the picture.
@@ -24,7 +27,8 @@
 - Secret doors look like doors, and the way out is a lit passage.
 
 ### Fixed
-- Flares fired from the hip go where the crosshair points.
+- Flares have real drop, and cross your aim halfway along the arc.
+- The short freezes at the first explosion and the first flare.
 - Creatures stuck on ledges or inside benches.
 - Broken shelves, signs and lamps stay broken when you load a save.
 - Two causes of touch controls not working on phones.

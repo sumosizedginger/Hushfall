@@ -73,6 +73,9 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/castoff-bodies.test.js` | bodies on the ferry are drawn where they lie while she sails | how they look |
 | `tests/light-stale.test.js` | baked light goes out of date when a crate, lamp, wall or height changes, and not when a monster does | whether the light looks right |
 | `tests/lightfield.test.js` | the baked light is this map's and up to date; 14 s of the real view through a toll give no broken number | frame rate |
+| `tests/finished-levels.test.js` | the laws levels 1 and 2 taught, for every level with `smash: true` (`FINISHED` in `tests/helpers.js`); with `FULL_AUDIT=1` also how hard the three difficulties are against each other | whether a fight is fun |
+| `tests/topple.test.js`, `tests/falls.test.js` | rows that go over, casks that roll, bones and lamps that fall: on whom, when, and in a save | how it sounds |
+| `tests/late-shaders.test.js` | a robot plays each finished level through the real view and no new kind of material appears after loading | the driver's own time: `probe-hitch.mjs` |
 | `tests/smash.test.js` | props, boats, decor, panes, the falling wall, supplies and bullet holes | speed when much breaks at once |
 | `tests/bugreport.test.js`, `tests/owner-reports-1222.test.js` | the F9 report and its inbox; the owner's first reports stay fixed | |
 | `node tools/dev/difficulty-ratio.mjs` | how hard Normal and Hard are against Easy, for a robot that dodges | how hard they are for a person: read the owner's `-play` records in `D:\Doom_bugs` |

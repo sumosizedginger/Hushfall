@@ -15,6 +15,7 @@ import { DECOR } from '../src/render/decor.js';
 import { ShotMarks } from '../src/render/shotmarks.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { texProxy } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 const quay = loadMapFile('maps/C1E1M01.json'),
   hall = loadMapFile('maps/C1E1M02.json');
@@ -126,7 +127,7 @@ test('the hole of a flare is cut along its own flight, wherever the player looks
 
 test('a coil of rope on the ground trips nobody and stops no flare', () => {
   assert.equal(PROPS.coil.radius, 0);
-  for (const m of [quay, hall]) assert.ok(!m.props.some((p) => p.kind === 'rope'), m.id + ': its coils are loose ones');
+  for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) assert.ok(!m.props.some((p) => p.kind === 'rope'), m.id + ': its coils are loose ones');
 });
 test('a barrel in the way is walked round, not stuck to', () => {
   const w = world(level([{ type: 'prop', kind: 'barrel', at: [5, 5] }])),
@@ -179,7 +180,7 @@ test('a crane that turns carries its load along, and it falls where it was cut',
   assert.deepEqual(whereHung(r.world, h), whereHung(w, h));
 });
 test('on both levels every load passes close over the head of somebody who is there from the start', () => {
-  for (const m of [quay, hall]) {
+  for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
       loads = hungOf(m).filter((h) => h.kind === 'cargo');
     assert.equal(loads.length, 2, m.id);

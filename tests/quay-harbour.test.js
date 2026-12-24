@@ -10,6 +10,7 @@ import { makeExitGate } from '../src/render/models.js';
 import { passageAt, shutAt, PASSAGE, WAY } from '../src/render/passage.js';
 import { patchSky, seamMix, SEAM } from '../src/render/skyseam.js';
 import { texProxy } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 const map = loadMapFile('maps/C1E1M01.json'),
   one = (kind) => map.scenery.filter((s) => s.kind === kind),
@@ -115,7 +116,7 @@ test('the sky meets itself: half and half at the join, untouched away from it, p
 });
 
 test('a sign hangs from something: under a roof from the ceiling, in the open from brackets that reach the wall it points at', () => {
-  for (const id of ['C1E1M01', 'C1E1M02']) {
+  for (const id of FINISHED) {
     const map = loadMapFile(`maps/${id}.json`);
     for (const sc of map.scenery.filter((q) => q.kind === 'sign')) {
       const arm = signArm(map, sc),

@@ -93,7 +93,7 @@ export const XRAY_GLSL = `
 export const XRAY_GUN = `
       if (xNear < 2.5) {
         vec3 g = toSRGB(shoulder(wc.rgb / wc.a * uExposure));
-        float gl = dot(g, vec3(0.299, 0.587, 0.114));
-        gun = xNear < 0.5 ? mix(vec3(0.16, 0.24, 0.34), vec3(0.66, 0.74, 0.78), smoothstep(0.0, 0.55, gl)) : xNear < 1.5 ? min(g * (0.42 / max(0.35 * gl + 0.15, 0.05)), vec3(1.0)) : g;
+        float lum = dot(g, vec3(0.299, 0.587, 0.114));
+        gun = xNear < 0.5 ? mix(vec3(0.16, 0.24, 0.34), vec3(0.66, 0.74, 0.78), smoothstep(0.0, 0.55, lum)) : xNear < 1.5 ? min(g * (0.42 / max(0.35 * lum + 0.15, 0.05)), vec3(1.0)) : g;
       }
 `;

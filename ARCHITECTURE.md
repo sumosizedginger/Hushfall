@@ -55,7 +55,12 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | The Kept: your body hangs in a pod on the next try (memory only, never saved) | `podbell.js` `bodyOf`, `hangBody` | `keptview.js` | Marrow Quay |
 | Props that break, and what falls out | `smash.js`, `SMASH` in `defs.js`, `drops.js` `openSupply` (props with `supply: true`) | `smashfx.js` (`WRECK`: what stays lying), `crumble.js` (a cracked wall as stones) | maps with `smash: true` |
 | Boats that sink | `hulks.js` | `sinking.js` | maps with `smash: true` |
-| The crane's load, falling lamps, tar barrels, hollow walls | `falls.js` | `fallsview.js` | maps with `smash: true` that place them |
+| The crane's load (`turn`, `slide`: it travels), falling lamps, tar barrels, hollow walls, a skeleton on its wires (`bones`) | `falls.js` | `fallsview.js` | maps with `smash: true` that place them |
+| The counting board's wheels rolling down the hall (`rollers`) | `rollers.js` | `fallsview.js`, `tally.js` | C1E1M02 |
+| Whole rows of props (`row: '<name>'` on a `stack` or `casks`): stacks fall and take the next row along, casks roll the length of the room; a shut pod in the way is torn open (`tearPods` in `podbell.js`) | `topple.js` (state `w.smash.rows`) | `toppleview.js`, `SmashFx.carry`; the models in `props_customs.js` | any map with `smash: true` |
+| Blood: a jet along the shot, drops that stain where they land | none | `impactfx.js` | every map |
+| Nothing new to compile in a fight: one hidden thing of every material a fight can bring | none | `wardrobe()` in `view.js`; `tests/late-shaders.test.js`, `tools/dev/probe-hitch.mjs` | every map |
+| The X-ray: the picture peeled into shapes, paint, light, ink (X) | none | `xray.js`, `post.js`; `photo.js` in photo mode | every map |
 | Leaving as freight, after the win | `freight.js` (state `w.freight`, only after `complete`; never saved) | `freightview.js` | maps with a `freight` field (C1E1M02) |
 | Windows a shot goes through, both ways, and thin creatures too | `panes.js` (the hole), `vault.js` (onto the sill, crouch, dive: `vault` in a creature's `defs.js` entry) | `levelmesh.js` `faceOpen`, `reveal`; `decor.js` (the glass) | maps with `windows` (C1E1M01) |
 | The ferry ride after the win | `castoff.js`, `ferry.js` (state `w.ride`, only after `complete`; never saved) | `castaway.js` | maps with a `castoff` field (C1E1M01) |
@@ -65,7 +70,7 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Shelves, signs, lamps, window panes, the whale, and whatever a level hangs on its walls (pictures, panels, rails, grilles, coats, pipes) | none: the simulation does not know them; a save keeps the list of what is broken | `decor.js`. A `Kit` part tagged `breaks` is found by `DecorList.collect`; how it falls apart is `DECOR` there and `WRECK` in `smashfx.js` | maps with `smash: true` |
 | What follows a win: the ferry then the page, or the page then the line and the fall | none | `src/game/wayout.js` (pure), `rideOn`, `liftOff`, `fallOn` in `main.js` | every level |
 | Bullet holes | none | `shotmarks.js`, `surfgrid.js`, `bulletholes.js` | every map |
-| Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
+| Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | C1E1M01, C1E1M02 |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |
 | Customs Hall's own pieces and table | none | `works_customs.js`, `props_customs.js` | `WORKS.C1E1M02` |
 | Pictures on walls (posters, charts, portraits, boards, a drawing) and their lamps; names painted on the wall itself | none | `pictures.js` (its lamps are in the baked light); kind `ghost` = `ghostsign.js` | `WORKS.<map>.pictures` |

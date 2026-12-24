@@ -116,6 +116,8 @@ Full instructions: `design/VISUAL_AWE_HANDOFF.md`.
 | Room accents, continuing (13 maps done) | in progress: `design/OPUS_HANDOFF.md` session 12 | none |
 | Store pictures and the trailer made again on the final build | not started | several jobs |
 
+- **Two long quiet walks** (found 2026-12-24 by `FULL_AUDIT=1` on `tests/level-floors.test.js`, which stays red until they are mended): C1E1M06 has 139 m with nothing awake, C2M19 has 98 m; the floor is 90. The maps did not change: the rules that came with Marrow Quay's rebuild (2004ae6) did, and nobody ran the deep audit after it. Mend each when its level is redone, by a fight on the way, never by raising the floor.
+
 ## 3. For the owner to judge by playing
 
 None of these can be settled by a test.

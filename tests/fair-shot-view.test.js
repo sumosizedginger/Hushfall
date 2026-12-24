@@ -8,6 +8,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { hungAt, hungOf, hurtHung, whereHung } from '../src/engine/falls.js';
 import { ROLL, laneOf, rollersOf } from '../src/engine/rollers.js';
 import { stubRenderer, texProxy } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 const quay = loadMapFile('maps/C1E1M01.json'),
   hall = loadMapFile('maps/C1E1M02.json');
@@ -51,7 +52,7 @@ test('a lantern comes off its hook whole, and lies in pieces on the floor with i
 });
 
 test('the crane and its load are drawn where the simulation has them, and the wreck lies where it fell', () => {
-  for (const m of [quay, hall]) {
+  for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const { w, view, run } = game(m);
     run(200);
     for (const l of view.falls.loads) {

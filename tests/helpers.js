@@ -35,6 +35,11 @@ export const setTile = (src, cx, cz, ch) => {
 // the level that actually ships
 export const shippedSrc = (id = 'C1E1M01') => JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', id + '.json'), 'utf8'));
 export const shippedMap = (id = 'C1E1M01') => parseMap(shippedSrc(id));
+/** the levels rebuilt to the standard of the first two: `smash: true` in the map. Whatever those two taught is asked of each of them (finished-levels.test.js) */
+export const FINISHED = fs
+  .readdirSync(path.join(ROOT, 'maps'))
+  .filter((f) => /^C\dE?\d?[MS]\d\d\.json$/.test(f) && shippedSrc(f.slice(0, -5)).smash)
+  .map((f) => f.slice(0, -5));
 export const shippedRoute = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, 'routes', name + '.route.json'), 'utf8'));
 /** a source file as one line: no comments, one space between tokens, no trailing commas: for a test that checks how the shell is wired, whatever the formatter did with the lines */
 export const flatSource = (rel) => {

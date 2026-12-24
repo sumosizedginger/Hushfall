@@ -235,7 +235,7 @@ export function makeFerry(tex) {
       put(g, new THREE.IcosahedronGeometry(s * 0.3, 1), teal, x + 0.9, top + 0.55, z + 0.5 - s * 0.85);
     }
   }
-  put(g, slab(2.6, 0.08, 1.6), deck, 0, 0.05, -0.55); // the gangplank
+  put(g, slab(2.6, 0.08, 1.6), deck, 0, 0.05, -0.55).userData.dressing = true; // the gangplank: stepped over, not ground (floor truth)
   g.rotation.set(F.roll, 0, F.trim); // dead in the water: down by the bow, leaning on the pier
   return g;
 }

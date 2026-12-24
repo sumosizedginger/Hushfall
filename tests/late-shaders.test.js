@@ -13,6 +13,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { InputState } from '../src/engine/input.js';
 import { Bot } from '../src/engine/bot.js';
 import { stubRenderer, texProxy } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 const yes = (o, names) => names.filter((n) => o[n]).join('+');
 /** what three.js builds one shader for: the material's own switches, its edits, and what the thing it is on brings along */
@@ -47,7 +48,7 @@ const kinds = (view, all, out = new Map()) => {
 };
 
 // (MAPS=C1E1M03 for the level that is being worked on)
-for (const id of process.env.MAPS?.split(',') ?? ['C1E1M01', 'C1E1M02'])
+for (const id of process.env.MAPS?.split(',') ?? FINISHED)
   test(`${id}: every kind of thing a player sees on the way through was made ready while the level loaded`, () => {
     const map = loadMapFile(`maps/${id}.json`),
       w = createWorld(map, { seed: 1, difficulty: 'easy' }),

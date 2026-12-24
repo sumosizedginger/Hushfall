@@ -100,6 +100,19 @@ test('it does not care whose side you are on: under it the player is hurt, half 
   }
   assert.ok(took.easy > 10 && took.easy < took.normal && took.normal < took.hard && took.hard < 60, JSON.stringify(took));
 });
+test('a pod it falls through is torn open, and who was in it stands on the wreckage, awake: a row spent too early lets them all out at once', () => {
+  const bell = { bell: { first: [15, 9] }, targets: [{ id: 'bell', at: [2, 2], y: 9, r: 2 }] },
+    pod = (x, z) => ({ type: 'prop', kind: 'pod', at: [x, z], hatch: 'gaunt', n: 2 }),
+    w = world(level([...FOUR, pod(6, 4), pod(6, 8), pod(15, 9)], bell)),
+    under = put(w, 13, 7);
+  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  const seen = run(w, 100),
+    out = w.enemies.filter((e) => e !== under);
+  assert.equal(under.state, 'dead', 'who stood there');
+  assert.equal(seen.filter((e) => e.type === 'pod_burst').length, 1, 'the one between the rows, not the one past their end');
+  assert.equal(out.length, 2);
+  for (const e of out) assert.ok(!['dead', 'idle'].includes(e.state), e.state);
+});
 test('against a wall it leans and still takes who is under it; a row out of its reach stands', () => {
   const w = world(level([...stack('a', 17, 3), ...stack('b', 12, 3), ...stack('c', 7, 3)])),
     e = put(w, 36.8, 9),

@@ -929,6 +929,7 @@
     44,
     12
    ],
+   "waits": "brass",
    "hatch": "tollbearer"
   },
   {
@@ -938,6 +939,7 @@
     36,
     12
    ],
+   "waits": "brass",
    "hatch": "gaunt",
    "n": 2
   },
@@ -948,6 +950,7 @@
     41,
     10
    ],
+   "waits": "brass",
    "hatch": "tollbearer"
   },
   {

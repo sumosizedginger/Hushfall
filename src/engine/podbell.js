@@ -191,6 +191,10 @@ export function blastPods(w, x, y, z, r) {
   if (w.ride) for (const q of w.ride.pods) if (!q.down && Math.hypot(x - q.x, y - q.y, z - q.z) < 1.2 + r * 0.5) popPod(w, q);
   if (w.map.bell) for (const q of podsOf(w)) if (shut(w, q) && Math.hypot(x - q.x, (y - q.y) / q.tall, z - q.z) < q.r + r * 0.35) shootPod(w, q);
 }
+/** something heavy comes down through them (falls.js, topple.js): every shut pod that `hit` says is torn open, and who was in it is out, on its feet and awake */
+export function tearPods(w, hit) {
+  if (w.map.bell && !w.freight && !w.ride) for (const q of podsOf(w)) if (shut(w, q) && hit(q)) shootPod(w, q);
+}
 /** a fist, a hammer or a saw reaches a pod: the nearest in the arc of the blow */
 export function swingPod(w, reach, arc) {
   if (!w.map.bell || w.freight) return false;

@@ -148,7 +148,7 @@ export function inStrip(r, dir, a, b, o, rad) {
   return d > a - rad && d < b + rad && s < r.half + rad * 0.6;
 }
 
-/** one tick of every row on its way. `on` = { crush(e, dmg), her(dmg, x, z), props(test), land(r, x, z), emit } (falls.js) */
+/** one tick of every row on its way. `on` = { crush(e, dmg), her(dmg, x, z), props(test), pods(test), land(r, x, z), emit } (falls.js) */
 export function updateRows(w, on) {
   for (const r of rowsOf(w.map)) {
     const f = rowState(w, r.id);
@@ -170,6 +170,7 @@ export function updateRows(w, on) {
         f.hit.push(0); // (0 is the player)
         on.her(CASKS.you, w.player.x - nx * f.dir, w.player.z - nz * f.dir);
       }
+      on.pods((q) => level(q) && inStrip(r, f.dir, a, b, q, 0.4));
       on.props((q) => inStrip(r, f.dir, a, b, q, PROPS[q.kind].radius * 0.8), nx * f.dir, nz * f.dir);
       if (k >= way.lane.length) {
         f.down = w.tick;
@@ -189,6 +190,8 @@ export function updateRows(w, on) {
     for (const e of [...w.enemies])
       if (e.state !== 'dead' && !ENEMIES[e.kind].node && level(e) && inStrip(r, f.dir, a, b, e, ENEMIES[e.kind].radius * 0.5)) on.crush(e, TOPPLE.dmg, r);
     if (level(w.player) && inStrip(r, f.dir, a, b, w.player, 0.1)) on.her(TOPPLE.you, w.player.x - nx * f.dir, w.player.z - nz * f.dir);
+    // (after the blow: who was in a pod lands on top of it, alive. A row spent too early lets them all out at once)
+    on.pods((q) => level(q) && inStrip(r, f.dir, a, b, q, 0.4));
     on.props((q) => inStrip(r, f.dir, a, b, q, PROPS[q.kind].radius * 0.5), nx * f.dir, nz * f.dir);
     on.land(r, r.x + (nx * f.dir * far) / 2, r.z + (nz * f.dir * far) / 2);
   }

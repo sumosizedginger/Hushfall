@@ -10,16 +10,17 @@ import { WORKS } from '../src/render/quayworks.js';
 import { DECOR } from '../src/render/decor.js';
 import { propOf } from '../src/render/surfgrid.js';
 import { stubRenderer, texProxy } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 const scene = (id) => {
     const map = loadMapFile(`maps/${id}.json`),
       w = createWorld(map, { seed: 1 });
     return { map, w, view: new GameView(stubRenderer(), texProxy(), map, w) };
   },
-  two = Object.fromEntries(['C1E1M01', 'C1E1M02'].map((id) => [id, scene(id)])),
+  two = Object.fromEntries(FINISHED.map((id) => [id, scene(id)])),
   of = (view, ...kinds) => [...view.decor.items.values()].filter((i) => kinds.includes(i.kind));
 
-for (const id of ['C1E1M01', 'C1E1M02'])
+for (const id of FINISHED)
   test(`${id}: every picture takes a shot from the room, comes down after a few, and its lamp goes with it`, () => {
     const { view } = two[id],
       D = view.decor;

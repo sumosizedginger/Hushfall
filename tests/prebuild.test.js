@@ -9,6 +9,7 @@ import { drain, slice } from '../src/render/steps.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { texProxy, stubRenderer } from './stubs.js';
+import { FINISHED } from './helpers.js';
 
 /** everything that is drawn, as text: where it stands, whether it shows, how much of it there is, what it wears */
 function picture(root) {
@@ -47,7 +48,7 @@ const same = (a, b, what) => {
   assert.deepEqual(odd.slice(0, 6), [], what);
 };
 
-for (const id of ['C1E1M01', 'C1E1M02'])
+for (const id of FINISHED)
   test(`${id}: built in slices it is the same level, and no slice does it all`, () => {
     const map = loadMapFile(`maps/${id}.json`),
       job = levelSteps(map, texProxy(), {});
@@ -96,7 +97,7 @@ function played(map, difficulty, n) {
   }
   return w;
 }
-for (const id of ['C1E1M01', 'C1E1M02'])
+for (const id of FINISHED)
   for (const [what, make] of [
     ['a fresh start on Hard', (map) => createWorld(map, { seed: 9, difficulty: 'hard' })],
     ['a save from the middle', (map) => played(map, 'easy', 900)],

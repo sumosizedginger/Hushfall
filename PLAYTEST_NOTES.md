@@ -811,7 +811,23 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
-## PT-105 · The owner's play of PT-104, 2026-12-24 08:20 to 09:00, Easy, F9 notes on levels 1, 2 and 3 · FIXED-IN-CODE (awaiting the owner)
+## PT-106 · The owner's play of PT-105, 2026-12-24 10:20 to 10:48, F9 notes on levels 1 and 2, and the list for the big push · FIXED-IN-CODE (awaiting the owner)
+**The bar (their words):** "polish until I say FUCKIN' A HELL YEAH!" Then, and only then, the public page. **"No push"** until they say so.
+1. Windows were tunnels, too deep. They are holes now: the wall is cut away round them and the glass stands by its outer face.
+2. "Picked up, taken to the line, shoot the flower, then end screen." The page comes after the flower on Customs Hall.
+3. "A more pronounced spray of blood would be savage." A jet that follows the shot, drops that stain where they land, more of it the harder the hit.
+4. The flare against the crosshair: "it needs proper physics for the shot, it just needs to go through the cross hairs at the halfway point of the arc." It does. Nearer than about 8 m it goes exactly where the crosshair rests.
+5. One fair shot brings a thing down; coils come loose and a boot moves them; every lamp with a flame falls and burns; both crane loads travel, and pass over somebody; the PERSONS boxes break, and the great board's wheels roll down the hall.
+6. A lone spot of light on a far wall: gone.
+7. "Give every big fight its own question." "YES!" Three new ones:
+   - THE GUN SHED (Marrow Quay): the whale's bones hang over the way everything comes at you. When do you bring them down? A card by the door says they hang on three wires.
+   - THE BOND STORE (Customs Hall): the rum lies on one rope at the end of a lane. Can you hold the shot until they are in it?
+   - THE REGISTRY (Customs Hall): two blocks of four rows of shelves, four metres high, and one row takes the next along. The iron key lies at their far end now, not in the office; taking it opens the pods between them. Spend the rows, or keep them? A row that falls through a shut pod tears it open, and what was in it stands on the wreckage, awake.
+8. X-RAY: X in play sends a wave through the picture that peels it into shapes, paint, light and ink. In photo mode (F7) X stops at each layer (the camera's tilt moved to Q and E).
+9. The worst freeze of a fight was the first explosion: 337 ms, now 71. The first flare: 212 ms, now about 55 when last measured, and one more cause was removed after that.
+**Try:** let them come under the whale. Take the iron key and look up. **Unsure:** nobody has heard the new sounds; whether the stacks fall too easily; whether the iron key is found without help.
+
+## PT-105 · The owner's play of PT-104, 2026-12-24 08:20 to 09:00, Easy, F9 notes on levels 1, 2 and 3 · PLAYED, see PT-106
 **Runs:** Marrow Quay 186 s, 39 damage ("Ok, good times!"). Customs Hall 364 s, 73 killed, 36 damage of which 27 from creatures, lowest health 86.
 1. Marrow's windows: "Still some funkiness with the windows, and I shot through them. You should be able to shoot through but not to go through the door, and we need a way for enemies to attack you through the window, so you can't just stay out here and cheese it." What is in the hall now sees whoever stands at a window and shoots back out of it, and Gaunts run to the sill, put one fist and then the other through the glass (that is the warning, 0.6 s) and dive through. The player's own body still does not fit. Glass stops nothing and shatters whichever way it is hit. `tests/windows-fight.test.js`.
 2. "All the paintings and everything on these walls cannot be shot down, I would like to be able to have all but the walls be fully destructible if possible." Pictures, their lamps, signs, panelling, handrails, grilles, coats, racks, pipes and small bells break or fall on both levels; a picture's lamp takes its light with it. STILL WHOLE, on purpose: walls, stone piers, roof trusses, doors, names painted on the bricks, the counting board. Marrow's strings of flags come down too, fluttering. `tests/bare-walls.test.js`.

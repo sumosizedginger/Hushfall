@@ -66,7 +66,7 @@ test('the first ring is the lesson: two seconds in, one pod, in plain sight and 
   assert.ok(Math.abs(b[0].z - map.spawn.z) < 1, 'straight ahead');
 });
 
-test('a key or a new weapon always rings it, at once; the nearest three pods open on the beat, none twice', () => {
+test('a key or a new weapon always rings it, at once: a weapon opens the nearest three pods, a key those that wait for it, on the beat, none twice', () => {
   for (const [kind, cell] of [
     ['key_brass', [35, 9]],
     ['weapon_scattergun', [22, 6]],
@@ -75,12 +75,13 @@ test('a key or a new weapon always rings it, at once; the nearest three pods ope
     if (kind.startsWith('weapon')) w.player.weapons = ['flare'];
     w.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
     calm(w);
-    const near = nearPods(w)
-        .slice(0, 3)
-        .map((q) => q.key),
+    const from = { x: w.player.x, z: w.player.z },
+      off = (q) => Math.hypot(q.x - from.x, q.z - from.z),
+      own = podsOf(w).filter((q) => q.waits === 'brass'),
+      near = (kind === 'key_brass' ? own.sort((a, b) => off(a) - off(b)) : nearPods(w).slice(0, 3)).map((q) => q.key),
       ev = run(w, 4, { peace: true }),
       ring = of(ev, 'bell_toll');
-    assert.deepEqual([ring.length, ring[0].why], [1, 'taken'], kind);
+    assert.deepEqual([near.length, ring.length, ring[0].why], [3, 1, 'taken'], kind);
     const burst = of(ev, 'pod_burst');
     assert.deepEqual(
       burst.map((b) => podKey(b.x / S, b.z / S)),

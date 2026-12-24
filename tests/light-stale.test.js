@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lightHash } from '../tools/bake-light.mjs';
+import { FINISHED } from './helpers.js';
 
 const read = (id) => JSON.parse(fs.readFileSync(`maps/${id}.json`, 'utf8'));
 const after = (id, change) => {
@@ -11,7 +12,7 @@ const after = (id, change) => {
   change(map);
   return lightHash(id, map);
 };
-for (const id of ['C1E1M01', 'C1E1M02']) {
+for (const id of FINISHED) {
   const monsters = (m) => m.entities.filter((e) => e.type === 'enemy');
   test(`${id}: monsters added, moved, changed or gone do not make the light stale`, () => {
     const now = lightHash(id);
@@ -36,6 +37,8 @@ for (const id of ['C1E1M01', 'C1E1M02']) {
     const now = lightHash(id);
     for (const change of [
       (m) => (m.messages[0].text += '!'),
+      (m) => (m.bell = null),
+      (m) => (m.entities.find((e) => e.hatch).waits = 'gate'),
       (m) => m.triggers.pop(),
       (m) => (m.intro.title = 'X'),
       (m) => (m.outro = 'X'),

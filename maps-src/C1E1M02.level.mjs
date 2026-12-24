@@ -463,7 +463,7 @@ pod('bellhand', 5, 46, 1, { stalk: 's' });
 // the bond store: the riveter lies between them
 pod('gaunt', 6, 31, 2);
 pod('tollbearer', 9, 34);
-pod('tollbearer', 12, 31);
+pod('tollbearer', 9, 29);
 // the vestibule
 pod('tollbearer', 20, 45);
 // the Long Room: two files from the door to the rostrum, a row along the south wall, one at each stair, brood under the gallery

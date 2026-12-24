@@ -5,8 +5,9 @@ import { loadMapFile } from '../src/engine/harness.js';
 import * as THREE from 'three';
 import { holes } from '../tools/dev/hole-hunt.mjs';
 import { buildWorks, gable, WORKS } from '../src/render/quayworks.js';
+import { FINISHED } from './helpers.js';
 
-for (const id of ['C1E1M01', 'C1E1M02'])
+for (const id of FINISHED)
   test(`${id}: every indoor cell lies under a roof, higher than its ceiling at the eaves, and no roof has a hole in it`, () => {
     const map = loadMapFile(`maps/${id}.json`),
       roofs = WORKS[id].roofs,
@@ -51,7 +52,7 @@ function first(tris, from, dir) {
 
 test('a roof is whole from every side: whoever looks at its slopes, its ends or its boards meets the drawn side of something', () => {
   const holes = [];
-  for (const id of ['C1E1M01', 'C1E1M02'])
+  for (const id of FINISHED)
     WORKS[id].roofs.forEach((R, n) => {
       const low = Math.min(R.low ?? 3, R.y - 0.2),
         tris = faces(gable({ ...R, walls: undefined }, skins, low, R.y - 0.1)),
@@ -120,7 +121,7 @@ test('a roof is whole from every side: whoever looks at its slopes, its ends or 
 });
 
 test('nothing is drawn across a way through: from any cell to the next, at the height of the eyes, there and back ("Door is open...", the owner)', () => {
-  for (const id of ['C1E1M01', 'C1E1M02']) {
+  for (const id of FINISHED) {
     const map = loadMapFile(`maps/${id}.json`),
       S = map.cell,
       tris = faces(buildWorks(map, () => new THREE.Texture(), { fade: false }).still),
@@ -151,7 +152,7 @@ test('nothing is drawn across a way through: from any cell to the next, at the h
 });
 
 // (two looks in some hundred thousand are the slivers between ragged slates; a shut pod is met from inside only by an eye that cannot be there)
-for (const id of ['C1E1M01', 'C1E1M02'])
+for (const id of FINISHED)
   test(`${id}: from every place a player can stand, no surface is met from its undrawn side with only the sky behind it`, () => {
     const seen = holes(id, 400).filter((q) => q.sky > 2 && !/^pod_/.test(q.who));
     assert.deepEqual(
