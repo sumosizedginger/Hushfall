@@ -5,7 +5,9 @@ import { nextHint, keyNamer } from './hints.js';
 import trainingSrc from '../../maps-dev/TRAINING.json';
 import * as THREE from 'three';
 import { loadAll, titleArtUrl, endingArtUrl, endingArt2Url, coldTowerUrl, endingCoastUrl, endingLampDarkUrl } from '../render/textures.js';
-import { GameView } from '../render/view.js';
+import { GameView, LEVEL_OPTS } from '../render/view.js';
+import { levelSteps } from '../render/levelmesh.js';
+import { Prebuild } from './prebuild.js';
 import { createWorld, step, drainEvents, underSky, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody } from '../engine/podbell.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
@@ -133,10 +135,14 @@ canvas.addEventListener('webglcontextlost', (e) => {
   document.exitPointerLock?.();
   fatal('The graphics context was lost (a GPU reset or driver hiccup). Reload the page to continue: a quick save is not affected.');
 });
-const tex = await loadAll().catch((err) => {
-  fatal('Could not load the painted textures: ' + err.message);
-  throw err;
-});
+let tex = null; // the paintings: they arrive behind the title, which does not wait for them (`begin` does)
+const painted = loadAll().then(
+  (t) => (tex = t),
+  (err) => {
+    fatal('Could not load the painted textures: ' + err.message);
+    throw err;
+  },
+);
 for (const id of ['title-art', 'ending-art']) {
   const im = document.getElementById(id);
   im?.addEventListener?.('load', () => im.classList.toggle('hires', im.naturalWidth >= 640));
@@ -189,6 +195,31 @@ g.padSprintHeld = false;
 g.capturePad = null;
 g.wheelMuffled = false; // the controller and the weapon wheel (gamepad.js, wheel.js)
 
+/**
+ * every button that leads into a level: the loading page is up before anything heavy starts, so the press is answered at once; then the paintings, if
+ * they are still on their way, and the level. `idOf` names the level, for the page
+ */
+const begin =
+  (go, idOf = () => null) =>
+  (...a) => {
+    if (g.manual) return go(...a); // the dev test hook wants its level now
+    if (g.beginning) return;
+    g.beginning = true;
+    ui.show('loading', { name: MAPS[idOf(...a)]?.name });
+    painted.then(() =>
+      requestAnimationFrame(() =>
+        setTimeout(() => {
+          g.beginning = false;
+          try {
+            go(...a);
+          } catch (e) {
+            crash(e, 1);
+          }
+        }),
+      ),
+    );
+  };
+
 const ui = new UI({
   newGame: (d, { skipOffer = false } = {}) => {
     g.replay = false;
@@ -199,15 +230,21 @@ const ui = new UI({
       return;
     }
     g.progress = newProgress();
-    const go = () => startLevel({ difficulty: d, seed: 1 + Math.floor(Math.random() * 1e6) });
+    const go = begin(
+      () => startLevel({ difficulty: d, seed: 1 + Math.floor(Math.random() * 1e6) }),
+      () => FIRST_MAP,
+    );
     if (!settings.coldOpenSeen && settings.cinematics !== 'off') startColdOpen(go);
     else go();
   }, // the cold open plays before the first level of a new game, once
-  backToCheckpoint: () => {
-    const s = checkpointSave();
-    if (s) applySave(s, 'check');
-    else ui.h.restartLevel();
-  },
+  backToCheckpoint: begin(
+    () => {
+      const s = checkpointSave();
+      if (s) applySave(s, 'check');
+      else restartLevel();
+    },
+    () => g.mapId,
+  ),
   // the pause screen's page: where you are, this run, you, your arms, your best, what was said, the campaign (pauseinfo.js)
   pauseInfo: () =>
     g.world
@@ -231,7 +268,7 @@ const ui = new UI({
     g.replay = false;
     g.progress = newProgress();
     g.progress = { ...g.progress, upgrades: { ...carry.upgrades } };
-    startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry });
+    begin(() => startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry }))();
   },
   openMaps: () => {
     if (g.mode !== 'title') return;
@@ -244,7 +281,10 @@ const ui = new UI({
   replayMap: (id, difficulty) => {
     g.progress = newProgress();
     g.replay = true; // on its own: no Continue, no checkpoint, no next map
-    startLevel({ mapId: id, difficulty, seed: 1 + Math.floor(Math.random() * 1e6) });
+    begin(
+      () => startLevel({ mapId: id, difficulty, seed: 1 + Math.floor(Math.random() * 1e6) }),
+      () => id,
+    )();
   },
   resetTab: (tab) => {
     const d = defaultSettings();
@@ -253,7 +293,10 @@ const ui = new UI({
   },
   training: (thenPlay = null) => {
     g.afterTraining = thenPlay;
-    startLevel({ mapId: 'TRAINING', difficulty: 'normal', seed: 1 });
+    begin(
+      () => startLevel({ mapId: 'TRAINING', difficulty: 'normal', seed: 1 }),
+      () => 'TRAINING',
+    )();
   },
   keyOf: (a) => keyNamer(naming())(a),
   buyUpgrade: (track) => buyUpgrade(track),
@@ -272,11 +315,14 @@ const ui = new UI({
     else await observatory.stop();
     ui.syncSettings(settings);
   },
-  continueGame: () => {
-    g.replay = false;
-    const r = loadFirstSave();
-    if (!r) ui.show('title', { canContinue: canContinue(), note: 'No usable save.' });
-  },
+  continueGame: begin(
+    () => {
+      g.replay = false;
+      const r = loadFirstSave();
+      if (!r) ui.show('title', { canContinue: canContinue(), note: 'No usable save.' });
+    },
+    () => likelyMap(),
+  ),
   crashToTitle: () => {
     ui.hideCrash();
     ui.show('title', { canContinue: canContinue(), note: '' });
@@ -289,12 +335,15 @@ const ui = new UI({
   quickSave: () => quickSave(),
   quickLoad: () => quickLoad(),
   playRadio: () => audio.play(RADIO_SOUND),
-  restartLevel: () => {
-    if (g.mode === 'playing' || g.mode === 'paused') logAttempt('restart');
-    startLevel({ mapId: g.mapId, difficulty: g.difficulty, seed: g.seed, carry: g.world?.levelStart ?? null });
-  }, // the world remembers what the level began with (also after a load)
+  restartLevel: begin(
+    () => restartLevel(),
+    () => g.mapId,
+  ),
   quitToTitle: () => quitToTitle(),
-  nextLevel: () => nextLevel(),
+  nextLevel: begin(
+    () => nextLevel(),
+    () => g.nextId,
+  ),
   savePoint: () => openSavePoint(),
   savedBack: () => closeSavePoint(),
   continueLabel: () => {
@@ -306,7 +355,7 @@ const ui = new UI({
   closeCredits: () => closeCredits(),
   openRecord: (from) => openRecord(from),
   closeRecord: () => closeRecord(),
-  replayScene: (id) => replayScene(id),
+  replayScene: begin((id) => replayScene(id)),
   openStats: (from) => openStats(from),
   closeStats: () => closeStats(),
   statsScope: (sc) => {
@@ -869,6 +918,61 @@ addEventListener(
 
 // atStart: the level is at its beginning, which a save written there is too (Continue from the save between levels used to skip the level's title
 // card, keep the last map's checkpoint and count as a resumed run)
+/** the same level from its beginning: the world remembers what it began with (also after a load) */
+function restartLevel() {
+  if (g.mode === 'playing' || g.mode === 'paused') logAttempt('restart');
+  startLevel({ mapId: g.mapId, difficulty: g.difficulty, seed: g.seed, carry: g.world?.levelStart ?? null });
+}
+/** the level the title's buttons most likely lead to: what Continue would load, or the first one */
+const likelyMap = () => {
+  const id = newestSaves()[0]?.[1].save.mapId;
+  return MAPS[id] ? id : FIRST_MAP;
+};
+/** the next level's mesh, built a slice a frame while the player reads or rides (prebuild.js) */
+const ahead = new Prebuild((id) => levelSteps(MAPS[id], tex, LEVEL_OPTS));
+/** a frame's slice of it, and what is probably next: behind the title the likely level, after a win or on the way out of a level the one that follows */
+function lookAhead(asked = false) {
+  if (!tex || ((g.manual || automated()) && !asked)) return;
+  if (g.mode === 'title') {
+    if (g.spare) return g.spare.askSlowly();
+    if (g.view) return;
+    if (!ahead.id) ahead.want(likelyMap());
+    if (ahead.step(5)) warmUp();
+  } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && MAPS[g.nextId]) {
+    ahead.want(g.nextId);
+    ahead.step(g.mode === 'playing' ? 2 : 6);
+  }
+}
+/** the whole view of the level the title's buttons lead to: made from the mesh above, and the card starts on its shaders while the player reads the menu */
+function warmUp(id = likelyMap()) {
+  if (g.view || g.spare || !tex) return;
+  try {
+    const world = createWorld(MAPS[id], { seed: 1, difficulty: g.difficulty });
+    g.spare = new GameView(renderer, tex, MAPS[id], world, ahead.take(id));
+    g.spare.setSize(innerWidth, innerHeight, renderWidth());
+    g.spare.setLook(settings);
+    g.spare.getReady(world, [], false);
+  } catch (e) {
+    console.warn('warm-up skipped:', e);
+    g.spare = null;
+  }
+}
+/** the loading page stays over a level until the card has its shaders and the first picture is drawn behind it. True while it is up */
+function curtain(now) {
+  if (!g.curtain) return false;
+  const { at, lift } = g.curtain;
+  if (!g.manual && g.view) {
+    if (!g.view.ready && now - at < 10000) return true;
+    if (!g.curtain.drawn) {
+      g.curtain.drawn = true;
+      g.view.render(g.world, 1, 0);
+      return true;
+    }
+  }
+  g.curtain = null;
+  lift();
+  return false;
+}
 function startLevel({
   mapId = FIRST_MAP,
   difficulty = g.difficulty,
@@ -889,7 +993,9 @@ function startLevel({
   g.sinceLoad = 0;
   g.unread = new Set();
   ui.setUnread(0); // (applySave sets them again after this: a save that breaks the game in its first three seconds is set aside,)
-  g.view?.dispose();
+  const held = []; // what the last level's scenery wore: freed once this level has asked for its shaders, so the ones both use are not made twice
+  g.view?.dispose(held);
+  g.view = null;
   const map = MAPS[world ? world.mapId : mapId];
   g.world = world || createWorld(map, { seed, difficulty, carry, choices: g.progress?.choices ?? null });
   g.mapId = g.world.mapId;
@@ -902,10 +1008,17 @@ function startLevel({
   g.keysAsked = new Set();
   g.miniModel = null;
   if (!noStats) statsBegin(!atStart); // (before the auto-save below, so the save carries the playthrough's number)
-  g.view = new GameView(renderer, tex, map, g.world);
+  const { spare } = g;
+  g.spare = null;
+  if (spare?.map === map) {
+    g.view = spare;
+    spare.take(g.world);
+  } else g.view = new GameView(renderer, tex, map, g.world, ahead.take(g.mapId));
   resize();
   g.view.setLook(settings);
   g.view.setEffects(settings.autoQuality !== false ? g.governor.effects : 0);
+  g.view.getReady(g.world, held);
+  if (spare !== g.view) spare?.dispose();
   g.loop = new FixedLoop(stepOnce);
   g.input.releaseAll();
   g.timer = 0;
@@ -932,10 +1045,19 @@ function startLevel({
   g.hist.reset();
   g.survey = null; // a new attempt for the play log
   g.mode = 'playing';
-  ui.show(null);
   ui.clearOverlays();
-  if (note) ui.toast(note);
-  if (saveNote) ui.toast(saveNote);
+  if (carry?.fall) ui.dim(1); // you fall straight from one level into the next: a blink, not a page
+  ui.show(carry?.fall ? null : 'loading', { name: map.name });
+  g.curtain = { at: performance.now(), drawn: false, lift: () => welcome(map, atStart, [note, saveNote]) };
+  if (g.manual) curtain();
+  audio.newLevel();
+  requestLock();
+}
+/** the level is on the screen: the loading page goes, and what the player is told at its start is said */
+function welcome(map, atStart, notes) {
+  if (ui.screen === 'loading') ui.show(null);
+  ui.dim(0);
+  for (const n of notes) if (n) ui.toast(n);
   if (atStart) {
     ui.card(map.intro);
     const first = !settings.firstRunSeen,
@@ -954,8 +1076,6 @@ function startLevel({
       saveSettings(storage, settings);
     }
   } // title card and controls reminder only on a fresh run, not when resuming a save
-  audio.newLevel();
-  requestLock();
 }
 /**
  * the level after the one just finished (a secret exit goes to the secret map; a secret map returns to the main route), carrying the inventory over
@@ -2270,7 +2390,10 @@ function quarantineLoaded() {
 function frameBody(now) {
   const raw = (now - g.last) / 1000,
     dt = Math.min(0.1, raw);
-  g.last = now; // dt is clamped for the simulation's sake; the RECORDED frame time is not (a hitch must be visible in the stats)
+  g.last = now;
+  if (curtain(now)) return;
+  lookAhead();
+  // dt is clamped for the simulation's sake; the RECORDED frame time is not (a hitch must be visible in the stats)
   g.frameTimes.push(raw * 1000);
   if (g.frameTimes.length > 900) g.frameTimes.shift();
   if (g.mode === 'playing') g.hist.add(raw * 1000);
@@ -2438,7 +2561,10 @@ if (import.meta.env.DEV) {
     }); // the range first
     go.onclick = () => {
       g.progress = sanitizeProgress({ salvage: Number(document.getElementById('dev-salvage')?.value) || 0 });
-      startLevel({ mapId: sel.value, difficulty: diff.value, seed: 1 + Math.floor(Math.random() * 1e6) });
+      begin(
+        () => startLevel({ mapId: sel.value, difficulty: diff.value, seed: 1 + Math.floor(Math.random() * 1e6) }),
+        () => sel.value,
+      )();
     }; // a dev run starts with the salvage typed in the box (to try the Locker without playing ten maps)
   }
 }
@@ -2452,8 +2578,10 @@ if (import.meta.env.DEV)
     }
   }); // the range's slow motion: watch a swing at a tenth of its speed in the real game
 if (import.meta.env.DEV)
-  import('./testhook.js').then((m) =>
+  Promise.all([import('./testhook.js'), painted]).then(([m]) =>
     m.installTestHook({
+      lookAhead,
+      curtain,
       g,
       MAPS,
       audio,

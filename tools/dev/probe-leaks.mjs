@@ -51,6 +51,7 @@ try {
     rows.push(row);
     console.log(JSON.stringify(row));
   };
+  await page.evaluate(() => dispatchEvent(new PointerEvent('pointerdown'))); // (what unlocks the sound: its nodes are counted too)
   await count('title');
   for (let r = 1; r <= opt('rounds', 6); r++) {
     for (const mapId of maps)

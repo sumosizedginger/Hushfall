@@ -58,13 +58,41 @@ try {
       const page = await browser.newPage();
       await refuseLock(page);
       await page.setViewport({ width: 1920, height: 1080 });
+      // when the title can be read: the first frame in which its page is the one that shows
+      await page.evaluateOnNewDocument(() => {
+        const look = () => {
+          const el = document.getElementById('screen-title');
+          if (el && ['title', 'observatory'].includes(document.body.dataset.screen)) window.__TITLE_AT__ = performance.now();
+          else requestAnimationFrame(look);
+        };
+        requestAnimationFrame(look);
+      });
       const t0 = Date.now();
       await page.goto('http://localhost:5293/', { waitUntil: 'domcontentloaded', timeout: 60000 });
       await page.waitForFunction('window.__GAME_TEST__ && window.__GAME_TEST__.ready', { timeout: 120000 });
-      const r = (out[pass] = { open: Date.now() - t0 }),
+      const seen = await page.evaluate(() => window.__TITLE_AT__);
+      const r = (out[pass] = { title: Math.round(seen), open: Date.now() - t0 }),
         cdp = await page.createCDPSession(),
         profile = args.includes('--profile') && pass === 'cold';
       if (profile) await cdp.send('Profiler.enable');
+      if (args.includes('--warm')) {
+        // what the title does by itself for a person (main.js lookAhead), a frame at a time: how long it takes, and the longest it holds a frame up
+        r.warmUp = await page.evaluate(
+          () =>
+            new Promise((ok) => {
+              const a = performance.now(),
+                holds = [];
+              const turn = () => {
+                const b = performance.now(),
+                  done = window.__GAME_TEST__.lookAhead();
+                holds.push(Math.round(performance.now() - b));
+                if (done || b - a > 20000) ok({ all: Math.round(performance.now() - a), holds: holds.sort((x, y) => y - x).slice(0, 5) });
+                else requestAnimationFrame(turn);
+              };
+              turn();
+            }),
+        );
+      }
       for (const id of [...maps, maps[0]]) {
         if (profile) await cdp.send('Profiler.start');
         const m = await page.evaluate((mapId) => {
@@ -98,7 +126,10 @@ try {
 }
 if (args[0]) fs.writeFileSync(args[0], JSON.stringify(out, null, 1));
 for (const [pass, r] of Object.entries(out)) {
-  console.log(`${pass}: the site opens in ${r.open} ms`);
-  for (const [id, m] of Object.entries(r)) if (m.total) console.log(`  ${id}: ${m.total} ms = building ${m.build}, frames ${m.frames.join(' ')}`);
+  console.log(
+    `${pass}: the title shows at ${r.title} ms, everything is here at ${r.open} ms${r.warmUp ? `; the level ahead takes ${r.warmUp.all} ms behind the title, longest frames ${r.warmUp.holds.join(' ')}` : ''}`,
+  );
+  for (const [id, m] of Object.entries(r))
+    if (m.total) console.log(`  ${id}: ${m.total} ms = building ${m.build}, frames ${m.frames.join(' ')} (${m.programs} shaders)`);
 }
 process.exit(0);

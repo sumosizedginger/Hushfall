@@ -199,11 +199,14 @@ test('main.js: the frame is the guarded one and no longer ends with its own requ
 });
 test('starting a fresh level still enters play when the autosave write throws', () => {
   const main = read('src/game/main.js');
-  const body = main.slice(main.indexOf('function startLevel('), main.indexOf('function nextLevel('));
+  const body = main.slice(main.indexOf('function startLevel('), main.indexOf('function nextLevel(')),
+    told = body.slice(body.indexOf('function welcome('));
   assert.ok(body.includes("g.mode = 'playing'"), 'startLevel enters play');
   const guarded = /try\s*\{[\s\S]*?store\.write\('auto'[\s\S]*?\}\s*catch/.test(body) || /storeSave\(\s*store,\s*'auto'/.test(body);
   assert.equal(guarded, true, 'the level-start autosave can throw out of startLevel and skip play');
+  // the note is handed to welcome(), which runs when the loading page lifts: after the overlays were cleared, and it clears none itself
   const clearAt = body.indexOf('ui.clearOverlays()');
-  const noteAt = body.indexOf('if (saveNote) ui.toast(saveNote)');
+  const noteAt = body.search(/lift: \(\) => welcome\(map, atStart, \[note, saveNote\]\)/);
   assert.ok(clearAt >= 0 && noteAt > clearAt, 'the failure toast is raised after overlays are cleared, so the level start does not wipe it');
+  assert.ok(/for \(const n of notes\) if \(n\) ui\.toast\(n\)/.test(told) && !told.includes('clearOverlays'), 'welcome says the notes and wipes nothing');
 });

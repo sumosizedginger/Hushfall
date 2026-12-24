@@ -3,7 +3,8 @@
 // closets.
 import * as THREE from 'three';
 import { makeQuayTower } from './quaybell.js';
-import { mergeStatic } from './merge.js';
+import { mergeStatic, mergeSteps } from './merge.js';
+import { drain } from './steps.js';
 import { footprint, standingShadows } from './shadows.js';
 import { WALL_SKINS, FLOOR_SKINS, FX, SMASH, lookOf } from '../engine/defs.js';
 /* * floors whose pattern is drawn this many times smaller than one tile a cell (the Customs Hall's checkerboard read as squares a metre wide) */
@@ -19,7 +20,7 @@ import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
 import { customsDesk, customsShelf, hallColumn, makeHoist } from './props_customs.js';
 import { buildTrims } from './trims.js';
-import { WORKS, buildWorks, windowsOf } from './quayworks.js';
+import { WORKS, worksSteps, windowsOf } from './quayworks.js';
 import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
@@ -329,7 +330,9 @@ export function signArm(map, { x, z, yaw = 0 }) {
 }
 
 /** opts.lampBake false leaves the lamps out of the vertex colours (a test of the shading alone; a before / after picture) */
-export function buildLevel(map, tex, opts = {}) {
+export const buildLevel = (map, tex, opts) => drain(levelSteps(map, tex, opts));
+/** the same, a slice at a time (steps.js): the title and the ferry's ride build the level ahead while the picture goes on moving */
+export function* levelSteps(map, tex, opts = {}) {
   const S = map.cell,
     H = map.ceiling,
     group = new THREE.Group(),
@@ -424,6 +427,7 @@ export function buildLevel(map, tex, opts = {}) {
     for (let cx = 0; cx < map.w; cx++) {
       const k = map.kind(cx, cz),
         skin = map.skin(cx, cz);
+      if (cx % 16 === 0) yield;
       if (k === 'water' || k === 'void') continue; // one big water plane below covers all water cells; open sky has no floor at all
       if (k === 'wall') {
         const top = wallTop(cx, cz);
@@ -566,8 +570,10 @@ export function buildLevel(map, tex, opts = {}) {
     return [t, f?.tint ?? 0xffffff];
   };
   // the set pieces of a level that has them (quayworks.js), and its light worked out ahead of time (lightfield.js)
-  const works = opts.works === false ? null : buildWorks(map, T),
-    baked = works && opts.field !== false ? readField(tex['light_' + map.id], map) : null,
+  yield;
+  const works = opts.works === false ? null : yield* worksSteps(map, T);
+  yield;
+  const baked = works && opts.field !== false ? readField(tex['light_' + map.id], map) : null,
     swings = [],
     decor = map.smash ? new DecorList() : null, // what can be broken that the simulation does not know of (decor.js)
     sinkers = [], // the boats that can go down (sinking.js)
@@ -582,9 +588,15 @@ export function buildLevel(map, tex, opts = {}) {
     if (parent === group) lit.push({ geometry: mesh.geometry, surf }); // a moving floor is not baked: it is not where it was built
     return mesh;
   }; // look polish 2: every level surface varies in world space (surface.js)
-  for (const [c, q] of walls) mk(q, T(WALL_SKINS[c]));
+  yield;
+  for (const [c, q] of walls) {
+    yield;
+    mk(q, T(WALL_SKINS[c]));
+  }
   const wetSky = wetColours(map.atmosphere?.sky ?? 'dusk'); // what a puddle holds
+  yield;
   for (const [c, q] of floors) {
+    yield;
     const [t, tint] = skinTex(c);
     const outdoor = FLOOR_SKINS[c]?.kind === 'outdoor';
     mk(
@@ -598,9 +610,11 @@ export function buildLevel(map, tex, opts = {}) {
     );
   }
   // the inlays under the bays (ceilings.js INLAY)
+  yield;
   for (const [fam, q] of inlays) mk(q, tex[INLAY.tex[fam]] ?? T('floor_tile_a'), INLAY.tint[fam] ?? 0xc8c0b4, 0x000000, group, 'floor');
   // the courses of a large floor: its kerb and its joints, in the floor's own texture, darker (floorcourses.js)
   const courses = new Map();
+  yield;
   for (const r of floorCourses(map, (cx, cz) => inlayOf.has(cx + ',' + cz))) {
     const key = r.skin + '|' + r.part,
       p = [
@@ -616,23 +630,27 @@ export function buildLevel(map, tex, opts = {}) {
       p.map((v) => (r.part === 'panel' ? [v[2] / S, v[0] / S] : [v[0] / S, v[2] / S])),
     );
   }
+  yield;
   for (const [key, q] of courses) {
     const [c, part] = key.split('|'),
       [t, tint] = skinTex(c);
     mk(q, t, new THREE.Color(tint).multiplyScalar(COURSE.tint[part]), 0x000000, group, 'floor', FLOOR_SKINS[c]?.wet ? wetSky : null);
   }
+  yield;
   for (const [c, q] of risers) {
     const [t] = skinTex(c);
     mk(q, t, 0x9aa0a8, 0x080a0c, group, 'riser');
   }
   const ceilTex = tex.ceiling_a ?? T('floor_planks_a'); // look polish 2: ceilings have their own boards (they wore the floor's planks)
   // each family its own ceiling (ceilings.js); a texture the build lacks falls back to the old boards
+  yield;
   for (const [fam, q] of ceils) {
     const F = CEIL.families[fam] ?? CEIL.families.timber;
     mk(q, tex[F.tex] ?? ceilTex, tex[F.tex] ? F.tint : 0xa89888, 0x000000, group, 'ceil');
   }
   mk(ceilSteps, ceilTex, tex.ceiling_a ? 0x887a6e : 0x6a5e52, 0x000000, group, 'riser');
   // the bays: the lifted roof in the family's ceiling, its four sides solid below and above a band of light
+  yield;
   for (const b of bays) {
     const F = CEIL.families[b.family] ?? CEIL.families.timber,
       roof = new Quads(),
@@ -678,18 +696,21 @@ export function buildLevel(map, tex, opts = {}) {
   water.rotation.x = -Math.PI / 2;
   water.position.set((map.w * S) / 2, WATER_Y, (map.h * S) / 2);
   works?.sea(water.material); // (the bell's rings run over it)
+  yield;
   if (!map.hasVoid) group.add(water); // (a map with open sky has no sea under it:)
   // wading water and toxic residue: translucent overlays just above the floor (they share the sea texture; the view pulses the toxic one)
   const fxMats = {},
     // ownTex: the textures this level CLONED (a material's dispose never frees its map); `dispose` below frees exactly those, never the shared sea
     // texture
     ownTex = clones;
+  yield;
   if (!fxQuads.w.empty) {
     fxMats.w = new THREE.MeshBasicMaterial({ map: tex.water_dusk, color: 0x9ab8c8, transparent: true, opacity: 0.55, depthWrite: false });
     const m = new THREE.Mesh(fxQuads.w.geometry(), fxMats.w);
     m.renderOrder = 2;
     group.add(m);
   }
+  yield;
   for (const c of ['>', '<', '^', 'v'])
     if (!fxQuads[c].empty) {
       // a current is wading water that flows: its own copy of the sea texture, scrolled along its direction by the view (view.js), tinted greener
@@ -714,6 +735,7 @@ export function buildLevel(map, tex, opts = {}) {
       m2.renderOrder = 3;
       group.add(m2);
     }
+  yield;
   if (!fxQuads.x.empty) {
     fxMats.x = new THREE.MeshBasicMaterial({ map: tex.water_dusk, color: 0x3fffc0, transparent: true, opacity: 0.62, depthWrite: false });
     const m = new THREE.Mesh(fxQuads.x.geometry(), fxMats.x);
@@ -723,6 +745,7 @@ export function buildLevel(map, tex, opts = {}) {
 
   // the overhead structure of each ceiling family: timber beams, stone ribs, iron girders and pipes, the Vael's sagging ribs and cords, the cave's
   // teeth, the Gate builders' coffers (ceilings.js; drawn only, never lower than CEIL.clear over a floor)
+  yield;
   {
     const partTex = { beam: 'crate_wood_a' };
     for (const p of buildCeilingStructure(map, ceilFams, { ce, fl, S })) {
@@ -737,6 +760,7 @@ export function buildLevel(map, tex, opts = {}) {
 
   // look polish 2 and 3: skirting, cornices, plinths and copings, pilasters on long walls, door frames with their lamps, lever halos and lamp pools
   // (trims.js: drawn only, the sim never sees them)
+  yield;
   const trims = buildTrims(map, {
     busy: works?.busy,
     decor,
@@ -745,6 +769,7 @@ export function buildLevel(map, tex, opts = {}) {
     patch: (m, k) => patchSurface(m, k, S),
     skinNear: wallSkinNear,
   });
+  yield;
   for (const m of trims.meshes) {
     group.add(m);
     if (m.material.isMeshLambertMaterial) {
@@ -754,6 +779,7 @@ export function buildLevel(map, tex, opts = {}) {
   }
 
   // doors, closets and secret panels (dynamic meshes; the sim owns their open state)
+  yield;
   for (const d of map.doors.values()) {
     const fy = fl(d.cx, d.cz),
       span = ce(d.cx, d.cz) - fy,
@@ -775,6 +801,7 @@ export function buildLevel(map, tex, opts = {}) {
     group.add(m);
     doorViews.set(d.cx + ',' + d.cz, m);
   }
+  yield;
   for (const s of map.secrets) {
     // the wall it pretends to be, shaded like its neighbours, and the door in it (secretdoor.js)
     const [cx, cz] = s.panel,
@@ -800,6 +827,7 @@ export function buildLevel(map, tex, opts = {}) {
     }
   }
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
+  yield;
   for (const sw of map.switches) {
     const r = makeSwitchPanel();
     const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[sw.wallDir] || [0, -1];
@@ -852,7 +880,9 @@ export function buildLevel(map, tex, opts = {}) {
     });
   };
   let nth = 0; // (no two of the quay's own props are the same one)
+  yield;
   for (const p of map.props) {
+    yield;
     nth++;
     if (p.kind === 'chime' || p.kind === 'chimetree') continue; // drawn by GameView from the sim's own state (chimefx.js)
     // the Mirror Array's furniture is drawn by GameView from the sim's own state (beamfx.js)
@@ -1033,6 +1063,7 @@ export function buildLevel(map, tex, opts = {}) {
       stand(m, fy, pcx, pcz);
     }
   }
+  yield;
   if (works) {
     // the thing worth remembering in each room, and the wires it hangs on (quayworks.js adds them right after it)
     for (const H of decor ? (WORKS[map.id].heroes ?? []) : []) {
@@ -1067,6 +1098,7 @@ export function buildLevel(map, tex, opts = {}) {
     dressing.add(works.still);
     group.add(works.live);
   }
+  yield;
   if (standing.length && !baked) group.add(standingShadows(standing));
   // scenery: non-colliding landmarks, possibly far outside the playable grid
   let boats = 0,
@@ -1074,7 +1106,9 @@ export function buildLevel(map, tex, opts = {}) {
     beacon = null,
     quayBell = null,
     ship = null;
+  yield;
   for (const sc of map.scenery) {
+    yield;
     let m = null;
     if (sc.kind === 'tower' && sc.great) {
       m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas); // the bell that opens the pods (quaybell.js, podbell.js)
@@ -1158,14 +1192,20 @@ export function buildLevel(map, tex, opts = {}) {
     }
     dressing.add(m);
   }
+  yield;
   const counter = hangCounter(map); // the brass box at the ferry gate
+  yield;
   if (counter) group.add(counter.group);
+  yield;
   const tally = hangTally(map); // the counting board
+  yield;
   if (tally) group.add(tally.group);
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
+  yield;
   const skyline = skylinePlan(map);
+  yield;
   for (const p of skyline) dressing.add(makeSkylinePiece(p));
-  mergeStatic(dressing);
+  yield* mergeSteps(dressing);
   for (const e of map.exits) {
     // the gate is set flush against the nearest wall, facing into the room
     const r = makeExitGate(tex.door_hatch_a, H),
@@ -1203,6 +1243,7 @@ export function buildLevel(map, tex, opts = {}) {
   const ACCENT_DIM = { C2M30: { k: 0.4, reach: 9 } };
   // A8 accent lamps (accents.js): a lamp of the other temperature where a place had only one; drawn here, never in the sim's map, so routes are
   // untouched. A lamp hangs from a low roof; under the sky or a high roof it stands on a post.
+  yield;
   for (const a of ACCENTS[map.id] ?? []) {
     const [acx, acz] = a.at,
       ax = (acx + 0.5) * S,
@@ -1221,6 +1262,7 @@ export function buildLevel(map, tex, opts = {}) {
     group.add(r.light);
     lights.push(r.light);
   }
+  yield;
   if (!fxQuads.h.empty) {
     fxMats.h = new THREE.MeshBasicMaterial({ map: tex.floor_ember_a, transparent: true, opacity: 0.9, depthWrite: false });
     const m = new THREE.Mesh(fxQuads.h.geometry(), fxMats.h);
@@ -1250,16 +1292,21 @@ export function buildLevel(map, tex, opts = {}) {
     if (p.tint != null) mist.color.setHex(p.tint); // the Hive's beds bloom pink-amber, not spore-green
     return { bed, mist, tint: p.tint != null ? new THREE.Color(p.tint) : null };
   });
+  yield;
   {
     const gr = buildGrowth(map, tex);
     if (gr) group.add(gr);
   } // the Vael's growth, thick where it started
+  yield;
   const shafts = buildShafts(map, look); // lit air where a roofed room opens onto the sun (design/VISUAL_AWE_PLAN.md A5, shafts.js)
+  yield;
   if (shafts) group.add(shafts);
   // darkness and pools of light: every lamp of the map, baked once into the still surfaces (design/VISUAL_AWE_PLAN.md A2, lampbake.js)
   group.updateMatrixWorld(true);
+  yield;
   const lampBake = opts.lampBake === false || baked ? { lamps: 0, dimmed: false, verts: 0 } : bakeMeshes(lit, lights, map, look);
   const field = baked ? makeField(baked, swings.length) : null;
+  yield;
   if (field) {
     // every still surface reads the baked light; the materials of props are shared between levels, so each gets a copy of its own
     const own = new Map(),
@@ -1285,9 +1332,13 @@ export function buildLevel(map, tex, opts = {}) {
     for (const l of lights) if (l.userData.flicker !== 'pod' && !l.userData.live) l.decay = FIELD.baked; // it is in the picture: the level leaves it out
     ownTex.push(field);
   }
+  yield;
   const swing = works && swings.length ? makeSwing(map, swings, field) : null;
+  yield;
   if (swing) group.add(...swing.meshes);
+  yield;
   const podHeads = new PodHeads(podViews.values()); // who is in them, all in one go
+  yield;
   for (const m of podHeads.meshes) group.add(m);
   const dispose = () => {
     for (const t of ownTex) t.dispose();

@@ -18,6 +18,7 @@ import { dressKept } from './keptview.js';
 import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
+import { freeMaterial, freeTree, keep } from './free.js';
 import { updateQuayBell, lookUp } from './quaybell.js';
 import { makeHandLantern, makePickupOil, makePickupCrate } from './models_c2.js';
 import { makeFlareCannon, makeScattergun, makePickup, makeCrate, makeBarrel } from './models.js';
@@ -74,6 +75,9 @@ import { makeChimeView } from './chimefx.js';
 import { inVacuum } from '../engine/airlock.js';
 /** ?proof=0 draws a level without its set pieces and baked light, to compare */
 const PROOF = typeof location === 'undefined' || new URLSearchParams(location.search ?? '').get('proof') !== '0';
+const SEED = 99; // the view's own dice: only what is drawn
+/** how the game builds a level's mesh (levelmesh.js) */
+export const LEVEL_OPTS = PROOF ? {} : { works: false };
 
 // The ten creatures (look redesign L1, design/LOOK_BIBLE.md): models_choir.js, each in its own baked atlas `choir_<kind>`. The Tollbearer's graft
 // GROWS with the episode: an early graft (a small bell) in Episode 1, the great bell from Episode 2 on (render only; the hit volume is the same at
@@ -110,10 +114,6 @@ export function comfortFor({ reducedMotion = false, headBob = 'full', reduceFlas
   return reduceFlashes ? { ...c, hurt: Math.min(c.hurt, 0.35), muzzle: Math.min(c.muzzle, 0.25), boom: 0.35, flashMesh: false } : c;
 }
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const freeRig = (root) =>
-  root.traverse((o) => {
-    if (o.isMesh) o.geometry?.dispose();
-  }); // (geometry only: a rig's materials are cached and shared by its kind)
 /* * which builder draws a pickup (added the carbine, the rocket line-thrower, the tuning-fork and the chainsaw) */
 /**
  * the Root Bell's clapper hangs on a pendulum: its lean in the rig's own axes (the top of the bell tilts toward the pivot, away from the side it is
@@ -186,7 +186,8 @@ export const fallen = (e) => e.state === 'dead' && e.dead >= 1 && !(e.rb?.mode =
 const carried = (v, e) => Math.abs(e.x - v.frozenAt[0]) + Math.abs((e.y ?? 0) - v.frozenAt[1]) + Math.abs(e.z - v.frozenAt[2]) > 1e-3;
 
 export class GameView {
-  constructor(renderer, tex, map, world) {
+  /** `built`: the level's mesh, when it was built ahead (game/prebuild.js) */
+  constructor(renderer, tex, map, world, built = null) {
     this.renderer = renderer;
     this.tex = tex;
     this.map = map;
@@ -209,7 +210,7 @@ export class GameView {
     this.ambient = map.atmosphere.ambient ?? 1; // dark levels (Signal House) dim the general light: the lamps carry the scene
     this.post = new PostPass(renderer, tex.paper_grain, NEAR, FAR);
     this.setPlace(lookOf(map.atmosphere)); // the place's light and grade
-    const lvl = (this.lvl = buildLevel(map, tex, PROOF ? {} : { works: false }));
+    const lvl = (this.lvl = built ?? buildLevel(map, tex, LEVEL_OPTS));
     scene.add(lvl.group);
     this.sunShadow = setupSunShadow(renderer, sun, lvl.group, map); // design/VISUAL_AWE_PLAN.md A3: the sun casts under open sky
     this.creatureFx = map.entities.some(
@@ -303,6 +304,7 @@ export class GameView {
     this.tells = new Tells(scene);
     this.impacts = new ImpactFx(scene, () => this.rnd());
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
+    this.seed = SEED;
     this.smash = map.smash ? new SmashFx(lvl, WATER_Y, () => this.rnd()) : null; // crates and casks come apart into their boards
     this.smash?.sync(world);
     for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
@@ -419,7 +421,7 @@ export class GameView {
     this.projViews = new Map();
     this.debris = [];
     this.prev = { player: { x: 0, z: 0, yaw: 0, pitch: 0 }, enemies: new Map() };
-    this.seed = 99;
+    this.seed = SEED;
     this.debGeo = new THREE.TetrahedronGeometry(0.09);
     this.debMat = new THREE.MeshBasicMaterial({ color: 0xff8a30 });
     this.dustMat = new THREE.MeshBasicMaterial({ color: 0x9a8a72 });
@@ -487,10 +489,85 @@ export class GameView {
     this.shieldFlash = 0;
     this.ripples = []; // the boss's shield is bands of plates (shield.js), and a hit it absorbs sends a ring of sound out
     this.beforeStep(world);
+    for (const o of this.own()) keep(o);
+  }
+  /** the shapes and materials this view made for its short-lived things (sparks, bolts, tears): many wear them, `dispose` frees them all by itself */
+  own() {
+    return Object.values(this).filter((o) => o instanceof THREE.BufferGeometry || o instanceof THREE.Material);
   }
   rnd() {
     this.seed = (this.seed * 1664525 + 1013904223) >>> 0;
     return this.seed / 4294967296;
+  }
+  /** the level's shaders go to the driver together (post.js prepare); `ready` turns true when it has made them all */
+  askShaders() {
+    this.asked = true;
+    this.post.prepare(this.scene, this.cam, this.weaponScene, this.weaponCam).then(
+      () => (this.ready = true),
+      () => (this.ready = true),
+    );
+  }
+  /** everything a first frame does, short of drawing it: the shaders are asked for exactly as that frame will want them */
+  getReady(w, held = [], ask = true) {
+    this.asked = !ask;
+    const mine = this.wears();
+    // `held` = the last level's materials (dispose). One that both levels wear and that reads a level's own numbers (the wind, the bell) is made again
+    for (const m of held) if (mine.has(m) && Object.hasOwn(m, 'onBeforeCompile')) m.dispose();
+    this.quiet = true;
+    this.render(w, 1, 0);
+    this.quiet = false;
+    // ... and what only the last level wore goes now, not before: the shaders both levels use have not been made twice
+    if (held.length) for (const m of (this.wears(mine), held)) if (!mine.has(m)) freeMaterial(m);
+  }
+  /**
+   * the shaders a few at a time, for a view nobody is looking at yet (a level's worth at once keeps the card busy for two seconds, and the title with it).
+   * One call a frame; true when they are all made
+   */
+  askSlowly() {
+    this.toAsk ??= this.post.toPrepare(this.scene, this.cam, this.weaponScene, this.weaponCam);
+    this.waiting ??= 0;
+    const end = performance.now() + 4,
+      back = () => this.waiting--;
+    while (this.toAsk.length && this.waiting < 3 && performance.now() < end) {
+      this.waiting++;
+      Promise.resolve(this.post.prepareOne(this.toAsk.pop())).then(back, back);
+    }
+    return !this.toAsk.length && !this.waiting;
+  }
+  /**
+   * this view was made ahead of time with a stand-in world of the same map (main.js warmUp): `world` is the one that is played. What the stand-in's first
+   * picture left is right for a creature that stands where this world has it; every other one is made anew
+   */
+  take(world) {
+    this.world = world;
+    this.seed = SEED; // (what is broken already lies where it would have fallen)
+    this.smash?.sync(world);
+    this.seed = SEED;
+    for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
+    this.targetWeapon = this.prevWeapon = world.player.weapon;
+    const now = new Map(world.enemies.map((e) => [e.id, e]));
+    for (const [id, v] of this.enemyViews) if (!sameSleeper(v.first, now.get(id))) this.dropEnemy(id, v);
+    this.prev.enemies.clear();
+    this.eyeBase = null;
+    this.lastLook = null;
+    this._haze = this._hazeKey = null;
+    this.beforeStep(world);
+  }
+  dropEnemy(id, v) {
+    this.enemyViews.delete(id);
+    this.prev.enemies.delete(id);
+    for (const o of [v.root, v.frozen])
+      if (o) {
+        this.scene.remove(o);
+        freeTree(o);
+      }
+  }
+  /** every material something of this level wears */
+  wears(all = new Set()) {
+    const note = (o) => o.material && [o.material].flat().forEach((m) => all.add(m));
+    for (const s of [this.scene, this.weaponScene]) s.traverse(note);
+    for (const v of this.enemyViews.values()) v.root.traverse(note);
+    return all;
   }
   setSize(w, h, internalW) {
     this.renderer.setSize(w, h, false);
@@ -1014,7 +1091,7 @@ export class GameView {
       const k = variant + ':' + m.uuid;
       let n = cache.get(k);
       if (!n) {
-        n = m.clone();
+        n = keep(m.clone());
         n.color.multiply(tint);
         cache.set(k, n);
       }
@@ -1197,6 +1274,7 @@ export class GameView {
         markEntity(v.root, { hostile: !ENEMIES[e.kind].peaceful });
         this.scene.add(v.root);
         this.enemyViews.set(e.id, v);
+        v.first = sleeperOf(e);
       } // markEntity: enemies keep the classic ink (entityflag.js,)
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
@@ -1357,16 +1435,7 @@ export class GameView {
       }
     }
     this.tells.end();
-    for (const [id, v] of this.enemyViews)
-      if (!seen.has(id)) {
-        this.scene.remove(v.root);
-        if (v.frozen) this.scene.remove(v.frozen);
-        this.enemyViews.delete(id);
-        freeRig(v.root);
-        if (v.frozen) freeRig(v.frozen);
-        // H-L4: a creature the sim dropped (born corpses beyond the cap) frees its rig's geometry and materials; textures are the shared atlas and
-        // stay
-      }
+    for (const [id, v] of this.enemyViews) if (!seen.has(id)) this.dropEnemy(id, v); // (born corpses beyond the cap)
     {
       const discs = [],
         eye = this.cam.position,
@@ -1498,6 +1567,7 @@ export class GameView {
     for (const [id, v] of this.pickupViews)
       if (!seen.has(id)) {
         this.scene.remove(v);
+        freeTree(v);
         this.pickupViews.delete(id);
       }
     // projectiles
@@ -1561,6 +1631,7 @@ export class GameView {
     for (const [id, m] of this.projViews)
       if (!seen.has(id)) {
         this.scene.remove(m);
+        freeTree(m);
         this.projViews.delete(id);
       }
     seen.clear();
@@ -1582,6 +1653,7 @@ export class GameView {
     for (const [id, m] of this.shotViews)
       if (!seen.has(id)) {
         this.scene.remove(m);
+        freeTree(m);
         this.shotViews.delete(id);
       }
     // the tears in flight (a warm bead with a trailing drop) and the pools they leave (the spore bed's own painted overlay, amber, fading as they
@@ -1603,6 +1675,7 @@ export class GameView {
     for (const [id, m] of this.tearViews)
       if (!seen.has(id)) {
         this.scene.remove(m);
+        freeTree(m);
         this.tearViews.delete(id);
       }
     seen.clear();
@@ -1663,6 +1736,7 @@ export class GameView {
     for (const [id, g] of this.wardViews)
       if (!seen.has(id)) {
         this.scene.remove(g);
+        freeTree(g);
         this.wardViews.delete(id);
       }
     this.flareLight.intensity = lead ? 40 : 0;
@@ -1729,6 +1803,7 @@ export class GameView {
       for (const [id, v] of this.physViews)
         if (!live.has(id)) {
           this.scene.remove(v.g);
+          freeTree(v.g);
           this.physViews.delete(id);
         }
       const gv = p.grav,
@@ -2110,10 +2185,8 @@ export class GameView {
     // the counter-change (post.js) samples 16 taps round every level pixel: only on frames where a hostile can be on screen, and it is the first
     // thing the quality governor's effects rung drops (software GL measured 2026-11-28: about 1.5x the frame time with it on everywhere, so it is off there)
     this.post.uniforms.uSep.value = SEP_ON && !this.post.software && (this.fxLevel ?? 0) < 1 && hostileAhead(w, this.cam) ? 1 : 0;
-    if (!this.warm) {
-      this.warm = true;
-      this.post.prepare(this.scene, this.cam, this.weaponScene, this.weaponCam);
-    }
+    if (!this.asked) this.askShaders();
+    if (this.quiet) return;
     // look polish 1: the weapon into its own crisp target
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
   }
@@ -2305,66 +2378,28 @@ export class GameView {
     this.post.setGrade(look.grade);
     this.post.uniforms.uExposure.value = 2.2 * look.exposure * (this.brightness ?? 1);
   }
-  dispose() {
+  /** `held`: a list the scenery's materials are put in instead of being freed, so the next level keeps the shaders both use (takeOver) */
+  dispose(held = null) {
     this.impacts?.dispose();
-    const freeMeshes = (o) => {
-      if (o.isMesh) {
-        o.geometry?.dispose();
-        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => m?.dispose());
-      }
-    };
-    for (const s of [this.scene, this.weaponScene]) s.traverse(freeMeshes);
+    const opts = { whole: true, held };
+    for (const root of [this.scene, this.weaponScene]) freeTree(root, opts);
     // a sleeping creature's own rig is out of the scene, its frozen copy is not: free both
-    for (const v of this.enemyViews.values()) if (!v.root.parent) v.root.traverse(freeMeshes);
+    for (const v of this.enemyViews.values()) if (!v.root.parent) freeTree(v.root, opts);
     for (const v of this.burnViews.values()) v.dispose();
-    this.moteGeo.dispose();
-    this.moteMat.dispose();
-    this.emberMat.dispose();
-    this.frostMat.dispose();
-    this.sparkMat.dispose();
-    this.wardRingMat.dispose();
-    this.wardDiscMat.dispose();
-    this.tearGeo.dispose();
-    this.tearMat.dispose();
-    this.tearCoreGeo.dispose();
-    this.tearCoreMat.dispose();
-    this.poolGeo.dispose();
-    for (const m of this.poolViews.values()) m.material.dispose();
-    this.puffGeo.dispose();
-    this.puffMat.dispose();
-    this.woodMat.dispose();
-    this.shockGeo.dispose();
-    this.shockMat.dispose();
     for (const m of this.shockFree) m.material.dispose();
     this.tractor?.material.dispose();
-    this.popGeo?.dispose();
-    this.popMat?.dispose();
-    this.tells?.dispose();
-    this.debGeo.dispose();
-    this.debMat.dispose();
-    this.dustMat.dispose();
-    this.projGeo.dispose();
-    this.projMat.dispose();
-    this.shotGeo.dispose();
-    this.shotRing.dispose();
-    this.shotMat.dispose();
-    this.beamGeo.dispose();
-    this.beamMat.dispose();
-    this.ringGeo.dispose();
-    for (const m of this.pulseViews.values()) m.material.dispose();
-    for (const r of this.ripples) r.m.material.dispose();
     for (const m of this.tintCache?.values() ?? []) m.dispose();
+    for (const o of this.own()) o.dispose();
     this.post.dispose();
-    this.sun.dispose?.(); // (frees the sun's shadow map)
-    this.hiveView?.dispose();
-    this.creatureFx?.dispose();
-    // H-L1..L3: the textures a view owns (the scene sweep above frees only geometry and materials); the level's own flow clones too (round 1, Gemini
-    // 1)
-    for (const v of [this.tideView, this.chimeView, this.beamView, this.sweepView, this.lvl]) v?.dispose?.();
+    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.chimeView, this.beamView, this.sweepView, this.lvl]) v?.dispose?.();
     this.scene.clear();
     this.weaponScene.clear();
   }
 }
+
+/** what a creature's first picture depends on (GameView.take) */
+const sleeperOf = (e) => [e.kind, e.variant ?? '', e.state, e.x, e.y ?? 0, e.z, e.yaw, e.hp, e.kept ? (e.kept.gun ?? 'kept') : ''].join();
+const sameSleeper = (first, e) => !!e && e.state === 'idle' && first === sleeperOf(e);
 
 /** a living hostile within 48 m and not behind the eye (cheap and generous: a false yes only costs the 16 taps) */
 export function hostileAhead(w, cam) {

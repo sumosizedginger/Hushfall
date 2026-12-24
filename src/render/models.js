@@ -1,5 +1,6 @@
 // Code-authored low-poly 3D models. Every surface wears a p5.brush-painted UV atlas cell / texture.
 import * as THREE from 'three';
+import { keep } from './free.js';
 
 import { atlas } from './atlasuv.js';
 import { hitTint } from './hitflash.js';
@@ -20,13 +21,13 @@ const keyOf = (o) => {
 export function lam(params) {
   const k = 'L' + keyOf(params);
   let m = matCache.get(k);
-  if (!m) matCache.set(k, (m = new THREE.MeshLambertMaterial(params)));
+  if (!m) matCache.set(k, (m = keep(new THREE.MeshLambertMaterial(params))));
   return m;
 }
 export function bas(params) {
   const k = 'B' + keyOf(params);
   let m = matCache.get(k);
-  if (!m) matCache.set(k, (m = new THREE.MeshBasicMaterial(params)));
+  if (!m) matCache.set(k, (m = keep(new THREE.MeshBasicMaterial(params))));
   return m;
 }
 const ease = (t) => t * t * (3 - 2 * t);

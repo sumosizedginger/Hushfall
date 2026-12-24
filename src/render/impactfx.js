@@ -3,6 +3,7 @@
 // Chips and cases are one instanced mesh each, a fixed pool with no allocation per frame; the parts of a body share the rig's own geometry and
 // materials.
 import * as THREE from 'three';
+import { freeTree } from './free.js';
 import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP } from './feel.js';
 import { cellSolid } from '../engine/simcore.js';
 import { debrisFloor, spawnGround } from './debris.js';
@@ -309,9 +310,12 @@ export class ImpactFx {
       pool.mesh.material.dispose();
       pool.mesh.dispose();
     }
-    for (const p of this.parts) this.scene.remove(p.m);
+    // (drawn from the creatures' own shapes, which may have gone before them)
+    for (const o of [...this.parts.map((p) => p.m), ...this.bells.map((b) => b.g)]) {
+      this.scene.remove(o);
+      freeTree(o, { whole: true });
+    }
     this.parts.length = 0;
-    for (const b of this.bells) this.scene.remove(b.g);
     this.bells.length = 0;
   }
 }

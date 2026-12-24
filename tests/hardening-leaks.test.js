@@ -15,6 +15,7 @@ import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.
 import { loadMapFile } from '../src/engine/harness.js';
 import { trimCorpses } from '../src/engine/corpses.js';
 import { CORPSES, TICK } from '../src/engine/defs.js';
+import { shareTexture } from '../src/render/free.js';
 import { GameView } from '../src/render/view.js';
 import { texProxy, stubRenderer, canvasContext } from './stubs.js';
 import { ROOT, flatSource } from './helpers.js';
@@ -167,12 +168,12 @@ test('GameView.dispose() frees the textures the chime view and the tide view own
       vc = view(chime, wc);
     assert.ok(vc.chimeView, 'C2M14 has chimes');
     assert.equal(vc.chimeView.textures.length, 5);
-    const hits = [];
+    const hits = new Set(); // (the scene's sweep and the view's own list may both say it: once or twice is the same to the card)
     vc.chimeView.textures.forEach((t, i) => {
-      t.dispose = () => hits.push(i);
+      t.dispose = () => hits.add(i);
     });
     vc.dispose();
-    assert.deepEqual(hits.sort(), [0, 1, 2, 3, 4], 'all five glyph canvases were disposed');
+    assert.deepEqual([...hits].sort(), [0, 1, 2, 3, 4], 'all five glyph canvases were disposed');
 
     const tide = shipped('C2M28'),
       wt = createWorld(tide, { seed: 1, difficulty: 'normal' }),
@@ -183,9 +184,9 @@ test('GameView.dispose() frees the textures the chime view and the tide view own
     let own = 0,
       shared = 0;
     vt.tideView.tex.dispose = () => {
-      own++;
+      own = 1;
     };
-    const base = tex.water_dusk;
+    const base = shareTexture(tex.water_dusk);
     if (base)
       base.dispose = () => {
         shared++;
@@ -231,7 +232,7 @@ test('GameView.dispose() frees the flow textures the level mesh cloned for a map
       const map = shipped(id),
         w = createWorld(map, { seed: 1, difficulty: 'normal' }),
         tex = texProxy(),
-        base = tex.water_dusk,
+        base = shareTexture(tex.water_dusk), // (as textures.js says of every painting it loads)
         clone = base.clone.bind(base);
       let made = 0,
         freed = 0,
@@ -243,8 +244,10 @@ test('GameView.dispose() frees the flow textures the level mesh cloned for a map
         const c = clone();
         made++;
         const d = c.dispose.bind(c);
+        let gone = false;
         c.dispose = () => {
-          freed++;
+          if (!gone) freed++;
+          gone = true;
           d();
         };
         return c;

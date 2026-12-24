@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shareTexture } from './free.js';
 import { WALL_SKINS, FLOOR_SKINS } from '../engine/defs.js';
 import { CHOIR_KINDS, choirAtlasName } from './choir_cells.js';
 
@@ -26,7 +27,7 @@ export function loadTex(name, { repeat = true, srgb = true } = {}) {
         t.anisotropy = 4;
         if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
         if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-        resolve(t);
+        resolve(shareTexture(t));
       },
       undefined,
       () => reject(new Error('failed to load texture ' + name)),
@@ -95,7 +96,7 @@ function makeSeamlessUnsafe(t) {
   nt.colorSpace = t.colorSpace;
   nt.anisotropy = t.anisotropy;
   t.dispose();
-  return nt;
+  return shareTexture(nt);
 }
 
 /** a cosmetic fix must never take the game down: any canvas failure keeps the original sky (audit R10) */
@@ -107,11 +108,16 @@ function makeSeamless(t) {
   }
 }
 
+/** a picture, still packed: its bytes are opened by pixelsOf when a level needs them */
+const loadImage = (url) =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('failed to load ' + url));
+    img.src = url;
+  });
 /** a picture's bytes: { width, height, data } */
-async function loadPixels(url) {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
+function pixelsOf(img) {
   const c = document.createElement('canvas');
   c.width = img.width;
   c.height = img.height;
@@ -120,41 +126,54 @@ async function loadPixels(url) {
   return g.getImageData(0, 0, img.width, img.height);
 }
 
+/** make(value) runs the first time somebody asks for out[name], not while the site is opening */
+const whenAsked = (out, name, make) =>
+  Object.defineProperty(out, name, {
+    enumerable: true,
+    configurable: true,
+    get() {
+      const value = make();
+      Object.defineProperty(out, name, { value, enumerable: true, configurable: true, writable: true });
+      return value;
+    },
+  });
+
 export async function loadAll() {
-  const out = {};
-  await Promise.all(
-    NAMES.map(async (n) => {
+  const out = {},
+    // a cosmetic layer must never take the game down: a build without the baked file goes on without it, and says so
+    optional = (name, note, other) =>
+      loadTex(name, { repeat: false }).then(
+        (t) => ((t.needsUpdate = true), (out[name] = t)),
+        () => {
+          console.warn(`${name} is not baked: ${note}`);
+          out[name] = other;
+        },
+      ),
+    clear = () => new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+  await Promise.all([
+    ...NAMES.map(async (n) => {
       out[n] = await loadTex(n, { repeat: !ATLASES.has(n) && n !== 'ui_title_art' && n !== 'door_hatch_a' });
     }),
-  );
-  // the marks' atlas: a cosmetic layer must never take the game down, so a build without the baked file draws no marks (and says so) rather than
-  // failing to start
-  out.decals_atlas = await loadTex('decals_atlas', { repeat: false }).catch(() => {
-    console.warn('decals_atlas is not baked: no marks will be drawn');
-    return new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
-  });
-  out.decals_atlas.needsUpdate = true;
-  out.decals_floor_atlas = await loadTex('decals_floor_atlas', { repeat: false }).catch(() => {
-    console.warn('decals_floor_atlas is not baked: the floors carry no marks');
-    return new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
-  }); // the marks floors carry before anyone fights on them (floorscatter.js)
-  out.decals_floor_atlas.needsUpdate = true;
-  out.guns_atlas = await loadTex('guns_atlas', { repeat: false }).catch(() => {
-    console.warn('guns_atlas is not baked: the guns use the old weapon atlas');
-    return out.flarecannon_atlas;
-  }); // the guns' own materials
-  // the baked light of the levels that have it (lightfield.js): read as plain numbers, drawn without it if anything goes wrong
-  await Promise.all(
-    Object.keys(URL_BY_NAME)
+    optional('decals_atlas', 'no marks will be drawn', clear()),
+    optional('decals_floor_atlas', 'the floors carry no marks', clear()), // the marks floors carry before anyone fights on them (floorscatter.js)
+    optional('guns_atlas', 'the guns use the old weapon atlas', null), // the guns' own materials
+    loadTex('paper_grain', { srgb: false }).then((t) => (out.paper_grain = t)),
+    // the baked light of the levels that have it (lightfield.js): read as plain numbers when its level is built (13 MB a level once opened, so it is not
+    // kept), and the level is drawn without it if anything goes wrong
+    ...Object.keys(URL_BY_NAME)
       .filter((n) => n.startsWith('light_'))
       .map(async (n) => {
-        out[n] = await loadPixels(URL_BY_NAME[n]).catch((e) => (console.warn(n + ': no baked light', e), null));
+        const img = await loadImage(URL_BY_NAME[n]).catch((e) => (console.warn(n + ': no baked light', e), null));
+        Object.defineProperty(out, n, { enumerable: true, get: () => img && pixelsOf(img) });
       }),
-  );
-  for (const n of SKIES) out[n] = makeSeamless(out[n]); // every painted sky
+  ]);
+  out.guns_atlas ??= out.flarecannon_atlas;
+  for (const n of SKIES) {
+    const painted = out[n];
+    whenAsked(out, n, () => makeSeamless(painted)); // every painted sky, sewn when a level first stands under it
+  }
   // the wainscot is at the bottom of the tile and plain plaster above it: it must not repeat up a tall wall
   out.wall_plaster_a.wrapT = THREE.ClampToEdgeWrapping;
-  out.paper_grain = await loadTex('paper_grain', { srgb: false });
   out.paper_grain.magFilter = out.paper_grain.minFilter = THREE.LinearFilter;
   out.paper_grain.generateMipmaps = false;
   return out;

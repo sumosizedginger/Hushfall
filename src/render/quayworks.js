@@ -3,6 +3,7 @@
 // lies against a wall, or stands on a roof, so the simulation, its collisions, sight lines and shots never see any of it.
 // One table a level (WORKS); a level without one is drawn as before. Units: cells for a window's wall, metres for the rest.
 import * as THREE from 'three';
+import { drain } from './steps.js';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
@@ -635,7 +636,9 @@ const SWAY = `
  * build the set pieces of a map: { still (a group for the level's merge), live (a group that is not merged), windows, update(time, still), busy (the wall
  * cells that are taken) }, or null when the map has none
  */
-export function buildWorks(map, T, { fade = true } = {}) {
+export const buildWorks = (map, T, opts) => drain(worksSteps(map, T, opts));
+/** the same, a slice at a time (steps.js) */
+export function* worksSteps(map, T, { fade = true } = {}) {
   const W = WORKS[map.id];
   if (!W) return null;
   const still = new THREE.Group(),
@@ -668,7 +671,8 @@ export function buildWorks(map, T, { fade = true } = {}) {
   }
   const loose = []; // where dust sits on the timbers, and falls when the bell shakes them
   const glazing = [];
-  windows.forEach((w, nth) => {
+  for (const [nth, w] of windows.entries()) {
+    yield;
     const g = new THREE.Group(),
       F = WINDOW.frame,
       P = WINDOW.proud;
@@ -700,8 +704,9 @@ export function buildWorks(map, T, { fade = true } = {}) {
     }
     barred(g, inner);
     still.add(g);
-  });
+  }
   for (const B of W.braces) {
+    yield;
     const dx = B.to[0] - B.at[0],
       dz = B.to[1] - B.at[1],
       L = Math.hypot(dx, dz),
@@ -722,11 +727,13 @@ export function buildWorks(map, T, { fade = true } = {}) {
     return map.kind(cx, cz) === 'wall' ? 0 : map.ceilingAt(cx, cz);
   };
   for (const R of W.roofs) {
+    yield;
     const [x0, z0, x1, z1] = R.box.map((v) => Math.floor(v / map.cell));
     const under = [];
     if (R.loft) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (map.kind(x, z) === 'floor') under.push(map.ceilingAt(x, z));
     still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), Math.min(R.y, Math.max(0, ...under) || R.y), way));
   }
+  yield;
   if (W.ground)
     still.add(
       quayGround({ crate_wood_a: T('crate_wood_a') }, W.ground, (x, z) => {
@@ -735,6 +742,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
       }),
     );
   const deep = (x, z) => (map.solid?.(x, z) || map.kind(x, z) === 'wall' ? null : map.floor(x, z));
+  yield;
   if (W.dock) {
     const cells = [],
       [x0, z0, x1, z1] = W.dock,
@@ -742,11 +750,13 @@ export function buildWorks(map, T, { fade = true } = {}) {
     for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) if (map.floor(x, z) > 0.1 && !cargo.has([x, z].join())) cells.push([x, z]);
     still.add(quayDock({}, cells, deep, map.cell));
   }
+  yield;
   if (W.stack)
     still.add(
       quayStack({ crate_wood_a: T('crate_wood_a') }, W.stack, (x, z) => (map.solid?.(x, z) || map.kind(x, z) === 'wall' ? null : map.floor(x, z)), map.cell),
     );
   for (const H of W.heroes) {
+    yield;
     const m = H.kind === 'ship' ? ship() : H.kind === 'whale' ? whale(H.len) : clock(M, H.r);
     m.position.set(...H.at);
     m.rotation.y = H.yaw;
@@ -757,7 +767,9 @@ export function buildWorks(map, T, { fade = true } = {}) {
         still.add(beam(c.toArray(), [c.x, map.ceilingAt(Math.floor(c.x / map.cell), Math.floor(c.z / map.cell)) + 0.9, c.z], 0.014, M.dark));
       }
   }
+  yield;
   if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
+  yield;
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {
     const o = coil(L, i);
@@ -769,6 +781,7 @@ export function buildWorks(map, T, { fade = true } = {}) {
   // bunting: a cord that sags and small flags that blow in the wind
   const flags = [];
   for (const [a, b] of W.bunting) {
+    yield;
     const at = (u) => new THREE.Vector3(...a).lerp(new THREE.Vector3(...b), u).add(new THREE.Vector3(0, -Math.sin(Math.PI * u) * 0.3, 0)),
       n = Math.round(at(0).distanceTo(at(1)) / 0.62);
     for (let i = 0; i < n; i++) {

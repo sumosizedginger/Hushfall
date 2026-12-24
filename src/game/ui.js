@@ -529,6 +529,7 @@ export class UI {
       for (const id of ['btn-obs-agree']) $(id).classList.toggle('hidden', ask);
       $(ask ? 'btn-obs-yes' : 'btn-obs-agree').focus();
     }
+    if (name === 'loading') $('loading-name').textContent = data.name ?? '';
     if (name === 'title') {
       $('btn-continue').style.display = data.canContinue ? '' : 'none';
       $('btn-continue').textContent = (data.canContinue && this.h.continueLabel?.()) || 'Continue';

@@ -16,8 +16,7 @@ export const KEEP = Object.freeze({ dark: 0.3, lit: 0.95, from: 0.25, to: 2.6 })
 export const AIR = Object.freeze({ least: [0.17, 0.16, 0.27], sun: 4.4, sky: [0.5, 0.56, 0.95] });
 /** the ceiling lamps: the shade's edge (cosines from its axis), what leaks past it, how far the light is softened near the bulb, the swing */
 export const SWING = Object.freeze({
-  max: 16, // (a level's shader is built for the lamps it has, eight at least)
-  few: 8,
+  max: 16, // (every level's shader has room for them all and counts to uSwN, the lamps it has: one shader for all levels, made once)
   blocks: 3,
   edge: [0.42, 0.56],
   spill: 0.24,
@@ -136,12 +135,13 @@ function blocked(p, v, [x, z, r, top]) {
 }
 
 const g = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
-export const fieldParsGLSL = (floor, max = SWING.few) => /* glsl */ `
+export const fieldParsGLSL = (floor, max = SWING.max) => /* glsl */ `
 varying vec3 vLfW;
 uniform sampler3D tLfLight, tLfSide;
 uniform sampler2D tLfFloor;
 uniform vec3 uLfSize;
 uniform float uLfK;
+uniform int uSwN;
 uniform vec4 uSwP[${max}], uSwBox[${max}], uSwBlock[${max * SWING.blocks}];
 uniform vec3 uSwAxis[${max}], uSwColor[${max}];
 vec3 lfTotal;
@@ -174,6 +174,7 @@ void lfRead() {
   }
   lfTotal *= ${g(FIELD.max)};
   for (int i = 0; i < ${max}; i++) {
+    if (i >= uSwN) break;
     vec4 b = uSwBox[i];
     if (uSwP[i].w <= 0.0 || vLfW.x < b.x || vLfW.z < b.y || vLfW.x > b.z || vLfW.z > b.w) continue;
     vec3 v = uSwP[i].xyz - vLfW;
@@ -212,7 +213,7 @@ export function fieldLightsGLSL(chunk = THREE.ShaderChunk.lights_fragment_begin)
 
 /** what the level's materials share: the textures and the lamps' uniforms */
 export function makeField(F, lamps = 0) {
-  const max = Math.min(SWING.max, Math.max(SWING.few, lamps));
+  const max = SWING.max;
   const vol = (data) => {
     const t = new THREE.Data3DTexture(data, F.nx, F.ny, F.nz);
     t.format = THREE.RGBAFormat;
@@ -232,6 +233,7 @@ export function makeField(F, lamps = 0) {
     tLfFloor: { value: floor },
     uLfSize: { value: new THREE.Vector3(F.w, F.h, F.d) },
     uLfK: { value: 1 },
+    uSwN: { value: Math.min(max, lamps) },
     uSwP: { value: v4(max) },
     uSwBox: { value: v4(max) },
     uSwBlock: { value: v4(max * SWING.blocks) },
@@ -280,7 +282,7 @@ export function makeField(F, lamps = 0) {
     });
     uniforms.tLfLight.value.needsUpdate = uniforms.tLfFloor.value.needsUpdate = true;
   };
-  return { F, max, uniforms, dim, dispose: () => [uniforms.tLfLight, uniforms.tLfSide, uniforms.tLfFloor].forEach((t) => t.value.dispose()) };
+  return { F, uniforms, dim, dispose: () => [uniforms.tLfLight, uniforms.tLfSide, uniforms.tLfFloor].forEach((t) => t.value.dispose()) };
 }
 
 /** a Lambert material of the level reads the field (after whatever onBeforeCompile it already has) */
@@ -294,11 +296,11 @@ export function patchField(mat, field, floor = false) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vLfW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvLfW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${fieldParsGLSL(floor, field.max)}`)
+      .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>\n${fieldParsGLSL(floor)}`)
       .replace('#include <color_fragment>', `${keepGLSL}#include <color_fragment>`)
       .replace('#include <lights_fragment_begin>', fieldLightsGLSL());
   };
-  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|field' + (floor ? '-floor' : '') + (field.max ?? '');
+  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|field' + (floor ? '-floor' : '');
   mat.userData.field = true;
   return mat;
 }

@@ -322,19 +322,48 @@ export class PostPass {
   /**
    * hand every shader of the level to the graphics driver at once, before the first frame. Left to that frame, each is asked for and waited for by itself
    * (5 s on Marrow Quay the first time a browser sees it); asked for together, the driver works on all of them side by side. (The targets are bound because
-   * three.js builds a different shader for a different target)
+   * three.js builds a different shader for a different target.) Resolves when the driver has them all
    */
   prepare(scene, cam, weaponScene, weaponCam) {
-    const r = this.renderer;
-    if (!r.compile) return;
+    const r = this.renderer,
+      passes = [
+        [this.rt, scene, cam],
+        [this.wrt, weaponScene, weaponCam],
+        [null, this.scene, this.cam],
+      ];
+    return Promise.all(
+      passes.map(([target, s, c]) => {
+        r.setRenderTarget(target);
+        return r.compileAsync?.(s, c);
+      }),
+    );
+  }
+  /** the same as a list of single things, one for each material: [target, thing, camera, scene] for `prepareOne` */
+  toPrepare(scene, cam, weaponScene, weaponCam) {
+    const seen = new Set(),
+      list = [];
     for (const [target, s, c] of [
       [this.rt, scene, cam],
       [this.wrt, weaponScene, weaponCam],
       [null, this.scene, this.cam],
-    ]) {
-      r.setRenderTarget(target);
-      r.compile(s, c);
-    }
+    ])
+      s.traverse((o) => {
+        const key = o.material && [o.material].flat().map((m) => m.uuid) + (o.isInstancedMesh ? 'i' : '');
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        list.push([target, o, c, s]);
+      });
+    return list;
+  }
+  prepareOne([target, o, cam, scene]) {
+    const r = this.renderer,
+      { children } = o;
+    r.setRenderTarget(target);
+    o.children = []; // (three looks through a thing's children too: they have their own place in the list)
+    const done = r.compileAsync?.(o, cam, scene);
+    o.children = children;
+    r.setRenderTarget(null);
+    return done;
   }
   /**
    * draw = () => renders the world into the bound render target; drawWeapon (or null in a story scene) renders the held weapon into its own clear

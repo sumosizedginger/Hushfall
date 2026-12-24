@@ -12,6 +12,9 @@ export function makeShellState({ storage, settings, firstMap }) {
     mode: 'title', // title | playing | paused | dying | dead | ending | complete | epilogue | cinematic | photo
     world: null,
     view: null,
+    spare: null, // the level the title warmed up behind itself (main.js warmUp): its shaders are made, and kept until a level has its own
+    curtain: null, // the loading page is up over a level that is built but not yet drawn: { at, drawn, lift }
+    beginning: false, // a way into a level has been pressed and is waiting for the loading page to show
     loop: null,
     mapId: firstMap,
     nextId: undefined,

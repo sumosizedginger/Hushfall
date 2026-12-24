@@ -2,9 +2,12 @@
 // Only for things that never move (level props, scenery). Dynamic objects (doors, enemies, pickups) are left alone.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { drain } from './steps.js';
 
 /** Replace every mesh under `root` with merged meshes (world-space geometry, one per material). Lights and non-meshes are untouched. */
-export function mergeStatic(root, { disposeSources = true, cull = false } = {}) {
+export const mergeStatic = (root, opts) => drain(mergeSteps(root, opts));
+/** the same, a slice at a time (steps.js) */
+export function* mergeSteps(root, { disposeSources = true, cull = false } = {}) {
   root.updateMatrixWorld(true);
   const buckets = new Map(),
     meshes = [];
@@ -12,6 +15,7 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     if (o.isMesh && !Array.isArray(o.material) && !o.userData.keep) meshes.push(o);
   }); // userData.keep = animated by the view; leave it alone
   for (const m of meshes) {
+    yield;
     const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     g.applyMatrix4(m.matrixWorld);
     for (const k of Object.keys(g.attributes))
@@ -21,7 +25,8 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
     let b = buckets.get(key);
     if (!b) buckets.set(key, (b = { material: m.material, dressing: !!m.userData.dressing, geoms: [], parts: [], count: 0 }));
     // what the simulation can break (smash.js) stays findable in the merged mesh, board by board (smashfx.js)
-    if (m.userData.prop != null) b.parts.push({ prop: m.userData.prop, start: b.count, count: g.attributes.position.count, ...(m.userData.shards ? { shards: true } : {}) });
+    if (m.userData.prop != null)
+      b.parts.push({ prop: m.userData.prop, start: b.count, count: g.attributes.position.count, ...(m.userData.shards ? { shards: true } : {}) });
     b.count += g.attributes.position.count;
     b.geoms.push(g);
   }
@@ -31,6 +36,7 @@ export function mergeStatic(root, { disposeSources = true, cull = false } = {}) 
   }
   const out = [];
   for (const { material, dressing, geoms, parts } of buckets.values()) {
+    yield;
     const merged = mergeGeometries(geoms, false);
     geoms.forEach((g) => g.dispose());
     if (!merged) continue;

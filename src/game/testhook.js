@@ -140,8 +140,10 @@ export function installTestHook(app) {
       // and made the browser's state hash differ from the node sim's on every later Campaign Two map
       app.startLevel({ difficulty, seed, ...(mapId ? { mapId } : {}) });
       g.manual = !realtime;
+      if (g.manual) app.curtain(); // a scripted run is in the level now, not after the loading page
       return snap();
     },
+    lookAhead: () => app.lookAhead(true) ?? false, // one frame's worth of the level ahead (main.js); true when it is all there
     realtime(on) {
       g.manual = !on;
     },
