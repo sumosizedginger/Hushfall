@@ -1,6 +1,7 @@
 // HOW BAD IS IT: a fight's level from what the world says, for the score to follow. Pure: it reads the
 // world and keeps its own small memory; it never writes the world.
-//   0 calm · 1 noticed (something is after you, far off or alone) · 2 fighting · 3 overwhelmed (many, something big, or you are badly hurt)
+//   0 calm · 1 noticed (something is after you, far off or alone) · 2 fighting · 3 the crescendo (many, something big, or you are badly hurt, or
+//   you are mowing them down. On Easy a head count alone never got there: tests/crescendo.test.js)
 // Only creatures ALREADY after you count, so the music never warns of an ambush ahead. Up at once; down only after the danger has
 // stayed under the lower line for HOLD seconds, so a creature stepping out of view does not make the music flicker.
 import { ENEMIES } from '../engine/defs.js';
@@ -18,6 +19,8 @@ export const INTENSITY = {
   hurtWindow: 5,
   hurtPer: 25,
   hurtCap: 1.5, // damage taken in the last 5 s adds (damage / 25), at most 1.5
+  kill: [8, 0.8, 1.6], // each kill of the last 8 s adds 0.8, at most 1.6 (only while something is still after you)
+  hold3: 5, // the crescendo stays at least this long once it has come, while anything is after you
   low: [35, 0.8],
   veryLow: [20, 1.5], // hit points under 35 add 0.8, under 20 add 1.5 (only while something is after you)
 };
@@ -68,6 +71,9 @@ export class IntensityTracker {
     this.level = 0;
     this.below = 0;
     this.hurts = [];
+    this.kills = [];
+    this.seen = null; // the world's kill count at the last look
+    this.top = 0; // seconds of this crescendo so far
     this.clock = 0;
     this.danger = { score: 0, engaged: 0, boss: false };
   }
@@ -75,9 +81,23 @@ export class IntensityTracker {
     this.level = 0;
     this.below = 0;
     this.hurts.length = 0;
+    this.kills.length = 0;
+    this.seen = null;
+    this.top = 0;
   }
   hurt(amount) {
     if (Number.isFinite(amount) && amount > 0) this.hurts.push([this.clock, amount]);
+  }
+  /** what the fight has built up: what has dropped lately */
+  _momentum(world, d) {
+    const n = world?.stats?.kills,
+      I = INTENSITY;
+    if (Number.isFinite(n)) {
+      for (let i = this.seen ?? n; i < n; i++) this.kills.push(this.clock);
+      this.seen = n;
+    }
+    while (this.kills.length && this.kills[0] < this.clock - I.kill[0]) this.kills.shift();
+    if (d.engaged > 0 && d.score >= I.line2) d.score += Math.min(I.kill[2], this.kills.length * I.kill[1]);
   }
   /** advance by `dt` seconds; returns the level */
   update(world, dt) {
@@ -87,7 +107,10 @@ export class IntensityTracker {
     if (world && world.status !== undefined && world.status !== 'playing') return this.level;
     const recent = this.hurts.reduce((s, h) => s + h[1], 0),
       d = (this.danger = dangerOf(world, recent)),
-      want = levelFor(d);
+      step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
+    this._momentum(world, d);
+    const want = levelFor(d);
+    this.top = this.level === 3 ? this.top + step : 0;
     if (want >= this.level) {
       this.level = want;
       this.below = 0;
@@ -95,7 +118,8 @@ export class IntensityTracker {
     }
     // level 1 drops to 0 only when nothing is after you any more
     const line = this.level === 3 ? INTENSITY.line3 : this.level === 2 ? INTENSITY.line2 : 0;
-    const under = this.level === 1 ? d.engaged === 0 : !d.boss && d.score < line * INTENSITY.down;
+    const spent = this.level < 3 || d.engaged === 0 || this.top >= INTENSITY.hold3,
+      under = this.level === 1 ? d.engaged === 0 : spent && !d.boss && d.score < line * INTENSITY.down;
     this.below = under ? this.below + (Number.isFinite(dt) ? dt : 0) : 0;
     if (this.below >= INTENSITY.hold) {
       this.level = d.engaged === 0 ? 0 : Math.max(want, this.level - 1);

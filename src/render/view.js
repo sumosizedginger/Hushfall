@@ -181,6 +181,8 @@ function lyingOval(body, y) {
 
 /** a body that has finished moving and may be frozen; the Root Bell is still being drawn up its chain for 3.5 s after it dies (rootbell.js) */
 export const fallen = (e) => e.state === 'dead' && e.dead >= 1 && !(e.rb?.mode === 'rise' && e.rb.rt < 3.5);
+/** a frozen body whose floor has taken it somewhere else since (a lift, the ferry under way): it must be drawn live again */
+const carried = (v, e) => Math.abs(e.x - v.frozenAt[0]) + Math.abs((e.y ?? 0) - v.frozenAt[1]) + Math.abs(e.z - v.frozenAt[2]) > 1e-3;
 
 export class GameView {
   constructor(renderer, tex, map, world) {
@@ -1195,7 +1197,7 @@ export class GameView {
       } // markEntity: enemies keep the classic ink (entityflag.js,)
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
-      if (v.frozen && ((e.state === 'idle' && !gaze) || fallen(e)) && Math.abs((e.y ?? 0) - v.frozenY) <= 1e-3) continue;
+      if (v.frozen && ((e.state === 'idle' && !gaze) || fallen(e)) && !carried(v, e)) continue;
       const s = this.prev.enemies.get(e.id) || e;
       // WORLD placement: the view owns v.root (x, z, yaw, and y = the sim's ground for this actor). v.pose() animates inside v.rig and must never
       // write the root (ground-contract.js)
@@ -1317,7 +1319,7 @@ export class GameView {
       // A sleeper on a MOVING floor is not frozen: the merge bakes the world height, so a floor that keeps moving would leave it buried or hovering.
       // It freezes once its ground is steady.
       // a body that has finished falling is as still as a sleeper, so it is frozen the same way (it stays; a Sexton that raises it thaws it)
-      const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) < 1e-4,
+      const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) + Math.abs(e.x - s.x) + Math.abs(e.z - s.z) < 1e-4,
         still = (e.state === 'idle' && !gaze && !e.job) || fallen(e);
       if (v.gibbed) {
         v.root.visible = false;
@@ -1340,10 +1342,10 @@ export class GameView {
           o.matrixAutoUpdate = false;
         });
         v.frozen = f;
-        v.frozenY = e.y ?? 0;
+        v.frozenAt = [e.x, e.y ?? 0, e.z];
         v.root.visible = false;
         this.scene.remove(v.root);
-      } else if (v.frozen && (!still || Math.abs((e.y ?? 0) - v.frozenY) > 1e-3)) {
+      } else if (v.frozen && (!still || carried(v, e))) {
         this.scene.remove(v.frozen);
         v.frozen.traverse((o) => o.isMesh && o.geometry.dispose());
         v.frozen = null;

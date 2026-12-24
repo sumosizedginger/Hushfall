@@ -811,6 +811,13 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-101 · The owner's evening play, 2026-12-23 (seven F9 reports, two full runs on Easy) · PARTLY FIXED
+**Runs:** Marrow Quay 237 s, 26 kills, 74 damage, lowest health 38, 7 rings. Customs Hall 239 s, 41 kills, 21 damage, lowest health 86, no bell.
+- FIXED: "I don't think I ever hit crescendo". On Easy nobody could on these two levels (robot: 0 of 8 runs). Kills now build the fight up (`src/audio/intensity.js`, `tests/crescendo.test.js`).
+- FIXED: "Mobs were going through the ferry floor". A fallen body was drawn frozen in the world while the deck sailed on, up to 36.8 m off (`tests/castoff-bodies.test.js`).
+- OPEN, Marrow Quay from the top of the cargo: "holes in the walls" at two spots (a gap between wall top and roof), "No roof?" (the missing slates read as a mistake), "Deepest window EVER" (a shot-out window is a two-metre tunnel). Cells [32,12] to [32,15].
+- OPEN, Customs Hall: the hanging pods face away and are neither seen nor frightening; no creature is in a pod and no bell frees them (they come out of eleven old closets). "Level 2 needs A LOT of work to get up to Marrow Quay, you gotta tell me your plan."
+
 ## PT-100 · C1E1M02 Customs Hall version 5 · OPEN (awaiting the owner's play)
 **What to try, on Easy:** climb the cargo in the yard; shoot down the crane's load and the hoist's load; read the board over the brass door, walk through doors, kill something, read it again; climb the seized goods in the east; stand on the rostrum in a fight. **Unsure:** Normal is no harder than Easy here yet; whether the music changes at the right moments; the frame rate on a slower computer.
 

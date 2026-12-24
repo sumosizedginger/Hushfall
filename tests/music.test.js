@@ -240,10 +240,10 @@ test("the fight's level: what is after you, how close, how dangerous, how hurt y
         ['tollbearer', 7],
         ['gaunt', 8],
       ]),
-      1,
+      INTENSITY.hold3 + INTENSITY.hold,
     ),
     2,
-    'then one level down',
+    'the crescendo has had its time (hold3), then one level down',
   );
   assert.equal(run(tr, world([]), INTENSITY.hold + 0.2), 0, 'the room is clear: straight to calm');
   const dead = new IntensityTracker();
