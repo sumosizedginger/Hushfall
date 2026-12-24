@@ -26,7 +26,7 @@ export const CUSTOMS = {
     { box: [95.6, 29, 126.4, 42.4], y: 7.5, loft: true, low: 7.2, walls: 'nes', rise: 2.6, axis: 'x' },
     { box: [6, 53, 32, 75.9], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
     { box: [32.4, 64, 43.9, 94.6], y: 4.6, rise: 2.6, axis: 'z' },
-    { box: [44.2, 57.6, 102.4, 98.8], y: 10.3, walls: 'es', rise: 5.4, axis: 'x', chimney: [60, 66] },
+    { box: [44.2, 57.6, 102.4, 98.8], y: 14.7, walls: 'nes', rise: 5.8, axis: 'x', chimney: [60, 66] },
     // the seized goods, the servants' passage
     { box: [100.1, 62.1, 108.4, 70.4], y: 4.3, rise: 2, axis: 'z', over: 0.05, walls: 'es' },
     { box: [39.6, 93.9, 44.1, 102.4], y: 4.25, rise: 1.2, axis: 'z', over: 0.2 },
@@ -37,21 +37,25 @@ export const CUSTOMS = {
     z0: 58,
     z1: 98.4,
     y0: 3.4,
-    y1: 10.2,
-    windows: [63, 67, 71, 75, 79, 83, 91, 95],
-    sill: 5.1,
-    tall: 2.9,
+    y1: 14.6,
+    windows: [63, 67, 71, 75, 79, 83, 87, 91, 95],
+    rows: [
+      [5.1, 2.9],
+      [10.9, 2.5],
+    ],
     name: 'CUSTOMS HOUSE',
-    ridge: [51, 15.2, 78.2],
+    nameY: 9.55,
+    clock: 17.1,
+    ridge: [51, 20, 78.2],
   },
   life: {
     perches: [
       [12, 9.05, 63.7],
       [14.2, 9.05, 63.7],
       [22, 9.05, 63.7],
-      [44.3, 10.5, 66],
-      [44.3, 10.5, 84],
-      [44.3, 10.5, 86.5],
+      [43.8, 14.9, 66],
+      [43.8, 14.9, 84],
+      [43.8, 14.9, 86.5],
       [5, 1.04, 78.4],
       [22, 1.04, 77.2],
       [4.6, 0.04, 93],
@@ -61,7 +65,7 @@ export const CUSTOMS = {
     over: [4, 84, 28],
     smoke: [
       [27, 10.6, 60, 0.6, 0x8a7f8c],
-      [60, 17.6, 66, 0.8, 0x7a7080],
+      [60, 22, 66, 0.8, 0x7a7080],
       [96, 12, -40, 5, 0x4a3b52],
     ],
   },
@@ -93,6 +97,60 @@ export const CUSTOMS = {
     ],
   },
   bunting: [],
+  trim: {
+    lost: [
+      { at: [34, 69], n: [1, 0] },
+      { at: [34, 72.2], n: [1, 0] },
+      { at: [34, 75.4], n: [1, 0] },
+      { at: [44, 69], n: [-1, 0] },
+      { at: [44, 72.2], n: [-1, 0] },
+      { at: [44, 75.4], n: [-1, 0] },
+      { at: [37.4, 66], n: [0, 1] },
+      { at: [40.6, 66], n: [0, 1] },
+    ],
+    piers: [
+      { from: [44, 59], to: [44, 98], n: [1, 0], step: 4, first: 2, top: 9 },
+      { from: [46, 98], to: [94, 98], n: [0, -1], step: 5, first: 0.9, top: 9 },
+    ],
+    cornice: [[44, 58, 98, 98]],
+    trusses: [
+      { a: [46, 73], b: [96, 73], y: 8.95 },
+      { a: [46, 89], b: [96, 89], y: 8.95 },
+      { a: [55, 66], b: [55, 98], y: 8.8, h: 0.7 },
+      { a: [87, 66], b: [87, 98], y: 8.8, h: 0.7 },
+    ],
+    edges: [
+      [44, 56, 104, 98],
+      [44, 14, 98, 56],
+      [62, 75, 78, 86, true],
+    ],
+    rails: [
+      [[96.2, 4.18, 38], [121.6, 1.0, 38], [0, -1]],
+      [[96.2, 4.18, 34], [119.8, 1.22, 34], [0, 1]],
+    ].map(([a, b, n]) => [a, b].map((p) => [p[0], p[1], p[2] + n[1] * 0.12]).concat([n])), // prettier-ignore
+  },
+  pictures: [
+    // the vestibule, either side of the door into the hall: every line on the chart ends at this quay; what the harbour told its children
+    { kind: 'chart', at: [44, 2.1, 82], n: [-1, 0], w: 3.7, lamp: 24 },
+    { kind: 'home', at: [44, 1.95, 90], n: [-1, 0], w: 1.4, lamp: 18 },
+    { kind: 'light', at: [44, 1.95, 92.4], n: [-1, 0], w: 1.4, lamp: 18 },
+    // the stair's other wall; the room of what nobody came back for
+    { kind: 'orrin', at: [102, 4.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
+    { kind: 'home', at: [110, 3.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
+    { kind: 'sign', at: [39, 3.1, 66], n: [0, 1], w: 5.2, lamp: 14, text: 'LOST PROPERTY' },
+    // the reading room's far wall
+    { kind: 'chart', at: [56.6, 6.1, 16], n: [0, 1], w: 7.4, lamp: 34 },
+    // the excise stair: the Collectors, going down. Each wore his bell a little lower
+    ...[98, 102, 106, 110, 114, 118, 121].map((x, i) => ({
+      kind: 'portrait',
+      at: [x, [4.85, 4.35, 3.85, 3.35, 2.85, 2.35, 1.85][i], 38],
+      n: [0, -1],
+      w: 0.92,
+      lamp: 13,
+      seed: i + 1,
+      t: [0, 0, 0.12, 0.35, 0.6, 0.85, 1][i],
+    })),
+  ],
   // the numbers people stood on, three rows of eight to the last one the notice speaks of; and one more, by the door, not dry yet
   numbers: { at: [49.2, 90.4], step: [1.75, 2.1], cols: 6, rows: 4, from: 189, fresh: [49.6, 87, 213] },
   positions: { z: 66, from: 61.2, step: 2.45, count: 9, lit: [2, 7] },

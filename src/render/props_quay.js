@@ -621,7 +621,7 @@ export function quayBoat(tex, seed = 0) {
       (u, v) => {
         const x = A[0] + (B[0] - A[0]) * u - v * (0.1 - 0.35 * u),
           y0 = A[1] + (B[1] - A[1]) * u,
-          belly = 0.62 * Math.sin(Math.PI * (0.12 + 0.88 * u)) * Math.sin(Math.PI * (0.06 + 0.8 * v));
+          belly = 0.62 * Math.sin(Math.PI * (0.12 + 0.88 * u)) * Math.sin(Math.PI * 0.86 * v); // (laced to the yard)
         return [x, y0 + (1.5 + 0.18 * Math.sin(Math.PI * u) - y0) * v, 0.14 + belly];
       },
       (u, v) => {

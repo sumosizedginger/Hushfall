@@ -46,6 +46,7 @@ export function makeQuayTower(stoneTex, atlasTex) {
   for (const x of [-4.1, 4.1]) for (const z of [-4.1, 4.1]) box(1.1, 9, 1.1, x, 19, z, stone);
   box(9.8, 0.8, 9.8, 0, 23.8, 0, stone);
   box(9.2, 0.7, 0.7, 0, BELL.hang + 0.4, 0, timber);
+  for (const x of [-4.1, 4.1]) box(0.6, 0.8, 7.6, x, BELL.hang - 0.3, 0, timber); // (from post to post: what the beam lies on)
   const cap = new THREE.Mesh(new THREE.ConeGeometry(7.4, 9, 4), roof);
   cap.position.y = 28.6;
   cap.rotation.y = Math.PI / 4;
@@ -70,6 +71,15 @@ export function makeQuayTower(stoneTex, atlasTex) {
   const lamp = keep(new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), new THREE.MeshBasicMaterial({ color: 0x3fffe0, fog: false })));
   lamp.position.y = -4.7;
   pivot.add(lamp);
+  const iron = new THREE.MeshLambertMaterial({ color: 0x1c1a20 });
+  for (const [r, h, y] of [
+    [0.13, 4.4, -2.4],
+    [0.42, 0.5, 0.02],
+  ]) {
+    const rod = keep(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, h, 8), iron)); // the rod its light hangs on, the crown it hangs by
+    rod.position.y = y;
+    pivot.add(rod);
+  }
   g.userData.bell = { pivot, lamp };
   return g;
 }

@@ -89,6 +89,11 @@ L.putAll('f', [
 L.put(19, 43, 'M');
 L.put(19, 45, 't');
 L.put(18, 46, 'h');
+// (the reading room's two tables are on its dais, below its chart)
+L.putAll('f', [
+  [27, 9],
+  [31, 9],
+]);
 // lost property (secret): armour, rivets, a big health kit
 L.putAll('v', [
   [18, 34],
@@ -606,7 +611,11 @@ const MAP = {
     ].map(([id, x, z, radius]) => ({ id: 'count-' + id, when: 'enter', at: [x, z], radius, do: [{ sound: 'counter_click' }] })),
     { id: 'start', when: 'start', do: [{ objective: 'Into the Customs House: the brass key is on the rostrum in the Long Room' }] },
     { id: 'bond-rivets', when: 'enter', at: [8, 29], radius: 1.6, do: [{ objective: 'Rivets in hand: into the vestibule and the hall' }] },
-    { id: 'brass', when: 'key:brass', do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }] },
+    {
+      id: 'brass',
+      when: 'key:brass',
+      do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }],
+    },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: get out' }] },
   ],
   quality: { enemies: [14, 30], botSeconds: [90, 460], mechanics: ['heights', 'triggers', 'keys>=2'], skins: 5 },

@@ -75,6 +75,26 @@ export const SURFACE_BURST = {
   water: { colors: [0xbfe8f0, 0xffffff, 0x8fc4d0], n: 7, speed: 3.2, life: 0.46, size: 0.6, gravity: 13 },
 };
 
+/**
+ * what comes off a body where a shot met it (view.js wound, impactfx.js spurt): streaks that fly on the way the shot was going, some straight back; sparks and
+ * hardly any blood where the shot met the brass (`brass` = from this share of its height up, on a creature with a bell for a head); dust at reduced gore
+ */
+export const WOUND = {
+  blood: [0xa81c14, 0x7a1210, 0xd0402a],
+  ichor: [0x2ad0a8, 0x178a78, 0x9ff4d8],
+  dust: SURFACE_BURST.grit.colors,
+  sparks: [0xfff4c0, 0xffc850, 0xff8a30],
+  brass: 0.74,
+  n: [4, 13], // streaks for a scratch, for the biggest blow
+  share: 0.5, // of its health in one blow: the biggest
+  speed: [2.2, 6.5],
+  back: 0.25, // how many come back at whoever fired
+  kill: 0.5, // the view's own punch on a kill; on a burst body
+  burst: 1,
+};
+/** how many streaks a blow of `amount` throws off a body with `hp` */
+export const woundCount = (amount, hp) => Math.round(WOUND.n[0] + (WOUND.n[1] - WOUND.n[0]) * Math.min(1, Math.max(0, amount) / Math.max(1, hp) / WOUND.share));
+
 /** a body burst into its parts: what kills that way, and how far past dead it has to be */
 export const GIBS = {
   guns: { flare: 0.35, linethrower: 0.25, mortar: 0.25, harpoon: 0.6, axe: 0.15, chainsaw: 0.1, mallet: 0.5, scattergun: 0.55 },

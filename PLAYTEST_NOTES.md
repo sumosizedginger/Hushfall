@@ -811,6 +811,16 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-104 · The night shift: levels 1 and 2 faster, cleaner, handsomer, and better to shoot in · OPEN (awaiting the owner's play)
+**Asked (2026-12-23, 22:08):** "get this to something John Carmack and Tim Sweeney would be proud of, no memory leaks, fast loading, and beautiful as fuck."
+**Please look at, on Easy, F9 for anything wrong:**
+1. The press of the button: does Marrow Quay start at once?
+2. Any monster, any gun: something comes off it where you hit it (blood, sparks from the bell), the view jumps a little at a kill. Too much, too little?
+3. The flare in flight: a burning round with a tail, no longer a yellow ball.
+4. Customs Hall: the front of the house from the yard, the stair with the portraits, the Lost Property room, the reading room's far end.
+5. Any door: iron, hinges, a barred pane; a locked one shows its keyhole and the key's colour.
+6. Anything that floats, flickers or pokes through.
+
 ## PT-103 · The owner's play of PT-102, 2026-12-23 21:10 to 21:21, Easy, six F9 notes · FIXED-IN-CODE (awaiting the owner)
 **Runs:** Marrow Quay 165 s, 31 of 31 kills, 20 damage, lowest health 91. Customs Hall 324 s, 73 kills, 46 damage, lowest health 69.
 1. Of the fall into level 3: "FUCKING PERFECT!!!! Well, almost, it could be a little bit "cleaner" when you have to shoot the inside of the pod, and we need to include that mechanic going further, they are actively trying to convert you!" The heart now sits in a clean cup with no ink lines across it, and bursts when hit. The mechanic: `design/THE_TAKING.md`.

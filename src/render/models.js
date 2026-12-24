@@ -566,24 +566,16 @@ export function makePickup(kind, tex, weaponTex, gunTex) {
 }
 
 /** Sliding door slab. axis 'x' = wall line runs east-west (slab spans x). keyed doors get a brass lock plate. */
-export function makeDoorSlab(tex, cell, H, axis, keyed) {
-  const thick = 0.36,
-    w = axis === 'x' ? cell : thick,
-    d = axis === 'x' ? thick : cell;
+export function makeDoorSlab(tex, cell, H, axis) {
+  const w = axis === 'x' ? cell : DOOR_THICK,
+    d = axis === 'x' ? DOOR_THICK : cell;
   const g = new THREE.Group();
   const slab = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), new THREE.MeshLambertMaterial({ map: tex }));
   slab.position.y = H / 2;
   g.add(slab);
-  if (keyed) {
-    const plate = new THREE.MeshLambertMaterial({ color: 0xc9a44c, emissive: 0x3a2a08 });
-    for (const s of [-1, 1]) {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? 0.34 : 0.05, 0.34, axis === 'x' ? 0.05 : 0.34), plate);
-      p.position.set(axis === 'x' ? 0 : s * (thick / 2 + 0.02), 1.3, axis === 'x' ? s * (thick / 2 + 0.02) : 0);
-      g.add(p);
-    }
-  }
-  return g;
+  return g; // (its ironwork: trim.js doorIron)
 }
+export const DOOR_THICK = 0.36;
 
 /** The ferry gate: heavy hatch frame around a warm glow. faces: 'west' means the gate is on the east wall looking west. */
 export function makeExitGate(tex, H) {

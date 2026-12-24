@@ -377,6 +377,16 @@
  ],
  "entities": [
   {
+   "type": "prop",
+   "kind": "table",
+   "at": [27, 9]
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [31, 9]
+  },
+  {
    "type": "pickup",
    "kind": "armor_vest",
    "at": [35, 9]

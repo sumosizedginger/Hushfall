@@ -148,9 +148,13 @@ for (const id of ['title-art', 'ending-art']) {
   im?.addEventListener?.('load', () => im.classList.toggle('hires', im.naturalWidth >= 640));
 } // look polish 9: a plate painted large is shown smoothed, the small pixel plates stay pixelated
 document.getElementById('title-art').src = titleArtUrl();
-document.getElementById('ending-art').src = endingArtUrl();
-// FREEZE F9: the plates an epilogue changes to are fetched now, so a card never waits for its picture
-for (const u of [endingCoastUrl(), endingLampDarkUrl(), endingArt2Url(), coldTowerUrl()]) if (u) new Image().src = u;
+// FREEZE F9: the plates an epilogue changes to are fetched ahead, so a card never waits for its picture: the tower of a new player's opening now, those of the
+// campaigns' ends (2 MB, hours away) once the levels have theirs
+new Image().src = coldTowerUrl();
+painted.then(
+  () => [endingArtUrl(), endingCoastUrl(), endingLampDarkUrl(), endingArt2Url()].forEach((u) => (new Image().src = u)),
+  () => {},
+);
 
 const FIRST_MAP = 'C1E1M01'; // a new game always starts here (audit A17: it used to re-enter the last map played)
 const g = makeShellState({ storage, settings, firstMap: FIRST_MAP });
@@ -930,14 +934,17 @@ const likelyMap = () => {
 };
 /** the next level's mesh, built a slice a frame while the player reads or rides (prebuild.js) */
 const ahead = new Prebuild((id) => levelSteps(MAPS[id], tex, LEVEL_OPTS));
-/** a frame's slice of it, and what is probably next: behind the title the likely level, after a win or on the way out of a level the one that follows */
+/**
+ * a frame's slice of it, and what is probably next: behind the title (and the picture a new player gets before the first level) the likely level, after a win
+ * or on the way out of a level the one that follows
+ */
 function lookAhead(asked = false) {
   if (!tex || ((g.manual || automated()) && !asked)) return;
-  if (g.mode === 'title') {
+  if (g.mode === 'title' || g.coldThen) {
     if (g.spare) return g.spare.askSlowly();
     if (g.view) return;
     if (!ahead.id) ahead.want(likelyMap());
-    if (ahead.step(5)) warmUp();
+    if (ahead.step(9)) warmUp(); // (a page to read stands still: more than half of each frame may go into the level)
   } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && MAPS[g.nextId]) {
     ahead.want(g.nextId);
     ahead.step(g.mode === 'playing' ? 2 : 6);

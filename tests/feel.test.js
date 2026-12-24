@@ -8,7 +8,7 @@ import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { parseMap } from '../src/engine/mapformat.js';
 import { damageEnemy } from '../src/engine/weapons.js';
 import { surfaceAt, WALL_FAMILY, FLOOR_FAMILY, SURFACE_FAMILIES } from '../src/engine/surfaces.js';
-import { GUN_FEEL, SURFACE_BURST, CASINGS, shotFeel, bursts, flinchAt, flinchStrength, fallTurn, FLINCH, GIBS } from '../src/render/feel.js';
+import { GUN_FEEL, SURFACE_BURST, CASINGS, shotFeel, bursts, flinchAt, flinchStrength, fallTurn, FLINCH, GIBS, WOUND, woundCount } from '../src/render/feel.js';
 import { GameView } from '../src/render/view.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { SFX as synthRecipes } from '../src/audio/synth.js';
@@ -139,6 +139,48 @@ test('J2: a hit flicks the body away from the blow, by what it took, and is gone
   view.dispose();
 });
 
+test('a shot takes something off the body where it met it: streaks that go on with the shot, sparks off a brass bell, dust at reduced gore', () => {
+  assert.ok(woundCount(40, 45) > woundCount(4, 45), 'a bigger blow takes more');
+  assert.ok(woundCount(4000, 45) <= WOUND.n[1], 'never past the limit');
+  const hit = (kind, share, gore = 'full') => {
+    const { w, view } = viewOf({ gore }),
+      e = w.enemies.find((q) => q.kind === kind);
+    w.player.x = e.x;
+    w.player.z = e.z + 5;
+    w.player.yaw = 0; // (toward -z)
+    const h = ENEMIES[e.kind].height;
+    w.player.pitch = Math.atan2(h * share - 1.6, 5);
+    view.beforeStep(w);
+    step(w, still);
+    view.handleEvents(drainEvents(w));
+    e.x = w.player.x;
+    for (let i = 0; i < 3; i++) view.render(w, 1, 1 / 60);
+    view.impacts.wet.items.length = 0;
+    view.handleEvents([{ type: 'dmg', id: e.id, kind: e.kind, amount: 30, killed: false }]);
+    const got = view.impacts.wet.items.map((q) => ({ ...q }));
+    for (let i = 0; i < 90; i++) view.render(w, 1, 1 / 60);
+    const left = view.impacts.wet.items.length;
+    view.dispose();
+    return { got, left, h };
+  };
+  const body = hit('tollbearer', 0.45),
+    bell = hit('tollbearer', 0.88),
+    dust = hit('tollbearer', 0.45, 'reduced');
+  assert.ok(body.got.length >= WOUND.n[0], 'something flies');
+  assert.ok(
+    body.got.every((q) => WOUND.blood.includes(q.color)),
+    'blood, from a man',
+  );
+  assert.ok(body.got.filter((q) => q.vz < 0).length > body.got.length / 2, 'most of it goes on the way the shot went');
+  assert.ok(
+    body.got.every((q) => Math.abs(q.y - body.h * 0.45) < 0.25),
+    'from where the shot met him',
+  );
+  assert.equal(body.left, 0, 'and is gone in a second and a half');
+  assert.ok(bell.got.filter((q) => WOUND.sparks.includes(q.color)).length > bell.got.length / 2, 'a bell throws sparks');
+  assert.ok(dust.got.length > 0 && dust.got.every((q) => WOUND.dust.includes(q.color)), 'reduced gore: dust');
+});
+
 test('J3: a blow past the threshold bursts an ordinary body; never a boss, a node, the innocent, or at reduced gore; a small kill leaves it whole', () => {
   const toll = ENEMIES.tollbearer;
   assert.equal(bursts({ weapon: 'linethrower', over: 1.2, def: toll }), true);
@@ -164,7 +206,7 @@ test('J3: the sim says how far past dead a kill went; the body bursts, the view 
   const v = view.enemyViews.get(e.id);
   assert.equal(v.gibbed, true);
   assert.ok(view.impacts.parts.length > 3 && view.impacts.parts.length <= GIBS.maxParts, 'parts: ' + view.impacts.parts.length);
-  assert.ok(view.impacts.chips.items.length > 10, 'and a spray');
+  assert.ok(view.impacts.wet.items.length > 10, 'and a spray');
   view.render(w, 0, 1 / 60);
   assert.equal(v.root.visible, false, 'the corpse is gone');
   const y0 = view.impacts.parts[0].m.position.y;

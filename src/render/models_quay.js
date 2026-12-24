@@ -63,6 +63,8 @@ const LETTERS = {
   8: [[[2, 2.1], [1, 2.6], [0.9, 3.4], [2, 4], [3.1, 3.4], [3, 2.6], [2, 2.1], [0.8, 1.5], [0.7, 0.6], [2, 0], [3.3, 0.6], [3.2, 1.5], [2, 2.1]]], // prettier-ignore
   9: [[[0.9, 0.3], [1.9, 0.05], [3, 0.9], [3.4, 2.4], [3, 3.6], [2, 4], [0.9, 3.5], [0.7, 2.6], [1.3, 1.8], [2.4, 1.75], [3.2, 2.4]]], // prettier-ignore
   P: [[[0.5, 0], [0.5, 4]], [[0.5, 3.9], [2.5, 3.9], [3.4, 3.4], [3.4, 2.5], [2.5, 1.95], [0.5, 1.95]]], // prettier-ignore
+  K: [[[0.5, 0], [0.5, 4]], [[3.4, 4], [0.5, 1.7]], [[1.5, 2.4], [3.6, 0]]], // prettier-ignore
+  W: [[[0.1, 4], [1, 0]], [[1, 0], [2, 2.8]], [[2, 2.8], [3, 0]], [[3, 0], [3.9, 4]]], // prettier-ignore
   A: [[[0.2, 0], [2, 4]], [[2, 4], [3.8, 0]], [[0.95, 1.4], [3.05, 1.4]]], // prettier-ignore
   S: [[[3.5, 3.4], [2.7, 3.95], [1.4, 3.95], [0.6, 3.3], [0.8, 2.5], [2, 2.05], [3.2, 1.55], [3.5, 0.8], [2.7, 0.1], [1.3, 0.05], [0.4, 0.6]]], // prettier-ignore
   G: [[[3.6, 3.3], [2.8, 3.9], [1.5, 3.9], [0.5, 2.9], [0.4, 1.4], [1.3, 0.2], [2.6, 0.05], [3.6, 0.7]], [[3.6, 0.1], [3.6, 1.8]], [[3.6, 1.8], [2.3, 1.8]]], // prettier-ignore
@@ -99,7 +101,11 @@ export function lettering(g, text, mat, y, z, px) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(n).fill([0, 0, -1]).flat(), 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
-  put(g, geo, mat, 0, 0, 0);
+  // one flat colour: it goes into the letters themselves, so that words of every colour are one thing to draw with all the other painted pieces
+  const c = mat.color,
+    flat = mat.isMeshLambertMaterial && mat === lam({ color: c.getHex() });
+  if (flat) geo.setAttribute('color', new THREE.Float32BufferAttribute(new Array(n).fill([c.r, c.g, c.b]).flat(), 3));
+  put(g, geo, flat ? lam({ vertexColors: true, side: THREE.DoubleSide }) : mat, 0, 0, 0);
 }
 
 /** what the ferry is, in metres: her side is the plane z = 0, she lies toward +z, her bow at -x, her boarding door at x = 0 */
@@ -166,7 +172,7 @@ export function makeFerry(tex) {
     put(g, new THREE.BoxGeometry(0.12, 0.12, 4.4), dark, x, h * 0.72, 4.5);
   }
   const stay = (x0, y0, x1, y1) => {
-    const m = put(g, new THREE.BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.05, 0.05), dark, (x0 + x1) / 2, (y0 + y1) / 2, 4.5);
+    const m = put(g, new THREE.BoxGeometry(Math.hypot(x1 - x0, y1 - y0), 0.09, 0.09), dark, (x0 + x1) / 2, (y0 + y1) / 2, 4.5);
     m.rotation.z = Math.atan2(y1 - y0, x1 - x0);
   };
   stay(-20.5, 14.6, F.bow + 0.5, 1.2);
@@ -175,7 +181,8 @@ export function makeFerry(tex) {
   stay(7.5, 10.6, F.stern, 1.2);
   // the paddle box: a half drum proud of her side, a sunburst of red on cream
   const P = F.paddle;
-  put(g, new THREE.CylinderGeometry(P.r, P.r, P.out, 18, 1, false, 0, Math.PI), hull, P.x, 0.3, -P.out / 2).rotation.set(Math.PI / 2, 0, Math.PI / 2);
+  put(g, new THREE.CylinderGeometry(P.r, P.r, P.out, 24, 1, false, Math.PI / 2, Math.PI), hull, P.x, 0.3, -P.out / 2).rotation.x = Math.PI / 2;
+  put(g, slab(P.r * 2, 0.1, P.out), dark, P.x, 0.3, -P.out / 2);
   for (let i = 0; i < 7; i++) {
     const a = (Math.PI * (i + 0.5)) / 7,
       m = put(
@@ -184,7 +191,7 @@ export function makeFerry(tex) {
         i % 2 ? red : cream,
         P.x + Math.cos(a) * P.r * 0.58,
         0.45 + Math.sin(a) * P.r * 0.58,
-        -P.out - 0.05,
+        -P.out - 0.03,
       );
     m.rotation.z = a;
   }

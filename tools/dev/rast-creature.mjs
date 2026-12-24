@@ -43,6 +43,7 @@ const POSES = {
   fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
   calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
   dead: { yaw: 0.75, p: { dead: 1 } },
+  deadback: { yaw: Math.PI, p: { dead: 1 } }, // (a body seen from behind: the side nobody draws)
   // the three deaths by their moment (deathpose.js): thrown20 = 0.20 of the way through
   ...Object.fromEntries(
     ['thrown', 'crumple', 'topple'].flatMap((style) =>

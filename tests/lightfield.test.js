@@ -98,7 +98,8 @@ test('no set piece stands where a body walks: over head height, or against a wal
     const map = loadMapFile(`maps/${id}.json`),
       W = buildWorks(map, () => new THREE.Texture(), { fade: false }),
       v = new THREE.Vector3(),
-      open = (x, z) => map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)) !== 'wall';
+      // (the sea stops a body as a wall does: simcore.js blocksMove)
+      open = (x, z) => !['wall', 'water'].includes(map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)));
     W.still.updateMatrixWorld(true);
     W.still.traverse((o) => {
       const p = o.geometry?.attributes.position;

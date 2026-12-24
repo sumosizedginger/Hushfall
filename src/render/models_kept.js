@@ -287,6 +287,18 @@ export function bulwark(tex) {
       }
       R.joint('spine', 'hips', [0, 0.03, 0]);
       R.lump('spine', 0.46, 1, 0.12, 4, C.flesh, { pos: [0, 0.18, 0.3], scale: [0.88, 0.72, 1.22] }); // the soft body
+      // its back, which nobody sees until the bell is off it: a row of bones through the skin, a fold down each side, the scar where the crown sat
+      const back = (a, out = 1, x = 0) => [x, 0.18 + 0.33 * out * K(a), 0.3 - 0.56 * out * S(a)];
+      for (let i = 0; i < 6; i++) R.box('spine', 0.11 - 0.008 * i, 0.12, 0.09, C.bone, { pos: back(-0.1 + i * 0.34, 1.03), rot: [-(-0.1 + i * 0.34), 0, 0] });
+      for (const s of [-1, 1])
+        for (const w of [0.17, 0.3])
+          R.tube(
+            'spine',
+            [-0.3, 0.7, 1.7].map((a) => back(a, w > 0.2 ? 0.76 : 0.97, s * w)),
+            [0.016, 0.034, 0.014],
+            3,
+            C.mouth,
+          );
       for (let i = 0; i < 4; i++) R.tor('spine', 0.42 - 0.03 * i, 0.028, 3, 9, C.bone, { pos: [0, 0.24, 0.02 + i * 0.16], scale: [0.97, 0.88, 1] }); // ribs, round it like hoops
       // the face: a mouth that takes up the whole of it
       R.joint('neck', 'spine', [0, 0.28, 0.9]);

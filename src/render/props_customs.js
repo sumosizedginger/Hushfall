@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
 import { lettering } from './models_quay.js';
-import { bas, lam } from './models.js';
+import { bas } from './models.js';
 
 const BRASS = 0xc8923a,
   IRON = 0x2e3236,
@@ -47,7 +47,8 @@ export function customsDesk(tex, seed = 0) {
   if (seed % 3 === 0) {
     // a lamp with a green glass shade: a glimmer, no light of its own
     k.add('plain', new THREE.CylinderGeometry(0.09, 0.11, 0.03, 12), BRASS, [0, 0.015, 0]);
-    k.bar('plain', [0, 0.02, 0], [0, 0.34, 0], 0.022, BRASS);
+    k.bar('plain', [0, 0.02, 0], [0, 0.44, 0], 0.022, BRASS);
+    k.add('plain', new THREE.CylinderGeometry(0.062, 0.07, 0.014, 10), BRASS, [0, 0.436, 0], [0, 0, 0], [1.3, 1, 0.8]);
     k.add('glow', new THREE.CylinderGeometry(0.06, 0.15, 0.11, 10, 1, true), 0x3f9a5c, [0, 0.38, 0], [0, 0, 0], [1.3, 1, 0.8]);
   } else {
     for (let i = 0; i < 3; i++) {
@@ -57,6 +58,14 @@ export function customsDesk(tex, seed = 0) {
     for (let i = 0; i < 5; i++)
       k.box('plain', 0.24, 0.012, 0.32, tint(PAPER, 0.8 + 0.2 * chance(seed, i)), [0, 0.008 + i * 0.013, -0.24], [0, chance(i, seed) * 0.5, 0]);
   }
+  k.place();
+  // the clerk's chair, pushed in: nobody has sat down since
+  const turn = (chance(seed, 8) - 0.5) * 0.5;
+  k.place([0.06 + 0.1 * chance(seed, 9), 0, -0.62], [0, turn, 0]);
+  for (const [x, z] of [[-0.18, 0.16], [0.18, 0.16], [-0.18, -0.18], [0.18, -0.18]]) k.box('wood', 0.045, 0.46, 0.045, oak(0.7), [x, 0.23, z]); // prettier-ignore
+  k.box('wood', 0.44, 0.045, 0.42, oak(1.1), [0, 0.47, 0]);
+  for (const x of [-0.18, 0.18]) k.box('wood', 0.045, 0.52, 0.04, oak(0.7), [x, 0.74, -0.19], [0.08, 0, 0]);
+  for (const y of [0.68, 0.82, 0.95]) k.box('wood', 0.38, 0.07, 0.025, oak(1.2), [0, y, -0.2], [0.08, 0, 0]);
   k.place();
   return k.group();
 }
@@ -204,7 +213,7 @@ export function roofBells(list) {
       [s, s, s],
     );
     k.ball('plain', 0.1 * s, INK, [x, y + 0.04 * s, z]);
-    k.bar('plain', [x, y + 0.98 * s, z], [x, top, z], 0.018, INK);
+    k.bar('plain', [x, y + 0.04 * s, z], [x, top + 1.2, z], 0.018, INK); // from the clapper up through the crown, and on past the ceiling's boards
     // what made it one of theirs
     if (i % 3 === 0) k.add('glow', new THREE.TorusGeometry(0.4 * s, 0.014, 4, 16).rotateX(Math.PI / 2), 0x2fae9c, [x, y + 0.3 * s, z]);
   });
@@ -214,7 +223,8 @@ export function roofBells(list) {
 /** brass tubes that carried slips from the doors to the counting board: [[points in metres], ...] */
 export function slipTubes(list) {
   const k = new Kit();
-  for (const pts of list)
+  for (const pts of list) {
+    const wall = pts.every((p) => p[2] === pts[0][2]) ? [0, 0, -0.26] : [-0.26, 0, 0]; // (they run a hand off it)
     for (let i = 0; i + 1 < pts.length; i++) {
       const A = new THREE.Vector3(...pts[i]),
         B = new THREE.Vector3(...pts[i + 1]),
@@ -223,18 +233,23 @@ export function slipTubes(list) {
         e = new THREE.Euler().setFromQuaternion(q),
         m = A.clone().add(B).multiplyScalar(0.5).toArray();
       k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, L, 10), 0xb8843a, m, [e.x, e.y, e.z]);
-      for (let d = 0.6; d < L; d += 2.2)
-        k.add(
+      for (let d = 0.6; d < L; d += 2.2) {
+        const c = A.clone().lerp(B, d / L);
+        k.bar(
           'plain',
-          new THREE.CylinderGeometry(0.1, 0.1, 0.1, 10),
-          0x6a4a20,
-          A.clone()
-            .lerp(B, d / L)
+          c.toArray(),
+          c
+            .clone()
+            .add(new THREE.Vector3(...wall))
             .toArray(),
-          [e.x, e.y, e.z],
+          0.03,
+          0x3a2a1c,
         );
+        k.add('plain', new THREE.CylinderGeometry(0.1, 0.1, 0.1, 10), 0x6a4a20, c.toArray(), [e.x, e.y, e.z]);
+      }
       k.ball('plain', 0.1, 0x8a6228, pts[i]);
     }
+  }
   return k.group();
 }
 
@@ -253,8 +268,9 @@ export function makeHoist() {
 }
 
 /**
- * the front of the building as the yard sees it, over the low roofs: brick between stone, tall lit windows, a cornice, the name; and the lantern on the ridge.
- * F = { x (the face, looking toward -x), z0, z1, y0, y1, windows: [z, ...], sill, tall, name, ridge: [x, y, z] }
+ * the front of the building as the yard sees it, over the low roofs: brick between stone piers, two rows of tall lit windows with the name between them, a cornice,
+ * a stopped clock in the gable; and the lantern on the ridge.
+ * F = { x (the face, looking toward -x), z0, z1, y0, y1, windows: [z, ...], rows: [[sill, tall], ...], name, nameY, clock: y, ridge: [x, y, z] }
  */
 export function customsFront(F, M, slab) {
   const g = new THREE.Group(),
@@ -264,21 +280,45 @@ export function customsFront(F, M, slab) {
     zm = (z0 + z1) / 2,
     stone = 0xa89c94;
   g.add(slab(0.5, y1 - y0, L, M.brick, x + 0.25, (y0 + y1) / 2, zm));
-  k.box('plain', 0.95, 0.34, L + 0.9, stone, [x + 0.1, y1 + 0.1, zm]);
-  k.box('plain', 0.7, 0.2, L + 0.5, tint(stone, 0.7), [x + 0.1, y1 - 0.18, zm]);
-  k.box('plain', 0.62, 0.26, L, tint(stone, 0.85), [x + 0.14, F.sill - 0.5, zm]);
-  for (let z = z0; z <= z1 + 0.1; z += L / 20) if (z < z1) k.box('plain', 0.5, 0.26, 0.4, tint(stone, 0.9), [x - 0.2, y1 - 0.4, z + L / 40]);
+  k.box('plain', 1.15, 0.36, L + 1.1, stone, [x, y1 + 0.1, zm]);
+  k.box('plain', 0.8, 0.22, L + 0.6, tint(stone, 0.7), [x + 0.05, y1 - 0.19, zm]);
+  for (let z = z0; z <= z1 + 0.1; z += L / 26) if (z < z1) k.box('plain', 0.55, 0.28, 0.42, tint(stone, 0.9), [x - 0.24, y1 - 0.44, z + L / 52]);
   for (const z of [z0 + 0.4, z1 - 0.4])
     for (let i = 0; y0 + i * 0.6 < y1 - 0.6; i++)
       k.box('plain', 0.62, 0.56, i % 2 ? 0.7 : 1, tint(stone, 0.8 + 0.2 * chance(i, z)), [x + 0.14, y0 + 0.3 + i * 0.6, z]);
-  for (const z of F.windows) {
-    k.box('plain', 0.3, F.tall + 0.5, 2.0, tint(stone, 0.95), [x + 0.04, F.sill + F.tall / 2, z]);
-    k.box('glow', 0.06, F.tall, 1.4, (px, py) => tint(0xffa850, 0.5 + 0.4 * (py / F.tall + 0.5))(), [x - 0.12, F.sill + F.tall / 2, z]);
-    k.box('plain', 0.08, F.tall, 0.07, INK, [x - 0.14, F.sill + F.tall / 2, z]);
-    for (let i = 1; i < 5; i++) k.box('plain', 0.08, 0.06, 1.4, INK, [x - 0.14, F.sill + (F.tall * i) / 5, z]);
-    k.box('plain', 0.5, 0.2, 2.3, stone, [x - 0.02, F.sill - 0.2, z]);
-    k.box('plain', 0.42, 0.5, 0.5, tint(stone, 1.15), [x - 0.02, F.sill + F.tall + 0.3, z]);
+  // the piers between the windows, from the low roofs to the cornice
+  const at = [...F.windows].sort((a, b) => a - b);
+  for (let i = 0; i + 1 < at.length; i++) {
+    const z = (at[i] + at[i + 1]) / 2;
+    k.box('plain', 0.3, y1 - y0 - 0.5, 0.86, tint(stone, 0.86), [x - 0.04, (y0 + y1 - 0.5) / 2, z]);
+    k.box('plain', 0.46, 0.36, 1.12, stone, [x - 0.08, y1 - 0.72, z]);
   }
+  for (const [sill, tall] of F.rows) {
+    k.box('plain', 0.5, 0.26, L, tint(stone, 0.85), [x + 0.06, sill - 0.36, zm]);
+    for (const z of F.windows) {
+      k.box('plain', 0.3, tall + 0.5, 2.0, tint(stone, 0.95), [x + 0.04, sill + tall / 2, z]);
+      k.box('glow', 0.06, tall, 1.4, (px, py) => tint(0xffa850, 0.55 + 0.45 * (py / tall + 0.5))(), [x - 0.12, sill + tall / 2, z]);
+      k.box('plain', 0.08, tall, 0.07, INK, [x - 0.14, sill + tall / 2, z]);
+      for (let i = 1; i < 5; i++) k.box('plain', 0.08, 0.06, 1.4, INK, [x - 0.14, sill + (tall * i) / 5, z]);
+      k.box('plain', 0.5, 0.2, 2.3, stone, [x - 0.02, sill - 0.14, z]);
+      k.box('plain', 0.46, 0.22, 2.2, stone, [x - 0.02, sill + tall + 0.16, z]);
+      k.box('plain', 0.5, 0.52, 0.46, tint(stone, 1.15), [x - 0.06, sill + tall + 0.24, z]);
+    }
+  }
+  // the clock: it stopped with all the others
+  const face = (r, d, c, mat = 'plain') => k.add(mat, new THREE.CylinderGeometry(r, r, d, 28).rotateZ(Math.PI / 2), c, [x - 0.05, F.clock, zm]);
+  face(1.75, 0.3, stone);
+  face(1.52, 0.4, 0x8a5a24);
+  face(1.36, 0.46, 0xf0cc88, 'glow');
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    k.box('plain', 0.03, i % 3 ? 0.16 : 0.3, i % 3 ? 0.07 : 0.12, INK, [x - 0.3, F.clock + Math.cos(a) * 1.12, zm + Math.sin(a) * 1.12], [a, 0, 0]);
+  }
+  for (const [a, l, w] of [
+    [2.02, 0.7, 0.16],
+    [5.24, 1.02, 0.1],
+  ])
+    k.box('plain', 0.03, l, w, INK, [x - 0.32, F.clock + (Math.cos(a) * l) / 2.4, zm + (Math.sin(a) * l) / 2.4], [a, 0, 0]);
   // the lantern on the ridge: louvres, a cap, a vane
   const [rx, ry, rz] = F.ridge;
   k.box('plain', 3.2, 1.2, 3.2, stone, [rx, ry + 0.2, rz]);
@@ -293,11 +333,15 @@ export function customsFront(F, M, slab) {
   k.add('plain', new THREE.SphereGeometry(1.45, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x4f8a78, [rx, ry + 3.2, rz], [0, 0, 0], [1, 1.15, 1]);
   k.bar('plain', [rx, ry + 4.8, rz], [rx, ry + 7.2, rz], 0.08, INK);
   k.bar('plain', [rx - 0.9, ry + 6.4, rz], [rx + 0.9, ry + 6.4, rz], 0.06, INK);
+  // the name on its dark band
+  const px = 0.25;
+  k.box('plain', 0.34, 1.7, F.name.length * px * 5.9 + 1.6, 0x241c26, [x - 0.12, F.nameY, zm]);
+  for (const s of [-1, 1]) k.box('plain', 0.44, 0.14, F.name.length * px * 5.9 + 1.8, 0xb8843a, [x - 0.12, F.nameY + s * 0.86, zm]);
   g.add(...k.group().children);
   const name = new THREE.Group();
-  lettering(name, F.name, lam({ color: 0xf0d8a0, emissive: 0x4a3818 }), 0, 0, 0.16);
+  lettering(name, F.name, bas({ color: 0xf0d090 }), 0, 0, px);
   name.rotation.y = Math.PI / 2;
-  name.position.set(x - 0.22, F.sill + F.tall + 1.15, zm);
+  name.position.set(x - 0.32, F.nameY, zm);
   g.add(name);
   return g;
 }

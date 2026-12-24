@@ -2,12 +2,13 @@
 // It never mutates the world. Effects (explosions, muzzle flash) are driven by drained sim events.
 import { paletteOf } from './palette.js';
 import { ImpactFx } from './impactfx.js';
+import { makeFlareRound, stepFlareRound } from './flareround.js';
 import { ShotMarks } from './shotmarks.js';
 import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { FallsView } from './fallsview.js';
-import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP } from './feel.js';
+import { shotFeel, FLINCH, flinchAt, flinchStrength, fallTurn, bursts, REEL, reelAt, deathStyle, BELL_DROP, WOUND, woundCount, LOAD_LIGHT } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
 import { Castaway } from './castaway.js';
@@ -303,6 +304,7 @@ export class GameView {
     scene.add(this.fireLight); // look polish 7: your shot lights the room (a constant light count: it is always there, at 0 between shots)
     this.tells = new Tells(scene);
     this.impacts = new ImpactFx(scene, () => this.rnd());
+    this.shedEmber = (p, vx, vy, vz) => this.impacts.ember(p, vx, vy, vz); // (what a flare leaves behind it)
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
     this.seed = SEED;
     this.smash = map.smash ? new SmashFx(lvl, WATER_Y, () => this.rnd()) : null; // crates and casks come apart into their boards
@@ -389,6 +391,7 @@ export class GameView {
     this.cine = null; // a story scene's camera pose { x, y, z, yaw, pitch, fov } while one plays (setCinematic); render only
     this.swingAlt = false;
     this.hitKick = 0;
+    this.killKick = 0; // (the view alone jumps at a kill, not the gun)
     this.parryT = 9;
     this.motes = [];
     this.lastCharge = 0;
@@ -425,8 +428,6 @@ export class GameView {
     this.debGeo = new THREE.TetrahedronGeometry(0.09);
     this.debMat = new THREE.MeshBasicMaterial({ color: 0xff8a30 });
     this.dustMat = new THREE.MeshBasicMaterial({ color: 0x9a8a72 });
-    this.projGeo = new THREE.IcosahedronGeometry(0.13, 0);
-    this.projMat = new THREE.MeshBasicMaterial({ color: 0xffb040 });
     this.shotGeo = new THREE.IcosahedronGeometry(0.17, 1);
     this.shotRing = new THREE.TorusGeometry(0.3, 0.025, 4, 14);
     this.shotMat = new THREE.MeshBasicMaterial({ color: 0x3fffe0 });
@@ -704,6 +705,7 @@ export class GameView {
     for (const e of events) {
       if (this.life && (e.type === 'fire' || e.type === 'explode' || e.type === 'bell_toll'))
         this.life.bang(e.x ?? this.cam.position.x, e.z ?? this.cam.position.z);
+      if (e.type === 'dmg') this.wound(e);
       if (e.type === 'dmg' && !e.killed) this.flinch(e);
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
@@ -1212,7 +1214,7 @@ export class GameView {
       fov =
         lerp(this.baseFov ?? VIEW.fov, adsFov, p.ads) +
         // zoom for the sights (the harpoon rifle zooms in much further), a little stretch for sprint
-        (VIEW.sprintFovKick * p.sprint + 5 * this.airK - 4 * Math.max(0, 1 - this.parryT / 0.2) - 1.6 * this.hitKick) * C.fov;
+        (VIEW.sprintFovKick * p.sprint + 5 * this.airK - 4 * Math.max(0, 1 - this.parryT / 0.2) - 1.6 * this.hitKick - 2.2 * this.killKick) * C.fov;
     const fovNow = this.cine ? (this.cine.fov ?? this.baseFov ?? VIEW.fov) : fov;
     if (Math.abs(this.cam.fov - fovNow) > 0.01) {
       this.cam.fov = fovNow;
@@ -1590,7 +1592,7 @@ export class GameView {
           m = r.group;
           m.userData.flame = r.flame;
           m.userData.puffT = 0;
-        } else m = new THREE.Mesh(this.projGeo, this.projMat);
+        } else m = makeFlareRound(LOAD_LIGHT[q.load]?.fire);
         this.scene.add(m);
         this.projViews.set(q.id, m);
       }
@@ -1626,7 +1628,10 @@ export class GameView {
           this.scene.add(pf);
           this.puffs.push({ m: pf, t: 0, max: 0.6 + this.rnd() * 0.3 });
         }
-      } else lead = lead || m;
+      } else {
+        stepFlareRound(m, q, this.time, dt, this.shedEmber);
+        lead = lead || m;
+      }
     }
     for (const [id, m] of this.projViews)
       if (!seen.has(id)) {
@@ -2085,6 +2090,7 @@ export class GameView {
         ? Math.min(1, Math.max(0, ((p.charge || 0) - WEAPONS.arc.charge.min) / (WEAPONS.arc.charge.max - WEAPONS.arc.charge.min)))
         : 0;
     this.hitKick = Math.max(0, this.hitKick - dt * 5);
+    this.killKick = Math.max(0, this.killKick - dt * 4.5);
     this.parryT += dt;
     let wpose;
     if (rig.melee) {
@@ -2258,6 +2264,33 @@ export class GameView {
     v.hitDx = dx / d;
     v.hitDz = dz / d;
   }
+  /** where the shot met the body, and what came off it there (feel.js WOUND). The sim names the body; the line of the shot is the view's own */
+  wound(e) {
+    const v = this.enemyViews.get(e.id),
+      en = this.world?.enemies.find((q) => q.id === e.id),
+      def = ENEMIES[e.kind];
+    if (!v || !en || !def || def.node) return;
+    const eye = this.cam.position,
+      y0 = v.root.position.y,
+      h = def.height ?? 1.8,
+      r = def.hitRadius ?? def.radius ?? 0.4,
+      flat = Math.hypot(en.x - eye.x, en.z - eye.z) || 1,
+      d = this.cam.getWorldDirection(new THREE.Vector3()),
+      skin = r * 0.8, // (the near side of it)
+      t = ((en.x - eye.x) * d.x + (en.z - eye.z) * d.z) / (d.x * d.x + d.z * d.z || 1),
+      p = new THREE.Vector3(en.x, y0 + h * 0.62, en.z);
+    if (t > 0 && Math.hypot(eye.x + d.x * t - en.x, eye.z + d.z * t - en.z) < r * 1.5) p.copy(eye).addScaledVector(d, t - skin);
+    else p.addScaledVector(d.set((en.x - eye.x) / flat, 0, (en.z - eye.z) / flat), -skin); // (a blast, a blow at the edge of the eye: the middle of it)
+    p.y = Math.max(y0 + 0.25, Math.min(y0 + h * 0.97, p.y));
+    const n = woundCount(e.amount ?? 0, def.hp ?? 50),
+      bell = BELL_DROP.joint[e.kind],
+      brass = bell && bell[2] !== 'silent' && !v.bell && p.y > y0 + h * WOUND.brass;
+    if (brass) this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, WOUND.sparks, n + 3, true);
+    const wet = this.gore !== 'full' ? WOUND.dust : DECALS.human.includes(e.kind) ? WOUND.blood : WOUND.ichor;
+    this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, wet, brass ? 2 : this.gore === 'full' ? n : Math.ceil(n / 2));
+    v.hitP = p;
+    v.hitPAt = this.world.time;
+  }
   /** a body dies: it falls away from the blow, and a big enough blow bursts it into its parts */
   killed(e) {
     const v = this.enemyViews.get(e.id),
@@ -2273,6 +2306,7 @@ export class GameView {
     v.hitT = null;
     v.reelT = null;
     v.fall = fallTurn(dx, dz, v.root.rotation.y);
+    if (e.weapon && d < 30) this.killKick = Math.max(this.killKick, WOUND.kill);
     const bell = BELL_DROP.joint[e.kind];
     if (DIES.has(e.kind)) v.die = this.dieHow(e, d, dx, dz, v.root.rotation.y);
     if (bell && v.J?.[bell[0]] && !v.bell) {
@@ -2285,6 +2319,7 @@ export class GameView {
       this.impacts.burstBody(v.rig ?? v.root, e.x, y, e.z, dx, dz);
       this.impacts.spray(e.x, y + (def.height ?? 1.8) * 0.5, e.z, DECALS.human.includes(e.kind) ? 0x7a1a14 : 0x2ad0a8);
       v.gibbed = true;
+      this.killKick = WOUND.burst;
       v.root.visible = false;
     }
   }
@@ -2330,7 +2365,8 @@ export class GameView {
       v = this.enemyViews.get(e.id);
     const y = (v ? v.root.position.y : (e.y ?? 0)) + (def.height ?? 1.8) * 0.62,
       m = new THREE.Mesh(this.popGeo, this.popMat);
-    m.position.set(e.x + (dx / d) * r, y, e.z + (dz / d) * r);
+    if (v?.hitP && v.hitPAt === this.world?.time) m.position.copy(v.hitP);
+    else m.position.set(e.x + (dx / d) * r, y, e.z + (dz / d) * r);
     m.renderOrder = 4;
     const k = Math.min(1.6, 0.8 + (def.height ?? 1.8) / 4);
     m.scale.setScalar(1.5 * k);

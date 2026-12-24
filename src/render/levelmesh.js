@@ -18,6 +18,7 @@ import { crumbleWall } from './crumble.js';
 import { hungOf } from '../engine/falls.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
+import { doorIron, quayPillar } from './trim.js';
 import { customsDesk, customsShelf, hallColumn, makeHoist } from './props_customs.js';
 import { buildTrims } from './trims.js';
 import { WORKS, worksSteps, windowsOf } from './quayworks.js';
@@ -56,6 +57,7 @@ import {
   makeLampPost,
   makePillar,
   makeDoorSlab,
+  DOOR_THICK,
   makeExitGate,
   makeCrate2,
   makeBollard,
@@ -795,7 +797,12 @@ export function* levelSteps(map, tex, opts = {}) {
       doorViews.set(d.cx + ',' + d.cz, holder);
       continue;
     }
-    const m = makeDoorSlab(d.breath ? (tex.door_gill_a ?? T('door_hatch_a')) : T('door_hatch_a'), S, span, map.doorAxis(d.cx, d.cz), !!d.key);
+    const m = makeDoorSlab(d.breath ? (tex.door_gill_a ?? T('door_hatch_a')) : T('door_hatch_a'), S, span, map.doorAxis(d.cx, d.cz));
+    if (!d.breath) {
+      const iron = doorIron(S, span, map.doorAxis(d.cx, d.cz), DOOR_THICK, d.key);
+      mergeStatic(iron, { cull: true }); // (thirty-odd bolts and bars, one thing to draw)
+      m.add(iron);
+    }
     m.position.set(...pos);
     m.userData = { base: fy, span: span - 0.05 };
     group.add(m);
@@ -913,7 +920,7 @@ export function* levelSteps(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + yaw * 0.3;
     } else if (p.kind === 'pillar') {
-      m = works && cy - fy > 6 ? hallColumn(cy - fy) : makePillar(T(WALL_SKINS[p.skin] ?? 'wall_bulkhead_a'), cy - fy);
+      m = works && cy - fy > 6 ? hallColumn(cy - fy) : (works ? quayPillar : makePillar)(T(WALL_SKINS[p.skin] ?? 'wall_bulkhead_a'), cy - fy);
       m.position.set(p.x, fy, p.z);
     } else if (p.kind === 'pod') {
       if (p.hatch || p.torn) {

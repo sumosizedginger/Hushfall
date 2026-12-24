@@ -67,12 +67,17 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |
 | Customs Hall's own pieces and table | none | `works_customs.js`, `props_customs.js` | `WORKS.C1E1M02` |
+| Pictures on walls (posters, charts, portraits, the sailings board) and their lamps | none | `pictures.js` (its lamps are in the baked light) | `WORKS.<map>.pictures` |
+| Joinery: piers, cornices, trusses, stair edges, handrails, piles, the iron on every door | none | `trim.js` (the doors through `levelmesh.js`) | `WORKS.<map>.trim`; doors on every map |
+| A flare in flight; blood, sparks and embers | none: read from the `dmg` events | `flareround.js`; `feel.js` `WOUND`, `view.js` `wound`, `impactfx.js` `spurt`, `ember` | every map |
+| Loading without a wait: the next level is built behind the title, a slice at a time | none | `src/game/prebuild.js`, `steps.js` | every map |
+| Giving memory back to the graphics card | none | `free.js`: `keep()` marks what all levels share; the rest goes with its level | every map |
 | The counting board | none (reads the `count-` triggers and the kills) | `tally.js` | `TALLY` in that file, triggers in the map source |
 | Three deaths, the reel, the dropped bell | none | `deathpose.js`, `feel.js`, `src/audio/belldrop.js` | every map |
 | Fire, glint on metal, the sky's seam, secret doors | none | `fire.js`, `glint.js`, `skyseam.js`, `secretdoor.js` | every map |
 | Every finished run filed next to the F9 reports | none | `src/game/playbox.js` | development build on localhost |
 
-**The one trap:** the baked light belongs to one exact version of the level. Change the map, `quayworks.js`, `props_quay.js` or the bake tool and `tests/lightfield.test.js` fails until `node tools/bake-light.mjs C1E1M01` has run again (about 3 minutes, no browser).
+**The one trap:** the baked light belongs to one exact version of the level. Change the map, `quayworks.js`, `props_quay.js`, `pictures.js`, `trim.js`, the bake tool (for Customs Hall also `works_customs.js`, `props_customs.js`) and `tests/lightfield.test.js` fails until `node tools/bake-light.mjs C1E1M01` has run again (about 3 minutes, no browser).
 
 ## 4. Content pipeline
 

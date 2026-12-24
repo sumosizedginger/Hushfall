@@ -18,6 +18,8 @@ const TAU = Math.PI * 2,
   q4 = new THREE.Quaternion(),
   e3 = new THREE.Euler(0, 0, 0, 'YXZ'),
   v3 = new THREE.Vector3(),
+  tone = new THREE.Color(),
+  DUSK = new THREE.Color(0xd98a70),
   one = new THREE.Vector3(1, 1, 1);
 
 /** a gull as two shapes, painted by vertex: the body (nose toward -z) and one wing (from its root, toward +x) */
@@ -75,12 +77,10 @@ export class HarbourLife {
       mat = lam({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a2430 });
     this.bodies = new THREE.InstancedMesh(body, mat, n);
     this.wings = new THREE.InstancedMesh(wing, mat, n * 2);
-    this.puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), bas({ color: 0xffffff }), L.smoke.length * LIFE.puffs);
-    const c = new THREE.Color();
-    for (let i = 0; i < this.puffs.count; i++) {
-      const s = L.smoke[Math.floor(i / LIFE.puffs)];
-      this.puffs.setColorAt(i, c.setHex(s[4]).multiplyScalar(0.86 + 0.28 * rnd()));
-    }
+    this.puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), bas({ color: 0xffffff, fog: false }), L.smoke.length * LIFE.puffs);
+    // (each puff has its own shade, and goes over to the sky's colour as it thins)
+    this.soot = Array.from({ length: this.puffs.count }, (_, i) => new THREE.Color(L.smoke[Math.floor(i / LIFE.puffs)][4]).multiplyScalar(0.86 + 0.28 * rnd()));
+    this.soot.forEach((c, i) => this.puffs.setColorAt(i, c));
     for (const m of [this.bodies, this.wings, this.puffs]) {
       m.frustumCulled = false;
       m.userData.dressing = true;
@@ -202,9 +202,11 @@ export class HarbourLife {
         v3.set(x + drift + wob * Math.sin(i * 2.3 + time * 0.3), y + up, z + 0.4 * drift + wob * Math.cos(i * 3.1 + time * 0.23));
         const r = size * (0.5 + 1.25 * u) * Math.min(1, 0.35 + u * 12) * Math.min(1, (1 - u) * 3.2);
         m4.compose(v3, q4.setFromAxisAngle(UP, i * 1.7 + u * 2), one).scale(v3.set(r, r * 0.85, r));
-        this.puffs.setMatrixAt(s * LIFE.puffs + i, m4);
+        const n = s * LIFE.puffs + i;
+        this.puffs.setMatrixAt(n, m4);
+        this.puffs.setColorAt(n, tone.copy(this.soot[n]).lerp(DUSK, Math.min(0.88, u * 1.25)));
       }
     });
-    this.puffs.instanceMatrix.needsUpdate = true;
+    this.puffs.instanceMatrix.needsUpdate = this.puffs.instanceColor.needsUpdate = true;
   }
 }

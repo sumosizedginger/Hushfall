@@ -11,6 +11,7 @@ import os from 'node:os';
 import { PNG } from 'pngjs';
 import * as THREE from 'three';
 import { AIR, FIELD, SWING, fieldLayout, roomBox } from '../src/render/lightfield.js';
+import { pictureLamps } from '../src/render/pictures.js';
 import { throughWindow, windowsOf, WORKS } from '../src/render/quayworks.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { lookOf } from '../src/engine/defs.js';
@@ -24,7 +25,7 @@ const OWN = { C1E1M02: ['src/render/works_customs.js', 'src/render/props_customs
 export const lightHash = (id, map = JSON.parse(fs.readFileSync('maps/' + id + '.json', 'utf8'))) =>
   createHash('sha256')
     .update(
-      ['src/render/quayworks.js', 'src/render/props_quay.js', 'tools/bake-light.mjs', ...(OWN[id] ?? [])]
+      ['src/render/quayworks.js', 'src/render/props_quay.js', 'src/render/pictures.js', 'src/render/trim.js', 'tools/bake-light.mjs', ...(OWN[id] ?? [])]
         .map((f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'))
         .join('\n') + JSON.stringify({ ...map, version: 0, entities: map.entities.filter((e) => e.type !== 'enemy') }),
     )
@@ -81,6 +82,7 @@ async function main() {
           hung: hung.has(l),
         };
       });
+  for (const l of pictureLamps(WORKS[id].pictures)) lamps.push({ ...l, i: l.i * SWING.power, hung: false });
   const sl = Math.hypot(...look.sun[2]);
   const shared = {
     id,

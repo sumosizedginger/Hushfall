@@ -4,21 +4,25 @@
 // materials.
 import * as THREE from 'three';
 import { freeTree } from './free.js';
-import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP } from './feel.js';
+import { SURFACE_BURST, CASINGS, GIBS, BELL_DROP, WOUND } from './feel.js';
 import { cellSolid } from '../engine/simcore.js';
 import { debrisFloor, spawnGround } from './debris.js';
 
 const CHIP_CAP = 220,
-  CASE_CAP = 48;
+  CASE_CAP = 48,
+  WET_CAP = 260;
+const EMBERS = [0xfff0b8, 0xffb450, 0xff7a28];
 const M = new THREE.Matrix4(),
   Q = new THREE.Quaternion(),
   E = new THREE.Euler(),
   P = new THREE.Vector3(),
   S = new THREE.Vector3(),
+  V = new THREE.Vector3(),
+  UP = new THREE.Vector3(0, 1, 0),
   C = new THREE.Color();
 
-function makePool(geo, cap, scene) {
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }), cap);
+function makePool(geo, cap, scene, how = {}) {
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, ...how }), cap);
   mesh.frustumCulled = false;
   mesh.count = 0;
   scene.add(mesh);
@@ -31,7 +35,10 @@ export class ImpactFx {
     this.rnd = rnd;
     this.chips = makePool(new THREE.TetrahedronGeometry(0.06), CHIP_CAP, scene);
     this.cases = makePool(new THREE.BoxGeometry(1, 1, 1), CASE_CAP, scene);
-    for (const pool of [this.chips, this.cases]) pool.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pool.cap * 3), 3);
+    // what is wet or burning: too small for the ink, which would only make it black, so it leaves no depth for the ink to find
+    this.wet = makePool(new THREE.OctahedronGeometry(0.06, 1), WET_CAP, scene, { depthWrite: false });
+    this.wet.mesh.renderOrder = 3;
+    for (const pool of [this.chips, this.cases, this.wet]) pool.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(pool.cap * 3), 3);
     this.parts = [];
     this.bells = [];
   }
@@ -68,11 +75,60 @@ export class ImpactFx {
     }
   }
 
+  /** what a shot takes off a body at (x, y, z), going the way the shot went (dx, dy, dz): `n` streaks, wet ones or sparks */
+  spurt(x, y, z, dx, dy, dz, colors, n, spark = false) {
+    const r = this.rnd,
+      [lo, hi] = WOUND.speed;
+    for (let i = 0; i < n; i++) {
+      const back = spark ? r() < 0.8 : r() < WOUND.back,
+        v = (lo + (hi - lo) * r()) * (back ? -0.7 : 1) * (spark ? 1.3 : 1),
+        wide = spark ? 5 : 2.6;
+      this.put(this.wet, {
+        x,
+        y,
+        z,
+        vx: dx * v + (r() - 0.5) * wide,
+        vy: dy * v + (r() - 0.25) * wide,
+        vz: dz * v + (r() - 0.5) * wide,
+        g: spark ? 9 : 12,
+        life: spark ? 0.16 + 0.2 * r() : 0.35 + 0.5 * r(),
+        size: (spark ? 0.34 : 0.55) + (spark ? 0.25 : 0.75) * r() * r(),
+        color: colors[Math.floor(r() * colors.length) % colors.length],
+        ax: 0,
+        ay: r() * 6,
+        streak: spark ? 0.42 : 0.24, // drawn out along its flight, by so much for each m/s
+        ground: null,
+      });
+    }
+  }
+
+  /** an ember a burning thing leaves behind it */
+  ember(p, vx, vy, vz) {
+    const r = this.rnd;
+    this.put(this.wet, {
+      x: p.x + (r() - 0.5) * 0.08,
+      y: p.y + (r() - 0.5) * 0.08,
+      z: p.z + (r() - 0.5) * 0.08,
+      vx: vx + (r() - 0.5) * 1.4,
+      vy: vy + (r() - 0.3) * 1.2,
+      vz: vz + (r() - 0.5) * 1.4,
+      g: 4,
+      life: 0.18 + 0.4 * r(),
+      size: 0.28 + 0.34 * r(),
+      color: EMBERS[Math.floor(r() * EMBERS.length) % EMBERS.length],
+      ax: 0,
+      ay: 0,
+      streak: 0.3,
+      ground: null,
+    });
+  }
+
   /** a spray of wet chips from a burst body */
   spray(x, y, z, color, n = 26) {
     const r = this.rnd;
     for (let i = 0; i < n; i++) {
-      this.put(this.chips, {
+      this.put(this.wet, {
+        streak: 0.16,
         x: x + (r() - 0.5) * 0.3,
         y: y + r() * 0.6,
         z: z + (r() - 0.5) * 0.3,
@@ -253,9 +309,17 @@ export class ImpactFx {
     pool.next = Math.min(pool.next, Math.max(0, items.length - 1));
     for (const q of items) {
       P.set(q.x, q.y, q.z);
-      E.set(q.still ? 1.57 : q.ax, q.ay, 0);
-      Q.setFromEuler(E);
       drawSize(q, S);
+      if (q.streak && !q.still) {
+        V.set(q.vx, q.vy, q.vz);
+        const v = V.length() || 1;
+        Q.setFromUnitVectors(UP, V.divideScalar(v));
+        S.set(S.x * 0.75, S.y * (0.75 + q.streak * v), S.z * 0.75);
+      } else {
+        if (q.streak) S.z *= 0.2; // (a drop that has landed lies flat)
+        E.set(q.still ? 1.57 : q.ax, q.ay, 0);
+        Q.setFromEuler(E);
+      }
       M.compose(P, Q, S);
       pool.mesh.setMatrixAt(n, M);
       pool.mesh.setColorAt(n, C.setHex(q.color));
@@ -270,6 +334,7 @@ export class ImpactFx {
     this.stepBells(w, dt);
     this.stepPool(this.chips, w, dt, (q, s) => s.setScalar(q.size * Math.min(1, q.life * 6)));
     this.stepPool(this.cases, w, dt, (q, s) => s.set(q.sx, q.sy, q.sz));
+    this.stepPool(this.wet, w, dt, (q, s) => s.setScalar(q.size * Math.min(1, q.life * 6)));
     for (let i = this.parts.length - 1; i >= 0; i--) {
       const p = this.parts[i];
       p.life -= dt;
@@ -304,7 +369,7 @@ export class ImpactFx {
   }
 
   dispose() {
-    for (const pool of [this.chips, this.cases]) {
+    for (const pool of [this.chips, this.cases, this.wet]) {
       this.scene.remove(pool.mesh);
       pool.mesh.geometry.dispose();
       pool.mesh.material.dispose();

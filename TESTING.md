@@ -57,6 +57,9 @@ Numbers below were read from the evidence files at the commit named in `validati
 |---|---|---|
 | `tests/falls.test.js`, `tests/quay-toys.test.js` | the crane's load, lamps, tar barrels, hollow walls, the counter, the climb | that they are fun, how they look or sound |
 | `tests/quay-bell.test.js` | when the bell rings, which pods open, a pod shot early, your own body in a pod | that the bell is fun or its sound bearable |
+| `tests/leaks.test.js` | nothing stays on the graphics card when a level, a rocket, a pickup, a crate or a creature goes; counted by a stand-in card in node | the real card: `probe-leaks.mjs` in the browser does that |
+| `tests/prebuild.test.js` | a level built in slices behind the title is the same level, and is thrown away if another is chosen | how long it takes: `probe-load.mjs` |
+| `tests/feel.test.js` (the wound test) | every hit throws something off the body, from the spot the shot met, by its size; dust instead of blood with gore turned down | that it feels good |
 | `tests/quay-harbour.test.js` | where the ferry, town, lighthouse and signs stand; the sky meets itself | how they look |
 | `tests/kills.test.js` | three deaths, the reel, the dropped bell; no lamp hangs from thin air | how a kill feels |
 | `tests/graphics-960.test.js` | shader names, numbers and geometry of the 960 pass | that a shader compiles: `node tools/dev/glsl-check.mjs [ID]` does that, without a browser |

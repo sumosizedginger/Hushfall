@@ -202,6 +202,8 @@ export function buildDressing(
               const a = u0 + 0.06 + r(j) * (u1 - u0 - 0.4),
                 b = f + B.y0 + 0.08 + r(j + 10) * 0.5;
               q.paper.box(o, t, n, a, a + 0.18 + r(j + 20) * 0.1, B.d + 0.012, b, b + 0.22 + r(j + 30) * 0.08, S, f);
+              for (let l = 0; l < 3; l++)
+                q.bracket.box(o, t, n, a + 0.025, a + 0.1 + r(j + l * 7 + 40) * 0.06, B.d + 0.015, b + 0.05 + l * 0.05, b + 0.062 + l * 0.05, S, f);
             }
           }
         } else {
@@ -223,6 +225,9 @@ export function buildDressing(
             what = 'notice';
             q.paper.box(o, t, n, u0 + 0.3, u1 - 0.3, 0.02, f + 1.3, f + 1.75, S, f);
             q.bracket.box(o, t, n, u0 + 0.28, u1 - 0.28, 0.01, f + 1.74, f + 1.78, S, f);
+            // what it says: a heading and lines nobody will read again
+            q.bracket.box(o, t, n, u0 + 0.38, u1 - 0.38, 0.024, f + 1.63, f + 1.685, S, f);
+            for (let j = 0; j < 5; j++) q.bracket.box(o, t, n, u0 + 0.36, u1 - 0.36 - r(j + 50) * 0.3, 0.023, f + 1.36 + j * 0.05, f + 1.372 + j * 0.05, S, f);
           }
         }
         count++;
@@ -356,8 +361,8 @@ export function buildDressing(
       const x = (cx + 0.5) * S,
         z = (cz + 0.5) * S,
         low = Math.max(f + 3.0, top - (H.drop[0] + (H.drop[1] - H.drop[0]) * h01(seed + 41, cx, cz, 0)));
-      const chain = new THREE.BoxGeometry(0.035, top - low, 0.035);
-      chain.translate(x, (top + low) / 2, z);
+      const chain = new THREE.BoxGeometry(0.035, top + 0.4 - low, 0.035); // (on past the ceiling's boards)
+      chain.translate(x, (top + 0.4 + low) / 2, z);
       hang.push({ g: chain, c: H.chain });
       const shade = new THREE.ConeGeometry(0.26, 0.2, 10, 1, true);
       shade.translate(x, low - 0.06, z);

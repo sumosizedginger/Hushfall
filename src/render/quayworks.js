@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { drain } from './steps.js';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
+import { picture, pictureCells } from './pictures.js';
+import { trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
@@ -135,6 +137,16 @@ export const WORKS = Object.freeze({
         ['hat', 61.8, 36.2, 1],
       ],
     },
+    // the terminal: the company's name, its posters; what the harbour told its children is by the door they all came in by
+    pictures: [
+      { kind: 'sign', at: [76.5, 3.02, 28.24], n: [0, 1], w: 7.6, lamp: 0 },
+      { kind: 'light', at: [72, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'orrin', at: [76, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'home', at: [78.2, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'chart', at: [83, 2.0, 28], n: [0, 1], w: 3.8, lamp: 24 },
+      { kind: 'sailings', at: [76.4, 2.0, 42], n: [0, -1], w: 4.2, lamp: 22 },
+    ],
+    trim: { piles: [[38, 58.5, 5], [47.5, 56.2, 4], [28.4, 60.5, 3], [22, 57, 4], [56, 58, 3]] }, // prettier-ignore
     bunting: [
       [
         [49, 3.32, 35],
@@ -466,6 +478,8 @@ function whale(len) {
         6,
       );
     }
+  // the iron rod its back is threaded on, as a museum hangs one
+  k.tube('plain', Array.from({ length: 12 }, (_, i) => [x0 + 1.9 + (i / 11) * (len - 2.1), y(i / 11), 0]), () => 0.022, 0x2a2622, 22, 5); // prettier-ignore
   // the skull: a broad brow narrowing to a long beak, hollow at the eye; the two bows of the jaw
   k.sheet(
     'plain',
@@ -593,12 +607,12 @@ const flat = (pts, z, mat, color = [1, 1, 1]) => {
   g.setAttribute('color', new THREE.Float32BufferAttribute(pts.flatMap(() => color), 3)); // prettier-ignore
   return new THREE.Mesh(g, mat);
 };
-/** only what faces out of the wall: from behind, through the other face's broken window, a frame is not there */
-function outward(m) {
+/** only what faces out of the wall: from behind, through the other face's broken window, a frame is not there. `sides`: and its edges, back to the wall */
+function outward(m, sides = false) {
   const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry,
     n = g.attributes.normal,
     keep = [];
-  for (let i = 0; i < n.count; i += 3) if (n.getZ(i) > 0.5) keep.push(i, i + 1, i + 2);
+  for (let i = 0; i < n.count; i += 3) if (n.getZ(i) > (sides ? -0.5 : 0.5)) keep.push(i, i + 1, i + 2);
   const out = new THREE.BufferGeometry();
   for (const [k, a] of Object.entries(g.attributes))
     out.setAttribute(
@@ -608,6 +622,8 @@ function outward(m) {
         a.itemSize,
       ),
     );
+  const p = out.attributes.position;
+  if (sides) for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(0, p.getZ(i)));
   m.geometry = out;
   return m;
 }
@@ -695,7 +711,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     if (map.kind(w.cell[0] - w.n[0], w.cell[1] - w.n[2]) === 'outdoor') {
       const o = new THREE.Group();
       for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
-      for (const c of [...o.children, ...g.children]) if (c.material === M.timber) outward(c);
+      for (const c of [...o.children, ...g.children]) if (c.material === M.timber) outward(c, true);
       o.position.set(w.p[0] - w.n[0] * S, w.p[1], w.p[2] - w.n[2] * S);
       o.rotation.y = g.rotation.y + Math.PI;
       glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;
@@ -768,6 +784,11 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       }
   }
   yield;
+  for (const P of W.pictures ?? []) {
+    yield;
+    still.add(picture(P));
+  }
+  if (W.trim) yield* trimSteps(W.trim, map, still);
   if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
   yield;
   const ropes = [];
@@ -848,6 +869,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     busy: new Set([
       ...windows.map((w) => w.cell.join()),
       ...(W.taken ?? []).map((c) => c.join()),
+      ...pictureCells(W.pictures, map.cell),
       // the wall behind a clock: no pipe or shelf across its face
       ...W.heroes
         .filter((H) => H.kind === 'clock')

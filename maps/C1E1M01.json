@@ -407,8 +407,8 @@
    "type": "prop",
    "kind": "lamp",
    "at": [
-    20,
-    5
+    23,
+    3
    ],
    "tint": "cool"
   },
@@ -483,7 +483,7 @@
    "kind": "lamp",
    "at": [
     36,
-    17
+    15
    ],
    "tint": "teal"
   },
