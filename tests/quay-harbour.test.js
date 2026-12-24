@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { loadMapFile } from '../src/engine/harness.js';
-import { buildLevel } from '../src/render/levelmesh.js';
+import { buildLevel, signArm } from '../src/render/levelmesh.js';
 import { FERRY, makeFerry, makeTown, makeLighthouse, makeSign, townPlan } from '../src/render/models_quay.js';
 import { makeExitGate } from '../src/render/models.js';
 import { patchSky, seamMix, SEAM } from '../src/render/skyseam.js';
@@ -99,4 +99,22 @@ test('the sky meets itself: half and half at the join, untouched away from it, p
   const s = { fragmentShader: THREE.ShaderLib.basic.fragmentShader };
   patchSky(new THREE.MeshBasicMaterial()).onBeforeCompile(s);
   assert.ok(s.fragmentShader.includes('skyBack') && !s.fragmentShader.includes('#include <map_fragment>'));
+});
+
+test('a sign hangs from something: under a roof from the ceiling, in the open from brackets that reach the wall it points at', () => {
+  for (const id of ['C1E1M01', 'C1E1M02']) {
+    const map = loadMapFile(`maps/${id}.json`);
+    for (const sc of map.scenery.filter((q) => q.kind === 'sign')) {
+      const arm = signArm(map, sc),
+        open = map.kind(Math.floor(sc.x / map.cell), Math.floor(sc.z / map.cell)) === 'outdoor';
+      assert.equal(!!arm, open, id + ' ' + sc.text);
+      if (!open) continue;
+      const g = makeSign({ text: sc.text, arm });
+      g.position.set(sc.x, 0, sc.z);
+      g.rotation.y = sc.yaw;
+      const box = new THREE.Box3().setFromObject(g),
+        wall = Math.ceil(sc.x / map.cell) * map.cell;
+      assert.ok(Math.abs(box.max.x - (sc.x + Math.abs(arm))) < 0.02 && box.max.x >= wall - 0.05, `${sc.text}: its brackets end at ${box.max.x}`);
+    }
+  }
 });

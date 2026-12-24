@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { DECALS } from '../engine/defs.js';
 
 const INSET = 0.5 / 256; // half a texel: a cell never bleeds into its neighbour
+const ANY = [-1e6, -1e6, 1e6, 1e6]; // no edge
 const smooth = (t) => {
   t = Math.min(1, Math.max(0, t));
   return t * t * (3 - 2 * t);
@@ -32,6 +33,7 @@ export class DecalLayer {
     this.nor = new Float32Array(base * 12);
     this.uv = new Float32Array(base * 8);
     this.col = new Float32Array(base * 16);
+    this.clip = new Float32Array(base * 16);
     const idx = new Uint16Array(base * 6);
     for (let i = 0; i < base; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
     const g = (this.geometry = new THREE.BufferGeometry());
@@ -40,6 +42,7 @@ export class DecalLayer {
       ['normal', this.nor, 3],
       ['uv', this.uv, 2],
       ['color', this.col, 4],
+      ['clip', this.clip, 4],
     ]) {
       const a = new THREE.BufferAttribute(arr, n);
       a.setUsage(THREE.DynamicDrawUsage);
@@ -58,6 +61,15 @@ export class DecalLayer {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     }); // emissive: a stain keeps some of its own colour in a dark room
+    // a mark on the floor is cut off where that floor ends (`clip`: decalplace.js levelGround)
+    this.material.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec4 clip;\nvarying vec4 vClip;\nvarying vec2 vOn;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvClip = clip;\nvOn = position.xz;');
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec4 vClip;\nvarying vec2 vOn;')
+        .replace('#include <map_fragment>', 'if (any(lessThan(vOn, vClip.xy)) || any(greaterThan(vOn, vClip.zw))) discard;\n#include <map_fragment>');
+    };
     this.mesh = new THREE.Mesh(g, this.material);
     this.mesh.renderOrder = opts.order ?? 1;
     this.mesh.frustumCulled = false;
@@ -161,8 +173,9 @@ export class DecalLayer {
       this.col[o * 4 + 1] = it.tint[1];
       this.col[o * 4 + 2] = it.tint[2];
       this.col[o * 4 + 3] = al;
+      this.clip.set(it.clip ?? ANY, o * 4);
     }
-    for (const n of ['position', 'normal', 'uv', 'color']) this.geometry.getAttribute(n).needsUpdate = true;
+    for (const n of ['position', 'normal', 'uv', 'color', 'clip']) this.geometry.getAttribute(n).needsUpdate = true;
   }
 
   /** how many marks each ring holds (tests, the readout) */

@@ -320,6 +320,23 @@ export class PostPass {
     });
   }
   /**
+   * hand every shader of the level to the graphics driver at once, before the first frame. Left to that frame, each is asked for and waited for by itself
+   * (5 s on Marrow Quay the first time a browser sees it); asked for together, the driver works on all of them side by side. (The targets are bound because
+   * three.js builds a different shader for a different target)
+   */
+  prepare(scene, cam, weaponScene, weaponCam) {
+    const r = this.renderer;
+    if (!r.compile) return;
+    for (const [target, s, c] of [
+      [this.rt, scene, cam],
+      [this.wrt, weaponScene, weaponCam],
+      [null, this.scene, this.cam],
+    ]) {
+      r.setRenderTarget(target);
+      r.compile(s, c);
+    }
+  }
+  /**
    * draw = () => renders the world into the bound render target; drawWeapon (or null in a story scene) renders the held weapon into its own clear
    * target at the screen's resolution
    */

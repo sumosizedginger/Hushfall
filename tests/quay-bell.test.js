@@ -6,7 +6,7 @@ import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, damageEnemy, restartWorld } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { mapPods, podKey } from '../src/engine/pods.js';
-import { LAW, KEPT, bodyOf, hangBody, nearPods, podsOf, shootPod } from '../src/engine/podbell.js';
+import { LAW, KEPT, bodyOf, hangBody, nearPods, podsOf, ringBell, shootPod } from '../src/engine/podbell.js';
 import { ENEMIES } from '../src/engine/defs.js';
 import { BELL, bellSwing, lookUp } from '../src/render/quaybell.js';
 import { podPose, TORN } from '../src/render/podview.js';
@@ -443,4 +443,17 @@ test('the drawing: every pod is drawn, trembles, splits and dims; yours is hung 
   assert.ok(Math.abs(bellSwing({ toll: 10, at: -9 }, 10.6)) > 0.2 && Math.abs(bellSwing({ toll: -9, at: 10 }, 10.05)) < 0.05);
   assert.equal(lookUp({ toll: 10, at: -9 }, 11), 1);
   assert.equal(lookUp({ toll: 10, at: -9 }, 10 + BELL.look + 0.01), 0);
+});
+
+test('a level may have its bell open more pods on a difficulty: Customs Hall does on Normal, and nowhere else', () => {
+  const map = shippedMap('C1E1M02');
+  const rung = (difficulty) => {
+    const w = createWorld(map, { seed: 3, difficulty });
+    Object.assign(w.player, { x: 34.5 * S, z: 34.5 * S }); // in the Long Room, among the pods
+    assert.ok(nearPods(w).length > LAW.taken.hard);
+    drainEvents(w);
+    ringBell(w, 'taken');
+    return drainEvents(w).find((e) => e.type === 'bell_toll').pods;
+  };
+  assert.deepEqual(['easy', 'normal', 'hard'].map(rung), [LAW.taken.easy, LAW.taken.normal + 1, LAW.taken.hard]);
 });

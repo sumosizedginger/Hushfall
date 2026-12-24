@@ -249,3 +249,19 @@ test('a cradle holds a person: a head, arms, legs and boots in a cocoon, about a
   })();
   assert.ok(shell && shell.scale.y * 2 > 1.8 && shell.scale.y * 2 < 2.4, 'the cocoon is person-sized');
 });
+
+test('a mark on a ledge ends at the edge of the ledge: nothing hangs in the air ("blast paint ... sticking out over the edge", the owner)', () => {
+  // cells x 1..4 stand 2 m high, the rest is the ground
+  const m = map({ heights: GRID.map((r) => [...r].map((c, x) => (c === '#' ? '.' : x < 5 ? '4' : '.')).join('')) });
+  assert.ok(m.floor(4, 3) > m.floor(5, 3) + 1);
+  for (const x of [9.6, 10.4]) {
+    const [spec] = decalsForEvent({ type: 'explode', x, y: 1, z: 7 }, { map: m, ex: 2, ez: 2, rnd: () => 0.5 }).filter((s) => s.n[1] === 1),
+      [x0, z0, x1, z1] = spec.clip;
+    assert.ok(spec.w > 3 && x > x0 && x < x1 && z0 <= 7 - spec.w / 2 && z1 >= 7 + spec.w / 2, 'the mark itself is whole along the ledge');
+    if (x < 10) assert.equal(x1, 10);
+    else assert.equal(x0, 10);
+    const L = new DecalLayer(new THREE.Texture()),
+      slot = L.add(spec);
+    assert.deepEqual([...L.clip.slice(slot * 16, slot * 16 + 4)], spec.clip);
+  }
+});

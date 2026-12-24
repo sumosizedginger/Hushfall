@@ -1740,7 +1740,10 @@
  },
  "smash": true,
  "bell": {
-  "first": [7, 42]
+  "first": [7, 42],
+  "more": {
+   "normal": 1
+  }
  },
  "targets": [
   {

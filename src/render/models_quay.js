@@ -371,8 +371,11 @@ export function makeLighthouse() {
   return g;
 }
 
-/** a painted board on two rods from the ceiling, read from both sides: `text` in the letters above, `back` for the other face; its foot 2.35 m up */
-export function makeSign({ text = 'FERRY', back = text, ceil = 3.6 } = {}) {
+/**
+ * a painted board on two rods from the ceiling, read from both sides: `text` in the letters above, `back` for the other face; its foot 2.35 m up. Under the
+ * open sky there is no ceiling: `arm` = the metres along its z to the wall it stands out from (below 0: behind it), on two iron brackets
+ */
+export function makeSign({ text = 'FERRY', back = text, ceil = 3.6, arm = 0 } = {}) {
   const g = new THREE.Group(),
     wood = lam({ color: 0x1e1a24 }),
     rim = lam({ color: 0x8a5a2a }),
@@ -382,7 +385,19 @@ export function makeSign({ text = 'FERRY', back = text, ceil = 3.6 } = {}) {
   for (const y of [2.35, 3.25]) put(g, new THREE.BoxGeometry(w + 0.12, 0.08, 0.16), rim, 0, y, 0);
   for (const s of [-1, 1]) {
     put(g, new THREE.BoxGeometry(0.08, 0.98, 0.16), rim, s * (w / 2 + 0.02), 2.8, 0);
-    put(g, new THREE.CylinderGeometry(0.025, 0.025, Math.max(0.1, ceil - 3.25), 5), wood, s * w * 0.36, (ceil + 3.25) / 2, 0);
+    const x = s * w * 0.36;
+    if (!arm) {
+      put(g, new THREE.CylinderGeometry(0.025, 0.025, Math.max(0.1, ceil - 3.25), 5), wood, x, (ceil + 3.25) / 2, 0);
+      continue;
+    }
+    // the bracket: an arm out of a plate on the wall, a stay under it like a shelf's, two short hooks down to the board
+    const side = Math.sign(arm),
+      L = Math.abs(arm);
+    put(g, new THREE.BoxGeometry(0.09, 0.09, L + 0.22), wood, x, 3.46, side * (L / 2 - 0.11));
+    put(g, new THREE.BoxGeometry(0.2, 0.95, 0.05), wood, x, 3.18, side * (L - 0.025));
+    const stay = put(g, new THREE.BoxGeometry(0.06, 0.06, Math.hypot(L * 0.62, 0.6)), wood, x, 3.13, side * L * 0.69);
+    stay.rotation.x = side * Math.atan2(0.6, L * 0.62);
+    put(g, new THREE.BoxGeometry(0.05, 0.2, 0.05), wood, x, 3.34, 0);
   }
   lettering(g, text, paint, 2.8, -0.07, 0.09);
   const far = new THREE.Group();

@@ -238,7 +238,7 @@ export class MapData {
     // landmarks every gun can hit (bells.js)
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
-    this.bell = src.bell ?? null; // { first: [cx, cz] }: this level is under the law of the bell (podbell.js)
+    this.bell = src.bell ?? null; // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
     if (src.freight) this.freight = src.freight; // or she is taken up on the line (freight.js)
     if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)

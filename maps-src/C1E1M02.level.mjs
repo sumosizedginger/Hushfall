@@ -512,7 +512,8 @@ const MAP = {
   version: 6,
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
-  bell: { first: [7, 42] },
+  // `more`: on Normal every ring opens one pod more. A robot that dodges took 21 damage on Easy and 21 on Normal here (60 runs each); with this, 30
+  bell: { first: [7, 42], more: { normal: 1 } },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   freight: {

@@ -811,7 +811,18 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
-## PT-102 · Marrow Quay version 21 and Customs Hall version 6 · BUILT, awaiting the owner
+## PT-103 · The owner's play of PT-102, 2026-12-23 21:10 to 21:21, Easy, six F9 notes · FIXED-IN-CODE (awaiting the owner)
+**Runs:** Marrow Quay 165 s, 31 of 31 kills, 20 damage, lowest health 91. Customs Hall 324 s, 73 kills, 46 damage, lowest health 69.
+1. Of the fall into level 3: "FUCKING PERFECT!!!! Well, almost, it could be a little bit "cleaner" when you have to shoot the inside of the pod, and we need to include that mechanic going further, they are actively trying to convert you!" The heart now sits in a clean cup with no ink lines across it, and bursts when hit. The mechanic: `design/THE_TAKING.md`.
+2. "Missed a roof", "More missing roof". The end wall of EVERY roof was drawn inside out, and under it there was a gap down to the bricks.
+3. "Door is open...", "This is leaving a secret room...". The outside walls added that day for the ride ran across three ways through, so an open one looked shut.
+4. "blast paint off of the ground sticking out over the edge". A mark on the floor now ends where that floor ends, on every map.
+5. (21:38, the next run) "The awning, sticking away." The underside of every eave was missing, so the roof's edge hung in the sky by itself. All thirteen roofs of the two levels have undersides and verge boards.
+6. Found by the tool built for this, not by them: raised walls had no end faces (every map). `node tools/dev/hole-hunt.mjs <ID>` stands wherever a player can and looks for surfaces that are not drawn from there.
+**Also:** Customs Hall's Normal was no harder than its Easy for somebody who dodges (21 and 21 damage, 60 runs each). One pod more opens at each ring on Normal there: 30, 1.5 times Easy.
+**Guards:** `tests/roofs.test.js` looks at every roof from outside and through every way through; `tests/decals.test.js`. Each was seen to fail first.
+
+## PT-102 · Marrow Quay version 21 and Customs Hall version 6 · PLAYED, see PT-103
 **Marrow Quay:** windows are thin and a shot goes through them both ways; the terminal's roof is whole; every room has a roof (reported three times: now `tests/roofs.test.js`); the ferry comes level as she leaves, so nobody stands in her deck.
 **Customs Hall, try on Easy:** 1. Look back over the ferry as you land: the bell. 2. Walk through the hanging queue: do the heads follow you? 3. Take the brass key off the rostrum. 4. Leave: a pod takes you. The flower over your head closes (that is the clock, the owner's idea); shoot its heart and you fall straight into Fishmarket Rows. Too late: it opens again. Do you work out what to shoot without being told?
 **Unsure:** Normal is no harder than Easy for the robot (20 and 21); is the Heavy fair with a scattergun; is about 27 s long enough to work the flower out; the results page and the Locker are skipped when you drop (the salvage is kept); nobody has heard its sounds.

@@ -65,7 +65,7 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/freight.test.js` | the line's ending: harmless, every gun frees a pod, the cord; the sleeping Heavy | how it feels |
 | `tests/pod-heads.test.js` | the heads in the pods, drawn in one batch, are in their pods, turn, and go when it opens | how they look |
 | `tests/panes.test.js` | the rules' windows are the drawn ones; shots pass both ways, not through brick | how they look |
-| `tests/roofs.test.js` | every indoor cell of the two harbour levels has a roof, without a hole | whether it looks right |
+| `tests/roofs.test.js` | every indoor cell of the two harbour levels has a roof; each roof is whole from every side; nothing is drawn across a way through | whether it looks right |
 | `tests/castoff-deck.test.js` | the drawn deck of the ferry is under the drawn feet | how she looks |
 | `tests/castoff-bodies.test.js` | bodies on the ferry are drawn where they lie while she sails | how they look |
 | `tests/light-stale.test.js` | baked light goes out of date when a crate, lamp, wall or height changes, and not when a monster does | whether the light looks right |

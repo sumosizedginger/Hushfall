@@ -10,6 +10,11 @@ Sources: `design/OPUS_HANDOFF.md` (sessions), `design/ASSESSMENT_2026-11-10.md` 
 
 New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything since is on the owner's computer, branch `quay-bell`, restore point `2004ae6`. **Rounds 1 to 3, the climb and all thirteen new bodies are BUILT (2026-12-23) and wait for the owner to play them. The branch `quay-bell` is on GitHub; `main` (the public game) is untouched. Next after their play: round 4.**
 
+### Now: polish levels 1 and 2 (`design/POLISH.md`)
+
+### After it: level 3, Fishmarket Rows
+- [ ] Up to Marrow Quay's standard, as Customs Hall was, with the second step of `design/THE_TAKING.md`: a pod on the market's line you can ride on purpose.
+
 ### Round 1: repairs, Marrow Quay (BUILT 2026-12-23, map version 17, not played yet)
 - [x] **The rope store** is a real little stone room with a roof, coils of rope and a lantern; its cracked wall comes down in stones when shot.
 - [x] **Torn pod skins** shrivel up out of the view.

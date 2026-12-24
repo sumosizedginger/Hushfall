@@ -1,0 +1,20 @@
+# THE POLISH LIST: levels 1 and 2, as beautiful as we can make them
+
+The owner, 2026-12-23: "I think we just focus on building it as beautiful as we can, and focus on improving my skills. After all, this is my first game. And I still want to become the flash games of the modern age with multiple games. But for now, this one. Also level 1 and 2 load slow."
+
+Then: "I don't wanna learn how to code from you, I'm working on my SWE for that at Maestro, I'm using you to create my masterpiece! This is just the 'Fuck around and find out' stage to find out how to build!"
+
+So: no lessons. One game at a time, this one first, and room to try wild things and throw them away. It opens fast, as a Flash game did.
+
+| # | What | Done when |
+|---|---|---|
+| 1 | It loads fast | `tools/dev/probe-load.mjs`: levels 1 and 2 load as fast as level 3 |
+| 2 | Nothing to see through (done), nothing floating, poking through or flickering | a whole play without an F9 note about it |
+| 3 | Game feel: each gun, each hit, each death | one creature in an empty room is fun to shoot |
+| 4 | Composition: what the eye meets on entering each place | the owner can say what each view wants them to look at |
+| 5 | Every big fight asks its own question | the owner can tell the fights apart from memory |
+| 6 | Sound: the space, the hits, the quiet | nothing annoys, nothing is missed with the eyes shut |
+| 7 | Weak laptops and Firefox | measured there, not assumed |
+| 8 | Somebody new plays while the owner watches and says nothing | they finish both levels without help |
+
+Then level 3 (`design/THE_TAKING.md`). Nothing goes to `main` until the owner says so.

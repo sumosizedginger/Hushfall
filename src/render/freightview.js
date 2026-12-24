@@ -113,21 +113,30 @@ export class Lineway {
     this.shell.scale.setScalar(ROW.own);
     this.group.add(this.shell);
     // its heart, over your head: lit from the moment a shot at it counts, and beating faster as the petals close
-    const heart = (r, o) =>
-      new THREE.Mesh(
-        new THREE.SphereGeometry(r, 14, 10),
-        new THREE.MeshBasicMaterial({
-          color: o < 1 ? SKIN.husk.glow : 0xeafff2,
-          transparent: true,
-          depthTest: false, // (it shines through the folds of the petals)
-          opacity: o,
+    // It sits in a clean cup, and both are drawn over the folds of the petals (depth and all, so no ink line of theirs crosses it)
+    const over = { depthFunc: THREE.AlwaysDepth, transparent: true, fog: false },
+      cup = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
+        new THREE.MeshBasicMaterial({ ...over, color: 0x2a1440, side: THREE.BackSide }),
+      ),
+      core = new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 20), new THREE.MeshBasicMaterial({ ...over, color: 0xeafff2 })),
+      halo = new THREE.Mesh(
+        new THREE.SphereGeometry(0.56, 28, 20),
+        new THREE.ShaderMaterial({
+          ...over,
           depthWrite: false,
-          blending: o < 1 ? THREE.AdditiveBlending : THREE.NormalBlending,
-          fog: false,
+          blending: THREE.AdditiveBlending,
+          uniforms: { tone: { value: new THREE.Color(SKIN.husk.glow) } },
+          vertexShader:
+            'varying float vIn; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vIn = abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }',
+          fragmentShader: 'uniform vec3 tone; varying float vIn; void main() { gl_FragColor = vec4(tone, 0.85 * pow(vIn, 2.6)); }',
         }),
       );
+    [cup, halo, core].forEach((m, i) => (m.renderOrder = 5 + i));
+    this.cup = cup;
     this.heart = new THREE.Group();
-    this.heart.add(heart(0.17, 1), heart(0.3, 0.55), heart(0.5, 0.25));
+    this.heart.add(halo, core);
+    this.group.add(cup);
     this.group.add(this.heart);
     // it drips: light falls past your eyes, and whoever wonders where from looks up
     this.drips = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9dffd0, fog: false })));
@@ -145,7 +154,14 @@ export class Lineway {
     } else if (e.type === 'freight_up') {
       V.shakeAmp = 0.5;
       V.shakeT = 0.5;
-    } else return e.type === 'freight_cut';
+    } else if (e.type === 'freight_cut') {
+      // the heart bursts: you are loose
+      const h = this.heart.position;
+      V.impacts.spray(h.x, h.y, h.z, 0xeafff2, 40);
+      V.impacts.spray(h.x, h.y - 0.2, h.z, C.light, 40);
+      V.shakeAmp = 0.4;
+      V.shakeT = 0.35;
+    } else return false;
     return true;
   }
   update(w, alpha, dt) {
@@ -182,6 +198,8 @@ export class Lineway {
     this.shell.position.set(at.x, at.y + 0.9, at.z);
     this.heart.visible = t > LINE.own && f.cut == null;
     this.heart.position.set(at.x, at.y - 0.5, at.z);
+    this.cup.visible = f.cut == null && t > LINE.shut;
+    this.cup.position.set(at.x, at.y - 0.42, at.z);
     this.heart.scale.setScalar(Math.min(1, (t - LINE.own) / 0.8) * (0.85 + 0.35 * beat + 0.4 * shut));
     this.drips.forEach((q, i) => {
       const n = t / (1.9 - 0.7 * shut) + i / 4,

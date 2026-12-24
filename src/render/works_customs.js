@@ -23,12 +23,12 @@ export const CUSTOMS = {
   roofs: [
     // the registry and the excise stair: seen from the line (freight.js)
     { box: [45.6, 9.6, 99.9, 57.9], y: 8.7, loft: true, low: 7.15, walls: 'nwe', rise: 4.4, axis: 'x', chimney: [84, 24] },
-    { box: [95.6, 29, 126.4, 42.4], y: 7.5, loft: true, walls: 'nes', rise: 2.6, axis: 'x' },
+    { box: [95.6, 29, 126.4, 42.4], y: 7.5, loft: true, low: 7.2, walls: 'nes', rise: 2.6, axis: 'x' },
     { box: [6, 53, 32, 75.9], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
     { box: [32.4, 64, 43.9, 94.6], y: 4.6, rise: 2.6, axis: 'z' },
     { box: [44.2, 57.6, 102.4, 98.8], y: 10.3, walls: 'es', rise: 5.4, axis: 'x', chimney: [60, 66] },
     // the seized goods, the servants' passage
-    { box: [100.1, 62.1, 108.4, 70.4], y: 4.3, rise: 2, axis: 'z', over: 0.05 },
+    { box: [100.1, 62.1, 108.4, 70.4], y: 4.3, rise: 2, axis: 'z', over: 0.05, walls: 'es' },
     { box: [39.6, 93.9, 44.1, 102.4], y: 4.25, rise: 1.2, axis: 'z', over: 0.2 },
     { box: [44, 98.1, 50.2, 102.4], y: 4.25, rise: 1.2, axis: 'x', over: 0.2 },
   ],

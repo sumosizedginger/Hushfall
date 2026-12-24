@@ -230,17 +230,17 @@ const tri = (pts, mat, uv = null) => {
 };
 
 /** `low`: how high the walls under it reach. What is between them and the eaves is boarded up, and there is a loft floor: from up on the cargo you look at a building */
-function gable(R, M, low = R.y, loft = low) {
+export function gable(R, M, low = R.y, loft = low, over = () => 0) {
   const [x0, z0, x1, z1] = R.box,
     g = new THREE.Group(),
     alongX = R.axis === 'x',
     len = alongX ? x1 - x0 : z1 - z0,
     half = (alongX ? z1 - z0 : x1 - x0) / 2,
-    over = R.over ?? 0.55, // how far the eaves stand out from the wall
+    out = R.over ?? 0.55, // how far the eaves stand out from the wall
     P = (l, side, y) => (alongX ? [x0 + l, y, (z0 + z1) / 2 + side] : [(x0 + x1) / 2 + side, y, z0 + l]),
     slope = R.rise / half,
-    eave = R.y - over * slope,
-    span = half + over;
+    eave = R.y - out * slope,
+    span = half + out;
   // slates in courses: each a step proud of the one below, so the slope has lines of shadow and a ragged edge
   const rows = Math.max(5, Math.round(Math.hypot(half, R.rise) / 0.75));
   const strip = (l0, l1, side) => {
@@ -252,8 +252,8 @@ function gable(R, M, low = R.y, loft = low) {
         y0 = eave + (R.y + R.rise - eave) * a + 0.1,
         y1 = eave + (R.y + R.rise - eave) * Math.min(1, b) + 0.02,
         rag = (k) => (((Math.sin((i * 7.3 + k * 3.1 + l0) * 12.9898) * 43758.5453) % 1) + 1) % 1,
-        e0 = l0 + (l0 > 0 ? rag(1) * 1.3 : -over),
-        e1 = l1 - (l1 < len ? rag(2) * 1.3 : -over);
+        e0 = l0 + (l0 > 0 ? rag(1) * 1.3 : -out),
+        e1 = l1 - (l1 < len ? rag(2) * 1.3 : -out);
       let q = [P(e0, s0, y0), P(e1, s0, y0), P(e1, s1, y1), P(e0, s1, y1)],
         t = [
           [e0, a],
@@ -284,6 +284,16 @@ function gable(R, M, low = R.y, loft = low) {
       if (turn) q.reverse();
       g.add(tri([q[0], q[1], q[2], q[0], q[2], q[3]], mat));
     };
+  // the underside of the slates and the board along each verge: from below, the eaves are a thing and not a line in the sky
+  for (const [a, b] of parts)
+    for (const s of [1, -1]) {
+      const l0 = a > 0 ? a : -out,
+        l1 = b < len ? b : len + out,
+        [y0, y1] = [eave - 0.02, R.y + R.rise - 0.02];
+      quad([P(l0, s * span, y0), P(l1, s * span, y0), P(l1, 0, y1), P(l0, 0, y1)], s > 0 === alongX, M.timber);
+      if (a <= 0) quad([P(l0, s * span, y0), P(l0, 0, y1), P(l0, 0, y1 + 0.16), P(l0, s * span, y0 + 0.16)], s > 0 === alongX, M.dark);
+      if (b >= len) quad([P(l1, s * span, y0), P(l1, 0, y1), P(l1, 0, y1 + 0.16), P(l1, s * span, y0 + 0.16)], s > 0 !== alongX, M.dark);
+    }
   if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * half), s > 0 !== alongX, M.timber);
   if (loft < R.y - 0.05) for (const [a, b] of parts) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], alongX, M.dark);
   if (R.open && loft < R.y - 0.05)
@@ -294,15 +304,25 @@ function gable(R, M, low = R.y, loft = low) {
       if (chance(i, 13) < 0.16) continue;
       quad([P(l, from, loft + 0.02), P(l + 0.36, from, loft + 0.02), P(l + 0.36, to, loft + 0.02), P(l, to, loft + 0.02)], alongX, M.timber);
     }
-  // the outside of the walls under it, for whoever sees the building from the water (a way out by air, engine/freight.js)
+  // the outside of the walls under it, for whoever sees the building from the water (a way out by air, engine/freight.js). Cell by cell: where there
+  // is a way through (`over(x, z)` says how high it is, 0 in a wall) the bricks begin above it
   for (const s of R.walls ?? '') {
-    const Z = s === 'n' ? z0 : z1,
-      X = s === 'w' ? x0 : x1,
-      q =
-        s === 'n' || s === 's'
-          ? [[x0, -1.6, Z], [x1, -1.6, Z], [x1, R.y + 0.05, Z], [x0, R.y + 0.05, Z]] // prettier-ignore
-          : [[X, -1.6, z0], [X, -1.6, z1], [X, R.y + 0.05, z1], [X, R.y + 0.05, z0]]; // prettier-ignore
-    quad(q, s === 'n' || s === 'e', M.brick);
+    const ns = s === 'n' || s === 's',
+      at = { n: z0, s: z1, w: x0, e: x1 }[s],
+      [from, to] = ns ? [x0, x1] : [z0, z1];
+    for (let u = from; u < to - 0.01;) {
+      const v = Math.min(to, (Math.floor(u / 2 + 1e-6) + 1) * 2),
+        m = (u + v) / 2,
+        foot = Math.max(-1.6, ...[-0.5, 0.5].map((d) => (ns ? over(m, at + d) : over(at + d, m)) || -1.6)),
+        top = R.y + 0.05;
+      if (foot < top - 0.05)
+        quad(
+          [[u, foot], [v, foot], [v, top], [u, top]].map(([l, y]) => (ns ? [l, y, at] : [at, y, l])), // prettier-ignore
+          s === 'n' || s === 'e',
+          M.brick,
+        );
+      u = v;
+    }
   }
   // the gable walls
   for (const [l, f] of [
@@ -310,11 +330,13 @@ function gable(R, M, low = R.y, loft = low) {
     [len - 0.02, -1],
   ]) {
     const q = [P(l, -half, R.y), P(l, half, R.y), P(l, 0, R.y + R.rise)];
-    if (f > 0 === alongX) q.reverse();
+    if (f > 0 !== alongX) q.reverse(); // (its drawn side outward)
     g.add(tri(q, M.brick));
+    // and boards from there down to the wall
+    if (low < R.y - 0.05) quad([P(l, -half, low - 0.06), P(l, half, low - 0.06), P(l, half, R.y), P(l, -half, R.y)], f > 0 !== alongX, M.timber);
   }
   // the ridge, and the rafters where the slates are gone
-  g.add(beam(P(-over, 0, R.y + R.rise + 0.08), P(len + over, 0, R.y + R.rise + 0.08), 0.12, M.dark));
+  g.add(beam(P(-out, 0, R.y + R.rise + 0.08), P(len + out, 0, R.y + R.rise + 0.08), 0.12, M.dark));
   if (R.open) {
     const [a, b] = R.open.map((v) => v - (alongX ? x0 : z0));
     for (let l = a - 0.5, i = 0; l <= b + 0.5; l += 1.1, i++)
@@ -695,11 +717,15 @@ export function buildWorks(map, T, { fade = true } = {}) {
       loose.push([x + B.n[0] * 0.8, map.ceilingAt(cx, cz) - 0.12, z + B.n[1] * 0.8]);
     }
   }
+  const way = (x, z) => {
+    const [cx, cz] = [Math.floor(x / map.cell), Math.floor(z / map.cell)];
+    return map.kind(cx, cz) === 'wall' ? 0 : map.ceilingAt(cx, cz);
+  };
   for (const R of W.roofs) {
     const [x0, z0, x1, z1] = R.box.map((v) => Math.floor(v / map.cell));
     const under = [];
     if (R.loft) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (map.kind(x, z) === 'floor') under.push(map.ceilingAt(x, z));
-    still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), Math.min(R.y, Math.max(0, ...under) || R.y)));
+    still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), Math.min(R.y, Math.max(0, ...under) || R.y), way));
   }
   if (W.ground)
     still.add(

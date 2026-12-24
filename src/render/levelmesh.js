@@ -320,6 +320,14 @@ const DRUM = {
   pew: [0.8, 0.8],
   pod: [0.7, 1.4],
 };
+/** a sign in the open: how far along its own z the wall is that carries it (below 0: behind it; 0: it hangs from a ceiling) */
+export function signArm(map, { x, z, yaw = 0 }) {
+  const at = (d) => map.kind(Math.floor((x + Math.sin(yaw) * d) / map.cell), Math.floor((z + Math.cos(yaw) * d) / map.cell));
+  if (at(0) !== 'outdoor') return 0;
+  for (let d = 0.1; d <= 4; d += 0.1) for (const s of [1, -1]) if (['wall', 'door'].includes(at(s * d))) return s * +(d - 0.05).toFixed(2);
+  return 0;
+}
+
 /** opts.lampBake false leaves the lamps out of the vertex colours (a test of the shading alone; a before / after picture) */
 export function buildLevel(map, tex, opts = {}) {
   const S = map.cell,
@@ -422,7 +430,12 @@ export function buildLevel(map, tex, opts = {}) {
         if (top === -Infinity) continue;
         for (const [dx, dz] of DIRS) {
           const nk = map.kind(cx + dx, cz + dz);
-          if (nk === 'wall') continue;
+          if (nk === 'wall') {
+            // a taller stretch of wall has an end, and is not a card that stands on the next one
+            const next = wallTop(cx + dx, cz + dz);
+            if (next > -Infinity && next < top - 0.05) face(bucket(walls, WALL_SKINS[skin] ? skin : '#'), S, cx, cz, dx, dz, next, top, next, 0);
+            continue;
+          }
           const base = nk === 'water' ? WATER_Y : nk === 'void' ? -6 : fl(cx + dx, cz + dz) - 0.05;
           const wq = bucket(walls, WALL_SKINS[skin] ? skin : '#'),
             vb = nk === 'water' ? 0 : fl(cx + dx, cz + dz);
@@ -1085,7 +1098,8 @@ export function buildLevel(map, tex, opts = {}) {
       m = makeHoist();
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group));
     } else if (sc.kind === 'ferry') m = ship = makeFerry(tex);
-    else if (sc.kind === 'sign') m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0) });
+    else if (sc.kind === 'sign')
+      m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0), arm: signArm(map, sc) });
     else if (sc.kind === 'town') m = makeTown(tex, sc);
     else if (sc.kind === 'lighthouse') {
       m = makeLighthouse();

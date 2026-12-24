@@ -11,7 +11,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 ## Where it stands
 
 - **The public game is version 1.0.1** (`main`). Everything since is on branch `quay-bell`, which IS on GitHub as a backup. Push `quay-bell` freely; never push `main` without the owner's word, because the website publishes from it.
-- **The work is on level 2, Customs Hall (C1E1M02), since 2026-12-23 at the owner's word.** They played version 5 (PT-101) and approved a plan for more. Version 6 and Marrow Quay version 21 are BUILT and NOT PLAYED (PT-102).
+- **The work is on level 2, Customs Hall (C1E1M02), since 2026-12-23 at the owner's word.** They played version 5 (PT-101) and approved a plan for more. Version 6 and Marrow Quay version 21 were PLAYED (PT-103): they love the pod and the fall. Its notes are fixed. Next: polish levels 1 and 2 (`design/POLISH.md`); level 3 waits, with `design/THE_TAKING.md`.
 - **Last full test run (2026-12-23, after round 1): 1,950 pass, 1 known failure; after rounds 2 and 3, 1,949 of 1,954 with everything but this one then fixed and rerun**. The known failure was C2M27 Fault Line's bridge, fixed since (`54435a5`).
 - **The browser evidence is stale** (AGENT_VERIFIED 0 of 68) until one long regeneration, which needs the owner's named yes.
 - **The owner's last two full runs, on Easy:** 45 and 9 damage, both ending on full health and armour, about 60 frames a second. That was with luck deciding the loot; since round 1 only 8 marked crates drop anything. Watch whether Easy has its bite back.

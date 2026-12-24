@@ -24,7 +24,23 @@ export function floorSpot(map, x, z, lift = 0.014) {
   if (map.sectorAt(cx, cz) >= 0) return null;
   const fx = map.fx(cx, cz);
   if (fx === 'w' || fx === 'x' || fx === 'h' || FX[fx]?.flow) return null; // (a current is water:)
-  return { pos: [x, map.floor(cx, cz) + lift, z], n: [0, 1, 0] };
+  return { pos: [x, map.floor(cx, cz) + lift, z], n: [0, 1, 0], clip: levelGround(map, cx, cz) };
+}
+/** the ground at one height round a cell, two cells each way at most, as [x0, z0, x1, z1] in metres: a mark ends where its floor ends, not in the air past the edge */
+export function levelGround(map, cx, cz, reach = 2) {
+  const y = map.floor(cx, cz),
+    same = (x, z) => map.kind(x, z) !== 'wall' && map.sectorAt(x, z) < 0 && Math.abs(map.floor(x, z) - y) < 0.02,
+    b = [cx, cz, cx, cz],
+    side = (i, at) => {
+      for (let k = b[1 - (i % 2)]; k <= b[3 - (i % 2)]; k++) if (!(i % 2 ? same(k, at) : same(at, k))) return false;
+      return true;
+    };
+  for (let n = 0; n < reach; n++)
+    for (const i of [0, 1, 2, 3]) {
+      const at = b[i] + (i < 2 ? -1 : 1);
+      if (Math.abs(at - (i % 2 ? cz : cx)) <= n + 1 && side(i, at)) b[i] = at;
+    }
+  return [b[0] * map.cell, b[1] * map.cell, (b[2] + 1) * map.cell, (b[3] + 1) * map.cell];
 }
 
 /**
@@ -121,6 +137,7 @@ const floorSpec = (spot, ring, cell, size, rnd, extra = {}) => ({
   cell,
   pos: spot.pos,
   n: spot.n,
+  clip: spot.clip,
   w: size,
   h: size,
   rot: rnd() * Math.PI * 2,
@@ -161,6 +178,7 @@ export function decalsForEvent(e, ctx) {
           cell: DECALS.kinds.smear[0],
           pos: sm.pos,
           n: sm.n,
+          clip: sm.clip,
           w: 1.5,
           h: 0.75,
           rot: Math.atan2(uz, ux),
@@ -243,7 +261,7 @@ export function decalsAtLoad(map, rnd = () => 0.5) {
       });
     } else {
       const sp = floorSpot(map, (d.at[0] + 0.5) * S, (d.at[1] + 0.5) * S);
-      if (sp) out.push({ ring, cell, pos: sp.pos, n: sp.n, w: size, h: d.h ?? size, rot: d.rot ?? 0, tint: tintOf(d), a: 0.95, grow: 0 });
+      if (sp) out.push({ ring, cell, pos: sp.pos, n: sp.n, clip: sp.clip, w: size, h: d.h ?? size, rot: d.rot ?? 0, tint: tintOf(d), a: 0.95, grow: 0 });
     }
   }
   for (const p of map.props ?? [])
@@ -256,6 +274,7 @@ export function decalsAtLoad(map, rnd = () => 0.5) {
           cell: DECALS.kinds.drip[0],
           pos: sp.pos,
           n: sp.n,
+          clip: sp.clip,
           w: 1.2,
           h: 1.2,
           rot: (p.x * 7.13 + p.z * 3.77) % 6.28,

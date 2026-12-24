@@ -8,7 +8,15 @@ export { atlas }; // (it lives in atlasuv.js so the gun and melee modules need n
 
 // Shared, cached materials for STATIC props so they can be merged into one draw call per material (see render/merge.js).
 const matCache = new Map();
-const keyOf = (o) => JSON.stringify(o, (k, v) => (v && v.isTexture ? v.uuid : v));
+/** what a material was asked for, as text. (Not JSON.stringify over the lot: it calls a texture's toJSON first, and that encodes the painting as a PNG: ten seconds a level) */
+const keyOf = (o) => {
+  let s = '';
+  for (const k in o) {
+    const v = o[k];
+    if (v !== undefined) s += `${k}:${v?.isTexture ? v.uuid : v?.isColor ? v.getHex() : v !== null && typeof v === 'object' ? JSON.stringify(v) : v};`;
+  }
+  return s;
+};
 export function lam(params) {
   const k = 'L' + keyOf(params);
   let m = matCache.get(k);

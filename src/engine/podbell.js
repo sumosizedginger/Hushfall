@@ -97,7 +97,7 @@ export function ringBell(w, why) {
     near =
       why === 'arrive'
         ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
-        : nearPods(w).slice(0, (why === 'quiet' ? LAW.calm : LAW[why])[w.difficulty]);
+        : nearPods(w).slice(0, (why === 'quiet' ? LAW.calm : LAW[why])[w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
   b.last = w.time;
   b.rings++;
   b.calm = 0;
