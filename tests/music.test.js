@@ -4,7 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { NOTE, THEMES, harmonics, calmPhrase, battleBeat, battleBar, stinger, themeFor, beatSeconds } from '../src/audio/score.js';
+import { NOTE, THEMES, harmonics, calmPhrase, bossPiece, shift, battleBeat, battleBar, stinger, themeFor, beatSeconds } from '../src/audio/score.js';
+import { E1_LEVELS, E1_ON } from '../src/audio/themes_e1.js';
 import { IntensityTracker, dangerOf, weightOf, INTENSITY } from '../src/audio/intensity.js';
 import { Music } from '../src/audio/music.js';
 import { AudioEngine } from '../src/audio/engine.js';
@@ -144,7 +145,7 @@ test('the score: notes, spectra and every event of the harbour theme are finite;
     T.battle.lead.every((bar) => bar.reduce((s, [, b]) => s + b, 0) === T.battle.meter),
     'every bar of the battle tune is exactly one bar long',
   );
-  assert.equal(themeFor('C1E1M03'), 'harbour');
+  assert.equal(THEMES[themeFor('C1E1M03')].name, E1_ON ? 'streets' : 'harbour');
   assert.equal(themeFor('RANGE'), null);
   assert.equal(themeFor('C2M10'), 'deep');
   assert.equal(themeFor('C2M04'), 'threshold');
@@ -370,7 +371,10 @@ test('the harbour does not go round like a wheel: over two minutes of calm befor
   const C = THEMES.harbour.calm,
     B = THEMES.harbour.battle;
   assert.deepEqual(new Set(C.order), new Set(C.phrases.keys()), 'every phrase is used');
-  assert.ok(C.order.every((p, i) => p !== C.order[(i + 1) % C.order.length]), 'never the same one twice running');
+  assert.ok(
+    C.order.every((p, i) => p !== C.order[(i + 1) % C.order.length]),
+    'never the same one twice running',
+  );
   const loop = C.order.reduce((s, _, i) => s + calmPhrase('harbour', i).beats * beatSeconds(C), 0);
   assert.ok(loop > 120, loop + ' s');
   assert.equal(B.roots.length, B.lead.length, 'the tune stays over its own chords');
@@ -396,7 +400,7 @@ test('every theme: its calm phrases fill their bars, every battle bar of the tun
     T.calm.phrases.forEach((P, i) => {
       assert.equal(
         P.mel.reduce((s, [, b]) => s + b, 0),
-        P.chords.length * T.calm.meter,
+        P.bars ? P.bars.reduce((s, b) => s + b, 0) : P.chords.length * T.calm.meter,
         `${name} calm phrase ${i}`,
       );
       assert.ok(
@@ -421,4 +425,55 @@ test('every theme: its calm phrases fill their bars, every battle bar of the tun
     assert.ok(ctx.log.starts.length > 100, name + ' played');
   }
   assert.equal(themeFor('C1E2M05'), 'works');
+});
+
+test("Episode 1's music: every bar adds up, every root has its chord, neighbours never share a lead, nothing comes round inside 90 seconds", () => {
+  const sum = (l) => l.reduce((n, [, b]) => n + b, 0);
+  for (const [id, T] of Object.entries(THEMES)) {
+    for (const [i, P] of T.calm.phrases.entries()) {
+      const bars = P.bars ?? P.chords.map(() => T.calm.meter);
+      assert.equal(bars.length, P.chords.length, `${id} phrase ${i}: a chord a bar`);
+      assert.ok(Math.abs(sum(P.mel) - bars.reduce((a, b) => a + b, 0)) < 1e-9, `${id} phrase ${i}: the tune is ${sum(P.mel)} beats, its bars ${bars}`);
+    }
+    const B = T.battle;
+    assert.equal(B.roots.length % B.lead.length === 0 || B.lead.length % B.roots.length === 0, true, id);
+    assert.ok(
+      B.roots.every((r) => B.chords[r]?.length === 3),
+      id + ': a chord for every root',
+    );
+    B.lead.forEach((bar, i) => assert.ok(Math.abs(sum(bar) - B.meter) < 1e-9, `${id} battle bar ${i}: ${sum(bar)} beats`));
+    for (const [a, n] of B.phases ?? []) assert.ok(a + n <= B.lead.length);
+    for (let lv = 1; lv <= 3; lv++)
+      for (let bar = 0; bar < B.lead.length; bar++)
+        for (const e of [...battleBar(id, bar, lv).events, ...battleBeat(id, bar, 0, lv)])
+          assert.ok(e.at < B.meter && (e.f === undefined || (e.f > 20 && e.f < 4000)), id);
+  }
+  const ids = Object.keys(E1_LEVELS),
+    lead = (id) => THEMES[id].calm.voices?.mel ?? 'cello';
+  ids.forEach((id, i) => {
+    if (i) assert.notEqual(lead(id), lead(ids[i - 1]), `${id} is led by the same instrument as the level before it`);
+    const C = THEMES[id].calm;
+    let s = 0;
+    for (let k = 0; k < C.order.length; k++) s += calmPhrase(id, k).beats * beatSeconds(C);
+    assert.ok(s >= 90, `${id}: its calm music comes round after ${s.toFixed(0)} s`);
+  });
+  assert.equal(shift('Bb3', 2), 'C4');
+  assert.equal(shift('C3', -1), 'B2');
+  const boss = (hp, state = 'chase') => bossPiece('C1E1M08', [{ kind: 'cantor', state, hp, hpMax: 1000 }], true);
+  assert.deepEqual([boss(900), boss(400), boss(100)].map((b) => b.phase), [0, 1, 2]); // prettier-ignore
+  assert.ok(THEMES[boss(900).theme] && !boss(900, 'sleep') && !boss(0) && !bossPiece('C1E1M02', [{ kind: 'cantor', state: 'chase', hp: 1 }], true));
+});
+test('the player performs every version, calm and at every level of a fight, and a boss piece moves through its phases', () => {
+  for (const id of [...Object.keys(E1_LEVELS), 'C1E1M08:cantor']) {
+    const ctx = strictCtx(),
+      m = new Music(ctx, ctx.createGain());
+    m.setTheme(id);
+    for (let t = 0; t < 60; t += 0.1) {
+      ctx.currentTime = t;
+      m.setLevel(t < 20 ? 0 : t < 25 ? 1 : t < 40 ? 2 : t < 50 ? 3 : 0);
+      m.setPhase(t < 30 ? 0 : t < 40 ? 1 : 2);
+      m.tick();
+    }
+    assert.ok(ctx.log.starts.length > 200, id + ': ' + ctx.log.starts.length);
+  }
 });

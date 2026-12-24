@@ -5,6 +5,8 @@
 // the tune an octave up, a choir). Every tune here is original. An event: { at, dur (beats), voice, f (Hz, pitched voices), gain, pan, glide (Hz it
 // slides from), vib (cents) }.
 
+import { E1_LEVELS, E1_ON, E1_THEMES } from './themes_e1.js';
+
 const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 /** 'D3', 'Bb1', 'C#4' -> Hz (A4 = 440, equal temperament) */
 export function NOTE(n) {
@@ -23,6 +25,13 @@ export const SPECTRA = {
   choir: (f, k) => (1 / k ** 0.6) * (res(f, 700, 160, 1) + res(f, 1150, 180, 0.6) + res(f, 2700, 300, 0.15) + 0.01),
   bass: (f, k) => 1 / k ** 1.1,
   // a glass harmonica: nearly a sine, a few high partials
+  // a small accordion, two reeds of it a hair apart; a fiddle, all nose; a pin on a comb; a gut string; a voice through a cheap speaker; a key held down
+  reed: (f, k) => (1 / k ** 0.6) * (k % 2 ? 1 : 0.45) * (res(f, 900, 900, 0.8) + res(f, 2300, 900, 0.35) + 0.05),
+  fiddle: (f, k) => (1 / k ** 0.8) * (res(f, 480, 300, 0.8) + res(f, 1200, 500, 0.8) + res(f, 3000, 900, 0.4) + 0.03),
+  musicbox: (f, k) => ({ 1: 1, 3: 0.12, 4: 0.35, 7: 0.1, 10: 0.05 })[k] ?? 0,
+  pluck: (f, k) => (1 / k ** 1.25) * (res(f, 350, 500, 1) + 0.12),
+  radio: (f, k) => (1 / k ** 0.35) * res(f, 1150, 750, 1) * (f > 380 && f < 2700 ? 1 : 0.02),
+  beep: (f, k) => (k === 1 ? 1 : k === 3 ? 0.08 : 0),
   glass: (f, k) => (k === 1 ? 1 : k === 2 ? 0.22 : k === 3 ? 0.1 : k === 4 ? 0.05 : k === 6 ? 0.03 : 0) * (f < 5000 ? 1 : 0.2),
 };
 /** the voices that are pitched notes (the rest are drums and the bell) and how each one moves */
@@ -36,8 +45,14 @@ export const VOICES = {
   horn: { att: 0.16, rel: 0.45, bus: 'clean', spectrum: 'brass' },
   // the Gate's voice: slow to speak, long to die // a band's horn, played soft: the calm voice of the works
   glass: { att: 0.3, rel: 1.2, bus: 'clean' },
+  reed: { att: 0.05, rel: 0.12, bus: 'clean' },
+  fiddle: { att: 0.07, rel: 0.2, bus: 'clean' },
+  musicbox: { att: 0.003, rel: 0.9, bus: 'clean', decay: 0.55 }, // (`decay`: struck, not blown: it dies by itself, in so many seconds)
+  pluck: { att: 0.005, rel: 0.25, bus: 'clean', decay: 0.32 },
+  radio: { att: 0.09, rel: 0.12, bus: 'drive' },
+  beep: { att: 0.006, rel: 0.02, bus: 'clean' },
 };
-export const DRUMS = ['kick', 'snare', 'hat', 'tomH', 'tomL', 'anvil', 'crash', 'boom', 'bell'];
+export const DRUMS = ['kick', 'snare', 'hat', 'tomH', 'tomL', 'anvil', 'crash', 'boom', 'bell', 'stamp', 'static', 'breath'];
 
 /** the imaginary coefficients of a PeriodicWave for `voice` at `f0` (index 0 is the DC term, always 0); harmonics stop at maxHz */
 export function harmonics(voice, f0, maxHz = 6000) {
@@ -1024,10 +1039,70 @@ export const THEMES = {
   },
 };
 
+// ---- a level's own version of a tune (design/MUSIC_PLAN.md, "A version for each level") ----
+const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/** a note's name moved by `k` semitones */
+export function shift(n, k) {
+  if (!n || !k) return n;
+  const m = /^([A-G])(b|#)?(-?\d)$/.exec(n),
+    s = NAMES[m[1]] + (m[2] === 'b' ? -1 : m[2] === '#' ? 1 : 0) + 12 * Number(m[3]) + k;
+  return SHARP[((s % 12) + 12) % 12] + Math.floor(s / 12);
+}
+// how hard each lead has to play to be as loud as the harbour's cello (measured: tools/dev/score-preview.mjs)
+const LEAD_GAIN = { musicbox: 0.34, reed: 0.16, fiddle: 0.18, glass: 0.13, choir: 0.15 };
+/** theme `T` as level version `V` wants it: { key, tempo, lead, without, from } */
+export function arrange(T, V) {
+  const k = V.key ?? 0,
+    up = (n) => shift(n, k),
+    tune = (bar) => bar.map(([n, b]) => [up(n), b]),
+    { calm: C, battle: B } = T,
+    order = C.order ?? C.phrases.map((_, i) => i),
+    from = (V.from ?? 0) % order.length;
+  return {
+    name: T.name,
+    calm: {
+      ...C,
+      bpm: C.bpm * (V.tempo ?? 1),
+      bell: up(C.bell),
+      voices: { ...C.voices, ...(V.lead ? { mel: V.lead, melGain: LEAD_GAIN[V.lead] ?? 0.13 } : null) },
+      phrases: C.phrases.map((P) => ({ ...P, mel: tune(P.mel), chords: P.chords.map((c) => c.map(up)) })),
+      order: [...order.slice(from), ...order.slice(0, from)],
+      without: V.without ?? [],
+    },
+    battle: {
+      ...B,
+      bpm: B.bpm * (1 + ((V.tempo ?? 1) - 1) * 0.4), // (a slow level still has to be fought)
+      roots: B.roots.map(up),
+      chords: Object.fromEntries(Object.entries(B.chords).map(([r, c]) => [up(r), c.map(up)])),
+      lead: B.lead.map(tune),
+      bell: up(B.bell),
+      killBell: up(B.killBell),
+      ringBell: up(B.ringBell ?? 'D3'),
+      clear: B.clear.map(up),
+    },
+  };
+}
+Object.assign(THEMES, E1_THEMES);
+for (const [id, V] of Object.entries(E1_LEVELS)) {
+  THEMES[id] = arrange(THEMES[V.tune], V);
+  for (const [kind, piece] of Object.entries(V.boss ?? {})) THEMES[`${id}:${kind}`] = arrange(THEMES[piece], { ...V, tempo: 1 });
+}
+/** the piece of the boss that is awake in `world`, and how far its fight has come (0 fresh, 1 under half its health, 2 near the end); or null */
+export function bossPiece(mapId, enemies, on = E1_ON) {
+  if (!on || !E1_LEVELS[mapId]?.boss) return null;
+  for (const e of enemies ?? []) {
+    if (!E1_LEVELS[mapId].boss[e.kind] || e.state === 'sleep' || e.state === 'dead' || !(e.hp > 0)) continue;
+    const left = e.hp / (e.hpMax ?? e.hp);
+    return { theme: `${mapId}:${e.kind}`, phase: left > 0.5 ? 0 : left > 0.2 ? 1 : 2 };
+  }
+  return null;
+}
+
 /** which theme a map plays (null = the older generative score, until that place has its own theme) */
 export function themeFor(mapId, map) {
   const named = map?.atmosphere?.music;
   if (named !== undefined) return named && THEMES[named] ? named : null;
+  if (E1_LEVELS[mapId]) return E1_ON ? mapId : 'harbour';
   if (/^C1E1/.test(mapId ?? '')) return 'harbour';
   if (/^C1E2/.test(mapId ?? '')) return 'works';
   if (/^C1E3/.test(mapId ?? '')) return 'choir';
@@ -1049,12 +1124,27 @@ export function calmPhrase(theme, i) {
   const C = THEMES[theme].calm,
     P = C.phrases[C.order ? C.order[i % C.order.length] : i % C.phrases.length],
     V = { mel: 'cello', pad: 'harmonium', melGain: 0.13, ...C.voices, ...P.voices },
-    ev = C.bell ? [{ at: 0, voice: 'bell', f: NOTE(C.bell), gain: 0.07, pan: -0.5 }] : [];
+    off = (part) => !!C.without?.includes(part),
+    bars = P.bars ?? P.chords.map(() => C.meter), // (a bar may be short: a waltz with a beat missing)
+    starts = bars.map((_, b) => bars.slice(0, b).reduce((s, v) => s + v, 0)),
+    whole = bars.reduce((s, v) => s + v, 0),
+    pad = V.padGain ?? 1,
+    ev = C.bell && !off('bell') ? [{ at: 0, voice: 'bell', f: NOTE(C.bell), gain: C.bellGain ?? 0.07, pan: -0.5 }] : [];
   P.chords.forEach((ch, b) =>
-    ch.forEach((n, j) =>
-      ev.push({ at: b * C.meter, dur: C.meter + 0.05, voice: V.pad, f: NOTE(n), gain: j === 0 ? 0.05 : 0.032, pan: [0, -0.35, 0.1, 0.35][j] }),
-    ),
+    ch.forEach((n, j) => {
+      const at = starts[b],
+        side = [0, -0.35, 0.1, 0.35][j];
+      if (off('pad')) return;
+      if (C.style !== 'waltz') ev.push({ at, dur: bars[b] + 0.05, voice: V.pad, f: NOTE(n), gain: (j === 0 ? 0.05 : 0.032) * pad, pan: side });
+      else if (j === 0) ev.push({ at, dur: 0.9, voice: V.pad, f: NOTE(n), gain: 1.7 * pad, pan: 0 });
+      else for (let q = 1; q < bars[b]; q++) ev.push({ at: at + q, dur: 0.4, voice: V.pad, f: NOTE(n), gain: (q === 1 ? 0.62 : 0.5) * pad, pan: side });
+    }),
   );
+  // a ledger stamped where a beat is missing
+  if (C.stamp && !off('stamp')) bars.forEach((n, b) => n < C.meter && ev.push({ at: starts[b] + n - 0.5, voice: 'stamp', gain: C.stamp, pan: 0.45 }));
+  for (const at of P.static ?? []) ev.push({ at, voice: 'static', gain: 0.05, pan: 0.2 });
+  if (P.morse && !off('morse'))
+    ev.push(...morse(P.morse.text).map(([t, d]) => ({ at: P.morse.at + t * 0.15, dur: d * 0.15, voice: 'beep', f: 740, gain: 0.03, pan: 0.5 })));
   if (C.tick)
     for (let b = 0; b < P.chords.length * C.meter; b++)
       // the works keep time: an anvil on two and four
@@ -1067,7 +1157,27 @@ export function calmPhrase(theme, i) {
     prev = f;
     t += b;
   }
-  return { events: ev, beats: P.chords.length * C.meter + (P.rest ?? C.rest) };
+  return { events: ev, beats: whole + (P.rest ?? C.rest) };
+}
+const MORSE = { 0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.' };
+/** a number in Morse: [[start, length], ...] in dots */
+export function morse(text) {
+  const out = [];
+  let t = 0;
+  for (const c of text) {
+    for (const s of MORSE[c]) {
+      const d = s === '-' ? 3 : 1;
+      out.push([t, d]);
+      t += d + 1;
+    }
+    t += 2;
+  }
+  return out;
+}
+/** the bar of the score that is played as bar `bar` of a fight: a piece with phases stays inside the part of the phase it is in */
+export function scoreBar(theme, bar, phase = 0) {
+  const P = THEMES[theme].battle.phases?.[phase];
+  return P ? P[0] + (bar % P[1]) : bar;
 }
 
 /** BATTLE, one beat: the drums and the bass of beat `q` of bar `bar` at `level` (beats from the beat's start) */
@@ -1089,6 +1199,11 @@ export function battleBeat(theme, bar, q, level) {
         { at: e, dur: 0.27, voice: 'bass', f: root * 2, gain: 0.035 * acc, pan: 0.2 },
       );
     }
+  }
+  if (B.breath && level >= 2) {
+    // it breathes in, and rings
+    if (bar % B.breath === B.breath - 1 && q === B.meter - 1) ev.push({ at: 0, voice: 'breath', gain: 0.3, pan: 0 });
+    if (bar % B.breath === 0 && q === 0) ev.push({ at: 0, voice: 'bell', f: NOTE(B.ringBell), gain: 0.3, pan: 0 });
   }
   if (level === 3) {
     ev.push(
@@ -1114,6 +1229,8 @@ export function battleBar(theme, bar, level, prevF = 0) {
   B.chords[root].forEach((n, j) => ev.push({ at: 0, dur: B.meter - 0.1, voice: 'chordBrass', f: NOTE(n), gain: 0.03, pan: [-0.5, 0, 0.5][j] }));
   let t = 0,
     last = prevF;
+  const lead = B.voices?.lead ?? 'brass',
+    loud = B.voices?.leadGain ?? 0.085;
   for (const [n, b] of B.lead[bar % B.lead.length]) {
     if (!n) {
       last = 0;
@@ -1122,7 +1239,7 @@ export function battleBar(theme, bar, level, prevF = 0) {
     }
     const f = NOTE(n);
     ev.push(
-      { at: t, dur: b - 0.06, voice: 'brass', f, gain: 0.085, pan: -0.05, vib: 12, glide: last },
+      { at: t, dur: b - 0.06, voice: lead, f, gain: loud, pan: -0.05, vib: 12, glide: last },
       { at: t, dur: b - 0.06, voice: 'cello', f: f / 2, gain: 0.05, pan: 0.25 },
     );
     if (level === 3) ev.push({ at: t, dur: b - 0.06, voice: 'brass', f: f * 2, gain: 0.04, pan: 0.3, vib: 12 });

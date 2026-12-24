@@ -10,7 +10,7 @@ import { SFX, seededRandom } from './synth.js';
 import { soundsForEvent } from './events.js';
 import { Music } from './music.js';
 import { IntensityTracker, weightOf } from './intensity.js'; // the smart music
-import { themeFor } from './score.js';
+import { bossPiece, themeFor } from './score.js';
 import { Ambience } from './ambience.js';
 import { makeSawVoice, sawState } from './sawvoice.js'; // the chainsaw's sustained voice
 import { PLAYER } from '../engine/defs.js';
@@ -280,7 +280,9 @@ export class AudioEngine {
       return;
     }
     {
-      const th = themeFor(map?.id, map);
+      const boss = bossPiece(map?.id, world.enemies),
+        th = boss?.theme ?? themeFor(map?.id, map);
+      this.music.setPhase?.(boss?.phase ?? 0);
       if (th !== this.musicTheme) {
         this.musicTheme = th;
         try {

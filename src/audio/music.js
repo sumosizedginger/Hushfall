@@ -6,7 +6,7 @@
 //  * the older GENERATIVE score (a drone, sparse bells, a combat pulse; `intensity` 0..1) for every place that has no theme yet.
 // Scheduled against audio time with a short look-ahead; after a stall (a background tab) what was missed is skipped, never played at once.
 import { seededRandom } from './synth.js';
-import { THEMES, VOICES, harmonics, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from './score.js';
+import { THEMES, VOICES, scoreBar, harmonics, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from './score.js';
 
 const EPS = 0.0001;
 // the generative score: D phrygian, the b2 (Eb) is the dread note
@@ -42,6 +42,7 @@ export class Music {
     this.pendingKill = false;
     this.fights = 0;
     this.bar0 = 0;
+    this.phase = 0;
   }
 
   // ------------------------------------------------------------------------------------------------ choosing what plays
@@ -74,6 +75,10 @@ export class Music {
   /** the fight's level, 0..3 (intensity.js) */
   setLevel(level) {
     this.want = Math.max(0, Math.min(3, Math.round(fin(level))));
+  }
+  /** how far a boss's fight has come: which part of its piece is played, from the next bar */
+  setPhase(n) {
+    this.phase = Math.max(0, Math.min(2, Math.round(fin(n))));
   }
   /** a big one died: a bell on the next beat of the fight */
   kill() {
@@ -182,8 +187,11 @@ export class Music {
     const g = c.createGain();
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(gain, t0 + att);
-    g.gain.setValueAtTime(gain, t0 + dur);
-    g.gain.linearRampToValueAtTime(0, end);
+    if (V.decay) g.gain.setTargetAtTime(0, t0 + att, V.decay);
+    else {
+      g.gain.setValueAtTime(gain, t0 + dur);
+      g.gain.linearRampToValueAtTime(0, end);
+    }
     osc.connect(g);
     g.connect(this._dest(ev, V.bus === 'drive' ? this.drive : this.clean));
     let lfo = null;
@@ -298,6 +306,34 @@ export class Music {
         ])
           this._sweep(t0, 1180 * r, 1180 * r, 1, gain * a * 0.5, d, d * 5, dest);
         break;
+      case 'stamp': // a rubber stamp on a ledger: the desk, then the spring
+        this._sweep(t0, 190, 90, 0.02, gain, 0.035, 0.2, dest);
+        this._noise(t0, 0.06, gain * 0.7, dest, 'bandpass', 1400, 0.014);
+        this._noise(t0 + 0.09, 0.03, gain * 0.25, dest, 'highpass', 3500, 0.006);
+        break;
+      case 'static':
+        for (let i = 0; i < 4; i++) this._noise(t0 + 0.05 * i * (1 + this.r()), 0.05, gain * (0.5 + this.r()), dest, 'bandpass', 1500 + 900 * this.r(), 0.012);
+        break;
+      case 'breath': {
+        // air drawn in, louder and higher until it stops
+        const c = this.ctx,
+          s = c.createBufferSource(),
+          f = c.createBiquadFilter(),
+          g = c.createGain();
+        s.buffer = this.noiseBuf;
+        f.type = 'bandpass';
+        f.frequency.setValueAtTime(500, t0);
+        f.frequency.linearRampToValueAtTime(1500, t0 + 0.46);
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(gain, t0 + 0.42);
+        g.gain.linearRampToValueAtTime(0, t0 + 0.5);
+        s.connect(f);
+        f.connect(g);
+        g.connect(dest);
+        s.start(t0, 0);
+        s.stop(t0 + 0.52);
+        break;
+      }
       case 'crash':
         this._noise(t0, 2.8, gain, dest, 'highpass', 3000, 0.8);
         break;
@@ -384,7 +420,7 @@ export class Music {
     while (this.nextBeatAt < horizon) {
       const t = this.nextBeatAt,
         q = this.bBeat % meter,
-        bar = this.bar0 + Math.floor(this.bBeat / meter);
+        bar = scoreBar(this.theme, this.bar0 + Math.floor(this.bBeat / meter), q === 0 ? (this.played = this.phase) : this.played);
       let lv = this.cur;
       if (this.want > lv) {
         if (this.want >= 2 && lv < 2) this._stinger('up2', t, bb);

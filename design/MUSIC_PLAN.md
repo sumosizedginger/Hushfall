@@ -1,4 +1,4 @@
-# MUSIC: a tune for every place, a version for every level (planned 2026-12-23; nothing is built)
+# MUSIC: a tune for every place, a version for every level (planned 2026-12-23; Episode 1 is written and waits for the owner's ear)
 
 **The owner, 2026-12-23:** "I love the update to the music, but I really think we should have more than one track, especially for 68 maps."
 
@@ -65,9 +65,11 @@ A level names a tune and a few changes, so a version costs four lines and not a 
 - **The rule for a run of levels:** never the same lead instrument twice in a row, and the first level of an episode plays its tune the plainest.
 - **Secret levels** play their tune with no fight version until something attacks.
 
+**As built:** the versions live in `src/audio/themes_e1.js` (`E1_LEVELS`), not in the map files: a map file's change makes its evidence stale, and music is not a rule of the game.
+
 ## 4. Order of work
 
-1. **Episode 1.** `streets`, `tower`, the Cantor's piece, the per-level versions. The owner listens and says yes or no before anything else is written.
+1. **Episode 1.** WRITTEN 2026-12-23, off until the owner says yes (`E1_ON`). `streets`, `tower`, the Cantor's piece, the per-level versions. The owner listens and says yes or no before anything else is written.
 2. The second pass on `works`, `choir` and `gate`, with `salt` and `graft`, and bosses two to four.
 3. Campaign 2, act by act.
 

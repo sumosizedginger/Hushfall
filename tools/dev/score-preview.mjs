@@ -5,9 +5,10 @@
 // in node): it is for the owner's ears before a play, not a measurement. Node only.
 //   node tools/dev/score-preview.mjs <theme> <out.wav>
 import fs from 'node:fs';
-import { THEMES, VOICES, SPECTRA, NOTE, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from '../../src/audio/score.js';
+import { THEMES, VOICES, SPECTRA, scoreBar, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from '../../src/audio/score.js';
 
-const [theme = 'harbour', out = theme + '.wav'] = process.argv.slice(2),
+// A third argument `long` plays the whole calm order once before the fight; a piece with phases plays each of them.
+const [theme = 'harbour', out = theme + '.wav', long] = process.argv.slice(2),
   T = THEMES[theme];
 if (!T) {
   console.error('no theme ' + theme);
@@ -20,13 +21,17 @@ const SR = 44100,
 const calmLen = (i) => calmPhrase(theme, i).beats * cb,
   plan = [];
 let t = 0.5;
-for (const i of [0, 1]) {
+const calmN = long ? (T.calm.order ?? T.calm.phrases).length : 2,
+  PH = T.battle.phases,
+  fightBars = PH ? 2 + PH.reduce((s, p) => s + p[1], 0) : long ? 2 + T.battle.roots.length + 8 : 18,
+  hardBar = fightBars - 8;
+for (let i = 0; i < calmN; i++) {
   plan.push(['calm', i, t]);
   t += calmLen(i);
 }
 const b0 = t;
-for (let bar = 0; bar < 18; bar++) plan.push(['bar', bar, b0 + bar * meter * bb, bar < 2 ? 1 : bar < 10 ? 2 : 3]);
-const clear = b0 + 18 * meter * bb;
+for (let bar = 0; bar < fightBars; bar++) plan.push(['bar', bar, b0 + bar * meter * bb, bar < 2 ? 1 : bar < hardBar ? 2 : 3]);
+const clear = b0 + fightBars * meter * bb;
 plan.push(['clear', 0, clear]);
 plan.push(['calm', 0, clear + 3.6]);
 const LEN = clear + 3.6 + calmLen(0) + 3,
@@ -78,7 +83,8 @@ function note(ev, t0, beat) {
     const j = Math.floor(ph);
     let s = tb[j] + (tb[(j + 1) % 2048] - tb[j]) * (ph - j);
     if (drive) s = Math.tanh(s * drive) / Math.tanh(drive);
-    const env = Math.min(1, tt / att) * (tt < dur ? 1 : Math.max(0, 1 - (tt - dur) / rel));
+    const env =
+      Math.min(1, tt / att) * (tt < dur ? 1 : V.decay ? 1 : Math.max(0, 1 - (tt - dur) / rel)) * (V.decay && tt > att ? Math.exp(-(tt - att) / V.decay) : 1);
     add(i, s * env * ev.gain, g);
   }
 }
@@ -99,7 +105,8 @@ function drum(ev, t0) {
   let ph = 0,
     b1 = 0,
     b2 = 0;
-  const len = { kick: 0.5, boom: 2.6, snare: 0.3, hat: 0.06, tomH: 0.5, tomL: 0.6, anvil: 0.7, crash: 2.8, bell: 7 }[k] ?? 0.5;
+  const len =
+    { kick: 0.5, boom: 2.6, snare: 0.3, hat: 0.06, tomH: 0.5, tomL: 0.6, anvil: 0.7, crash: 2.8, bell: 7, stamp: 0.2, static: 0.25, breath: 0.5 }[k] ?? 0.5;
   for (let i = Math.floor(t0 * SR); i < Math.min(N, Math.floor((t0 + len) * SR)); i++) {
     const tt = i / SR - t0,
       x = rnd() * 2 - 1;
@@ -135,6 +142,17 @@ function drum(ev, t0) {
       b1 += 0.9 * (x - b1);
       b2 += 0.5 * (b1 - b2);
       s = (b1 - b2) * Math.exp(-tt / 0.8);
+    } else if (k === 'stamp') {
+      ph += (TAU * (90 + 100 * Math.exp(-tt / 0.02))) / SR;
+      b1 += 0.3 * (x - b1);
+      s = Math.sin(ph) * Math.exp(-tt / 0.035) + b1 * 1.2 * Math.exp(-tt / 0.014) + (tt > 0.09 ? (x - b1) * 0.2 * Math.exp(-(tt - 0.09) / 0.006) : 0);
+    } else if (k === 'static') {
+      b1 += 0.25 * (x - b1);
+      s = (Math.floor(tt / 0.045) * 7) % 3 ? b1 * 2 * Math.exp(-(tt % 0.045) / 0.012) : 0;
+    } else if (k === 'breath') {
+      b1 += (0.07 + 0.2 * tt) * (x - b1);
+      b2 += 0.03 * (b1 - b2);
+      s = (b1 - b2) * 3 * Math.min(tt / 0.42, Math.max(0, (0.5 - tt) / 0.08));
     } else if (k === 'bell') {
       for (const [r, d, a] of BELL) s += a * 0.3 * Math.exp((-6.91 * tt) / d) * Math.sin(TAU * ev.f * r * tt);
     }
@@ -151,9 +169,17 @@ for (const [k, i, t0, lv] of plan) {
   } else {
     if (i === 0) for (const ev of stinger(theme, 'start')) play(ev, t0, bb);
     if (i === 2) for (const ev of stinger(theme, 'up2')) play(ev, t0, bb);
-    if (i === 10) for (const ev of stinger(theme, 'up3')) play(ev, t0, bb);
-    for (let q = 0; q < meter; q++) for (const ev of battleBeat(theme, i, q, lv)) play(ev, t0 + (q + ev.at) * bb, bb);
-    const r = battleBar(theme, i, lv, lastF);
+    if (i === hardBar) for (const ev of stinger(theme, 'up3')) play(ev, t0, bb);
+    // (the bars of the score from the first real bar of the fight on; the phases of a boss one after another)
+    let sb = Math.max(0, i - 2);
+    if (PH) {
+      let k = sb,
+        ph = 0;
+      while (k >= PH[ph][1] && ph < PH.length - 1) k -= PH[ph++][1];
+      sb = scoreBar(theme, k, ph);
+    }
+    for (let q = 0; q < meter; q++) for (const ev of battleBeat(theme, sb, q, lv)) play(ev, t0 + (q + ev.at) * bb, bb);
+    const r = battleBar(theme, sb, lv, lastF);
     lastF = r.lastF;
     for (const ev of r.events) play(ev, t0 + ev.at * bb, bb);
   }
@@ -219,5 +245,5 @@ for (let n = 0; n < N; n++) {
 }
 fs.writeFileSync(out, buf);
 console.log(
-  `wrote ${out}: ${LEN.toFixed(0)} s. calm 0 to ${b0.toFixed(0)} s, noticed ${b0.toFixed(0)}, fighting ${(b0 + 2 * meter * bb).toFixed(0)}, overwhelmed ${(b0 + 10 * meter * bb).toFixed(0)}, cleared ${clear.toFixed(0)}, the tune back ${(clear + 3.6).toFixed(0)}`,
+  `wrote ${out}: ${LEN.toFixed(0)} s. calm 0 to ${b0.toFixed(0)} s, noticed ${b0.toFixed(0)}, fighting ${(b0 + 2 * meter * bb).toFixed(0)}, overwhelmed ${(b0 + hardBar * meter * bb).toFixed(0)}, cleared ${clear.toFixed(0)}, the tune back ${(clear + 3.6).toFixed(0)}`,
 );

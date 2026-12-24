@@ -50,7 +50,7 @@ New here? `design/HANDOFF.md` first. The game on GitHub is 1.0.1; everything sin
 - [ ] **Music:** a tune for every place, boss pieces, a version for each level. `design/MUSIC_PLAN.md`, Episode 1 first.
 - [ ] **Stacked floors** (walk over AND under): `design/STACKED_FLOORS_PLAN.md`, a feature of the engine (`design/ENGINE_PROJECT.md`), after the engine is separated. First real use: the catwalk on Marrow Quay's crane.
 - [ ] **The owner plays the other 67 levels:** all have the new monsters and difficulty, none has been played that way.
-- [ ] **C2M27 Fault Line:** the bridge that can strand the player (the one failing test).
+- [x] **C2M27 Fault Line:** the bridge that could strand the player (2026-12-23, map version 4).
 - [ ] **Working pods** on the 12 other levels that hang them as scenery.
 - [x] **Mid-level saves** keep shelves, signs and lamps broken (2026-12-23).
 - [x] **Sounds muffled by walls and doors** (2026-12-23, `src/audio/muffle.js`; not heard by anybody yet).
