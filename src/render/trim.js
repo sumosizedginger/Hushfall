@@ -2,11 +2,13 @@
 // gallery, panelled steps with brass on their edges, the rail beside a stair, piles in the water. Drawn only, a hand proud of the walls at most: nothing here
 // stops a foot or a shot. A level lists what it wants in WORKS[id].trim (quayworks.js), in metres:
 //   piers    [{ from: [x, z], to: [x, z], n: [nx, nz], step, top, first }]   down a wall, looking along n, skipping what is not wall
-//   cornice  [[x0, z0, x1, z1], ...]   round every wall inside that box, under the ceiling
+//   oak      the same as piers, in oak: an upstairs room
+//   cornice  [[x0, z0, x1, z1, 'oak' if it is], ...]   round every wall inside that box, under the ceiling
 //   trusses  [{ a: [x, z], b: [x, z], y, h }]   from wall to wall, y = its top
 //   edges    [[x0, z0, x1, z1, panel], ...]   every step down inside that box: a brass lip, a kerb on a high one; `panel` = its front is oak
 //   rails    [[[x, y, z], [x, y, z], n], ...]   a handrail and its brackets to the wall behind it (n = the way off the wall)
 //   lost     [{ at: [x, z], n: [nx, nz] }, ...]   a rack against the wall behind it, of what people left at the counter and never came back for
+//   coats    [{ from: [x, z], to: [x, z], y }]   a rail under the ceiling, y = its height, and what people were wearing hung along it, empty
 //   piles    [[x, z, how many], ...]   old timber in the water, its foam round it
 import * as THREE from 'three';
 import { makePillar } from './models.js';
@@ -19,15 +21,34 @@ const IRON = 0x3a4048,
   INK = 0x1c1822;
 const tone = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 
-function pier(k, x, z, n, y0, top) {
+function pier(k, x, z, n, y0, top, main = STONE) {
   const at = (w, h, d, y, c) => k.box('plain', n[0] ? d : w, h, n[0] ? w : d, c, [x + n[0] * (d / 2), y, z + n[1] * (d / 2)]);
-  at(0.86, 0.5, 0.24, y0 + 0.25, tone(STONE, 0.8));
-  at(0.76, 0.1, 0.2, y0 + 0.55, STONE);
-  at(0.6, top - y0 - 0.6, 0.13, (y0 + 0.6 + top) / 2, tone(STONE, 0.92));
-  at(0.3, top - y0 - 2, 0.16, (y0 + 0.8 + top - 0.4) / 2, tone(STONE, 0.7)); // (a sunk panel, drawn as a darker one)
+  at(0.86, 0.5, 0.24, y0 + 0.25, tone(main, 0.8));
+  at(0.76, 0.1, 0.2, y0 + 0.55, main);
+  at(0.6, top - y0 - 0.6, 0.13, (y0 + 0.6 + top) / 2, tone(main, 0.92));
+  at(0.3, top - y0 - 2, 0.16, (y0 + 0.8 + top - 0.4) / 2, tone(main, 0.7)); // (a sunk panel, drawn as a darker one)
   at(0.72, 0.12, 0.2, top - 0.62, BRASS);
-  at(0.8, 0.5, 0.26, top - 0.3, STONE);
+  at(0.8, 0.5, 0.26, top - 0.3, main);
 }
+/** where along its wall each pier of a row stands: [x, z]. None in front of a picture */
+const pierSpots = ({ from, to, n, step, first = step / 2 }, pictures = []) => {
+  const L = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    out = [];
+  for (let u = first; u < L; u += step) out.push([from[0] + ((to[0] - from[0]) * u) / L, from[1] + ((to[1] - from[1]) * u) / L]);
+  const before = (x, z) => (P) =>
+    P.n[0] === n[0] &&
+    P.n[1] === n[1] &&
+    Math.abs((x - P.at[0]) * n[0] + (z - P.at[2]) * n[1]) < 0.4 &&
+    Math.abs((x - P.at[0]) * n[1] + (z - P.at[2]) * n[0]) < P.w / 2 + 0.5;
+  return out.filter(([x, z]) => !pictures.some(before(x, z)));
+};
+/** the wall cells they stand against: no shelf or pipe behind one */
+export const pierCells = (T, pictures, S = 2) =>
+  [...(T?.piers ?? []), ...(T?.oak ?? [])].flatMap((R) =>
+    pierSpots(R, pictures).flatMap(([x, z]) =>
+      [-0.45, 0.45].map((s) => [Math.floor((x - R.n[0] * 0.5 + R.n[1] * s) / S), Math.floor((z - R.n[1] * 0.5 + R.n[0] * s) / S)].join()),
+    ),
+  );
 
 function truss(k, { a, b, y, h = 0.85 }) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
@@ -85,6 +106,48 @@ function lostRack(k, seed) {
     if (r(15, i) > 0.4) k.bar('plain', [-1.1 + i * 1.0, 0.94, 0.225], [-1.02 + i * 1.0 + 0.1 * r(16, i), 0.02, 0.225], 0.02, tone(col(r(17, i)), 0.7)); // (umbrellas)
 }
 
+/**
+ * a coat on its hanger, nobody in it: the hook at (0, 0, 0), its front to +z. `small` for a child's. Its hem ends 1.36 m under the rail at the most, so on a rail at
+ * 3.75 it clears a head
+ */
+function emptyCoat(k, seed, small) {
+  const r = (i) => chance(seed, i + 40),
+    c = COATS[Math.floor(r(1) * COATS.length) % COATS.length],
+    s = small ? 0.62 : 1,
+    long = (small ? 0.62 : 0.86) + 0.3 * r(2) * s,
+    top = -0.1,
+    // darker in the folds and to the hem
+    cloth = (f) => (x, y) => {
+      const v = new THREE.Color(c).multiplyScalar(f * (0.86 + 0.5 * (y / long)) * (0.9 + 0.2 * Math.abs(Math.sin(x * 40))));
+      return [v.r, v.g, v.b];
+    };
+  k.bar('plain', [0, 0.03, 0], [0, top + 0.02, 0], 0.012, IRON);
+  k.box('plain', 0.4 * s, 0.03, 0.04, OAK, [0, top, 0]);
+  // shoulders, a waist, a wide hem: turned like a pot and pressed flat
+  const hem = (0.31 + 0.07 * r(3)) * s,
+    prof = [[0.06 * s, 0], [0.2 * s, -0.05], [0.225 * s, -0.13], [0.185 * s, -0.4 * long], [0.24 * s, -0.68 * long], [hem, -long]], // prettier-ignore
+    flat = 0.36,
+    y0 = top + 0.01;
+  k.add('plain', new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a, b)), 12), cloth(1.05), [0, y0, 0], [0, 0, 0], [1, 1, flat]); // prettier-ignore
+  for (const a of [-1, 1]) {
+    // a sleeve hangs clear of the waist, its cuff a little forward
+    const out = 0.05 + 0.07 * r(a + 5);
+    k.add(
+      'plain',
+      new THREE.CylinderGeometry(0.062 * s, 0.05 * s, 0.58 * s, 7),
+      cloth(0.85),
+      [a * (0.225 + out / 2) * s, y0 - 0.07 - 0.29 * s, 0.03 * s],
+      [-0.12, 0, a * out * 1.6],
+    );
+    k.box('plain', 0.07 * s, 0.17 * s, 0.016, tone(c, 1.35), [a * 0.05 * s, top - 0.09, 0.085 * s], [0.12, 0, a * 0.42]);
+  }
+  // where it closes, its buttons, and the number they were given
+  const front = prof.slice(2).map(([a, b]) => [0, y0 + b, a * flat + 0.004]);
+  for (let q = 0; q < 3; q++) k.bar('plain', front[q], front[q + 1], 0.01, INK);
+  for (let q = 0; q < 3; q++) k.box('plain', 0.028 * s, 0.028 * s, 0.012, BRASS, [0.035 * s, y0 - 0.2 * s - q * 0.11 * s, 0.078 * s]);
+  k.box('plain', 0.075, 0.11, 0.006, 0xe4d2a6, [-0.11 * s, top - 0.24 * s, 0.09 * s], [0.06, 0, 0.16 * (r(7) - 0.5)]);
+}
+
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // prettier-ignore
 /** each edge of a floor cell inside `box` that `want(cell, next)` answers for: what(answer, x, z (its middle), n (out of the cell)) */
 function edges(map, box, want, what) {
@@ -100,31 +163,31 @@ function edges(map, box, want, what) {
 }
 
 /** all of a level's joinery, a slice at a time, into `still` */
-export function* trimSteps(T, map, still) {
+export function* trimSteps(T, map, still, pictures = []) {
   const S = map.cell,
     cell = (x, z) => [Math.floor(x / S), Math.floor(z / S)],
     k = new Kit();
-  for (const { from, to, n, step, top, first = step / 2 } of T.piers ?? []) {
+  for (const R of [...(T.piers ?? []), ...(T.oak ?? [])]) {
     yield;
-    const L = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    for (let u = first; u < L; u += step) {
-      const x = from[0] + ((to[0] - from[0]) * u) / L,
-        z = from[1] + ((to[1] - from[1]) * u) / L;
+    const { n, top } = R;
+    for (const [x, z] of pierSpots(R, pictures)) {
       const side = [-0.45, 0.45].map((s) => [x + n[1] * s, z + n[0] * s]);
       if (side.every(([a, b]) => map.kind(...cell(a + n[0] * 0.5, b + n[1] * 0.5)) === 'floor' && map.kind(...cell(a - n[0] * 0.5, b - n[1] * 0.5)) === 'wall'))
-        pier(k, x, z, n, map.floor(...cell(x + n[0] * 0.5, z + n[1] * 0.5)), top);
+        pier(k, x, z, n, map.floor(...cell(x + n[0] * 0.5, z + n[1] * 0.5)), top, T.oak?.includes(R) ? OAK : STONE);
     }
   }
   const bar = (n, w, h, d, c, x, y, z, out) => k.box('plain', n[0] ? d : w, h, n[0] ? w : d, c, [x + n[0] * out, y, z + n[1] * out]);
-  for (const box of T.cornice ?? []) {
+  for (const [x0, z0, x1, z1, wood] of T.cornice ?? []) {
     yield;
+    const box = [x0, z0, x1, z1],
+      main = wood ? OAK : STONE;
     edges(
       map,
       box,
       (a, b) => map.kind(...b) === 'wall' && map.ceilingAt(...a),
       (y, x, z, n) => {
-        bar(n, S, 0.26, 0.2, tone(STONE, 0.75), x, y - 0.14, z, -0.1);
-        bar(n, S, 0.09, 0.3, STONE, x, y - 0.045, z, -0.15);
+        bar(n, S, 0.26, 0.2, tone(main, 0.75), x, y - 0.14, z, -0.1);
+        bar(n, S, 0.09, 0.3, main, x, y - 0.045, z, -0.15);
       },
     );
   }
@@ -169,6 +232,27 @@ export function* trimSteps(T, map, still) {
     k.place([at[0], map.floor(...cell(at[0] + n[0], at[1] + n[1])), at[1]], [0, Math.atan2(n[0], n[1]), 0]);
     lostRack(k, i * 13 + 1);
     k.place();
+  }
+  for (const [i, { from, to, y }] of (T.coats ?? []).entries()) {
+    yield;
+    const L = Math.hypot(to[0] - from[0], to[1] - from[1]),
+      at = (u) => [from[0] + ((to[0] - from[0]) * u) / L, from[1] + ((to[1] - from[1]) * u) / L],
+      yaw = Math.atan2(to[0] - from[0], to[1] - from[1]);
+    k.bar('plain', [from[0], y, from[1]], [to[0], y, to[1]], 0.026, IRON);
+    for (const u of [0.15, L / 2, L - 0.15]) {
+      const [x, z] = at(u);
+      k.bar('plain', [x, y, z], [x, map.ceilingAt(...cell(x, z)) + 0.1, z], 0.02, IRON);
+    }
+    for (let u = 0.3, j = 0; u < L - 0.2; j++) {
+      const s = i * 100 + j,
+        [x, z] = at(u);
+      if (chance(s, 31) > 0.14) {
+        k.place([x, y - 0.03, z], [0, yaw + 0.5 * (chance(s, 32) - 0.5), 0]);
+        emptyCoat(k, s, chance(s, 33) < 0.24);
+        k.place();
+      }
+      u += 0.3 + 0.16 * chance(s, 34);
+    }
   }
   for (const [i, [x, z, n]] of (T.piles ?? []).entries()) {
     yield;

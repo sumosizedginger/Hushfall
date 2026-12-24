@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RING_GLSL, RING_INK_GLSL, RING_UNIFORMS } from './bellring.js';
 import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
+import { TURN_GLSL } from './creases.js';
 
 /**
  * counter-change round hostile creatures (see the shader): rings at r1 and r2 internal pixels (at 480 wide; scaled with the internal width), the
@@ -47,6 +48,7 @@ float invZ(vec2 uv) {
   float lin = 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear));
   return 1.0 / lin;                     // 1/z is linear in screen space on planes -> planes give ~0 second difference
 }
+${TURN_GLSL}
 vec3 toSRGB(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
 vec3 shoulder(vec3 x) { vec3 y = max(x, vec3(0.0)) * uShoulderPre; return y * (1.0 + uShoulder) / (1.0 + uShoulder * y); }
 
@@ -56,6 +58,7 @@ vec3 paint(vec3 col, float p1, float p2) {
   col *= 0.9 + 0.2 * p1;                                            // paper tooth
   float lum0 = dot(col, vec3(0.299, 0.587, 0.114));
   float lq = floor((lum0 + (p2 - 0.5) / uLevels) * uLevels + 0.5) / uLevels;   // painted value steps on luminance only: no hue speckle
+  lq = max(lq, 0.5 / uLevels);   // the darkest step is dark paint, not a hole: at nothing, a dim ceiling wore streaks blacker than the ink
   col = min(col * (lq / max(lum0, 0.02)), vec3(1.0));
   col = mix(col, vec3(1.0), smoothstep(0.88, 1.0, lq) * 0.35);                 // the last band bleaches toward white instead of the flat clamp
   col *= mix(uShadowTint, uLightTint, smoothstep(0.15, 0.7, lq));    // shadows and lights tinted by the place's look (LOOKS in defs.js; the default is cool shadows, warm lights)
@@ -110,7 +113,9 @@ ${RING_INK_GLSL}
     // creases: where two planes meet (floor and wall, wall and ceiling, a prop's foot on the floor) 1/z is continuous and only its SLOPE changes, so the step test above never sees them.
     // At such a corner the absolute second difference is a roughly constant ~1/(eye height x focal length) at ANY distance, so one absolute threshold inks every corner alike.
     float d2 = max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c));
-    edge = max(edge, smoothstep(uCreaseLo, uCreaseHi, d2) * (1.0 - ent));
+    // (and the planes must really turn there: creases.js, so that a round thing close by does not wear the wire of its model)
+    vec2 half2 = vec2(uInvProj[0][0], uInvProj[1][1]);
+    if (ent < 0.5) edge = max(edge, smoothstep(uCreaseLo, uCreaseHi, d2) * turnInk(c, l, r, u, d, (iUv * 2.0 - 1.0) * half2, 2.0 * half2 / uRes));
     edge *= clamp(mix(0.6 + p1 * 0.9, 0.45 + p1 * 1.1, ent), 0.0, 1.0);   // hand-inked, slightly broken line (the level: less broken, so a line is read, not lost in the paper tooth; entities: as they always were)
     col = mix(col, mix(vec3(0.035, 0.04, 0.06), uHostile, hostile), edge * 0.94 * (1.0 - haze * ${HAZE.ink} * (1.0 - ent)));
     ringInk = edge * (1.0 - hostile);   // the level's ink fades into the haze; a creature's line never does

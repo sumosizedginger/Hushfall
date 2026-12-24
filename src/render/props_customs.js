@@ -213,7 +213,7 @@ export function roofBells(list) {
       [s, s, s],
     );
     k.ball('plain', 0.1 * s, INK, [x, y + 0.04 * s, z]);
-    k.bar('plain', [x, y + 0.04 * s, z], [x, top + 1.2, z], 0.018, INK); // from the clapper up through the crown, and on past the ceiling's boards
+    k.bar('plain', [x, y + 0.04 * s, z], [x, top + 2.9, z], 0.018, INK); // from the clapper up through the crown, on past the ceiling's boards and a raised bay's
     // what made it one of theirs
     if (i % 3 === 0) k.add('glow', new THREE.TorusGeometry(0.4 * s, 0.014, 4, 16).rotateX(Math.PI / 2), 0x2fae9c, [x, y + 0.3 * s, z]);
   });

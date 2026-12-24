@@ -107,7 +107,8 @@ test('no set piece stands where a body walks: over head height, or against a wal
         v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
         if (!open(v.x, v.z)) continue;
         const f = map.floor(Math.floor(v.x / map.cell), Math.floor(v.z / map.cell)),
-          byWall = [0.24, -0.24].some((d) => !open(v.x + d, v.z) || !open(v.x, v.z + d)),
+          // (24 cm and a tenth of a millimetre: a pier's foot is 24 cm deep to the dot, and 55.76 + 0.24 is not quite 56 to a computer)
+          byWall = [0.2401, -0.2401].some((d) => !open(v.x + d, v.z) || !open(v.x, v.z + d)),
           // the boards on the side of a stack of cargo: within 11 cm of ground at least that high (solid to a body, like a wall; map version 18)
           // (version 20: 24 cm, as for a wall above, for the tyres and rings on the stone dock; a body keeps 32)
           onSide = [0.24, 0, -0.24].some((d) =>

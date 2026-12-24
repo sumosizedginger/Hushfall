@@ -5,6 +5,7 @@ import { keep } from './free.js';
 import { atlas } from './atlasuv.js';
 import { hitTint } from './hitflash.js';
 import { haloMaterial } from './glowfx.js';
+import { makePassage } from './passage.js';
 export { atlas }; // (it lives in atlasuv.js so the gun and melee modules need not import this file)
 
 // Shared, cached materials for STATIC props so they can be merged into one draw call per material (see render/merge.js).
@@ -585,30 +586,12 @@ export const DOOR_THICK = 0.36;
 export function makeExitGate(tex, H) {
   const g = new THREE.Group();
   const wood = new THREE.MeshLambertMaterial({ map: tex });
-  // (the view colours the panel: amber open, dull red sealed; the light and dark of the passage are in its vertices)
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffc070, vertexColors: true });
-  const face = new THREE.PlaneGeometry(2.4, 2.5, 16, 20),
-    shade = [];
-  for (let i = 0; i < face.attributes.position.count; i++) {
-    const px = Math.abs(face.attributes.position.getX(i)) / 1.2,
-      py = (face.attributes.position.getY(i) + 1.25) / 2.5,
-      far = Math.max(0, 1 - Math.hypot(px * 1.15, (py - 0.42) * 1.5)), // the lamp at the passage's far end
-      floor = py < 0.24 ? 0.28 * (1 - px * 0.5) : 0,
-      k = Math.min(1.15, 0.1 + 1.25 * far * far + floor);
-    shade.push(k, k * (0.82 + 0.18 * far), k * (0.62 + 0.38 * far));
-  }
-  face.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
-  face.rotateY(-Math.PI / 2);
-  const panel = new THREE.Mesh(face, glow);
-  panel.position.set(0, 1.25, 0);
-  g.add(panel);
-  const tread = new THREE.MeshLambertMaterial({ color: 0x3a2a20 });
-  for (let i = 0; i < 3; i++) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, 2.3 - i * 0.34), tread);
-    t.userData.dressing = true; // (drawn on the panel, a finger deep: not a floor)
-    t.position.set(-0.03, 0.05 + i * 0.17, 0);
-    g.add(t);
-  }
+  const way = makePassage(); // (what is seen through it: passage.js; the view tells it when it is locked)
+  g.add(way.mesh);
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 2.46), wood);
+  sill.userData.dressing = true; // (stepped over, not a floor)
+  sill.position.set(-0.04, 0.035, 0);
+  g.add(sill);
   for (const z of [-1.4, 1.4]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.8, 0.35), wood);
     post.position.set(0.05, 1.4, z);
@@ -620,7 +603,7 @@ export function makeExitGate(tex, H) {
   const light = new THREE.PointLight(0xffb060, 60, 14, 2);
   light.position.set(-1.5, 1.6, 0);
   g.add(light);
-  return { group: g, light };
+  return { group: g, light, shut: way.set };
 }
 
 // ------------------------------------------------------------ Gaunt Runner

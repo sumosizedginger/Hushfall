@@ -39,7 +39,7 @@ function raised(plan, y0, y1, tile = 4) {
 }
 
 // a signwriter's letters: strokes of a flat brush on a grid of four by four (x from the left, y from the foot), a little serif where one ends
-const LETTERS = {
+export const LETTERS = {
   O: [Array.from({ length: 17 }, (_, i) => [2 + 1.75 * Math.sin((i * Math.PI) / 8), 2 + 2 * Math.cos((i * Math.PI) / 8)])],
   R: [[[0.4, 0], [0.4, 4]], [[0.4, 4], [2.4, 4], [3.3, 3.6], [3.4, 2.9], [3, 2.25], [2.2, 2], [0.4, 2]], [[1.9, 2], [3.6, 0]]], // prettier-ignore
   I: [[[2, 0], [2, 4]]], // prettier-ignore
@@ -73,6 +73,8 @@ const LETTERS = {
   2: [[[0.7, 3.1], [1.2, 3.8], [2.2, 4], [3.1, 3.6], [3.3, 2.8], [2.7, 1.9], [0.6, 0.1]], [[0.6, 0.1], [3.5, 0.1]]], // prettier-ignore
   3: [[[0.7, 3.4], [1.5, 3.95], [2.6, 3.9], [3.2, 3.1], [2.8, 2.3], [1.8, 2.1]], [[1.8, 2.1], [3, 1.8], [3.4, 1], [2.8, 0.2], [1.6, 0], [0.6, 0.5]]], // prettier-ignore
   5: [[[3.3, 3.9], [0.9, 3.9]], [[0.9, 3.9], [0.7, 2.2]], [[0.7, 2.2], [1.9, 2.5], [3, 2.1], [3.4, 1.2], [2.8, 0.25], [1.6, 0], [0.5, 0.4]]], // prettier-ignore
+  B: [[[0.5, 0], [0.5, 4]], [[0.5, 3.9], [2.3, 3.9], [3.2, 3.4], [3.1, 2.5], [2.2, 2.1], [0.5, 2.1]], [[2.2, 2.1], [3.4, 1.7], [3.6, 0.8], [2.6, 0], [0.5, 0]]], // prettier-ignore
+  Q: [Array.from({ length: 17 }, (_, i) => [2 + 1.75 * Math.sin((i * Math.PI) / 8), 2 + 2 * Math.cos((i * Math.PI) / 8)]), [[2.3, 1.3], [3.8, -0.4]]], // prettier-ignore
   4: [[[2.7, 0], [2.7, 4]], [[2.7, 4], [0.4, 1.2]], [[0.4, 1.2], [3.7, 1.2]]], // prettier-ignore
 };
 /** one stroke as a ribbon, upright strokes heavier than level ones, as a brush leaves them */
@@ -95,7 +97,7 @@ function stroke(pts, px, X, Y, z, pos) {
 export function lettering(g, text, mat, y, z, px) {
   const pos = [],
     step = px * 5.9;
-  [...text].forEach((c, i) => LETTERS[c].forEach((s, k) => stroke(s, px, ((text.length - 1) / 2 - i) * step, y, z - k * 0.002, pos)));
+  [...text].forEach((c, i) => LETTERS[c].forEach((s, k) => stroke(s, px, ((text.length - 1) / 2 - i) * step, y, z - k * 0.0003, pos)));
   const geo = new THREE.BufferGeometry(),
     n = pos.length / 3;
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

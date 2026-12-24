@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { drain } from './steps.js';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { picture, pictureCells } from './pictures.js';
-import { trimSteps } from './trim.js';
+import { pierCells, trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
@@ -137,14 +137,17 @@ export const WORKS = Object.freeze({
         ['hat', 61.8, 36.2, 1],
       ],
     },
-    // the terminal: the company's name, its posters; what the harbour told its children is by the door they all came in by
+    // the terminal: the company's name over the chart of where it goes (a pod hangs before the middle of that wall), its posters by the door they all came in by
     pictures: [
-      { kind: 'sign', at: [76.5, 3.02, 28.24], n: [0, 1], w: 7.6, lamp: 0 },
-      { kind: 'light', at: [72, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
-      { kind: 'orrin', at: [76, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
-      { kind: 'home', at: [78.2, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
-      { kind: 'chart', at: [83, 2.0, 28], n: [0, 1], w: 3.8, lamp: 24 },
+      { kind: 'sign', at: [83, 3.13, 28.13], n: [0, 1], w: 5.6, lamp: 0 },
+      { kind: 'light', at: [71, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'orrin', at: [73, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'home', at: [75, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
+      { kind: 'chart', at: [83, 1.62, 28], n: [0, 1], w: 3.8, lamp: 24 },
       { kind: 'sailings', at: [76.4, 2.0, 42], n: [0, -1], w: 4.2, lamp: 22 },
+      // the name of the place on its iron shed, either side of the door, to be read from a boat; nobody has painted it since
+      { kind: 'ghost', at: [39.4, 1.95, 18], n: [0, 1], w: 8.4, text: 'MARROW', lamp: 0 },
+      { kind: 'ghost', at: [51.0, 1.95, 18], n: [0, 1], w: 5.7, text: 'QUAY', lamp: 0, seed: 7 },
     ],
     trim: { piles: [[38, 58.5, 5], [47.5, 56.2, 4], [28.4, 60.5, 3], [22, 57, 4], [56, 58, 3]] }, // prettier-ignore
     bunting: [
@@ -359,9 +362,12 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
       }
   }
   if (R.chimney) {
+    // it begins just under the slates: from the eaves it hung through the ceiling of whatever is raised below (a lantern bay)
     const [cx, cz] = R.chimney,
-      h = R.y + R.rise + 1.3;
-    g.add(slab(1.1, h - R.y, 1.1, M.brick, cx, (h + R.y) / 2, cz), slab(1.34, 0.22, 1.34, M.dark, cx, h, cz));
+      h = R.y + R.rise + 1.3,
+      off = Math.abs(alongX ? cz - (z0 + z1) / 2 : cx - (x0 + x1) / 2) + 0.56,
+      foot = R.y + R.rise * (1 - off / half) - 0.12;
+    g.add(slab(1.1, h - foot, 1.1, M.brick, cx, (h + foot) / 2, cz), slab(1.34, 0.22, 1.34, M.dark, cx, h, cz));
     for (const d of [-0.26, 0.26]) g.add(slab(0.28, 0.5, 0.28, M.brick, cx + d, h + 0.34, cz));
   }
   if (R.vane) {
@@ -788,7 +794,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     yield;
     still.add(picture(P));
   }
-  if (W.trim) yield* trimSteps(W.trim, map, still);
+  if (W.trim) yield* trimSteps(W.trim, map, still, W.pictures);
   if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
   yield;
   const ropes = [];
@@ -870,6 +876,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       ...windows.map((w) => w.cell.join()),
       ...(W.taken ?? []).map((c) => c.join()),
       ...pictureCells(W.pictures, map.cell),
+      ...pierCells(W.trim, W.pictures, map.cell),
       // the wall behind a clock: no pipe or shelf across its face
       ...W.heroes
         .filter((H) => H.kind === 'clock')

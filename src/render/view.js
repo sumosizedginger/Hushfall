@@ -1957,7 +1957,7 @@ export class GameView {
       r.group.position.y = floorAt(w, sw.x, sw.z) + 1.35;
     } // a panel on a moving floor rides with it
     // a sealed gate glows dull red
-    for (const [id, r] of this.lvl.exitViews) r.group.children[0].material.color.setHex(w.exitLocked?.[id] ? 0x7a2a22 : 0xffc070);
+    for (const [id, r] of this.lvl.exitViews) r.shut(!!w.exitLocked?.[id]);
     for (let i = this.arcs.length - 1; i >= 0; i--) {
       const a = this.arcs[i];
       a.life -= dt;

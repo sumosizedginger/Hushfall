@@ -14,6 +14,7 @@ import { TRIMS, buildTrims } from '../src/render/trims.js';
 import { markEntity, patchEntityFragment, PEACE_ALPHA, RIM, FAR } from '../src/render/entityflag.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import { gateAt } from '../src/render/passage.js';
 import { ROOT, flatSource } from './helpers.js';
 
 const texProxy = () => new Proxy({}, { get: (o, k) => (o[k] ??= new THREE.Texture()) });
@@ -313,4 +314,43 @@ test('G2: a lit creature shader carries the far term (two tones and a stronger r
   const basic = { uniforms: {}, fragmentShader: '#include <common>\n#include <opaque_fragment>' };
   patchEntityFragment(basic, { rim: true });
   assert.ok(!basic.fragmentShader.includes('farT'), 'an unlit material is untouched');
+});
+
+test('trims: every wall skin finds its own painting, the marble one too, whose letter is the very sign that parted the names of two of them (found 2026-12-24)', () => {
+  const ids = MAPS.filter((id) => fs.readFileSync(path.join(ROOT, 'maps', id + '.json'), 'utf8').includes('|'));
+  assert.ok(ids.length > 0, 'some level wears it');
+  for (const id of ids) {
+    const asked = new Set(),
+      { meshes } = buildTrims(loadMapFile(path.join(ROOT, 'maps', id + '.json')), {
+        tex: () => new THREE.Texture(),
+        wallTex: (c) => (asked.add(c), new THREE.Texture()),
+      });
+    assert.ok(meshes.length > 0 && !asked.has(''), id + ' asked for: ' + [...asked].join(' '));
+  }
+});
+
+test('trims: no pillar and no shelf stands in the frame of a way out, on any level (the gate is on the wall, metres from the spot that wins)', () => {
+  const inside = [];
+  for (const id of MAPS) {
+    const map = loadMapFile(path.join(ROOT, 'maps', id + '.json')),
+      { meshes } = buildTrims(map, { tex: () => new THREE.Texture(), wallTex: () => new THREE.Texture() });
+    for (const e of map.exits) {
+      const g = gateAt(map, e),
+        out = [-Math.cos(g.rot), Math.sin(g.rot)]; // from its wall into the room
+      for (const m of meshes) {
+        if (!['pilaster', 'dressing'].includes(m.userData.trim)) continue;
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i) - g.x,
+            z = p.getZ(i) - g.z,
+            y = p.getY(i) - map.floor(Math.floor(e.at[0]), Math.floor(e.at[1]));
+          if (Math.abs(x * out[1] - z * out[0]) < 1.5 && Math.abs(x * out[0] + z * out[1]) < 0.6 && y > 0.1 && y < 2.7) {
+            inside.push(`${id} ${e.id}: ${m.userData.trim} at ${p.getX(i).toFixed(1)}, ${p.getZ(i).toFixed(1)}`);
+            break;
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(inside, []);
 });

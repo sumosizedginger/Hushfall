@@ -1,26 +1,40 @@
 // PICTURES ON THE WALLS (2026-12-23): what people hung up before the bells rang. Posters of the ferry line, a sea chart, the company's enamel sign, and the
 // portraits of the Collectors, who grew into their office. Flat shapes laid over each other like cut paper, in the level's own ink, each with a brass lamp
-// over it whose light is in the baked picture (tools/bake-light.mjs). A level lists its own in WORKS[id].pictures: { kind, at: [x, y, z] (the middle, on the
+// over it whose light is in the baked picture (tools/bake-light.mjs). `ghost` is a name painted on the wall itself (ghostsign.js). A level lists its own in WORKS[id].pictures: { kind, at: [x, y, z] (the middle, on the
 // wall's face), n: [nx, nz] (the way it looks), w (metres wide), lamp (its power, 0 = none), t (a portrait: how far gone, 0..1) }
 import * as THREE from 'three';
 import { lettering } from './models_quay.js';
 import { lam } from './models.js';
 import { chance, Kit } from './props_quay.js';
+import { ghostSign } from './ghostsign.js';
 
 const TAU = Math.PI * 2,
   BRASS = 0xb8843a,
   CREAM = 0xe4d2a6,
   INK = 0x1c1822;
 /** how tall each is for its width */
-const TALL = { orrin: 1.45, light: 1.45, home: 1.45, portrait: 1.32, chart: 0.42, sign: 0.13, sailings: 0.5 };
+const TALL = {
+  orrin: 1.45,
+  light: 1.45,
+  home: 1.45,
+  portrait: 1.32,
+  chart: 0.42,
+  sign: 0.13,
+  sailings: 0.5,
+  storm: 0.56,
+  tally: 0.46,
+  pattern: 0.74,
+  ghost: 0.2,
+};
 export const tallOf = (p) => p.w * TALL[p.kind];
 
-/** flat shapes in a picture's own space: x right, y up, `z` the layer (each a millimetre and a half over the last, whatever the picture's size) */
+/** flat shapes in a picture's own space: x right, y up, `z` the layer (each a millimetre over the last, whatever the picture's size: a pile
+ * of them more than a centimetre high is a step in depth, and the ink pass then draws the thin lines on top of it black) */
 class Paper {
   constructor(k, s) {
     this.k = k;
     this.z = 0;
-    this.step = 0.0015 / s;
+    this.step = 0.001 / s;
     this.held = false;
   }
   /** things that do not lie over each other share a layer */
@@ -67,6 +81,9 @@ function frame(k, w, h, color, t, d) {
     k.box('plain', w + t * 2, t, d, color, [0, h / 2 + s * (h / 2 + t / 2), d / 2]);
   }
 }
+
+/** a run of numbers as points: x, y, x, y ... */
+const xy = (run) => run.flatMap((v, i) => (i % 2 ? [] : [[v, run[i + 1]]]));
 
 const DRAW = {
   /** the Orrin, daily to the isles: she is moored outside */
@@ -294,17 +311,213 @@ const DRAW = {
     });
     return out;
   },
+  /** the night the Merrow was lost: a wave over her with a bell in it, and nobody in the office ever said they saw one */
+  storm(p) {
+    const H = 0.56;
+    p.rect(-0.5, 0, 0.5, H, 0x2a3440);
+    p.bands(-0.5, 0.5, 0.1, H, [0xc08a50, 0x9a6a50, 0x6a5458, 0x48485a, 0x343c50, 0x283044, 0x202638], 21);
+    // cloud: ragged, darker than what is behind it
+    for (const odd of [0, 1])
+      p.same(() => {
+        for (let i = odd; i < 9; i += 2) {
+          const rx = 0.09 + 0.09 * chance(i, 33); // (a cloud ends where the canvas ends)
+          p.disc((0.99 - 2 * rx) * (chance(i, 31) - 0.5), 0.44 + 0.1 * chance(i, 32), rx, 0.018 + 0.02 * chance(i, 34), odd ? 0x1c2030 : 0x3a3a4c);
+        }
+      });
+    for (let i = 0; i < 26; i++) {
+      p.held = i > 0;
+      const x = -0.48 + 0.96 * chance(i, 35),
+        y = 0.2 + 0.32 * chance(i, 36);
+      p.poly([[x, y], [x + 0.0016, y], [x - 0.012, y - 0.06], [x - 0.0136, y - 0.06]], 0x8a90a0); // prettier-ignore
+    }
+    p.held = false;
+    // the great wave, from the right: its back, its hollow, its lip; the hollow is the shape of a bell
+    const wave = (pts, c) => p.poly([...pts, [0.5, 0], [-0.5, 0]], c); // prettier-ignore
+    wave(
+      xy([
+        -0.5, 0.13, -0.3, 0.15, -0.12, 0.13, 0.02, 0.17, 0.1, 0.27, 0.13, 0.38, 0.1, 0.45, 0.03, 0.465, -0.03, 0.44, 0.04, 0.5, 0.16, 0.51, 0.29, 0.45, 0.4,
+        0.34, 0.5, 0.27,
+      ]),
+      0x16323e,
+    );
+    wave([[-0.5, 0.11], [-0.2, 0.11], [0.05, 0.14], [0.17, 0.27], [0.21, 0.4], [0.17, 0.47], [0.28, 0.42], [0.39, 0.31], [0.5, 0.24]], 0x1f4a54); // prettier-ignore
+    p.poly([[0.02, 0.16], [0.045, 0.2], [0.055, 0.27], [0.08, 0.33], [0.105, 0.345], [0.13, 0.33], [0.155, 0.27], [0.165, 0.2], [0.19, 0.16]], 0x0e222c); // prettier-ignore
+    p.disc(0.105, 0.155, 0.017, 0.02, 0x2f8a80);
+    p.same(() => {
+      for (let i = 0; i < 16; i++) {
+        const u = i / 15,
+          x = -0.03 + 0.34 * u;
+        p.disc(
+          x,
+          0.455 + 0.06 * Math.sin(Math.PI * (0.12 + u * 0.8)) - 0.03 * u,
+          0.012 + 0.012 * chance(i, 41),
+          0.006 + 0.007 * chance(i, 42),
+          0xd8dcd0,
+          0,
+          TAU,
+          'plain',
+          8,
+        );
+      }
+    });
+    // the Merrow, bow down in the trough, her lamps lit
+    const ship = (pts, c) =>
+      p.poly(
+        pts.map(([x, y]) => [-0.19 + (x * 0.97 + y * 0.22) * 0.9, 0.135 + (y * 0.97 - x * 0.22) * 0.9]),
+        c,
+      );
+    ship([[-0.16, 0.03], [0.17, 0.035], [0.14, -0.03], [-0.13, -0.03]], INK); // prettier-ignore
+    ship([[-0.11, 0.03], [0.08, 0.033], [0.08, 0.065], [-0.11, 0.062]], 0xb8a888); // prettier-ignore
+    ship([[-0.035, 0.06], [0.005, 0.06], [0.0, 0.13], [-0.03, 0.13]], 0x7a2c22); // prettier-ignore
+    p.same(() => {
+      for (let x = -0.095; x < 0.06; x += 0.029) ship([[x, 0.042], [x + 0.015, 0.042], [x + 0.015, 0.054], [x, 0.054]], 0xffc460); // prettier-ignore
+    });
+    for (const [x, y, r] of [[-0.23, 0.29, 0.02], [-0.27, 0.32, 0.03], [-0.34, 0.345, 0.04]]) p.disc(x, y, r * 1.6, r, 0x1a1a26); // prettier-ignore
+    // the seas in front
+    const sea = (y, a, n, s, c) => {
+      const pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const u = i / 40,
+          v = (u * n + s) % 1;
+        pts.push([-0.5 + u, y + a * (v < 0.75 ? (v / 0.75) ** 2 : ((1 - v) / 0.25) ** 0.7)]);
+      }
+      wave(pts, c);
+      p.same(() => {
+        for (let i = 0; i < n; i++) {
+          const x = -0.5 + (i + 0.75 - s) / n;
+          if (x > -0.46 && x < 0.46) p.poly([[x - 0.03, y + a * 0.72], [x, y + a * 1.02], [x + 0.012, y + a * 0.9], [x, y + a * 0.86]], 0xc8d4cc); // prettier-ignore
+        }
+      });
+    };
+    sea(0.075, 0.045, 6, 0.3, 0x1a3c48);
+    sea(0.04, 0.045, 5, 0.75, 0x12303c);
+    sea(0.008, 0.04, 4, 0.1, 0x0c222e);
+    return [];
+  },
+  /** the reckoning, in chalk: what came in by the gate, and what went out by it. The second column does not fit its half of the board */
+  tally(p) {
+    p.rect(-0.5, 0, 0.5, 0.46, 0x1a2324);
+    p.same(() => {
+      for (let i = 0; i < 7; i++)
+        p.disc(-0.4 + 0.8 * chance(i, 51), 0.06 + 0.32 * chance(i, 52), 0.05 + 0.07 * chance(i, 53), 0.02 + 0.03 * chance(i, 54), 0x212c2d);
+    });
+    p.same(() => p.rect(-0.485, 0.394, 0.485, 0.3965, 0xb8bcb0).rect(-0.052, 0.014, -0.0495, 0.445, 0xb8bcb0));
+    const gates = (n, x0, cols, dx, y0, dy, h, seed) => {
+      for (let i = 0; i < n; i++) {
+        const five = i % 5 === 4,
+          g = Math.floor(i / 5),
+          x = x0 + (g % cols) * dx,
+          y = y0 - Math.floor(g / cols) * dy + h * 0.12 * (chance(seed + g, 61) - 0.5),
+          j = (k) => (chance(seed + i, k) - 0.5) * h * 0.16,
+          s = dx * 0.17,
+          t = 0.0015,
+          up = x + (i % 5) * s,
+          a = five ? [x - s * 0.7, y + h * 0.2 + j(1)] : [up + j(3), y + j(4)],
+          b = five ? [x + s * 3.7, y + h * 0.78 + j(2)] : [up + j(5), y + h + j(6)],
+          q = five ? [0, t] : [t, 0],
+          c = chance(seed + i, 7) < 0.3 ? 0x98a096 : 0xd4d6c8;
+        p.poly([[a[0] - q[0], a[1] - q[1]], [a[0] + q[0], a[1] - q[1]], [b[0] + q[0], b[1] + q[1]], [b[0] - q[0], b[1] + q[1]]], c); // prettier-ignore
+      }
+    };
+    p.same(() => {
+      gates(212, -0.478, 9, 0.0465, 0.335, 0.064, 0.044, 3);
+      gates(424, -0.034, 11, 0.0474, 0.356, 0.0425, 0.029, 900);
+    });
+    return [
+      ['RECEIVED', 0.42, 0.0052, 0xd4d6c8, -0.27],
+      ['PROCESSED', 0.42, 0.0052, 0xd4d6c8, 0.22],
+    ];
+  },
+  /** what is made upstairs of here: a bell, cut through, and what hangs in it for a clapper */
+  pattern(p) {
+    const H = 0.74,
+      L = 0xb4ccd4,
+      M = 0x5c8496,
+      PAPER = 0x1a4058;
+    p.rect(-0.5, 0, 0.5, H, PAPER);
+    p.same(() => {
+      for (let i = 1; i < 20; i++) p.rect(-0.5 + i * 0.05, 0, -0.4992 + i * 0.05, H, 0x265068);
+      for (let i = 1; i < 15; i++) p.rect(-0.5, i * 0.05, 0.5, i * 0.05 + 0.0008, 0x265068);
+    });
+    p.rect(-0.482, 0.018, 0.482, H - 0.018, L).rect(-0.4795, 0.0205, 0.4795, H - 0.0205, PAPER);
+    const cx = -0.14,
+      sheet = p.z,
+      side = [[0.028, 0.655], [0.085, 0.645], [0.112, 0.6], [0.124, 0.5], [0.134, 0.38], [0.156, 0.27], [0.19, 0.19], [0.216, 0.158], [0.216, 0.14]], // prettier-ignore
+      both = (pts, k = 0) => [...pts.map(([x, y]) => [cx + x - k, y - k * 0.6]), ...pts.map(([x, y]) => [cx - x + k, y - k * 0.6]).reverse()];
+    p.disc(cx, 0.685, 0.034, 0.034, L).disc(cx, 0.685, 0.022, 0.022, PAPER);
+    p.poly(both(side), L).poly(both(side, 0.004), 0x2c5a72).poly(both(side, 0.02), L).poly(both(side, 0.0225), PAPER);
+    // who is in it: feet together, arms down, chin up
+    const body = xy([0.018, 0.545, 0.052, 0.525, 0.062, 0.47, 0.058, 0.36, 0.05, 0.345, 0.043, 0.44, 0.036, 0.36, 0.031, 0.24, 0.026, 0.128, 0.004, 0.128]);
+    p.poly(both(body), 0x88aab6).disc(cx, 0.585, 0.027, 0.034, 0x88aab6);
+    p.rect(cx - 0.0008, 0.12, cx + 0.0008, 0.35, PAPER)
+      .disc(cx, 0.127, 0.042, 0.02, L)
+      .disc(cx, 0.127, 0.038, 0.0165, 0x2c5a72);
+    p.same(() => {
+      for (let y = 0.075; y < 0.715; y += 0.021) p.rect(cx - 0.0006, y, cx + 0.0006, y + 0.012, 0xe08a60);
+      // the straps, and where they are fixed
+      for (const [y, x] of xy([0.5, 0.1, 0.4, 0.108, 0.25, 0.138]))
+        p.rect(cx - x, y, cx - 0.04, y + 0.0035, 0xe08a60).rect(cx + 0.04, y, cx + x, y + 0.0035, 0xe08a60);
+    });
+    // measures, on the sheet itself
+    p.z = sheet;
+    p.same(() => {
+      const tick = (x, y, up) => p.poly(xy([x, y, x - 0.006, y - up * 0.016, x + 0.006, y - up * 0.016]), M);
+      p.rect(-0.421, 0.14, -0.4195, 0.655, M);
+      tick(-0.42, 0.655, 1);
+      tick(-0.42, 0.14, -1);
+      p.rect(-0.44, 0.655, cx - 0.04, 0.6562, M)
+        .rect(-0.44, 0.1388, cx - 0.22, 0.14, M)
+        .rect(cx - 0.216, 0.0835, cx + 0.216, 0.085, M);
+      for (const s of [-0.216, 0.216])
+        p.poly(xy([cx + s, 0.0842, cx + s * 0.925, 0.09, cx + s * 0.925, 0.0785]), M).rect(cx + s - 0.0006, 0.07, cx + s + 0.0006, 0.135, M);
+    });
+    // finished, and beside one that is not, to the same scale
+    const stand = (x, y, k, c) => {
+      const pts = body.map(([a, b]) => [a * k, (b - 0.128) * k]);
+      p.poly([...pts.map(([a, b]) => [x + a, y + b]), ...pts.map(([a, b]) => [x - a, y + b]).reverse()], c);
+    };
+    p.z = sheet;
+    stand(0.24, 0.25, 0.62, 0x88aab6);
+    p.disc(0.24, 0.25 + 0.284, 0.017, 0.021, 0x88aab6);
+    stand(0.385, 0.25, 0.62, L);
+    const worn = [[0.012, 0.142], [0.03, 0.138], [0.036, 0.11], [0.04, 0.07], [0.05, 0.03], [0.066, 0.004], [0.066, -0.004]]; // prettier-ignore
+    p.poly([...worn.map(([a, b]) => [0.385 + a, 0.452 + b]), ...worn.map(([a, b]) => [0.385 - a, 0.452 + b]).reverse()], 0xe08a60);
+    p.rect(0.17, 0.2475, 0.455, 0.249, M);
+    p.poly([[0.3, 0.37], [0.325, 0.36], [0.3, 0.35]], L).rect(0.282, 0.3585, 0.302, 0.3615, L); // prettier-ignore
+    p.rect(0.13, 0.03, 0.47, 0.205, M).rect(0.1315, 0.0315, 0.4685, 0.2035, PAPER).rect(0.13, 0.112, 0.47, 0.1132, M);
+    return [
+      ['PATTERN 3', 0.158, 0.0058, L, 0.3],
+      ['ADULT STANDING', 0.088, 0.0036, L, 0.3],
+      ['FIT BEFORE RINGING', 0.055, 0.003, 0xe08a60, 0.3],
+    ];
+  },
   /** the company's name in enamel, over the hall it built */
   sign(p, P) {
     p.rect(-0.5, 0, 0.5, 0.13, 0x14363e).rect(-0.494, 0.006, 0.494, 0.124, CREAM).rect(-0.491, 0.009, 0.491, 0.121, 0x14363e);
     for (let i = 0; i < 9; i++) p.disc(-0.47 + 0.94 * chance(i, 6), i % 2 ? 0.012 : 0.118, 0.004 + 0.006 * chance(i, 7), 0.003, 0x5a3424, 0, TAU, 'plain', 6);
-    return [[P.text ?? 'THE ORRIN LINE', 0.065, 0.0106, CREAM]];
+    const text = P.text ?? 'THE ORRIN LINE';
+    return [[text, 0.065, Math.min(0.0106, 0.94 / (text.length * 5.9)), CREAM]]; // (a long line in smaller letters: the board is the board)
   },
 };
-const FRAMES = { portrait: [0xb08a3c, 0.09, 0.07], chart: [0x4a3020, 0.016, 0.06], sign: [0x2a2a2e, 0.004, 0.04], sailings: [0x3a2a20, 0.014, 0.07] };
+export const FRAMES = {
+  portrait: [0xb08a3c, 0.09, 0.07],
+  chart: [0x4a3020, 0.016, 0.06],
+  sign: [0x2a2a2e, 0.004, 0.04],
+  sailings: [0x3a2a20, 0.014, 0.07],
+  storm: [0xb08a3c, 0.034, 0.1],
+  tally: [0x5a3a24, 0.018, 0.06],
+  pattern: [0x3a2a20, 0.02, 0.05],
+};
 
 /** one picture, its frame and its lamp, facing +z, its middle at the origin */
 export function picture(P) {
+  if (P.kind === 'ghost') {
+    const o = new THREE.Group();
+    o.add(new THREE.Mesh(ghostSign(P), lam({ vertexColors: true, side: THREE.DoubleSide })));
+    o.position.set(...P.at);
+    o.rotation.y = Math.atan2(P.n[0], P.n[1]);
+    return o;
+  }
   const k = new Kit(),
     g = new THREE.Group(),
     h = TALL[P.kind],
@@ -322,11 +535,14 @@ export function picture(P) {
   k.place();
   const top = (h / 2 + t) * s;
   if (P.lamp) {
-    const wide = Math.min(1.2, 0.34 * s + 0.12);
+    const row = lampRow(P.w),
+      wide = Math.min(1.2, (0.34 * s) / Math.sqrt(row.length) + 0.12);
     const arm = (x) => [[x, top - 0.02, 0.01], [x, top + 0.17, 0.1], [x, top + 0.2, 0.3]]; // prettier-ignore
-    for (const x of wide > 0.7 ? [-wide * 0.36, wide * 0.36] : [0]) k.tube('plain', arm(x), () => 0.014, BRASS, 6, 5);
-    k.add('plain', new THREE.CylinderGeometry(0.055, 0.055, wide, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), BRASS, [0, top + 0.19, 0.32]);
-    k.box('glow', wide * 0.92, 0.018, 0.07, 0xffdc98, [0, top + 0.165, 0.32]);
+    for (const u of row) {
+      for (const x of wide > 0.7 ? [u - wide * 0.36, u + wide * 0.36] : [u]) k.tube('plain', arm(x), () => 0.014, BRASS, 6, 5);
+      k.add('plain', new THREE.CylinderGeometry(0.055, 0.055, wide, 8, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), BRASS, [u, top + 0.19, 0.32]);
+      k.box('glow', wide * 0.92, 0.018, 0.07, 0xffdc98, [u, top + 0.165, 0.32]);
+    }
   }
   g.add(...k.group().children);
   for (const [text, y, px, c, x = 0] of words) {
@@ -341,16 +557,24 @@ export function picture(P) {
   return g;
 }
 
-/** the light of the lamps over them, for the bake: { p, c, i, reach } */
+/** where the lamps over a picture `w` metres wide stand, from its middle: one, or a row over a wide one */
+export const lampRow = (w) => {
+  const n = w > 3 ? Math.round(w / 1.9) : 1;
+  return Array.from({ length: n }, (_, i) => ((i - (n - 1) / 2) * w) / n);
+};
+/** the light of the lamps over them, for the bake: { p, c, i, reach, shade } */
 export const pictureLamps = (list = []) =>
   list
     .filter((P) => P.lamp)
-    .map((P) => ({
-      p: [P.at[0] + P.n[0] * 0.42, P.at[1] + tallOf(P) / 2 + 0.12, P.at[2] + P.n[1] * 0.42],
-      c: [1, 0.74, 0.4],
-      i: P.lamp,
-      reach: 6,
-    }));
+    .flatMap((P) =>
+      lampRow(P.w).map((u, _, row) => ({
+        p: [P.at[0] + P.n[0] * 0.42 + P.n[1] * u, P.at[1] + tallOf(P) / 2 + 0.12, P.at[2] + P.n[1] * 0.42 - P.n[0] * u],
+        c: [1, 0.74, 0.4],
+        i: (1.5 * P.lamp) / Math.sqrt(row.length),
+        reach: 6,
+        shade: true, // (its tin throws the light down on the picture, not up on the boards)
+      })),
+    );
 /** the wall cells they hang on */
 export const pictureCells = (list = [], S = 2) =>
   list.flatMap(({ at, n, w }) => {

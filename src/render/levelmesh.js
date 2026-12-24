@@ -28,6 +28,7 @@ import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
 import { podFrom, podKey } from '../engine/pods.js';
 import { makeHatchPod, PodHeads, podLight } from './podmodels.js';
+import { gateAt } from './passage.js';
 import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
 import { ACCENTS } from './accents.js';
@@ -750,7 +751,7 @@ export function* levelSteps(map, tex, opts = {}) {
   yield;
   {
     const partTex = { beam: 'crate_wood_a' };
-    for (const p of buildCeilingStructure(map, ceilFams, { ce, fl, S })) {
+    for (const p of buildCeilingStructure(map, ceilFams, { ce, fl, S, bays })) {
       const F = CEIL.families[p.family];
       const m = new THREE.Mesh(
         p.geometry,
@@ -1216,28 +1217,9 @@ export function* levelSteps(map, tex, opts = {}) {
   for (const e of map.exits) {
     // the gate is set flush against the nearest wall, facing into the room
     const r = makeExitGate(tex.door_hatch_a, H),
-      cx = Math.floor(e.at[0]),
-      cz = Math.floor(e.at[1]);
-    let best = null;
-    for (const [dx, dz, rot] of [
-      [1, 0, 0],
-      [-1, 0, Math.PI],
-      [0, 1, -Math.PI / 2],
-      [0, -1, Math.PI / 2],
-    ]) {
-      for (let n = 1; n <= 4; n++)
-        if (map.kind(cx + dx * n, cz + dz * n) === 'wall') {
-          if (!best || n < best.n) best = { n, dx, dz, rot };
-          break;
-        }
-    }
-    // a ferry's boarding door: the gate stands against her side, not against a wall of the grid
-    const ferry = map.scenery.find((s) => s.kind === 'ferry' && Math.abs(s.x - e.x) < 0.1);
-    if (ferry) best = { n: (ferry.z - e.z - 0.1 + 0.3) / S + 0.5, dx: 0, dz: 1, rot: -Math.PI / 2 };
-    best = best || { n: 1, dx: 1, dz: 0, rot: 0 };
-    const dist = (best.n - 0.5) * S - 0.3;
-    r.group.position.set(e.x + best.dx * dist, fl(cx, cz), e.z + best.dz * dist);
-    r.group.rotation.y = best.rot;
+      at = gateAt(map, e);
+    r.group.position.set(at.x, fl(Math.floor(e.at[0]), Math.floor(e.at[1])), at.z);
+    r.group.rotation.y = at.rot;
     r.light.userData.base = 60;
     r.light.userData.flicker = 'lamp';
     r.group.userData.exitId = e.id;

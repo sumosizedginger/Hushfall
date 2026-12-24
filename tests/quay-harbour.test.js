@@ -7,6 +7,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { buildLevel, signArm } from '../src/render/levelmesh.js';
 import { FERRY, makeFerry, makeTown, makeLighthouse, makeSign, townPlan } from '../src/render/models_quay.js';
 import { makeExitGate } from '../src/render/models.js';
+import { passageAt, shutAt, PASSAGE, WAY } from '../src/render/passage.js';
 import { patchSky, seamMix, SEAM } from '../src/render/skyseam.js';
 import { texProxy } from './stubs.js';
 
@@ -74,21 +75,33 @@ test('cheap: the whole harbour is fewer than 24,000 triangles, and a town is the
   assert.ok(FERRY.stern - FERRY.bow > 35, 'a ship, not a rowing boat');
 });
 
-test('every way out is a lit passage: the view still finds its panel first, bright in the middle and dark at the edges', () => {
-  const { group } = makeExitGate(null, 3),
-    p = group.children[0],
-    c = p.geometry.attributes.color,
-    q = p.geometry.attributes.position;
-  assert.ok(p.material.color && p.material.vertexColors);
-  let mid = 0,
-    edge = 1;
-  for (let i = 0; i < c.count; i++) {
-    if (Math.abs(q.getZ(i)) < 0.1) mid = Math.max(mid, c.getX(i));
-    if (Math.abs(q.getZ(i)) > 1.15 && q.getY(i) > 0) edge = Math.min(edge, c.getX(i));
-  }
-  assert.ok(mid > 0.9 && edge < 0.2);
-  const n = p.geometry.attributes.normal;
+test('every way out is a lit passage you can see into: bright at its far end, darker at its mouth, and it shifts as you step aside', () => {
+  const gate = makeExitGate(null, 3),
+    board = gate.group.children[0],
+    n = board.geometry.attributes.normal,
+    ahead = [-5, 1.6, 0];
   assert.ok(n.getX(0) < -0.9, 'it faces the room');
+  assert.equal(passageAt(1.5, 0, ahead), PASSAGE.glow, 'the way ahead is the brightest thing in it');
+  assert.ok(passageAt(2.5, 0, ahead) < 0.4 && passageAt(1.5, 1.2, ahead) < 0.4, 'the ribs at its mouth stand dark against it');
+  let lit = 0,
+    all = 0;
+  for (let y = 0.05; y < PASSAGE.high; y += 0.1) for (let z = -1.2; z < 1.2; z += 0.1) (all++, (lit += passageAt(y, z, [-14, 1.6, 0])));
+  assert.ok(lit / all > 0.45, `from across a yard it is still a light to walk to: ${(lit / all).toFixed(2)}`);
+  // depth: seen from the left the far doorway stands further to the left on the board, as it does through any real opening
+  const middle = (eye) => {
+    let sum = 0,
+      k = 0;
+    for (let z = -1.2; z <= 1.2; z += 0.02) if (passageAt(1.4, z, eye) === PASSAGE.glow) (k++, (sum += z));
+    return k ? sum / k : NaN;
+  };
+  assert.ok(Math.abs(middle(ahead)) < 0.02);
+  assert.ok(middle([-5, 1.6, -1]) < -0.2 && middle([-5, 1.6, 1]) > 0.2, String([middle([-5, 1.6, -1]), middle([-5, 1.6, 1])]));
+  // locked: two shut leaves, light only in the seams, and the red of its lamp
+  gate.shut(true);
+  assert.equal(board.material.color.getHex(), WAY.shut);
+  assert.ok(shutAt(1.4, 0) > 1.5 && shutAt(1.4, 0.6) < 0.5);
+  gate.shut(false);
+  assert.equal(board.material.color.getHex(), WAY.open);
 });
 
 test('the sky meets itself: half and half at the join, untouched away from it, patched on three.js own shader', () => {

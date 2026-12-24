@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { SECRET_TELL, WALL_SKINS, KEYS } from '../engine/defs.js';
 import { buildDressing } from './dressing.js';
 import { wallRaise } from './walltops.js';
+import { gateAt } from './passage.js';
 
 export const TRIMS = Object.freeze({
   skirt: { h: 0.3, d: 0.07, tint: 0x6c645c },
@@ -249,7 +250,10 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   for (const d of map.doors.values()) near.push([(d.cx + 0.5) * S, (d.cz + 0.5) * S]);
   for (const s of map.secrets) near.push([(s.panel[0] + 0.5) * S, (s.panel[1] + 0.5) * S]);
   for (const sw of map.switches) near.push([sw.px, sw.pz]);
-  for (const e of map.exits) near.push([e.x, e.z]);
+  for (const e of map.exits) {
+    const g = gateAt(map, e); // (the gate stands on the wall, metres from the spot that counts as the way out)
+    near.push([e.x, e.z], [g.x, g.z]);
+  }
   const clearOf = (x, z) => near.every(([px, pz]) => Math.hypot(px - x, pz - z) > TRIMS.pilaster.clear + S * 0.5);
 
   const band = new Map(),
@@ -358,7 +362,8 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
               { o, t, n } = faceFrame(S, cx, cz, dx, dz);
             const bx = o[0] + n[0] * 0.1,
               bz = o[1] + n[1] * 0.1;
-            if (!clearOf(bx, bz)) continue;
+            // nor in front of a picture, a window, or a pier that is there already (quayworks.js)
+            if (!clearOf(bx, bz) || busy?.has(run[b].join()) || busy?.has(run[b - 1].join())) continue;
             const q = bucket(pil, skinOf(cx, cz)),
               h2 = P.w / 2;
             q.box(o, t, n, -h2, h2, P.d, f, top, S, f);
@@ -456,7 +461,8 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   };
   for (const [key, q] of band) {
     if (q.empty) continue;
-    const [skin, part] = key.split('|'),
+    const skin = key.slice(0, -3), // (not a split: '|' is itself the letter of a wall)
+      part = key.slice(-2),
       m = new THREE.Mesh(q.geometry(), mat(wallTex(skin), part === 'lo' ? TRIMS.skirt.tint : TRIMS.cornice.tint, 'trim'));
     m.userData.trim = 'band';
     out.push(m);

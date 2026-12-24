@@ -67,8 +67,11 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | Baked bounced light | none | `lightfield.js` reads `assets/baked/light_<ID>.png` + `light.json`, written by `tools/bake-light.mjs` (rays: `tools/dev/raytrace.mjs`) | Marrow Quay |
 | Set pieces and the harbour | none | `quayworks.js`, `props_quay.js`, `models_quay.js` | Marrow Quay |
 | Customs Hall's own pieces and table | none | `works_customs.js`, `props_customs.js` | `WORKS.C1E1M02` |
-| Pictures on walls (posters, charts, portraits, the sailings board) and their lamps | none | `pictures.js` (its lamps are in the baked light) | `WORKS.<map>.pictures` |
-| Joinery: piers, cornices, trusses, stair edges, handrails, piles, the iron on every door | none | `trim.js` (the doors through `levelmesh.js`) | `WORKS.<map>.trim`; doors on every map |
+| Pictures on walls (posters, charts, portraits, boards, a drawing) and their lamps; names painted on the wall itself | none | `pictures.js` (its lamps are in the baked light); kind `ghost` = `ghostsign.js` | `WORKS.<map>.pictures` |
+| The way out: a lit passage you can see into (no geometry behind the wall: the shader works out where the eye's ray meets floor, walls and ribs), leaves across it while it is locked | none: read from `w.exitLocked` | `passage.js`, worn by `makeExitGate` in `models.js` | every exit of every map |
+| Which bends are inked | none | `creases.js` (`turnInk`, also in JS for the test): two planes must turn by 27 degrees before a line is drawn, so a round thing close by does not show the wires of its model | the ink pass, `post.js` |
+| What a ceiling is made of | none (the walls' skins) | `ceilings.js`: the nearest wall names the kind, then `oneCeiling` gives a small stray patch the ceiling of its room | every roofed cell, all maps |
+| Joinery: piers, cornices, trusses, stair edges, handrails, piles, racks and coats in Lost Property, the iron on every door | none | `trim.js` (the doors through `levelmesh.js`) | `WORKS.<map>.trim`; doors on every map |
 | Paintings arrive level by level | `src/render/paintings.js`: a painting is handed out empty, its picture follows; `paintingsOf(file)` reads what a level wears from its file; the curtain (`main.js`) lifts when `here(file)` | `textures.js` (the wire and the texture settings), `lightfield.js` `readField({ coming })` (the baked light poured in late) | every map |
 | A level is read when it is asked for | `src/game/levels.js`: `shelf[id]` opens it, `files[id]` is its file (names, messages) | `main.js` | every map |
 | Red outline = alive | none: read from `e.state` | `entityflag.js` `setHostile` (a uniform on each creature's own material) | every map |

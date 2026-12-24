@@ -17,6 +17,7 @@ import { WALL_SKINS, FLOOR_SKINS } from '../engine/defs.js';
 export const CEIL = Object.freeze({
   clear: 2.7, // nothing hangs lower than this above its floor
   reach: 6, // how far (cells) a roofed cell looks for a wall to take its family from
+  patch: 16, // a patch of ceiling this small (cells) is not a room of its own
   families: {
     timber: { tex: 'ceiling_a', tint: 0xa89888 },
     stone: { tex: 'floor_flag_a', tint: 0x8c867e },
@@ -93,6 +94,64 @@ export function ceilingFamilies(map, roofed) {
       }
       out.set(cx + ',' + cz, fam ?? familyOfTex(FLOOR_SKINS[map.skin(cx, cz)]?.tex));
     }
+  return oneCeiling(map, out);
+}
+
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]]; // prettier-ignore
+/**
+ * a room has one ceiling, or two real halves: a small patch of another family (the iron wall of the room behind a door reaches through it) joins the ceiling it
+ * touches most. A room = the floor cells under one ceiling height, up to its doors
+ */
+function oneCeiling(map, out) {
+  const open = (x, z) => map.kind(x, z) === 'floor' && out.has(x + ',' + z),
+    // every cell reached from (x, z) through cells `same` lets by; `edge` is told of the neighbours it does not
+    flood = (x0, z0, same, edge) => {
+      const seen = new Set([x0 + ',' + z0]),
+        todo = [[x0, z0]];
+      while (todo.length) {
+        const [x, z] = todo.pop();
+        for (const [i, j] of SIDES) {
+          const a = x + i,
+            b = z + j,
+            k = a + ',' + b;
+          if (seen.has(k) || !open(a, b) || Math.abs(map.ceilingAt(a, b) - map.ceilingAt(x, z)) > 1e-6) continue;
+          if (!same(k)) {
+            edge?.(k);
+            continue;
+          }
+          seen.add(k);
+          todo.push([a, b]);
+        }
+      }
+      return seen;
+    };
+  const roomy = new Map(); // cell -> how many cells its room has
+  for (const k of out.keys()) {
+    const [x, z] = k.split(',').map(Number);
+    if (roomy.has(k) || !open(x, z)) continue;
+    const room = flood(x, z, () => true);
+    for (const q of room) roomy.set(q, room.size);
+  }
+  for (let again = true, n = 0; again && n < 8; n++) {
+    again = false;
+    const done = new Set();
+    for (const [k, size] of roomy) {
+      if (done.has(k)) continue;
+      const fam = out.get(k),
+        beside = {},
+        patch = flood(
+          ...k.split(',').map(Number),
+          (q) => out.get(q) === fam,
+          (q) => (beside[out.get(q)] = (beside[out.get(q)] ?? 0) + 1),
+        );
+      for (const q of patch) done.add(q);
+      const next = Object.keys(beside);
+      if (!next.length || patch.size > CEIL.patch || patch.size >= size / 4) continue;
+      const to = next.reduce((a, b) => (beside[b] > beside[a] ? b : a));
+      for (const q of patch) out.set(q, to);
+      again = true;
+    }
+  }
   return out;
 }
 
@@ -101,14 +160,14 @@ const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y,
 const hash = (a, b) => {
   let h = (a * 374761393 + b * 668265263) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
-  return (h ^ (h >>> 16)) / 4294967296;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296; // (without the last >>> 0 half of them were negative: teeth grew up through the roof)
 };
 
 /**
  * the overhead structure of a map: [{ family, part, geometry }] merged per family and part. `ce(cx, cz)` the ceiling height of a cell, `fl` its
  * floor, `S` the cell size, `fams` from ceilingFamilies
  */
-export function buildCeilingStructure(map, fams, { ce, fl, S }) {
+export function buildCeilingStructure(map, fams, { ce, fl, S, bays = [] }) {
   const parts = new Map(); // 'family:part' -> [geometry]
   const put = (fam, part, g) => {
     const k = fam + ':' + part;
@@ -172,7 +231,7 @@ export function buildCeilingStructure(map, fams, { ce, fl, S }) {
       );
       // cords hanging from it, here and there
       for (let x = r.x0; x < r.x1; x++) {
-        if (hash(x, r.cz) > 0.3) continue;
+        if (hash(x, r.cz) > 0.45) continue;
         const L = Math.min(drop - 0.1 - sag, 0.6 + hash(r.cz, x) * 0.9);
         if (L > 0.2) put('organic', 'cord', new THREE.CylinderGeometry(0.035, 0.05, L, 5).translate((x + 0.5) * S, r.y - sag - 0.1 - L / 2, z + 0.15));
       }
@@ -182,13 +241,15 @@ export function buildCeilingStructure(map, fams, { ce, fl, S }) {
       for (let x = r.x0; x <= r.x1; x++) put('pale', 'coffer', box(0.22, 0.32, S, x * S, r.y - 0.16, z));
     }
   }
-  // the cave's teeth: clusters of stone cones, one in about every five cells away from the walls
+  // the cave's teeth: clusters of stone cones, one in about every four cells away from the walls
   for (const [key, fam] of fams) {
     if (fam !== 'cave') continue;
     const [cx, cz] = key.split(',').map(Number);
-    if (hash(cx, cz) > 0.2 || map.kind(cx + 1, cz) === 'wall' || map.kind(cx - 1, cz) === 'wall') continue;
-    const y = ce(cx, cz),
-      drop = room(cx, cz) - CEIL.clear;
+    if (hash(cx, cz) > 0.25 || map.kind(cx + 1, cz) === 'wall' || map.kind(cx - 1, cz) === 'wall') continue;
+    // (under a lantern bay the roof is higher up: it hung in the opening from nothing)
+    const lift = bays.some((b) => cx >= b.x0 && cx < b.x1 && cz >= b.z0 && cz < b.z1) ? BAY.rise : 0,
+      y = ce(cx, cz) + lift,
+      drop = room(cx, cz) + lift - CEIL.clear;
     if (drop < 0.4) continue;
     for (let i = 0; i < 3; i++) {
       const L = Math.min(drop, 0.5 + hash(cx * 7 + i, cz) * 1.3),

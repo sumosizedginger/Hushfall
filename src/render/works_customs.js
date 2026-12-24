@@ -36,7 +36,7 @@ export const CUSTOMS = {
     x: 44,
     z0: 58,
     z1: 98.4,
-    y0: 3.4,
+    y0: 4.24, // (over the ceilings of the low rooms behind it: from 3.4 its piers stood out of the walls of the vestibule)
     y1: 14.6,
     windows: [63, 67, 71, 75, 79, 83, 87, 91, 95],
     rows: [
@@ -108,16 +108,26 @@ export const CUSTOMS = {
       { at: [37.4, 66], n: [0, 1] },
       { at: [40.6, 66], n: [0, 1] },
     ],
+    // the rest of what they were wearing, over your head, with a way between down to the sign
+    coats: [35.2, 36.4, 41.6, 42.8].map((x) => ({ from: [x, 75.3], to: [x, 67.2], y: 3.75 })),
     piers: [
       { from: [44, 59], to: [44, 98], n: [1, 0], step: 4, first: 2, top: 9 },
       { from: [46, 98], to: [94, 98], n: [0, -1], step: 5, first: 0.9, top: 9 },
     ],
-    cornice: [[44, 58, 98, 98]],
+    // upstairs: the reading room and the Collectors' office, in oak
+    oak: [
+      { from: [66, 16], to: [66, 56], n: [-1, 0], step: 4, first: 2, top: 7.2 },
+      { from: [46, 56], to: [66, 56], n: [0, -1], step: 4, first: 2, top: 7.2 },
+      { from: [76, 28], to: [76, 56], n: [1, 0], step: 4, first: 1, top: 7.2 },
+      { from: [94, 24], to: [94, 56], n: [-1, 0], step: 4, first: 1, top: 7.2 },
+      { from: [76, 56], to: [94, 56], n: [0, -1], step: 4, first: 1, top: 7.2 },
+    ],
+    cornice: [[44, 58, 98, 98], [46, 24, 66, 56, 'oak'], [76, 24, 94, 56, 'oak']], // prettier-ignore
     trusses: [
       { a: [46, 73], b: [96, 73], y: 8.95 },
       { a: [46, 89], b: [96, 89], y: 8.95 },
-      { a: [55, 66], b: [55, 98], y: 8.8, h: 0.7 },
-      { a: [87, 66], b: [87, 98], y: 8.8, h: 0.7 },
+      { a: [55, 58], b: [55, 98], y: 8.8, h: 0.7 },
+      { a: [87, 58], b: [87, 98], y: 8.8, h: 0.7 },
     ],
     edges: [
       [44, 56, 104, 98],
@@ -138,8 +148,18 @@ export const CUSTOMS = {
     { kind: 'orrin', at: [102, 4.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
     { kind: 'home', at: [110, 3.4, 34], n: [0, 1], w: 1.05, lamp: 13 },
     { kind: 'sign', at: [39, 3.1, 66], n: [0, 1], w: 5.2, lamp: 14, text: 'LOST PROPERTY' },
-    // the reading room's far wall
+    // the reading room's far wall; and what is painted over the desks
     { kind: 'chart', at: [56.6, 6.1, 16], n: [0, 1], w: 7.4, lamp: 34 },
+    { kind: 'sign', at: [56, 5.75, 56], n: [0, -1], w: 6.8, lamp: 18, text: 'ALL WILL BE COUNTED' },
+    // the Collectors' office: the night the Merrow was lost; the reckoning; what is made here
+    { kind: 'storm', at: [86, 5.5, 16], n: [0, 1], w: 4.7, lamp: 34 },
+    { kind: 'tally', at: [76, 4.9, 49], n: [1, 0], w: 5.6, lamp: 30 },
+    { kind: 'pattern', at: [85, 4.72, 56], n: [0, -1], w: 3.9, lamp: 30 },
+    { kind: 'portrait', at: [94, 4.9, 31], n: [-1, 0], w: 1.25, lamp: 15, seed: 12, t: 0.9 },
+    { kind: 'portrait', at: [94, 4.9, 39], n: [-1, 0], w: 1.25, lamp: 15, seed: 13, t: 1 },
+    // the bond store, from the yard
+    { kind: 'ghost', at: [11, 2.75, 76], n: [0, 1], w: 8.6, text: 'BONDED', lamp: 0, color: 0x7a3a30, seed: 3 },
+    { kind: 'ghost', at: [23.4, 2.75, 76], n: [0, 1], w: 8.6, text: 'STORES', lamp: 0, color: 0x7a3a30, seed: 5 },
     // the excise stair: the Collectors, going down. Each wore his bell a little lower
     ...[98, 102, 106, 110, 114, 118, 121].map((x, i) => ({
       kind: 'portrait',

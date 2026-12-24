@@ -278,6 +278,7 @@ function work(D) {
       const f = face(q);
       if (f <= 0) continue;
       let e = (l.i * f * (1 - (d / l.reach) ** 4) ** 2) / (d * d + SWING.near);
+      if (l.shade) e *= 0.16 + Math.min(1, Math.max(0, q[1] + 0.1) / 0.35);
       if (l.hung) {
         const t = Math.min(1, Math.max(0, (q[1] - SWING.edge[0]) / (SWING.edge[1] - SWING.edge[0])));
         e *= SWING.spill + (1 - SWING.spill) * t * t * (3 - 2 * t);
