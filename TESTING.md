@@ -61,6 +61,7 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/kills.test.js` | three deaths, the reel, the dropped bell; no lamp hangs from thin air | how a kill feels |
 | `tests/graphics-960.test.js` | shader names, numbers and geometry of the 960 pass | that a shader compiles: `node tools/dev/glsl-check.mjs [ID]` does that, without a browser |
 | `tests/customs-hall.test.js` | the counting board reads the doors and the kills; the hall is lit to its roof; crates that give; more to fight on harder settings; each new tune has its own band | how it feels, how it sounds |
+| `tests/light-stale.test.js` | baked light goes out of date when a crate, lamp, wall or height changes, and not when a monster does | whether the light looks right |
 | `tests/lightfield.test.js` | the baked light is this map's and up to date; 14 s of the real view through a toll give no broken number | frame rate |
 | `tests/smash.test.js` | props, boats, decor, panes, the falling wall, supplies and bullet holes | speed when much breaks at once |
 | `tests/bugreport.test.js`, `tests/owner-reports-1222.test.js` | the F9 report and its inbox; the owner's first reports stay fixed | |
