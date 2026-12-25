@@ -706,7 +706,8 @@ const EBB_BREATH = '- 3 E4 1 | - 3 E4 1 | - 3 C4 1 | - 3 B3 1 | - 3 E4 1 | - 3 G
 const EBB_B =
   'G4 2 F#4 1 E4 1 | D4 1.5 E4 .5 D4 1 B3 1 | C4 1 E4 1 G4 1 F#4 1 | B3 3 - 1 | G4 2 A4 1 B4 1 | A4 1.5 G4 .5 F#4 1 D4 1 | C4 1 B3 .5 A3 .5 C4 1 E4 1 | D#4 3 - 1';
 const EBB_C =
-  'B4 1 G4 1 E4 1 - 1 | A4 1 F#4 1 D4 1 - 1 | G4 1 E4 1 C4 1 - 1 | F#4 1 D#4 1 B3 1 - 1 |' + 'E4 1 B3 1 G3 1 - 1 | D4 1 A3 1 F#3 1 - 1 | C4 1 G3 1 E3 1 - 1 | B3 1 D#4 1 F#4 1 - 1';
+  'B4 1 G4 1 E4 1 - 1 | A4 1 F#4 1 D4 1 - 1 | G4 1 E4 1 C4 1 - 1 | F#4 1 D#4 1 B3 1 - 1 |' +
+  'E4 1 B3 1 G3 1 - 1 | D4 1 A3 1 F#3 1 - 1 | C4 1 G3 1 E3 1 - 1 | B3 1 D#4 1 F#4 1 - 1';
 const EBB_A_CHORDS = chords('E2 B2 E3 G3 | C2 G2 C3 E3 | A1 E3 A3 C4 | B1 F#3 A3 D#4 | E2 B2 E3 G3 | G1 D3 G3 B3 | B1 F#3 A3 D#4 | E2 B2 E3 G3');
 const EBB_B_CHORDS = chords('G1 D3 G3 B3 | G1 D3 G3 B3 | C2 G2 C3 E3 | E2 B2 E3 G3 | G1 D3 G3 B3 | D2 A2 D3 F#3 | A1 E3 A3 C4 | B1 F#3 B3 D#4');
 const EBB_C_CHORDS = chords('E2 B2 E3 G3 | D2 A2 D3 F#3 | C2 G2 C3 E3 | B1 F#3 B3 D#4 | E2 B2 E3 G3 | D2 A2 D3 F#3 | C2 G2 C3 E3 | B1 F#3 B3 D#4');
@@ -832,7 +833,142 @@ const ebb = {
   },
 };
 
-export const E1_THEMES = { streets, count, haul, ebb, signal, chant, cantor };
+// THE LAMPLIGHTER'S ROUND (Lamplighter Hill): a man who climbs the same hill every evening, in three: boot, boot, ladder. It begins as the old waltz of the
+// streets on a music box, G minor, and every terrace of it brings somebody along: the low men, the horn, the strings. Then the climb itself, a rung at a time.
+const ROUND_A = 'D4 1 G4 1 Bb4 1 | A4 1.5 G4 .5 F#4 1 | G4 1 Eb4 1 C4 1 | D4 2 - 1 | D4 1 G4 1 Bb4 1 | C5 1 Bb4 1 G4 1 | A4 1 F#4 1 D4 1 | G4 2 - 1';
+const ROUND_B = 'Bb3 1 D4 1 F4 1 | G4 1.5 F4 .5 D4 1 | Eb4 1 G4 1 Bb4 1 | A4 2 F4 1 | G4 1 F4 1 D4 1 | Eb4 1.5 D4 .5 C4 1 | D4 1 C4 1 A3 1 | Bb3 2 - 1';
+const ROUND_C = 'G3 1 A3 1 Bb3 1 | D4 2 - 1 | A3 1 Bb3 1 C4 1 | Eb4 2 - 1 | Bb3 1 C4 1 D4 1 | F4 2 - 1 | C4 1 D4 1 F#4 1 | A4 2 - 1';
+const ROUND_LOW = 'G2 3 | D3 3 | C3 3 | D3 3 | G2 3 | Eb3 3 | D3 1 C3 1 A2 1 | G2 3';
+const ROUND_ANSWER = '- 3 | - 2 D4 1 | Eb4 1 D4 1 C4 1 | A3 3 | - 3 | - 2 Bb3 1 | C4 1 A3 1 F#3 1 | G3 3';
+const ROUND_A_CHORDS = chords('G2 D3 G3 Bb3 | D2 A2 D3 F#3 | C2 G2 C3 Eb3 | D2 A2 D3 F#3 | G2 D3 G3 Bb3 | Eb2 Bb2 Eb3 G3 | D2 A2 D3 F#3 | G2 D3 G3 Bb3');
+const ROUND_B_CHORDS = chords('Bb1 F3 Bb3 D4 | G2 D3 G3 Bb3 | Eb2 Bb2 Eb3 G3 | F2 C3 F3 A3 | G2 D3 G3 Bb3 | C2 G2 C3 Eb3 | D2 A2 D3 F#3 | G2 D3 G3 Bb3');
+const ROUND_C_CHORDS = chords('G2 D3 G3 Bb3 | G2 D3 G3 Bb3 | C2 G2 C3 Eb3 | C2 G2 C3 Eb3 | Bb1 F3 Bb3 D4 | Bb1 F3 Bb3 D4 | D2 A2 D3 F#3 | D2 A2 D3 F#3');
+const BOOTS = { stamp: 'x...........', snap: '....o...o...' };
+const round = {
+  name: 'round',
+  calm: {
+    bpm: 100,
+    meter: 3,
+    bell: null,
+    voices: { mel: 'musicbox', pad: 'cello', melGain: 0.2, padGain: 0.3 },
+    phrases: [
+      {
+        // his boots, and the ladder set down
+        mel: [[null, 12]],
+        chords: chords('G2 D3 G3 | G2 D3 G3 | G2 D3 G3 | D2 A2 D3'),
+        drums: { ...BOOTS, clank: '........o...' },
+        bass: 'x...........',
+        rest: 0,
+      },
+      {
+        mel: tune(ROUND_A),
+        chords: ROUND_A_CHORDS,
+        lines: [{ voice: 'monks', gain: 0.11, pan: -0.25, mel: tune(ROUND_LOW) }],
+        drums: BOOTS,
+        bass: 'x.......x...',
+      },
+      {
+        // a lamp catches, and then the next one
+        mel: tune(ROUND_B),
+        chords: ROUND_B_CHORDS,
+        voices: { mel: 'horn', melGain: 0.14 },
+        lines: [
+          {
+            voice: 'pluck',
+            gain: 0.09,
+            pan: 0.35,
+            mel: tune(
+              'Bb3 .5 D4 .5 F4 .5 D4 .5 F4 .5 D4 .5 | G3 .5 Bb3 .5 D4 .5 Bb3 .5 D4 .5 Bb3 .5 | Eb3 .5 G3 .5 Bb3 .5 G3 .5 Bb3 .5 G3 .5 | F3 .5 A3 .5 C4 .5 A3 .5 C4 .5 A3 .5 |' +
+                'G3 .5 Bb3 .5 D4 .5 Bb3 .5 D4 .5 Bb3 .5 | C3 .5 Eb3 .5 G3 .5 Eb3 .5 G3 .5 Eb3 .5 | D3 .5 F#3 .5 A3 .5 F#3 .5 A3 .5 F#3 .5 | G3 .5 Bb3 .5 D4 .5 Bb3 .5 G3 1',
+            ),
+          },
+        ],
+        drums: { kick: 'x...........', snap: '....x...x...', hat: '..o...o...o.' },
+        bass: 'x.....x.x...',
+      },
+      {
+        // the men of the hill walk with him; a horn answers from the terrace above
+        mel: tune(ROUND_A.replace(/([A-G][b#]?)(\d)/g, (_, n, o) => n + (Number(o) - 1))),
+        chords: ROUND_A_CHORDS,
+        voices: { mel: 'monks', melGain: 0.22 },
+        lines: [
+          { voice: 'horn', gain: 0.09, pan: 0.3, mel: tune(ROUND_ANSWER) },
+          { voice: 'musicbox', gain: 0.07, pan: -0.4, mel: tune(ROUND_A) },
+        ],
+        drums: { kick: 'x.....x.....', stamp: 'x...x...x...', snap: '....x...x..o', hat: 'o.o.o.o.o.o.' },
+        bass: 'x..x..x.x...',
+        rest: 0,
+      },
+      {
+        // the climb: three steps and a rung, each a little higher, and at the top you can see it all
+        mel: tune(ROUND_C),
+        chords: ROUND_C_CHORDS,
+        voices: { mel: 'strings', melGain: 0.13 },
+        lines: [
+          { voice: 'cello', gain: 0.13, pan: -0.3, mel: tune('G2 3 | Bb2 3 | A2 3 | C3 3 | Bb2 3 | D3 3 | C3 3 | F#3 3') },
+          { voice: 'choir', gain: 0.055, pan: 0.3, mel: tune('- 3 | - 3 | - 3 | - 3 | D4 3 | D4 3 | D4 3 | F#4 3') },
+        ],
+        drums: { taiko: 'x...........', kick: 'x.......x...', stamp: 'x...x...x...', snap: '......o...oo' },
+        bass: 'x...x...x...',
+        rest: 0,
+      },
+    ],
+    order: [0, 1, 2, 3, 4, 2, 3],
+    rest: 0,
+  },
+  battle: {
+    bpm: 172,
+    meter: 3,
+    roots: [
+      ...['G1', 'D2', 'C2', 'D2', 'G1', 'Eb2', 'D2', 'G1'],
+      ...['G1', 'G1', 'C2', 'C2', 'Bb1', 'Bb1', 'D2', 'D2'],
+      ...['Bb1', 'G1', 'Eb2', 'F1', 'G1', 'C2', 'D2', 'G1'],
+    ],
+    chords: {
+      G1: ['G2', 'Bb2', 'D3'],
+      D2: ['D3', 'F#3', 'A3'],
+      C2: ['C3', 'Eb3', 'G3'],
+      Eb2: ['Eb3', 'G3', 'Bb3'],
+      Bb1: ['Bb2', 'D3', 'F3'],
+      F1: ['F2', 'A2', 'C3'],
+    },
+    lead: [...bars(ROUND_A), ...bars(ROUND_C), ...bars(ROUND_B)],
+    band: [
+      {
+        // one great boot to the bar
+        lead: 'horn',
+        gain: 0.13,
+        double: ['monks', -1, 0.15],
+        stabs: 'X.......x...',
+        drums: { taiko: 'X.......x.x.', kick: 'X.....x.x...', snap: '....X...X...', stamp: 'X...........', hat: 'o.o.o.o.o.o.' },
+        bass: 'X.x.X.x.X.x.',
+      },
+      {
+        // the climb, at a run
+        lead: 'strings',
+        gain: 0.14,
+        double: ['horn', -1, 0.09],
+        arp: ['spicc', '012101210121', 0.065],
+        drums: { taiko: 'X..x..X..x..', kick: 'X.....X.....', snap: '......X...xx', clank: 'x...........', hat: 'x.ox.ox.ox.o' },
+        bass: 'X..X..X..X..',
+      },
+      {
+        lead: 'brass',
+        gain: 0.085,
+        double: ['choir', 0, 0.075],
+        stabs: 'X...x...x...',
+        drums: { taiko: 'X...X...X.X.', kick: 'X.x.X.x.X.x.', snap: '....X...X..x', stamp: 'X...X...X...', hat: 'x.x.x.x.x.x.' },
+        bass: 'X.xxX.xxX.xx',
+      },
+    ],
+    bell: 'G2',
+    killBell: 'D3',
+    ringBell: 'G3',
+    clear: ['G2', 'D3', 'G3', 'Bb3', 'D4'],
+  },
+};
+
+export const E1_THEMES = { streets, count, haul, ebb, round, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the

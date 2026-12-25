@@ -16,7 +16,7 @@ export const TARGET = {
 export const makeTargets = (map) => Object.fromEntries(map.targets.map((t) => [t.id, { at: -9, toll: -9 }]));
 
 /** is this point above the roofs, on a map where that matters? */
-export const overRoofs = (map, y) => map.targets.length > 0 && y > TARGET.sky;
+export const overRoofs = (map, y) => map.targets.length > 0 && y > (map.targets[0].sky ?? TARGET.sky); // (`sky`: a hill's streets are higher than a quay's roofs)
 
 /** the target a point is inside of, or null */
 export const targetAt = (w, x, y, z) => w.map.targets.find((t) => (x - t.x) ** 2 + (y - t.y) ** 2 + (z - t.z) ** 2 <= t.r * t.r) ?? null;

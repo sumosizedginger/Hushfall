@@ -34,17 +34,32 @@ const tallest = (map) => {
   for (let z = 0; map.ceilingRows && z < map.h; z++) for (let x = 0; x < map.w; x++) if (map.kind(x, z) === 'floor') top = Math.max(top, map.ceilingAt(x, z));
   return Math.max(FIELD.ny, Math.ceil(top / FIELD.step / FIELD.cols) * FIELD.cols);
 };
+/**
+ * a hill (a map whose edges are edges): as high as its highest ground and a house on top of it, in layers of a metre, or the picture is twice as big. Without this
+ * the walls of the upper street read the light of the rock four metres under them
+ */
+const HILL = Object.freeze({ up: 1, over: 4 });
+const hillTop = (map) => {
+  let top = 0;
+  for (let z = 0; map.edges && z < map.h; z++) for (let x = 0; x < map.w; x++) if (map.kind(x, z) !== 'wall') top = Math.max(top, map.floor(x, z));
+  return top;
+};
+/** how high one layer of the picture is, in metres */
+export const layerOf = (L) => L.up ?? FIELD.step;
 /** where things are in the picture */
 export function fieldLayout(map) {
   const w = map.w * map.cell,
     d = map.h * map.cell,
     nx = Math.round(w / FIELD.step),
     nz = Math.round(d / FIELD.step),
-    ny = tallest(map),
+    hill = hillTop(map) + HILL.over,
+    steep = hill > FIELD.ny * FIELD.step * 2,
+    ny = steep ? Math.ceil(hill / HILL.up / FIELD.cols) * FIELD.cols : tallest(map),
     rows = Math.ceil(ny / FIELD.cols),
     fx = Math.round(w / FIELD.fine),
     fz = Math.round(d / FIELD.fine);
-  return { w, d, h: ny * FIELD.step, nx, ny, nz, rows, fx, fz, width: Math.max(nx * FIELD.cols, fx), vol: nz * rows, height: nz * rows * 2 + fz };
+  const L = { w, d, h: ny * FIELD.step, nx, ny, nz, rows, fx, fz, width: Math.max(nx * FIELD.cols, fx), vol: nz * rows, height: nz * rows * 2 + fz };
+  return steep ? { ...L, h: ny * HILL.up, up: HILL.up } : L;
 }
 
 /**

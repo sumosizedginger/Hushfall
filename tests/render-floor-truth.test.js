@@ -212,7 +212,7 @@ test('pickups stand on the sim ground, and a pickup on a moving floor rides it (
   }
   assert.ok(n > (process.env.FLOOR_MAPS ? 0 : FULL ? 300 : 100), `pickups were checked (${n})`);
   assert.equal(bad.length, 0, bad.slice(0, 4).join(' | '));
-  // M05's funicular car with a pickup added on it: it must follow the car up
+  // M05's winch cage with a pickup added on it: it must follow the car up
   const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', 'C1E1M05.json'), 'utf8')),
     car = src.sectors[0],
     [cx, cz] = car.cells[0];
@@ -221,11 +221,12 @@ test('pickups stand on the sim ground, and a pickup on a moving floor rides it (
     w = createWorld(map, { seed: 1 }),
     it = w.pickups.find((p) => Math.floor(p.x / map.cell) === cx && Math.floor(p.z / map.cell) === cz);
   assert.ok(it, 'the test pickup exists');
-  assert.ok(Math.abs(it.y - car.low) < TOL, 'it starts on the low car');
-  w.sectors[0].h = car.high;
-  w.sectors[0].target = car.high;
+  const [from, to] = Math.abs(w.sectors[0].h - car.low) < TOL ? [car.low, car.high] : [car.high, car.low];
+  assert.ok(Math.abs(it.y - from) < TOL, 'it starts on the car');
+  w.sectors[0].h = to;
+  w.sectors[0].target = to;
   step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0 });
-  assert.ok(Math.abs(it.y - car.high) < TOL, `the pickup rides the car up: y ${it.y}, deck ${car.high}`);
+  assert.ok(Math.abs(it.y - to) < TOL, `the pickup rides the car: y ${it.y}, deck ${to}`);
 });
 
 test("the fast floor index gives the ray cast's answer, sample for sample (it replaced it in the full audit; a flat map, heights, sky, a tide)", () => {

@@ -4,7 +4,7 @@
 //   comes for you, and the nearest pod in sight of it starts to shake as well (`wakes`). So the player's own haste makes the crowd, and nobody sends waves.
 //   (Measured: a robot that shoots every pod it sees, as the owner does, took LESS damage than before without this: one creature at a time, from far away.)
 //   IT RINGS, much louder, for two reasons and no other: the player TOOK a key or a new weapon (`taken`), or SHOT the bell (`shot`; never while it still
-//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key (`waits` in the map), or else the nearest.
+//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key or that weapon (`waits` in the map), or else the nearest.
 //   And once as the player arrives, for one pod in plain sight: that ring is the lesson.
 // A POD OPENS for a ring, for a shot, and by itself when the player walks right under it (`feel`): it shakes first. It opens once and is never refilled. Pods open on
 // the beat of the fight music.
@@ -22,6 +22,7 @@ import { freePod, linePod } from './freight.js';
 import { makeHeavy } from './heavy.js';
 import { inPod, mapPods, podFrom, podKey } from './pods.js';
 import * as DM from './dmath.js';
+import { dropFrom } from './tumble.js';
 
 export const LAW = {
   beat: 60 / 126, // seconds: the harbour's battle music
@@ -110,7 +111,7 @@ export const tollNow = (w) => toll(w);
 /** a pod is woken: it shakes from `stir` on and opens at `due` */
 function stirPod(w, q, stir, due) {
   (w.pods ??= {})[q.key] = { stir, due, open: null, out: 0 };
-  emit(w, 'pod_stir', { x: q.x, z: q.z, look: q.look });
+  emit(w, 'pod_stir', { x: q.x, z: q.z, look: q.look, ...(q.out ? { key: q.key } : {}) });
 }
 
 /** the bell rings: `why` is 'arrive', 'taken' (`key`: which key) or 'shot' */
@@ -159,10 +160,11 @@ function landClear(w, e) {
     return;
   }
 }
-function hatch(w, q, i, weak) {
+function hatch(w, q, i, weak, shot = false) {
   const p = w.player,
     a = i * 2.4,
-    e = spawnEnemy(w, q.hatch, q.x, q.z, DM.atan2(p.x - q.x, p.z - q.z));
+    [hx, hz] = (!shot && q.home) || [q.x, q.z], // (out over a drop: whoever climbs out steps back on to the edge)
+    e = spawnEnemy(w, q.hatch, hx, hz, DM.atan2(p.x - hx, p.z - hz));
   if (i) tryMove(w, e, 0.8 * DM.cos(a), 0.8 * DM.sin(a), ENEMIES[e.kind].radius);
   stepOutOfProp(w, e);
   landClear(w, e);
@@ -176,6 +178,7 @@ function hatch(w, q, i, weak) {
   w.stats.total.enemies++;
   emit(w, 'enemy_spawn', { id: e.id, kind: e.kind, x: e.x, z: e.z });
   wakeEnemy(w, e, false, true);
+  if (shot && q.out) dropFrom(e, q.y - 0.9 * i); // and whoever is shot out of it does not (tumble.js)
   if (weak) {
     e.hp *= LAW.hurt;
     e.stunT = Math.max(e.stunT || 0, LAW.daze);
@@ -186,7 +189,7 @@ function open(w, q, shot = false) {
   s.open = w.time;
   s.due = w.time;
   if (shot) s.shot = true;
-  emit(w, 'pod_burst', { x: q.x, z: q.z, look: q.look, ...(shot ? { shot: true } : {}) });
+  emit(w, 'pod_burst', { x: q.x, z: q.z, look: q.look, ...(q.out ? { key: q.key } : {}), ...(shot ? { shot: true } : {}) });
   if (q.kept) emit(w, 'kept_rise', { x: q.x, z: q.z });
 }
 
@@ -198,11 +201,11 @@ export function shootPod(w, q, weak = litK(w, q) > 0) {
   if (q.sealed) return emit(w, 'pod_clank', { x: q.x, y: q.y, z: q.z });
   open(w, q, true);
   const s = w.pods[q.key];
-  for (; s.out < q.n; s.out++) hatch(w, q, s.out, weak);
+  for (; s.out < q.n; s.out++) hatch(w, q, s.out, weak, true);
   if (!weak && !q.strung) {
     const far = (o) => Math.hypot(o.x - q.x, o.z - q.z);
     podsOf(w)
-      .filter((o) => !o.waits && !o.strung && still(w, o) && far(o) < LAW.wake && hasLOS(w, q.x, q.z, o.x, o.z))
+      .filter((o) => (!o.waits || (q.out && o.waits === q.waits)) && !o.strung && still(w, o) && far(o) < LAW.wake && hasLOS(w, q.x, q.z, o.x, o.z))
       .sort((a, b) => far(a) - far(b) || (a.key < b.key ? -1 : 1))
       .slice(0, LAW.wakes)
       .forEach((o, i) => stirPod(w, o, w.time, w.time + (LAW.tremble + i) * LAW.beat));
@@ -273,7 +276,8 @@ export function updateBell(w) {
       hatch(w, q, s.out++, false);
       s.due = w.time + LAW.pop * LAW.beat;
     }
-  if (b.rings === 0) {
+  const got = w.events.find((e) => e.tick === w.tick && (e.type === 'weapon_pickup' || (e.type === 'pickup' && e.kind.startsWith('key_'))));
+  if (b.rings === 0 && !got) {
     if (w.time >= LAW.arrive) ringBell(w, 'arrive');
     return;
   }
@@ -287,8 +291,7 @@ export function updateBell(w) {
       stirPod(w, q, w.time, w.time + LAW.tremble * LAW.beat);
     }
   }
-  const got = w.events.find((e) => e.tick === w.tick && (e.type === 'weapon_pickup' || (e.type === 'pickup' && e.kind.startsWith('key_'))));
-  if (got) return ringBell(w, 'taken', got.type === 'pickup' ? got.kind.slice(4) : null);
+  if (got) return ringBell(w, 'taken', got.kind.replace(/^(key|weapon)_/, ''));
   if (w.time - b.rang >= LAW.rest && w.events.some((e) => e.tick === w.tick && e.type === 'bell_clank')) return ringBell(w, 'shot');
   // the last of them is dead and there is nothing left to open: the music is over (the audio engine reads `hushed`), the bell goes on
   if (!w.hushed && w.stats.kills > 0 && w.enemies.every((e) => e.state === 'dead') && podsOf(w).every((q) => !shut(w, q))) w.hushed = true;

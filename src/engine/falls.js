@@ -23,8 +23,10 @@ import { openSupply } from './drops.js';
 import { tearPods } from './podbell.js';
 import { blastGear, gearAt, hurtGear, marketRules } from './market.js';
 import { hookAt, plugRules, pullPlug } from './plug.js';
+import { hillRules } from './hill.js';
+import { liftRules } from './lift.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
-import { rowRules, updateRows } from './topple.js';
+import { rowRules, updateRows, groundOf } from './topple.js';
 import * as DM from './dmath.js';
 
 export const HUNG = Object.freeze({
@@ -230,7 +232,7 @@ const byRow = (w) => ({
     for (const q of [...standing(w)]) if (test(q)) hurtProp(w, q, 999, 'blast', dx, dz);
   },
   land(r, x, z) {
-    emit(w, 'hung_land', { key: 'row:' + r.id, kind: r.kind, x, y: r.y, z });
+    emit(w, 'hung_land', { key: 'row:' + r.id, kind: r.kind, x, y: r.kind === 'casks' ? groundOf(w.map, x, z) : r.y, z });
     noise(w, x, z, NOISE.explosion);
   },
 });
@@ -305,7 +307,7 @@ export function toyErrors(src) {
   for (const q of src.bones ?? [])
     if (!q?.id || !Array.isArray(q.at) || q.at.length !== 3 || !q.at.every(Number.isFinite) || !(q.long > 0) || !src.smash)
       bad.push(`bones ${q?.id}: { id, at: [x, y, z], long } on a map with smash`);
-  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src));
+  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src), ...hillRules(src), ...liftRules(src));
   return bad;
 }
 /** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a

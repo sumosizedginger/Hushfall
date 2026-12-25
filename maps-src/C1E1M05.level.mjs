@@ -1,124 +1,275 @@
-// C1E1M05 LAMPLIGHTER HILL: vertical switchback streets, ranged pressure from above.
-// New ideas: real height (five terraces, 10 m of climb; cliffs you can drop off but not climb), the funicular car (a moving floor you call with a lever), the Sexton (raises the fallen: kill it first),
-//            a sealed gate that only the summit beacon opens. The survivors' lamps are dressing: they show the road, they carry no signal.
-// Route: harbour road -> stairs to terrace 1 -> the funicular car (the ONLY way from terrace 1 to 2) -> stairs west (T3) -> stairs east (T4) -> stairs west (summit) -> light the beacon -> the gate opens -> exit.
+// C1E1M05 LAMPLIGHTER HILL (version 5, 2026-12-25, design/LEVEL_5_DESIGN.md): the hill is the weapon. Whoever stands higher wins, and everything that goes over an edge
+// goes all the way down. A horseshoe round one open ravine: up the west arm, across the head of it, along the east arm to a beacon that stands right over where you began,
+// so that every place looks across at the others and at Port Marrow. Whoever is pushed over falls (`edges`, src/engine/tumble.js).
+// Route: the harbour road (harpoon rifle) -> the Long Stair -> Rope Street -> the churchyard (mallet) -> the winch yard (iron key) -> the last stair -> the upper street ->
+//        the gate -> the summit (the beacon) -> out.
+// Heights in half metres: road and ravine 0, terrace 12, churchyard 24, chapel roof 30, winch yard 32, upper street 44, its roofs 49, summit 52.
 import { Level } from '../tools/mapkit/builder.mjs';
-import { Shape, laneOf } from '../tools/mapkit/shape.mjs';
-import { Encounters } from '../tools/mapkit/encounters.mjs';
-import { reroster } from '../tools/mapkit/roster.mjs';
 
-const L = new Level(56, 60);
-const TERR = [{ z0: 52, z1: 57, h: 0, f: ':' }, { z0: 43, z1: 51, h: 4, f: 's' }, { z0: 34, z1: 42, h: 8, f: ':' }, { z0: 25, z1: 33, h: 12, f: 's' }, { z0: 16, z1: 24, h: 16, f: ':' }, { z0: 5, z1: 15, h: 20, f: 'p' }];
-for (const t of TERR) { L.room([3, t.z0, 52, t.z1], { floor: t.f, wall: 'B' }); L.height([3, t.z0, 52, t.z1], t.h); }
-// switchback stairs: 4 steps (2 m) cut into the cliff, alternating west / east
-L.stairs([4, 48, 6, 51], 'z', 4, 1); L.stairs([4, 30, 6, 33], 'z', 12, 9); L.stairs([47, 21, 49, 24], 'z', 16, 13); L.stairs([4, 12, 6, 15], 'z', 20, 17);
-// the funicular shaft between terraces 1 and 2: iron walls either side, a grated car that rides 2 m
-L.wall([25, 39, 25, 42], 'I'); L.wall([28, 39, 28, 42], 'I'); L.rect([26, 39, 27, 42], 'p'); L.height([26, 39, 27, 42], 4);
-// (terrace 1 -> 2 has NO stairs: the funicular car is the way up; a player who drops back down calls it with the lever at its foot)
-// houses: solid blocks for cover and sight lines, two or three to a terrace
-for (const r of [[12, 45, 17, 47], [32, 45, 38, 47], [13, 36, 19, 38], [34, 36, 41, 38], [12, 27, 18, 29], [31, 27, 37, 29], [42, 27, 47, 29], [13, 18, 20, 20], [33, 18, 40, 20], [14, 8, 22, 11], [30, 8, 36, 10]]) L.wall(r, 'W');
-L.wall([44, 6, 52, 6], 'C');
+const L = new Level(54, 70),
+  X = [], // the things that carry more than a letter can say
+  prop = (kind, x, z, more = {}) => X.push({ type: 'prop', kind, at: [x, z], ...more }),
+  man = (kind, x, z, more = {}) => X.push({ type: 'enemy', kind, at: [x, z], ...more }),
+  pod = (hatch, x, z, n = 1, more = {}) => prop('pod', x, z, { hatch, ...(n > 1 ? { n } : {}), ...more }),
+  over = (hatch, x, z, out, n = 1, more = {}) => pod(hatch, x, z, n, { out, ...more }), // it hangs out over the drop: shot, whoever is in it goes all the way down
+  pick = (kind, x, z) => X.push({ type: 'pickup', kind, at: [x, z] }),
+  one = (x, z) => [x, z, x, z],
+  ground = (h, floor, ...rects) => rects.forEach((r) => (L.rect(r, floor), L.height(r, h)));
 
-// ---- objects -------------------------------------------------------------------------------------------------------------
-L.put(4, 55, '@');
-// lanterns light the switchbacks (the survivors' lamps), lamp posts on the harbour road
-L.putAll('n', [[8, 51], [45, 42], [8, 33], [45, 24], [8, 15], [20, 49], [40, 40], [22, 31], [42, 22], [30, 13], [26, 53], [38, 55]]);
-// terrace 0: the harbour road
-L.putAll('t', [[18, 54], [30, 55]]); L.putAll('h', [[10, 55]]); L.putAll('a', [[14, 54]]); L.putAll('C', [[22, 54], [34, 54]]); L.putAll('o', [[24, 55], [40, 54]]);
-// terrace 1
-L.putAll('t', [[10, 45], [22, 46], [34, 44], [42, 49], [20, 50]]); L.putAll('g', [[16, 49], [34, 50], [44, 45]]); L.putAll('e', [[9, 47], [40, 44]]); L.putAll('r', [[24, 50], [30, 46]]); L.putAll('h', [[14, 44], [36, 50]]); L.put(46, 47, 'H'); L.put(24, 44, 'H'); L.put(28, 44, 'v');
-L.putAll('C', [[24, 45], [40, 48], [18, 51]]); L.putAll('o', [[27, 50], [44, 49]]);
-// the funicular levers: inside the car (rides it up) and on terrace 2 (calls it back down)
-// terrace 2: Bellhands on the cliff edge over terrace 1
-L.putAll('b', [[16, 41], [22, 41], [36, 41]]); L.putAll('t', [[10, 37], [44, 37], [46, 40]]); L.putAll('g', [[8, 40], [43, 36]]); L.putAll('h', [[24, 36], [31, 38]]); L.putAll('r', [[9, 36], [45, 35], [30, 35]]); L.putAll('e', [[18, 35], [42, 41]]); L.put(50, 36, 'v'); L.put(20, 35, 'a');
-L.putAll('C', [[22, 38], [32, 39]]); L.putAll('o', [[26, 37], [43, 39]]);
-// terrace 3
-L.putAll('t', [[9, 30], [24, 31], [40, 31], [50, 30]]); L.putAll('g', [[20, 27], [40, 26]]); L.putAll('b', [[10, 26], [25, 26], [44, 26]]); L.put(30, 29, 'x');
-L.putAll('r', [[11, 29], [26, 26], [48, 31]]); L.putAll('e', [[20, 31], [46, 30]]); L.putAll('h', [[38, 28]]); L.put(7, 28, 'H'); L.put(7, 31, 'v'); L.putAll('H', [[51, 27]]); L.putAll('a', [[15, 31], [35, 26]]);
-// terrace 4
-L.putAll('t', [[10, 21], [22, 22], [30, 23], [44, 19], [50, 22]]); L.putAll('g', [[18, 17], [38, 17], [48, 24]]); L.putAll('b', [[10, 17], [24, 17], [44, 17]]); L.put(26, 21, 'x');
-L.putAll('r', [[8, 19], [24, 17], [46, 21]]); L.putAll('e', [[16, 21], [40, 22]]); L.putAll('h', [[9, 18], [32, 21], [50, 18]]); L.put(48, 17, 'v'); L.put(12, 17, 'H'); L.put(47, 19, 'H'); L.putAll('a', [[21, 19], [42, 24]]);
-// the summit: three Tollbearers and two Bellhands around the beacon, the sealed gate at the east end
-L.putAll('t', [[16, 13], [26, 12], [38, 13]]); L.putAll('b', [[24, 9], [40, 8]]); L.put(32, 12, 'x'); L.putAll('r', [[10, 12], [28, 7], [44, 10]]); L.putAll('e', [[20, 13], [34, 12]]); L.putAll('H', [[48, 12], [8, 8]]); L.putAll('h', [[46, 8]]); L.put(50, 8, 'n');
+// ---- the sea, round the south and the east ----
+L.rect([0, 66, 53, 69], '~');
+L.rect([52, 57, 53, 69], '~');
+// ---- the harbour road, and the ravine that opens on to it ----
+ground(0, ':', [5, 57, 35, 65]);
+ground(0, 'm', [22, 24, 36, 56]);
+L.rect([29, 27, 30, 56], 'b');
+// ---- the Long Stair, open to the ravine on its right hand; the terrace over the road ----
+ground(12, 's', [5, 36, 21, 44], [5, 45, 18, 56]);
+L.rect([19, 45, 21, 56], ':');
+L.stairs([19, 45, 21, 56], 'z', 12, 1);
+// ---- Rope Street: six metres up in twenty-four, two doorways to step into; the oil store behind the lower one ----
+L.rect([11, 24, 14, 35], ':');
+L.stairs([11, 24, 14, 35], 'z', 24, 13);
+ground(21, ':', [9, 27, 10, 28]);
+ground(16, ':', [9, 32, 10, 33]);
+ground(16, 'f', [5, 31, 7, 34]);
+L.ceiling([5, 31, 7, 34], 10.6);
+L.secretPanel(8, 32);
+L.ceiling(one(8, 32), 10.6);
+// ---- the churchyard, and the chapel: a solid thing, its roof is a place to stand ----
+ground(24, '7', [5, 8, 19, 23], [20, 12, 27, 23], [15, 24, 21, 25]);
+L.wall([10, 22, 15, 22], 'T');
+ground(30, 's', [15, 26, 21, 35]);
+L.stairs([16, 25, 21, 25], 'x', 25, 30);
+L.wall([11, 14, 13, 15], 'T'); // two crypts: what stands behind one is not hit from the lane
+L.wall([22, 15, 24, 16], 'T');
+L.rect([20, 8, 27, 11], ':'); // (up to the yard)
+L.stairs([20, 8, 27, 11], 'x', 25, 32);
+// ---- the winch yard; the cage down to the ravine in its tower ----
+ground(32, ':', [28, 6, 46, 23]);
+L.wall([42, 6, 46, 13], 'B');
+ground(32, 'f', [43, 7, 45, 12], one(42, 9)); // the winch house: a door that stands open, two holes to look out of
+L.ceiling([43, 7, 45, 12], 19.5);
+L.ceiling(one(42, 9), 18.5);
+L.rect([32, 24, 36, 26], 'B');
+ground(0, 'g', [33, 24, 34, 25]); // (its floor is the cage: a sector)
+L.ceiling([33, 24, 34, 25], 20);
+L.door(33, 26, { remote: true });
+L.height(one(33, 26), 0);
+// ---- the last stair, the upper street and the roofs over it ----
+L.rect([37, 24, 40, 35], ':');
+L.stairs([37, 24, 40, 35], 'z', 33, 44);
+ground(28, 's', [36, 29, 36, 31]); // a ledge under the stair: you see it from above, step down to it, and the only way on is down
+ground(38, 'f', [42, 28, 44, 30]); // the lamplighter's locker, behind a panel in the wall of the stair
+L.ceiling([42, 28, 44, 30], 21.8);
+L.secretPanel(41, 29);
+L.ceiling(one(41, 29), 21.8);
+ground(44, ':', [37, 36, 50, 48]);
+const ROOFS = [[41, 33, 44, 36], [37, 42, 39, 44], [47, 39, 50, 42]]; // prettier-ignore
+ground(49, 's', ...ROOFS);
+L.wall([37, 49, 51, 49], 'T');
+L.door(43, 49, { key: 'iron' });
+ground(44, '7', [37, 50, 41, 58], [42, 50, 45, 50]);
+L.rect([42, 51, 45, 58], ':');
+L.stairs([42, 51, 45, 58], 'z', 45, 52);
+L.rect([46, 50, 51, 58], 'T');
+// ---- two houses on the terrace, and the drum of the beacon ----
+L.wall([7, 46, 10, 49], 'P');
+L.wall([13, 39, 16, 41], 'B');
+// ---- the summit ----
+ground(52, '7', [36, 59, 51, 65]);
+L.wall([39, 61, 40, 62], 'T');
 
-// ---- PT-052 R2 (the Director's Plan, the roster pass, design/ROADMAP.md 0.12): no kind over a third, nearly a third of the creatures shoot, a cage at the mallet, a secret (the kit: tools/mapkit/roster.mjs and encounters.mjs; the rules: design/DIRECTOR_AUDIT.md) ----
-reroster(L, { id: 'C1E1M05', lane: laneOf('C1E1M05'), plan: [{ from: 't', to: 'b', n: 3, pick: 'range' }, { from: 't', to: 'g', n: 4, pick: 'spread' }] });
-const E = new Encounters(L);
-E.cage({ at: [5, 49], radius: 1.5, cells: E.around([5, 49], { n: 3, min: 4, max: 8 }), kind: 'g' });                  // the mallet: lifting it brings three Gaunts in off the hill
-E.secretRoom({ id: 'oil-store', search: { region: [3, 3, 52, 57], prefer: [10, 30], lane: laneOf('C1E1M05') }, open: 'shoot', rewards: ['v', 'a', 'H'], message: { speaker: 'INES', text: 'The old oil store, walled up after the second fire. They kept the good oil in here.' } });          // PT-081: a second secret of another kind, a cracked wall
-E.secretRoom({ id: 'lamplighter-locker', search: { region: [3, 3, 52, 57], prefer: [28, 30], lane: laneOf('C1E1M05') }, rewards: ['v', 'H', 'a'], message: { speaker: 'INES', text: "A lamplighter's locker cut into the hill. Oil cans, a ladder, a coat nobody came back for." } });
-// ---- end PT-052 ----
+// ================================================================ things
+L.put(7, 61, '@');
 
-// ---- PT-021, rooms that are not boxes (tools/mapkit/shape.mjs: only floor is added and corners are cut, away from every object and the routes' lane; props go into the new bays) ----
-const S = new Shape(L, { lane: laneOf('C1E1M05'), keep: [[46, 6]], foes: [[24, 36], [30, 36]] });                                                       // the beacon lever's wall stays
-for (const t of TERR) { S.bays('w', 2, t.z0 + 1, t.z1 - 1, { w: 3, gap: 3, d: 1 }); S.bays('e', 53, t.z0 + 1, t.z1 - 1, { w: 3, gap: 3, d: 1 }); }   // doorways and yards cut into the terraces' side walls
-S.bays('n', 4, 7, 42, { w: 3, gap: 4, d: 1 });                                                                               // the summit's back wall
-S.chamfer([3, 52, 52, 57], 'sw se', 3); S.chamfer([3, 5, 52, 15], 'nw', 2);
-S.dressBays('lantern');
-console.log('C1E1M05 shape:', S.report.bays, 'bays,', S.report.corners, 'corners,', S.report.nibs, 'nibs,', S.report.skipped.length, 'skipped,', S.dressing().length, 'props'); if (process.env.SHAPE_REPORT) console.log(S.report.skipped.join(String.fromCharCode(10)));
-// ---- end PT-021 shaping ----
+// the road
+prop('pod', 14, 59, { hatch: 'tollbearer' });
+pick('weapon_harpoon', 18, 62);
+man('tollbearer', 23, 59, { job: 'haul', facing: 'north' });
+man('tollbearer', 25, 60, { job: 'haul', facing: 'north' });
+man('gaunt', 30, 62, { job: 'scrub' });
+prop('crate', 11, 64, { supply: true });
+for (const [x, z] of [[8, 57], [9, 57], [45, 9], [45, 10]]) prop('solid', x, z); // the watchman's hut; the winch
+for (const [x, z] of [[41, 33], [47, 39]]) prop('post', x, z); // chimneys
+pick('health_small', 20, 60);
+// the file: eight pods over the road, and one stair down to you
+for (const [k, x, n] of [['tollbearer', 18, 2], ['bellhand', 16], ['tollbearer', 14], ['tollbearer', 12, 2], ['bellhand', 9], ['tollbearer', 7, 2]]) over(k, x, 56, 's', n ?? 1, { waits: 'harpoon' }); // prettier-ignore
+for (const [k, x, z, n] of [['gaunt', 14, 52, 2], ['gaunt', 6, 53]]) pod(k, x, z, n ?? 1, { waits: 'harpoon' });
+// the terrace behind them
+for (const [k, x, z, n] of [['gaunt', 8, 39, 2], ['bellhand', 6, 43]]) pod(k, x, z, n ?? 1);
+over('tollbearer', 21, 38, 'e', 2);
+man('tollbearer', 11, 42, { job: 'haul', facing: 'west' });
+prop('crate', 5, 37, { supply: true });
+pick('health_large', 20, 40);
+// Rope Street: the casks at the top of it
+for (const x of [11, 12, 13, 14]) prop('casks', x, 23, { row: 'oil' });
+for (const [k, x, z, n] of [['tollbearer', 13, 33], ['gaunt', 11, 30, 2], ['gaunt', 13, 28, 2], ['bellhand', 11, 25]]) pod(k, x, z, n ?? 1); // prettier-ignore
+pick('weapon_mallet', 17, 24);
+// whoever comes up it behind you, when you have taken the mallet
+for (const [k, x, z, n] of [['tollbearer', 10, 41, 2], ['gaunt', 14, 38, 2], ['gaunt', 19, 43, 2], ['bellhand', 12, 46]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
+// the churchyard
+man('sexton', 12, 12, { facing: 'south' });
+man('sexton', 24, 13, { facing: 'south' });
+man('tollbearer', 17, 17, { job: 'haul', facing: 'south' });
+man('tollbearer', 8, 18, { job: 'haul', facing: 'east' });
+pod('gaunt', 26, 14, 2);
+// (and in front of you as well: the lamplighter's oil stands about among them)
+for (const [k, x, z, n] of [['bellhand', 23, 21], ['tollbearer', 8, 13, 2], ['tollbearer', 6, 10], ['gaunt', 16, 9, 2], ['gaunt', 26, 11, 2]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
+for (const [x, z] of [[9, 14], [18, 10], [14, 18]]) prop('barrel', x, z, { volatile: true });
+over('tollbearer', 25, 23, 's', 2);
+over('bellhand', 21, 31, 'e'); // on the chapel
+pick('armor_vest', 18, 30);
+prop('crate', 20, 34, { supply: true });
+pick('health_large', 15, 24);
+pick('health_small', 19, 12);
+pick('health_small', 25, 9);
+// the ravine: whoever goes down there, by the cage or by a wrong step, is not alone, and there is something in it
+for (const [k, x, z, n] of [['bellhand', 33, 37], ['bellhand', 27, 31], ['gaunt', 24, 46, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+pick('health_large', 24, 26);
+prop('crate', 27, 25, { supply: true });
+// the winch yard
+pick('key_iron', 30, 21);
+man('tollbearer', 44, 8, { job: 'haul', facing: 'south' });
+pod('gaunt', 44, 11, 2); // they come out by the holes
+prop('crate', 45, 7, { supply: true });
+pick('health_large', 45, 12);
+pick('ammo_bolt', 43, 12);
+man('bellhand', 40, 12, { job: 'count', facing: 'east' });
+pod('bulwark', 35, 11, 1, { waits: 'iron' });
+pod('gaunt', 40, 19, 2, { waits: 'iron' });
+pod('bellhand', 45, 17, 2);
+pod('bellhand', 33, 8);
+over('bellhand', 29, 23, 's');
+prop('crate', 45, 22, { supply: true });
+pick('health_large', 39, 22);
+pick('armor_vest', 39, 34); // on the way in under the nests
+// the upper street and its nests
+for (const [x, z] of [[42, 33], [37, 42], [47, 40]]) man('bellhand', x, z, { facing: 'north' }); // prettier-ignore
+// two of them still at the rope of the oil hoist: four casks in a net, on a rail from the roof over the street
+man('tollbearer', 41, 42, { job: 'haul', facing: 'east' });
+man('tollbearer', 42, 44, { job: 'haul', facing: 'north' });
+for (const x of [39, 43]) prop('solid', x, 43); // (its frame and its leg)
+for (const [k, x, z, n] of [['gaunt', 49, 46, 2], ['gaunt', 48, 37]]) pod(k, x, z, n ?? 1, { waits: 'iron' }); // they come down the stair as you start up it
+pod('gaunt', 39, 47, 2);
+over('tollbearer', 37, 39, 'w', 2);
+over('tollbearer', 37, 47, 'w', 2);
+pod('gaunt', 44, 47);
+prop('crate', 37, 45, { supply: true }); // in the corner behind the house
+pick('health_large', 48, 44);
+pick('health_large', 40, 36);
+// the summit. He is out from the moment you take his key, behind the shut gate: open it and he comes down the steps at you, with a cliff on one side of them
+pod('bulwark', 44, 60, 1, { waits: 'iron' });
+for (const [k, x, z, n] of [['gaunt', 48, 60, 2], ['bellhand', 49, 64], ['tollbearer', 45, 64], ['bellhand', 41, 64], ['gaunt', 38, 64]]) pod(k, x, z, n ?? 1);
+over('tollbearer', 36, 63, 'w', 2);
+over('tollbearer', 36, 60, 'w');
+man('tollbearer', 43, 55, { facing: 'north' });
+prop('crate', 38, 52, { supply: true });
+pick('health_large', 43, 52);
+pick('ammo_bolt', 41, 52);
+pick('ammo_flare', 41, 63);
+// the oil store and the locker
+prop('crate', 5, 32, { supply: true });
+prop('lamp', 6, 32); // (it is what shows through the boards)
+pick('armor_vest', 6, 33);
+pick('ammo_crate', 5, 34);
+prop('crate', 36, 30, { supply: true });
+prop('lamp', 43, 29);
+prop('barrel', 44, 30);
+pick('ammo_shell', 43, 28);
+pick('ammo_bolt', 44, 29);
+pick('health_large', 43, 30);
+// (at the bottom: oil for the lamps, and something for the way back up: going down there pays)
+pick('ammo_flare', 35, 29);
+pick('health_large', 35, 31);
+pick('ammo_flare', 7, 33);
+pick('ammo_flare', 16, 21);
+pick('ammo_flare', 47, 45);
+X.push({ type: 'exit', dest: 'next', at: [51, 62], locked: true });
+X.push({ type: 'switch', id: 'cage-up', at: [34, 25], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'high' } }] });
+X.push({ type: 'switch', id: 'cage-down', at: [35, 23], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'low' } }] });
+X.push({ type: 'switch', id: 'cage-call', at: [32, 27], wall: 'north', once: false, do: [{ sector: { id: 'cage', to: 'low' } }] });
 
-const layers = L.layers();
-const carCells = [[26, 39], [27, 39], [26, 40], [27, 40], [26, 41], [27, 41], [26, 42], [27, 42]];
+// the nine lamps, and the churchyard's stones
+const LAMPS = [[22, 65, 0], [11, 56, 12], [9, 33, 16], [18, 23, 24], [27, 22, 24], [31, 23, 32], [50, 37, 44], [41, 48, 44], [36, 65, 52]]; // prettier-ignore
+for (const [x, z] of LAMPS) prop('lamppost', x, z, { out: true });
+for (const [x, z] of [[7, 11], [9, 11], [7, 15], [9, 16], [6, 20], [10, 20], [16, 12], [18, 14], [15, 18], [18, 19], [13, 18], [21, 18], [23, 20], [26, 17], [22, 13]]) prop('headstone', x, z, { yaw: ((x * 7 + z * 3) % 5) * 0.09 - 0.2 }); // prettier-ignore
+X.push({ type: 'switch', id: 'beacon', at: [40, 60], wall: 'south', once: true, do: [{ exit: { set: 'unlock' } }, { message: 'green' }, { objective: 'The beacon burns. The way down is on the east side' }] });
 
 const MAP = {
-  id: 'C1E1M05', name: 'Lamplighter Hill', version: 4, ceilingHeight: 4.2, par: { time: 900 },
-  // design/VISUAL_AWE_PLAN.md A7 (2026-11-14): dusk in place of the grey overcast, and the beacon the intro names stands on the hilltop, north of
-  // the last terrace (scenery: drawn only, outside the grid)
-  atmosphere: { fog: '#3e2e4c', fogDensity: 0.011, sky: 'dusk', look: 'hill' },
-  scenery: [{ kind: 'tower', at: [27, -7], y: 10, scale: 1.6, beacon: true }],
-  entryLoadout: { hp: 100, armor: 0, ammo: { flare: 8, shell: 18, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet'] },
-  intro: { title: 'LAMPLIGHTER HILL', lines: ['Somebody up there keeps the lamps lit.', 'Follow them to the beacon.'] },
+  id: 'C1E1M05',
+  name: 'Lamplighter Hill',
+  version: 5,
+  smash: true,
+  edges: true,
+  peak: 2.4, // five at once is an ordinary minute on this hill
+  bell: { first: [14, 59] },
+  // the quay bell, across the harbour, too far for any gun: from up here you see it from above
+  targets: [{ id: 'bell', at: [3.5, 110.5], y: 19, r: 2.9, sky: 40 }],
+  ceilingHeight: 4,
+  par: { time: 780 },
+  atmosphere: { fog: '#2a2440', fogDensity: 0.006, sky: 'night', look: 'lamplit' },
+  intro: { title: 'LAMPLIGHTER HILL', lines: ['Nine street lamps between the quay and the beacon. All nine are out.', 'Until ten past four, somebody at the top was still answering.'] },
   outro: 'Next: the Ferry Terminal. What the town could not carry, it left there.',
-  objective: 'Climb the hill. Stairs on the terraces, or take the funicular car',
-  ...layers,
-  groups: [{ name: 'ambush-t2', rect: [24, 34, 32, 37] }],
-  sectors: [{ id: 'car', cells: carCells, low: 2, high: 4, speed: 0.8, start: 'low' }],
-  entities: [
-    { type: 'exit', at: [51, 10], locked: true, dest: 'next' },
-    { type: 'switch', id: 'car-up', at: [26, 42], wall: 'west', once: false, do: [{ sector: { id: 'car', to: 'high' } }, { objective: 'Riding up. Bellhands will be waiting on the top terrace' }] },
-    { type: 'switch', id: 'car-down', at: [24, 41], wall: 'east', once: false, do: [{ sector: { id: 'car', to: 'low' } }] },
-    { type: 'switch', id: 'car-call', at: [25, 43], wall: 'north', once: false, do: [{ sector: { id: 'car', to: 'low' } }] },
-    { type: 'switch', id: 'beacon', at: [46, 7], wall: 'north', do: [{ exit: { set: 'unlock' } }, { objective: 'The beacon burns green. The gate is open: east end of the summit' }, { shake: 1 }] },
+  startFacing: 'east',
+  hill: { lamps: LAMPS.map(([x, z, h]) => [x * 2 + 1, h / 2 + 3.3, z * 2 + 1]), beacon: [80, 38.6, 124], switch: 'beacon' },
+  objective: 'Climb to the beacon',
+  entryLoadout: { hp: 100, armor: 0, ammo: { flare: 10, shell: 18, rivet: 60, cell: 10 }, weapons: ['flare', 'scattergun', 'rivet', 'boathook', 'arc', 'marlinspike'] },
+  ...L.layers(),
+  sectors: [{ id: 'cage', cells: [[33, 24], [34, 24], [33, 25], [34, 25]], low: 0, high: 16, speed: 5, start: 'high' }], // prettier-ignore
+  windows: [[42, 7, 1, 0], [42, 11, 1, 0], [44, 13, 0, -1]].map(([x, z, a, b]) => ({ at: [x, z], n: [a, b], w: 1.5, y: [16.9, 18.7] })), // prettier-ignore
+  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [44, 28], [42, 29], [43, 29], [44, 29], [42, 30], [43, 30], [44, 30]] }], // prettier-ignore
+  scenery: [
+    { kind: 'tower', at: [3.5, 110.5], great: true },
+    { kind: 'town', at: [40, 109.5], yaw: Math.PI, w: 124, rows: 4, seed: 11, rise: 5.5, dark: true },
+    { kind: 'town', at: [-15, 110], yaw: Math.PI, w: 54, rows: 3, seed: 23, rise: 5, dark: true },
+    { kind: 'lighthouse', at: [62, 101], dark: true },
+    { kind: 'hoist', at: [37.95, 43], y: 22.3, yaw: 0, scale: 0.62, load: true, slide: [7.4, 13.6, 14] }, // over the upper street
+    { kind: 'boat', at: [13, 67.4], yaw: 0.05 },
+    { kind: 'boat', at: [27, 67.6], yaw: 3.2 },
   ],
   messages: [
-    { id: 'start', at: [4, 55], radius: 3, speaker: 'SIGNAL HOUSE', text: 'There are people at the top, Calder: the lamps along the switchbacks are theirs. Get to the summit beacon.' },
-    { id: 'lamp', at: [6, 49], radius: 3, speaker: 'SURVIVOR (LAMP)', text: 'Lamps all the way up: that\'s us, showing you the road. Watch the cliff edges: they shoot down.' },
-    { id: 'car', at: [26, 44], radius: 3, speaker: 'FUNICULAR PLACARD', text: 'Funicular. The only way up from terrace one to terrace two. Pull the lever on the car. If it is up, the call lever at its foot brings it down.' },
-    { id: 'sexton', at: [30, 32], radius: 5, speaker: 'INES', text: 'That one waits for something to fall. Kill it first, and quickly.' },
-    { id: 'high', at: [26, 21], radius: 5, speaker: 'SURVIVOR (LAMP)', text: 'Bellhands on the cliff edge over the next terrace! Use the houses; go round, not through.' },
-    { id: 'summit', at: [40, 12], radius: 5, speaker: 'SURVIVOR (LAMP)', text: 'You made it up! Light the beacon: the lever on the north wall of the summit. We will open the gate.' },
-    { id: 'gate', at: [50, 10], radius: 2.5, speaker: 'SIGNAL HOUSE', text: 'I can see the beacon from here, Calder. It\'s burning green.' },
-  ],
+    { id: 'start', at: [9, 61], radius: 2.4, speaker: 'SIGNAL HOUSE', text: 'The beacon went out at ten past four, Calder. Eleven people were up there with it. Light it and the whole harbour will see.' },
+    { id: 'harpoon', at: [18, 62], radius: 1.4, speaker: "WHALER'S NOTE", text: "Left you the harpoon rifle. It goes through a man. If he's stood at an edge, it takes him over." },
+    { id: 'file', at: [17, 61], radius: 2, speaker: 'INES', text: "They're on the wall above me and there's one stair. They can queue for it, or they can come over the edge." },
+    { id: 'quay', at: [17, 44], radius: 2.2, speaker: 'INES', text: "That's our bell across the water. No wind, nobody on the rope, and it's swinging." },
+    { id: 'casks', at: [14, 37], radius: 2, speaker: 'ROPE STREET NOTICE', text: 'Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway.' },
+    { id: 'found-mallet', at: [17, 24], radius: 1.4, speaker: 'LAMPLIGHTER', text: 'My mallet, for the stuck brackets. One good swing and anything in front of you goes backwards. Look what is behind it first.' },
+    { id: 'sextons', at: [16, 21], radius: 2, speaker: 'INES', text: 'Two sextons. They buried half my street. Now they dig up everyone I put down.' },
+    { id: 'winch', at: [31, 9], radius: 2.4, speaker: 'WINCH SLATE', text: 'Cage runs to the bottom of the cut and back. Lever at each end. Gate key on the hook by the edge. MIND THE EDGE.' },
+    { id: 'street', at: [38, 36], radius: 2, speaker: 'INES', text: 'Bellhands on the roofs. A roof has edges too.' },
+    { id: 'slate', at: [38, 60], radius: 2, speaker: 'SLATE BY THE BEACON', text: "Eleven of us. Kept it lit nine hours. Oil's in the drum, it only wants a flame. It keeps climbing up to it. Sorry." },
+    { id: 'first-lamp', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "Somebody in the town has just lit a window, Calder. It's the first one tonight. What did you do?" },
+    { id: 'five-lamps', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "Five windows. One of them is the baker's. I'd crossed him off the list." },
+    { id: 'all-lamps', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "That's nine. Every lamp on the hill. Calder, they're hanging sheets out of the windows down there. They can see you." },
+    { id: 'green', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "I can see the beacon from here, Calder. It's burning green." },
+    { id: 'oil-store', at: [6, 33], radius: 1.4, speaker: 'INES', text: 'The old oil store, walled up after the second fire. They kept the good oil in here.' },
+    { id: 'locker', at: [43, 29], radius: 1.1, speaker: 'INES', text: "A lamplighter's locker. Oil cans, a coat on the hook, and the lamp's still lit. Whoever he is, he meant to come back." },
+  ], // prettier-ignore
   triggers: [
-    { id: 'lift-top', when: 'sector:car:high', do: [{ spawn: { kind: 'gaunt', at: [24, 36], group: 'ambush-t2', facing: 'east' } }, { spawn: { kind: 'gaunt', at: [30, 36], group: 'ambush-t2', facing: 'west' } }, { shake: 0.8 }, { objective: 'Climb on: the next stairs are at the west end (terrace three)' }] },
-    { id: 'summit', when: 'enter', at: [40, 10], radius: 6, do: [{ objective: 'Light the beacon: the lever on the summit north wall (east)' }] },
+    { id: 'start', when: 'start', do: [{ objective: 'Climb to the beacon' }] },
+    { id: 'yard', when: 'enter', at: [30, 9], radius: 2.5, do: [{ open: [33, 26] }, { objective: 'The gate on the upper street is shut. Its key is in the winch yard' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron key. Up the last stair, to the gate' }] },
+    { id: 'summit', when: 'enter', at: [43, 60], radius: 3, do: [{ objective: 'Light the beacon: a flare into the basket, or the lever at its foot' }] },
+    { id: 'lamp-1', when: 'lamps:1', do: [{ message: 'first-lamp' }] },
+    { id: 'lamp-5', when: 'lamps:5', do: [{ message: 'five-lamps' }] },
+    { id: 'lamp-9', when: 'lamps:9', do: [{ message: 'all-lamps' }] },
   ],
-  quality: { enemies: [40, 66], botSeconds: [110, 540], mechanics: ['heights', 'switches', 'sectors', 'triggers'], skins: 6, enemyKinds: { sexton: 2, bellhand: 8 } },
+  quality: { enemies: [20, 80], botSeconds: [90, 520], mechanics: ['heights', 'switches', 'sectors', 'triggers'], skins: 5 },
 };
-
-// PT-021: the props set down in the new bays (after every other entity: no id shifts)
-MAP.entities = [...(MAP.entities ?? []), ...S.dressing()];
-// ---- PT-021 marks and growth (render-only data, validated by mapformat: what the place has been through, and where the Vael's growth started) ----
-MAP.decals = [{ kind: 'bloodpool', at: [24, 44], size: 1.2 }, { kind: 'smear', at: [30, 31], rot: 0.3, size: 2.4, h: 1.0 }, { kind: 'scorch', at: [48, 7], wall: 'north', y: 1.7, size: 1.6 }, { kind: 'soot', at: [44, 7], wall: 'north', y: 1.5, size: 1.4 }];     // the funicular, the Sexton's terrace, the beacon
-// ---- end PT-021 marks and growth ----
-
-// ---- PT-023 (owner, 2026-10-08: "update all the maps"): found here: the lamplighter's mallet, at the foot of the hill (it staggers, and plate does not turn it) ----
-// Every pickup is ON the lane the routes walk (tools/dev/place-near.mjs) and every movable prop OFF the traffic of every route, all appended after every other entity so no id shifts and no route moves.
-MAP.entities ??= [];
-MAP.entities.push(...[['weapon_mallet', 5, 49]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
-(MAP.messages ??= []).push({ id: 'found-mallet', at: [5, 49], radius: 1.5, speaker: 'LAMPLIGHTER', text: 'The lamplighter\'s mallet, left at the foot of the hill. A blow staggers what it strikes, and plate does not turn it.' });
-MAP.quality.introduces += '; also found here: the lamplighter\'s mallet, at the foot of the hill (it staggers, and plate does not turn it)';
-// ---- end PT-023 ----
-
-// ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----
+MAP.entities = [...(MAP.entities ?? []), ...X];
+// ammunition comes from the dead (src/engine/drops.js); marked crates always hold some
 MAP.drops = { scale: 1 };
 
-// ---- PT-052 R2: what the kit built (groups, triggers, messages, the secret and its hint) joins the map ----
-E.apply(MAP);
-
-// ---- FREEZE F8 (src/engine/crate.js): a heavy ammunition crate in the cache, appended after every other entity (no id shifts); off the traffic of the routes (tools/dev/place-crates.mjs) ----
-MAP.entities ??= []; MAP.entities.push({ type: 'pickup', kind: 'ammo_crate', at: [20, 9] });
-// ---- end F8 ----
+// what the robot walks: [x, z] = go there and fight, [x, z, 0] = only go there
+const top = [[13, 62], [18, 62], [23, 61], [20, 57], [20, 52], [20, 44], [14, 43], [13, 36], [12, 30], [13, 25], [17, 24], [17, 20], [12, 17], [22, 18], [24, 10], [30, 9], [35, 15], [30, 21], [36, 18], [39, 23], [39, 30], [39, 37], [44, 40], [48, 44], [43, 46], { op: 'use', at: [43, 49] }, [43, 50, 0], [43, 54], [43, 60], [38, 64], [48, 62], [41, 59, 0]]; // prettier-ignore
+const end = [{ op: 'switch', id: 'beacon' }, { op: 'wait', seconds: 1 }, [46, 63, 0], [51, 62, 0]];
+// (and through the oil store, which has its boards shot in)
+const store = [{ op: 'crack', at: [8, 32], from: [11, 32] }, [7, 32, 0], [6, 33, 0], [6, 32, 0], [11, 32, 0]];
+// (the long way round is the lamplighter's: the store, the cage down and back up, the locker, and all nine lamps)
+const lit = (lamp, x, z) => ({ op: 'light', lamp, from: [x, z] }),
+  cage = [[34, 24, 0], { op: 'switch', id: 'cage-down' }, [34, 24, 0], { op: 'waitsector', id: 'cage', to: 'low' }, [34, 28], [35, 30], [35, 31, 0], [35, 29, 0], [34, 25, 0], { op: 'switch', id: 'cage-up' }, { op: 'waitsector', id: 'cage', to: 'high' }], // prettier-ignore
+  after = { '13,62': [lit(1, 13, 62)], '23,61': [lit(0, 23, 61)], '12,30': [...store, lit(2, 13, 33)], '17,20': [lit(3, 17, 20)], '22,18': [lit(4, 22, 18)], '30,21': [lit(5, 30, 21), ...cage], '39,30': [{ op: 'use', at: [41, 29] }, [42, 29, 0], [43, 28, 0], [43, 30, 0], [42, 29, 0], [40, 29, 0]], '39,37': [lit(6, 39, 37)], '43,46': [lit(7, 43, 46)], '38,64': [lit(8, 38, 64)] }; // prettier-ignore
+export const waypoints = { main: [...top, ...end], secret: [...top.flatMap((p) => [p, ...(after[p] ?? [])]), ...end] };
 
 export default MAP;

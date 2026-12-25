@@ -118,8 +118,10 @@ test('no set piece stands where a body walks: over head height, or against a wal
               .map((q) => [v.x + d, v.z + q])
               .some(([x, z]) => open(x, z) && map.floor(Math.floor(x / map.cell), Math.floor(z / map.cell)) >= v.y - 0.16),
           );
-        const low = o.userData.dressing && v.y - f < 0.5; // (stepped over)
-        assert.ok(v.y - f > 2.2 || byWall || onSide || low, `${id}: a piece at ${v.toArray().map((q) => q.toFixed(2))}`);
+        const low = o.userData.dressing && v.y - f < 0.5, // (stepped over)
+          // (the simulation has a body there of its own, and a hand's breadth round it is not walked into either: defs.js `solid`, `post`)
+          body = map.props.some((q) => ['solid', 'post'].includes(q.kind) && Math.hypot(q.x - v.x, q.z - v.z) < PROPS[q.kind].radius + 0.85);
+        assert.ok(v.y - f > 2.2 || byWall || onSide || low || body, `${id}: a piece at ${v.toArray().map((q) => q.toFixed(2))}`);
       }
     });
     for (const w of windowsOf(map)) assert.equal(map.kind(...w.cell), 'wall', 'a window is in a wall');

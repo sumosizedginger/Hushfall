@@ -16,6 +16,11 @@ const VOLUME = {
   heavy: { down: 2, r: 1.12, tall: 1.45, long: 6 }, // (`long`: he hangs higher, over your head)
 };
 const LONGEST = 4.3; // metres from the floor to where a pod hangs from
+/**
+ * a pod that hangs OUT over a drop (`out: 'n' | 's' | 'e' | 'w'`, a map with `edges`): its stalk stands at the edge, and what is shot out of it falls (podbell.js). What
+ * climbs out by itself, because the bell rang, steps on to the ground the stalk stands on
+ */
+export const OUT = Object.freeze({ far: 1.62, n: [0, -1, 's'], s: [0, 1, 'n'], e: [1, 0, 'w'], w: [-1, 0, 'e'] });
 export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch] ?? 'husk'));
 
 /** what a map's pods are, in a form the rules and the view share */
@@ -33,14 +38,16 @@ export function podFrom(map, p) {
     look = lookOfPod(p),
     v = VOLUME[look],
     floor = map.floor(cx, cz),
+    over = OUT[p.out],
     open = map.kind(cx, cz) === 'outdoor',
     roof = map.ceilingAt(cx, cz),
     // in a tall room it comes down on a long cord, to where a face is level with yours
     top = open ? floor + DEFAULT_CEILING : Math.min(roof, floor + (v.long ?? LONGEST));
   return {
     key: podKey(cx, cz),
-    x: p.x,
-    z: p.z,
+    x: p.x + (over ? over[0] * OUT.far : 0),
+    z: p.z + (over ? over[1] * OUT.far : 0),
+    ...(over ? { out: p.out, home: [p.x, p.z], under: map.floor(cx + over[0], cz + over[1]) } : {}),
     floor,
     top,
     cord: open ? 0 : roof - top, // metres of cord over it
@@ -70,9 +77,11 @@ export function podRules(src, err) {
     if (p.hatch != null && (!POD_LOOK[p.hatch] || !ENEMIES[p.hatch])) err(`${tag}: hatch must be one of ${Object.keys(POD_LOOK).join(', ')}`);
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
-    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && e.kind === 'key_' + p.waits))
-      err(`${tag}: it waits for the ${p.waits} key, and there is none`);
+    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
+      err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
     if (POD_LOOK[p.hatch] === 'heavy' && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
+    if (p.out != null && (!OUT[p.out]?.length || !src.edges || POD_LOOK[p.hatch] === 'sacs' || POD_LOOK[p.hatch] === 'heavy'))
+      err(`${tag}: out must be n, s, e or w, on a map with edges, for a pod that hangs`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));
     if (seen.has(k)) err(`${tag}: two pods in one cell`);

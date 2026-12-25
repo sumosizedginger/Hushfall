@@ -13,6 +13,7 @@ import { PROPS, STEP } from './defs.js';
 import { cellSolid } from './world.js';
 import { DOOR } from './defs.js';
 import { cellFloor, deepAt, deepStep } from './terrain.js';
+import { EDGE } from './tumble.js';
 import { isGone } from './smash.js';
 
 // metres: a moving floor is treated as standing at the nearest quarter metre, so a field is rebuilt a few times per metre of travel, not every tick
@@ -126,6 +127,13 @@ function gridFor(w, ver) {
   return (nav.grid = { ver, ok, fl: new Float64Array(N).fill(NaN) });
 }
 
+/** where a fall hurts: does the diagonal from a floor at `a` to one at `b` brush a cell that lies much higher or lower? Then it is walked round the corner */
+const brushes = (w, a, b, ...cells) =>
+  cells.some(([x, z]) => {
+    const f = navFloor(w, x, z);
+    return Math.abs(f - a) > EDGE.min || Math.abs(f - b) > EDGE.min;
+  });
+
 function buildField(w, tcx, tcz, grid) {
   const m = w.map,
     W = m.w,
@@ -135,7 +143,8 @@ function buildField(w, tcx, tcz, grid) {
     queue = new Int32Array(N),
     ok = grid.ok,
     fl = grid.fl,
-    step = STEP + 1e-6;
+    step = STEP + 1e-6,
+    drop = m.edges ? EDGE.min : Infinity; // (where a fall hurts, nobody steps off a height to get down: tumble.js)
   let head = 0,
     tail = 0;
   dist[tcz * W + tcx] = 0;
@@ -154,8 +163,9 @@ function buildField(w, tcx, tcz, grid) {
       if (!ok[j] || dist[j] >= 0) continue;
       let fb = fl[j];
       if (fb !== fb) fb = fl[j] = navFloor(w, nx, nz);
-      if (fa - fb > step) continue; // the neighbour would have to step UP from n to here: too high
+      if (fa - fb > step || fb - fa > drop) continue; // the neighbour would have to step UP from n to here: too high
       if (n >= 4 && !(ok[cz * W + nx] && ok[nz * W + cx])) continue; // no cutting corners
+      if (n >= 4 && m.edges && brushes(w, fa, fb, [nx, cz], [cx, nz])) continue;
       dist[j] = dist[i] + 1;
       queue[tail++] = j;
     }
@@ -221,7 +231,9 @@ export function navWaypoint(w, x, z, tx, tz) {
   let best = null,
     bd = here;
   // a lower number next door can be the top of a ledge: the field walks DOWN it, nobody walks up it (a Bellhand pushed at a loading dock for 8 s)
-  const top = navFloor(w, ecx, ecz) + STEP + 1e-6;
+  const mine = navFloor(w, ecx, ecz),
+    top = mine + STEP + 1e-6,
+    low = m.edges ? mine - EDGE.min : -Infinity;
   for (let n = 0; n < 8; n++) {
     const dx = NBX[n],
       dz = NBZ[n],
@@ -231,7 +243,8 @@ export function navWaypoint(w, x, z, tx, tz) {
     const d = dist[nz * W + nx];
     if (d < 0 || d >= bd) continue;
     if (dx && dz && !(walkableCell(w, ecx + dx, ecz) && walkableCell(w, ecx, ecz + dz))) continue;
-    if (navFloor(w, nx, nz) > top) continue;
+    const f = navFloor(w, nx, nz);
+    if (f > top || f < low || (dx && dz && m.edges && brushes(w, mine, f, [nx, ecz], [ecx, nz]))) continue;
     bd = d;
     best = [nx, nz];
   }

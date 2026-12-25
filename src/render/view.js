@@ -12,6 +12,8 @@ import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
 import { PLUG_EVENTS, PlugView } from './plugview.js';
+import { HillView } from './hillview.js';
+import { makeDawn } from './works_hill.js';
 import {
   shotFeel,
   FLINCH,
@@ -241,7 +243,8 @@ export class GameView {
     scene.add(sun);
     scene.add(sun.target); // the sun stands over the map's middle (sunshadow.js placeSun), so its target is part of the scene
     this.ambient = map.atmosphere.ambient ?? 1; // dark levels (Signal House) dim the general light: the lamps carry the scene
-    this.post = new PostPass(renderer, tex.paper_grain, NEAR, FAR);
+    const far = WORKS[map.id]?.far ?? FAR;
+    this.post = new PostPass(renderer, tex.paper_grain, NEAR, far);
     this.setPlace(lookOf(map.atmosphere)); // the place's light and grade
     const lvl = (this.lvl = built ?? buildLevel(map, tex, LEVEL_OPTS));
     scene.add(lvl.group);
@@ -281,6 +284,7 @@ export class GameView {
     );
     this.sky.renderOrder = -1;
     scene.add(this.sky);
+    if (WORKS[map.id]?.dawn) this.sky.add(makeDawn(WORKS[map.id].dawn));
     if (!map.hasVoid) {
       // the dome ends at the horizon and the sea is cut off short of it: between them stood a strip of nothing, a black line
       this.haze = new THREE.Mesh(
@@ -326,7 +330,7 @@ export class GameView {
       if (this.sweepView) scene.add(this.sweepView.group);
       this.airK = 0;
     }
-    this.cam = new THREE.PerspectiveCamera(70, 16 / 9, NEAR, FAR);
+    this.cam = new THREE.PerspectiveCamera(70, 16 / 9, NEAR, far);
     this.cam.rotation.order = 'YXZ';
     // the haze reads a pixel's place in the world back from its depth: it needs the camera's own two matrices (haze.js, post.js)
     this.post.uniforms.uInvProj.value = this.cam.projectionMatrixInverse;
@@ -369,6 +373,7 @@ export class GameView {
     this.market = map.market ? new MarketView(scene, map, { impacts: this.impacts, rnd: () => this.rnd() }) : null; // nets, fish, sea, clock (engine/market.js)
     // the plug of a cistern, its water that is a mirror, what floats on it (engine/plug.js)
     this.plug = WORKS[map.id]?.plug ? new PlugView(scene, map, WORKS[map.id].plug, tex, { impacts: this.impacts, rnd: () => this.rnd() }) : null;
+    this.hill = map.hill && WORKS[map.id]?.beacon ? new HillView(scene, map, WORKS[map.id], lvl, { tex, impacts: this.impacts, rnd: () => this.rnd() }) : null; // (engine/hill.js)
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
@@ -791,6 +796,7 @@ export class GameView {
       if (e.type === 'dmg' && !e.killed) this.flinch(e);
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
+      else if (e.type === 'fell') this.landed(e);
       else if (e.type === 'pod_burst') burstPod(this, e);
       else if (heavyEvent(this, e)) continue;
       else if (this.line?.event(e)) continue;
@@ -1363,6 +1369,7 @@ export class GameView {
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
       }
       this.lvl.tally?.update(w, dt, alpha);
+      this.hill?.update(w, alpha);
       for (const g of this.lvl.glows)
         g.m.color.setScalar(1 + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
@@ -1483,15 +1490,15 @@ export class GameView {
         if (v.reelT > REEL.fall) v.reelT = null;
       }
       const stag = live && !def.node && (e.stunT ?? 0) > 0 ? 0.14 * Math.min(1, e.stunT * 4) * (1 + 0.3 * Math.sin(t * 9)) : 0;
+      const over = (e.washed && live) || e.tum; // (one the sea has taken goes over and over, sluice.js; so does one who falls off a hill, tumble.js)
       v.pose({
         t,
         ...(e.job && e.state === 'idle' && !gaze ? { job: e.job } : {}),
         walk: Math.max(e.walk, 0.6 * mv.turn),
         phase: e.phase + mv.ph,
         look,
-        // (one the sea has taken goes over and over, sluice.js)
-        leanF: mv.lf + hitF - stag + leapAt(e, def).lean + (e.washed && live ? 1.25 * Math.sin(t * 6.1 + e.id) : 0),
-        leanS: mv.ls + hitS + (e.washed && live ? 1.1 * Math.cos(t * 4.7 + e.id) : 0),
+        leanF: mv.lf + hitF - stag + leapAt(e, def).lean + (over ? 1.25 * Math.sin(t * 6.1 + e.id) : 0),
+        leanS: mv.ls + hitS + (over ? 1.1 * Math.cos(t * 4.7 + e.id) : 0),
         ...(v.fall ? { fall: v.fall } : {}),
         ...(e.dead > 0 && v.die ? { die: v.die } : {}),
         ...(reel > 0 ? { reel } : {}),
@@ -2168,7 +2175,7 @@ export class GameView {
     const lamps = this.lvl.lights,
       d2s = (this._d2s ??= []);
     d2s.length = lamps.length;
-    for (let i = 0; i < lamps.length; i++) d2s[i] = lamps[i].userData.d;
+    for (let i = 0; i < lamps.length; i++) d2s[i] = lamps[i].userData.first && lamps[i].userData.base > 0 ? 0 : lamps[i].userData.d; // (`first`: seen from everywhere, the beacon)
     // the nearest LIGHT_BUDGET are on; the last of them fades out as the first one left out comes level with it (lightbudget.js)
     const lw = lightWeights(d2s, this.lightBudget ?? LIGHT_BUDGET, LIGHT_FADE, (this._lw ??= {}));
     this.lvl.lights.forEach((l, i) => {
@@ -2463,6 +2470,24 @@ export class GameView {
       v.root.visible = false;
     }
   }
+  /** somebody came down off a height (engine/tumble.js): dust, and if it killed him he is all over the stones */
+  landed(e) {
+    const v = this.enemyViews.get(e.id),
+      near = Math.max(0, 1 - Math.hypot(this.cam.position.x - e.x, this.cam.position.z - e.z) / 30),
+      big = !!e.big;
+    this.impacts.burst('stone', e.x, e.y + 0.15, e.z, big ? 3 : 1.4);
+    this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, (big ? 0.9 : 0.22) * near);
+    this.shakeT = Math.max(this.shakeT || 0, (big ? 0.5 : 0.18) * near);
+    if (!e.killed || !v || v.gibbed) return;
+    const human = DECALS.human.includes(e.kind),
+      wet = this.gore !== 'full' ? WOUND.dust : human ? WOUND.blood : WOUND.ichor;
+    if (this.gore !== 'full') return this.impacts.spurt(e.x, e.y + 0.2, e.z, 0, 1, 0, wet, 8);
+    this.impacts.gush(new THREE.Vector3(e.x, e.y + 0.25, e.z), 0, 1, 0, wet, { ...SPRAY.burst, k: 0.6 }, 0, !human);
+    if (e.h < 5 || big) return;
+    this.impacts.burstBody(v.rig ?? v.root, e.x, e.y, e.z, 0, 0);
+    v.gibbed = true;
+    v.root.visible = false;
+  }
   /** a body that is killed jets for a moment: from the neck where its bell sat, along the way the neck points while it falls; else from the wound (feel.js SPRAY) */
   opened(e, v, def, dx, dz) {
     if (this.gore !== 'full' || def.node || def.boss || def.peaceful || !DIES.has(e.kind)) return;
@@ -2592,7 +2617,7 @@ export class GameView {
     for (const m of this.tintCache?.values() ?? []) m.dispose();
     for (const o of this.own()) o.dispose();
     this.post.dispose();
-    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.plug, this.chimeView, this.beamView, this.sweepView, this.lvl])
+    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.plug, this.hill, this.chimeView, this.beamView, this.sweepView, this.lvl])
       v?.dispose?.();
     this.scene.clear();
     this.weaponScene.clear();

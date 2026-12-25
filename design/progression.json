@@ -23,7 +23,7 @@
    "rivet"
   ],
   "found": [],
-  "result": "bot-failed"
+  "result": "complete"
  },
  {
   "id": "C1E3M01",
@@ -175,18 +175,19 @@
   "entry": [
    "flare",
    "scattergun",
-   "rivet"
+   "rivet",
+   "boathook"
   ],
   "missing": [
    "harpoon",
-   "boathook",
    "mortar"
   ],
   "extra": [],
   "found": [
+   "arc",
    "marlinspike"
   ],
-  "result": "complete"
+  "result": "dead"
  },
  {
   "id": "C1E2M04",
@@ -199,6 +200,7 @@
    "harpoon",
    "boathook",
    "mortar",
+   "arc",
    "marlinspike"
   ],
   "extra": [],
@@ -218,8 +220,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
-   "arc"
+   "arc",
+   "marlinspike"
   ],
   "extra": [],
   "found": [],
@@ -236,8 +238,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
-   "arc"
+   "arc",
+   "marlinspike"
   ],
   "extra": [],
   "found": [],
@@ -248,17 +250,18 @@
   "entry": [
    "flare",
    "scattergun",
-   "rivet"
+   "rivet",
+   "boathook",
+   "arc",
+   "marlinspike"
   ],
   "missing": [
    "harpoon",
-   "boathook",
-   "mortar",
-   "marlinspike",
-   "arc"
+   "mortar"
   ],
   "extra": [],
   "found": [
+   "harpoon",
    "mallet"
   ],
   "result": "complete"
@@ -274,8 +277,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet"
   ],
   "extra": [],
@@ -295,8 +298,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork"
   ],
@@ -317,8 +320,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe"
@@ -338,8 +341,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe"
@@ -383,8 +386,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -405,8 +408,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -414,7 +417,7 @@
   ],
   "extra": [],
   "found": [],
-  "result": "dead"
+  "result": "complete"
  },
  {
   "id": "C1E1M07",
@@ -427,8 +430,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -438,7 +441,7 @@
   "found": [
    "linethrower"
   ],
-  "result": "dead"
+  "result": "complete"
  },
  {
   "id": "C1E2M07",
@@ -451,8 +454,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -476,8 +479,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -500,8 +503,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -524,8 +527,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -548,8 +551,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -572,8 +575,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -596,8 +599,8 @@
    "harpoon",
    "boathook",
    "mortar",
-   "marlinspike",
    "arc",
+   "marlinspike",
    "mallet",
    "fork",
    "axe",
@@ -868,7 +871,7 @@
   "missing": [],
   "extra": [],
   "found": [],
-  "result": "dead"
+  "result": "complete"
  },
  {
   "id": "C2M18",

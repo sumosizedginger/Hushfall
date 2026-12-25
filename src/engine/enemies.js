@@ -42,6 +42,7 @@ import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
 import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns, bulletStop } from './weapons.js';
 import { acrossPane, toWindow, vaultTick } from './vault.js';
+import { EDGE, edgeTick } from './tumble.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
 import { PROWL, prowlStep, prowls } from './prowl.js';
@@ -413,6 +414,7 @@ function supportStep(w, e, def, dt, sees, dist) {
     for (const o of w.enemies)
       if (o.state === 'dead' && o.dead >= 1 && S.kinds.includes(o.kind) && (o.revived || 0) < S.maxRevives) {
         const d = Math.hypot(o.x - e.x, o.z - e.z);
+        if (w.map.edges && Math.abs(o.y - e.y) > EDGE.raise) continue; // (over the wall is out of his reach)
         if (d < S.range && d < bd && hasLOS(w, e.x, e.z, o.x, o.z)) {
           best = o;
           bd = d;
@@ -1021,10 +1023,15 @@ function giveUp(e, dt) {
   e.walk = 0;
 }
 
-function updateEnemy(w, e, diff, dt) {
-  const p = w.player,
-    def = ENEMIES[e.kind];
-  e.flash = Math.max(0, e.flash - dt * 4);
+/** ENEMY ACTIONS: after a shot, now and then, a step to one side */
+function sidestep(w, e) {
+  const Sh = TACTICS.shuffle;
+  if (rand(w) >= Sh.chance) return;
+  e.shufT = Sh.t[0] + rand(w) * (Sh.t[1] - Sh.t[0]);
+  e.shufDir = rand(w) < 0.5 ? -1 : 1;
+}
+/** what slows it wears off, and for a while nothing slows it again */
+function slowTick(e, dt) {
   if (e.slowT > 0) {
     e.slowT = Math.max(0, e.slowT - dt);
     e.slowAge = (e.slowAge || 0) + dt;
@@ -1034,9 +1041,20 @@ function updateEnemy(w, e, diff, dt) {
       e.slowImm = SLOW_IMMUNE;
     }
   } else if (e.slowImm > 0) e.slowImm = Math.max(0, e.slowImm - dt);
+}
+
+function updateEnemy(w, e, diff, dt) {
+  const p = w.player,
+    def = ENEMIES[e.kind];
+  e.flash = Math.max(0, e.flash - dt * 4);
+  slowTick(e, dt);
   if (e.intCd > 0) e.intCd = Math.max(0, e.intCd - dt);
   if (e.hold) holdUpkeep(w, e, dt, emit); // a range target: heal when left alone, stand up again after a kill (range.js)
-  if (e.vault && vaultTick(w, e, def, dt, () => strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage)))) {
+  if (
+    (e.vault && vaultTick(w, e, def, dt, () => strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage)))) ||
+    (w.map.edges && edgeTick(w, e, def, dt))
+  ) {
+    // (through a window, or over an edge: his feet are not his own)
     if (e.state === 'dead') e.dead = Math.min(1, e.dead + dt / 0.9);
     return;
   }
@@ -1121,7 +1139,16 @@ function updateEnemy(w, e, diff, dt) {
     tz = sees || e.hunt ? p.z : (e.lastZ ?? p.z),
     // a `hunt` creature (a wave out of the dock's gates) always knows where you stand and never goes back to sleep
     tdist = Math.hypot(tx - e.x, tz - e.z);
-  if (!sees && !e.hunt && !def.boss && !def.bell && !def.hive && e.attackT < 0 && (e.lungeT ?? -1) < 0 && (tdist < 1.2 || e.lost > 8)) {
+  if (
+    !sees &&
+    !e.hunt &&
+    !def.boss &&
+    !def.bell &&
+    !def.hive &&
+    e.attackT < 0 &&
+    (e.lungeT ?? -1) < 0 &&
+    (tdist < 1.2 || e.lost > (w.map.edges ? EDGE.lost : 8))
+  ) {
     return giveUp(e, dt); // (a boss never sleeps again)
   }
   if (def.vault && w.map.panes && !e.hold && e.attackT < 0 && (e.lungeT ?? -1) < 0 && (sees || e.hunt) && toWindow(w, e, def, dt)) return;
@@ -1130,7 +1157,9 @@ function updateEnemy(w, e, diff, dt) {
     az = tz;
   // ENEMY ACTIONS: its slot in the fan across the player's front (tactics.js), when the way there is clear
   const fp = sees && !def.ranged && ordinary(e) ? fanPoint(w, e) : null;
-  if (fp && stepClear(w, e.x, e.z, fp.x, fp.z) && !overEdge(w, e, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
+  // (and when that slot is on your floor: they stood in a half circle at the foot of the wall you were on, for ever, with the stair beside them)
+  const level = !w.map.smash || w.map.flat || (fp && stepClear(w, fp.x, fp.z, tx, tz));
+  if (fp && level && stepClear(w, e.x, e.z, fp.x, fp.z) && !overEdge(w, e, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
     ax = fp.x;
     az = fp.z;
   } else if (!e.hold && def.speed > 0 && (!sees || !stepClear(w, e.x, e.z, tx, tz) || overEdge(w, e, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
@@ -1288,7 +1317,9 @@ function updateEnemy(w, e, diff, dt) {
     }
   }
   const R = def.ranged,
-    engage = R ? R.hold : def.attack.range;
+    engage = R ? R.hold : def.attack.range,
+    // too near to toll, too far to strike: a Bellhand between 2 and 3 m from you did nothing at all, for as long as you stood there. Now it steps in
+    mute = !!R && !!w.map.smash && !def.flying && !def.retreat && !def.strafe && !def.boss && dist < R.minRange;
   if (e.attackT >= 0) {
     e.attackT += dt;
     swingStep(w, e, def, diff, dt, dist, dy);
@@ -1313,13 +1344,7 @@ function updateEnemy(w, e, diff, dt) {
       if (R && !def.strafe && ordinary(e)) {
         if (def.brain?.strafe) {
           if (!e.hold) startStrafe(brainCtx(w, e, def, diff, dt, true, dist));
-        } else {
-          const Sh = TACTICS.shuffle;
-          if (rand(w) < Sh.chance) {
-            e.shufT = Sh.t[0] + rand(w) * (Sh.t[1] - Sh.t[0]);
-            e.shufDir = rand(w) < 0.5 ? -1 : 1;
-          }
-        }
+        } else sidestep(w, e);
       }
     } // (ENEMY ACTIONS: a walking shooter side-steps after a shot; one with a brain RUNS across, brain.js)
   } else if (R && sees && e.cd <= 0 && dist <= R.maxRange && dist >= R.minRange && beatOk(w, e) && takeTurn(w, e, 'ranged')) {
@@ -1329,7 +1354,7 @@ function updateEnemy(w, e, diff, dt) {
   } else if (!e.hold && (def.flying || def.retreat) && R && sees && dist < (R.keep ?? R.minRange) && retreatStep(w, e, def, dt)) {
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * def.gait;
-  } else if (!e.hold && (sees ? !((R ? dist : arm) <= engage && dyv < 1.6) : tdist > 1.2)) {
+  } else if (!e.hold && (sees ? !((R ? dist : arm) <= engage && dyv < 1.6) || (mute && arm > def.attack.range) : tdist > 1.2)) {
     if (!prowls(w, e, def) || !prowlStep(w, e, def, dt, sees, dist, (a, k) => moveAlong(w, e, def, dt, a, k))) chaseStep(w, e, def, dt);
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * (def.gait ?? 5.2);

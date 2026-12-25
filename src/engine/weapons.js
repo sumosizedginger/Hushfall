@@ -25,7 +25,9 @@ import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js'
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { updateMarket } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
+import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
+import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import { waterNow } from './tide.js';
 import * as DM from './dmath.js';
@@ -356,11 +358,12 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
       const k = (def.knock ?? 0.8) * (1 - d / def.splash),
         nx = (e.x - x) / (d || 1),
         nz = (e.z - z) / (d || 1);
-      tryMove(w, e, nx * k, nz * k, ENEMIES[e.kind].radius);
+      shove(w, e, nx * k, nz * k, 'blast');
       if (!killed) emit(w, 'enemy_hit', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     }
   }
   if (w.phys) blastProps(w, x, y, z, def);
+  if (ownerIsPlayer && by?.weapon === 'flare') kindle(w, x, y, z);
   if (ownerIsPlayer) {
     blastPods(w, x, y, z, def.splash);
     smashBlast(w, x, y, z, def);
@@ -528,7 +531,7 @@ function fireHitscan(w, def, cone) {
   for (const pr of struckChimes) strikeChime(w, pr, emit); // a shot that stopped on a chime struck it (once a volley)
   // how far it was when it was hit: before the knockback carries it away
   const range0 = new Map([...hits.values()].map((e) => [e, Math.hypot(e.x - p.x, e.z - p.z)]));
-  for (const k of push.values()) tryMove(w, k.e, k.x, k.z, ENEMIES[k.e.kind].radius);
+  for (const k of push.values()) shove(w, k.e, k.x, k.z, 'gun');
   for (const e of hits.values())
     if (e.state !== 'dead') {
       if (def.load) loadHitEffect(w, e, def.load);
@@ -598,7 +601,7 @@ function fireBolt(w, def, cone) {
       )
     )
       survivors.push(e);
-    tryMove(w, e, f[0] * def.knock * mult, f[2] * def.knock * mult, ENEMIES[e.kind].radius);
+    shove(w, e, f[0] * def.knock * mult, f[2] * def.knock * mult, 'gun');
   });
   if (over) hurtHung(w, over, def.damage);
   if (pod) shootPod(w, pod);
@@ -960,8 +963,8 @@ function resolveSwing(w, S) {
     } // asleep, or turned away
     landed = true;
     const killed = damageEnemy(w, e, dmg, { melee: true, pierceArmor: !!S.ignorePlate, by: { weapon: swingWeapon(p.swingKind), atk: p.swingAtk ?? null } });
+    if (S.knock && (!killed || w.map.edges)) shove(w, e, (ux * S.knock) / poise, (uz * S.knock) / poise, 'melee');
     if (!killed) {
-      if (S.knock) tryMove(w, e, (ux * S.knock) / poise, (uz * S.knock) / poise, def.radius);
       if (S.pull && poise < 3) {
         const pl = Math.min(S.pull, Math.max(0, d - (def.hitRadius ?? def.radius) - PLAYER.radius - 0.4));
         if (pl > 0) tryMove(w, e, -ux * pl, -uz * pl, def.radius);
@@ -1137,6 +1140,12 @@ function lineAhead(w, eye, aim) {
   return null;
 }
 
+/** a dead lamp the crosshair is on, in front of whatever stands behind it (hill.js) */
+function lampOr(w, eye, aim, a) {
+  const far = w.map.hill ? wickAhead(w, eye, aim) : 0;
+  return far && !(a?.far < far - 1) ? { what: 'bell', far } : a; // (a metre: its own post stands in front of it)
+}
+
 const CLOSE = [8, 18]; // metres: nearer than the first a flare meets the crosshair at the thing itself, beyond the second half way to it
 /**
  * the velocity of a lobbed shot that leaves the muzzle at `pos`, { v, at (metres to where it meets the crosshair's line) }: the barrel is beside the eye and the flare drops, and it goes where the crosshair
@@ -1151,7 +1160,7 @@ function towardCrosshair(w, def, f, pos) {
     eye = [p.x, eyeY(p), p.z],
     aim = forwardVec(p),
     bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
-    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? aimPoint(w, p, { maxRange: 60 }, aim) : null,
+    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? lampOr(w, eye, aim, aimPoint(w, p, { maxRange: 60 }, aim)) : null,
     k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
   if (!a || a.far < 1.5) return { v: f.map((q) => q * def.speed), at: a?.far ?? 0 };
   const at = a.what === 'bell' ? a.far : a.far * (1 - 0.5 * Math.min(1, Math.max(0, (a.far - CLOSE[0]) / (CLOSE[1] - CLOSE[0])))),
@@ -1236,6 +1245,7 @@ export function updateProjectiles(w, dt) {
       for (const pr of standing(w))
         if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
+      if (map.hill && (q.weapon ?? 'flare') === 'flare' && wickAt(w, q.x, q.y, q.z)) hit = true; // (a lamp that wants lighting, hill.js)
       if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)
       for (const e of w.enemies)
         if (e.state !== 'dead' && insideFuse(e, q.x, q.y, q.z)) {
@@ -1256,4 +1266,5 @@ export function updateProjectiles(w, dt) {
   if (w.smash) updateFalls(w, explode, ignite);
   if (w.map.market) updateMarket(w);
   updatePlug(w);
+  updateHill(w);
 }

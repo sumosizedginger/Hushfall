@@ -16,6 +16,7 @@ import { makeResonators } from './resonator.js';
 import { initialRngState } from './rng.js';
 import { bellInit } from './rootbell.js';
 import { hidden, restY } from './simcore.js';
+import { beforeGuns, carry, heartShot, heldBy } from './lift.js';
 import { floorAt, groundAt } from './terrain.js';
 import { updateProjectiles, weaponInput } from './weapons.js';
 export { emit, doorAtCell, cellSolid, blockedCircle, tryMove, hasLOS, forwardVec, moveClear } from './simcore.js';
@@ -282,11 +283,15 @@ export function step(w, cmd) {
     dt = TICK;
   w.tick++;
   w.time = w.tick * dt;
+  if (w.map.lift) cmd = heldBy(w, cmd);
   advanceClocks(w, cmd, dt);
   movePlayer(w, cmd, diff, dt);
+  if (w.map.lift) carry(w); // (the pod that carries you, lift.js)
   selectWeapon(w, cmd, dt);
   useAction(w, cmd);
+  const was = w.map.lift ? beforeGuns(w) : null;
   weaponInput(w, cmd, dt);
+  if (was) heartShot(w, cmd, was);
   updateDoors(w, dt);
   updateCreatures(w, diff, dt);
   updateProjectiles(w, dt);

@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap } from '../../src/engine/mapformat.js';
+import { stepOutOfProp } from '../../src/engine/simcore.js';
 import { createWorld, drainEvents, hasLOS, spawnEnemy, step, wakeEnemy } from '../../src/engine/world.js';
 import { noise } from '../../src/engine/enemies.js';
 import { runRoute } from '../../src/engine/harness.js';
@@ -197,6 +198,7 @@ const answers = (map) => [
   ...hungOf(map).filter((h) => HEAVY.includes(h.kind)).map((h) => ({ what: h.key, x: h.x, z: h.z, off: (b) => reach(map, h, b) })), // prettier-ignore
   ...rowsOf(map).map((r) => ({ what: 'row:' + r.id, x: map.props[r.props[0]].x, z: map.props[r.props[0]].z, off: (b) => rowReach(r, b) })),
   ...machine(map),
+  ...(map.edges ? map.props.filter((p) => p.kind === 'pod' && p.out).map((p) => ({ what: 'edge', x: p.x, z: p.z, off: (b) => toEdge(map, b) })) : []), // (not on their heads: under their feet)
   ...map.props.filter((p) => p.volatile).map((p) => ({ what: 'tar', x: p.x, z: p.z, off: (b) => Math.hypot(b.x - p.x, b.z - p.z) - 3 })), // prettier-ignore
 ];
 /** what a room gives you besides your gun, for each fight of BIG bodies or more: [{ room, at, bodies: [...], answers: [...] }] */
@@ -242,9 +244,36 @@ export const TRICKS = {
     there: (c, room) => !!c.map.tide?.plug && c.map.entities.some((e) => e.kind === 'weapon_arc') && inRoom(c, room, (x, z) => wetAt(c.map, x, z)),
   }, // one shot, everybody who stands in it
   plug: { works: 'drain', there: (c, room) => !!c.map.tide?.plug && c.room(c.map.tide.plug.hook[0], c.map.tide.plug.hook[2] - 2) === room }, // what the water hid comes up as it goes down
+  // the hill (tumble.js, pods.js OUT, hill.js)
+  lip: { works: 'fall', there: podded((p) => p.out) }, // they hang out over the drop: shot, they fall; left alone, they climb out at the top of the one stair
+  raise: {
+    works: 'raise',
+    there: (c, room) => c.map.entities.some((e) => e.kind === 'sexton' && inRoom(c, room, (x, z) => cellOf(c.map, { x, z }).join() === e.at.join())),
+  }, // he puts back what you put down, unless it lies where he cannot reach
+  nests: {
+    works: 'nest',
+    there: (c, room) =>
+      c.map.entities.filter(
+        (e) => e.kind === 'bellhand' && !e.hatch && perched(c.map, e.at) && inRoom(c, room, (x, z) => cellOf(c.map, { x, z }).join() === e.at.join()),
+      ).length >= 3,
+  }, // on roofs over the street: up there with them, or hook them down
+  beacon: { works: 'end', there: (c, room) => !!c.map.hill && inRoom(c, room, (x, z) => Math.hypot(x - c.map.hill.beacon[0], z - c.map.hill.beacon[2]) < 4) }, // lit, it ends whatever still hangs: the fire first, or the fight
   clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
 const mid = ([a, b]) => (a + b) / 2;
+/** does a cell stand two metres or more over one beside it */
+const perched = (map, [x, z]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => [1, 2].some((n) => !SHUT.includes(map.kind(x + i * n, z + j * n)) && map.floor(x, z) - map.floor(x + i * n, z + j * n) >= 2)); // prettier-ignore
+/** metres from somebody to the nearest place he can be pushed off and be hurt by it (a map with `edges`) */
+function toEdge(map, b) {
+  const [cx, cz] = cellOf(map, b),
+    h = map.floor(cx, cz);
+  let best = 99;
+  for (let z = cz - 4; z <= cz + 4; z++)
+    for (let x = cx - 4; x <= cx + 4; x++)
+      if (x >= 0 && z >= 0 && x < map.w && z < map.h && !SHUT.includes(map.kind(x, z)) && h - map.floor(x, z) >= 4)
+        best = Math.min(best, Math.hypot((x + 0.5) * map.cell - b.x, (z + 0.5) * map.cell - b.z) - 1);
+  return best;
+}
 const inRoom = (c, room, f) => {
   for (let z = 0; z < c.map.h; z++)
     for (let x = 0; x < c.map.w; x++)
@@ -306,6 +335,8 @@ const STANDS = {
   pillar: 'holds the roof up',
   bollard: 'an iron post sunk in the quay',
   lamppost: 'its head comes down and burns (fair-shot.test.js)',
+  solid: 'the body of something built into the place: a hut, a winch',
+  post: 'a chimney of brick',
   lamp: 'comes down (falls.test.js)',
   lantern: 'comes down (falls.test.js)',
   pod: 'opens',
@@ -751,7 +782,7 @@ const painted = (map) =>
     .map((w) => w.cell.join());
 
 /** the four nearest you can see within twenty-two metres (further off, across a harbour, a shot at them is a long shot and they are nobody's fight), out of their pods and after you; nobody else is there. Returns how many */
-function crowd(c, w) {
+export function crowd(c, w) {
   const p = w.player,
     { map } = c,
     seen = c.bodies
@@ -761,7 +792,11 @@ function crowd(c, w) {
       .sort((a, b) => a.d - b.d)
       .slice(0, 4);
   w.enemies.length = 0;
-  for (const b of seen) wakeEnemy(w, spawnEnemy(w, b.kind, b.x, b.z), false, true);
+  for (const b of seen) {
+    const e = spawnEnemy(w, b.kind, b.x, b.z);
+    stepOutOfProp(w, e); // (as podbell.js does: nobody comes out inside the stalk his pod hung from)
+    wakeEnemy(w, e, false, true);
+  }
   if (w.bell) w.bell = null;
   return seen.length;
 }

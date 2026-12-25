@@ -24,6 +24,9 @@ import { TORN, poseHatchPod, watch } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
 import { FallsView } from '../../src/render/fallsview.js';
 import { MarketView } from '../../src/render/marketview.js';
+import { HillView } from '../../src/render/hillview.js';
+import { makeDawn } from '../../src/render/works_hill.js';
+import { WORKS } from '../../src/render/quayworks.js';
 import { updateMarket } from '../../src/engine/market.js';
 import { cutNet } from '../../src/engine/nets.js';
 import { hurtSide } from '../../src/engine/fishrail.js';
@@ -155,8 +158,20 @@ const bodies = new Map(),
       bodies.set(i, v);
       return { id: i, kind, x: +x * S, z: +z * S, state: 'idle', job };
     });
-const hush = { burst() {} };
+const hush = { burst() {}, spray() {} };
 // the machine of a fish market: --gear="weight" "net:gang" "chain:0;chain:1" "side:3" shot at the start, --run=seconds after it (else as it stands after --run)
+// the hill (level 5): --lit=0,1,4 the lamps that burn, --beacon=1 the beacon as well
+if (map.hill && WORKS[id]?.beacon) {
+  const v = new HillView(scene, map, WORKS[id], lvl, { tex, impacts: hush, rnd: () => 0.5 }),
+    lit = (flag.lit ?? '').split(',').filter(Boolean);
+  v.update({ tick: 900, sectors: map.sectors.map((s) => ({ h: s.start === 'high' ? s.high : s.low })), hill: { lit: Object.fromEntries(lit.map((i) => [i, 0])), ...(flag.beacon ? { beacon: 0 } : {}) } });
+  for (const l of lvl.lights) if (l.userData.live) l.intensity = l.userData.base;
+}
+if (WORKS[id]?.dawn) {
+  const d = makeDawn(WORKS[id].dawn);
+  d.position.copy(cam.position);
+  scene.add(d);
+}
 let market = null;
 if (map.market) {
   const w = createWorld(map, { seed: 3, difficulty: 'easy' }),

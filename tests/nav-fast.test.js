@@ -81,6 +81,13 @@ function refField(w, tcx, tcz) {
       if (dist[j] >= 0) continue;
       if (fa - refNavFloor(w, nx, nz) > STEP + 1e-6) continue;
       if (dx && dz && !(refWalkable(w, cx + dx, cz) && refWalkable(w, cx, cz + dz))) continue;
+      if (m.edges) {
+        // where a fall hurts (written out again here, as the tide is): nobody walks off a drop of more than 1.3 m, nor cuts a corner past one
+        const fb = refNavFloor(w, nx, nz),
+          far = (h) => Math.abs(h - fa) > 1.3 || Math.abs(h - fb) > 1.3;
+        if (fb - fa > 1.3) continue;
+        if (dx && dz && (far(refNavFloor(w, cx + dx, cz)) || far(refNavFloor(w, cx, cz + dz)))) continue;
+      }
       dist[j] = dist[i] + 1;
       qu[tail++] = j;
     }

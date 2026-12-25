@@ -137,7 +137,9 @@ test('nothing is drawn across a way through: from any cell to the next, at the h
     const map = loadMapFile(`maps/${id}.json`),
       S = map.cell,
       tris = faces(buildWorks(map, () => new THREE.Texture(), { fade: false }).still),
-      open = (x, z) => map.kind(x, z) !== 'wall',
+      // (what stands in a cell of its own, a chimney, the drum of a winch, is walked round: the map has a prop there that no body goes through)
+      stands = new Set(map.props.filter((p) => ['solid', 'post'].includes(p.kind)).map((p) => p.at.map(Math.floor).join())),
+      open = (x, z) => map.kind(x, z) !== 'wall' && !stands.has(x + ',' + z),
       shut = [];
     for (let z = 0; z < map.h; z++)
       for (let x = 0; x < map.w; x++)

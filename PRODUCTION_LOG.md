@@ -1,6 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-25, later: **LEVEL 5, LAMPLIGHTER HILL, IS BUILT (PT-114).** On `quay-bell`, LOCAL ONLY ("No push"). NOT PLAYED. EXACT NEXT TASK: the owner plays levels 3, 4 and 5 on Easy, and says yes or no to three things: bodies that fall over edges (on), the pod as a lift (not in the level), the tune `round` (not in the level). Then level 6, the Ferry Terminal: a drawing first.
+  - THE LEVEL: `design/LEVEL_5_DESIGN.md`. New rules: `src/engine/tumble.js` (over the edge), `hill.js` (the lamps and the beacon), `lift.js` (the ride, unused); new pictures: `works_hill.js`, `props_hill.js`, `hillview.js`. Dodging robot, damage Easy / Normal / Hard: 52 / 89 / 113 (24 runs each; one not finished, on Hard).
+  - ON EVERY LEVEL: three ways a creature stood still for ever are gone (`tests/edges.test.js`), and a flare goes where the crosshair is when that is a lamp (`wickAhead`).
+  - LIGHT: a map with `edges` gets a light grid as tall as its hill (`HILL`, `layerOf` in `lightfield.js`).
+  - LESSON: the level passed all 28 laws while six lines of its story could not be heard and a crate stood where nobody can go. Two of its rooms had no roof, its windows were cut from the wrong side, it had no echo. The older tests, the ones for every map, found all of it. The laws are not the whole suite.
 - 2026-12-25, night: **LEVEL 4 IS BUILT, LEVEL 3 IS RELIT (PT-113), both on `quay-bell`.** LOCAL ONLY ("No push"). NEITHER IS PLAYED. EXACT NEXT TASK: the owner plays level 3, then level 4, on Easy; level 5 is drawn (`design/LEVEL_5_DESIGN.md`) and two of its rules wait for a yes.
   - LEVEL 4: `design/LEVEL_4_DESIGN.md`, last chapter. Dodging robot, damage Easy / Normal / Hard: 45 / 66 / 94 (12 runs each; one dies, on Hard).
   - LEVEL 3: lanterns on crooks in the market, embers, nine lamps in the hall, the back of the clock is a movement; the armour vest lies beside the brass key now (a robot that stands still died 18 times in 24 on Hard, now 11).

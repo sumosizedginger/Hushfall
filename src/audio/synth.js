@@ -1550,6 +1550,43 @@ export const SFX = {
     tone(c, out, t + 0.35, { f0: 73.4, a: 0.05, d: 1.6, gain: 0.26 });
     return 2;
   },
+  // oil that has waited all night takes the flame: a cough, and then it burns
+  lamp_catch(c, out, t, o) {
+    noise(c, out, t, { dur: 0.16, gain: 0.3, type: 'bandpass', f0: 500, f1: 1900, q: 0.8, off: o.r() });
+    thump(c, out, t, 120, 55, 0.18, 0.4);
+    noise(c, out, t + 0.12, { dur: 0.9, a: 0.1, gain: 0.16, type: 'lowpass', f0: 1200, f1: 350, off: o.r() });
+    return 1.3;
+  },
+  // a long way off, across the water: one soft note for each window, up the same scale the whole way (nine of them make a tune of it)
+  far_window(c, out, t, o) {
+    const step = [0, 3, 5, 7, 10, 12, 15, 17, 19][Math.max(0, Math.min(8, (o.n ?? 1) - 1))],
+      f = 293.66 * 2 ** (step / 12);
+    tone(c, out, t, { type: 'triangle', f0: f, a: 0.06, d: 2.2, gain: 0.13 });
+    tone(c, out, t + 0.01, { f0: f * 2, a: 0.05, d: 1.4, gain: 0.05 });
+    tone(c, out, t + 0.34, { type: 'triangle', f0: f, a: 0.1, d: 1.8, gain: 0.045 }); // (it comes back off the hill)
+    return 2.9;
+  },
+  // the beacon: the drum takes, the roar goes up, and what the windows have been building to is a whole chord at last
+  beacon_roar(c, out, t, o) {
+    thump(c, out, t, 90, 28, 0.9, 1.0);
+    noise(c, out, t, { dur: 2.6, a: 0.7, gain: 0.5, type: 'lowpass', f0: 300, f1: 1500, off: o.r() });
+    noise(c, out, t + 0.6, { dur: 3.4, a: 0.5, gain: 0.22, type: 'bandpass', f0: 900, f1: 420, q: 0.7, off: o.r() });
+    [146.83, 220, 293.66, 369.99, 440, 587.33].forEach((f, i) =>
+      tone(c, out, t + 0.75 + i * 0.09, { type: i < 2 ? 'sawtooth' : 'triangle', f0: f, a: 0.5, d: 3.6, gain: i < 2 ? 0.07 : 0.1, vib: 3 }),
+    );
+    tone(c, out, t + 0.7, { f0: 73.42, a: 0.3, d: 4, gain: 0.3 });
+    return 5.2;
+  },
+  // a body off a height: the slap of it on stone, what is inside it, and the echo between the walls
+  body_land(c, out, t, o) {
+    const k = o.k ?? 0.5,
+      low = o.big ? 0.7 : 1;
+    noise(c, out, t, { dur: 0.07, gain: 0.5 + 0.3 * k, type: 'lowpass', f0: 2600 * low, f1: 500, off: o.r() });
+    thump(c, out, t, 130 * low, 34 * low, o.big ? 0.6 : 0.26, 0.62 + 0.26 * k);
+    noise(c, out, t + 0.03, { dur: 0.22 + 0.2 * k, gain: 0.3, type: 'bandpass', f0: 900, f1: 260, q: 1.1, off: o.r() });
+    noise(c, out, t + 0.21, { dur: 0.3, a: 0.03, gain: 0.07 + 0.08 * k, type: 'lowpass', f0: 700, f1: 180, off: o.r() });
+    return 0.9;
+  },
   kept_fell(c, out, t) {
     tone(c, out, t, { type: 'triangle', f0: 220, a: 0.04, d: 0.7, gain: 0.12 });
     tone(c, out, t + 0.22, { type: 'triangle', f0: 146.8, a: 0.04, d: 1.2, gain: 0.14 });

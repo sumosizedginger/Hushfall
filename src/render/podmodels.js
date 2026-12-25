@@ -338,7 +338,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
     for (let i = 0; i < n; i++) v.petals.push(petal(prof, i, n, torn, crown));
     v.strings = strings(v.look);
     v.strings.position.y = crown - 0.05;
-    v.pool = puddle(S, q.floor - q.top + 0.03);
+    v.pool = puddle(S, (q.under ?? q.floor) - q.top + 0.03);
     hang.add(...v.petals, v.strings);
     group.add(v.pool);
   };

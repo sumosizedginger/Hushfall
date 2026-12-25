@@ -156,8 +156,8 @@ void main() {
 const BED_VERT = 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 
 /** one patch of fire (or of frost-fire): { group, update(time, fade 0..1), dispose() } */
-export function makeFire({ r = 1, frost = false, rnd = Math.random } = {}) {
-  const pal = (frost ? FIRE.cold : FIRE.hot).map((h) => new THREE.Color(h)),
+export function makeFire({ r = 1, frost = false, pal: own = null, rnd = Math.random } = {}) {
+  const pal = (own ?? (frost ? FIRE.cold : FIRE.hot)).map((h) => new THREE.Color(h)),
     u = {
       uTime: { value: 0 },
       uFade: { value: 0 },

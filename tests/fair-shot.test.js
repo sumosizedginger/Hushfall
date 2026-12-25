@@ -10,6 +10,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { forwardVec } from '../src/engine/simcore.js';
 import { HUNG, hungAt, hungOf, hurtHung, whereHung } from '../src/engine/falls.js';
 import { ROLL, laneOf, rollersOf } from '../src/engine/rollers.js';
+import { inStrip, rowsOf } from '../src/engine/topple.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 import { DECOR } from '../src/render/decor.js';
 import { ShotMarks } from '../src/render/shotmarks.js';
@@ -179,12 +180,19 @@ test('a crane that turns carries its load along, and it falls where it was cut',
   assert.ok(r.ok, r.detail);
   assert.deepEqual(whereHung(r.world, h), whereHung(w, h));
 });
-test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, a wheel of candles, or a net', () => {
+test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, a wheel of candles, a net, or a pile of casks', () => {
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
       loads = hungOf(m).filter((h) => h.kind === 'cargo' || h.look === 'wheel'),
       nets = m.market?.nets ?? [];
-    assert.equal(loads.length + nets.length, 2, m.id);
+    // (the casks of level 5 lie at the top of a street with a crowd in it; the rum of level 2 is a third thing, over and above its two)
+    const piles = rowsOf(m).filter((r) => r.kind === 'casks' && m.edges);
+    assert.equal(loads.length + nets.length + piles.length, 2, m.id);
+    for (const r of piles)
+      assert.ok(
+        m.props.some((p) => p.hatch && Object.keys(r.ways).some((d) => inStrip(r, +d, 0, r.ways[d].room, p, 4))),
+        `${m.id} ${r.id}: nobody below it`,
+      );
     for (const { id, at, half } of nets)
       assert.ok(
         w.enemies.some((e) => Math.abs(e.x - at[0]) < half[0] && Math.abs(e.z - at[2]) < half[1]) ||

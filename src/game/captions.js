@@ -44,6 +44,13 @@ export const CAPTIONS = {
   bell_clank: T('Your shot clanks off the great bell'),
   bell_beat: T((e) => (e.n <= 3 ? 'The bell tolls far off: pods glow, and are weak while they do' : null)), // (three times, then the player knows)
   kept_rise: T('Your own body steps out of a pod', { danger: true, where: true }),
+  lamp_lit: T('A street lamp catches fire. Far off, a window lights'),
+  beacon_lit: T('The beacon burns'),
+  lift_open: T('A pod opens and waits', { where: true }),
+  lift_shiver: T('The pod over you shivers', { danger: true }),
+  lift_up: T('It has you'),
+  lift_cut: T('It lets go'),
+  fell: T('A body hits the ground', { where: true }),
   kept_fell: T('What was left of you lies still', { where: true }),
   bell_strike: T('The clapper strikes: a ring crosses the floor', { danger: true }),
   bell_slam: T('The clapper slams the floor', { danger: true }),
