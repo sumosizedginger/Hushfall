@@ -25,6 +25,7 @@ import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js'
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { updateMarket } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
+import { kindle, updateHill, wickAt } from './hill.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
@@ -362,6 +363,7 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
     }
   }
   if (w.phys) blastProps(w, x, y, z, def);
+  if (ownerIsPlayer && by?.weapon === 'flare') kindle(w, x, y, z);
   if (ownerIsPlayer) {
     blastPods(w, x, y, z, def.splash);
     smashBlast(w, x, y, z, def);
@@ -1237,6 +1239,7 @@ export function updateProjectiles(w, dt) {
       for (const pr of standing(w))
         if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
+      if (map.hill && (q.weapon ?? 'flare') === 'flare' && wickAt(w, q.x, q.y, q.z)) hit = true; // (a lamp that wants lighting, hill.js)
       if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)
       for (const e of w.enemies)
         if (e.state !== 'dead' && insideFuse(e, q.x, q.y, q.z)) {
@@ -1257,4 +1260,5 @@ export function updateProjectiles(w, dt) {
   if (w.smash) updateFalls(w, explode, ignite);
   if (w.map.market) updateMarket(w);
   updatePlug(w);
+  updateHill(w);
 }

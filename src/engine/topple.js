@@ -148,6 +148,9 @@ export function inStrip(r, dir, a, b, o, rad) {
   return d > a - rad && d < b + rad && s < r.half + rad * 0.6;
 }
 
+/** the floor at a place, in metres */
+export const groundOf = (map, x, z) => map.floor(Math.floor(x / map.cell), Math.floor(z / map.cell));
+
 /** one tick of every row on its way. `on` = { crush(e, dmg), her(dmg, x, z), props(test), pods(test), land(r, x, z), emit } (falls.js) */
 export function updateRows(w, on) {
   for (const r of rowsOf(w.map)) {
@@ -156,7 +159,8 @@ export function updateRows(w, on) {
     const k = w.tick - f.at,
       way = r.ways[f.dir],
       [nx, nz] = r.n,
-      level = (o) => Math.abs((o.y ?? 0) - r.y) < TOPPLE.reach;
+      // (casks roll down a street as well as along a floor: the ground is the one under whoever stands in their way)
+      level = (o) => Math.abs((o.y ?? 0) - (r.kind === 'casks' ? groundOf(w.map, o.x, o.z) : r.y)) < TOPPLE.reach;
     if (r.kind === 'casks') {
       const d = way.lane[Math.min(k, way.lane.length - 1)],
         a = Math.max(-0.6, d - CASKS.tail),

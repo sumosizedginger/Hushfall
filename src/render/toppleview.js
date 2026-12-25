@@ -3,7 +3,7 @@
 // wall. Everything is placed from the simulation's times, so a loaded save finds a row half way down. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
-import { TOPPLE, leanOf, rowState, rowsOf } from '../engine/topple.js';
+import { TOPPLE, groundOf, leanOf, rowState, rowsOf } from '../engine/topple.js';
 import { floorAt } from '../engine/terrain.js';
 import { HEAP } from './props_customs.js';
 
@@ -178,13 +178,15 @@ export class ToppleView {
           y = Math.min(up, HEAP.r) + drop + (t > 0 ? hop : 0),
           yaw = 0.05 * Math.sin(s * 0.7 + m * 2 + n * 3) * Math.min(1, s / 2),
           x0 = p.x + (r.n[0] ? 1 : 0) * dx * side,
-          z0 = p.z + (r.n[1] ? 1 : 0) * dz * side;
+          z0 = p.z + (r.n[1] ? 1 : 0) * dz * side,
+          // (down a street of steps it rolls as down a slope)
+          low = [-1, 0, 1].reduce((sum, o) => sum + groundOf(this.map, x0 + dx * Math.max(0, s + o), z0 + dz * Math.max(0, s + o)), 0) / 3;
         // (turned about its own axis, which lies along the row)
         Q.setFromAxisAngle(P.set(dx, 0, dz).cross(UP).negate(), s / HEAP.r).premultiply(Q2.setFromAxisAngle(UP, yaw));
-        M.compose(P.set(x0 + dx * s, r.y + y, z0 + dz * s), Q, ONE).multiply(T.makeTranslation(-x0, -r.y - up, -z0));
+        M.compose(P.set(x0 + dx * s, low + y, z0 + dz * s), Q, ONE).multiply(T.makeTranslation(-x0, -r.y - up, -z0));
         this.smash.carry(id, M);
         if (f.down != null)
-          this.smash.throw(w, { i: id, kind: 'cask', x: x0 + dx * s, y: r.y + 0.5, z: z0 + dz * s, dx: -dx * 0.8, dz: -dz * 0.8, how: 'shot' }, 1);
+          this.smash.throw(w, { i: id, kind: 'cask', x: x0 + dx * s, y: low + 0.5, z: z0 + dz * s, dx: -dx * 0.8, dz: -dz * 0.8, how: 'shot' }, 1);
       });
     });
   }

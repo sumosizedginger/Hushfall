@@ -4,7 +4,7 @@
 //   comes for you, and the nearest pod in sight of it starts to shake as well (`wakes`). So the player's own haste makes the crowd, and nobody sends waves.
 //   (Measured: a robot that shoots every pod it sees, as the owner does, took LESS damage than before without this: one creature at a time, from far away.)
 //   IT RINGS, much louder, for two reasons and no other: the player TOOK a key or a new weapon (`taken`), or SHOT the bell (`shot`; never while it still
-//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key (`waits` in the map), or else the nearest.
+//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key or that weapon (`waits` in the map), or else the nearest.
 //   And once as the player arrives, for one pod in plain sight: that ring is the lesson.
 // A POD OPENS for a ring, for a shot, and by itself when the player walks right under it (`feel`): it shakes first. It opens once and is never refilled. Pods open on
 // the beat of the fight music.
@@ -288,7 +288,7 @@ export function updateBell(w) {
     }
   }
   const got = w.events.find((e) => e.tick === w.tick && (e.type === 'weapon_pickup' || (e.type === 'pickup' && e.kind.startsWith('key_'))));
-  if (got) return ringBell(w, 'taken', got.type === 'pickup' ? got.kind.slice(4) : null);
+  if (got) return ringBell(w, 'taken', got.type === 'pickup' ? got.kind.replace(/^(key|weapon)_/, '') : null);
   if (w.time - b.rang >= LAW.rest && w.events.some((e) => e.tick === w.tick && e.type === 'bell_clank')) return ringBell(w, 'shot');
   // the last of them is dead and there is nothing left to open: the music is over (the audio engine reads `hushed`), the bell goes on
   if (!w.hushed && w.stats.kills > 0 && w.enemies.every((e) => e.state === 'dead') && podsOf(w).every((q) => !shut(w, q))) w.hushed = true;

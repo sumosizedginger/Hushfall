@@ -70,8 +70,8 @@ export function podRules(src, err) {
     if (p.hatch != null && (!POD_LOOK[p.hatch] || !ENEMIES[p.hatch])) err(`${tag}: hatch must be one of ${Object.keys(POD_LOOK).join(', ')}`);
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
-    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && e.kind === 'key_' + p.waits))
-      err(`${tag}: it waits for the ${p.waits} key, and there is none`);
+    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
+      err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
     if (POD_LOOK[p.hatch] === 'heavy' && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));
