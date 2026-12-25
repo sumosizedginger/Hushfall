@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { lam, bas } from '../src/render/models.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import { FINISHED } from './helpers.js';
 
 /** textures that shout when somebody turns them into text */
 const painted = () => {
@@ -47,7 +48,7 @@ test('asking for a shared material never turns its painting into text, and the s
   assert.equal(asked(), 0);
 });
 
-for (const id of ['C1E1M01', 'C1E1M02', 'C1E1M03'])
+for (const id of new Set([...FINISHED, 'C1E1M03']))
   test(`${id}: building the level turns no painting into text`, () => {
     const { tex, asked } = painted();
     buildLevel(loadMapFile(`maps/${id}.json`), tex, { field: false });

@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMapFile, loadRouteFile, runRoute } from '../src/engine/harness.js';
 import { IntensityTracker } from '../src/audio/intensity.js';
+import { FINISHED } from './helpers.js';
 
 const RUNS = 6;
 export function listen(id, difficulty) {
@@ -32,7 +33,7 @@ export function listen(id, difficulty) {
   }
   return { reached, share: top / all };
 }
-for (const id of ['C1E1M01', 'C1E1M02', 'C1E1M05', 'C1E1M07'])
+for (const id of new Set([...FINISHED, ...(process.env.LAW_LEVEL ? [] : ['C1E1M05', 'C1E1M07'])]))
   test(`${id} on Easy: the crescendo comes in nearly every run, and is not the usual state`, () => {
     const r = listen(id, 'easy');
     assert.ok(r.reached >= RUNS - 1, `${r.reached} of ${RUNS} runs reached it`);

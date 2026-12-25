@@ -1,69 +1,61 @@
 // WHEN IS BAKED LIGHT OUT OF DATE? When something the light touches has changed, and not when a monster has (2026-12-23: three monsters cost a ten-minute
-// bake that gave the same picture). Both halves matter: a check that never says "stale" would pass the first test too.
+// bake that gave the same picture), nor when ANOTHER level got its set pieces (2026-12-24: the fingerprint is of the triangles and the lamps themselves). Both
+// halves matter: a check that never says "stale" would pass the first test too.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lightHash } from '../tools/bake-light.mjs';
+import { WORKS } from '../src/render/quayworks.js';
 import { FINISHED } from './helpers.js';
 
 const read = (id) => JSON.parse(fs.readFileSync(`maps/${id}.json`, 'utf8'));
-const after = (id, change) => {
-  const map = read(id);
-  change(map);
-  return lightHash(id, map);
-};
 for (const id of FINISHED) {
-  const monsters = (m) => m.entities.filter((e) => e.type === 'enemy');
-  test(`${id}: monsters added, moved, changed or gone do not make the light stale`, () => {
-    const now = lightHash(id);
-    assert.equal(
-      after(id, (m) => (m.entities = m.entities.filter((e) => e.type !== 'enemy'))),
-      now,
-    );
-    assert.equal(
-      after(id, (m) => (monsters(m)[0].at = [1, 1])),
-      now,
-    );
-    assert.equal(
-      after(id, (m) => m.entities.unshift({ ...monsters(m)[0], kind: 'gaunt' })),
-      now,
-    );
-    assert.equal(
-      after(id, (m) => m.version++),
-      now,
-    );
+  const now = lightHash(id),
+    after = (change) => {
+      const map = read(id);
+      change(map);
+      return lightHash(id, map);
+    };
+  test(`${id}: monsters, words, objectives and what sets a thing off do not make the light stale (it was twenty minutes of work for one sentence)`, () => {
+    const same = after((m) => {
+      // two change places, one is somebody else, and one is not there
+      const who = m.entities.filter((e) => e.type === 'enemy' && !e.group);
+      [who[0].at, who[1].at] = [who[1].at, who[0].at];
+      who[0].kind = 'gaunt';
+      m.entities.splice(m.entities.indexOf(who[2]), 1);
+      m.version++;
+      m.messages[0].text += '!';
+      m.objective = m.outro = m.intro.title = 'X';
+      m.par = {};
+      Object.assign(
+        m.entities.find((e) => e.hatch === 'gaunt'),
+        { n: 2 },
+      );
+      m.triggers = m.triggers.filter((t) => t.id === 'start');
+    });
+    assert.equal(same, now);
   });
-  test(`${id}: a line of the story, an objective or what sets a thing off does not make it stale (it was twenty minutes of work for one sentence)`, () => {
-    const now = lightHash(id);
+  test(`${id}: a crate, a lamp, a wall, a height or a roof that changes DOES make it stale`, () => {
+    const prop = (m, kind) => m.entities.find((e) => e.type === 'prop' && e.kind === kind),
+      wall = (m) => {
+        // a wall two cells deep loses its face: no hole to fall through, and a corner more
+        const z = m.grid.findIndex((r) => /[^#]##/.test(r));
+        const x = m.grid[z].search(/[^#]##/);
+        m.grid[z] = m.grid[z].slice(0, x + 1) + m.grid[z][x] + m.grid[z].slice(x + 2);
+      };
     for (const change of [
-      (m) => (m.messages[0].text += '!'),
-      (m) => (m.bell = null),
-      (m) => (m.entities.find((e) => e.hatch).waits = 'gate'),
-      (m) => m.triggers.pop(),
-      (m) => (m.intro.title = 'X'),
-      (m) => (m.outro = 'X'),
-      (m) => (m.par = {}),
+      (m) => (prop(m, 'crate').at[0] += 0.5),
+      (m) => (prop(m, 'lamp').tint = prop(m, 'lamp').tint === 'cool' ? 'warm' : 'cool'),
+      wall,
+      (m) => m.scenery.pop(),
     ])
-      assert.equal(after(id, change), now, String(change));
-  });
-  test(`${id}: a crate, a lamp, a wall or a height that changes DOES make it stale`, () => {
-    const now = lightHash(id),
-      prop = (m, kind) => m.entities.find((e) => e.type === 'prop' && e.kind === kind);
-    assert.notEqual(
-      after(id, (m) => prop(m, 'crate').at[0]++),
-      now,
-    );
-    assert.notEqual(
-      after(id, (m) => (prop(m, 'lamp').tint = 'other')),
-      now,
-    );
-    assert.notEqual(
-      after(id, (m) => (m.grid[5] = '#' + m.grid[5].slice(1) + ' ')),
-      now,
-    );
-    assert.notEqual(
-      after(id, (m) => m.scenery.pop()),
-      now,
-    );
+      assert.notEqual(after(change), now, String(change));
+    const R = WORKS[id].roofs[0];
+    R.y += 0.2;
+    try {
+      assert.notEqual(lightHash(id), now, 'a roof of its own set pieces');
+    } finally {
+      R.y -= 0.2;
+    }
   });
 }

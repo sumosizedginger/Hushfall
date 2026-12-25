@@ -830,6 +830,7 @@ export function* levelSteps(map, tex, opts = {}) {
   yield;
   const trims = buildTrims(map, {
     busy: works?.busy,
+    roofUp,
     decor,
     tex: T,
     wallTex: (c) => T(WALL_SKINS[c]),

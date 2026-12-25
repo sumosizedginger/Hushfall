@@ -89,7 +89,7 @@ const idHash = (s) => {
 const BOX = 30;
 export function buildDressing(
   map,
-  { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch = null, wallTop = null, busy = null, decor = null },
+  { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch = null, wallTop = null, busy = null, decor = null, roofUp = () => 0 },
 ) {
   const S = map.cell,
     seed = idHash(map.id),
@@ -361,8 +361,9 @@ export function buildDressing(
       const x = (cx + 0.5) * S,
         z = (cz + 0.5) * S,
         low = Math.max(f + 3.0, top - (H.drop[0] + (H.drop[1] - H.drop[0]) * h01(seed + 41, cx, cz, 0)));
-      const chain = new THREE.BoxGeometry(0.035, top + 0.4 - low, 0.035); // (on past the ceiling's boards)
-      chain.translate(x, (top + 0.4 + low) / 2, z);
+      const up = top + roofUp(x, z) + 0.4, // on past the ceiling's boards, and in a lantern bay up to the bay's own
+        chain = new THREE.BoxGeometry(0.035, up - low, 0.035);
+      chain.translate(x, (up + low) / 2, z);
       hang.push({ g: chain, c: H.chain });
       const shade = new THREE.ConeGeometry(0.26, 0.2, 10, 1, true);
       shade.translate(x, low - 0.06, z);

@@ -62,6 +62,10 @@ export function gatherAll(root) {
   return { P: Float64Array.from(P), mat, kind, names };
 }
 
+const withYours = (lvl, map, add) => {
+  add?.(lvl.group, map);
+  return lvl;
+};
 class Union {
   constructor(n) {
     this.up = Int32Array.from({ length: n }, (_, i) => i);
@@ -77,9 +81,18 @@ class Union {
   }
 }
 
-export function hunt(id, rays = 300) {
+/**
+ * what is wrong, in words: a thing bigger than a hand (a flame in its lamp is not) with more than a hand's breadth of nothing round it, or two paints that fight, seen from more than one place. What moves by itself (a flame, a
+ * chain) may hang as it likes
+ */
+export const flaws = (r) => [
+  ...r.floating.filter((q) => q.gap > 0.08 && q.seen >= 3 && !q.kinds.has('live') && Math.max(...q.lo.map((v, k) => q.hi[k] - v)) > 0.3).map((q) => `${[...q.mats].join('+')} hangs ${(q.gap * 100).toFixed(0)} cm from anything at ${q.lo.map((v, k) => ((v + q.hi[k]) / 2).toFixed(1))}`), // prettier-ignore
+  ...r.fights.filter((q) => q.n >= 3).map((q) => `${q.who} flicker at ${q.at}`),
+];
+/** `add(group, map)` hangs something of yours in the level first: a hunt that does not find that is worth nothing (tests/floating.test.js) */
+export function hunt(id, rays = 300, add = null) {
   const map = loadMapFile(`maps/${id}.json`),
-    lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false }),
+    lvl = withYours(buildLevel(map, nodeTextures(), { field: false, lampBake: false }), map, add),
     { P, mat, kind, names } = gatherAll(lvl.group),
     n = mat.length,
     hit = tracer(buildTree(Float32Array.from(P))),
@@ -170,16 +183,16 @@ export function hunt(id, rays = 300) {
                   .normalize();
               return nn.dot(new THREE.Vector3(...d));
             },
-            f1 = facing(tri),
-            at = e.map((v, k) => v + d[k] * (far - 0.004));
+            f1 = facing(tri);
           if (f1 < -0.1 || (names.get(mat[tri]).both && Math.abs(f1) > 0.1)) {
-            // everything within a finger behind that point
-            let s = 0.0041;
+            // everything within a finger behind that point, the ones on the very same spot too: from a little before it, looking past each one that was found
+            const from = e.map((v, k) => v + d[k] * (far - 0.02));
+            hit.skip = new Set([tri]);
             for (let g2 = 0; g2 < 4; g2++) {
-              const u = hit(at[0] + d[0] * (s - 0.004), at[1] + d[1] * (s - 0.004), at[2] + d[2] * (s - 0.004), ...d, 0.03, false);
+              const u = hit(...from, ...d, 0.05, false);
               if (u < 0) break;
               const other = hit.tri,
-                gap = (s - 0.004 + u - 0.004) * Math.abs(f1),
+                gap = Math.abs(u - 0.02) * Math.abs(f1),
                 f2 = facing(other),
                 A = names.get(mat[tri]),
                 B = names.get(mat[other]);
@@ -199,8 +212,9 @@ export function hunt(id, rays = 300) {
                 w.n++;
                 fights.set(key, w);
               }
-              s += u + 0.0004;
+              hit.skip.add(other);
             }
+            hit.skip = null;
           }
           break;
         }

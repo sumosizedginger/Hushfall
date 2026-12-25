@@ -9,6 +9,7 @@ import { noteTaker } from '../tools/dev/glsl-check.mjs';
 import { GameView } from '../src/render/view.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import { FINISHED } from './helpers.js';
 import { shareTexture } from '../src/render/free.js';
 
 const KINDS = ['Buffer', 'Texture', 'Program', 'Framebuffer', 'Renderbuffer', 'VertexArray'];
@@ -83,7 +84,7 @@ const open = (renderer, tex, map, difficulty = 'normal', held = []) => {
 // (LEAK_MAPS=C1E2M01,C1E2M02 ... for others)
 const SOME = ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E3M04', 'C1E4M06', 'C2M12', 'C2M21', 'C2M28'],
   asked = process.env.LEAK_MAPS?.split(',');
-for (const id of asked ?? SOME)
+for (const id of asked ?? (process.env.LAW_LEVEL ? FINISHED : new Set([...SOME, ...FINISHED])))
   test(`${id}: loaded, played and left three times, the card holds what it held after the first`, () => {
     const { renderer, held } = countingCard(),
       tex = paintings(),

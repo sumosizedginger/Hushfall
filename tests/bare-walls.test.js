@@ -42,7 +42,7 @@ for (const id of FINISHED)
   });
 
 test('Customs Hall: the oak, the rails, the coats, the tubes, the grilles and the bells under the roof break as well, each on its own', () => {
-  const { view } = two.C1E1M02;
+  const { view } = two.C1E1M02 ?? scene('C1E1M02');
   for (const [kind, n] of Object.entries({ panel: 20, rail: 12, coat: 40, tube: 10, grille: 5, bell: 15 })) {
     const all = of(view, kind);
     assert.ok(all.length >= n, `${kind}: ${all.length}`);

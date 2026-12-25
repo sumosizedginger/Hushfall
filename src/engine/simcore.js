@@ -342,6 +342,36 @@ export function stepClear(w, x0, z0, x1, z1) {
   return true;
 }
 
+/**
+ * would the way from creature `e` to (x, z) take it off a ledge while the player stands as high as it does, or higher? Two Tollbearers climbed a stair, stepped off
+ * the landing for a place beside the player, and climbed again, for ever: whoever stood up there was safe (level-laws.mjs, 13). Only on finished levels
+ */
+export function overEdge(w, e, x, z) {
+  if (!w.map.smash || w.map.flat || w.player.y < e.y - STEP) return false;
+  const n = Math.max(1, Math.ceil(Math.hypot(x - e.x, z - e.z) / 0.5)),
+    r = ENEMIES[e.kind].radius;
+  for (let i = 1; i <= n; i++) if (groundAt(w, e.x + ((x - e.x) * i) / n, e.z + ((z - e.z) * i) / n, r) < e.y - STEP - 1e-6) return true;
+  return false;
+}
+/**
+ * a creature that cuts the corner of a landing stands with its middle over the drop, held up by its side: the way to the player, asked from the floor BELOW it, sends it
+ * down and round by the stairs once more. Where to put its feet first: the middle of the cell that carries it; null when it stands well, or the player is down there
+ */
+export function footing(w, e) {
+  if (!w.map.smash || w.map.flat || w.player.y < e.y - STEP || floorAt(w, e.x, e.z) >= e.y - STEP - 1e-6) return null;
+  const S = w.map.cell;
+  let best = null,
+    near = Infinity;
+  for (const dx of [-1, 0, 1])
+    for (const dz of [-1, 0, 1]) {
+      const x = (Math.floor(e.x / S) + dx + 0.5) * S,
+        z = (Math.floor(e.z / S) + dz + 0.5) * S,
+        d = Math.hypot(x - e.x, z - e.z);
+      if (d < near && Math.abs(floorAt(w, x, z) - e.y) < STEP && !cellSolid(w, Math.floor(x / S), Math.floor(z / S))) [best, near] = [{ x, z }, d];
+    }
+  return best;
+}
+
 /** step away from the player (Sextons and the Cantor keep their distance) */
 /* * one step toward a point (the Mender goes to the ones it tends), round whatever is in the way as the others do; false if it could not move */
 export function stepToward(w, e, def, dt, x, z) {

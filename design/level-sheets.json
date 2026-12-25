@@ -1,0 +1,25 @@
+{
+  "about": "What a level cannot say about itself (tools/dev/level-laws.mjs checks each line against the map). questions: what every fight of five or more is about, { at: a cell of its room, trick: a name from TRICKS, ask: the choice in the player's words }. forward: the creature the level before did not have. high: the place you may climb or leave. signature: the field of the map file that no other level has. excused: { row: why }, toy rows only.",
+  "C1E1M01": {
+    "questions": [
+      { "at": [18, 16], "trick": "cargo", "ask": "Cut the crane's load now, or wait till more of them stand under it?" },
+      { "at": [22, 6], "trick": "bones", "ask": "You have just taken the gun: shoot, or let them come and bring the whale down on all of them?" },
+      { "at": [36, 15], "trick": "windows", "ask": "Clear the hall through its windows from outside, or go in and have them behind you?" }
+    ],
+    "high": { "at": [32, 13] },
+    "signature": { "field": "castoff", "what": "The ferry steams off with you on her, and the bell throws one last crowd at the deck." },
+    "excused": { "11": "It is the first level: everybody in it is new." }
+  },
+  "C1E1M02": {
+    "questions": [
+      { "at": [7, 42], "trick": "cargo", "ask": "The crane you know already, on the quay: a warm-up, and the smallest fight of the level." },
+      { "at": [8, 31], "trick": "casks", "ask": "Cut the rope now, or hold the shot until they are in the lane?" },
+      { "at": [35, 39], "trick": "heavy", "ask": "He runs where you stand: which wall, or which of his friends, do you put behind you?" },
+      { "at": [35, 23], "trick": "stack", "ask": "Spend the racking on the ones you see, or keep it for whoever comes out between the rows?" },
+      { "at": [52, 14], "trick": "strung", "ask": "The key opens all ten: stay and fight, or run for the shutter?" }
+    ],
+    "forward": "bulwark",
+    "high": { "at": [48, 39] },
+    "signature": { "field": "freight", "what": "The way out is a pod that takes you: shoot the flower over your head before it shuts." }
+  }
+}

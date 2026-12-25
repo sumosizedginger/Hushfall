@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LAMP_BAKE, wallBetween, lampFalloff, lightAt } from '../src/render/lampbake.js';
 import { buildLevel } from '../src/render/levelmesh.js';
-import { shippedMap } from './helpers.js';
+import { FINISHED, shippedMap } from './helpers.js';
 import { texProxy } from './stubs.js';
 
 const S = 2,
@@ -56,29 +56,31 @@ const colours = (lvl) => {
   return out;
 };
 
-test('Customs Hall, built: its lamps are baked, the hall has dark and light, and no floor is black', () => {
-  const map = shippedMap('C1E1M02'),
-    lvl = buildLevel(map, texProxy());
-  assert.ok(lvl.lampBake.lamps >= LAMP_BAKE.minLamps, 'the map has lamps: ' + lvl.lampBake.lamps);
-  assert.equal(lvl.lampBake.dimmed, true);
-  assert.ok(lvl.lampBake.verts > 1000);
-  let lo = Infinity,
-    hi = 0,
-    floorLo = Infinity;
-  for (const { surf, c, parent } of colours(lvl)) {
-    if (parent !== lvl.group) continue;
-    for (let i = 0; i < c.count; i++) {
-      const m = Math.max(c.getX(i), c.getY(i), c.getZ(i));
-      lo = Math.min(lo, m);
-      hi = Math.max(hi, m);
-      if (surf === 'floor') floorLo = Math.min(floorLo, m);
-      assert.ok(Number.isFinite(m));
+// (every rebuilt level, row 24 of design/LEVEL_REQUIREMENTS.md)
+for (const id of FINISHED)
+  test(`${id}, built: its lamps are baked, it has dark and light, and no floor is black`, () => {
+    const map = shippedMap(id),
+      lvl = buildLevel(map, texProxy());
+    assert.ok(lvl.lampBake.lamps >= LAMP_BAKE.minLamps, 'the map has lamps: ' + lvl.lampBake.lamps);
+    assert.equal(lvl.lampBake.dimmed, true);
+    assert.ok(lvl.lampBake.verts > 1000);
+    let lo = Infinity,
+      hi = 0,
+      floorLo = Infinity;
+    for (const { surf, c, parent } of colours(lvl)) {
+      if (parent !== lvl.group) continue;
+      for (let i = 0; i < c.count; i++) {
+        const m = Math.max(c.getX(i), c.getY(i), c.getZ(i));
+        lo = Math.min(lo, m);
+        hi = Math.max(hi, m);
+        if (surf === 'floor') floorLo = Math.min(floorLo, m);
+        assert.ok(Number.isFinite(m));
+      }
     }
-  }
-  assert.ok(hi >= lo * 3, `the brightest baked surface (${hi.toFixed(2)}) is at least three times the darkest (${lo.toFixed(2)})`);
-  assert.ok(floorLo >= LAMP_BAKE.floorMin - 1e-6, 'no floor under ' + LAMP_BAKE.floorMin + ': ' + floorLo.toFixed(3));
-  assert.ok(hi <= LAMP_BAKE.cap * 1.35, 'nothing is baked far past the cap (the shading before it may add a little): ' + hi.toFixed(2));
-});
+    assert.ok(hi >= lo * 3, `the brightest baked surface (${hi.toFixed(2)}) is at least three times the darkest (${lo.toFixed(2)})`);
+    assert.ok(floorLo >= LAMP_BAKE.floorMin - 1e-6, 'no floor under ' + LAMP_BAKE.floorMin + ': ' + floorLo.toFixed(3));
+    assert.ok(hi <= LAMP_BAKE.cap * 1.35, 'nothing is baked far past the cap (the shading before it may add a little): ' + hi.toFixed(2));
+  });
 
 test('a dark map (the hand lantern) is left exactly as it was', () => {
   const map = shippedMap('C2M09');

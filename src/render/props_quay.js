@@ -880,15 +880,17 @@ export function quayCrane(tex, loaded = true, parts = false) {
         'wood',
         [
           [x * 1.1, -2.6, z * 1.1],
-          [x, 0.4, z],
+          [x, 0.46, z],
         ],
         0.19,
         tone(WOOD, 1),
         2,
         7,
       );
-      k.bar('plain', [x, 0.6, z], [x * 0.62, 5, z * 0.62], 0.2, st(n++));
+      k.bar('plain', [x, 0.54, z], [x * 0.62, 5, z * 0.62], 0.2, st(n++));
     }
+  // the deck: planks across two beams that lie on the heads of the piles
+  for (const z of [-1.3, 1.3]) k.box('wood', 2.7, 0.14, 0.24, tone(WOOD, 0.8), [0, 0.38, z]);
   for (let i = 0; i < 7; i++) k.box('wood', 0.42, 0.12, 3.1, tone(WOOD, 1.1 + 0.6 * chance(i, 2)), [-1.35 + i * 0.45, 0.5, 0]);
   for (const s of [-1, 1]) {
     // the braces of the tower

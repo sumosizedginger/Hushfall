@@ -16,77 +16,40 @@ import { throughWindow, windowsOf, WORKS } from '../src/render/quayworks.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { lookOf } from '../src/engine/defs.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import { parseMap } from '../src/engine/mapformat.js';
 import { buildTree, gather, nodeTextures, tracer } from './dev/raytrace.mjs';
 
 const PASSES = process.argv.includes('--quick') ? 2 : 3;
-/** the files only one level's pieces come from */
-const OWN = { C1E1M02: ['src/render/works_customs.js', 'src/render/props_customs.js'] };
-/** the parts of a map that are words, or say when a thing happens: they throw no light */
-const WORDS = ['messages', 'intro', 'outro', 'objective', 'triggers', 'par', 'bones', 'bell', 'castoff', 'freight'];
-/** a thing of the map without what throws no light: who is in a pod, how many, and what opens it */
-const lit = (e) => ({ ...e, waits: 0, hatch: 0, n: 0 });
-/** what a map's light depends on: the map without its monsters and its words (they are not in the light: tests/light-stale.test.js), the set pieces and this tool */
-export const lightHash = (id, map = JSON.parse(fs.readFileSync('maps/' + id + '.json', 'utf8'))) =>
-  createHash('sha256')
-    .update(
-      [
-        'src/render/quayworks.js',
-        'src/render/props_quay.js',
-        'src/render/pictures.js',
-        'src/render/trim.js',
-        'src/engine/panes.js',
-        'tools/bake-light.mjs',
-        ...(OWN[id] ?? []),
-      ]
-        .map((f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'))
-        .join('\n') +
-        JSON.stringify({
-          ...map,
-          ...Object.fromEntries(WORDS.map((k) => [k, 0])),
-          version: 0,
-          entities: map.entities.filter((e) => e.type !== 'enemy').map(lit),
-        }),
-    )
-    .digest('hex')
-    .slice(0, 16);
+/** raise this when the way the light is worked out changes (the rays, the bounces, the layout of the picture): every level is then baked again */
+const METHOD = 1;
+/**
+ * the fingerprint of a map's light: of what the rays really meet, every triangle and its colour, every lamp and window, the sky and the sun, to the millimetre.
+ * (It was made of the text of the files the set pieces come from: a new level made the light of every old one stale, and a wall moved in levelmesh.js none.)
+ */
+export function lightHash(id, src = null) {
+  // (without the pods: how many hang in one is changed often, and they open; the stalk one hangs from stays)
+  const q = inputsOf(id, src ? parseMap(src) : loadMapFile(`maps/${id}.json`), true),
+    h = createHash('sha256');
+  for (const k of ['P', 'N', 'A', 'E']) h.update(Int32Array.from(q.tris[k], (v) => Math.round(v * (k === 'P' ? 1000 : 200))));
+  const { lamps, windows, beam, sky, sun, L, S, w, h: deep } = q;
+  h.update(Uint8Array.from(q.grid)).update(Int32Array.from(q.height, (v) => Math.round(v * 1000)));
+  h.update(JSON.stringify([METHOD, lamps, windows, beam, sky, sun, L, S, w, deep], (_, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)));
+  return h.digest('hex').slice(0, 16);
+}
 
 if (!isMainThread) work(workerData);
 else if (process.argv[1]?.replace(/\\/g, '/').endsWith('tools/bake-light.mjs')) await main();
 
-async function main() {
-  const id = process.argv[2],
-    quick = process.argv.includes('--quick'),
-    jobs = Number(process.argv.find((a) => a.startsWith('--jobs='))?.slice(7) ?? 8),
-    t0 = Date.now();
-  if (!WORKS[id]) throw new Error('no set pieces (and so no windows) for ' + id);
-  try {
-    os.setPriority(19);
-  } catch {
-    /* (not allowed: it runs at the ordinary priority) */
-  }
-  const map = loadMapFile(`maps/${id}.json`),
-    look = lookOf(map.atmosphere),
+/** everything the rays need to know of a map */
+function inputsOf(id, map, bare = false) {
+  const look = lookOf(map.atmosphere),
     lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false }),
-    L = fieldLayout(map);
-  const tris = gather(lvl.group, { skip: (o) => o.userData.swing || o.isInstancedMesh }),
-    tree = buildTree(tris.P);
-  const share = (a) => {
-    const s = new a.constructor(new SharedArrayBuffer(a.byteLength));
-    s.set(a);
-    return s;
-  };
-  const S = map.cell,
-    grid = share(
-      Int8Array.from(
-        { length: map.w * map.h },
-        (_, i) => ({ wall: 0, floor: 2, door: 2, secret: 2, water: 3 })[map.kind(i % map.w, Math.floor(i / map.w))] ?? 1,
-      ),
-    ),
-    height = share(Float32Array.from({ length: map.w * map.h }, (_, i) => map.floor(i % map.w, Math.floor(i / map.w))));
-  const col = (c) => {
-    const k = new THREE.Color(c);
-    return [k.r, k.g, k.b];
-  };
+    col = (c) => {
+      const k = new THREE.Color(c);
+      return [k.r, k.g, k.b];
+    };
+  const pods = new Set();
+  if (bare) for (const v of lvl.podViews.values()) v.group.traverse((o) => pods.add(o));
   const hung = new Set(lvl.swing?.lamps.map((l) => l.light) ?? []),
     lamps = lvl.lights
       .filter((l) => l.userData.flicker !== 'pod' && !l.userData.live)
@@ -102,21 +65,59 @@ async function main() {
       });
   for (const l of pictureLamps(WORKS[id].pictures)) lamps.push({ ...l, i: l.i * SWING.power, hung: false });
   const sl = Math.hypot(...look.sun[2]);
+  return {
+    L: fieldLayout(map),
+    S: map.cell,
+    w: map.w,
+    h: map.h,
+    tris: gather(lvl.group, { skip: (o) => o.userData.swing || o.isInstancedMesh || pods.has(o) }),
+    grid: Int8Array.from(
+      { length: map.w * map.h },
+      (_, i) => ({ wall: 0, floor: 2, door: 2, secret: 2, water: 3 })[map.kind(i % map.w, Math.floor(i / map.w))] ?? 1,
+    ),
+    height: Float32Array.from({ length: map.w * map.h }, (_, i) => map.floor(i % map.w, Math.floor(i / map.w))),
+    lamps: lamps.map((l) => ({ ...l, box: l.hung ? roomBox(map, l.p[0], l.p[2]) : null })),
+    windows: windowsOf(map),
+    beam: WORKS[id].sun,
+    sky: [col(look.hemi[0]), col(look.hemi[1])].map((c) => c.map((v, k) => (v * look.hemi[2] * 0.84 * AIR.sky[k]) / Math.PI)),
+    sun: { dir: look.sun[2].map((v) => v / sl), c: col(look.sun[0]).map((v) => v * look.sun[1] * 0.88 * AIR.sun) },
+  };
+}
+
+async function main() {
+  const id = process.argv[2],
+    quick = process.argv.includes('--quick'),
+    jobs = Number(process.argv.find((a) => a.startsWith('--jobs='))?.slice(7) ?? 8),
+    t0 = Date.now();
+  if (!WORKS[id]) throw new Error('no set pieces (and so no windows) for ' + id);
+  try {
+    os.setPriority(19);
+  } catch {
+    /* (not allowed: it runs at the ordinary priority) */
+  }
+  const map = loadMapFile(`maps/${id}.json`),
+    { tris, L, lamps, windows, beam, sky, sun, S, ...cells } = inputsOf(id, map),
+    tree = buildTree(tris.P);
+  const share = (a) => {
+    const s = new a.constructor(new SharedArrayBuffer(a.byteLength));
+    s.set(a);
+    return s;
+  };
   const shared = {
     id,
     L,
     S,
     w: map.w,
     h: map.h,
-    grid,
-    height,
+    grid: share(cells.grid),
+    height: share(cells.height),
     tris: Object.fromEntries(['N', 'A', 'E'].map((k) => [k, share(tris[k])])),
     tree: Object.fromEntries(Object.entries(tree).map(([k, v]) => [k, share(v)])),
-    lamps: lamps.map((l) => ({ ...l, box: l.hung ? roomBox(map, l.p[0], l.p[2]) : null })),
-    windows: windowsOf(map),
-    beam: WORKS[id].sun,
-    sky: [col(look.hemi[0]), col(look.hemi[1])].map((c) => c.map((v, k) => (v * look.hemi[2] * 0.84 * AIR.sky[k]) / Math.PI)),
-    sun: { dir: look.sun[2].map((v) => v / sl), c: col(look.sun[0]).map((v) => v * look.sun[1] * 0.88 * AIR.sun) },
+    lamps,
+    windows,
+    beam,
+    sky,
+    sun,
     rays: quick ? 64 : 320,
     fine: quick ? 24 : 96,
     next: new Int32Array(new SharedArrayBuffer(4)),
@@ -125,7 +126,7 @@ async function main() {
     ok: new Uint8Array(new SharedArrayBuffer(L.nx * L.ny * L.nz)),
     floor: new Float32Array(new SharedArrayBuffer(L.fx * L.fz * 3 * 4)),
   };
-  console.log(`${id}: ${tris.N.length / 3} triangles, ${lamps.length} lamps, ${shared.windows.length} windows, ${jobs} workers`);
+  console.log(`${id}: ${tris.N.length / 3} triangles, ${lamps.length} lamps, ${windows.length} windows, ${jobs} workers`);
   const pass = (mode, last = false) => {
     Atomics.store(shared.next, 0, 0);
     return Promise.all(

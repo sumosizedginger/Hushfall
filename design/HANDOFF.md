@@ -10,6 +10,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
+- **Newest (2026-12-24, night): levels 1 and 2 are played and liked, their balance settled; what they taught is law (`design/LEVEL_REQUIREMENTS.md`, 42 rows with tests); level 3 is DRAWN, not built (`design/LEVEL_3_DESIGN.md`), and waits for the owner's judgement.** All of it is local: the owner said "No push", which stands over the line about pushing below.
 - **The public game is version 1.0.1** (`main`). Everything since is on branch `quay-bell`, which IS on GitHub as a backup. Push `quay-bell` freely; never push `main` without the owner's word, because the website publishes from it.
 - **Newest (the night of 2026-12-23): levels 1 and 2 load at once, on a phone line too (each level fetches only its own paintings), leak nothing, are dressed, and hits show (PT-104). NOT PLAYED.** Next: the owner plays both on Easy.
 - **The work is on level 2, Customs Hall (C1E1M02), since 2026-12-23 at the owner's word.** They played version 5 (PT-101) and approved a plan for more. Version 6 and Marrow Quay version 21 were PLAYED (PT-103): they love the pod and the fall. Its notes are fixed. Next: polish levels 1 and 2 (`design/POLISH.md`); level 3 waits, with `design/THE_TAKING.md`.

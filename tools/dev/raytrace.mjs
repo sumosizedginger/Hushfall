@@ -192,6 +192,7 @@ export function tracer({ T, order, box, node }) {
         if (v < 0 || u + v > 1) continue;
         const d = f * (e2x * qx + e2y * qy + e2z * qz);
         if (d > 0.004 && d < best) {
+          if (hit.skip?.has(order[i])) continue; // (triangles somebody asks us to look past: float-hunt.mjs)
           best = d;
           tri = order[i];
           if (any) {

@@ -24,7 +24,7 @@ export const TRIMS = Object.freeze({
   plinth: { h: 0.5, d: 0.09, tint: 0x7e7c78 },
   coping: { h: 0.24, d: 0.12, tint: 0x9a9690 },
   pilaster: { w: 0.52, d: 0.18, every: 3, minRun: 5, base: { w: 0.68, h: 0.38, d: 0.24 }, cap: { w: 0.68, h: 0.3, d: 0.24 }, tint: 0xc4bcb2, clear: 1.6 },
-  jamb: { w: 0.26, d: 0.12, lintel: 0.32 },
+  jamb: { w: 0.26, d: 0.135, lintel: 0.32 }, // (deeper than the cornice it runs into, or the two flicker)
   doorLamp: { w: 0.34, h: 0.12, d: 0.1, open: 0xffd08a, k: 0.9 },
   doorSpill: [
     [1.9, 1.4, 0.16],
@@ -216,7 +216,7 @@ export function faceFrame(S, cx, cz, dx, dz) {
  * `tex(name)` gives a texture, `wallTex(skin)` the
  * texture of a wall skin. `patch(material, kind)` (optional) gives the trims the level's surface treatment.
  */
-export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '#', busy = null, decor = null }) {
+export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '#', busy = null, decor = null, roofUp = () => 0 }) {
   const S = map.cell,
     H = map.ceiling,
     out = [],
@@ -485,7 +485,7 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   }
   if (!glow.empty) out.push(glow.mesh());
   {
-    const d = buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch, wallTop, busy, decor });
+    const d = buildDressing(map, { Q, faceFrame, kind, fl, ce, sector, panels, skinOf, clearOf, tex, patch, wallTop, busy, decor, roofUp });
     out.push(...d.meshes);
     stats.dressing = d.count;
   } // what people put on their walls (dressing.js)

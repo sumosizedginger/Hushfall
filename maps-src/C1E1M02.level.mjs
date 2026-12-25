@@ -282,7 +282,6 @@ E.secretRoom({
   rewards: ['v', 'r', 'H'],
   message: { speaker: 'INES', text: 'Seized goods, bricked up and never logged. Customs kept a few things for itself.' },
 }); // PT-081: a second secret of another kind, a cracked wall
-E.dropIn({ at: [33, 31], radius: 2.4, cells: E.around([33, 31], { n: 2, min: 5, max: 9 }), kind: 'g' }); // PT-081 (the 160 m walk with nothing awake: up the stair, along the gallery to the brass door): two Gaunts come over the balustrade
 E.bypass({ from: [20, 46], to: [24, 48] }); // PT-081: a servants' passage from the vestibule into the hall: the route walks 60 cells round
 // ---- end PT-081 ----
 
@@ -473,6 +472,7 @@ pod('gaunt', 34, 35, 3);
 pod('gaunt', 24, 46, 3);
 pod('gaunt', 45, 36, 3);
 pod('bellhand', 30, 31);
+for (const [x, z] of [[28, 29], [33, 32]]) pod('gaunt', x, z); // prettier-ignore
 pod('tollbearer', 41, 31);
 torn(36, 34);
 torn(45, 47);

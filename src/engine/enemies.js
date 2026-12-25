@@ -19,7 +19,23 @@ import { hurtPlayer, sightIn, strikePlayer } from './player.js';
 import { holdUpkeep } from './range.js';
 import { resonatorsHear, updateResonators } from './resonator.js';
 import { bellMotion, bellStep, updateSpikes } from './rootbell.js';
-import { blockedCircle, cellSolid, chaseStep, clamp, emit, flowPush, hasLOS, inFront, moveClear, rand, stepClear, stepToward, tryMove } from './simcore.js';
+import {
+  blockedCircle,
+  cellSolid,
+  chaseStep,
+  clamp,
+  emit,
+  flowPush,
+  footing,
+  hasLOS,
+  inFront,
+  moveClear,
+  overEdge,
+  rand,
+  stepClear,
+  stepToward,
+  tryMove,
+} from './simcore.js';
 import { sweepStep } from './sweep.js';
 import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
@@ -255,7 +271,7 @@ function moveAlong(w, e, def, dt, a, k) {
   const spd = def.speed * dt * fxSpeed(fxAt(w, e.x, e.z)) * moveMult(e) * k,
     sx = DM.sin(a) * spd,
     sz = DM.cos(a) * spd;
-  if (blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) return false;
+  if (blockedCircle(w, e.x + sx, e.z + sz, def.radius, e) || overEdge(w, e, e.x + sx, e.z + sz)) return false;
   e.x += sx;
   e.z += sz;
   e.y = groundAt(w, e.x, e.z, def.radius);
@@ -1098,7 +1114,7 @@ function updateEnemy(w, e, diff, dt) {
     az = tz;
   // ENEMY ACTIONS: its slot in the fan across the player's front (tactics.js), when the way there is clear
   const fp = sees && !def.ranged && ordinary(e) ? fanPoint(w, e) : null;
-  if (fp && stepClear(w, e.x, e.z, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
+  if (fp && stepClear(w, e.x, e.z, fp.x, fp.z) && !overEdge(w, e, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
     ax = fp.x;
     az = fp.z;
   } else if (!e.hold && def.speed > 0 && (!sees || !stepClear(w, e.x, e.z, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
@@ -1108,6 +1124,8 @@ function updateEnemy(w, e, diff, dt) {
       az = wp.z;
     }
   }
+  const foot = footing(w, e);
+  if (foot) [ax, az] = [foot.x, foot.z];
   let dy = DM.atan2(ax - e.x, az - e.z) - e.yaw;
   dy = DM.atan2(DM.sin(dy), DM.cos(dy));
   // a dash keeps its heading: that is what makes it dodgeable

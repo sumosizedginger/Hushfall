@@ -19,8 +19,9 @@ Never: a grab from behind, a grab with no way out, a last stand, waves. One per 
 | Where | The new thing | Why it is fun |
 |---|---|---|
 | C1E1M02 (built) | It takes you, and you fall into the next level | the lesson, with nothing at stake |
-| C1E1M03 Fishmarket Rows | A pod on the market's line that you may step under ON PURPOSE: it carries you over the stalls, you shoot down from it, and you choose where to drop | the trap is a ride for whoever has understood it |
-| C1E1M05 or M06 | Shut in too long, it leaves a mark: bronze on the back of your gun hand | they are getting somewhere |
+| C1E1M03 Fishmarket Rows | Nothing but the fall that begins it (decided 2026-12-24: level 2 ends with a pod that takes you, and a level must not use the last level's trick) | it stays an event |
+| C1E1M05 or M06 | A pod you may step under ON PURPOSE: it carries you over the place, you shoot down from it, and you choose where to drop | the trap is a ride for whoever has understood it |
+| The one after | Shut in too long, it leaves a mark: bronze on the back of your gun hand | they are getting somewhere |
 | C1E1M08, the Cantor | It calls the pods down on you in the fight; the heart you shoot falls on IT | the lesson turned against the boss |
 | Later episodes | The mark grows up the arm where you can see it; a bell's ring reaches you a little as it reaches them; a lamp burns it back | the story told on your own hands |
 | Campaign 2's end | The Root Bell takes you whole, and you get out the same way as on the first night | the first lesson is the last answer |

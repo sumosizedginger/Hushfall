@@ -3,7 +3,7 @@
  "id": "C1E1M01",
  "version": 23,
  "name": "Marrow Quay",
- "objective": "Reach the ferry",
+ "objective": "Reach the ferry: her gate is in the terminal, east side of the yard",
  "smash": true,
  "cellSize": 2,
  "ceilingHeight": 3.6,
@@ -1517,6 +1517,32 @@
    "do": [
     {
      "message": "bell-took"
+    }
+   ]
+  },
+  {
+   "id": "gate-shut",
+   "when": [
+    "not:key:brass",
+    "enter"
+   ],
+   "at": [
+    34,
+    17
+   ],
+   "radius": 1.8,
+   "do": [
+    {
+     "objective": "The ferry gate is locked: find the brass key in this hall"
+    }
+   ]
+  },
+  {
+   "id": "gate-key",
+   "when": "key:brass",
+   "do": [
+    {
+     "objective": "Brass key in hand: the gate is at the south end, the ferry behind it"
     }
    ]
   },

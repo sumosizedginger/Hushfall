@@ -811,6 +811,9 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-110 · The drawing of level 3 · APPROVED 2026-12-24 ("I think this is AWESOME! 1. Yes, I wanna play it, 2. all seem savage. 3. It's your story")
+Asked (their words): "I want all the lessons learned made into requirements going forward in levels", and yes to a drawing of level 3 before it is built. **To judge:** does it make you want to play it; is there a toy you do not care about; are people frozen in the ice right for Hushfall, or one step too far. **Unplayed, and said so:** the clock, wave, nets, moving fish and ice in the pictures are stand-ins. Levels 1 and 2 have small mends since they were last played (see `PRODUCTION_LOG.md`); their balance is the same within the noise of 90 robot runs (Customs Hall 77 / 94 / 104 damage, 72 / 94 / 111 before).
+
 ## PT-109 · The owner's play of PT-108, 2026-12-24 17:10 to 17:22, Easy: "this might be just about right!" · DECIDED, nothing to build
 Marrow Quay in 227 s, 46 damage, lowest health 54. Customs Hall in 375 s, 80 damage, lowest 62. Both dip to about 60, as agreed. "I think I like it the way it is." THE BALANCE OF LEVELS 1 AND 2 STAYS AS IT IS, Hard too (better players will judge it).
 1. On Big Bell Guy: "maybe I just needed to learn how to move on it, because that was WAY easy." 36 damage from him the play before, none in this one. That is learning, and it is what he is for. He stays as he is.

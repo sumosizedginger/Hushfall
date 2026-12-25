@@ -313,7 +313,8 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
       if (a <= 0) quad([P(l0, s * span, y0), P(l0, 0, y1), P(l0, 0, y1 + 0.16), P(l0, s * span, y0 + 0.16)], s > 0 === alongX, M.dark);
       if (b >= len) quad([P(l1, s * span, y0), P(l1, 0, y1), P(l1, 0, y1 + 0.16), P(l1, s * span, y0 + 0.16)], s > 0 !== alongX, M.dark);
     }
-  if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * half), s > 0 !== alongX, M.timber);
+  // (two fingers proud of the bricks: on the very same plane the two fought for every pixel, a strip of noise along the whole terminal)
+  if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);
   if (loft < R.y - 0.05) for (const [a, b] of parts) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], alongX, M.dark);
   if (R.open && loft < R.y - 0.05)
     // where the slates are gone the loft's boards are half gone too
@@ -906,6 +907,10 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       ...(W.taken ?? []).map((c) => c.join()),
       ...pictureCells(W.pictures, map.cell),
       ...pierCells(W.trim, W.pictures, map.cell),
+      // and the wall behind the shelves of lost things: no other shelf inside them
+      ...(W.trim?.lost ?? []).flatMap(({ at: [x, z], n }) =>
+        [-1.3, 0, 1.3].map((s) => [x - n[0] - n[1] * s, z - n[1] + n[0] * s].map((v) => Math.floor(v / map.cell)).join()),
+      ),
       // the wall behind a clock: no pipe or shelf across its face
       ...W.heroes
         .filter((H) => H.kind === 'clock')

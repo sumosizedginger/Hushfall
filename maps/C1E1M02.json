@@ -389,38 +389,6 @@
      "objective": "Every pod in here is opening. The shutter, east end: fight or run"
     }
    ]
-  },
-  {
-   "id": "amb-dropin-1",
-   "when": "enter",
-   "at": [33, 31],
-   "radius": 2.4,
-   "do": [
-    {
-     "sound": "creak"
-    },
-    {
-     "shake": 0.8
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [26, 31],
-      "group": "amb-dropin-1",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [40, 30],
-      "group": "amb-dropin-1",
-      "facing": "south",
-      "hunt": true
-     }
-    }
-   ]
   }
  ],
  "entities": [
@@ -1471,6 +1439,18 @@
    "kind": "pod",
    "at": [30, 31],
    "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [28, 29],
+   "hatch": "gaunt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [33, 32],
+   "hatch": "gaunt"
   },
   {
    "type": "prop",
