@@ -140,6 +140,7 @@ export class PodHeads {
 function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
   const g = new THREE.Group(),
     put = (geo, x, py, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
+      if (!dark) return; // (nobody in it: only the light)
       const m = new THREE.Mesh(geo, dark);
       m.position.set(x, py, z);
       m.scale.set(sx, sy, sz);
@@ -158,7 +159,7 @@ function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
   put(ball, 0.06, -0.4, 0.07, 0.55, 1.2, 0.4, -0.2); // the feet
   put(ball, -0.13, 0.02, 0.1, 0.32, 1.5, 0.4, 0.5); // an arm, the hand flat on the skin
   put(ball, -0.2, 0.14, 0.1, 0.42, 0.5, 0.35);
-  if (heads) heads.push({ ang, ...watching(g, dark, shared) });
+  if (heads && dark) heads.push({ ang, ...watching(g, dark, shared) });
   else if (hat) {
     put(ball, 0.02, 0.38, 0.1, 1.9, 0.18, 0.5, 0.12);
     put(ball, 0.02, 0.42, 0.09, 1.05, 0.7, 0.5, 0.12);
@@ -309,7 +310,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, bound ? 16 : amber ? 9 : 11), 0.45), skin));
   if (amber) amberParts(body, dark, glow, tex);
   else if (bound) boundParts(body, dark, glow);
-  else huskParts(body, dark, glow, (v.heads = []), shared);
+  else huskParts(body, dark, glow, (v.heads = []), shared, q.empty);
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
   const cords = [
@@ -529,8 +530,8 @@ function boundParts(body, dark, glow) {
 }
 
 /** three windows, and the sinews that hold it shut between them */
-function huskParts(body, dark, glow, heads, shared) {
-  const shadow = bas({ color: 0x07110f });
+function huskParts(body, dark, glow, heads, shared, empty) {
+  const shadow = empty ? null : bas({ color: 0x07110f });
   for (let i = 0; i < 3; i++) {
     body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads, shared));
     const a = i * 2.094 + 1.047,

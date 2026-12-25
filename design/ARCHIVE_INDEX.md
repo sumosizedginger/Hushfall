@@ -120,3 +120,6 @@ results are baked into the shipped maps, and nothing runs them (they are named o
 
 Restore one: copy it back to `tools/dev/`. Also removed from `src/` (no reference anywhere, by name): `loadLine` (ammoloads.js), `isLit` (beams.js),
 `MELEE_SLOT` (defs.js), `_wrap` / `_TAU` (reposition.js), `disposeAirViews` (airfx.js: the view frees the air views with the rest of the scene).
+
+## 2026-12-25
+`D:\Doom_archive\2026-12-25-film-rig\` the rig that filmed the promo videos (scenes, cutter, sound mixer, lettering; its README says how). For the clip of the week.

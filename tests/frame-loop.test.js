@@ -17,6 +17,7 @@ import { UI } from '../src/game/ui.js';
 import { captionFor, CaptionFeed } from '../src/game/captions.js';
 import { drawAutomap } from '../src/game/automap.js';
 import { TICK } from '../src/engine/defs.js';
+import { mapPods } from '../src/engine/pods.js';
 import { texProxy, stubRenderer, standInDom, canvasContext, runningAudio } from './stubs.js';
 import { ROOT } from './helpers.js';
 
@@ -246,4 +247,47 @@ test('THE STORY SCENES in the frame loop (PT-063, R13): every scene plays throug
       delete globalThis.innerHeight;
     }
   }
+});
+
+test('THE POD THAT CARRIES YOU in the frame loop: shut on its cable, open over the light it throws, round the player on the way, and torn when its heart is shot', () => {
+  const map = parseMap(readMap('maps', 'C1E1M05')),
+    seen = {};
+  const r = play(map, {
+    n: 60 * 9,
+    setup: (w) => {
+      w.enemies.length = 0;
+      w.pods = Object.fromEntries(mapPods(map).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: 9 }]));
+      Object.assign(w.player, { x: map.lift.at[0] - 3, z: map.lift.at[1], y: 16, weapon: 'scattergun', yaw: 0 });
+      if (!w.player.weapons.includes('scattergun')) w.player.weapons.push('scattergun');
+      w.player.ammo.shell = 9;
+    },
+    mid: (i, w, view) => {
+      const V = view.lift,
+        look = () => ({
+          shut: V.own.body.visible,
+          heart: V.heart.visible,
+          spot: V.spot.visible,
+          at: V.shell.position.clone(),
+          petals: V.own.petals.filter((q) => q.visible).length,
+        });
+      if (i === 30) ((seen.shut = look()), w.player.keys.push('iron'));
+      if (i === 150) ((seen.open = look()), Object.assign(w.player, { x: map.lift.at[0], z: map.lift.at[1] }));
+      if (i === 60 * 7) ((seen.up = look()), (seen.player = { ...w.player }), (w.player.pitch = 1.3));
+      if (i === 60 * 8) seen.cut = look();
+    },
+    input: (i) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: i > 60 * 7 + 5 && i < 60 * 7 + 9 }),
+  });
+  assert.deepEqual([seen.shut.shut, seen.shut.heart, seen.shut.petals], [true, false, 0], 'shut and dark');
+  assert.deepEqual([seen.open.shut, seen.open.heart, seen.open.spot, seen.open.petals], [false, true, true, 5], 'open, lit, and it says where to stand');
+  assert.ok(
+    seen.up.at.distanceTo(seen.player) < 6 && seen.up.at.y > 24 && !seen.up.spot,
+    'it goes with the player: ' + seen.up.at.toArray().map((v) => v.toFixed(1)),
+  );
+  assert.equal(seen.cut.heart, false, 'the heart is gone');
+  for (const type of ['lift_open', 'lift_shiver', 'lift_up', 'lift_cut'])
+    assert.ok(
+      r.events.some((e) => e.type === type),
+      type,
+    );
+  assert.ok(r.played.includes('lines_part'), 'and it can be heard');
 });

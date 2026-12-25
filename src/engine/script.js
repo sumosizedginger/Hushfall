@@ -3,6 +3,7 @@
 import { wakeEnemy, spawnEnemy, doorAtCell, emit } from './world.js';
 import { platformState } from './platforms.js';
 import { hpCondition } from './phases.js';
+import { LIFT_WHEN } from './lift.js';
 import { stepOutOfProp } from './simcore.js';
 
 const cellPos = (w, cx, cz) => ({ x: (cx + 0.5) * w.map.cell, z: (cz + 0.5) * w.map.cell });
@@ -195,6 +196,7 @@ export function conditionMet(w, t) {
       def = w.map.sectors.find((q) => q.id === id);
     return !!s && Math.abs(s.h - s.target) < 1e-6 && Math.abs(s.h - (pos === 'high' ? def.high : def.low)) < 1e-6;
   }
+  if (c.startsWith('lift:')) return !!LIFT_WHEN[c.slice(5)]?.(w.lift); // the pod that carries you (lift.js) opened, took them, let go
   if (c.startsWith('lamps:')) return Object.keys(w.hill?.lit ?? {}).length >= Number(c.slice(6)); // so many street lamps burn (hill.js)
   if (c.startsWith('rang:')) return !!w.bell?.[c.slice(5)]; // the great bell rang for this reason (podbell.js): taken, shot
   if (c.startsWith('did:')) return !!w.did?.[c.slice(4)] || !!w.switchState?.[c.slice(4)]?.used; // the training yard saw it (training.js), or a switch was thrown

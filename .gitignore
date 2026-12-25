@@ -17,6 +17,7 @@ review/**/*.jpg
 review/**/*.jpeg
 review/**/*.gif
 review/**/*.webp
+review/promo/
 review/codex-audit/
 review/visual/
 

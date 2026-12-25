@@ -6,7 +6,10 @@ import { Level } from '../tools/mapkit/builder.mjs';
 import { compile } from '../tools/mapkit/compile.mjs';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, drainEvents, spawnEnemy, step } from '../src/engine/world.js';
-import { LIFT, badLandings } from '../src/engine/lift.js';
+import { LIFT, LIFT_WHEN, badLandings } from '../src/engine/lift.js';
+import { loadMapFile } from '../src/engine/harness.js';
+import { mapPods } from '../src/engine/pods.js';
+import { floorAt } from '../src/engine/terrain.js';
 import { WICK } from '../src/engine/hill.js';
 import { worldValueErrors } from '../src/engine/save.js';
 import { hurtProp } from '../src/engine/smash.js';
@@ -174,6 +177,58 @@ test('at the end of its line it lets go by itself; its line leads over floors on
   assert.deepEqual(badLandings(w.map), []);
   w.map.lift = { ...LINE, path: LINE.path.map(([t, x, y, z]) => [t, x, y, z === 16 ? 10.6 : z]) };
   assert.ok(badLandings(w.map).length > 5, 'or this sees nothing');
+});
+
+test('Lamplighter Hill: whoever lets go, at any quarter of a second of the way, comes down on a floor, unhurt, and can walk on; nobody gets over the iron gate', () => {
+  const map = loadMapFile('maps/C1E1M05.json'),
+    L = map.lift;
+  assert.deepEqual(badLandings(map), []);
+  const all = Object.fromEntries(mapPods(map).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: 9 }]));
+  let rides = 0;
+  for (let cut = LIFT.heart + 0.1; cut <= L.end + 0.25; cut += 0.25, rides++) {
+    const w = world(map),
+      p = w.player,
+      at = `let go at ${cut.toFixed(2)} s`;
+    w.enemies.length = 0;
+    w.pods = JSON.parse(JSON.stringify(all));
+    Object.assign(p, { x: L.at[0], z: L.at[1], y: floorAt(w, ...L.at), pitch: 1.3, weapon: 'scattergun', hp: 100 });
+    p.keys.push('iron');
+    if (!p.weapons.includes('scattergun')) p.weapons.push('scattergun');
+    p.ammo.shell = 9;
+    run(w, 14, idle, (q) => q.lift?.t >= cut || q.lift?.cut !== undefined);
+    run(w, 0.05, { ...idle, fire: true });
+    run(w, 3);
+    assert.ok(w.lift.cut !== undefined && !p.air, at);
+    assert.equal(p.hp, 100, at);
+    const boots = [
+      [0, 0],
+      [0.4, 0],
+      [-0.4, 0],
+      [0, 0.4],
+      [0, -0.4],
+    ].map(([dx, dz]) => floorAt(w, p.x + dx, p.z + dz)); // prettier-ignore (on the lip of a roof, half a boot is enough)
+    assert.ok(boots.some((y) => Math.abs(p.y - y) < 0.55) && ['floor', 'outdoor'].includes(map.kind(Math.floor(p.x / 2), Math.floor(p.z / 2))), at);
+    assert.ok(p.z / 2 < 49, at + ': before the gate');
+    const far = Math.max(
+      ...[[0, 1], [0, -1], [1, 0], [-1, 0]].map((move) => {
+        const [x, z] = [p.x, p.z];
+        run(w, 0.6, { ...idle, move });
+        return Math.hypot(p.x - x, p.z - z);
+      }), // prettier-ignore
+    );
+    assert.ok(far > 2, `${at}: stuck, ${far.toFixed(1)} m`);
+  }
+  assert.ok(rides > 30, 'the whole line was ridden');
+});
+
+test('a heavy one bound to another floor does not keep it shut; what a trigger can ask of it', () => {
+  const v = world(line([POD(34, 11, { hatch: 'bulwark', waits: 'iron' })])); // (at the foot of the street, ten metres down)
+  under(v);
+  assert.equal(LIFT_WHEN.open(v.lift), false);
+  assert.ok(run(v, 0.5).some((q) => q.type === 'lift_open'));
+  assert.deepEqual(Object.values(LIFT_WHEN).map((f) => f(v.lift)), [true, false, false]); // prettier-ignore
+  run(v, 4);
+  assert.deepEqual(Object.values(LIFT_WHEN).map((f) => f(v.lift)), [true, true, false]); // prettier-ignore
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------- the street

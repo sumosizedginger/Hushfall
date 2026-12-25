@@ -9,9 +9,9 @@ Level 4 was under the ground, in the wet, in the dark. Level 5 is a hill in the 
 
 At the top stands a beacon nobody has lit since the bell came. Every dead street lamp on the way up can be lit with the flare gun you have carried since the first minute. Nobody makes you.
 
-## Two new rules, each a sentence (the owner says yes or no)
+## Two new rules, each a sentence
 1. **A monster that goes over an edge falls, and the landing hurts it.** Before, it was simply lower down in the next instant, unharmed. (The player still lands safely, as always.) Part of it: pods hang out over the drops, where the street lamps used to hang. Shot, whoever is inside falls and bursts on the stones. Left for the bell, they climb out at the top and come by the stair. *In the level, on trial: one line, `edges: true`, takes it out.*
-2. **A pod that hangs open will carry you up the hill, if you step under it on purpose; shoot its heart and it drops you where you are.** *Rules and tests only (`src/engine/lift.js`). It is NOT in the level and not drawn, and the level does not need it.*
+2. **A pod that hangs open will carry you up the hill, if you step under it on purpose; shoot its heart and it drops you where you are.** *The owner, 2026-12-25: "I like the idea of the ride on level 5". Built (PT-115): it hangs shut in the winch yard, at the foot of the last stair. When you hold the iron key and Big Bell Guy is down it lets itself down, opens, and throws a pool of light on the ground: stand in it for a second. It carries you for ten seconds over the last stair and over the roofs of the upper street, guns free. Shoot up into its heart and you drop where you are (every quarter of a second of the way is tested: solid ground, no harm); hold on and it lets go before the iron gate. The stair is still there, and walking past never triggers it. Rules `src/engine/lift.js`, picture `src/render/liftview.js`.*
 
 ## The shape: a horseshoe round a cut in the rock
 The road runs along the sea at the bottom (0 m). The way goes up the west side, across the north and down the east side to the south again, always climbing, round a ravine that is open to the road. From nearly everywhere you see where you were and where you are going, and nearly everything you fight stands at an edge of it.
@@ -64,7 +64,7 @@ The four oil casks at the top of Rope Street, and the **oil hoist** over the upp
 About 90, three in four of them in pods. Ten awake at old jobs. Tollbearers, Gaunts, Bellhands, two Sextons, two Big Bell Guys. No Gills, no Marksman: those were levels 3 and 4.
 
 ## Its light and its sound
-A red strip along the sea, stars above it, violet stone. The only warm light is the light you made. Its tune, The Lamplighter's Round, is written and NOT in the level: the owner hears it first (it grows out of the music box waltz they liked; the waltz plays until then).
+A red strip along the sea, stars above it, violet stone. The only warm light is the light you made. Its tune is The Lamplighter's Round, which grows out of the music box waltz the owner liked. They heard it first and said yes (2026-12-25).
 
 ## What building it taught (each one is a test now)
 - Three ways a creature stood still for ever: in a half circle under the wall you stood on, bouncing on the side of a stair, a Bellhand between two and three metres from you (`tests/edges.test.js`). The law of the safe spots found all three.

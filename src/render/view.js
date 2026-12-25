@@ -13,6 +13,7 @@ import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
 import { PLUG_EVENTS, PlugView } from './plugview.js';
 import { HillView } from './hillview.js';
+import { LiftView } from './liftview.js';
 import { makeDawn } from './works_hill.js';
 import {
   shotFeel,
@@ -386,6 +387,7 @@ export class GameView {
         )
       : null;
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
+    this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
     this.life = WORKS[map.id]?.life && this.smash ? new HarbourLife(scene, WORKS[map.id].life, () => this.rnd()) : null; // gulls, smoke
     this.casingQ = [];
@@ -799,7 +801,7 @@ export class GameView {
       else if (e.type === 'fell') this.landed(e);
       else if (e.type === 'pod_burst') burstPod(this, e);
       else if (heavyEvent(this, e)) continue;
-      else if (this.line?.event(e)) continue;
+      else if (this.line?.event(e) || this.lift?.event(e)) continue;
       else if (this.away) this.away.event(e);
       if (e.type === 'hurt') {
         const dir = Number.isFinite(e.fx) && Number.isFinite(e.fz),
@@ -2116,6 +2118,7 @@ export class GameView {
     this.sinking?.update(w, alpha);
     this.away?.update(w, alpha, dt);
     this.line?.update(w, alpha, dt);
+    this.lift?.update(w, alpha);
     this.life?.update(w.player, this.time, dt, this.calm?.reducedMotion);
     if (this.life?.cry) {
       this.decor?.said.push({ type: 'gull_cry', ...this.life.cry });
