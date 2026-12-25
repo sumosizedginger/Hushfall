@@ -3,6 +3,7 @@ import { Color } from 'three';
 import { LAW, litK } from '../engine/podbell.js';
 import { podFrom, podKey } from '../engine/pods.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
+import { greyAt } from './hillview.js';
 
 export const POD = { shake: 0.1, open: 0.26, fade: 2.2, ember: 0.16 };
 
@@ -72,6 +73,14 @@ export function poseHatchPod(v, s, t, id = 0, lit = 0) {
   if (v.halo) v.halo.k = lit > 0.02 ? 0.34 * lit * (0.85 + 0.15 * Math.sin(t * 17 + 1)) : 0;
   if (v.light) v.light.userData.base = 34 * q.glow * (1 + 2.2 * lit);
 }
+const ASH = new Color(0x2c2c30);
+/** the beacon burns: what still hangs goes out, shrinks and hangs still (engine/hill.js) */
+function wither(v, k) {
+  v.glow.color.lerp(ASH, k);
+  v.hang.rotation.set(0, 0, v.hang.rotation.z * (1 - k));
+  v.hang.scale.set(1 - 0.24 * k, 1 - 0.1 * k, 1 - 0.24 * k);
+  if (v.light) v.light.userData.base *= 1 - k;
+}
 /** a pod that was torn open long before the player came */
 export const TORN = { stir: -99, due: -99, open: -99, out: 0 };
 
@@ -82,13 +91,15 @@ export function updatePods(view, w, t) {
   if (w.kept) keptPod(view, w);
   let i = 0;
   for (const [k, v] of views) {
-    const s = v.torn ? TORN : w.pods?.[k],
+    const own = v.torn ? TORN : w.pods?.[k],
+      s = own?.grey ? undefined : own, // (gone grey on its stalk: it never opened)
       p = w.player;
     const g = v.group.position,
       at = { x: g.x, y: g.y + v.lightAt, z: g.z, sealed: v.look === 'heavy' };
     poseHatchPod(v, s, t, i++ * 1.7, s || v.torn ? (s && s.open === null ? litK(w, at) : 0) : litK(w, at));
+    if (own?.grey) wither(v, greyAt(w, g.x, g.z));
     // whoever is in there knows where you are
-    if (v.heads && !(s?.open != null) && near(v)) watch(v, p, view.dt ?? 1 / 60);
+    if (v.heads && !(own?.open != null) && near(v)) watch(v, p, view.dt ?? 1 / 60);
   }
   view.lvl.podHeads?.update((v) => near(v, 18));
   view.lvl.podHalos?.update();
@@ -127,7 +138,7 @@ function keptPod(view, w) {
 /** the moment it splits: wet chips out of it (`view` is the GameView) */
 export function burstPod(view, e) {
   const S = view.map.cell,
-    v = view.lvl.podViews.get(podKey(e.x / S, e.z / S));
+    v = view.lvl.podViews.get(e.key ?? podKey(e.x / S, e.z / S));
   if (!v) return;
   const y = v.group.position.y + v.lightAt,
     c = SKIN[v.look];

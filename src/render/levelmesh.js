@@ -30,7 +30,7 @@ import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
 import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
-import { mapPods, podFrom, podKey } from '../engine/pods.js';
+import { mapPods, OUT, podFrom, podKey } from '../engine/pods.js';
 import { LAW } from '../engine/podbell.js';
 import { makeHatchPod, podCords, PodHalos, PodHeads, podLight } from './podmodels.js';
 import { gateAt } from './passage.js';
@@ -55,6 +55,7 @@ import {
   quaySacks,
   quayStall,
 } from './props_quay.js';
+import { hillGrave } from './props_hill.js';
 import { skylinePlan, makeSkylinePiece } from './skyline.js';
 import {
   makeCrate,
@@ -407,6 +408,10 @@ export function* levelSteps(map, tex, opts = {}) {
     switchViews = new Map(),
     exitViews = new Map();
   const T = (name) => tex[name] ?? tex.wall_bulkhead_a;
+  // a hill's faces: { tex, tint, from (metres), fronts: { rects (cells), tex, tint } }
+  const evenOf = WORKS[map.id]?.even,
+    hillOf = WORKS[map.id]?.cliff,
+    cliffOf = hillOf && { ...hillOf, front: (x, z) => hillOf.fronts.rects.some(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d) };
   const hasCeil = (k) => k === 'floor' || k === 'door' || k === 'secret';
   const fl = (cx, cz) => map.floor(cx, cz),
     ce = (cx, cz) => map.ceilingAt(cx, cz);
@@ -442,6 +447,7 @@ export function* levelSteps(map, tex, opts = {}) {
       if (k === 'wall') continue;
       t = Math.max(t, hasCeil(k) ? ce(nx, nz) : fl(nx, nz) + H);
     }
+    if (evenOf?.some(([a, b, c, d]) => cx >= a && cx <= c && cz >= b && cz <= d)) return t; // (something stands on it)
     return t === -Infinity ? t : t + wallRaise(map, cx, cz, hasCeil, fl); // an outdoor street wall steps against the sky (walltops.js)
   };
 
@@ -575,7 +581,9 @@ export function* levelSteps(map, tex, opts = {}) {
         if (nk === 'wall' || si >= 0) continue;
         const nsi = sectorOf(nx, nz),
           lowN = nsi >= 0 ? map.sectors[nsi].low : fl(nx, nz);
-        if (y > lowN + 1e-6) face(bucket(risers, fs), S, cx, cz, dx, dz, lowN, y);
+        // (a hill's faces wear stone: `cliff` in its WORKS table; on its low houses, their own fronts)
+        const own = cliffOf && y - lowN >= cliffOf.from;
+        if (y > lowN + 1e-6) face(bucket(risers, own ? (cliffOf.front(cx, cz) ? 'cliff:1' : 'cliff:0') : fs), S, cx, cz, dx, dz, lowN, y);
       }
       const fx = map.fx(cx, cz);
       if (fx === 's') {
@@ -660,7 +668,7 @@ export function* levelSteps(map, tex, opts = {}) {
   yield;
   for (const [c, q] of walls) {
     yield;
-    mk(q, T(WALL_SKINS[c]));
+    mk(q, T(WALL_SKINS[c]), ...(hillOf?.walls[c] ? [hillOf.walls[c]] : []));
   }
   const wetSky = wetColours(map.atmosphere?.sky ?? 'dusk'); // what a puddle holds
   yield;
@@ -707,6 +715,11 @@ export function* levelSteps(map, tex, opts = {}) {
   }
   yield;
   for (const [c, q] of risers) {
+    if (c.startsWith('cliff:')) {
+      const F = c === 'cliff:1' ? cliffOf.fronts : cliffOf;
+      mk(q, T(F.tex), F.tint, 0x080a0c, group, 'riser');
+      continue;
+    }
     const [t] = skinTex(c);
     mk(q, t, 0x9aa0a8, 0x080a0c, group, 'riser');
   }
@@ -999,9 +1012,14 @@ export function* levelSteps(map, tex, opts = {}) {
       if (p.hatch || p.torn) {
         // one that opens (podmodels.js): it moves, so it stays out of the merged dressing
         const q = podFrom(map, p),
-          v = makeHatchPod(q, tex.pod_organic_a, { up: q.open ? 0 : roofUp(p.x, p.z) + q.cord, dir: p.stalk, mats: podMats, shared: true });
+          v = makeHatchPod(q, tex.pod_organic_a, {
+            up: q.open ? 0 : roofUp(p.x, p.z) + q.cord,
+            dir: q.out ? OUT[q.out][2] : p.stalk,
+            mats: podMats,
+            shared: true,
+          });
         v.torn = !!p.torn;
-        v.group.position.set(p.x, q.look === 'sacs' ? q.floor : q.top, p.z);
+        v.group.position.set(q.x, q.look === 'sacs' ? q.floor : q.top, q.z);
         podViews.set(podKey(p.x / S, p.z / S), v);
         group.add(v.group);
         v.still.position.copy(v.group.position);
@@ -1057,6 +1075,13 @@ export function* levelSteps(map, tex, opts = {}) {
       r.light.position.set(p.x, cy - 0.9, p.z);
       group.add(r.light);
       lights.push(r.light);
+    } else if (p.kind === 'lamppost' && p.out) {
+      m = quayLampPost(0x1c1e2a); // a dead one: what lights it is a flare (hillview.js)
+      m.position.set(p.x, fy, p.z);
+    } else if (p.kind === 'headstone') {
+      m = hillGrave(nth);
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'lamppost') {
       const r = makeLampPost(p.tint ?? null, works ? quayLampPost : null);
       flame(r, 'lamppost:' + (nth - 1));
@@ -1247,7 +1272,7 @@ export function* levelSteps(map, tex, opts = {}) {
       m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0), arm: signArm(map, sc) });
     else if (sc.kind === 'town') m = makeTown(tex, sc);
     else if (sc.kind === 'lighthouse') {
-      m = makeLighthouse();
+      m = makeLighthouse(sc.dark);
       beacon = m.userData.beacon;
     } else if (sc.kind === 'arch') m = makeGateArch();
     else if (sc.kind === 'spire') m = makeSpire();
@@ -1316,7 +1341,7 @@ export function* levelSteps(map, tex, opts = {}) {
   if (tally) group.add(tally.group);
   // a skyline for a map that has open sky and little scenery of its own: large dark shapes outside the grid (design/VISUAL_AWE_PLAN.md A6)
   yield;
-  const skyline = skylinePlan(map);
+  const skyline = WORKS[map.id]?.skyline ?? skylinePlan(map);
   yield;
   for (const p of skyline) dressing.add(makeSkylinePiece(p));
   yield* mergeSteps(dressing);

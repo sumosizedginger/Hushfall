@@ -1116,6 +1116,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
+      } else if (wn.startsWith('lamps:')) {
+        if (!(Number(wn.slice(6)) >= 1 && Number(wn.slice(6)) <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);
       } else if (wn.startsWith('rang:')) {
         if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
       } else if (wn.startsWith('time:')) {

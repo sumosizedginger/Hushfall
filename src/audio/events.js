@@ -554,6 +554,28 @@ export function soundsForEvent(e) {
       return [{ id: 'pod_burst', pos: at(e) }, ...(e.look === 'heavy' ? [{ id: 'bell_strike', pos: at(e) }] : [])];
     case 'kept_rise':
       return [{ id: 'kept_rise' }]; // your own body is out: heard centred, it is about you
+    // the hill (level 5): a street lamp takes, and a moment later somebody far below answers it, each a step higher than the one before
+    case 'lamp_lit':
+      return [
+        { id: 'lamp_catch', pos: at(e) },
+        { id: 'far_window', delay: 1.1, n: e.n },
+      ];
+    case 'beacon_lit':
+      return [{ id: 'beacon_roar', lamps: e.lamps }];
+    // the pod that carries you up it (engine/lift.js)
+    case 'lift_open':
+      return [{ id: 'pod_burst', pos: at(e) }];
+    case 'lift_shiver':
+      return [{ id: 'pod_stir', pos: at(e) }];
+    case 'lift_up':
+      return [{ id: 'pod_stir', gain: 1 }, { id: 'pod_hurl', gain: 0.5 }]; // prettier-ignore
+    case 'lift_cut':
+      return [{ id: 'lines_part', gain: 0.9 }];
+    case 'fell':
+      return [
+        { id: 'body_land', pos: at(e), k: Math.min(1, e.h / 12), big: !!e.big },
+        ...(e.killed && BELL_DROP.joint[e.kind]?.[2] !== 'silent' ? [{ id: 'bell_drop', pos: at(e), delay: 0.12, kind: e.kind }] : []),
+      ];
     case 'kept_fell':
       return [{ id: 'kept_fell', pos: at(e) }];
     case 'enemy_died':

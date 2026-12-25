@@ -376,9 +376,13 @@ export function overEdge(w, e, x, z) {
  * down and round by the stairs once more. Where to put its feet first: the middle of the cell that carries it; null when it stands well, or the player is down there
  */
 export function footing(w, e) {
-  const low = w.player.y < e.y - STEP;
-  if (!w.map.smash || w.map.flat || (low && !w.map.edges) || floorAt(w, e.x, e.z) >= e.y - (low ? EDGE.min : STEP) - 1e-6) return null;
-  const S = w.map.cell;
+  const low = w.player.y < e.y - STEP,
+    S = w.map.cell;
+  if (!w.map.smash || w.map.flat || (low && !w.map.edges)) return null;
+  const hangs = e.y - floorAt(w, e.x, e.z);
+  // (stepping off the side of a stair, his shoulder still on it: clear of it first, or the next step of the stair lifts him back up, for ever)
+  if (low && hangs > STEP + 1e-6 && hangs <= EDGE.min + 1e-6) return { x: (Math.floor(e.x / S) + 0.5) * S, z: (Math.floor(e.z / S) + 0.5) * S };
+  if (hangs <= (low ? EDGE.min : STEP) + 1e-6) return null;
   let best = null,
     near = Infinity;
   for (const dx of [-1, 0, 1])

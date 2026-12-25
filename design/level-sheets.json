@@ -2,50 +2,197 @@
   "about": "What a level cannot say about itself (tools/dev/level-laws.mjs checks each line against the map). questions: what every fight of five or more is about, { at: a cell of its room, trick: a name from TRICKS, ask: the choice in the player's words }. forward: the creature the level before did not have. high: the place you may climb or leave. signature: the field of the map file that no other level has. excused: { row: why }, toy rows only.",
   "C1E1M01": {
     "questions": [
-      { "at": [18, 16], "trick": "cargo", "ask": "Cut the crane's load now, or wait till more of them stand under it?" },
-      { "at": [22, 6], "trick": "bones", "ask": "You have just taken the gun: shoot, or let them come and bring the whale down on all of them?" },
-      { "at": [36, 15], "trick": "windows", "ask": "Clear the hall through its windows from outside, or go in and have them behind you?" }
+      {
+        "at": [18, 16],
+        "trick": "cargo",
+        "ask": "Cut the crane's load now, or wait till more of them stand under it?"
+      },
+      {
+        "at": [22, 6],
+        "trick": "bones",
+        "ask": "You have just taken the gun: shoot, or let them come and bring the whale down on all of them?"
+      },
+      {
+        "at": [36, 15],
+        "trick": "windows",
+        "ask": "Clear the hall through its windows from outside, or go in and have them behind you?"
+      }
     ],
-    "high": { "at": [32, 13] },
-    "signature": { "field": "castoff", "what": "The ferry steams off with you on her, and the bell throws one last crowd at the deck." },
-    "excused": { "11": "It is the first level: everybody in it is new." }
+    "high": {
+      "at": [32, 13]
+    },
+    "signature": {
+      "field": "castoff",
+      "what": "The ferry steams off with you on her, and the bell throws one last crowd at the deck."
+    },
+    "excused": {
+      "11": "It is the first level: everybody in it is new."
+    }
   },
   "C1E1M02": {
     "questions": [
-      { "at": [7, 42], "trick": "cargo", "ask": "The crane you know already, on the quay: a warm-up, and the smallest fight of the level." },
-      { "at": [8, 31], "trick": "casks", "ask": "Cut the rope now, or hold the shot until they are in the lane?" },
-      { "at": [35, 39], "trick": "heavy", "ask": "He runs where you stand: which wall, or which of his friends, do you put behind you?" },
-      { "at": [35, 23], "trick": "stack", "ask": "Spend the racking on the ones you see, or keep it for whoever comes out between the rows?" },
-      { "at": [52, 14], "trick": "strung", "ask": "The key opens all ten: stay and fight, or run for the shutter?" }
+      {
+        "at": [7, 42],
+        "trick": "cargo",
+        "ask": "The crane you know already, on the quay: a warm-up, and the smallest fight of the level."
+      },
+      {
+        "at": [8, 31],
+        "trick": "casks",
+        "ask": "Cut the rope now, or hold the shot until they are in the lane?"
+      },
+      {
+        "at": [35, 39],
+        "trick": "heavy",
+        "ask": "He runs where you stand: which wall, or which of his friends, do you put behind you?"
+      },
+      {
+        "at": [35, 23],
+        "trick": "stack",
+        "ask": "Spend the racking on the ones you see, or keep it for whoever comes out between the rows?"
+      },
+      {
+        "at": [52, 14],
+        "trick": "strung",
+        "ask": "The key opens all ten: stay and fight, or run for the shutter?"
+      }
     ],
     "forward": "bulwark",
-    "high": { "at": [48, 39] },
-    "signature": { "field": "freight", "what": "The way out is a pod that takes you: shoot the flower over your head before it shuts." }
+    "high": {
+      "at": [48, 39]
+    },
+    "signature": {
+      "field": "freight",
+      "what": "The way out is a pod that takes you: shoot the flower over your head before it shuts."
+    }
   },
   "C1E1M03": {
     "questions": [
-      { "at": [21, 26], "trick": "net", "ask": "One rope and the net has them: now, or when more of them stand under it?" },
-      { "at": [31, 25], "trick": "sluice", "ask": "Call them into the gutter and bring the sea, or keep the forty seconds for the way back?" },
-      { "at": [28, 9], "trick": "fish", "ask": "Walk with the side of fish that hides you, or stop for the Bellhand and lose it?" },
-      { "at": [41, 24], "trick": "ice", "ask": "Two of his shots and your ice is gone: which stack next, and what is in it?" },
-      { "at": [23, 41], "trick": "racks", "ask": "They keep still while you look at them, and there is one on each side of you: which one do you watch?" },
-      { "at": [58, 24], "trick": "clock", "ask": "Hold out until the hand falls, ring the little bell for the door now, or bring the clock down on them?" }
+      {
+        "at": [21, 26],
+        "trick": "net",
+        "ask": "One rope and the net has them: now, or when more of them stand under it?"
+      },
+      {
+        "at": [31, 25],
+        "trick": "sluice",
+        "ask": "Call them into the gutter and bring the sea, or keep the forty seconds for the way back?"
+      },
+      {
+        "at": [28, 9],
+        "trick": "fish",
+        "ask": "Walk with the side of fish that hides you, or stop for the Bellhand and lose it?"
+      },
+      {
+        "at": [41, 24],
+        "trick": "ice",
+        "ask": "Two of his shots and your ice is gone: which stack next, and what is in it?"
+      },
+      {
+        "at": [23, 41],
+        "trick": "racks",
+        "ask": "They keep still while you look at them, and there is one on each side of you: which one do you watch?"
+      },
+      {
+        "at": [58, 24],
+        "trick": "clock",
+        "ask": "Hold out until the hand falls, ring the little bell for the door now, or bring the clock down on them?"
+      }
     ],
     "forward": "marksman",
-    "high": { "at": [52, 8] },
+    "high": {
+      "at": [52, 8]
+    },
     "signature": {
       "field": "market",
       "what": "The market is a machine that still runs: nets, moving fish, a sluice, and a clock whose falling hand makes the bell toll and opens the last door."
     }
   },
   "C1E1M04": {
-    "rooms": [[3, 10, 14, 27], [15, 19, 24, 22], [25, 12, 50, 28], [51, 19, 55, 21], [25, 29, 50, 32], [51, 30, 62, 31], [54, 10, 73, 29], [43, 9, 61, 10], [31, 4, 42, 10]],
+    "rooms": [
+      [3, 10, 14, 27],
+      [15, 19, 24, 22],
+      [25, 12, 50, 28],
+      [51, 19, 55, 21],
+      [25, 29, 50, 32],
+      [51, 30, 62, 31],
+      [54, 10, 73, 29],
+      [43, 9, 61, 10],
+      [31, 4, 42, 10]
+    ],
     "questions": [
-      { "at": [32, 20], "trick": "water", "ask": "One shot takes everybody who stands in the same water: now, or when more of them have waded in?" },
-      { "at": [62, 23], "trick": "plug", "ask": "What waits under the black water comes up as it goes down: pull the hook now, or first clear what hangs over it?" }
+      {
+        "at": [32, 20],
+        "trick": "water",
+        "ask": "One shot takes everybody who stands in the same water: now, or when more of them have waded in?"
+      },
+      {
+        "at": [62, 23],
+        "trick": "plug",
+        "ask": "What waits under the black water comes up as it goes down: pull the hook now, or first clear what hangs over it?"
+      }
     ],
     "forward": "gill",
-    "high": { "at": [31, 31] },
-    "signature": { "field": "tide.plug", "what": "The water of the whole level hangs on one red hook. Pull it and the cellars drain: the way out was under it, and so were they." }
+    "high": {
+      "at": [31, 31]
+    },
+    "signature": {
+      "field": "tide.plug",
+      "what": "The water of the whole level hangs on one red hook. Pull it and the cellars drain: the way out was under it, and so were they."
+    }
+  },
+  "C1E1M05": {
+    "rooms": [
+      [5, 57, 35, 65],
+      [5, 36, 21, 56],
+      [9, 23, 14, 35],
+      [15, 26, 21, 35],
+      [5, 8, 27, 25],
+      [28, 6, 46, 23],
+      [37, 24, 40, 35],
+      [37, 33, 50, 48],
+      [37, 50, 45, 58],
+      [36, 59, 51, 65]
+    ],
+    "questions": [
+      {
+        "at": [12, 52],
+        "trick": "lip",
+        "ask": "They hang out over the road: shoot them down one by one, or let them climb out and meet them all on the one stair?"
+      },
+      {
+        "at": [13, 33],
+        "trick": "casks",
+        "ask": "One rope holds the oil: cut it now for the few in the street, or keep it for whoever comes up behind you?"
+      },
+      {
+        "at": [12, 17],
+        "trick": "raise",
+        "ask": "Two sextons behind two crypts put back whatever you put down: go in after them, or send the dead over the edge, where they cannot reach?"
+      },
+      {
+        "at": [36, 16],
+        "trick": "heavy",
+        "ask": "He runs where you stand, and the yard ends in a cliff: how near to the edge dare you wait?"
+      },
+      {
+        "at": [44, 41],
+        "trick": "nests",
+        "ask": "Bellhands on three roofs: up there with them, hook them down, or keep to the walls?"
+      },
+      {
+        "at": [43, 62],
+        "trick": "beacon",
+        "ask": "Lit, the beacon stills every pod on the hill: the fire first, or him who comes down the steps?"
+      }
+    ],
+    "forward": "sexton",
+    "high": {
+      "at": [18, 30]
+    },
+    "signature": {
+      "field": "hill",
+      "what": "Nine dead street lamps you can light with a flare: far off, somebody answers each with a window, and the beacon at the top stills every pod that still hangs."
+    }
   }
 }

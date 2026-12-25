@@ -11,6 +11,7 @@ import { pierCells, trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { MARKET, marketPieces } from './works_market.js';
 import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
+import { HILL, hillPieces } from './works_hill.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
 const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2] };
@@ -18,6 +19,7 @@ export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M03: MARKET, // (works_market.js)
   C1E1M04: CHANDLERY, // (works_chandlery.js)
+  C1E1M05: HILL, // (works_hill.js)
   C1E1M01: {
     // [the wall's cell, the way into the room, which light]
     windows: [
@@ -823,6 +825,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
   if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
   if (W === MARKET) marketPieces(W, map, still, T);
   if (W === CHANDLERY) chandleryPieces(W, map, still, T);
+  if (W === HILL) hillPieces(W, map, still, T);
   yield;
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {

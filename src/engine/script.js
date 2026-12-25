@@ -195,6 +195,7 @@ export function conditionMet(w, t) {
       def = w.map.sectors.find((q) => q.id === id);
     return !!s && Math.abs(s.h - s.target) < 1e-6 && Math.abs(s.h - (pos === 'high' ? def.high : def.low)) < 1e-6;
   }
+  if (c.startsWith('lamps:')) return Object.keys(w.hill?.lit ?? {}).length >= Number(c.slice(6)); // so many street lamps burn (hill.js)
   if (c.startsWith('rang:')) return !!w.bell?.[c.slice(5)]; // the great bell rang for this reason (podbell.js): taken, shot
   if (c.startsWith('did:')) return !!w.did?.[c.slice(4)] || !!w.switchState?.[c.slice(4)]?.used; // the training yard saw it (training.js), or a switch was thrown
   if (c === 'lamp:on') return !!w.player.lamp?.on; // the hand lantern is lit

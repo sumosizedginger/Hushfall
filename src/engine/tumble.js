@@ -21,6 +21,7 @@ export const EDGE = Object.freeze({
   far: { melee: 2.3, gun: 1.25, blast: 1.6 }, // times the push of the weapon
   under: { r: 1.5, dmg: 90 }, // who stands where a heavy one lands
   raise: 2, // metres up or down that a Sexton can reach
+  lost: 24, // seconds somebody goes on looking for you (8 elsewhere): the way up to you is long here
 });
 
 /** what a landing costs somebody who fell `h` metres and began with `life` */
@@ -32,6 +33,13 @@ export function lose(e) {
     v = e.shv ?? (C ? { vx: DM.sin(e.yaw) * C.speed * 0.6, vz: DM.cos(e.yaw) * C.speed * 0.6 } : { vx: 0, vz: 0 });
   e.tum = { vy: 0, vx: v.vx, vz: v.vz, top: e.y };
   delete e.shv;
+}
+
+/** he is in the air at height `y`, over whatever is down there */
+export function dropFrom(e, y) {
+  if (y <= e.y) return;
+  e.y = y;
+  e.tum = { vy: 0, vx: 0, vz: 0, top: y };
 }
 
 /** a blow moves him (dx, dz) metres: at once as everywhere, or on a map with edges as a slide, and further */
@@ -68,7 +76,16 @@ function land(w, e, def, h) {
   for (const k of ['attackT', 'chargeT', 'lungeT', 'pulseT', 'channelT']) if (e[k] != null) e[k] = -1;
   if (alive) damageEnemy(w, e, fallHurt(h, e.heavy ?? def.hp), { splash: true, by: { weapon: null } });
   if (alive && e.state !== 'dead') e.stunT = Math.max(e.stunT || 0, EDGE.stun);
-  emit(w, 'fell', { id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, h: Math.round(h * 10) / 10, ...(alive && e.state === 'dead' ? { killed: true } : {}) });
+  emit(w, 'fell', {
+    id: e.id,
+    kind: e.kind,
+    x: e.x,
+    y: e.y,
+    z: e.z,
+    h: Math.round(h * 10) / 10,
+    ...(def.radius < 0.6 ? {} : { big: true }),
+    ...(alive && e.state === 'dead' ? { killed: true } : {}),
+  });
   if (def.radius < 0.6) return;
   for (const o of w.enemies)
     if (o !== e && o.state !== 'dead' && Math.abs(o.y - e.y) < 1.5 && Math.hypot(o.x - e.x, o.z - e.z) < EDGE.under.r + ENEMIES[o.kind].radius)

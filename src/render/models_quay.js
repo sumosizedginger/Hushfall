@@ -267,7 +267,7 @@ export function townPlan({ w = 80, rows = 4, seed = 1, rise = 5 } = {}) {
 }
 /** a hill of houses, facing +z, `rise` metres a terrace */
 export function makeTown(tex, opts = {}) {
-  const { w = 80, rows = 4, seed = 1, rise = 5 } = opts,
+  const { w = 80, rows = 4, seed = 1, rise = 5, dark = false } = opts, // (`dark`: nobody is at home, or nobody says so)
     g = new THREE.Group(),
     skins = [
       lam({ map: tex.brick_warm_a, color: 0xc8b8b0 }),
@@ -296,7 +296,7 @@ export function makeTown(tex, opts = {}) {
       floors = Math.floor(b.h / 2.6);
     for (let f = 0; f < floors; f++)
       for (let c = 0; c < cols; c++)
-        put(g, new THREE.BoxGeometry(0.8, 1.15, 0.12), r() < 0.3 ? lit : pane, b.x + (c - (cols - 1) / 2) * 2, b.y + 1.5 + f * 2.6, b.z + b.d / 2 + 0.02);
+        put(g, new THREE.BoxGeometry(0.8, 1.15, 0.12), r() < 0.3 && !dark ? lit : pane, b.x + (c - (cols - 1) / 2) * 2, b.y + 1.5 + f * 2.6, b.z + b.d / 2 + 0.02);
   }
   return g;
 }
@@ -305,12 +305,12 @@ export function makeTown(tex, opts = {}) {
  * the lighthouse on its rock, 27 m, its lamp lit; `userData.beacon` is the part the view turns (two shafts of light). Its colours take no fog: a
  * light is what fog cannot hide, and the tower is painted as dark as the distance would have made it.
  */
-export function makeLighthouse() {
+export function makeLighthouse(dark = false) {
   const g = new THREE.Group(),
     stone = bas({ color: 0x4a3a58, fog: false }),
     band = bas({ color: 0x6e4a58, fog: false }),
     rock = bas({ color: 0x2c2238, fog: false }),
-    lamp = bas({ color: 0xffe2a0, fog: false });
+    lamp = bas({ color: dark ? 0x2a2a34 : 0xffe2a0, fog: false });
   for (const [x, z, s] of [
     [0, 0, 6],
     [5, 2, 3.4],

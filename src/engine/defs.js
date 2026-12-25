@@ -336,6 +336,15 @@ export const LOOKS = {
     // damp stone under the quay: green-black, a lamp is a room // the lamps brighter, so its dark has highlights in it (it measured murky: dark on
     // average AND a narrow spread)
   },
+  // Lamplighter Hill (2026-12-25): the end of the night. The shade is violet, and the first sun comes in flat and red over the sea: it finds the tops of things first
+  lamplit: {
+    hemi: [0x7f7cc0, 0x2a1c34, 1.7],
+    sun: [0xff7048, 1.9, [14, 4.2, 2.5]],
+    lamp: 1.9,
+    exposure: 1,
+    grade: GR([0.86, 0.9, 1.18], [1.18, 0.98, 0.86], 1.12),
+    shade: { foot: 0.3, ao: 0.4, patch: 0.1 },
+  },
   signal: {
     hemi: [0x5c6c88, 0x14182a, 1.2],
     sun: [0x9aa8c8, 0.3, [-6, 14, -6]],
@@ -1722,6 +1731,7 @@ export const PROPS = {
   fishbox: { radius: 0.85, blocksCell: true, blocksSight: true, tall: 2.3, box: [0.92, 0.8] }, // fish boxes, five high
   // the chandlery (level 4)
   tallow: { radius: 0.85, blocksCell: true, hop: 0.9 }, // a dipping vat of tallow, still warm
+  headstone: { radius: 0.5, blocksCell: false, hop: 1.2 }, // (level 5): it stops a shot until it is in pieces
   pump: { radius: 0.8, blocksCell: true, tall: 2.2 }, // a ship's pump with two handles, that never gets anywhere
   trunk: { radius: 0.85, blocksCell: true, blocksSight: true }, // the root under the dome, where it stands up out of the water (drawn by plugview.js)
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
@@ -1767,6 +1777,7 @@ export const SMASH = {
   fishbox: { hp: 26, h: 2.3 },
   tallow: { hp: 26, h: 0.9 },
   pump: { hp: 26, h: 2 },
+  headstone: { hp: 27, h: 1.4 },
 };
 
 /** distant, non-colliding set dressing (may lie outside the playable grid) */
