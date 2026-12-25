@@ -573,9 +573,8 @@ const MAP = {
   version: 8,
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
-  // `more`: on Normal a ring opens two pods more; `sting`: what a blow is worth against the difficulty's own. Measured with 72 runs each of a robot that dodges
-  // (without them Normal is as gentle as Easy: the owner's rule is one and a half times, and Hard two)
-  bell: { first: [7, 42], more: { normal: 2 }, sting: { easy: 1.2, normal: 1.2, hard: 0.8 } },
+  // `more`: on Normal a ring opens two pods more (without them Normal is as gentle as Easy: the owner's rule is one and a half times, and Hard two)
+  bell: { first: [7, 42], more: { normal: 2 } },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   // the two halves of the counting board: shot off the wall, their wheels go down the hall (rollers.js; drawn by render/tally.js)
@@ -634,7 +633,13 @@ const MAP = {
       speaker: 'SIGNAL HOUSE',
       text: "Calder, I have the plan sheet, room by room. I can tell you where things are. I can't tell you what is standing in them. It is the same bell: the tide took you round the point.",
     },
-    { id: 'bond', at: [8, 33], radius: 3, speaker: 'BOND STORE LOG', text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear.' },
+    {
+      id: 'bond',
+      at: [8, 33],
+      radius: 3,
+      speaker: 'BOND STORE LOG',
+      text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear.',
+    },
     {
       id: 'heavy',
       at: [35, 38],
@@ -687,6 +692,8 @@ const MAP = {
       when: 'key:brass',
       do: [{ shake: 1.6 }, { objective: 'Make it hit a wall, then shoot under the bell. Brass door: on the gallery' }],
     },
+    // (he is dead; whoever has been to the registry since knows the way)
+    { id: 'worn', when: ['dead:heavy', 'not:after:filed:0', 'not:key:iron'], do: [{ objective: 'Through the brass door, on the gallery' }] },
     { id: 'filed', when: 'enter', at: [35, 24], radius: 2.6, do: [{ objective: 'The iron key is filed at the far end of the stacks, west side' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: out through Dispatch' }] },
     { id: 'dispatch', when: 'enter', at: [50, 17], radius: 2.4, do: [{ objective: 'The shutter is locked. Its key stands in the middle of them' }] },

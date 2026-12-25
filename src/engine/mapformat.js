@@ -238,7 +238,7 @@ export class MapData {
     // landmarks every gun can hit (bells.js)
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
-    // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's), sting?: { hard: 1.2 } (player.js) }: this level is under the law of the bell (podbell.js)
+    // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.bell = src.bell ?? null;
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
     if (src.rollers) this.rollers = src.rollers; // what rolls down the hall when it is shot off its wall (rollers.js)
@@ -946,7 +946,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
   for (let cz = 0; cz < h; cz++)
     for (let cx = 0; cx < w; cx++) if (tile(cx, cz) === 'X' && !closetCells.has(cx + ',' + cz)) err(`'X' tile at ${cx},${cz} has no closets entry`);
   const actionsOf = (list) => (Array.isArray(list) ? list : []);
-  const groups = new Set(ents.filter((e) => e.group).map((e) => e.group));
+  const groups = new Set(ents.flatMap((e) => e.group ?? (e.hatch === 'bulwark' ? 'heavy' : []))); // (heavy: out of a sealed pod, podbell.js)
   const owners = [
     ...ents.filter((e) => e.type === 'switch').map((e) => ({ tag: `switch '${e.id}'`, do: e.do })),
     ...(src.triggers || []).map((t) => ({ tag: `trigger '${t.id}'`, do: t.do })),

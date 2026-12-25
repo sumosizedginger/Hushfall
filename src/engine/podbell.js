@@ -33,7 +33,9 @@ export const LAW = {
   wakes: 1, // how many neighbours a pod shot in the dark wakes, and how near they have to hang
   wake: 11,
   feel: 4.2, // metres: whoever comes this close, in its sight, wakes it,
-  feels: { easy: 5, normal: 4, hard: 3 }, // one at a time, so many seconds apart: a door with six of them behind it is a fight and not a wall
+  feels: 5, // one at a time, so many seconds apart: a door with six of them behind it is a fight and not a wall,
+  busy: 3, // and not while so many are coming for the player from as near as this (metres): it adds itself to a quiet moment, never to a fight
+  coming: 16,
   taken: { easy: 3, normal: 3, hard: 4 }, // how many pods a ring opens: for something taken,
   shot: { easy: 2, normal: 2, hard: 3 }, // and for a shot
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
@@ -162,7 +164,7 @@ function hatch(w, q, i, weak) {
   if (i) tryMove(w, e, 0.8 * DM.cos(a), 0.8 * DM.sin(a), ENEMIES[e.kind].radius);
   stepOutOfProp(w, e);
   landClear(w, e);
-  e.group = 'pods';
+  e.group = q.sealed ? 'heavy' : 'pods';
   if (q.sealed) makeHeavy(w, e);
   e.hunt = true;
   if (q.kept) {
@@ -272,7 +274,8 @@ export function updateBell(w) {
   }
   // whoever walks right under one wakes it
   const p = w.player;
-  if (w.tick % 6 === 0 && w.time >= (b.felt ?? -99) + LAW.feels[w.difficulty]) {
+  const coming = (e) => e.state !== 'dead' && e.state !== 'idle' && Math.hypot(e.x - p.x, e.z - p.z) < LAW.coming;
+  if (w.tick % 6 === 0 && w.time >= (b.felt ?? -99) + LAW.feels && w.enemies.filter(coming).length < LAW.busy) {
     const q = podsOf(w).find((o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && hasLOS(w, p.x, p.z, o.x, o.z));
     if (q) {
       b.felt = w.time;

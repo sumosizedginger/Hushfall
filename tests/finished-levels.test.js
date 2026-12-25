@@ -11,6 +11,9 @@ import { HUNG, fallOf, hungOf, swungTo } from '../src/engine/falls.js';
 import { inStrip, rowState, rowsOf } from '../src/engine/topple.js';
 import { laneOf, ROLL } from '../src/engine/rollers.js';
 import { windowsOf } from '../src/render/quayworks.js';
+import { DIFFICULTY } from '../src/engine/defs.js';
+import { hurtPlayer } from '../src/engine/player.js';
+import { podRules } from '../src/engine/pods.js';
 
 const HEAVY = ['cargo', 'drums', 'bones'],
   BIG = 5; // bodies in one room: a big fight
@@ -137,6 +140,28 @@ test('EVERY KEY OPENS PODS OF ITS OWN, where the bell rings', () => {
     const s = shippedSrc(id);
     if (s.bell) assert.deepEqual(silentKeys(parseMap(s), s), [], id);
   }
+});
+
+test('THE SAME CREATURE HITS THE SAME ON EVERY LEVEL, and never softer on a harder difficulty', () => {
+  // (the owner, 2026-12-24: "makes balancing the game more difficult doesn't it?" It did: a level could trim the blows of its creatures, and on Hard a
+  // Tollbearer of Customs Hall hit softer than on Easy. A level is made harder with what a player can see: who is there, where, and when they come)
+  for (const id of FINISHED)
+    for (const difficulty of ['easy', 'normal', 'hard']) {
+      const w = createWorld(parseMap(shippedSrc(id)), { seed: 1, difficulty });
+      w.player.armor = 0;
+      hurtPlayer(w, 20, { kind: 'gaunt', x: w.player.x + 1, z: w.player.z });
+      assert.equal(w.player.hp, 80, `${id} on ${difficulty}`);
+    }
+  const { easy, normal, hard } = DIFFICULTY;
+  assert.ok(easy.enemyDamage < normal.enemyDamage && normal.enemyDamage < hard.enemyDamage);
+  const src = shippedSrc('C1E1M02'),
+    said = [];
+  src.bell.sting = { hard: 0.8 };
+  podRules(src, (m) => said.push(m));
+  assert.ok(
+    said.some((m) => m.includes('sting')),
+    'and a map that tries is refused',
+  );
 });
 
 test('MOST OF THEM COME OUT OF PODS', () => {

@@ -332,6 +332,19 @@
    ]
   },
   {
+   "id": "worn",
+   "when": [
+    "dead:heavy",
+    "not:after:filed:0",
+    "not:key:iron"
+   ],
+   "do": [
+    {
+     "objective": "Through the brass door, on the gallery"
+    }
+   ]
+  },
+  {
    "id": "filed",
    "when": "enter",
    "at": [35, 24],
@@ -2082,11 +2095,6 @@
   "first": [7, 42],
   "more": {
    "normal": 2
-  },
-  "sting": {
-   "easy": 1.2,
-   "normal": 1.2,
-   "hard": 0.8
   }
  },
  "targets": [

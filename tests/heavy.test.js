@@ -140,6 +140,23 @@ test('the body shows it: head in and lip down for the run, the bell high when he
   assert.deepEqual([0.35, 0.65, 0.9].map((worn) => pose({ worn }).cracks), [1, 3, 4]); // prettier-ignore
 });
 
+test('once he is dead nobody is told to make him hit a wall, and somebody already past him is not sent back', () => {
+  for (const past of [false, true]) {
+    const { w, e } = out();
+    assert.match(w.objective, /hit a wall/);
+    if (past) {
+      const t = w.map.triggers.find((q) => q.id === 'filed');
+      Object.assign(w.player, { x: (t.at[0] + 0.5) * w.map.cell, z: (t.at[1] + 0.5) * w.map.cell });
+      run(w, 0.5);
+      assert.match(w.objective, /iron key/);
+    }
+    damageEnemy(w, e, 1e5, { splash: true });
+    run(w, 0.5);
+    assert.equal(e.state, 'dead');
+    assert.match(w.objective, past ? /iron key/ : /^Through the brass door/);
+  }
+});
+
 test('a map must say which key opens a sealed pod', () => {
   const src = shippedSrc('C1E1M02'),
     wrong = [];

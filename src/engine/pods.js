@@ -1,7 +1,7 @@
 // The Vael's pods: what a map may say about them, where they hang and what comes out. WHEN one opens is podbell.js. No world import here: the map
 // format, the save checks and the view all read this file.
 // A prop { kind: 'pod', hatch: '<creature>', n, waits: '<key>', strung } holds creatures; { kind: 'pod', torn: true } has been empty for a while; a plain one is scenery.
-import { DEFAULT_CEILING, DIFFICULTY, ENEMIES } from './defs.js';
+import { DEFAULT_CEILING, ENEMIES } from './defs.js';
 
 export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
 
@@ -80,7 +80,8 @@ export function podRules(src, err) {
   }
   if (src.bell == null) return;
   const f = src.bell?.first;
-  for (const [d, k] of Object.entries(src.bell?.sting ?? {})) if (!DIFFICULTY[d] || !(k >= 0.6 && k <= 1.7)) err(`bell: sting.${d} must be from 0.6 to 1.7`);
+  // (nothing here may change what a blow is worth: a creature hits the same on every level, tests/finished-levels.test.js)
+  for (const k of Object.keys(src.bell)) if (k !== 'first' && k !== 'more') err(`bell: '${k}' is not one of first, more`);
   if (typeof src.bell !== 'object' || !Array.isArray(f) || !pods.some((p) => p.hatch && podKey(...p.at) === podKey(...f)))
     err('bell: needs first: [cx, cz], the pod that opens in plain sight as the player arrives');
 }

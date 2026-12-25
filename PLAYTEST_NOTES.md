@@ -811,7 +811,15 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
-## PT-107 · The owner's play of PT-106, 2026-12-24 13:57 to 14:40, Easy, six F9 notes, and "find a way to make the player get in danger without that" · FIXED-IN-CODE (awaiting the owner)
+## PT-108 · The owner's play of PT-107, 2026-12-24 16:29 to 16:39, Easy, one F9 note, and "makes balancing the game more difficult doesn't it?" · FIXED-IN-CODE (awaiting the owner)
+Marrow Quay in 170 s, 111 damage, lowest health 11 (298 s, 4 damage and 96 the play before). Customs Hall in 340 s, 89 damage, lowest 64 (40 and 84 before). THE TEST HELD: they had to dip to about 60 and not die. On Marrow 45 of the 111 were their own flares, too close.
+1. On Big Bell Guy, dead at their feet: "I think that monster is going to be extremely fucking tough in later levels, but damn, yes!" He stays as he is.
+2. About the per-level trim of damage: "This might be a good thing, but makes balancing the game more difficult doesn't it? ... I want what is going to be best." THEY WERE RIGHT, and it was worse than they said: on Hard a Tollbearer of Customs Hall hit softer (11) than on Easy (13). The trim is gone. A creature hits the same on every level.
+3. Seen in their picture: he was dead and the corner still said "Make it hit a wall". It says where to go next now, and does not send back somebody who has been there.
+4. Found while taking the trim out: on Hard a pod opened over your head in the doorway of the Long Room while three men were already at you. A pod no longer wakes by itself in the middle of a fight.
+**What changes for them:** blows on Easy are a third lighter on Marrow Quay and a sixth lighter in Customs Hall than in that run. **Unsure:** whether Marrow Quay now stays above 60; then it needs somebody more in it, not a harder bite.
+
+## PT-107 · The owner's play of PT-106, 2026-12-24 13:57 to 14:40, Easy, six F9 notes, and "find a way to make the player get in danger without that" · PLAYED, see PT-108
 Marrow Quay in 298 s with no damage from a creature; Customs Hall in 367 s with 40. **Agreed in chat:** no waves; "a screen edge thing, not a reticule thing"; "include enemies and pods marked on the minimap when you can see them"; the Gaunts get no extra noise.
 1. The bell was silent for two minutes (it waited while there was a fight). It TOLLS every ten seconds now, whatever happens, low and far off, and opens nothing. Its light makes every shut pod GLOW for about three seconds: shot while it glows, what falls out is dazed and at half health; shot in the dark, it lands whole, and the nearest pod in sight wakes as well. The loud ring stays for a key, a new gun and a shot at the bell.
 2. The second boat rolled into the crane as it sank. It rolls the other way.

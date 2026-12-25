@@ -251,7 +251,7 @@ test('walking under several wakes them one at a time, seconds apart', () => {
     w.enemies = [];
     w.bell = rung();
     const when = [];
-    for (let i = 0; i < LAW.feels.easy * 60 * 1.5; i++) {
+    for (let i = 0; i < LAW.feels * 60 * 1.5; i++) {
       Object.assign(w.player, { x: q.x, z: q.z, hp: 100 });
       step(w, cmd());
       when.push(...of(drainEvents(w), 'pod_stir').map(secs));
@@ -259,9 +259,30 @@ test('walking under several wakes them one at a time, seconds apart', () => {
     assert.ok(when.length <= 2, when.length + ' at ' + q.x + ',' + q.z);
     if (when.length < 2) continue; // (a wall between)
     pairs++;
-    assert.ok(when[1] - when[0] >= LAW.feels.easy - 0.01, when[1] - when[0] + ' s apart');
+    assert.ok(when[1] - when[0] >= LAW.feels - 0.01, when[1] - when[0] + ' s apart');
   }
   assert.ok(pairs >= 1, 'there is such a place on the level');
+});
+
+test('nobody wakes a pod by walking under it while three are coming for them: it adds itself to a quiet moment, never to a fight', () => {
+  const m = shippedMap('C1E1M02'),
+    q = mapPods(m).find((x) => x.key === '25,42'); // over the way into the Long Room, where this killed every robot on Hard
+  for (const [many, wakes] of [
+    [LAW.busy, 0],
+    [LAW.busy - 1, 1],
+  ]) {
+    const w = createWorld(m, { seed: 1, difficulty: 'hard' });
+    w.bell = rung();
+    w.enemies = w.enemies.slice(0, many);
+    let stirred = 0;
+    for (let i = 0; i < 60; i++) {
+      Object.assign(w.player, { x: q.x, z: q.z, hp: 100 });
+      w.enemies.forEach((e, k) => Object.assign(e, { state: 'chase', hp: 100, x: q.x + 6 + k, z: q.z }));
+      step(w, cmd());
+      stirred += of(drainEvents(w), 'pod_stir').length;
+    }
+    assert.equal(stirred, wakes, many + ' coming');
+  }
 });
 
 test('a cluster shot open: its creatures get out of each other and come for you (the owner, 18:51: "Mob stuck in the eggs")', () => {
