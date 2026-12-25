@@ -25,7 +25,7 @@ import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js'
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { updateMarket } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
-import { kindle, updateHill, wickAt } from './hill.js';
+import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
@@ -1140,6 +1140,12 @@ function lineAhead(w, eye, aim) {
   return null;
 }
 
+/** a dead lamp the crosshair is on, in front of whatever stands behind it (hill.js) */
+function lampOr(w, eye, aim, a) {
+  const far = w.map.hill ? wickAhead(w, eye, aim) : 0;
+  return far && !(a?.far < far - 1) ? { what: 'bell', far } : a; // (a metre: its own post stands in front of it)
+}
+
 const CLOSE = [8, 18]; // metres: nearer than the first a flare meets the crosshair at the thing itself, beyond the second half way to it
 /**
  * the velocity of a lobbed shot that leaves the muzzle at `pos`, { v, at (metres to where it meets the crosshair's line) }: the barrel is beside the eye and the flare drops, and it goes where the crosshair
@@ -1154,7 +1160,7 @@ function towardCrosshair(w, def, f, pos) {
     eye = [p.x, eyeY(p), p.z],
     aim = forwardVec(p),
     bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
-    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? aimPoint(w, p, { maxRange: 60 }, aim) : null,
+    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? lampOr(w, eye, aim, aimPoint(w, p, { maxRange: 60 }, aim)) : null,
     k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
   if (!a || a.far < 1.5) return { v: f.map((q) => q * def.speed), at: a?.far ?? 0 };
   const at = a.what === 'bell' ? a.far : a.far * (1 - 0.5 * Math.min(1, Math.max(0, (a.far - CLOSE[0]) / (CLOSE[1] - CLOSE[0])))),

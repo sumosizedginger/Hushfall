@@ -7,10 +7,12 @@ import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, drainEvents, spawnEnemy, step } from '../src/engine/world.js';
 import { ENEMIES } from '../src/engine/defs.js';
 import { EDGE, fallHurt } from '../src/engine/tumble.js';
+import { mapPods } from '../src/engine/pods.js';
+import { ringBell, shootPod } from '../src/engine/podbell.js';
 
 const idle = { move: [0, 0], yaw: 0, pitch: 0 };
 /** a terrace six metres up in the west (cells 2 to 11), the road below it in the east (12 to 23), a stair along the north from one to the other */
-function hill(edges = true) {
+function hill(edges = true, entities = []) {
   const L = new Level(26, 14);
   L.room([2, 2, 23, 11], { floor: ':', wall: 'B' });
   L.height([2, 2, 11, 11], 12);
@@ -26,7 +28,8 @@ function hill(edges = true) {
     smash: true,
     edges,
     ...L.layers(),
-    entities: [],
+    entities,
+    ...(entities.length ? { bell: { first: [3, 10] } } : {}),
   });
   assert.deepEqual(errors, []);
   return parseMap(map);
@@ -190,4 +193,64 @@ test('a fall survives being saved in the middle of it', () => {
   assert.ok(e.tum && e.y < 4);
   const again = JSON.parse(JSON.stringify(e));
   assert.deepEqual(again.tum, e.tum);
+});
+
+// ---- three ways a creature stood still for ever (2026-12-25, found by the law of the safe spots on Lamplighter Hill) ----
+test('you stand at the lip and look down at them: they come up by the stair, and do not wait under the wall in a half circle', () => {
+  const w = world(),
+    all = [13.5, 14.5, 15.5].map((x, i) => at(w, 'tollbearer', x * S, (6 + i) * S));
+  Object.assign(w.player, { x: 11.6 * S, z: 7 * S, y: 6 });
+  run(w, 32);
+  for (const e of all)
+    assert.ok(Math.hypot(e.x - w.player.x, e.z - w.player.z) + Math.abs(e.y - w.player.y) < 4, `he is at ${(e.x / S).toFixed(1)}, ${(e.z / S).toFixed(1)}`);
+});
+test('one who steps off the side of a stair gets down: its next step does not lift him back up for ever', () => {
+  const w = world(),
+    e = at(w, 'tollbearer', 21.5 * S, 2.5 * S);
+  assert.ok(e.y >= 0.9 && e.y <= EDGE.min, `a metre up the stair (${e.y})`);
+  Object.assign(w.player, { x: 17.5 * S, z: 3.5 * S, y: 0 });
+  run(w, 9);
+  assert.ok(Math.hypot(e.x - w.player.x, e.z - w.player.z) < 2, `he is at ${(e.x / S).toFixed(1)}, ${(e.z / S).toFixed(1)}`);
+});
+test('a Bellhand two and a half metres from you is too near to toll and too far to strike: it steps in', () => {
+  const w = world();
+  Object.assign(w.player, { x: 5 * S, z: 6 * S, y: 6 });
+  at(w, 'bellhand', 5 * S + 2.6, 6 * S);
+  assert.ok(
+    run(w, 5).some((e) => e.type === 'hurt'),
+    'five seconds beside it are not free',
+  );
+});
+
+// ---- pods hung out over the drop ----
+const pod = (at_, o = {}) => ({ type: 'prop', kind: 'pod', at: at_, hatch: 'tollbearer', out: 'e', stalk: 'w', ...o }),
+  HUNG = hill(true, [pod([3, 10], { hatch: 'gaunt', out: undefined, stalk: undefined }), pod([11, 7]), pod([11, 9], { n: 2 })]),
+  hung = () => mapPods(HUNG).filter((q) => q.out);
+test('a pod with `out` hangs over the road and stands on the terrace; it needs a drop, and a map where a fall hurts', () => {
+  const [q] = hung();
+  assert.ok(q.x > EDGE_X && q.home[0] < EDGE_X, 'over the lip; its root is not');
+  assert.equal(q.under, 0, 'what lies beneath it is the road');
+});
+test('shot early, whoever is inside falls and bursts on the stones', () => {
+  const w = world(HUNG),
+    q = hung()[1];
+  Object.assign(w.player, { x: 16 * S, z: 9 * S, y: 0 });
+  run(w, 0.2);
+  for (let i = 0; i < 60 && w.pods?.[q.key]?.open == null; i++) shootPod(w, q, 20);
+  const seen = run(w, 4),
+    falls = seen.filter((e) => e.type === 'fell');
+  assert.equal(falls.length, 2, 'both of them');
+  assert.ok(falls.every((e) => e.killed && e.h > 5));
+  assert.equal(w.enemies.filter((e) => e.kind === 'tollbearer' && e.state !== 'dead').length, 0);
+});
+test('left for the bell, they climb out at the top, on their own feet, and come by the stair', () => {
+  const w = world(HUNG),
+    q = hung()[0];
+  Object.assign(w.player, { x: 16 * S, z: 9 * S, y: 0 });
+  run(w, 3);
+  ringBell(w, 'shot');
+  const seen = run(w, 5);
+  assert.ok(w.pods[q.key]?.open != null, 'it has opened');
+  assert.equal(seen.filter((e) => e.type === 'fell').length, 0, 'nobody falls');
+  assert.ok(w.enemies.length >= 1 && w.enemies.every((e) => e.y > 4 || e.x > EDGE_X), 'they stand on the terrace');
 });

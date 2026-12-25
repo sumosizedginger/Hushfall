@@ -74,7 +74,7 @@ export class HillView {
       halo.position.set(...p);
       fire.visible = false;
       g.add(fire, halo);
-      return { fire, halo, light: light(0xffb468, 190, 24, p) };
+      return { fire, halo, light: light(0xffb468, 95, 24, p) };
     });
     // the town: nine windows on the houses that stand there
     const pane = new THREE.PlaneGeometry(1.9, 2.5);
@@ -98,7 +98,7 @@ export class HillView {
     this.halo = ball(9, 0x4affa0);
     this.halo.position.set(H.beacon[0], H.beacon[1] + 0.8, H.beacon[2]);
     g.add(this.fire.group, this.halo);
-    this.light = light(0x62ffae, 900, 95, [H.beacon[0], H.beacon[1] + 3, H.beacon[2]]);
+    this.light = light(0x62ffae, 640, 95, [H.beacon[0], H.beacon[1] + 3, H.beacon[2]]);
     this.light.userData.first = true;
     // the stove in the hut
     const [hx, hy, hz] = W.hut;

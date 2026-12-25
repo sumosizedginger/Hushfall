@@ -335,6 +335,8 @@ const STANDS = {
   pillar: 'holds the roof up',
   bollard: 'an iron post sunk in the quay',
   lamppost: 'its head comes down and burns (fair-shot.test.js)',
+  solid: 'the body of something built into the place: a hut, a winch',
+  post: 'a chimney of brick',
   lamp: 'comes down (falls.test.js)',
   lantern: 'comes down (falls.test.js)',
   pod: 'opens',

@@ -7,7 +7,9 @@ import { emit } from './simcore.js';
 import { mapPods } from './pods.js';
 import { activateSwitch } from './script.js';
 
-export const WICK = Object.freeze({ pane: 0.55, basket: 1.5, burst: 2.6 }); // metres round a pane or the basket that a flare has to find; how far its burst reaches
+// metres round a pane or the basket that a flare has to find; how far its burst reaches; and the same for the beacon: from close by you shoot steeply up, and its
+// legs stop the flare three or four metres short of the basket (10 of 16 flares aimed dead at it did nothing)
+export const WICK = Object.freeze({ pane: 0.55, basket: 1.5, burst: 2.6, legs: 4.4 });
 const dist = (p, x, y, z) => Math.hypot(p[0] - x, p[1] - y, p[2] - z);
 const dark = (w, i) => w.hill?.lit?.[i] === undefined;
 
@@ -15,6 +17,19 @@ const dark = (w, i) => w.hill?.lit?.[i] === undefined;
 export function wickAt(w, x, y, z) {
   const H = w.map.hill;
   return !!H && (H.lamps.some((p, i) => dark(w, i) && dist(p, x, y, z) < WICK.pane) || (w.hill?.beacon === undefined && dist(H.beacon, x, y, z) < WICK.basket));
+}
+/** the dead lamp the crosshair is on (or the basket): how far off, or 0. A flare is led to it as to the bell (weapons.js towardCrosshair) */
+export function wickAhead(w, eye, aim, max = 60) {
+  const H = w.map.hill;
+  let best = 0;
+  const on = (p, r) => {
+    const far = (p[0] - eye[0]) * aim[0] + (p[1] - eye[1]) * aim[1] + (p[2] - eye[2]) * aim[2];
+    if (far > 1.5 && far < max && dist(p, eye[0] + aim[0] * far, eye[1] + aim[1] * far, eye[2] + aim[2] * far) < r && !(best && best < far)) best = far;
+  };
+  if (!H) return 0;
+  H.lamps.forEach((p, i) => dark(w, i) && on(p, WICK.pane));
+  if (w.hill?.beacon === undefined) on(H.beacon, WICK.basket);
+  return best;
 }
 /** a flare bursts: what is near enough takes the fire */
 export function kindle(w, x, y, z) {
@@ -25,7 +40,7 @@ export function kindle(w, x, y, z) {
     ((w.hill ??= {}).lit ??= {})[i] = w.tick;
     emit(w, 'lamp_lit', { i, n: Object.keys(w.hill.lit).length, of: H.lamps.length, x: p[0], y: p[1], z: p[2] });
   });
-  if (dist(H.beacon, x, y, z) < WICK.burst) lightBeacon(w);
+  if (dist(H.beacon, x, y, z) < WICK.legs) lightBeacon(w);
 }
 export function lightBeacon(w) {
   const H = w.map.hill,

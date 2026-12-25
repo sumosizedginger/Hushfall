@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { PNG } from 'pngjs';
 import * as THREE from 'three';
-import { AIR, FIELD, SWING, fieldLayout, roomBox } from '../src/render/lightfield.js';
+import { AIR, FIELD, SWING, fieldLayout, layerOf, roomBox } from '../src/render/lightfield.js';
 import { pictureLamps } from '../src/render/pictures.js';
 import { throughWindow, windowsOf, WORKS } from '../src/render/quayworks.js';
 import { buildLevel } from '../src/render/levelmesh.js';
@@ -22,8 +22,9 @@ import { buildTree, gather, nodeTextures, tracer } from './dev/raytrace.mjs';
 const PASSES = process.argv.includes('--quick') ? 2 : 3;
 /** raise this when the way the light is worked out changes (the rays, the bounces, the layout of the picture): every level is then baked again */
 const METHOD = 1;
-/** a point of the picture darker than this (of 255; a seventh of the least light the game draws, AIR.least) keeps no direction */
-const SEEN = 20;
+/** a point of the picture darker than this (of 255; a seventh of the least light the game draws, AIR.least) keeps no direction; on a hill, all dim air, one as dark as that least light */
+const SEEN = 20,
+  SEEN_HILL = 28;
 /**
  * the fingerprint of a map's light: of what the rays really meet, every triangle and its colour, every lamp and window, the sky and the sun, to the millimetre.
  * (It was made of the text of the files the set pieces come from: a new level made the light of every old one stale, and a wall moved in levelmesh.js none.)
@@ -215,11 +216,12 @@ function readPoints(group, map) {
   const L = fieldLayout(map),
     AIRY = 5,
     st = FIELD.step,
+    up = layerOf(L),
     S = map.cell,
     on = new Uint8Array(L.nx * L.ny * L.nz),
     P = gather(group, {}).P,
     around = (x, y, z) => {
-      const c = [x, y, z].map((v) => Math.floor(v / st - 0.5));
+      const c = [x / st, y / up, z / st].map((v) => Math.floor(v - 0.5));
       for (let k = c[2] - 1; k <= c[2] + 2; k++)
         for (let j = c[1] - 1; j <= c[1] + 2; j++)
           for (let i = c[0] - 1; i <= c[0] + 2; i++) if (i >= 0 && j >= 0 && k >= 0 && i < L.nx && j < L.ny && k < L.nz) on[(k * L.ny + j) * L.nx + i] = 1;
@@ -243,7 +245,7 @@ function readPoints(group, map) {
           if (cx >= 0 && cz >= 0 && cx < map.w && cz < map.h && map.kind(cx, cz) !== 'wall') top = Math.max(top, map.floor(cx, cz) + AIRY);
         }
       if (lot && Math.hypot(at[0] - lot.hall[0], at[1] - lot.hall[2]) < lot.hr + 1.5) top = lot.roof;
-      for (let y = 0; y < L.ny && (y + 0.5) * st <= top; y++) on[(z * L.ny + y) * L.nx + x] = 1;
+      for (let y = 0; y < L.ny && (y + 0.5) * up <= top; y++) on[(z * L.ny + y) * L.nx + x] = 1;
     }
   return on;
 }
@@ -309,7 +311,7 @@ function write({ L, out, floor, grid, S, w }, read) {
  */
 export function pack(img, L) {
   for (let i = 0; i < L.vol * L.width * 4; i += 4)
-    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < SEEN) img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
+    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < (L.up ? SEEN_HILL : SEEN)) img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
   return PNG.sync.write(img, { colorType: 2, deflateLevel: 9, filterType: 4, deflateStrategy: 1 }); // (the same picture a tenth smaller than with the usual settings)
 }
 
@@ -318,6 +320,7 @@ function work(D) {
     { N, A, E } = tris,
     hit = tracer(D.tree),
     ny = L.ny,
+    up = layerOf(L),
     { nx, nz } = L;
   let seed = 1;
   const rnd = () => {
@@ -379,7 +382,7 @@ function work(D) {
   /** the light already in the field at p on a face n (the bounces so far) */
   const field = (p, n, o) => {
     const x = Math.floor((p[0] + n[0] * 0.25) / FIELD.step),
-      y = Math.min(ny - 1, Math.max(0, Math.floor((p[1] + n[1] * 0.25) / FIELD.step))),
+      y = Math.min(ny - 1, Math.max(0, Math.floor((p[1] + n[1] * 0.25) / up))),
       z = Math.floor((p[2] + n[2] * 0.25) / FIELD.step);
     if (x < 0 || z < 0 || x >= nx || z >= nz) {
       o[0] = o[1] = o[2] = 0;
@@ -453,7 +456,7 @@ function work(D) {
       }
       for (let y = 0; y < ny; y++) {
         const i = (z * ny + y) * nx + x,
-          p = [(x + 0.5) * FIELD.step, (y + 0.5) * FIELD.step, (z + 0.5) * FIELD.step],
+          p = [(x + 0.5) * FIELD.step, (y + 0.5) * up, (z + 0.5) * FIELD.step],
           e = [0, 0, 0],
           v = [0, 0, 0];
         out.fill(0, i * 6, i * 6 + 6);

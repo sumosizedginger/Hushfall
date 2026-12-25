@@ -1582,7 +1582,7 @@ export const SFX = {
     const k = o.k ?? 0.5,
       low = o.big ? 0.7 : 1;
     noise(c, out, t, { dur: 0.07, gain: 0.5 + 0.3 * k, type: 'lowpass', f0: 2600 * low, f1: 500, off: o.r() });
-    thump(c, out, t, 130 * low, 34 * low, o.big ? 0.6 : 0.26, 0.8 + 0.3 * k);
+    thump(c, out, t, 130 * low, 34 * low, o.big ? 0.6 : 0.26, 0.62 + 0.26 * k);
     noise(c, out, t + 0.03, { dur: 0.22 + 0.2 * k, gain: 0.3, type: 'bandpass', f0: 900, f1: 260, q: 1.1, off: o.r() });
     noise(c, out, t + 0.21, { dur: 0.3, a: 0.03, gain: 0.07 + 0.08 * k, type: 'lowpass', f0: 700, f1: 180, off: o.r() });
     return 0.9;

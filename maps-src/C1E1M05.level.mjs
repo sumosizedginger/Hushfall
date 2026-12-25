@@ -99,10 +99,10 @@ prop('crate', 5, 37, { supply: true });
 pick('health_large', 20, 40);
 // Rope Street: the casks at the top of it
 for (const x of [11, 12, 13, 14]) prop('casks', x, 23, { row: 'oil' });
-for (const [k, x, z, n] of [['tollbearer', 13, 33], ['gaunt', 11, 30, 2], ['tollbearer', 13, 28, 2], ['bellhand', 11, 25]]) pod(k, x, z, n ?? 1); // prettier-ignore
+for (const [k, x, z, n] of [['tollbearer', 13, 33], ['gaunt', 11, 30, 2], ['gaunt', 13, 28, 2], ['bellhand', 11, 25]]) pod(k, x, z, n ?? 1); // prettier-ignore
 pick('weapon_mallet', 17, 24);
 // whoever comes up it behind you, when you have taken the mallet
-for (const [k, x, z, n] of [['tollbearer', 10, 41, 2], ['gaunt', 14, 38, 2], ['tollbearer', 19, 43, 2], ['tollbearer', 12, 46]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
+for (const [k, x, z, n] of [['tollbearer', 10, 41, 2], ['gaunt', 14, 38, 2], ['gaunt', 19, 43, 2], ['bellhand', 12, 46]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
 // the churchyard
 man('sexton', 12, 12, { facing: 'south' });
 man('sexton', 24, 13, { facing: 'south' });
@@ -120,7 +120,7 @@ pick('health_large', 15, 24);
 pick('health_small', 19, 12);
 pick('health_small', 25, 9);
 // the ravine: whoever goes down there, by the cage or by a wrong step, is not alone, and there is something in it
-for (const [k, x, z, n] of [['bellhand', 33, 37], ['bellhand', 27, 31], ['gaunt', 24, 46, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+for (const [k, x, z, n] of [['bellhand', 33, 37], ['bellhand', 27, 31], ['gaunt', 24, 46, 2], ['gaunt', 30, 40, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
 pick('health_large', 24, 26);
 prop('crate', 27, 25, { supply: true });
 // the winch yard
@@ -128,35 +128,36 @@ pick('key_iron', 30, 21);
 man('tollbearer', 44, 8, { job: 'haul', facing: 'south' });
 pod('gaunt', 44, 11, 2); // they come out by the holes
 prop('crate', 45, 7, { supply: true });
-pick('armor_vest', 45, 12);
+pick('health_large', 45, 12);
 pick('ammo_bolt', 43, 12);
 man('bellhand', 40, 12, { job: 'count', facing: 'east' });
 pod('bulwark', 35, 11, 1, { waits: 'iron' });
-pod('tollbearer', 40, 19, 2, { waits: 'iron' });
+pod('gaunt', 40, 19, 2, { waits: 'iron' });
 pod('tollbearer', 45, 17, 2);
-pod('tollbearer', 33, 8);
+pod('bellhand', 33, 8);
 over('tollbearer', 29, 23, 's');
 prop('crate', 45, 22, { supply: true });
-pick('health_large', 38, 22);
-pick('health_small', 38, 34);
+pick('health_large', 39, 22);
+pick('armor_vest', 39, 34); // on the way in under the nests
 // the upper street and its nests
-for (const [x, z] of [[41, 34], [42, 33], [37, 42], [38, 43], [47, 40]]) man('bellhand', x, z, { facing: 'north' }); // prettier-ignore
+for (const [x, z] of [[42, 33], [37, 42], [47, 40]]) man('bellhand', x, z, { facing: 'north' }); // prettier-ignore
 man('tollbearer', 45, 40, { job: 'haul', facing: 'east' });
 man('tollbearer', 44, 45, { job: 'haul', facing: 'west' });
-for (const [k, x, z, n] of [['gaunt', 49, 46, 2], ['gaunt', 48, 37, 2], ['tollbearer', 45, 37]]) pod(k, x, z, n ?? 1, { waits: 'iron' }); // they come down the stair as you start up it
+for (const [k, x, z, n] of [['gaunt', 49, 46, 2], ['gaunt', 48, 37]]) pod(k, x, z, n ?? 1, { waits: 'iron' }); // they come down the stair as you start up it
 pod('gaunt', 39, 47, 2);
 over('tollbearer', 37, 39, 'w', 2);
-over('bellhand', 37, 47, 'w');
+over('bellhand', 37, 47, 'w', 2);
+pod('bellhand', 44, 47);
 prop('crate', 38, 44, { supply: true }); // on a roof: for whoever comes by air
-pick('health_large', 50, 45);
+pick('health_large', 48, 44);
 // the summit. He is out from the moment you take his key, behind the shut gate: open it and he comes down the steps at you, with a cliff on one side of them
 pod('bulwark', 44, 60, 1, { waits: 'iron' });
-for (const [k, x, z, n] of [['gaunt', 48, 60, 2], ['bellhand', 49, 64], ['tollbearer', 45, 64, 2], ['gaunt', 38, 64]]) pod(k, x, z, n ?? 1);
+for (const [k, x, z, n] of [['gaunt', 48, 60, 2], ['bellhand', 49, 64], ['tollbearer', 45, 64], ['bellhand', 41, 64], ['gaunt', 38, 64]]) pod(k, x, z, n ?? 1);
 over('tollbearer', 36, 63, 'w', 2);
 over('tollbearer', 36, 60, 'w');
 man('tollbearer', 43, 55, { facing: 'north' });
 prop('crate', 38, 52, { supply: true });
-pick('health_small', 42, 52);
+pick('health_large', 43, 52);
 pick('ammo_bolt', 41, 52);
 pick('ammo_flare', 41, 63);
 // the oil store and the locker
