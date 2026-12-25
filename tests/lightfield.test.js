@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { PNG } from 'pngjs';
-import { FIELD, SWING, fieldAt, fieldLightsGLSL, makeSwing, patchField, readField, roomBox, swingAt } from '../src/render/lightfield.js';
+import { FIELD, SWING, fieldAt, fieldLightsGLSL, makeSwing, patchField, readField, roomBox, swingAt, fieldLayout } from '../src/render/lightfield.js';
 import { WORKS, buildWorks, throughWindow, windowsOf } from '../src/render/quayworks.js';
 import { RING, answer, ringAt, ringPaint } from '../src/render/bellring.js';
 import * as QP from '../src/render/props_quay.js';
@@ -18,7 +18,7 @@ import { TICK } from '../src/engine/defs.js';
 import { createWorld, drainEvents, step } from '../src/engine/world.js';
 import { GameView } from '../src/render/view.js';
 import { stubRenderer } from './stubs.js';
-import { lightHash } from '../tools/bake-light.mjs';
+import { lightHash, pack } from '../tools/bake-light.mjs';
 import { nodeTextures } from '../tools/dev/raytrace.mjs';
 
 const ids = Object.keys(WORKS),
@@ -35,6 +35,8 @@ test('every level with set pieces has its light, baked at full quality from the 
     assert.equal(rec[id]?.quick, false, id + ': a trial bake is in the repo');
     assert.equal(rec[id].hash, lightHash(id), id + ': the light is out of date');
     assert.ok(fs.statSync(`assets/baked/light_${id}.png`).size < 1.5e6, id + ': the picture is too big to download');
+    const file = fs.readFileSync(`assets/baked/light_${id}.png`);
+    assert.ok(pack(PNG.sync.read(file), fieldLayout(loadMapFile(`maps/${id}.json`))).equals(file), id + ': not packed (node tools/bake-light.mjs <ID> --pack)');
   }
 });
 
