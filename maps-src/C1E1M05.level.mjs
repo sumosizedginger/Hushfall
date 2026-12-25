@@ -170,12 +170,14 @@ pick('ammo_bolt', 41, 52);
 pick('ammo_flare', 41, 63);
 // the oil store and the locker
 prop('crate', 5, 32, { supply: true });
+prop('lamp', 6, 32); // (it is what shows through the boards)
 pick('armor_vest', 6, 33);
 pick('ammo_crate', 5, 34);
 prop('crate', 36, 30, { supply: true });
 prop('lamp', 43, 29);
 prop('barrel', 44, 30);
-pick('ammo_crate', 43, 28);
+pick('ammo_shell', 43, 28);
+pick('ammo_bolt', 44, 29);
 pick('health_large', 43, 30);
 // (at the bottom: oil for the lamps, and something for the way back up: going down there pays)
 pick('ammo_flare', 35, 29);
@@ -233,7 +235,7 @@ const MAP = {
     { id: 'quay', at: [17, 44], radius: 2.2, speaker: 'INES', text: "That's our bell across the water. No wind, nobody on the rope, and it's swinging." },
     { id: 'casks', at: [14, 37], radius: 2, speaker: 'ROPE STREET NOTICE', text: 'Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway.' },
     { id: 'found-mallet', at: [17, 24], radius: 1.4, speaker: 'LAMPLIGHTER', text: 'My mallet, for the stuck brackets. One good swing and anything in front of you goes backwards. Look what is behind it first.' },
-    { id: 'sextons', at: [16, 21], radius: 2, speaker: 'INES', text: 'Two sextons. They buried half my street. Now whatever I put down, they get up again.' },
+    { id: 'sextons', at: [16, 21], radius: 2, speaker: 'INES', text: 'Two sextons. They buried half my street. Now they dig up everyone I put down.' },
     { id: 'winch', at: [31, 9], radius: 2.4, speaker: 'WINCH SLATE', text: 'Cage runs to the bottom of the cut and back. Lever at each end. Gate key on the hook by the edge. MIND THE EDGE.' },
     { id: 'street', at: [38, 36], radius: 2, speaker: 'INES', text: 'Bellhands on the roofs. A roof has edges too.' },
     { id: 'slate', at: [38, 60], radius: 2, speaker: 'SLATE BY THE BEACON', text: "Eleven of us. Kept it lit nine hours. Oil's in the drum, it only wants a flame. It keeps climbing up to it. Sorry." },

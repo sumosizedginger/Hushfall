@@ -1059,6 +1059,11 @@
    "supply": true
   },
   {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [6, 32]
+  },
+  {
    "type": "pickup",
    "kind": "armor_vest",
    "at": [6, 33]
@@ -1086,8 +1091,13 @@
   },
   {
    "type": "pickup",
-   "kind": "ammo_crate",
+   "kind": "ammo_shell",
    "at": [43, 28]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_bolt",
+   "at": [44, 29]
   },
   {
    "type": "pickup",
@@ -1462,7 +1472,7 @@
    "at": [16, 21],
    "radius": 2,
    "speaker": "INES",
-   "text": "Two sextons. They buried half my street. Now whatever I put down, they get up again."
+   "text": "Two sextons. They buried half my street. Now they dig up everyone I put down."
   },
   {
    "id": "winch",

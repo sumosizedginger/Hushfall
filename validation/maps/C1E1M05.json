@@ -2,18 +2,18 @@
   "mapId": "C1E1M05",
   "mapVersion": 6,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "5825306",
+  "codeVersion": "479cc42",
   "dirtyTree": true,
   "dirtySource": false,
-  "mapSha": "c64b8bd807b31901",
-  "assetVersion": "aa87e6007a23a374",
-  "engineSha": "cdb87ca32e12bea0",
+  "mapSha": "c626ff9310190b07",
+  "assetVersion": "9c7bb43524413295",
+  "engineSha": "7c6b27a53d0763a4",
   "sources": {
-    "engine": "cdb87ca32e12bea0",
-    "render": "f7da8b5c92ffef0a",
+    "engine": "7c6b27a53d0763a4",
+    "render": "8f8dbbd5697c87e5",
     "game": "7a5787189a03f322",
-    "audio": "197143cacf302878",
-    "assets": "aa87e6007a23a374",
+    "audio": "7a5cfb3777537ed7",
+    "assets": "9c7bb43524413295",
     "verifier": "dc53ea5e33492500",
     "probes": "9341865212479e10"
   },
@@ -25,14 +25,14 @@
       "file": "routes/C1E1M05.main.route.json",
       "difficulty": "easy",
       "seed": 1,
-      "policy": "strafing",
+      "policy": "standing",
       "result": "complete",
-      "ticks": 9002,
-      "finalHash": "2cb58759",
-      "kills": 54,
+      "ticks": 9866,
+      "finalHash": "c8c59e92",
+      "kills": 55,
       "secrets": 0,
       "items": 6,
-      "damageTaken": 27
+      "damageTaken": 137
     },
     {
       "file": "routes/C1E1M05.main.route.json",
@@ -40,12 +40,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 8651,
-      "finalHash": "07380993",
-      "kills": 55,
+      "ticks": 8553,
+      "finalHash": "0f819aa7",
+      "kills": 58,
       "secrets": 0,
       "items": 7,
-      "damageTaken": 112
+      "damageTaken": 132
     },
     {
       "file": "routes/C1E1M05.main.route.json",
@@ -53,12 +53,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 8849,
-      "finalHash": "31716461",
-      "kills": 59,
+      "ticks": 8888,
+      "finalHash": "73ecc30b",
+      "kills": 66,
       "secrets": 0,
       "items": 7,
-      "damageTaken": 142
+      "damageTaken": 126
     },
     {
       "file": "routes/C1E1M05.secret.route.json",
@@ -66,12 +66,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 11261,
-      "finalHash": "609ee0c2",
-      "kills": 59,
+      "ticks": 10933,
+      "finalHash": "de0c57ea",
+      "kills": 58,
       "secrets": 2,
-      "items": 9,
-      "damageTaken": 40
+      "items": 8,
+      "damageTaken": 31
     },
     {
       "file": "routes/C1E1M05.secret.route.json",
@@ -79,12 +79,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 11511,
-      "finalHash": "c62cc1e5",
-      "kills": 59,
+      "ticks": 11769,
+      "finalHash": "76c767f0",
+      "kills": 60,
       "secrets": 2,
-      "items": 9,
-      "damageTaken": 61
+      "items": 10,
+      "damageTaken": 85
     },
     {
       "file": "routes/C1E1M05.secret.route.json",
@@ -92,12 +92,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 11367,
-      "finalHash": "cd33cc62",
+      "ticks": 11921,
+      "finalHash": "9c7be543",
       "kills": 62,
       "secrets": 2,
       "items": 10,
-      "damageTaken": 43
+      "damageTaken": 95
     }
   ],
   "canonicalRoute": {
@@ -106,13 +106,13 @@
     "difficulty": "normal",
     "seed": 1,
     "reachedExit": true,
-    "ticks": 8651,
-    "finalHash": "07380993",
+    "ticks": 8553,
+    "finalHash": "0f819aa7",
     "proves": "one valid tested path; not balance, fun, or full exploration"
   },
   "counts": {
     "enemies": 16,
-    "items": 21,
+    "items": 22,
     "secrets": 2
   },
   "facts": {
@@ -147,7 +147,7 @@
       "s",
       "b"
     ],
-    "props": 102,
+    "props": 103,
     "secrets": 2,
     "cells": 3780,
     "gates": 0,
@@ -161,35 +161,35 @@
         "hpLeft": 0
       },
       "ammo": {
-        "capacity": 803,
-        "fired": 139,
+        "capacity": 593,
+        "fired": 180,
         "capacityBy": {
-          "flare": 52,
-          "shell": 54,
-          "rivet": 353,
-          "cell": 311,
-          "bolt": 33
+          "flare": 40,
+          "shell": 72,
+          "rivet": 300,
+          "cell": 100,
+          "bolt": 81
         },
         "firedBy": {
-          "flare": 9,
-          "rivet": 93,
-          "shell": 16,
-          "bolt": 11,
-          "cell": 10
+          "flare": 6,
+          "rivet": 116,
+          "shell": 20,
+          "bolt": 15,
+          "cell": 23
         },
         "drops": true
       },
       "fighter": {
-        "completedSeeds": 2,
+        "completedSeeds": 3,
         "eitherSeeds": 3,
-        "strafedSeeds": 1,
-        "policy": "strafing",
+        "strafedSeeds": 0,
+        "policy": "standing",
         "seeds": 3,
         "result": "complete",
-        "damage": 27,
-        "meanDamage": 97,
-        "seconds": 150,
-        "kills": 54,
+        "damage": 137,
+        "meanDamage": 105,
+        "seconds": 164.4,
+        "kills": 55,
         "failure": null
       }
     },
@@ -200,35 +200,35 @@
         "hpLeft": 0
       },
       "ammo": {
-        "capacity": 582,
-        "fired": 161,
+        "capacity": 698,
+        "fired": 171,
         "capacityBy": {
-          "flare": 26,
+          "flare": 22,
           "shell": 48,
-          "rivet": 300,
-          "cell": 170,
+          "rivet": 500,
+          "cell": 90,
           "bolt": 38
         },
         "firedBy": {
-          "flare": 11,
-          "rivet": 107,
-          "shell": 16,
-          "bolt": 11,
-          "cell": 16
+          "flare": 6,
+          "rivet": 114,
+          "shell": 22,
+          "bolt": 10,
+          "cell": 19
         },
         "drops": true
       },
       "fighter": {
-        "completedSeeds": 2,
+        "completedSeeds": 3,
         "eitherSeeds": 3,
-        "strafedSeeds": 1,
+        "strafedSeeds": 0,
         "policy": "standing",
         "seeds": 3,
         "result": "complete",
-        "damage": 112,
-        "meanDamage": 106,
-        "seconds": 144.2,
-        "kills": 55,
+        "damage": 132,
+        "meanDamage": 116,
+        "seconds": 142.6,
+        "kills": 58,
         "failure": null
       }
     },
@@ -239,35 +239,35 @@
         "hpLeft": 0
       },
       "ammo": {
-        "capacity": 491,
-        "fired": 191,
+        "capacity": 405,
+        "fired": 175,
         "capacityBy": {
-          "flare": 28,
+          "flare": 25,
           "shell": 30,
-          "rivet": 312,
-          "cell": 108,
-          "bolt": 13
+          "rivet": 256,
+          "cell": 66,
+          "bolt": 28
         },
         "firedBy": {
-          "flare": 12,
-          "rivet": 123,
-          "shell": 20,
-          "bolt": 10,
-          "cell": 26
+          "flare": 10,
+          "rivet": 114,
+          "shell": 18,
+          "bolt": 12,
+          "cell": 21
         },
         "drops": true
       },
       "fighter": {
-        "completedSeeds": 1,
+        "completedSeeds": 2,
         "eitherSeeds": 3,
-        "strafedSeeds": 2,
+        "strafedSeeds": 1,
         "policy": "standing",
         "seeds": 3,
         "result": "complete",
-        "damage": 142,
-        "meanDamage": 147,
-        "seconds": 147.5,
-        "kills": 59,
+        "damage": 126,
+        "meanDamage": 155,
+        "seconds": 148.1,
+        "kills": 66,
         "failure": null
       }
     },
@@ -289,12 +289,12 @@
     "robust": {
       "aim error of 0.03 rad": {
         "result": "complete",
-        "damage": 72,
+        "damage": 105,
         "failure": null
       },
       "ammo pickups worth 25% less": {
         "result": "complete",
-        "damage": 99,
+        "damage": 70,
         "failure": null
       }
     }
@@ -337,40 +337,40 @@
       {
         "name": "route C1E1M05.main.route.json on easy reaches the exit",
         "ok": true,
-        "detail": "150.0 s (strafing)"
+        "detail": "164.4 s"
       },
       {
         "name": "route C1E1M05.main.route.json on normal reaches the exit",
         "ok": true,
-        "detail": "144.2 s"
+        "detail": "142.6 s"
       },
       {
         "name": "route C1E1M05.main.route.json on hard reaches the exit",
         "ok": true,
-        "detail": "147.5 s"
+        "detail": "148.1 s"
       },
       {
         "name": "route C1E1M05.secret.route.json on easy reaches the exit",
         "ok": true,
-        "detail": "187.7 s"
+        "detail": "182.2 s"
       },
       {
         "name": "route C1E1M05.secret.route.json on normal reaches the exit",
         "ok": true,
-        "detail": "191.8 s"
+        "detail": "196.2 s"
       },
       {
         "name": "route C1E1M05.secret.route.json on hard reaches the exit",
         "ok": true,
-        "detail": "189.4 s"
+        "detail": "198.7 s"
       },
       {
-        "name": "robustness (normal, strafing fighter): completes with aim error of 0.03 rad (complete, 72 damage)",
+        "name": "robustness (normal, strafing fighter): completes with aim error of 0.03 rad (complete, 105 damage)",
         "ok": true,
         "detail": "complete"
       },
       {
-        "name": "robustness (normal, strafing fighter): completes with ammo pickups worth 25% less (complete, 99 damage)",
+        "name": "robustness (normal, strafing fighter): completes with ammo pickups worth 25% less (complete, 70 damage)",
         "ok": true,
         "detail": "complete"
       },
@@ -395,94 +395,94 @@
         "detail": ""
       },
       {
-        "name": "ammo easy: flare rounds available (52) are at least 1.5x what the perfect bot fires (9)",
+        "name": "ammo easy: flare rounds available (40) are at least 1.5x what the perfect bot fires (6)",
         "ok": true,
-        "detail": "x5.78"
+        "detail": "x6.67"
       },
       {
-        "name": "ammo easy: rivet rounds available (353) are at least 1.5x what the perfect bot fires (93)",
+        "name": "ammo easy: rivet rounds available (300) are at least 1.5x what the perfect bot fires (116)",
+        "ok": true,
+        "detail": "x2.59"
+      },
+      {
+        "name": "ammo easy: shell rounds available (72) are at least 1.5x what the perfect bot fires (20)",
+        "ok": true,
+        "detail": "x3.60"
+      },
+      {
+        "name": "ammo easy: bolt rounds available (81) are at least 1.5x what the perfect bot fires (15)",
+        "ok": true,
+        "detail": "x5.40"
+      },
+      {
+        "name": "ammo easy: cell rounds available (100) are at least 1.5x what the perfect bot fires (23)",
+        "ok": true,
+        "detail": "x4.35"
+      },
+      {
+        "name": "ammo normal: flare rounds available (22) are at least 1.5x what the perfect bot fires (6)",
+        "ok": true,
+        "detail": "x3.67"
+      },
+      {
+        "name": "ammo normal: rivet rounds available (500) are at least 1.5x what the perfect bot fires (114)",
+        "ok": true,
+        "detail": "x4.39"
+      },
+      {
+        "name": "ammo normal: shell rounds available (48) are at least 1.5x what the perfect bot fires (22)",
+        "ok": true,
+        "detail": "x2.18"
+      },
+      {
+        "name": "ammo normal: bolt rounds available (38) are at least 1.5x what the perfect bot fires (10)",
         "ok": true,
         "detail": "x3.80"
       },
       {
-        "name": "ammo easy: shell rounds available (54) are at least 1.5x what the perfect bot fires (16)",
+        "name": "ammo normal: cell rounds available (90) are at least 1.5x what the perfect bot fires (19)",
         "ok": true,
-        "detail": "x3.38"
+        "detail": "x4.74"
       },
       {
-        "name": "ammo easy: bolt rounds available (33) are at least 1.5x what the perfect bot fires (11)",
+        "name": "ammo hard: flare rounds available (25) are at least 1.15x what the perfect bot fires (10)",
         "ok": true,
-        "detail": "x3.00"
+        "detail": "x2.50"
       },
       {
-        "name": "ammo easy: cell rounds available (311) are at least 1.5x what the perfect bot fires (10)",
+        "name": "ammo hard: rivet rounds available (256) are at least 1.15x what the perfect bot fires (114)",
         "ok": true,
-        "detail": "x31.10"
+        "detail": "x2.25"
       },
       {
-        "name": "ammo normal: flare rounds available (26) are at least 1.5x what the perfect bot fires (11)",
+        "name": "ammo hard: shell rounds available (30) are at least 1.15x what the perfect bot fires (18)",
         "ok": true,
-        "detail": "x2.36"
+        "detail": "x1.67"
       },
       {
-        "name": "ammo normal: rivet rounds available (300) are at least 1.5x what the perfect bot fires (107)",
-        "ok": true,
-        "detail": "x2.80"
-      },
-      {
-        "name": "ammo normal: shell rounds available (48) are at least 1.5x what the perfect bot fires (16)",
-        "ok": true,
-        "detail": "x3.00"
-      },
-      {
-        "name": "ammo normal: bolt rounds available (38) are at least 1.5x what the perfect bot fires (11)",
-        "ok": true,
-        "detail": "x3.45"
-      },
-      {
-        "name": "ammo normal: cell rounds available (170) are at least 1.5x what the perfect bot fires (16)",
-        "ok": true,
-        "detail": "x10.63"
-      },
-      {
-        "name": "ammo hard: flare rounds available (28) are at least 1.15x what the perfect bot fires (12)",
+        "name": "ammo hard: bolt rounds available (28) are at least 1.15x what the perfect bot fires (12)",
         "ok": true,
         "detail": "x2.33"
       },
       {
-        "name": "ammo hard: rivet rounds available (312) are at least 1.15x what the perfect bot fires (123)",
+        "name": "ammo hard: cell rounds available (66) are at least 1.15x what the perfect bot fires (21)",
         "ok": true,
-        "detail": "x2.54"
+        "detail": "x3.14"
       },
       {
-        "name": "ammo hard: shell rounds available (30) are at least 1.15x what the perfect bot fires (20)",
+        "name": "ammo easy: rounds available (593) are at least 1.5x what the perfect bot fires (180): humans miss",
         "ok": true,
-        "detail": "x1.50"
+        "detail": "x3.29"
       },
       {
-        "name": "ammo hard: bolt rounds available (13) are at least 1.15x what the perfect bot fires (10)",
+        "name": "ammo normal: rounds available (698) are at least 1.5x what the perfect bot fires (171): humans miss",
         "ok": true,
-        "detail": "x1.30"
+        "detail": "x4.08"
       },
       {
-        "name": "ammo hard: cell rounds available (108) are at least 1.15x what the perfect bot fires (26)",
+        "name": "ammo hard: rounds available (405) are at least 1.2x what the perfect bot fires (175): humans miss",
         "ok": true,
-        "detail": "x4.15"
-      },
-      {
-        "name": "ammo easy: rounds available (803) are at least 1.5x what the perfect bot fires (139): humans miss",
-        "ok": true,
-        "detail": "x5.78"
-      },
-      {
-        "name": "ammo normal: rounds available (582) are at least 1.5x what the perfect bot fires (161): humans miss",
-        "ok": true,
-        "detail": "x3.61"
-      },
-      {
-        "name": "ammo hard: rounds available (491) are at least 1.2x what the perfect bot fires (191): humans miss",
-        "ok": true,
-        "detail": "x2.57"
+        "detail": "x2.31"
       },
       {
         "name": "viability easy: a perfect fighter completes the level",
@@ -500,32 +500,32 @@
         "detail": "complete"
       },
       {
-        "name": "viability easy: the perfect fighter completes on 3 of 3 seeds (3 did, 1 only by strafing)",
+        "name": "viability easy: the perfect fighter completes on 3 of 3 seeds (3 did)",
         "ok": true,
         "detail": ""
       },
       {
-        "name": "viability normal: the perfect fighter completes on 3 of 3 seeds (3 did, 1 only by strafing)",
+        "name": "viability normal: the perfect fighter completes on 3 of 3 seeds (3 did)",
         "ok": true,
         "detail": ""
       },
       {
-        "name": "viability hard: the perfect fighter completes on 2 of 3 seeds (3 did, 2 only by strafing)",
+        "name": "viability hard: the perfect fighter completes on 2 of 3 seeds (3 did, 1 only by strafing)",
         "ok": true,
         "detail": ""
       },
       {
         "name": "viability: a perfect fighter takes real damage on normal and hard (>= 6 / >= 12)",
         "ok": true,
-        "detail": "{\"normal\":106,\"hard\":147}"
+        "detail": "{\"normal\":116,\"hard\":155}"
       },
       {
         "name": "viability: damage rises with difficulty (per map: easy < normal and easy <= hard; the trend over the whole episode is gated by the bundle)",
         "ok": true,
-        "detail": "97 / 106 / 147 (mean of 3 seeds)"
+        "detail": "105 / 116 / 155 (mean of 3 seeds)"
       },
       {
-        "name": "par time is 2x-8x the bot's time (5.4x; placeholder until a human plays it)",
+        "name": "par time is 2x-8x the bot's time (5.5x; placeholder until a human plays it)",
         "ok": true,
         "detail": ""
       },
@@ -537,7 +537,7 @@
       {
         "name": "quality: perfect-bot time in [90,520] s",
         "ok": true,
-        "detail": "144.2 s"
+        "detail": "142.6 s"
       },
       {
         "name": "quality: uses at least 5 distinct wall/floor skins",
@@ -602,7 +602,7 @@
       {
         "name": "this map's real-game evidence ran on THIS map file (sha matches)",
         "ok": false,
-        "detail": "validation/browser/C1E1M05.json: 99d23ef8c12545bc vs c64b8bd807b31901"
+        "detail": "validation/browser/C1E1M05.json: 99d23ef8c12545bc vs c626ff9310190b07"
       },
       {
         "name": "this map's real-game evidence ran on THIS map's route files",
@@ -623,5 +623,5 @@
   },
   "humanReview": null,
   "knownBlockers": [],
-  "notes": "Generated: map v6, 16 enemies, 21 items, 2 secret(s). Automated evidence only (bot through the real input layer + headless Chrome); no human review, no real-GPU performance, no listening test."
+  "notes": "Generated: map v6, 16 enemies, 22 items, 2 secret(s). Automated evidence only (bot through the real input layer + headless Chrome); no human review, no real-GPU performance, no listening test."
 }

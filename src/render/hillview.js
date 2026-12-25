@@ -98,7 +98,7 @@ export class HillView {
     this.halo = ball(9, 0x4affa0);
     this.halo.position.set(H.beacon[0], H.beacon[1] + 0.8, H.beacon[2]);
     g.add(this.fire.group, this.halo);
-    this.light = light(0x62ffae, 640, 95, [H.beacon[0], H.beacon[1] + 3, H.beacon[2]]);
+    this.light = light(0x62ffae, 380, 95, [H.beacon[0], H.beacon[1] + 3, H.beacon[2]]);
     this.light.userData.first = true;
     // the stove in the hut
     const [hx, hy, hz] = W.hut;

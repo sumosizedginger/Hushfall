@@ -14,7 +14,7 @@ import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
 import { HILL, hillPieces } from './works_hill.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.2, -0.76] };
+const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.42, -0.66] };
 export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M03: MARKET, // (works_market.js)
@@ -201,6 +201,7 @@ export function windowsOf(map) {
       h,
       bars: own?.bars ?? WINDOW.bars,
       far: own?.far ?? 16,
+      ...(own?.foot ? { foot: own.foot } : {}), // the floor its shaft of light ends on, where that is not the ground
       dir: d.map((v) => v / l),
     };
   });
@@ -956,7 +957,7 @@ function air(windows, sun, uniforms) {
   let s = 91;
   const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (const w of windows) {
-    const len = ((w.p[1] + w.h / 2) / -w.dir[1]) * 0.98,
+    const len = ((w.p[1] - (w.foot ?? 0) + w.h / 2) / -w.dir[1]) * 0.98,
       at = (u, v, d) => [0, 1, 2].map((k) => w.p[k] + w.t[k] * u * w.w + (k === 1 ? v * w.h : 0) + w.dir[k] * d);
     // thin sheets between the glazing bars, brightest at the glass, gone before the floor
     for (let i = 0; i < w.bars[0]; i++) {
