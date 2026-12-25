@@ -15,7 +15,7 @@
 import { ENEMIES, FX, PLAYER, WEAPONS } from './defs.js';
 import { blockedCircle, cellSolid, emit, hasLOS, moveClear, stepOutOfProp, tryMove } from './simcore.js';
 import { spawnEnemy, wakeEnemy } from './world.js';
-import { floorAt, fxAt, groundAt } from './terrain.js';
+import { deepAt, floorAt, fxAt, groundAt } from './terrain.js';
 import { distanceField } from './nav.js';
 import { flyingPod, popPod } from './castoff.js';
 import { freePod, linePod } from './freight.js';
@@ -214,6 +214,8 @@ export function shootPod(w, q, weak = litK(w, q) > 0) {
         stirPod(w, o, w.time, w.time + (LAW.tremble + i) * LAW.beat);
       });
 }
+/** it hangs under water nobody can wade (the cistern, before its plug is pulled): out of reach of everything */
+const sunk = (w, q) => !!w.map.tide?.plug && deepAt(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell));
 /** the shut pod a point is inside of, or null (nothing at all on a map without a bell) */
 export function podAt(w, x, y, z) {
   if (w.freight) return linePod(w, x, y, z);
@@ -221,7 +223,7 @@ export function podAt(w, x, y, z) {
     const q = flyingPod(w, x, y, z);
     if (q) return q;
   }
-  if (w.map.bell) for (const q of podsOf(w)) if (inPod(q, x, y, z) && shut(w, q)) return q;
+  if (w.map.bell) for (const q of podsOf(w)) if (inPod(q, x, y, z) && shut(w, q) && !sunk(w, q)) return q;
   return null;
 }
 /** a blast opens every shut pod it touches */
@@ -231,11 +233,12 @@ export function blastPods(w, x, y, z, r) {
     return;
   }
   if (w.ride) for (const q of w.ride.pods) if (!q.down && Math.hypot(x - q.x, y - q.y, z - q.z) < 1.2 + r * 0.5) popPod(w, q);
-  if (w.map.bell) for (const q of podsOf(w)) if (shut(w, q) && !q.sealed && Math.hypot(x - q.x, (y - q.y) / q.tall, z - q.z) < q.r + r * 0.35) shootPod(w, q);
+  if (w.map.bell)
+    for (const q of podsOf(w)) if (shut(w, q) && !q.sealed && !sunk(w, q) && Math.hypot(x - q.x, (y - q.y) / q.tall, z - q.z) < q.r + r * 0.35) shootPod(w, q);
 }
 /** something heavy comes down through them (falls.js, topple.js): every shut pod that `hit` says is torn open, and who was in it is out, awake and hurt */
 export function tearPods(w, hit) {
-  if (w.map.bell && !w.freight && !w.ride) for (const q of podsOf(w)) if (shut(w, q) && !q.sealed && hit(q)) shootPod(w, q, true);
+  if (w.map.bell && !w.freight && !w.ride) for (const q of podsOf(w)) if (shut(w, q) && !q.sealed && !sunk(w, q) && hit(q)) shootPod(w, q, true);
 }
 /** a fist, a hammer or a saw reaches a pod: the nearest in the arc of the blow */
 export function swingPod(w, reach, arc) {

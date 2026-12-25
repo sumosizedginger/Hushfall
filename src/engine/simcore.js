@@ -7,7 +7,8 @@ import { deckBlocks, overDeck } from './ferry.js';
 import { inPane } from './panes.js';
 import { physBlocks } from './gravity.js';
 import { nextRandom } from './rng.js';
-import { floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
+import { deepAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
+import { waterNow } from './tide.js';
 import { moveMult } from './weapons.js';
 import { isGone, standing } from './smash.js';
 import * as DM from './dmath.js';
@@ -40,9 +41,15 @@ export function cellSolid(w, cx, cz) {
   return false;
 }
 
+/** where a body of radius r rests at its place: on the floor, and what flies never lower than the water (a map with a plug has water metres deep) */
+export function restY(w, o, r) {
+  const g = groundAt(w, o.x, o.z, r);
+  return w.map.tide?.plug && ENEMIES[o.kind]?.flying ? Math.max(g, waterNow(w)) : g;
+}
+
 /** blocks walking: walls, closed doors, and water. (Sight and projectiles use cellSolid, so they pass over water.) */
 function blocksMove(w, cx, cz, air = false) {
-  return cellSolid(w, cx, cz) || w.map.kind(cx, cz) === 'water' || (!air && w.map.hasVoid && w.map.kind(cx, cz) === 'void');
+  return cellSolid(w, cx, cz) || w.map.kind(cx, cz) === 'water' || deepAt(w, cx, cz) || (!air && w.map.hasVoid && w.map.kind(cx, cz) === 'void');
 }
 
 // THE PROP GRID (Session 3 of design/OPUS_HANDOFF.md, item C11): blockedCircle and hasLOS tested every prop on the map for every probe (C2M10: 107
@@ -161,7 +168,7 @@ export function chaseStep(w, e, def, dt) {
     if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
       e.x += sx;
       e.z += sz;
-      e.y = groundAt(w, e.x, e.z, def.radius);
+      e.y = restY(w, e, def.radius);
       if (off !== 0) e.steer = off;
       else if (e.steer) e.steer = 0;
       return true;
@@ -247,7 +254,7 @@ export function tryMove(w, o, dx, dz, r) {
     }
     if (!moved) break;
   }
-  o.y = groundAt(w, o.x, o.z, r);
+  o.y = restY(w, o, r);
   if (o === w.player) o.y = Math.max(o.y, perchTop(w, o.x, o.z, y0, r)); // a player who hopped up stays on top of a crate
 }
 
@@ -384,7 +391,7 @@ export function stepToward(w, e, def, dt, x, z) {
     if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
       e.x += sx;
       e.z += sz;
-      e.y = groundAt(w, e.x, e.z, def.radius);
+      e.y = restY(w, e, def.radius);
       e.yaw = a;
       return true;
     }

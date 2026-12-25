@@ -15,7 +15,7 @@ import { holdTarget } from './range.js';
 import { makeResonators } from './resonator.js';
 import { initialRngState } from './rng.js';
 import { bellInit } from './rootbell.js';
-import { hidden } from './simcore.js';
+import { hidden, restY } from './simcore.js';
 import { floorAt, groundAt } from './terrain.js';
 import { updateProjectiles, weaponInput } from './weapons.js';
 export { emit, doorAtCell, cellSolid, blockedCircle, tryMove, hasLOS, forwardVec, moveClear } from './simcore.js';
@@ -33,7 +33,7 @@ export function spawnEnemy(w, kind, x, z, yaw = Math.PI) {
     kind,
     x,
     z,
-    y: groundAt(w, x, z, def.radius),
+    y: restY(w, { kind, x, z }, def.radius),
     group: null,
     yaw,
     hp: def.hp * diff.enemyHp,

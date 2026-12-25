@@ -38,7 +38,7 @@ exit_unlock explode ferry_adrift fire flap folk_fear fork_struck freight_cut fre
 grav_throw guard_break guard_up headshot heavy_crack hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp lamp_dry lamp_out
 level_complete lights line_freed load_cycle load_empty load_hit load_land load_none load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold
 melee_hit mender_start mender_stop message mirror_turn net_cut net_land node_severed objective open_hit pane_break pane_shot parry phys_break phys_hit
-phys_respawn pickup pin player_died pod_burst pod_clank pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit
+phys_respawn pickup pin player_died plug_dry plug_pull pod_burst pod_clank pod_hurl pod_land pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit
 receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick saw_restart saw_rev saw_stall saw_start saw_stop seal_shatter secret
 sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks shot_reflect shove_impact side_cut side_hit side_land silence sky_pop slide
 sluice_empty sluice_full sluice_open snipe_shot snipe_tell song_broken spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit

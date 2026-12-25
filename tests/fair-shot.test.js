@@ -179,10 +179,10 @@ test('a crane that turns carries its load along, and it falls where it was cut',
   assert.ok(r.ok, r.detail);
   assert.deepEqual(whereHung(r.world, h), whereHung(w, h));
 });
-test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, or a net', () => {
+test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, a wheel of candles, or a net', () => {
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
-      loads = hungOf(m).filter((h) => h.kind === 'cargo'),
+      loads = hungOf(m).filter((h) => h.kind === 'cargo' || h.look === 'wheel'),
       nets = m.market?.nets ?? [];
     assert.equal(loads.length + nets.length, 2, m.id);
     for (const { id, at, half } of nets)

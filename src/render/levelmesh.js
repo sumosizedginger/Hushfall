@@ -24,6 +24,7 @@ import { doorIron, quayPillar } from './trim.js';
 import { customsCasks, customsDesk, customsShelf, customsStack, hallColumn, makeHoist } from './props_customs.js';
 import { buildTrims } from './trims.js';
 import { marketBoxes, marketIce, marketMast, marketRack } from './props_market.js';
+import { shipPump, tallowVat } from './props_chandlery.js';
 import { WORKS, worksSteps, windowsOf } from './quayworks.js';
 import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
@@ -739,7 +740,7 @@ export function* levelSteps(map, tex, opts = {}) {
     const ft = tex[F.tex] ?? ceilTex;
     mk(roof, ft, F.tint, 0x000000, group, 'ceil');
     mk(sides, ft, F.tint, 0x000000, group, 'ceil');
-    group.add(new THREE.Mesh(bayPanes(b, S), new THREE.MeshBasicMaterial({ color: BAY.glow[b.family] ?? 0xe6d2b0 })));
+    group.add(new THREE.Mesh(bayPanes(b, S), new THREE.MeshBasicMaterial({ color: map.atmosphere.bay ?? BAY.glow[b.family] ?? 0xe6d2b0 })));
   }
   mk(fascia, T('floor_planks_a'), 0x5a6068, 0x000000, group, 'riser');
   // sector meshes (lifts, ramps): a group per sector, moved along y by the view
@@ -965,7 +966,7 @@ export function* levelSteps(map, tex, opts = {}) {
     nth++;
     if (p.kind === 'chime' || p.kind === 'chimetree') continue; // drawn by GameView from the sim's own state (chimefx.js)
     // the Mirror Array's furniture is drawn by GameView from the sim's own state (beamfx.js)
-    if (p.kind === 'mirror' || p.kind === 'emitter' || p.kind === 'receiver') continue;
+    if (['mirror', 'emitter', 'receiver', 'trunk'].includes(p.kind)) continue;
     const yaw = (rnd() - 0.5) * 0.5;
     let m = null;
     const pcx = Math.floor(p.at[0]),
@@ -1114,6 +1115,10 @@ export function* levelSteps(map, tex, opts = {}) {
       m = { rack: marketRack, fishbox: marketBoxes, mast: marketMast }[p.kind](tex, nth);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + (p.kind === 'fishbox' ? yaw * 0.4 : 0);
+    } else if (p.kind === 'tallow' || p.kind === 'pump') {
+      m = (p.kind === 'pump' ? shipPump : tallowVat)(tex, nth);
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = (p.yaw ?? 0) + (p.kind === 'tallow' ? yaw : 0);
     } else if (p.kind === 'cradle') {
       const r = works ? quayCaptive(tex, roofUp(p.x, p.z), nth) : makeCradle(tex.tollbearer_atlas, roofUp(p.x, p.z));
       m = r.group;
@@ -1214,7 +1219,7 @@ export function* levelSteps(map, tex, opts = {}) {
     yield;
     let m = null;
     if (sc.kind === 'tower' && sc.great) {
-      m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas); // the bell that opens the pods (quaybell.js, podbell.js)
+      m = makeQuayTower(tex.tower_stone_a, tex.tollbearer_atlas, sc.bare); // the bell that opens the pods (quaybell.js, podbell.js)
       quayBell = m.userData.bell;
     } else if (sc.kind === 'tower') {
       m = makeTower(tex.tower_stone_a, tex.tollbearer_atlas);
@@ -1387,7 +1392,7 @@ export function* levelSteps(map, tex, opts = {}) {
     if (gr) group.add(gr);
   } // the Vael's growth, thick where it started
   yield;
-  const shafts = buildShafts(map, look); // lit air where a roofed room opens onto the sun (design/VISUAL_AWE_PLAN.md A5, shafts.js)
+  const shafts = WORKS[map.id]?.under ? null : buildShafts(map, look); // lit air where a roofed room opens onto the sun (design/VISUAL_AWE_PLAN.md A5, shafts.js)
   yield;
   if (shafts) group.add(shafts);
   // darkness and pools of light: every lamp of the map, baked once into the still surfaces (design/VISUAL_AWE_PLAN.md A2, lampbake.js)

@@ -12,7 +12,7 @@ import { deckWay, overDeck } from './ferry.js';
 import { PROPS, STEP } from './defs.js';
 import { cellSolid } from './world.js';
 import { DOOR } from './defs.js';
-import { cellFloor } from './terrain.js';
+import { cellFloor, deepAt, deepStep } from './terrain.js';
 import { isGone } from './smash.js';
 
 // metres: a moving floor is treated as standing at the nearest quarter metre, so a field is rebuilt a few times per metre of travel, not every tick
@@ -46,6 +46,7 @@ function navVersion(w) {
   w.sectors.forEach((s, i) => {
     if (!w.map.sectors[i].cycle) v += '|' + q(s.h);
   });
+  if (w.map.tide?.plug) v += '~' + deepStep(w); // (as the water sinks, the steps under it are a way again)
   return v;
 }
 
@@ -92,7 +93,7 @@ export function walkableCell(w, cx, cz) {
   if (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h) return false;
   const b = baseGrid(m)[cz * m.w + cx];
   if (!b && w.smash && freed(w, cx, cz)) return true;
-  return b === 1 || (b === 2 && doorWalkable(w, cx, cz));
+  return (b === 1 && !deepAt(w, cx, cz)) || (b === 2 && doorWalkable(w, cx, cz));
 }
 
 function navOf(w) {
@@ -114,7 +115,7 @@ function gridFor(w, ver) {
     ok = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
     const b = base[i];
-    if (b === 1) ok[i] = 1;
+    if (b === 1) ok[i] = deepAt(w, i % W, (i / W) | 0) ? 0 : 1;
     else if (b === 2 && doorWalkable(w, i % W, (i / W) | 0)) ok[i] = 1;
   }
   if (w.smash)

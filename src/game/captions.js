@@ -82,7 +82,7 @@ export const CAPTIONS = {
     (e) =>
       ({
         cargo: 'A cable snaps: the load is falling',
-        bones: 'Wires part: the whale is coming down',
+        bones: e.look === 'wheel' ? 'A rope parts: the candle wheel is falling' : 'Wires part: the whale is coming down',
         drums: 'The counting wheels break loose',
         stack: 'A tall stack groans and leans',
         casks: 'A rope parts: the casks are rolling',
@@ -92,6 +92,8 @@ export const CAPTIONS = {
       danger: true,
     },
   ),
+  plug_pull: T('The hook lets go: the plug is up, the water is going', { where: true }),
+  plug_dry: T('The last of the water goes down', { where: true }),
   net_cut: T('A line parts: a net is falling', { where: true, danger: true }),
   net_land: T((e) => (e.you ? 'The net is on you: tear loose' : e.held ? 'The net has them' : 'A net hits the ground'), { where: true }),
   side_cut: T('A side of fish drops off its hook', { where: true }),
@@ -132,6 +134,7 @@ export const CAPTIONS = {
 export const NO_CAPTION = {
   "the player's own action or feedback (the screen, the gun and the HUD already show it)": [
     'fire',
+    'arc',
     'dmg',
     'charge_start',
     'charge_full',

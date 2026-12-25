@@ -20,7 +20,9 @@ import { inStrip, rowsOf } from '../../src/engine/topple.js';
 import { laneOf, ROLL } from '../../src/engine/rollers.js';
 import { SIDE } from '../../src/engine/fishrail.js';
 import { LOT } from '../../src/engine/lotclock.js';
-import { ENEMIES, PROPS, SMASH, STEP } from '../../src/engine/defs.js';
+import { ENEMIES, PROPS, SMASH, STEP, TICK } from '../../src/engine/defs.js';
+import { deepAt } from '../../src/engine/terrain.js';
+import { drainTime } from '../../src/engine/plug.js';
 import { windowsOf } from '../../src/render/quayworks.js';
 import { E1_LEVELS } from '../../src/audio/themes_e1.js';
 import { lightHash } from '../bake-light.mjs';
@@ -61,7 +63,7 @@ export class Case {
     return (this._bodies ??= bodies(this.map));
   }
   get room() {
-    return (this._room ??= rooms(this.map));
+    return (this._room ??= rooms(this.map, this.sheet?.rooms));
   }
   get reach() {
     return (this._reach ??= reached(this.map));
@@ -80,11 +82,13 @@ export const bodies = (map) => [
 const podsIn = (map) => map.props.filter((p) => p.kind === 'pod' && p.hatch);
 const cellOf = (map, p) => [Math.floor(p.x / map.cell), Math.floor(p.z / map.cell)];
 const SHUT = ['wall', 'door', 'secret', 'void', 'water'];
-/** the rooms: what you can walk through without a door. Returns (x, z in metres) -> the room's number, with `.size` = number -> cells */
-export function rooms(map) {
+/** the rooms: what you can walk through without a door (and, in a level that has hardly any, the parts its sheet names as [x0, z0, x1, z1]).
+ *  Returns (x, z in metres) -> the room's number, with `.size` = number -> cells */
+export function rooms(map, parts = []) {
   const of = new Map(),
     size = new Map(),
     open = (x, z) => x >= 0 && z >= 0 && x < map.w && z < map.h && !SHUT.includes(map.kind(x, z));
+  const part = (x, z) => parts.findIndex(([a, b, c, d]) => x >= a && x <= c && z >= b && z <= d);
   let n = 0;
   for (let z = 0; z < map.h; z++)
     for (let x = 0; x < map.w; x++) {
@@ -102,7 +106,7 @@ export function rooms(map) {
           [a, b - 1],
         ])
           // prettier-ignore
-          if (open(i, j) && !of.has(i + ',' + j)) {
+          if (open(i, j) && !of.has(i + ',' + j) && part(i, j) === part(a, b)) {
             of.set(i + ',' + j, n);
             todo.push([i, j]);
           }
@@ -169,9 +173,25 @@ function machine(map) {
     const { x, z } = M.rail;
     all.push({ what: 'fish', x: mid(x), z, off: (b) => Math.hypot(out(b.x, ...x), b.z - z) - SIDE.hit });
   }
+  if (map.tide?.plug)
+    for (const at of [middle(map), { x: map.tide.plug.hook[0], z: map.tide.plug.hook[2] - 2 }])
+      all.push({ what: 'water', ...at, off: (b) => (wetAt(map, b.x, b.z) ? 0 : 99) });
   if (M.lot) all.push({ what: 'clock', x: M.lot.hall[0], z: M.lot.hall[2], off: (b) => Math.hypot(b.x - M.lot.hall[0], b.z - M.lot.hall[2]) - LOT.hit });
   return all;
 }
+/** knee-deep cells: what a shot of the Charge-arc lamp runs through (src/engine/weapons.js sameWater) */
+const wetAt = (map, x, z) => {
+  const c = [Math.floor(x / map.cell), Math.floor(z / map.cell)],
+    R = map.tide.rect;
+  return map.kind(...c) !== 'wall' && c[0] >= R[0] && c[0] <= R[2] && c[1] >= R[1] && c[1] <= R[3] && map.floor(...c) < map.tide.levels[0][1] - 0.2;
+};
+/** where the lamp first meets that water: the first wet cell a walker comes to */
+const middle = (map) => {
+  const R = map.tide.rect;
+  for (let x = R[0]; x <= R[2]; x++)
+    for (let z = R[1]; z <= R[3]; z++) if (wetAt(map, (x + 0.5) * map.cell, (z + 0.5) * map.cell)) return { x: (x + 0.5) * map.cell, z: (z + 0.5) * map.cell };
+  return { x: 0, z: 0 };
+};
 /** all that can be brought down on somebody: [{ what, x, z, off: (body) -> metres it misses them by at its nearest }] */
 const answers = (map) => [
   ...hungOf(map).filter((h) => HEAVY.includes(h.kind)).map((h) => ({ what: h.key, x: h.x, z: h.z, off: (b) => reach(map, h, b) })), // prettier-ignore
@@ -216,9 +236,21 @@ export const TRICKS = {
   ice: { works: 'thin', there: (c, room) => c.map.props.some((p) => p.kind === 'ice' && c.room(p.x, p.z) === room) }, // cover that lasts for two shots
   fish: { works: 'pass', there: (c, room) => !!c.map.market?.rail && c.room(mid(c.map.market.rail.x), c.map.market.rail.z) === room }, // cover that walks
   racks: { works: 'watch', there: (c, room) => c.map.props.some((p) => p.kind === 'rack' && c.room(p.x, p.z) === room) }, // what you look at stands still
+  // the drowned chandlery (weapons.js sameWater, plug.js)
+  water: {
+    works: 'conduct',
+    there: (c, room) => !!c.map.tide?.plug && c.map.entities.some((e) => e.kind === 'weapon_arc') && inRoom(c, room, (x, z) => wetAt(c.map, x, z)),
+  }, // one shot, everybody who stands in it
+  plug: { works: 'drain', there: (c, room) => !!c.map.tide?.plug && c.room(c.map.tide.plug.hook[0], c.map.tide.plug.hook[2] - 2) === room }, // what the water hid comes up as it goes down
   clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
 const mid = ([a, b]) => (a + b) / 2;
+const inRoom = (c, room, f) => {
+  for (let z = 0; z < c.map.h; z++)
+    for (let x = 0; x < c.map.w; x++)
+      if (c.room((x + 0.5) * c.map.cell, (z + 0.5) * c.map.cell) === room && f((x + 0.5) * c.map.cell, (z + 0.5) * c.map.cell)) return true;
+  return false;
+};
 const works = (q) => TRICKS[q.trick]?.works;
 
 // ---------------------------------------------------------------------------------------------------------------------------------- a robot's run
@@ -703,7 +735,12 @@ function listen(w, seconds) {
 const roomAt = (c, at) => c.room((at[0] + 0.5) * c.map.cell, (at[1] + 0.5) * c.map.cell);
 const near4 = (reached, [x, z]) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => reached.has(`${x + a},${z + b}`)); // prettier-ignore
 /** windows with a room behind them that are not open both ways (panes.js); one that looks out over the roof of a low room has the sky behind it */
-const blind = (map) =>
+/** windows nobody can look through: painted on a wall, or cut in one that is two walls thick */
+const blind = (map) => [
+  ...painted(map),
+  ...(map.windows ?? []).filter((w) => [1, -1].some((s) => map.kind(w.at[0] + w.n[0] * s, w.at[1] + w.n[1] * s) === 'wall')).map((w) => w.at.join()),
+];
+const painted = (map) =>
   windowsOf(map)
     .filter((w) => {
       const [x, z] = [w.cell[0] - w.n[0], w.cell[1] - w.n[2]];
@@ -738,6 +775,7 @@ export function safeSpots(c, every = 3) {
   for (const [cx, cz] of spots) {
     const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
       p = w.player;
+    if (deepAt(w, cx, cz)) Object.assign(w, { plug: { at: 0 }, tick: Math.ceil(drainTime(map) / TICK) + 1 }); // whoever stands here has let the water out
     Object.assign(p, { x: (cx + 0.5) * S, z: (cz + 0.5) * S, y: map.floor(cx, cz), hp: 1e6 });
     for (const d of w.doors) if (!d.secret) Object.assign(d, { key: null, open: 1, target: 1, hold: -1e6 }); // whoever stands here has opened them
     const shown = crowd(c, w);

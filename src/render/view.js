@@ -11,6 +11,7 @@ import { Sinking } from './sinking.js';
 import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
+import { PLUG_EVENTS, PlugView } from './plugview.js';
 import {
   shotFeel,
   FLINCH,
@@ -312,7 +313,7 @@ export class GameView {
       }); // the falling loads
       this.carView = map.cars.length ? makeCarView(map) : null;
       if (this.carView) scene.add(this.carView.group); // the cars that ride the loop
-      this.tideView = map.tide ? makeTideView(map, tex) : null;
+      this.tideView = map.tide && !WORKS[map.id]?.plug ? makeTideView(map, tex) : null;
       if (this.tideView) scene.add(this.tideView.group); // the sea that rises and falls on the clock
       this.beltView = map.belts.length ? makeBeltView(map) : null;
       if (this.beltView) scene.add(this.beltView.group); // the conveyors on a clock
@@ -366,6 +367,8 @@ export class GameView {
         })
       : null; // whole rows of props (engine/topple.js)
     this.market = map.market ? new MarketView(scene, map, { impacts: this.impacts, rnd: () => this.rnd() }) : null; // nets, fish, sea, clock (engine/market.js)
+    // the plug of a cistern, its water that is a mirror, what floats on it (engine/plug.js)
+    this.plug = WORKS[map.id]?.plug ? new PlugView(scene, map, WORKS[map.id].plug, tex, { impacts: this.impacts, rnd: () => this.rnd() }) : null;
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
@@ -640,6 +643,21 @@ export class GameView {
     this.weaponCam.updateProjectionMatrix();
     this.post.resize(internalW, Math.max(90, Math.round((internalW * h) / w)), w, h);
   }
+  /** the lamp's shot has gone into the water: the room is lit from under, white and then blue */
+  blueLight(e) {
+    const [x, z] = e.wet[0];
+    this.boomT = 0;
+    this.boomK = this.calm?.reduceFlashes ? 0.5 : 1.5;
+    this.boomLight.position.set(x, this.plug.water.level + 1.1, z);
+    this.boomLight.color.setHex(0x8fe6ff);
+  }
+  /** how large a picture the black water makes of the room: half, a quarter for a weak machine, none without a card or when nobody could see it */
+  mirrorSize() {
+    const lvl = this.fxLevel ?? 0,
+      k = lvl < 1 ? 2 : 4,
+      rt = this.post.rt;
+    return this.post.software || lvl > 1 || !rt ? null : [Math.round(rt.width / k), Math.round(rt.height / k)];
+  }
   /**
    * FREEZE F11 (the quality governor's second rung, game/quality.js): 0 = everything; 1 hides the creatures' contact shadows, the counter-change and the marks on the
    * floors; 2 also lights only the nearest FX_LIGHTS lamps (a one-time shader recompile, then a shorter light loop).
@@ -766,6 +784,7 @@ export class GameView {
       },
     };
     for (const e of events) {
+      if (this.plug && PLUG_EVENTS.has(e.type) && this.plug.event(this.world, e)) this.blueLight(e);
       if (this.life && (e.type === 'fire' || e.type === 'explode' || e.type === 'bell_toll'))
         this.life.bang(e.x ?? this.cam.position.x, e.z ?? this.cam.position.z);
       if (e.type === 'dmg') this.wound(e);
@@ -1025,6 +1044,7 @@ export class GameView {
         this.boomT = 0;
         this.boomK = (e.r ?? 3.4) / 3.4;
         this.boomLight.position.set(e.x, e.y, e.z);
+        this.boomLight.color.setHex(0xffb060);
         {
           const d = Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z),
             amp = Math.max(0, 1 - d / (16 * this.boomK)) * 0.8 * Math.min(1.6, this.boomK);
@@ -1337,6 +1357,7 @@ export class GameView {
       this.falls?.haul(w, this.enemyViews);
       this.topple?.update(w, dt, alpha, this.calm?.reducedMotion ? 0.35 : 1);
       this.market?.update(w, dt, alpha, this.calm?.reducedMotion);
+      this.plug?.update(w, dt, this.time, hung ? { x: hung.x, z: hung.z, since: Math.min(lit, since) } : null, this.calm);
       if (this.lvl.counter?.by) {
         const c = w.triggerState?.[this.lvl.counter.by];
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
@@ -2299,6 +2320,7 @@ export class GameView {
     // look polish 1: the weapon into its own crisp target
     hideUnseen(this, w, this.sunShadow?.on && this.renderer.shadowMap.needsUpdate); // (what stands in rooms the eye cannot reach, sight.js)
     updateShown(this.scene);
+    this.plug?.reflect(this.renderer, this.scene, this.cam, this.mirrorSize());
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
     showAll(this);
   }
@@ -2570,7 +2592,8 @@ export class GameView {
     for (const m of this.tintCache?.values() ?? []) m.dispose();
     for (const o of this.own()) o.dispose();
     this.post.dispose();
-    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.chimeView, this.beamView, this.sweepView, this.lvl]) v?.dispose?.();
+    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.plug, this.chimeView, this.beamView, this.sweepView, this.lvl])
+      v?.dispose?.();
     this.scene.clear();
     this.weaponScene.clear();
   }

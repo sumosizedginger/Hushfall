@@ -935,7 +935,7 @@ export const BELT = { speed: 3.0, stop: 0.8, ease: 0.6, minPeriod: 6 };
  * (FX 'w': slow, and the arc lamp conducts) and the view draws a sea at that height. It never drowns anyone: it takes standing room and speed, and it
  * is the only thing in the game that changes which floors are cheap to stand on.
  */
-export const TIDE = { wet: 0.05, minH: -2, maxH: 40, maxPoints: 32 };
+export const TIDE = { wet: 0.05, deep: 1.1, minH: -2, maxH: 40, maxPoints: 32 };
 /**
  * CARS (drop B, E8b; src/engine/cars.js): a rectangular floor that rides a closed polyline over the void on a pure clock, dwelling at its stops.
  * `speed` is the PEAK speed of a run (m/s: a run eases in and out, its average is two thirds of it), `dwell` how long it waits at a stop
@@ -1276,10 +1276,11 @@ export const WEAPONS = {
     spread: { hip: 0, ads: 0, moveFactor: 0 },
     // identity: TAP = the short arc above (it fires on release). HOLD past `min` s CHARGES to `max`: a forked bolt, `range` m, `damage`, `chain`
     // jumps at `chainFalloff`, up to `forks` branches, for up to `cells` cells.
-    // WATER: a struck body standing in wading water conducts to every body in the same water within `water.r` m, for `water.mult` x the base damage.
+    // WATER: a struck body standing in wading water conducts to every body in the SAME water (through wet cells, never through a wall) within `water.r` m, and
+    // all of them, itself too, take `water.mult` x the base damage: nobody is safer for standing close to it. A full charge reaches `charged.r` m.
     // VAEL: Drone-Gills struck are stunned `vael.stun` s; bell nodes take `vael.nodeMult` x.
     charge: { min: 0.35, max: 1.2, damage: 60, range: 24, chain: 5, chainFalloff: 0.8, jump: 6, forks: 2, cells: 8, recover: 0.35 },
-    water: { r: 8, mult: 1.5, max: 8 },
+    water: { r: 8, mult: 1.5, max: 8, charged: { r: 12, max: 14 } },
     vael: { stun: 1.2, kinds: ['gill'], nodeMult: 2 },
     hit: { flinch: 0.15 },
   },
@@ -1719,6 +1720,10 @@ export const PROPS = {
   rack: { radius: 0.7, blocksCell: true, blocksSight: true, tall: 3.4, box: [1, 0.45] }, // a smokehouse rack, floor to roof
   mast: { radius: 0.2, blocksCell: false, tall: 6 }, // a post of a net's boom
   fishbox: { radius: 0.85, blocksCell: true, blocksSight: true, tall: 2.3, box: [0.92, 0.8] }, // fish boxes, five high
+  // the chandlery (level 4)
+  tallow: { radius: 0.85, blocksCell: true, hop: 0.9 }, // a dipping vat of tallow, still warm
+  pump: { radius: 0.8, blocksCell: true, tall: 2.2 }, // a ship's pump with two handles, that never gets anywhere
+  trunk: { radius: 0.85, blocksCell: true, blocksSight: true }, // the root under the dome, where it stands up out of the water (drawn by plugview.js)
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
   bellnode: { radius: 0.7, blocksCell: false }, // decor twin of the boss ring nodes
   // Episode 3, Batches D and E: the second half's own furniture
@@ -1760,6 +1765,8 @@ export const SMASH = {
   ice: { hp: 27, h: 3 }, // two shots of the Marksman's, or two flares
   rack: { hp: 20, h: 3.4 },
   fishbox: { hp: 26, h: 2.3 },
+  tallow: { hp: 26, h: 0.9 },
+  pump: { hp: 26, h: 2 },
 };
 
 /** distant, non-colliding set dressing (may lie outside the playable grid) */

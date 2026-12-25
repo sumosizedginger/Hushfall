@@ -22,6 +22,7 @@ import { hurtProp, standing } from './smash.js';
 import { openSupply } from './drops.js';
 import { tearPods } from './podbell.js';
 import { blastGear, gearAt, hurtGear, marketRules } from './market.js';
+import { hookAt, plugRules, pullPlug } from './plug.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
 import { rowRules, updateRows } from './topple.js';
 import * as DM from './dmath.js';
@@ -46,6 +47,7 @@ export const TAR = Object.freeze({
   def: { splash: 4.4, splashDamage: 120, direct: 0, knock: 1.7, selfDamage: 0.42, burn: { r: 2, t: 4.5, dps: 10, max: 8 } },
 });
 
+const THE_HOOK = Object.freeze({ kind: 'hook', key: 'hook' }); // of the cistern's plug (plug.js)
 const CRANES = ['crane', 'gantry', 'hoist'],
   FLAMES = ['lamp', 'lantern', 'lamppost'];
 const lists = new WeakMap();
@@ -72,7 +74,7 @@ export function hungOf(map) {
       l.push({ key: 'cargo:' + i, kind: 'cargo', i, s, ...swungTo(s, 0), y: (s.y ?? 0) + C.y * k, cable: (s.y ?? 0) + C.top * k });
     });
     l.push(...rollersOf(map));
-    for (const q of map.bones ?? []) l.push({ key: 'bones:' + q.id, kind: 'bones', id: q.id, x: q.at[0], y: q.at[1], z: q.at[2], long: q.long });
+    for (const q of map.bones ?? []) l.push({ key: 'bones:' + q.id, kind: 'bones', id: q.id, look: q.look, x: q.at[0], y: q.at[1], z: q.at[2], long: q.long });
   }
   lists.set(map, l);
   return l;
@@ -101,6 +103,7 @@ export function hungAt(w, x, y, z) {
   if (!w.map.smash) return null;
   const gear = w.map.market ? gearAt(w, x, y, z) : null;
   if (gear) return gear;
+  if (hookAt(w, x, y, z)) return { h: THE_HOOK, cut: true };
   for (const h of hungOf(w.map)) {
     if (h.kind === 'drums') {
       if (onBoard(h, x, y, z) && hangs(w, h)) return { h, cut: false };
@@ -123,6 +126,7 @@ export function hungAt(w, x, y, z) {
 }
 /** a shot, a bolt or a blast reached it */
 export function hurtHung(w, { h, cut }, dmg) {
+  if (h === THE_HOOK) return dmg > 0 ? pullPlug(w) : undefined;
   if (h.gear) return hurtGear(w, { h, cut }, dmg);
   if (!hangs(w, h) || !(dmg > 0)) return;
   const all = ((w.smash ??= { hp: {}, gone: [] }).falls ??= {}),
@@ -134,12 +138,13 @@ export function hurtHung(w, { h, cut }, dmg) {
     return;
   }
   all[h.key] = { at: w.tick };
-  emit(w, 'hung_cut', { key: h.key, kind: h.kind, x, y: h.y, z });
+  emit(w, 'hung_cut', { key: h.key, kind: h.kind, ...(h.look ? { look: h.look } : {}), x, y: h.y, z });
   if (h.kind === 'drums') noise(w, x, z, NOISE.explosion);
 }
 export function blastHung(w, x, y, z, def) {
   if (!w.map.smash) return;
   if (w.map.market) blastGear(w, x, y, z, def);
+  if (w.map.tide?.plug && Math.hypot(...w.map.tide.plug.hook.map((v, i) => v - [x, y, z][i])) < def.splash * 0.6) pullPlug(w);
   for (const h of hungOf(w.map)) {
     const at = whereHung(w, h),
       d = Math.hypot(apart(h, at, x, z), h.y - y) - HUNG[h.kind].r;
@@ -300,7 +305,7 @@ export function toyErrors(src) {
   for (const q of src.bones ?? [])
     if (!q?.id || !Array.isArray(q.at) || q.at.length !== 3 || !q.at.every(Number.isFinite) || !(q.long > 0) || !src.smash)
       bad.push(`bones ${q?.id}: { id, at: [x, y, z], long } on a map with smash`);
-  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src));
+  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src));
   return bad;
 }
 /** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a

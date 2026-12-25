@@ -4,7 +4,7 @@
 // car's stop, step on while it dwells, ride it, step off at another stop).
 import { PLAYER, WEAPONS, ENEMIES, PROPS, PICKUPS, STEP, FX } from './defs.js';
 import { hasLOS, moveClear } from './world.js';
-import { cellFloor, fxAt } from './terrain.js';
+import { cellFloor, deepAt, fxAt } from './terrain.js';
 import { gateRemaining, sporeState } from './breath.js';
 import { platformReady } from './platforms.js';
 import { lockBusy } from './airlock.js'; // a lock's second door waits for the air: the bot stands and waits, as it does at a sound-lock
@@ -76,6 +76,7 @@ export class Bot {
     // stepping on a plate throws you: only a path that means to goes there
     if (m.ventCells.has(cx + ',' + cz) && !(goal && cx === goal[0] && cz === goal[1])) return false;
     if (goal && cx === goal[0] && cz === goal[1]) return true;
+    if (m.tide?.plug && deepAt(this.w, cx, cz)) return false; // (too deep to wade, until the plug is out)
     if (this.avoidToxic && FX[m.fx(cx, cz)]?.dps) return false;
     if (m.props.some((pr) => PROPS[pr.kind].radius > 0 && Math.floor(pr.at[0]) === cx && Math.floor(pr.at[1]) === cz)) return false;
     // a crate, barrel or sack the tuning-fork could lift: a walker without it is stopped by it

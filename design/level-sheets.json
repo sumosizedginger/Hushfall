@@ -37,5 +37,15 @@
       "field": "market",
       "what": "The market is a machine that still runs: nets, moving fish, a sluice, and a clock whose falling hand makes the bell toll and opens the last door."
     }
+  },
+  "C1E1M04": {
+    "rooms": [[3, 10, 14, 27], [15, 19, 24, 22], [25, 12, 50, 28], [51, 19, 55, 21], [25, 29, 50, 32], [51, 30, 62, 31], [54, 10, 73, 29], [43, 9, 61, 10], [31, 4, 42, 10]],
+    "questions": [
+      { "at": [32, 20], "trick": "water", "ask": "One shot takes everybody who stands in the same water: now, or when more of them have waded in?" },
+      { "at": [62, 23], "trick": "plug", "ask": "What waits under the black water comes up as it goes down: pull the hook now, or first clear what hangs over it?" }
+    ],
+    "forward": "gill",
+    "high": { "at": [31, 31] },
+    "signature": { "field": "tide", "what": "The water of the whole level hangs on one red hook. Pull it and the cellars drain: the way out was under it, and so were they." }
   }
 }

@@ -20,6 +20,7 @@ export const DECOR = Object.freeze({
   sign: { hp: 27, family: 'wood' },
   ship: { hp: 18, family: 'wood' },
   whale: { hp: 27, family: 'stone' },
+  wheel: { hp: 27, family: 'metal' }, // two hundred candles on a hoop of iron
   clock: { hp: 22, family: 'metal' },
   lamp: { hp: 1, family: 'glass' },
   pane: { hp: 1, family: 'glass' }, // one of the twelve in a window: every pellet takes one

@@ -35,6 +35,7 @@ import {
   stepClear,
   stepToward,
   tryMove,
+  restY,
 } from './simcore.js';
 import { sweepStep } from './sweep.js';
 import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
@@ -247,7 +248,7 @@ function retreatStep(w, e, def, dt) {
     if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
       e.x += sx;
       e.z += sz;
-      e.y = groundAt(w, e.x, e.z, def.radius);
+      e.y = restY(w, e, def.radius);
       return true;
     }
   }
@@ -274,7 +275,7 @@ function moveAlong(w, e, def, dt, a, k) {
   if (blockedCircle(w, e.x + sx, e.z + sz, def.radius, e) || overEdge(w, e, e.x + sx, e.z + sz)) return false;
   e.x += sx;
   e.z += sz;
-  e.y = groundAt(w, e.x, e.z, def.radius);
+  e.y = restY(w, e, def.radius);
   return true;
 }
 
@@ -332,7 +333,7 @@ function chargeStep(w, e, def, diff, dt, sees, dist, dyv) {
       } // another body in the way: it gives up the charge
       e.x += nx;
       e.z += nz;
-      e.y = groundAt(w, e.x, e.z, def.radius);
+      e.y = restY(w, e, def.radius);
       return true;
     }
     e.chargeT = -1;
@@ -563,7 +564,7 @@ function strafeStep(w, e, def, dt) {
   if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
     e.x += sx;
     e.z += sz;
-    e.y = groundAt(w, e.x, e.z, def.radius);
+    e.y = restY(w, e, def.radius);
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * def.gait;
     return true;
@@ -1025,7 +1026,7 @@ function updateEnemy(w, e, diff, dt) {
     return;
   }
   // every state rides a moving floor: a corpse, a staggered Warden or a ring node on the funicular car keep standing on it
-  e.y = groundAt(w, e.x, e.z, def.radius);
+  e.y = restY(w, e, def.radius);
   // the Root Bell's clapper hangs on a pendulum (rootbell.js): its place is a function of the clock
   if (def.bell) bellMotion({ w, e, def, dt, groundAt: (x, z, r) => groundAt(w, x, z, r) });
   if (e.state === 'dead') {

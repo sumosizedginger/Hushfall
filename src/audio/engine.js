@@ -13,6 +13,7 @@ import { IntensityTracker, weightOf } from './intensity.js'; // the smart music
 import { bossPiece, themeFor } from './score.js';
 import { Ambience } from './ambience.js';
 import { marketSounds } from './marketsounds.js';
+import { cellarSounds } from './cellarsounds.js';
 import { makeSawVoice, sawState } from './sawvoice.js'; // the chainsaw's sustained voice
 import { PLAYER } from '../engine/defs.js';
 
@@ -395,6 +396,7 @@ export class AudioEngine {
       this.nextCreak = this.clock + 9 + this.rand() * 14;
     }
     if (map.market && !silent) marketSounds(this, world, map.market);
+    if (map.tide?.plug && !silent) cellarSounds(this, world);
     // out on a quay the water slaps the stones now and then, somewhere off to one side
     if (!interior && !silent && this.clock > (this.nextLap ?? 0) && ['harbour', 'longroom'].includes(map.atmosphere?.look ?? 'harbour')) {
       const a = this.rand() * Math.PI * 2;

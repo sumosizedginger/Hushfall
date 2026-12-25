@@ -1065,7 +1065,7 @@ export function shift(n, k) {
 const LEAD_GAIN = { musicbox: 0.34, reed: 0.16, fiddle: 0.18, glass: 0.13, choir: 0.15, horn: 0.11 };
 // ---- a band of its own: patterns of sixteenths, a bar long ('X' hard, 'x', 'o' soft, '.' nothing) ----
 const HIT = { X: 1, x: 0.7, o: 0.35 };
-const KIT = { kick: 0.8, snare: 0.3, snap: 0.42, hat: 0.1, taiko: 0.58, clank: 0.12, grind: 0.12, stamp: 0.25 };
+const KIT = { kick: 0.8, snare: 0.3, snap: 0.42, hat: 0.1, taiko: 0.58, clank: 0.12, grind: 0.12, stamp: 0.25, breath: 0.2 };
 const SIDE = { hat: 0.35, clank: 0.55, stamp: 0.45, grind: -0.5, snare: -0.1 };
 /** the drums of a pattern set between sixteenths a and b, from beat `t` */
 function hits(drums, a, b, t, loud = 1) {

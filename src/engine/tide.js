@@ -5,6 +5,16 @@
 // whose floor is under the level is WET (terrain.js fxAt returns the wading effect 'w'), and the view draws a sea at that height. A map with no
 // `tide` has `map.tide === null` and never reaches any of this.
 
+// THE PLUG (the Drowned Chandlery, level 4): with `tide: { levels, plug: { hook: [x, y, z], switch } }` that clock does not start with the level. It starts when the
+// hook is hit (plug.js): w.plug = { at: the tick }. Before that the water stands at the first level. On such a map water deeper than TIDE.deep is no floor for
+// anybody who walks (terrain.js deepAt), and what flies stays over it.
+import { TICK } from './defs.js';
+
+/** the water level of a world right now */
+export const waterNow = (w) => tideLevel(w.map, w.map.tide?.plug ? drained(w) : w.time);
+/** seconds since the plug was pulled, 0 before it */
+export const drained = (w) => (w.plug ? (w.tick - w.plug.at) * TICK : 0);
+
 /** the water level in metres at time t (-Infinity for a map with no tide: nothing is ever under it) */
 export function tideLevel(map, t) {
   const T = map.tide;

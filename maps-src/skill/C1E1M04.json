@@ -2,93 +2,36 @@
  "all": [],
  "hard": [
   {
-   "kind": "bellhand",
+   "kind": "tollbearer",
    "at": [
-    14,
-    8
+    43,
+    14
    ],
-   "facing": 2.111
+   "facing": 1.571
   },
   {
    "kind": "gaunt",
-   "at": [
-    15,
-    20
-   ],
-   "facing": 3.142
-  },
-  {
-   "kind": "bellhand",
-   "at": [
-    18,
-    21
-   ],
-   "facing": -0.896
-  },
-  {
-   "kind": "bellhand",
-   "at": [
-    26,
-    21
-   ],
-   "facing": -0.54
-  },
-  {
-   "kind": "gaunt",
-   "at": [
-    40,
-    24
-   ],
-   "facing": -0.54
-  },
-  {
-   "kind": "bellhand",
    "at": [
     49,
-    26
+    27
    ],
-   "facing": -1.03
+   "facing": 1.571
   },
   {
    "kind": "bellhand",
    "at": [
-    47,
-    22
+    55,
+    9
    ],
-   "facing": 1.406
+   "facing": 1.571
   },
   {
-   "kind": "gaunt",
+   "kind": "tollbearer",
    "at": [
-    36,
-    21
+    57,
+    25
    ],
-   "facing": -0.165
-  }
- ],
- "ambush": [
-  {
-   "at": [
-    20,
-    45
-   ],
-   "radius": 3,
-   "spawn": [
-    {
-     "kind": "bellhand",
-     "at": [
-      8,
-      35
-     ]
-    },
-    {
-     "kind": "gaunt",
-     "at": [
-      25,
-      30
-     ]
-    }
-   ]
+   "facing": 1.571
   }
  ]
 }

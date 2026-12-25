@@ -697,7 +697,142 @@ const cantor = {
   },
 };
 
-export const E1_THEMES = { streets, count, haul, signal, chant, cantor };
+// THE EBB (the Drowned Chandlery): E minor, and the pump is in it: three notes and a breath, for ever, a horn and low men who know it does no good. Then somebody lights the
+// candles (G major, the strings), and then the water goes down: the same three notes, one step lower each time.
+const EBB_A =
+  'E3 1 G3 1 B3 1 - 1 | C4 1 B3 1 G3 1 - 1 | A3 1 C4 1 E4 1 - 1 | D#4 1 C4 .5 B3 .5 F#3 1 - 1 |' +
+  'E3 1 G3 1 B3 1 - 1 | E4 1 D4 1 B3 1 - 1 | C4 1 B3 .5 A3 .5 F#3 1 - 1 | E3 3 - 1';
+const EBB_BREATH = '- 3 E4 1 | - 3 E4 1 | - 3 C4 1 | - 3 B3 1 | - 3 E4 1 | - 3 G4 1 | - 3 D#4 1 | - 1 B3 1 G3 1 E3 1';
+const EBB_B =
+  'G4 2 F#4 1 E4 1 | D4 1.5 E4 .5 D4 1 B3 1 | C4 1 E4 1 G4 1 F#4 1 | B3 3 - 1 | G4 2 A4 1 B4 1 | A4 1.5 G4 .5 F#4 1 D4 1 | C4 1 B3 .5 A3 .5 C4 1 E4 1 | D#4 3 - 1';
+const EBB_C =
+  'B4 1 G4 1 E4 1 - 1 | A4 1 F#4 1 D4 1 - 1 | G4 1 E4 1 C4 1 - 1 | F#4 1 D#4 1 B3 1 - 1 |' + 'E4 1 B3 1 G3 1 - 1 | D4 1 A3 1 F#3 1 - 1 | C4 1 G3 1 E3 1 - 1 | B3 1 D#4 1 F#4 1 - 1';
+const EBB_A_CHORDS = chords('E2 B2 E3 G3 | C2 G2 C3 E3 | A1 E3 A3 C4 | B1 F#3 A3 D#4 | E2 B2 E3 G3 | G1 D3 G3 B3 | B1 F#3 A3 D#4 | E2 B2 E3 G3');
+const EBB_B_CHORDS = chords('G1 D3 G3 B3 | G1 D3 G3 B3 | C2 G2 C3 E3 | E2 B2 E3 G3 | G1 D3 G3 B3 | D2 A2 D3 F#3 | A1 E3 A3 C4 | B1 F#3 B3 D#4');
+const EBB_C_CHORDS = chords('E2 B2 E3 G3 | D2 A2 D3 F#3 | C2 G2 C3 E3 | B1 F#3 B3 D#4 | E2 B2 E3 G3 | D2 A2 D3 F#3 | C2 G2 C3 E3 | B1 F#3 B3 D#4');
+const STROKES = { kick: 'x...x...x.......', stamp: 'x...x...x.......', grind: '..o...o...o.....' };
+const ebb = {
+  name: 'ebb',
+  calm: {
+    bpm: 96,
+    meter: 4,
+    bell: null,
+    voices: { mel: 'horn', pad: 'cello', melGain: 0.15, padGain: 0.38 },
+    phrases: [
+      {
+        // the pump alone, twice; then they sing to it
+        mel: [[null, 8]],
+        chords: chords('E2 B2 E3 | E2 B2 E3'),
+        drums: { ...STROKES, breath: '............o...' },
+        bass: 'x...x...x.......',
+        rest: 0,
+      },
+      {
+        mel: tune(EBB_A),
+        chords: EBB_A_CHORDS,
+        lines: [{ voice: 'monks', gain: 0.13, pan: 0.3, mel: tune(EBB_BREATH) }],
+        drums: { ...STROKES, breath: '............o...' },
+        bass: 'x...x...x.....x.',
+      },
+      {
+        // a match, a wick, another wick
+        mel: tune(EBB_B),
+        chords: EBB_B_CHORDS,
+        voices: { mel: 'strings', melGain: 0.1 },
+        lines: [
+          {
+            voice: 'pluck',
+            gain: 0.09,
+            pan: -0.35,
+            mel: tune(
+              'G3 .5 B3 .5 D4 .5 B3 .5 G3 .5 B3 .5 D4 .5 B3 .5 | G3 .5 B3 .5 D4 .5 B3 .5 G3 .5 B3 .5 D4 .5 B3 .5 | C4 .5 E4 .5 G4 .5 E4 .5 C4 .5 E4 .5 G4 .5 E4 .5 |' +
+                'E3 .5 G3 .5 B3 .5 G3 .5 E3 .5 G3 .5 B3 .5 G3 .5 | G3 .5 B3 .5 D4 .5 B3 .5 G3 .5 B3 .5 D4 .5 B3 .5 | F#3 .5 A3 .5 D4 .5 A3 .5 F#3 .5 A3 .5 D4 .5 A3 .5 |' +
+                'E3 .5 A3 .5 C4 .5 A3 .5 E3 .5 A3 .5 C4 .5 A3 .5 | F#3 .5 B3 .5 D#4 .5 B3 .5 F#3 .5 B3 .5 D#4 .5 B3 .5',
+            ),
+          },
+        ],
+        drums: { kick: 'x.......x.......', snap: '....x.......x...', hat: '..o...o...o...o.' },
+        bass: 'x.....x.x.....x.',
+      },
+      {
+        // the whole cellar on the pump, and a horn over the breath
+        mel: tune(EBB_A),
+        chords: EBB_A_CHORDS,
+        voices: { mel: 'monks', melGain: 0.2 },
+        lines: [
+          { voice: 'horn', gain: 0.08, pan: -0.3, mel: tune(EBB_BREATH) },
+          { voice: 'choir', gain: 0.05, pan: 0.3, mel: tune('B3 4 | C4 4 | C4 4 | B3 4 | B3 4 | D4 4 | D#4 4 | B3 4') },
+        ],
+        drums: { kick: 'x...x...x..x..x.', stamp: 'x...x...x.......', snap: '............x..o', grind: '..o...o...o.....', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'x..xx..xx..x..x.',
+        rest: 0,
+      },
+      {
+        // one step lower every time
+        mel: tune(EBB_C),
+        chords: EBB_C_CHORDS,
+        voices: { mel: 'piano', melGain: 0.2 },
+        lines: [{ voice: 'cello', gain: 0.12, pan: -0.3, mel: tune('E2 4 | D2 4 | C2 4 | B1 4 | E2 4 | D2 4 | C2 4 | B1 4') }],
+        drums: { ...STROKES, clank: '............o...' },
+        bass: 'x.......x.......',
+        rest: 0,
+      },
+    ],
+    order: [0, 1, 2, 3, 4, 2],
+    rest: 0,
+  },
+  battle: {
+    bpm: 150,
+    meter: 4,
+    roots: [
+      ...['E2', 'C2', 'A1', 'B1', 'E2', 'G1', 'B1', 'E2'],
+      ...['E2', 'D2', 'C2', 'B1', 'E2', 'D2', 'C2', 'B1'],
+      ...['G1', 'G1', 'C2', 'E2', 'G1', 'D2', 'A1', 'B1'],
+    ],
+    chords: {
+      E2: ['E3', 'G3', 'B3'],
+      C2: ['C3', 'E3', 'G3'],
+      A1: ['A2', 'C3', 'E3'],
+      B1: ['B2', 'D#3', 'F#3'],
+      G1: ['G2', 'B2', 'D3'],
+      D2: ['D3', 'F#3', 'A3'],
+    },
+    lead: [...bars(EBB_A), ...bars(EBB_C), ...bars(EBB_B)],
+    band: [
+      {
+        // three blows, and the fourth is theirs
+        lead: 'horn',
+        gain: 0.13,
+        double: ['monks', -1, 0.14],
+        stabs: 'x...x...x.......',
+        drums: { taiko: 'X...X...X.....x.', kick: 'X...X...X..x..x.', snap: '............X..o', clank: '..x...x...x.....', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'X.xxX.xxX.xx..x.',
+      },
+      {
+        lead: 'strings',
+        gain: 0.14,
+        double: ['cello', -1, 0.12],
+        arp: ['spicc', '0121012101210121', 0.06],
+        drums: { taiko: 'X...X...X.......', kick: 'X...X...X...X...', snap: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
+        bass: 'X...X...X...X.x.',
+      },
+      {
+        lead: 'brass',
+        gain: 0.085,
+        double: ['choir', 0, 0.07],
+        stabs: 'x...x...x.......',
+        drums: { taiko: 'X...X...X...X.X.', kick: 'X.x.X.x.X.x.X.x.', snap: '....X.......X..x', clank: '..x...x...x...x.', grind: '........x.......' },
+        bass: 'X.x.X.x.X.x.X.xx',
+      },
+    ],
+    bell: 'E2',
+    killBell: 'B1',
+    ringBell: 'E3',
+    clear: ['E2', 'B2', 'E3', 'G3', 'B3'],
+  },
+};
+
+export const E1_THEMES = { streets, count, haul, ebb, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the
@@ -708,7 +843,7 @@ export const E1_LEVELS = {
   C1E1M01: { tune: 'harbour' },
   C1E1M02: { tune: 'count' },
   C1E1M03: { tune: 'haul' },
-  C1E1M04: { tune: 'streets', key: -5, tempo: 0.78, lead: 'glass', without: ['stamp'], from: 4 },
+  C1E1M04: { tune: 'ebb' }, // (`haul` and `ebb`: the owner listened and said yes, 2026-12-24)
   C1E1M05: { tune: 'streets', key: -2, tempo: 0.9, lead: 'musicbox', from: 2 },
   C1E1M06: { tune: 'harbour', key: -3, tempo: 1.08, lead: 'reed', from: 3 },
   C1E1M07: { tune: 'signal' },

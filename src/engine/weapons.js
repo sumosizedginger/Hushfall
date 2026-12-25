@@ -24,8 +24,10 @@ import { blastBoats, boatAt, hurtBoat } from './hulks.js';
 import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { updateMarket } from './market.js';
+import { swingHook, updatePlug } from './plug.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
+import { waterNow } from './tide.js';
 import * as DM from './dmath.js';
 
 /** apply damage to an enemy; returns true if this killed it (and emits the death). Callers emit enemy_hit for survivors. */
@@ -705,6 +707,26 @@ const arcPoint = (e) => {
   return [c.x, c.y0 + (c.y1 - c.y0) * 0.6, c.z];
 };
 
+/** the water round (x, z), out to `r` metres and through wet cells only: a test for a place in it, with `.cells`, the squares of it */
+export function sameWater(w, x, z, r) {
+  const S = w.map.cell,
+    cell = (v) => Math.floor(v / S),
+    key = (cx, cz) => cx + ',' + cz,
+    seen = new Set([key(cell(x), cell(z))]),
+    todo = [[cell(x), cell(z)]];
+  for (const [cx, cz] of todo)
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = (cx + dx + 0.5) * S,
+        nz = (cz + dz + 0.5) * S,
+        k = key(cx + dx, cz + dz);
+      if (seen.has(k) || Math.hypot(nx - x, nz - z) > r + S || !inWater(w, nx, nz) || cellSolid(w, cx + dx, cz + dz)) continue;
+      seen.add(k);
+      todo.push([cx + dx, cz + dz]);
+    }
+  return Object.assign((ox, oz) => seen.has(key(cell(ox), cell(oz))), { cells: todo });
+}
+/** how far a shot of the lamp runs through water, by its charge 0..1 */
+export const shockReach = (f) => lerp(WEAPONS.arc.water.r, WEAPONS.arc.water.charged.r, f);
 /**
  * The charge-arc lamp: lock onto the best body inside a cone around the view ray (the sights narrow it), then jump the arc from body to body. `f`
  * (0..1) is how far it was charged: 0 is the short tap arc;
@@ -791,16 +813,28 @@ function fireArc(w, def, f = 0) {
   }
   // water: a struck body standing in wading water conducts the shock to everything else standing in that water
   let conducted = 0;
+  const wetR = shockReach(f),
+    most = Math.round(lerp(W.max, W.charged.max, f)),
+    wetHit = [],
+    conduct = (x, z, from) => {
+      const pool = sameWater(w, x, z, wetR);
+      wetHit.push([x, z]);
+      for (const o of w.enemies) {
+        if (conducted >= most) break;
+        if (o.state === 'dead' || hit.has(o) || ENEMIES[o.kind].flying || ENEMIES[o.kind].peaceful) continue;
+        if (Math.hypot(o.x - x, o.z - z) > wetR || !pool(o.x, o.z)) continue;
+        hit.add(o);
+        struck.push([o, base * W.mult]);
+        if (from) paths.push([from, arcPoint(o)]);
+        wetHit.push([o.x, o.z]);
+        conducted++;
+      }
+    };
   for (const [e] of [...struck]) {
     if (!inWater(w, e.x, e.z) || ENEMIES[e.kind].flying) continue;
-    for (const o of w.enemies) {
-      if (conducted >= W.max) break;
-      if (o.state === 'dead' || hit.has(o) || ENEMIES[o.kind].flying || !inWater(w, o.x, o.z) || Math.hypot(o.x - e.x, o.z - e.z) > W.r) continue;
-      hit.add(o);
-      struck.push([o, base * W.mult]);
-      paths.push([arcPoint(e), arcPoint(o)]);
-      conducted++;
-    }
+    const own = struck.find((s) => s[0] === e);
+    own[1] = Math.max(own[1], base * W.mult); // (it stands in it as well: nobody is safer for being close)
+    conduct(e.x, e.z, arcPoint(e));
   }
   if (!cands.length && w.map.targets.length) ringRay(w, dir);
   let end = null;
@@ -833,8 +867,10 @@ function fireArc(w, def, f = 0) {
       z = nz;
     }
     end = [x, y, z];
+    // the water itself, with nobody in the way: it goes to whoever stands in it (what they get is drawn by the water, not by the beam)
+    if (y < p.y + 0.4 && inWater(w, x, z) && y < Math.max(floorAt(w, x, z) + 0.45, w.map.tide ? waterNow(w) : -99)) conduct(x, z, null);
   } // a miss still crackles, out to the wall or the end of its reach
-  emit(w, 'arc', { x0: ex, y0: ey, z0: ez, pts: paths[0] ?? [], paths, end, charge: f });
+  emit(w, 'arc', { x0: ex, y0: ey, z0: ez, pts: paths[0] ?? [], paths, end, charge: f, ...(wetHit.length ? { wet: wetHit } : {}) });
   for (const [e, dmg0] of struck) {
     const ed = ENEMIES[e.kind];
     let dmg = dmg0;
@@ -935,7 +971,7 @@ function resolveSwing(w, S) {
     }
     emit(w, 'melee_hit', { x: e.x, z: e.z, kind: p.swingKind, killed, riposte: ripo });
   }
-  if (!landed && swingPod(w, S.reach, S.arc)) landed = true;
+  if (!landed && (swingPod(w, S.reach, S.arc) || swingHook(w, S.reach))) landed = true;
   const near = landed ? null : propInReach(w, S.reach, S.arc);
   if (near) {
     const { p: q } = near;
@@ -1219,4 +1255,5 @@ export function updateProjectiles(w, dt) {
   }
   if (w.smash) updateFalls(w, explode, ignite);
   if (w.map.market) updateMarket(w);
+  updatePlug(w);
 }

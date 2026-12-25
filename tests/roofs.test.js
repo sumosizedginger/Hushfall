@@ -3,11 +3,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMapFile } from '../src/engine/harness.js';
 import * as THREE from 'three';
-import { holes } from '../tools/dev/hole-hunt.mjs';
+import { holes, skyFrom } from '../tools/dev/hole-hunt.mjs';
 import { buildWorks, gable, WORKS } from '../src/render/quayworks.js';
 import { FINISHED } from './helpers.js';
 
-for (const id of FINISHED)
+// a level that is all under the town has no outside to look at it from: there the question is whether any ceiling is missing over your head
+for (const id of FINISHED.filter((q) => WORKS[q].under))
+  test(`${id}: nobody under the ground sees the sky, except up the one hole that is meant for it`, () => {
+    const { eye } = WORKS[id].under;
+    assert.deepEqual(skyFrom(id, eye), []);
+    let gone = 0;
+    const holed = skyFrom(id, eye, (g) =>
+      g.traverse((o) => o.isMesh && /ceiling/.test(o.material.name || o.material.map?.name || '') && (gone++, (o.visible = false))),
+    );
+    assert.ok(gone && holed.length > 50, `(without its ceilings it would be seen: ${gone} taken away, ${holed.length} cells)`);
+  });
+
+for (const id of FINISHED.filter((q) => !WORKS[q].under))
   test(`${id}: every indoor cell lies under a roof, higher than its ceiling at the eaves, and no roof has a hole in it`, () => {
     const map = loadMapFile(`maps/${id}.json`),
       roofs = WORKS[id].roofs,

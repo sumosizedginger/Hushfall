@@ -47,6 +47,37 @@ function surfaces(root) {
   return { P: Float32Array.from(P), both, who };
 }
 
+/** where a level that is all under the ground lets the sky in: ['x,z'] of the cells from which a look upward meets nothing. `eye` = [x, z, half its width] of a hole
+ * that is meant to be there. `spoil(group)` = take something away first: a test of this test */
+export function skyFrom(id, eye, spoil = () => {}, rays = 160) {
+  const map = loadMapFile(`maps/${id}.json`),
+    lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false }),
+    S = map.cell,
+    out = [];
+  spoil(lvl.group);
+  const hit = tracer(buildTree(surfaces(lvl.group).P));
+  for (let z = 0; z < map.h; z++)
+    for (let x = 0; x < map.w; x++) {
+      if (['wall', 'water', 'void', 'door', 'secret'].includes(map.kind(x, z))) continue;
+      const at = [(x + 0.5) * S, map.floor(x, z) + EYE, (z + 0.5) * S];
+      let n = 0; // (one look in a hundred and sixty is the two millimetres by which `surfaces` parts a ceiling from the wall it meets)
+      for (let i = 0; i < rays && n < 2; i++) {
+        const y = 0.45 + (0.55 * (i + 0.5)) / rays,
+          a = i * 2.399963,
+          r = Math.sqrt(1 - y * y),
+          d = [Math.cos(a) * r, y, Math.sin(a) * r];
+        if (hit(...at, ...d, 90, false) >= 0) continue;
+        // through the hole? somewhere on its way up it is inside the shaft
+        const [ex, ez, w] = eye,
+          near = Math.max(0, (ex - at[0]) * d[0] + (ez - at[2]) * d[2]) / (r * r);
+        if (Math.hypot(at[0] + d[0] * near - ex, at[2] + d[2] * near - ez) < w) continue;
+        n++;
+      }
+      if (n > 1) out.push(`${x},${z}`);
+    }
+  return out;
+}
+
 /** [{ n: rays that met it, sky: how many of them then see nothing at all, at, from, who, normal }], worst first */
 export function holes(id, rays = 400) {
   const map = loadMapFile(`maps/${id}.json`),

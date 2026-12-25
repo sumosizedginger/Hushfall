@@ -26,7 +26,8 @@ export function bellSwing(s, time, lean = null) {
 
 const keep = (m) => ((m.userData.keep = true), m);
 
-export function makeQuayTower(stoneTex, atlasTex) {
+/** `bare`: the bell and nothing round it (level 4 looks up at it through a hole, and has built its own shaft) */
+export function makeQuayTower(stoneTex, atlasTex, bare = false) {
   const g = new THREE.Group(),
     stone = new THREE.MeshLambertMaterial({ map: stoneTex }),
     roof = new THREE.MeshLambertMaterial({ color: 0x3a3438 }),
@@ -37,7 +38,7 @@ export function makeQuayTower(stoneTex, atlasTex) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * Math.max(w, d)) / tile, (uv.getY(i) * h) / tile);
     const b = new THREE.Mesh(geo, m);
     b.position.set(x, y, z);
-    g.add(b);
+    if (!bare) g.add(b);
     return b;
   };
   box(9.6, 5, 9.6, 0, 1.9, 0, stone);
@@ -50,7 +51,7 @@ export function makeQuayTower(stoneTex, atlasTex) {
   const cap = new THREE.Mesh(new THREE.ConeGeometry(7.4, 9, 4), roof);
   cap.position.y = 28.6;
   cap.rotation.y = Math.PI / 4;
-  g.add(cap);
+  if (!bare) g.add(cap);
 
   // the bell hangs from a pivot at the beam; everything on it is drawn by updateQuayBell, never merged into the level
   const pivot = keep(new THREE.Group());

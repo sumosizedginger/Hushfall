@@ -15,10 +15,10 @@ export const SILENT_EVENTS = {
   sweep_end: 'view-only: the Gate Warden beam goes out; the tell and the hit carry the sounds (sweep.js)',
   spore_fade: 'view-only: a spore bed stops blooming; the bloom and its warning carry the sounds (breath.js)',
   message: 'the UI plays RADIO_SOUND when the (queued) message is actually shown, not when the sim fires it',
+  arc: "the lamp's lightning between the bodies it struck: the fire event carries the sound, enemy_hit the strike (in water it has one of its own, arc_wet)",
   crushed: 'what came down on it says it (hung_land), and its death has its own sound',
   shot_impact_silent: 'reserved',
   shake: 'view-only effect (camera shake): the view reads it',
-  arc: "view-only: the lamp's lightning between the bodies it struck; the fire event carries the sound, enemy_hit the strike",
   shot_marks: 'view-only: where each pellet of a volley landed (the holes); the impact event carries the sound',
   bolt: "view-only: the harpoon's streak and the bolt left in the wall; the fire event carries the sound, the impact event the strike",
   objective: 'shown as HUD text',
@@ -199,6 +199,13 @@ export function soundsForEvent(e) {
       return [{ id: 'drum_boom', pos: at(e) }];
     case 'hung_land':
       return [{ id: ['cargo', 'drums', 'stack', 'casks', 'bones'].includes(e.kind) ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
+    // the lamp's lightning: the fire event carries its sound; in water it is another thing altogether
+    case 'arc':
+      return e.wet?.length ? [{ id: 'arc_wet', pos: e.wet[0] }] : [];
+    case 'plug_pull':
+      return [{ id: 'plug_pull', pos: at(e), gain: 1.2 }];
+    case 'plug_dry':
+      return [{ id: 'plug_dry', pos: at(e), gain: 1.1 }];
     // the machine of the fish market (nets.js, fishrail.js, sluice.js, lotclock.js)
     case 'thaw':
       return [{ id: 'thaw_gasp', pos: at(e), delay: 0.25 }];
