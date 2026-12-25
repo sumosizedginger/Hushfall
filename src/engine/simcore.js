@@ -11,6 +11,7 @@ import { deepAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js'
 import { waterNow } from './tide.js';
 import { moveMult } from './weapons.js';
 import { isGone, standing } from './smash.js';
+import { EDGE, lose } from './tumble.js';
 import * as DM from './dmath.js';
 
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -44,6 +45,10 @@ export function cellSolid(w, cx, cz) {
 /** where a body of radius r rests at its place: on the floor, and what flies never lower than the water (a map with a plug has water metres deep) */
 export function restY(w, o, r) {
   const g = groundAt(w, o.x, o.z, r);
+  if (w.map.edges && o !== w.player) {
+    if (!o.tum && o.y - g > EDGE.min && !ENEMIES[o.kind]?.flying) lose(o); // (tumble.js)
+    if (o.tum) return o.y;
+  }
   return w.map.tide?.plug && ENEMIES[o.kind]?.flying ? Math.max(g, waterNow(w)) : g;
 }
 
@@ -156,6 +161,9 @@ export function blockedCircle(w, x, z, r, self = null) {
   return false;
 }
 
+/** where a fall hurts: is this place over the edge for somebody on his own feet? */
+const brink = (w, e, def, x, z) => w.map.edges && !def.flying && e.y - groundAt(w, x, z, def.radius) > EDGE.min;
+
 /** Chase movement with cheap obstacle avoidance: go straight if free, otherwise try angled headings, remembering the side that worked. */
 export function chaseStep(w, e, def, dt) {
   const spd = def.speed * dt * fxSpeed(fxAt(w, e.x, e.z)) * moveMult(e),
@@ -165,7 +173,7 @@ export function chaseStep(w, e, def, dt) {
     const a = e.yaw + off,
       sx = DM.sin(a) * spd,
       sz = DM.cos(a) * spd;
-    if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
+    if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e) && !brink(w, e, def, e.x + sx, e.z + sz)) {
       e.x += sx;
       e.z += sz;
       e.y = restY(w, e, def.radius);
@@ -351,13 +359,16 @@ export function stepClear(w, x0, z0, x1, z1) {
 
 /**
  * would the way from creature `e` to (x, z) take it off a ledge while the player stands as high as it does, or higher? Two Tollbearers climbed a stair, stepped off
- * the landing for a place beside the player, and climbed again, for ever: whoever stood up there was safe (level-laws.mjs, 13). Only on finished levels
+ * the landing for a place beside the player, and climbed again, for ever: whoever stood up there was safe (level-laws.mjs, 13). Only on finished levels. Where a
+ * fall hurts (tumble.js) nobody steps off anything higher than EDGE.min, wherever the player is
  */
 export function overEdge(w, e, x, z) {
-  if (!w.map.smash || w.map.flat || w.player.y < e.y - STEP) return false;
+  const low = w.player.y < e.y - STEP;
+  if (!w.map.smash || w.map.flat || (low && !w.map.edges)) return false;
   const n = Math.max(1, Math.ceil(Math.hypot(x - e.x, z - e.z) / 0.5)),
-    r = ENEMIES[e.kind].radius;
-  for (let i = 1; i <= n; i++) if (groundAt(w, e.x + ((x - e.x) * i) / n, e.z + ((z - e.z) * i) / n, r) < e.y - STEP - 1e-6) return true;
+    r = ENEMIES[e.kind].radius,
+    most = (low ? EDGE.min : STEP) + 1e-6;
+  for (let i = 1; i <= n; i++) if (groundAt(w, e.x + ((x - e.x) * i) / n, e.z + ((z - e.z) * i) / n, r) < e.y - most) return true;
   return false;
 }
 /**
@@ -365,7 +376,8 @@ export function overEdge(w, e, x, z) {
  * down and round by the stairs once more. Where to put its feet first: the middle of the cell that carries it; null when it stands well, or the player is down there
  */
 export function footing(w, e) {
-  if (!w.map.smash || w.map.flat || w.player.y < e.y - STEP || floorAt(w, e.x, e.z) >= e.y - STEP - 1e-6) return null;
+  const low = w.player.y < e.y - STEP;
+  if (!w.map.smash || w.map.flat || (low && !w.map.edges) || floorAt(w, e.x, e.z) >= e.y - (low ? EDGE.min : STEP) - 1e-6) return null;
   const S = w.map.cell;
   let best = null,
     near = Infinity;

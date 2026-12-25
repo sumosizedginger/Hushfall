@@ -248,6 +248,7 @@ export class MapData {
     if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)
     if (src.market) this.market = src.market; // the machine of the fish market: its nets, its rail, its sluice, its clock (market.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
+    this.edges = src.edges === true; // who goes over an edge falls, and it hurts (tumble.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
     this.messages = (src.messages || []).map((m) => ({ ...m, x: (m.at[0] + 0.5) * this.cell, z: (m.at[1] + 0.5) * this.cell, r: (m.radius ?? 2) * this.cell }));

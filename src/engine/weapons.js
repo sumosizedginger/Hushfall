@@ -26,6 +26,7 @@ import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
 import { updateMarket } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
+import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import { waterNow } from './tide.js';
 import * as DM from './dmath.js';
@@ -356,7 +357,7 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
       const k = (def.knock ?? 0.8) * (1 - d / def.splash),
         nx = (e.x - x) / (d || 1),
         nz = (e.z - z) / (d || 1);
-      tryMove(w, e, nx * k, nz * k, ENEMIES[e.kind].radius);
+      shove(w, e, nx * k, nz * k, 'blast');
       if (!killed) emit(w, 'enemy_hit', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     }
   }
@@ -528,7 +529,7 @@ function fireHitscan(w, def, cone) {
   for (const pr of struckChimes) strikeChime(w, pr, emit); // a shot that stopped on a chime struck it (once a volley)
   // how far it was when it was hit: before the knockback carries it away
   const range0 = new Map([...hits.values()].map((e) => [e, Math.hypot(e.x - p.x, e.z - p.z)]));
-  for (const k of push.values()) tryMove(w, k.e, k.x, k.z, ENEMIES[k.e.kind].radius);
+  for (const k of push.values()) shove(w, k.e, k.x, k.z, 'gun');
   for (const e of hits.values())
     if (e.state !== 'dead') {
       if (def.load) loadHitEffect(w, e, def.load);
@@ -598,7 +599,7 @@ function fireBolt(w, def, cone) {
       )
     )
       survivors.push(e);
-    tryMove(w, e, f[0] * def.knock * mult, f[2] * def.knock * mult, ENEMIES[e.kind].radius);
+    shove(w, e, f[0] * def.knock * mult, f[2] * def.knock * mult, 'gun');
   });
   if (over) hurtHung(w, over, def.damage);
   if (pod) shootPod(w, pod);
@@ -960,8 +961,8 @@ function resolveSwing(w, S) {
     } // asleep, or turned away
     landed = true;
     const killed = damageEnemy(w, e, dmg, { melee: true, pierceArmor: !!S.ignorePlate, by: { weapon: swingWeapon(p.swingKind), atk: p.swingAtk ?? null } });
+    if (S.knock && (!killed || w.map.edges)) shove(w, e, (ux * S.knock) / poise, (uz * S.knock) / poise, 'melee');
     if (!killed) {
-      if (S.knock) tryMove(w, e, (ux * S.knock) / poise, (uz * S.knock) / poise, def.radius);
       if (S.pull && poise < 3) {
         const pl = Math.min(S.pull, Math.max(0, d - (def.hitRadius ?? def.radius) - PLAYER.radius - 0.4));
         if (pl > 0) tryMove(w, e, -ux * pl, -uz * pl, def.radius);

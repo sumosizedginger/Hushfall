@@ -42,6 +42,7 @@ import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
 import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns, bulletStop } from './weapons.js';
 import { acrossPane, toWindow, vaultTick } from './vault.js';
+import { EDGE, edgeTick } from './tumble.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
 import { PROWL, prowlStep, prowls } from './prowl.js';
@@ -413,6 +414,7 @@ function supportStep(w, e, def, dt, sees, dist) {
     for (const o of w.enemies)
       if (o.state === 'dead' && o.dead >= 1 && S.kinds.includes(o.kind) && (o.revived || 0) < S.maxRevives) {
         const d = Math.hypot(o.x - e.x, o.z - e.z);
+        if (w.map.edges && Math.abs(o.y - e.y) > EDGE.raise) continue; // (over the wall is out of his reach)
         if (d < S.range && d < bd && hasLOS(w, e.x, e.z, o.x, o.z)) {
           best = o;
           bd = d;
@@ -1037,6 +1039,10 @@ function updateEnemy(w, e, diff, dt) {
   if (e.intCd > 0) e.intCd = Math.max(0, e.intCd - dt);
   if (e.hold) holdUpkeep(w, e, dt, emit); // a range target: heal when left alone, stand up again after a kill (range.js)
   if (e.vault && vaultTick(w, e, def, dt, () => strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage)))) {
+    if (e.state === 'dead') e.dead = Math.min(1, e.dead + dt / 0.9);
+    return;
+  }
+  if (w.map.edges && edgeTick(w, e, def, dt)) {
     if (e.state === 'dead') e.dead = Math.min(1, e.dead + dt / 0.9);
     return;
   }

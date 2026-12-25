@@ -161,6 +161,7 @@ function build(lv) {
     ...(lv.devEnding ? { devEnding: lv.devEnding } : {}),
     ...(lv.chimes ? { chimes: lv.chimes } : {}), // PT-038: the hand lantern and the chime phrases
     ...(lv.smash ? { smash: true } : {}), // things break (src/engine/smash.js)
+    ...(lv.edges ? { edges: true } : {}), // who is pushed over an edge falls (src/engine/tumble.js)
     ...(lv.bell ? { bell: lv.bell } : {}), // the law of the bell (podbell.js), the bell itself, the windows a shot goes through, the way out
     ...(lv.targets ? { targets: lv.targets } : {}),
     ...(lv.windows ? { windows: lv.windows } : {}),
