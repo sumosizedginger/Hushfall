@@ -23,7 +23,7 @@ const PASSES = process.argv.includes('--quick') ? 2 : 3;
 /** raise this when the way the light is worked out changes (the rays, the bounces, the layout of the picture): every level is then baked again */
 const METHOD = 1;
 /** a point of the picture darker than this (of 255; a seventh of the least light the game draws, AIR.least) keeps no direction */
-const SEEN = 10;
+const SEEN = 20;
 /**
  * the fingerprint of a map's light: of what the rays really meet, every triangle and its colour, every lamp and window, the sky and the sun, to the millimetre.
  * (It was made of the text of the files the set pieces come from: a new level made the light of every old one stale, and a wall moved in levelmesh.js none.)
@@ -249,10 +249,10 @@ function readPoints(group, map) {
 }
 
 function write({ L, out, floor, grid, S, w }, read) {
-  // a tall level has twice the layers: a coarser direction, one step in two of light, and nothing at all where there is nothing to light, or it is too big for the web
+  // a tall level has twice the layers: a coarser direction, one step in three of light, and nothing at all where there is nothing to light, or it is too big for the web
   const tall = L.ny > FIELD.ny,
     fine = tall ? 8 : 2,
-    dim = tall ? 2 : 1;
+    dim = tall ? 3 : 1;
   const img = new PNG({ width: L.width, height: L.height }),
     enc = (e) => Math.round(255 * Math.sqrt(Math.min(1, Math.max(0, e) / FIELD.max))),
     put = (x, y, c) => img.data.set([...c, 255], (y * L.width + x) * 4);

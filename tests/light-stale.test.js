@@ -53,12 +53,17 @@ for (const id of FINISHED) {
       (m) => m.scenery.pop(),
     ])
       assert.notEqual(after(change), now, String(change));
-    const R = WORKS[id].roofs[0];
-    R.y += 0.2;
-    try {
-      assert.notEqual(lightHash(id), now, 'a roof of its own set pieces');
-    } finally {
-      R.y -= 0.2;
+    // of its own set pieces: a roof (level 4 has none: it is all under the town), and a light that is only in the picture
+    const { roofs, glows = [] } = WORKS[id],
+      own = [...roofs.slice(0, 1).map((r) => [r, 'y', 0.2]), ...glows.slice(0, 1).map((g) => [g, 'power', 5])];
+    assert.ok(own.length, id + ': nothing of its own to change');
+    for (const [piece, key, by] of own) {
+      piece[key] += by;
+      try {
+        assert.notEqual(lightHash(id), now, `a ${key} of its own set pieces`);
+      } finally {
+        piece[key] -= by;
+      }
     }
   });
 }
