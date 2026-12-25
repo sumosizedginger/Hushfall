@@ -35,6 +35,7 @@ ground(16, ':', [9, 32, 10, 33]);
 ground(16, 'f', [5, 31, 7, 34]);
 L.ceiling([5, 31, 7, 34], 10.6);
 L.secretPanel(8, 32);
+L.ceiling(one(8, 32), 10.6);
 // ---- the churchyard, and the chapel: a solid thing, its roof is a place to stand ----
 ground(24, '7', [5, 8, 19, 23], [20, 12, 27, 23], [15, 24, 21, 25]);
 L.wall([10, 22, 15, 22], 'T');
@@ -58,7 +59,11 @@ L.height(one(33, 26), 0);
 // ---- the last stair, the upper street and the roofs over it ----
 L.rect([37, 24, 40, 35], ':');
 L.stairs([37, 24, 40, 35], 'z', 33, 44);
-ground(28, 's', [36, 29, 36, 31]); // the lamplighter's locker: a ledge under the stair
+ground(28, 's', [36, 29, 36, 31]); // a ledge under the stair: you see it from above, step down to it, and the only way on is down
+ground(38, 'f', [42, 28, 44, 30]); // the lamplighter's locker, behind a panel in the wall of the stair
+L.ceiling([42, 28, 44, 30], 21.8);
+L.secretPanel(41, 29);
+L.ceiling(one(41, 29), 21.8);
 ground(44, ':', [37, 36, 50, 48]);
 const ROOFS = [[41, 33, 44, 36], [37, 42, 39, 44], [47, 39, 50, 42]]; // prettier-ignore
 ground(49, 's', ...ROOFS);
@@ -110,7 +115,7 @@ man('tollbearer', 17, 17, { job: 'haul', facing: 'south' });
 man('tollbearer', 8, 18, { job: 'haul', facing: 'east' });
 pod('gaunt', 26, 14, 2);
 // (and in front of you as well: the lamplighter's oil stands about among them)
-for (const [k, x, z, n] of [['bellhand', 23, 21], ['tollbearer', 8, 13, 2], ['tollbearer', 6, 10], ['gaunt', 16, 9, 2]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
+for (const [k, x, z, n] of [['bellhand', 23, 21], ['tollbearer', 8, 13, 2], ['tollbearer', 6, 10], ['gaunt', 16, 9, 2], ['gaunt', 26, 11, 2]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
 for (const [x, z] of [[9, 14], [18, 10], [14, 18]]) prop('barrel', x, z, { volatile: true });
 over('tollbearer', 25, 23, 's', 2);
 over('bellhand', 21, 31, 'e'); // on the chapel
@@ -120,7 +125,7 @@ pick('health_large', 15, 24);
 pick('health_small', 19, 12);
 pick('health_small', 25, 9);
 // the ravine: whoever goes down there, by the cage or by a wrong step, is not alone, and there is something in it
-for (const [k, x, z, n] of [['bellhand', 33, 37], ['bellhand', 27, 31], ['gaunt', 24, 46, 2], ['gaunt', 30, 40, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+for (const [k, x, z, n] of [['bellhand', 33, 37], ['bellhand', 27, 31], ['gaunt', 24, 46, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
 pick('health_large', 24, 26);
 prop('crate', 27, 25, { supply: true });
 // the winch yard
@@ -133,23 +138,26 @@ pick('ammo_bolt', 43, 12);
 man('bellhand', 40, 12, { job: 'count', facing: 'east' });
 pod('bulwark', 35, 11, 1, { waits: 'iron' });
 pod('gaunt', 40, 19, 2, { waits: 'iron' });
-pod('tollbearer', 45, 17, 2);
+pod('bellhand', 45, 17, 2);
 pod('bellhand', 33, 8);
-over('tollbearer', 29, 23, 's');
+over('bellhand', 29, 23, 's');
 prop('crate', 45, 22, { supply: true });
 pick('health_large', 39, 22);
 pick('armor_vest', 39, 34); // on the way in under the nests
 // the upper street and its nests
 for (const [x, z] of [[42, 33], [37, 42], [47, 40]]) man('bellhand', x, z, { facing: 'north' }); // prettier-ignore
-man('tollbearer', 45, 40, { job: 'haul', facing: 'east' });
-man('tollbearer', 44, 45, { job: 'haul', facing: 'west' });
+// two of them still at the rope of the oil hoist: four casks in a net, on a rail from the roof over the street
+man('tollbearer', 41, 42, { job: 'haul', facing: 'east' });
+man('tollbearer', 42, 44, { job: 'haul', facing: 'north' });
+for (const x of [39, 43]) prop('solid', x, 43); // (its frame and its leg)
 for (const [k, x, z, n] of [['gaunt', 49, 46, 2], ['gaunt', 48, 37]]) pod(k, x, z, n ?? 1, { waits: 'iron' }); // they come down the stair as you start up it
 pod('gaunt', 39, 47, 2);
 over('tollbearer', 37, 39, 'w', 2);
-over('bellhand', 37, 47, 'w', 2);
-pod('bellhand', 44, 47);
-prop('crate', 38, 44, { supply: true }); // on a roof: for whoever comes by air
+over('tollbearer', 37, 47, 'w', 2);
+pod('gaunt', 44, 47);
+prop('crate', 37, 45, { supply: true }); // in the corner behind the house
 pick('health_large', 48, 44);
+pick('health_large', 40, 36);
 // the summit. He is out from the moment you take his key, behind the shut gate: open it and he comes down the steps at you, with a cliff on one side of them
 pod('bulwark', 44, 60, 1, { waits: 'iron' });
 for (const [k, x, z, n] of [['gaunt', 48, 60, 2], ['bellhand', 49, 64], ['tollbearer', 45, 64], ['bellhand', 41, 64], ['gaunt', 38, 64]]) pod(k, x, z, n ?? 1);
@@ -165,6 +173,16 @@ prop('crate', 5, 32, { supply: true });
 pick('armor_vest', 6, 33);
 pick('ammo_crate', 5, 34);
 prop('crate', 36, 30, { supply: true });
+prop('lamp', 43, 29);
+prop('barrel', 44, 30);
+pick('ammo_crate', 43, 28);
+pick('health_large', 43, 30);
+// (at the bottom: oil for the lamps, and something for the way back up: going down there pays)
+pick('ammo_flare', 35, 29);
+pick('health_large', 35, 31);
+pick('ammo_flare', 7, 33);
+pick('ammo_flare', 16, 21);
+pick('ammo_flare', 47, 45);
 X.push({ type: 'exit', dest: 'next', at: [51, 62], locked: true });
 X.push({ type: 'switch', id: 'cage-up', at: [34, 25], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'high' } }] });
 X.push({ type: 'switch', id: 'cage-down', at: [35, 23], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'low' } }] });
@@ -194,16 +212,17 @@ const MAP = {
   startFacing: 'east',
   hill: { lamps: LAMPS.map(([x, z, h]) => [x * 2 + 1, h / 2 + 3.3, z * 2 + 1]), beacon: [80, 38.6, 124], switch: 'beacon' },
   objective: 'Climb to the beacon',
-  entryLoadout: { hp: 100, armor: 0, ammo: { flare: 10, shell: 18, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet', 'boathook'] },
+  entryLoadout: { hp: 100, armor: 0, ammo: { flare: 10, shell: 18, rivet: 60, cell: 10 }, weapons: ['flare', 'scattergun', 'rivet', 'boathook', 'arc', 'marlinspike'] },
   ...L.layers(),
   sectors: [{ id: 'cage', cells: [[33, 24], [34, 24], [33, 25], [34, 25]], low: 0, high: 16, speed: 5, start: 'high' }], // prettier-ignore
-  windows: [[42, 7, -1, 0], [42, 11, -1, 0], [44, 13, 0, 1]].map(([x, z, a, b]) => ({ at: [x, z], n: [a, b], w: 1.5, y: [16.9, 18.7] })), // prettier-ignore
-  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot' }], // prettier-ignore
+  windows: [[42, 7, 1, 0], [42, 11, 1, 0], [44, 13, 0, -1]].map(([x, z, a, b]) => ({ at: [x, z], n: [a, b], w: 1.5, y: [16.9, 18.7] })), // prettier-ignore
+  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [44, 28], [42, 29], [43, 29], [44, 29], [42, 30], [43, 30], [44, 30]] }], // prettier-ignore
   scenery: [
     { kind: 'tower', at: [3.5, 110.5], great: true },
     { kind: 'town', at: [40, 109.5], yaw: Math.PI, w: 124, rows: 4, seed: 11, rise: 5.5, dark: true },
     { kind: 'town', at: [-15, 110], yaw: Math.PI, w: 54, rows: 3, seed: 23, rise: 5, dark: true },
     { kind: 'lighthouse', at: [62, 101], dark: true },
+    { kind: 'hoist', at: [37.95, 43], y: 22.3, yaw: 0, scale: 0.62, load: true, slide: [7.4, 13.6, 14] }, // over the upper street
     { kind: 'boat', at: [13, 67.4], yaw: 0.05 },
     { kind: 'boat', at: [27, 67.6], yaw: 3.2 },
   ],
@@ -211,8 +230,8 @@ const MAP = {
     { id: 'start', at: [9, 61], radius: 2.4, speaker: 'SIGNAL HOUSE', text: 'The beacon went out at ten past four, Calder. Eleven people were up there with it. Light it and the whole harbour will see.' },
     { id: 'harpoon', at: [18, 62], radius: 1.4, speaker: "WHALER'S NOTE", text: "Left you the harpoon rifle. It goes through a man. If he's stood at an edge, it takes him over." },
     { id: 'file', at: [17, 61], radius: 2, speaker: 'INES', text: "They're on the wall above me and there's one stair. They can queue for it, or they can come over the edge." },
-    { id: 'quay', at: [9, 55], radius: 2.6, speaker: 'INES', text: "That's our bell across the water. No wind, nobody on the rope, and it's swinging." },
-    { id: 'casks', at: [15, 37], radius: 2, speaker: 'ROPE STREET NOTICE', text: 'Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway.' },
+    { id: 'quay', at: [17, 44], radius: 2.2, speaker: 'INES', text: "That's our bell across the water. No wind, nobody on the rope, and it's swinging." },
+    { id: 'casks', at: [14, 37], radius: 2, speaker: 'ROPE STREET NOTICE', text: 'Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway.' },
     { id: 'found-mallet', at: [17, 24], radius: 1.4, speaker: 'LAMPLIGHTER', text: 'My mallet, for the stuck brackets. One good swing and anything in front of you goes backwards. Look what is behind it first.' },
     { id: 'sextons', at: [16, 21], radius: 2, speaker: 'INES', text: 'Two sextons. They buried half my street. Now whatever I put down, they get up again.' },
     { id: 'winch', at: [31, 9], radius: 2.4, speaker: 'WINCH SLATE', text: 'Cage runs to the bottom of the cut and back. Lever at each end. Gate key on the hook by the edge. MIND THE EDGE.' },
@@ -223,7 +242,7 @@ const MAP = {
     { id: 'all-lamps', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "That's nine. Every lamp on the hill. Calder, they're hanging sheets out of the windows down there. They can see you." },
     { id: 'green', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "I can see the beacon from here, Calder. It's burning green." },
     { id: 'oil-store', at: [6, 33], radius: 1.4, speaker: 'INES', text: 'The old oil store, walled up after the second fire. They kept the good oil in here.' },
-    { id: 'locker', at: [36, 30], radius: 1.1, speaker: 'INES', text: "A lamplighter's locker, cut into the rock. Oil cans, a ladder, a coat nobody came back for." },
+    { id: 'locker', at: [43, 29], radius: 1.1, speaker: 'INES', text: "A lamplighter's locker. Oil cans, a coat on the hook, and the lamp's still lit. Whoever he is, he meant to come back." },
   ], // prettier-ignore
   triggers: [
     { id: 'start', when: 'start', do: [{ objective: 'Climb to the beacon' }] },
@@ -245,7 +264,10 @@ const top = [[13, 62], [18, 62], [23, 61], [20, 57], [20, 52], [20, 44], [14, 43
 const end = [{ op: 'switch', id: 'beacon' }, { op: 'wait', seconds: 1 }, [46, 63, 0], [51, 62, 0]];
 // (and through the oil store, which has its boards shot in)
 const store = [{ op: 'crack', at: [8, 32], from: [11, 32] }, [7, 32, 0], [6, 33, 0], [6, 32, 0], [11, 32, 0]];
-const turn = 9; // from the street, once it is quiet
-export const waypoints = { main: [...top, ...end], secret: [...top.slice(0, turn), ...store, ...top.slice(turn), ...end] };
+// (the long way round is the lamplighter's: the store, the cage down and back up, the locker, and all nine lamps)
+const lit = (lamp, x, z) => ({ op: 'light', lamp, from: [x, z] }),
+  cage = [[34, 24, 0], { op: 'switch', id: 'cage-down' }, [34, 24, 0], { op: 'waitsector', id: 'cage', to: 'low' }, [34, 28], [35, 30], [35, 31, 0], [35, 29, 0], [34, 25, 0], { op: 'switch', id: 'cage-up' }, { op: 'waitsector', id: 'cage', to: 'high' }], // prettier-ignore
+  after = { '13,62': [lit(1, 13, 62)], '23,61': [lit(0, 23, 61)], '12,30': [...store, lit(2, 13, 33)], '17,20': [lit(3, 17, 20)], '22,18': [lit(4, 22, 18)], '30,21': [lit(5, 30, 21), ...cage], '39,30': [{ op: 'use', at: [41, 29] }, [42, 29, 0], [43, 28, 0], [43, 30, 0], [42, 29, 0], [40, 29, 0]], '39,37': [lit(6, 39, 37)], '43,46': [lit(7, 43, 46)], '38,64': [lit(8, 38, 64)] }; // prettier-ignore
+export const waypoints = { main: [...top, ...end], secret: [...top.flatMap((p) => [p, ...(after[p] ?? [])]), ...end] };
 
 export default MAP;

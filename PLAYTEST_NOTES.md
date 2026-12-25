@@ -811,6 +811,11 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-114 · Level 5, Lamplighter Hill, built · BUILT 2026-12-25, awaiting the owner's play on Easy
+**Try:** 1. Take the harpoon rifle and look up: six pods hang out over the road. Shoot them, or run for the stair. 2. Put a flare into a dead street lamp and watch the town across the water. 3. Hit somebody at an edge with the mallet. 4. In Rope Street, keep the casks for whoever comes up behind you. 5. In the winch yard, let Big Bell Guy run at you with the cliff at your back, and step aside. 6. In the upper street, shoot the cable of the hoist. 7. Light the beacon with the flare cannon.
+**Yes or no:** bodies fall over edges and are hurt; an open pod carries you if you step under it on purpose (not built into the level); the tune.
+**Unsure:** whether knocking them over wins too much; whether being shot from above annoys; whether the lamps feel like an errand.
+
 ## PT-113 · Level 4, The Drowned Chandlery, built; level 3 relit · BUILT 2026-12-25, awaiting the owner's play on Easy
 What to look for in level 4: is one shot of the lamp into the water as good as it should be? Did you find the red hook, and did you know what it would do? The second time through the same cellar, dry: is it another fight, or "oh look, this again"? In level 3: is the market warm enough now, and is the key fight fair with the vest beside the key?
 Known and mine: nobody has heard The Ebb inside the level, only as an mp3 (approved); the shop is the plainest room.

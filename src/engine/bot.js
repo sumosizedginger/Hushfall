@@ -1097,16 +1097,37 @@ export class Bot {
   }
   /** the red weight of a fish market's sluice: stand at `from`, and shoot it until the sea comes in; true when it does */
   shootSluice(op) {
-    const w = this.w,
-      p = w.player,
-      [x, y, z] = w.map.market.sluice.weight;
+    const w = this.w;
     if (this.sluiceT != null && w.market?.sluice?.at > this.sluiceT) {
       this.setHeld('fire', false);
       return true;
     }
     if (!this.follow(op.from, 0.6)) return false;
     this.sluiceT ??= w.tick;
-    const up = DM.atan2(y - p.y - PLAYER.eye, Math.hypot(x - p.x, z - p.z)) - p.pitch;
+    return this.shootPoint(w.map.market.sluice.weight);
+  }
+  /** a dead street lamp of a hill (`lamp` = its place in the map's list): stand at `from`, and put flares at it until it burns; true when it does, or with none left */
+  lightLamp(op) {
+    const w = this.w,
+      p = w.player;
+    if (w.hill?.lit?.[op.lamp] !== undefined || !p.ammo.flare) {
+      this.setHeld('fire', false);
+      return true;
+    }
+    if (!this.follow(op.from, 0.6)) return false;
+    if (p.weapon !== 'flare') {
+      if (!this.pendingRelease && w.tick - (this.lastSwitch ?? -99) > 30) {
+        this.in.press('weapon1');
+        this.pendingRelease = 'weapon1';
+        this.lastSwitch = w.tick;
+      }
+      return false;
+    }
+    return this.shootPoint(w.map.hill.lamps[op.lamp]);
+  }
+  shootPoint([x, y, z]) {
+    const p = this.w.player,
+      up = DM.atan2(y - p.y - PLAYER.eye, Math.hypot(x - p.x, z - p.z)) - p.pitch;
     this.aimAt(x, z);
     this.in.addPitch(clamp(up, -0.1, 0.1));
     this.stillFor = 0;
@@ -1279,7 +1300,7 @@ export class Bot {
         this.aimAt(tx, tz);
         this.setHeld('fire', Math.abs(norm(DM.atan2(-(tx - p.x), -(tz - p.z)) - p.yaw)) < 0.06);
       }
-    } else if (op.op === 'sluice') done = this.shootSluice(op);
+    } else if (op.op === 'sluice' || op.op === 'light') done = op.op === 'light' ? this.lightLamp(op) : this.shootSluice(op);
     else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;

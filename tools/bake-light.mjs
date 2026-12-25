@@ -311,7 +311,8 @@ function write({ L, out, floor, grid, S, w }, read) {
  */
 export function pack(img, L) {
   for (let i = 0; i < L.vol * L.width * 4; i += 4)
-    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < (L.up ? SEEN_HILL : SEEN)) img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
+    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < (L.up ? SEEN_HILL : SEEN))
+      img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
   return PNG.sync.write(img, { colorType: 2, deflateLevel: 9, filterType: 4, deflateStrategy: 1 }); // (the same picture a tenth smaller than with the usual settings)
 }
 

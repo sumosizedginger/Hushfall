@@ -9,6 +9,7 @@ import { ENEMIES } from '../src/engine/defs.js';
 import { EDGE, fallHurt } from '../src/engine/tumble.js';
 import { mapPods } from '../src/engine/pods.js';
 import { ringBell, shootPod } from '../src/engine/podbell.js';
+import { analyseReach } from '../src/engine/reach.js';
 
 const idle = { move: [0, 0], yaw: 0, pitch: 0 };
 /** a terrace six metres up in the west (cells 2 to 11), the road below it in the east (12 to 23), a stair along the north from one to the other */
@@ -253,4 +254,26 @@ test('left for the bell, they climb out at the top, on their own feet, and come 
   assert.ok(w.pods[q.key]?.open != null, 'it has opened');
   assert.equal(seen.filter((e) => e.type === 'fell').length, 0, 'nobody falls');
   assert.ok(w.enemies.length >= 1 && w.enemies.every((e) => e.y > 4 || e.x > EDGE_X), 'they stand on the terrace');
+});
+
+test('a gunner may stand on a roof nobody can climb if its rim is over ground you walk; loot may not, nor a gunner where no edge is ours', () => {
+  const L = (edges, walled) => {
+    const l = new Level(26, 14);
+    l.room([2, 2, 23, 11], { floor: ':', wall: 'B' });
+    if (walled) l.rect([13, 5, 17, 9], 'B');
+    l.rect([14, 6, 16, 8], ':');
+    l.height([14, 6, 16, 8], 6);
+    l.put(4, 6, '@');
+    l.put(23, 11, '>');
+    const entities = [
+      { type: 'enemy', kind: 'bellhand', at: [15, 7] },
+      { type: 'pickup', kind: 'health_large', at: [14, 7] },
+    ];
+    const { map, errors } = compile({ id: 'T2', name: 'roof', version: 1, ceilingHeight: 4, par: { time: 60 }, edges, ...l.layers(), entities });
+    assert.deepEqual(errors, []);
+    return analyseReach(parseMap(map)).unreachable.map((e) => e.kind);
+  };
+  assert.deepEqual(L(true, false), ['health_large']);
+  assert.deepEqual(L(false, false), ['bellhand', 'health_large']);
+  assert.deepEqual(L(true, true), ['bellhand', 'health_large']);
 });

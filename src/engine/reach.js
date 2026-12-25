@@ -91,11 +91,26 @@ export function analyseReach(map, opts = {}) {
       }
   }
   const at = (e) => reach.has(cellOf(e).join(','));
+  // where bodies go over edges (a map with `edges`) somebody may stand on a roof that nobody can climb, as long as its rim is over ground that is walked: he can
+  // be shot from there, and knocked down to it
+  const overUs = (e) => {
+    if (!map.edges || e.type !== 'enemy') return false;
+    const roof = new Set([cellOf(e).join(',')]);
+    for (const k of roof) {
+      const [cx, cz] = k.split(',').map(Number);
+      for (const n of beside(cx, cz)) {
+        const [nx, nz] = n.split(',').map(Number);
+        if (reach.has(n) && map.floor(nx, nz) < map.floor(cx, cz)) return true;
+        if (passable(nx, nz) && canStep(cx, cz, nx, nz)) roof.add(n);
+      }
+    }
+    return false;
+  };
   return {
     keysObtainable: [...keys],
     exitReachable: map.exits.every(at) && map.exits.length > 0,
     unreachable: map.entities
-      .filter((e) => e.type !== 'player' && !(e.type === 'prop' && PROPS[e.kind]?.blocksCell) && !at(e))
+      .filter((e) => e.type !== 'player' && !(e.type === 'prop' && PROPS[e.kind]?.blocksCell) && !at(e) && !overUs(e))
       .map((e) => ({ type: e.type, kind: e.kind ?? null, at: e.at })),
     // (a crate that stands in a secret room fills its own cell: that cell is reached when the one beside it is)
     secretsReachable: map.secrets.map((s) => ({

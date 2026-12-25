@@ -12,6 +12,7 @@ export const ROOMS = {
 /** the family of every look in the game; a test fails for a look with no row */
 export const ROOM_OF_LOOK = {
   harbour: 'town',
+  lamplit: 'town',
   dusk: 'town',
   customs: 'town',
   longroom: 'hall',

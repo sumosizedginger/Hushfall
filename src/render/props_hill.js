@@ -379,3 +379,30 @@ export function thorn(k, at, s = 1, seed = 0, lean = 1) {
     );
   }
 }
+
+/**
+ * what carries the rail of the oil hoist: a frame on the roof it starts from and a leg in the street, two baulks splayed to its foot. G = { x: [the frame's two posts, the
+ * leg], z, roof (the height the frame stands on), foot (the street), top (the rail's underside) }
+ */
+export function gallows(k, G) {
+  const [a, b, c] = G.x,
+    H = G.top - G.roof,
+    L = G.top - G.foot;
+  for (const x of [a, b]) {
+    k.box('wood', 0.2, H, 0.2, wood(0.6), [x, G.roof + H / 2, G.z]);
+    k.box('plain', 0.42, 0.1, 0.42, IRON, [x, G.roof + 0.05, G.z]);
+    k.box('wood', 0.24, 0.2, 0.7, wood(0.72), [x, G.top - 0.1, G.z]);
+  }
+  k.box('wood', b - a, 0.16, 0.12, wood(0.5), [(a + b) / 2, G.roof + H * 0.45, G.z]);
+  const D = Math.hypot(b - a, H * 0.5);
+  k.box('wood', D, 0.12, 0.1, wood(0.55), [(a + b) / 2, G.roof + H * 0.7, G.z + 0.1], [0, 0, Math.atan2(H * 0.5, b - a)]);
+  // the leg: splayed across the rail, with two rungs of iron
+  const w = 0.62,
+    tilt = Math.atan2(w - 0.12, L);
+  for (const s of [-1, 1]) {
+    k.box('wood', 0.22, Math.hypot(L, w - 0.12), 0.22, wood(0.6), [c, G.foot + L / 2, G.z + (s * (w + 0.12)) / 2], [-s * tilt, 0, 0]);
+    k.box('plain', 0.4, 0.14, 0.4, STONE, [c, G.foot + 0.07, G.z + s * w]);
+  }
+  for (const t of [0.22, 0.6]) k.box('plain', 0.08, 0.08, 2 * (w - (w - 0.12) * t), IRON, [c + 0.12, G.foot + L * t, G.z]);
+  k.box('wood', 0.24, 0.2, 0.7, wood(0.72), [c, G.top - 0.1, G.z]);
+}

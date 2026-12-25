@@ -3,17 +3,18 @@
 // the morning over the sea. What moves and burns is hillview.js. In metres.
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
-import { IRON, PALE, STONE, beaconHead, cliffs, crypt, edgesOf, hut, deadTree, thorn, winch, winchFrame } from './props_hill.js';
+import { gallows, IRON, PALE, STONE, beaconHead, cliffs, crypt, edgesOf, hut, deadTree, thorn, winch, winchFrame } from './props_hill.js';
 
 export const HILL = {
+  pictures: [], // (nothing hangs on a hillside)
   far: 340, // how far the eye reaches: the town is on the other side of the harbour, and it has to answer from there
   skyline: [], // (its own: the town, the lighthouse, the ridge)
   // the winch house: three holes to look out of, and to be shot at through
   windows: [
-    [42, 7, -1, 0],
-    [42, 11, -1, 0],
-    [44, 13, 0, 1],
-  ].map(([x, z, a, b]) => [[x, z], [a, b], 'west', { w: 1.5, h: 1.8, sill: 16.9, bars: [3, 3] }]),
+    [42, 7, 1, 0],
+    [42, 11, 1, 0],
+    [44, 13, 0, -1],
+  ].map(([x, z, a, b]) => [[x, z], [a, b], 'dawn', { w: 1.5, h: 1.8, sill: 16.9, bars: [3, 3] }]),
   sun: { color: [1, 0.45, 0.3], power: 6, sky: [0.5, 0.42, 0.7], glow: 1.6 },
   braces: [],
   heroes: [],
@@ -40,10 +41,14 @@ export const HILL = {
   // the red over the sea: where it is, and how wide
   dawn: { dir: [1, 0.18], wide: 1.05, high: 62 },
   roofs: [
-    { box: [13.7, 91.7, 22.3, 100.3], y: 10, rise: 2.7, axis: 'x', chimney: [16, 96], over: 0.4 },
-    { box: [25.7, 77.7, 34.3, 84.3], y: 10, rise: 2.3, axis: 'x', chimney: [31, 81], over: 0.4 },
-    { box: [83.7, 11.7, 94.3, 28.3], y: 20, rise: 3.4, axis: 'z', chimney: [91, 16], over: 0.4 }, // the engine house
-    { box: [63.7, 47.7, 73.7, 53.8], y: 20, rise: 2, axis: 'x', over: 0.2 }, // over the cage
+    { box: [13.7, 91.7, 22.3, 100.3], y: 10, rise: 2.7, axis: 'x', chimney: [16, 96], over: 0.4, above: true },
+    { box: [25.7, 77.7, 34.3, 84.3], y: 10, rise: 2.3, axis: 'x', chimney: [31, 81], over: 0.4, above: true },
+    { box: [83.7, 11.7, 94.3, 28.3], y: 20, rise: 3.4, axis: 'z', chimney: [91, 16], over: 0.4, above: true }, // the engine house
+    { box: [63.7, 47.7, 73.7, 53.8], y: 20, rise: 2, axis: 'x', over: 0.2, above: true }, // over the cage
+    // the two rooms in the rock, the oil store and the locker: their roofs lie between the walls
+    { box: [10.4, 62.2, 17.6, 69.8], y: 11.1, rise: 0.7, axis: 'z', over: 0 },
+    { box: [82.4, 56.2, 89.8, 61.8], y: 22.1, rise: 0.7, axis: 'z', over: 0 },
+    { box: [85.7, 97.7, 88.3, 100.3], y: 26.1, rise: 0.9, axis: 'x', over: 0.5, above: true }, // over the gate in the wall of the upper street
   ],
   life: {
     perches: [
@@ -90,6 +95,7 @@ export const HILL = {
   ],
   wheel: { at: [69, 23.6, 51], r: 1.7, foot: 20 },
   winch: [90.9, 16, 20], // the drum its rope is wound on, in the house
+  gallows: { x: [77.8, 79.6, 87], z: 87, roof: 24.5, foot: 22, top: 29.1 }, // the oil hoist over the upper street
   beacon: { at: [80, 38.6, 124], foot: 30 },
   // it came up out of the harbour, and went for the light (hillview.js: it dies when the light comes back)
   choke: [
@@ -268,6 +274,7 @@ export function hillPieces(W, map, still, T) {
   for (const [i, [x, z, w, d, y, h]] of W.crypts.entries()) crypt(k, x, z, w, d, y, h, i * 9);
   winchFrame(k, W.wheel.at, W.wheel.r, W.wheel.foot);
   winch(k, W.winch);
+  gallows(k, W.gallows);
   beaconHead(k, W.beacon.at, W.beacon.foot);
   const [hx, hy, hz, turn] = W.hut;
   k.place([hx, hy, hz], [0, turn, 0]);

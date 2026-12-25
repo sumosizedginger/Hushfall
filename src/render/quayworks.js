@@ -14,7 +14,7 @@ import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
 import { HILL, hillPieces } from './works_hill.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2] };
+const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.2, -0.76] };
 export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M03: MARKET, // (works_market.js)
@@ -316,8 +316,10 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
         l1 = b < len ? b : len + out,
         [y0, y1] = [eave - 0.02, R.y + R.rise - 0.02];
       quad([P(l0, s * span, y0), P(l1, s * span, y0), P(l1, 0, y1), P(l0, 0, y1)], s > 0 === alongX, M.timber);
-      if (a <= 0) quad([P(l0, s * span, y0), P(l0, 0, y1), P(l0, 0, y1 + 0.16), P(l0, s * span, y0 + 0.16)], s > 0 === alongX, M.dark);
-      if (b >= len) quad([P(l1, s * span, y0), P(l1, 0, y1), P(l1, 0, y1 + 0.16), P(l1, s * span, y0 + 0.16)], s > 0 !== alongX, M.dark);
+      // (`above` = a roof you look down on: the far verge stands a hand over the slates, and shows its back)
+      const verge = (l, turn) => quad([P(l, s * span, y0), P(l, 0, y1), P(l, 0, y1 + 0.16), P(l, s * span, y0 + 0.16)], turn, M.dark);
+      if (a <= 0) for (const k of R.above ? [1, 0] : [1]) verge(l0, (s > 0 === alongX) === !!k);
+      if (b >= len) for (const k of R.above ? [1, 0] : [1]) verge(l1, (s > 0 !== alongX) === !!k);
     }
   // (two fingers proud of the bricks: on the very same plane the two fought for every pixel, a strip of noise along the whole terminal)
   if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);

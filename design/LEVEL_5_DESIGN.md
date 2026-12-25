@@ -54,7 +54,11 @@ The beacon burns green, the pods that still hang go grey, and the way out opens.
 
 ## Secrets
 - **The oil store** in Rope Street, behind boards that a shot opens: armour, a marked crate, special ammunition.
-- **The lamplighter's locker**: a ledge in the rock beside the last stair. You step down to it, and the only way on is down.
+- **The lamplighter's locker**: a room behind a panel in the wall of the last stair, opened by hand; his lamp is still lit.
+- And not a secret, only a good look down: a ledge in the rock under the last stair with a marked crate on it. You step down to it, and the only way on is down, into the ravine. The cage brings you back up; oil and health lie at its foot.
+
+## What can be brought down (law 6: two on every finished level)
+The four oil casks at the top of Rope Street, and the **oil hoist** over the upper street: a net of cases that runs along a rail from a roof to a leg in the street, two of the taken still at its rope. Shoot the cable.
 
 ## Who is there
 About 90, three in four of them in pods. Ten awake at old jobs. Tollbearers, Gaunts, Bellhands, two Sextons, two Big Bell Guys. No Gills, no Marksman: those were levels 3 and 4.
@@ -67,6 +71,13 @@ A red strip along the sea, stars above it, violet stone. The only warm light is 
 - Men shot from below fall INWARD, never over the edge. That is why the pods hang out over it.
 - A set piece must also be there: hut, winch and chimneys could be walked through (`tests/lightfield.test.js`; props `solid` and `post`).
 - The fight music counted whoever stood under the cliff as near (`src/audio/intensity.js` `high`).
+
+- A crate stood on a roof nobody can climb: you would have broken it and looked at loot you could not have. The robot's long tour found it (`waypoints.secret`: the store, the cage, all nine lamps; the bot's new op `light`), and six lines of the story that nobody had ever been made to hear.
+- The winch house's windows were cut from the wrong side (their `n` points INTO the room), and the oil store had no roof. `tests/roofs.test.js` knew both; the 28 laws did not.
+- Five gunners on one square were a wall on Hard: a robot that stood still died there two times in three. Two of them are walkers now, and the winch yard has the gunners.
+
+## Its numbers
+Damage to a robot that dodges, 24 runs each: **Easy 52, Normal 89, Hard 113**, that is 1 / 1.7 / 2.2 (the owner's rule: 1 / 1.5 / 2). One run in 72 was not finished, on Hard.
 
 ## Where it is weakest, and what would prove it
 1. **Knocking them over the edge may win everything.** A robot cannot aim a mallet; only a play answers it.

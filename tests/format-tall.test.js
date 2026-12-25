@@ -50,9 +50,10 @@ test('the alphabet: every unit 0 to 61 has one character, hchar and hval are inv
 
 /**
  * the shipped maps built AFTER the taller format (PT-046: the Root Bell's well is 30 m deep: C2M25 is the first main map that uses the capitals);
+ * Lamplighter Hill, rebuilt 2026-12-25, climbs to 26 m;
  * every other shipped map is held to the old alphabet
  */
-const TALL = new Set(['C2M25.json']);
+const TALL = new Set(['C2M25.json', 'C1E1M05.json']);
 
 test('nothing old moved: every cell of every shipped and dev map reads the same height and ceiling under the new alphabet as under the old', () => {
   let cells = 0,

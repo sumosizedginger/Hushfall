@@ -39,9 +39,9 @@
   "###########::::7777777mmmmmmmmmmBggBB::::#############",
   "###########::::sssssssmmmmmmmmmmBDBBB::::#############",
   "#########::::::sssssssmmmmmmmbbmmmmmm::::#############",
-  "#########::::::sssssssmmmmmmmbbmmmmmm::::#############",
-  "###########::::sssssssmmmmmmmbbmmmmms::::#############",
-  "###########::::sssssssmmmmmmmbbmmmmms::::#############",
+  "#########::::::sssssssmmmmmmmbbmmmmmm::::#fff#########",
+  "###########::::sssssssmmmmmmmbbmmmmms::::Sfff#########",
+  "###########::::sssssssmmmmmmmbbmmmmms::::#fff#########",
   "#####fff###::::sssssssmmmmmmmbbmmmmms::::#############",
   "#####fffS::::::sssssssmmmmmmmbbmmmmmm::::#############",
   "#####fff#::::::sssssssmmmmmmmbbmmmmmm::::ssss#########",
@@ -111,9 +111,9 @@
   "...........nnnnopqrstu...............yyyy.............",
   "...........mmmmuuuuuuu...............zzzz.............",
   ".........lllllluuuuuuu...............AAAA.............",
-  ".........llkkkkuuuuuuu...............BBBB.............",
-  "...........jjjjuuuuuuu..............sCCCC.............",
-  "...........iiiiuuuuuuu..............sDDDD.............",
+  ".........llkkkkuuuuuuu...............BBBB.CCC.........",
+  "...........jjjjuuuuuuu..............sCCCCCCCC.........",
+  "...........iiiiuuuuuuu..............sDDDD.CCC.........",
   ".....ggg...hhhhuuuuuuu..............sEEEE.............",
   ".....gggggggggguuuuuuu...............FFFF.............",
   ".....ggg.ggffffuuuuuuu...............GGGGNNNN.........",
@@ -183,11 +183,11 @@
   ".................................EE...................",
   "......................................................",
   "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
+  "..........................................III.........",
+  ".........................................IIII.........",
+  "..........................................III.........",
   ".....lll..............................................",
-  ".....lll..............................................",
+  ".....llll.............................................",
   ".....lll..............................................",
   ".....lll..............................................",
   "......................................................",
@@ -255,6 +255,21 @@
     [7, 34]
    ],
    "open": "shoot"
+  },
+  {
+   "id": "locker",
+   "panel": [41, 29],
+   "cells": [
+    [42, 28],
+    [43, 28],
+    [44, 28],
+    [42, 29],
+    [43, 29],
+    [44, 29],
+    [42, 30],
+    [43, 30],
+    [44, 30]
+   ]
   }
  ],
  "sectors": [
@@ -682,6 +697,14 @@
   },
   {
    "type": "prop",
+   "kind": "pod",
+   "at": [26, 11],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "mallet"
+  },
+  {
+   "type": "prop",
    "kind": "barrel",
    "at": [9, 14],
    "volatile": true
@@ -759,13 +782,6 @@
    "n": 2
   },
   {
-   "type": "prop",
-   "kind": "pod",
-   "at": [30, 40],
-   "hatch": "gaunt",
-   "n": 2
-  },
-  {
    "type": "pickup",
    "kind": "health_large",
    "at": [24, 26]
@@ -832,7 +848,7 @@
    "type": "prop",
    "kind": "pod",
    "at": [45, 17],
-   "hatch": "tollbearer",
+   "hatch": "bellhand",
    "n": 2
   },
   {
@@ -845,7 +861,7 @@
    "type": "prop",
    "kind": "pod",
    "at": [29, 23],
-   "hatch": "tollbearer",
+   "hatch": "bellhand",
    "out": "s"
   },
   {
@@ -885,16 +901,26 @@
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [45, 40],
+   "at": [41, 42],
    "job": "haul",
    "facing": "east"
   },
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [44, 45],
+   "at": [42, 44],
    "job": "haul",
-   "facing": "west"
+   "facing": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [39, 43]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [43, 43]
   },
   {
    "type": "prop",
@@ -930,7 +956,7 @@
    "type": "prop",
    "kind": "pod",
    "at": [37, 47],
-   "hatch": "bellhand",
+   "hatch": "tollbearer",
    "n": 2,
    "out": "w"
   },
@@ -938,18 +964,23 @@
    "type": "prop",
    "kind": "pod",
    "at": [44, 47],
-   "hatch": "bellhand"
+   "hatch": "gaunt"
   },
   {
    "type": "prop",
    "kind": "crate",
-   "at": [38, 44],
+   "at": [37, 45],
    "supply": true
   },
   {
    "type": "pickup",
    "kind": "health_large",
    "at": [48, 44]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [40, 36]
   },
   {
    "type": "prop",
@@ -1042,6 +1073,36 @@
    "kind": "crate",
    "at": [36, 30],
    "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [43, 29]
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [44, 30]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_crate",
+   "at": [43, 28]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [43, 30]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [35, 31]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_flare",
+   "at": [7, 33]
   },
   {
    "type": "exit",
@@ -1319,6 +1380,19 @@
    "dark": true
   },
   {
+   "kind": "hoist",
+   "at": [37.95, 43],
+   "y": 22.3,
+   "yaw": 0,
+   "scale": 0.62,
+   "load": true,
+   "slide": [
+    7.4,
+    13.6,
+    14
+   ]
+  },
+  {
    "kind": "boat",
    "at": [13, 67.4],
    "yaw": 0.05
@@ -1364,14 +1438,14 @@
   },
   {
    "id": "quay",
-   "at": [9, 55],
-   "radius": 2.6,
+   "at": [17, 44],
+   "radius": 2.2,
    "speaker": "INES",
    "text": "That's our bell across the water. No wind, nobody on the rope, and it's swinging."
   },
   {
    "id": "casks",
-   "at": [15, 37],
+   "at": [14, 37],
    "radius": 2,
    "speaker": "ROPE STREET NOTICE",
    "text": "Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway."
@@ -1448,10 +1522,10 @@
   },
   {
    "id": "locker",
-   "at": [36, 30],
+   "at": [43, 29],
    "radius": 1.1,
    "speaker": "INES",
-   "text": "A lamplighter's locker, cut into the rock. Oil cans, a ladder, a coat nobody came back for."
+   "text": "A lamplighter's locker. Oil cans, a coat on the hook, and the lamp's still lit. Whoever he is, he meant to come back."
   }
  ],
  "objective": "Climb to the beacon",
@@ -1461,13 +1535,16 @@
   "ammo": {
    "flare": 10,
    "shell": 18,
-   "rivet": 60
+   "rivet": 60,
+   "cell": 10
   },
   "weapons": [
    "flare",
    "scattergun",
    "rivet",
-   "boathook"
+   "boathook",
+   "arc",
+   "marlinspike"
   ]
  },
  "quality": {
@@ -1554,19 +1631,19 @@
  "windows": [
   {
    "at": [42, 7],
-   "n": [-1, 0],
+   "n": [1, 0],
    "w": 1.5,
    "y": [16.9, 18.7]
   },
   {
    "at": [42, 11],
-   "n": [-1, 0],
+   "n": [1, 0],
    "w": 1.5,
    "y": [16.9, 18.7]
   },
   {
    "at": [44, 13],
-   "n": [0, 1],
+   "n": [0, -1],
    "w": 1.5,
    "y": [16.9, 18.7]
   }
