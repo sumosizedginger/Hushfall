@@ -1,5 +1,5 @@
 // HUSHFALL runtime: state machine (title / playing / paused / dying / ending) around the headless engine + Three.js view.
-import { loadProfile, saveProfile, recordFinish, mapRows, keepForAgain, againCarry } from './profile.js';
+import { loadProfile, saveProfile, recordFinish, keepForAgain, againCarry } from './profile.js';
 import { earnsCheckpoint, safeToSave } from './checkpoints.js';
 import { nextHint, keyNamer } from './hints.js';
 import trainingSrc from '../../maps-dev/TRAINING.json';
@@ -24,6 +24,7 @@ import { TouchUI } from './touchui.js';
 import { makeShellState } from './state.js';
 import CAMPAIGN from '../../CAMPAIGN_MANIFEST.json';
 import { nextMapId, mapName } from './campaign.js';
+import { SOON, gate, shelf } from './release.js';
 import { FixedLoop } from '../engine/loop.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
@@ -53,7 +54,7 @@ import { referenceRows } from './stats/schema.js';
 import { statsHtml, deathLine } from './stats/page.js';
 import { seenKinds, bestiaryPage } from './bestiary.js';
 import { captionFor } from './captions.js';
-import { GameObservatory, hasAgreed, saveAgreement } from './observatory.js';
+import { GameObservatory } from './observatory.js';
 import { firstRunLine, controlsCard } from './firstrun.js';
 import { creditsLines, creditsHeight, creditsState } from './credits.js';
 import { loadLog, saveLog, clearLog, addLevel, addSurvey, exportText, describe, addCrash } from './playlog.js';
@@ -143,6 +144,7 @@ document.getElementById('title-art').src = titleArtUrl();
 if (!settings.coldOpenSeen) new Image().src = coldTowerUrl();
 const endingPlates = () => [endingArtUrl(), endingCoastUrl(), endingLampDarkUrl(), endingArt2Url()].forEach((u) => (new Image().src = u));
 
+const isOut = gate(CAMPAIGN, import.meta.env.DEV && !new URLSearchParams(location.search).has('public')); // which levels may be entered (release.js)
 const FIRST_MAP = 'C1E1M01'; // a new game always starts here (audit A17: it used to re-enter the last map played)
 const g = makeShellState({ storage, settings, firstMap: FIRST_MAP });
 g.profile = loadProfile(storage);
@@ -189,7 +191,7 @@ g.wheelMuffled = false; // the controller and the weapon wheel (gamepad.js, whee
 /** every painting in the order it will be needed: the likely level's, then the yard's and every level's after it, then what the ends of the campaigns show */
 async function fetchPaintings() {
   const first = likelyMap(),
-    order = CAMPAIGN.maps.map((m) => m.id).filter((id) => levels.files[id]),
+    order = CAMPAIGN.maps.map((m) => m.id).filter((id) => levels.files[id] && isOut(id)),
     from = Math.max(0, order.indexOf(first)),
     next = [...order.slice(from), ...order.slice(0, from)].map((id) => levels.files[id]);
   await paint.want(next[0]);
@@ -262,7 +264,6 @@ const ui = new UI({
       : null,
   pauseJournal: () => openJournal(true),
   photo: () => openPhoto(),
-  hasMaps: () => Object.keys(g.profile.maps).length > 0,
   canAgain: () => !!g.profile.again,
   playAgain: () => {
     const carry = againCarry(g.profile);
@@ -277,13 +278,15 @@ const ui = new UI({
   },
   openMaps: () => {
     if (g.mode !== 'title') return;
-    ui.mapsScreen(mapRows(CAMPAIGN, levels.files, g.profile, isDocument));
+    ui.mapsScreen(shelf(CAMPAIGN, levels.files, g.profile, isDocument, isOut));
     ui.show('maps');
   },
   closeMaps: () => {
     if (ui.screen === 'maps') ui.show('title', { canContinue: canContinue() });
   },
   replayMap: (id, difficulty) => {
+    if (!isOut(id)) return;
+    if (id === FIRST_MAP && !g.profile.maps[id] && !canContinue()) return ui.h.newGame(difficulty); // (the first level for the first time is the game)
     g.progress = newProgress();
     g.replay = true; // on its own: no Continue, no checkpoint, no next map
     begin(
@@ -308,18 +311,12 @@ const ui = new UI({
   buyMod: (id) => buyModTier(id),
   obsEnabled: () => observatory.enabled,
   obsSharing: () => observatory.sharing,
-  obsAgree: async (share) => {
-    saveAgreement(storage);
-    if (share !== null && observatory.needsAsk) await observatory.answer(share === true);
-    ui.syncSettings(settings);
-    ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
-    observatory.flush();
-  },
-  obsToggle: async (yes) => {
-    if (yes) await observatory.answer(true);
-    else await observatory.stop();
+  obsShare: async (yes) => {
+    await observatory.share(yes);
     ui.syncSettings(settings);
   },
+  openTerms: () => g.mode === 'title' && ui.show('terms'),
+  closeTerms: () => ui.screen === 'terms' && ui.show('title', { canContinue: canContinue() }),
   continueGame: begin(
     () => {
       g.replay = false;
@@ -354,6 +351,11 @@ const ui = new UI({
   continueLabel: () => {
     const newest = newestSaves()[0];
     return newest ? continueLabel(newest[1].save, CAMPAIGN) : 'Continue';
+  },
+  // the newest save waits for a level that is not out yet: what is said on the button instead
+  continueSoon: () => {
+    const id = newestSaves()[0]?.[1].save.campaign?.mapId;
+    return id && !isOut(id) ? `${mapName(CAMPAIGN, id)}: ${SOON.toLowerCase()}. What you carry is kept for it.` : null;
   },
   epiloguePress: () => epiloguePress(),
   openCredits: () => openCredits(),
@@ -536,7 +538,7 @@ function logAttempt(outcome) {
   saveLog(storage, g.playlog);
   ui.playlogNote(describe(g.playlog));
 }
-/* * the anonymous summary of one finished attempt, only if the player said Yes (observatory.js decides; a No or no answer sends nothing) */
+/** the anonymous summary of one finished attempt, unless the player switched that off (observatory.js decides) */
 function shareAttempt(outcome) {
   if (!observatory.sharing || !g.world || g.attemptShared) return;
   g.attemptShared = true;
@@ -739,6 +741,7 @@ const newestSaves = () =>
     .filter(([, r]) => r.ok)
     .sort((a, b) => (b[1].save.savedAt ?? 0) - (a[1].save.savedAt ?? 0));
 function loadFirstSave() {
+  if (ui.h.continueSoon()) return null; // never an older save instead of the one the button names
   for (const [slot, r] of newestSaves()) if (applySave(r.save, slot)) return true;
   return null;
 }
@@ -846,6 +849,7 @@ function recordMessages(ev) {
   }
 } // a choice the player made is kept in the progress at once (the next map's world starts with it)
 function applySave(save, slot) {
+  if (!isOut(save.campaign?.mapId)) return false; // (the title says so: continueSoon)
   let r;
   try {
     r = loadWorld(save, (id) => MAPS[id]);
@@ -933,8 +937,8 @@ function restartLevel() {
 }
 /** the level the title's buttons most likely lead to: what Continue would load, or the first one */
 const likelyMap = () => {
-  const id = newestSaves()[0]?.[1].save.mapId;
-  return levels.files[id] ? id : FIRST_MAP;
+  const id = newestSaves()[0]?.[1].save.campaign?.mapId;
+  return levels.files[id] && isOut(id) ? id : FIRST_MAP;
 };
 /** the next level's mesh, built a slice a frame while the player reads or rides (prebuild.js) */
 const ahead = new Prebuild((id) => levelSteps(MAPS[id], tex, LEVEL_OPTS));
@@ -949,7 +953,7 @@ function lookAhead(asked = false) {
     if (g.view) return;
     if (!ahead.id) ahead.want(likelyMap());
     if (ahead.step(13)) warmUp(); // (a page to read stands still: most of each frame may go into the level)
-  } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && levels.files[g.nextId]) {
+  } else if ((g.mode === 'complete' || (g.mode === 'playing' && way(g.world))) && g.nextId && levels.files[g.nextId] && isOut(g.nextId)) {
     ahead.want(g.nextId);
     ahead.step(g.mode === 'playing' ? 2 : 6);
   }
@@ -1112,7 +1116,7 @@ function welcome(map, atStart, notes) {
  */
 function nextLevel() {
   const id = g.nextId;
-  if (!id) return quitToTitle();
+  if (!id || !isOut(id)) return quitToTitle();
   const fall = onNext(g.world, MAPS[id]) === 'fall'; // (out of the air she is held in: wayout.js)
   startLevel({ mapId: id, difficulty: g.difficulty, seed: g.seed + 1, carry: { ...nextCarry(), ...(fall ? { fall } : {}) } });
 }
@@ -1136,6 +1140,11 @@ function bankLevel() {
   if (!g.replay) commitProgress();
   logAttempt('complete');
 }
+/** the level after this one, if it is not out yet: { name, kept } (played on its own from the levels page, nothing is kept for it) */
+function comingNext() {
+  const id = nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (x) => !!levels.files[x]);
+  return id && !isOut(id) ? { name: mapName(CAMPAIGN, id), kept: !g.replay } : null;
+}
 /** the intermission screen's data: the stats, the rank this run earned, the salvage it paid, the Locker */
 function completeData() {
   const m = MAPS[g.mapId],
@@ -1150,7 +1159,8 @@ function completeData() {
     difficulty: g.difficulty,
     mapName: m.name,
     outro: m.outro,
-    hasNext: !!g.nextId,
+    hasNext: !!g.nextId && isOut(g.nextId),
+    soon: comingNext(),
     campaignEnd: !g.replay && !!endingFor(CAMPAIGN, g.mapId, g.world?.endStats?.dest),
     survey: settings.playLog ? { answers: g.survey?.answers ?? {}, note: g.survey?.note ?? '' } : null,
     rank: e.result.rank,
@@ -1181,7 +1191,7 @@ function commitProgress() {
 }
 /** the save screen between levels: writes the next level's start again, reads it back the way Continue will, and says what it found */
 function openSavePoint() {
-  if (g.mode !== 'complete' || !g.nextId) return;
+  if (g.mode !== 'complete' || !g.nextId || !isOut(g.nextId)) return;
   const failed = commitProgress();
   statsSave();
   const result = failed ? { ok: false, why: failed } : readSavePoint({ store, nextId: g.nextId, maps: MAPS, manifest: CAMPAIGN, profile: g.profile });
@@ -2120,7 +2130,7 @@ function updateWheelUI() {
 const navRepeat = new NavRepeat();
 const menuItems = () => {
   const scr = document.querySelector('.screen:not(.hidden)');
-  return scr ? [...scr.querySelectorAll('button, input, select, summary')].filter((el) => !el.disabled && el.offsetParent !== null) : [];
+  return scr ? [...scr.querySelectorAll('button, input, select, summary, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null) : [];
 };
 /**
  * the pad in a menu: D-pad or left stick moves the focus, A / Cross confirms (fixed, so the menus always work whatever is rebound), B / Circle or the
@@ -2575,11 +2585,7 @@ function doorPrompt(w) {
 }
 fetchPaintings();
 resize();
-if (!hasAgreed(storage) || observatory.needsAsk) ui.show('observatory', { ask: observatory.needsAsk });
-else {
-  ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
-  observatory.flush();
-}
+ui.show('title', { canContinue: canContinue(), note: settingsNotes.join(' ') });
 // the next frame is scheduled BEFORE the body runs: no throw can end the page loop (errorlog.js)
 const frame = guardedFrame({ body: frameBody, schedule: (f) => requestAnimationFrame(f), onCrash: crash }).frame;
 requestAnimationFrame(frame);

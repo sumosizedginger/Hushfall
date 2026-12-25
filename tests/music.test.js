@@ -145,7 +145,7 @@ test('the score: notes, spectra and every event of the harbour theme are finite;
     T.battle.lead.every((bar) => bar.reduce((s, [, b]) => s + b, 0) === T.battle.meter),
     'every bar of the battle tune is exactly one bar long',
   );
-  assert.equal(THEMES[themeFor('C1E1M03')].name, E1_ON ? 'count' : 'harbour');
+  assert.equal(THEMES[themeFor('C1E1M03')].name, E1_ON ? 'haul' : 'harbour');
   assert.equal(themeFor('RANGE'), null);
   assert.equal(themeFor('C2M10'), 'deep');
   assert.equal(themeFor('C2M04'), 'threshold');

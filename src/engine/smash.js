@@ -10,8 +10,11 @@ import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
 import { TAR, fallErrors, lightBarrel } from './falls.js';
 import { rowErrors, tip } from './topple.js';
+import { spawnEnemy, wakeEnemy } from './world.js';
 import * as DM from './dmath.js';
 
+/** seconds before somebody who was shut in the ice knows where it is */
+export const THAW = 1.6;
 const MEANT = 0.35; // metres beside a creature's body that still count as aiming at it
 
 function known(w) {
@@ -89,7 +92,19 @@ export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
   s.gone.push(i);
   emit(w, 'prop_break', at);
   if (p.supply) openSupply(w, p.x, p.z);
+  if (p.iced) thaw(w, p, dx, dz);
   return true;
+}
+/** `iced: kind` on a stack of ice: a creature was put away in it alive. The ice breaks, and out it comes, dazed */
+function thaw(w, p, dx, dz) {
+  const e = spawnEnemy(w, p.iced, p.x, p.z, DM.atan2(-dx, -dz));
+  e.group = 'ice';
+  e.hunt = true;
+  w.stats.total.enemies++;
+  emit(w, 'enemy_spawn', { id: e.id, kind: e.kind, x: e.x, z: e.z });
+  emit(w, 'thaw', { id: e.id, x: p.x, z: p.z });
+  wakeEnemy(w, e, false, true);
+  e.stunT = THAW;
 }
 
 /** no wall between two points on the plan (a blast does not reach round a corner) */

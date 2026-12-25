@@ -76,7 +76,7 @@ test('a panel a SWITCH opens: Use says it is opened elsewhere; the lever opens i
   const bad = secretMap('switch'),
     errs = JSON.stringify(validateMap(bad));
   assert.match(errs, /opens by a switch but no action opens/);
-  assert.match(JSON.stringify(validateMap(secretMap('kick'))), /open must be use, shoot or switch/);
+  assert.match(JSON.stringify(validateMap(secretMap('kick'))), /open must be use, shoot, switch or sea/);
 });
 
 test('the route bot shoots a cracked wall open (op crack) and walks through to the exit', () => {

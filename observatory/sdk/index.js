@@ -1,6 +1,6 @@
 // PROJECT OBSERVATORY: the client SDK facade a game uses. Four calls: setConsent / withdraw, record(kind, payload), flush(). Nothing here can throw into
 // the game and nothing here sends or even stores anything unless consent allows that KIND of batch at the moment it is recorded (and again when it is sent).
-import { tierFor, anyGranted, emptyConsent, withdraw as consentWithdraw, POLICY } from './consent.js';
+import { tierFor, anyGranted, emptyConsent, withdraw as consentWithdraw, NOBODY, POLICY } from './consent.js';
 import { Queue } from './queue.js';
 import { Uploader } from './uploader.js';
 
@@ -52,6 +52,7 @@ export class Observatory {
         this.sampled ??= this.random() < (this.uploader.cfg?.recordingSample ?? 1);
         if (!this.sampled) return false;
       }
+      if (this.consent.contributor === NOBODY) (this.session = null), (this.seq = 0); // nothing may link two batches of an anonymous player
       this.session ??= `s_${hex16()}`;
       const header = { v: 1, game: this.game, build: this.build, kind, tier, policy: POLICY, contributor: this.consent.contributor, session: this.session,
         seq: this.seq++, label: this.label, partial, events };

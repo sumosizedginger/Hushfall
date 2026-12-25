@@ -27,7 +27,7 @@ for (const id of Object.keys(views).sort()) {
   if (!fs.existsSync(file)) continue;
   const map = loadMapFile(file),
     look = need[map.atmosphere?.look ?? 'harbour'];
-  if (!look || real[id]) continue;
+  if (!look || real[id] || map.smash) continue; // (a rebuilt level has its own lamps, and every one of them breaks)
   const v = { ...views[id], x: views[id].x * map.cell, z: views[id].z * map.cell }, // (hero views are kept in cells; the shoot multiplies by the cell)
     S = map.cell,
     fx = -Math.sin(v.yaw),

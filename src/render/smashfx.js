@@ -321,8 +321,13 @@ export class SmashFx {
   }
   /** loosen the prop until `share` of its boards are off it */
   throw(w, e, share) {
-    const s = this.own(e.i),
-      to = Math.min(s.list.length, Math.round(s.list.length * share)),
+    const s = this.own(e.i);
+    if (e.kind === 'ice') {
+      // it cracks (icefolk.js) and then it is in lumps, all at once: a block of ice does not come apart in boards
+      if (share >= 1) for (; s.off < s.list.length; s.off++) this.shrink(s.list[s.off], 0);
+      return [];
+    }
+    const to = Math.min(s.list.length, Math.round(s.list.length * share)),
       r = this.rnd,
       hot = e.how === 'blast',
       k = hot ? 1.5 : e.how === 'blow' ? 0.75 : 1;

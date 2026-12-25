@@ -81,6 +81,7 @@ function inputsOf(id, map, bare = false) {
     beam: WORKS[id].sun,
     sky: [col(look.hemi[0]), col(look.hemi[1])].map((c) => c.map((v, k) => (v * look.hemi[2] * 0.84 * AIR.sky[k]) / Math.PI)),
     sun: { dir: look.sun[2].map((v) => v / sl), c: col(look.sun[0]).map((v) => v * look.sun[1] * 0.88 * AIR.sun) },
+    ...(bare ? {} : { read: readPoints(lvl.group, map) }),
   };
 }
 
@@ -96,7 +97,7 @@ async function main() {
     /* (not allowed: it runs at the ordinary priority) */
   }
   const map = loadMapFile(`maps/${id}.json`),
-    { tris, L, lamps, windows, beam, sky, sun, S, ...cells } = inputsOf(id, map),
+    { tris, L, lamps, windows, beam, sky, sun, S, read, ...cells } = inputsOf(id, map),
     tree = buildTree(tris.P);
   const share = (a) => {
     const s = new a.constructor(new SharedArrayBuffer(a.byteLength));
@@ -148,7 +149,7 @@ async function main() {
     console.log(`bounce ${i + 1}: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
   await pass('floor');
-  const png = write(shared, map);
+  const png = write(shared, read);
   fs.writeFileSync(`assets/baked/light_${id}.png`, png);
   const f = 'assets/baked/light.json',
     all = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
@@ -195,21 +196,49 @@ function settle({ L, out, ok }) {
   }
 }
 
-/** nobody reads the light more than a metre over a roof: does this point lie there? */
-function overRoof(map, L, x, y, z) {
-  let top = 0;
-  for (const a of [-1, 0, 1])
-    for (const b of [-1, 0, 1]) {
-      const cx = Math.floor((x * FIELD.step + a) / map.cell),
-        cz = Math.floor((z * FIELD.step + b) / map.cell);
-      if (cx < 0 || cz < 0 || cx >= map.w || cz >= map.h || map.kind(cx, cz) === 'wall') continue;
-      top = Math.max(top, map.kind(cx, cz) === 'floor' ? map.ceilingAt(cx, cz) : 99);
+/**
+ * the points of the grid somebody reads: round every surface that is drawn, up to AIRY metres over every floor (whoever walks, falls or is thrown there), and
+ * under what hangs until it is shot down (the clock of the fish market). The rest is air: black in the picture, and a tall level's picture a third smaller
+ */
+function readPoints(group, map) {
+  const L = fieldLayout(map),
+    AIRY = 5,
+    st = FIELD.step,
+    S = map.cell,
+    on = new Uint8Array(L.nx * L.ny * L.nz),
+    P = gather(group, {}).P,
+    around = (x, y, z) => {
+      const c = [x, y, z].map((v) => Math.floor(v / st - 0.5));
+      for (let k = c[2] - 1; k <= c[2] + 2; k++)
+        for (let j = c[1] - 1; j <= c[1] + 2; j++)
+          for (let i = c[0] - 1; i <= c[0] + 2; i++) if (i >= 0 && j >= 0 && k >= 0 && i < L.nx && j < L.ny && k < L.nz) on[(k * L.ny + j) * L.nx + i] = 1;
+    };
+  for (let i = 0; i < P.length; i += 9) {
+    const q = (n, k) => P[i + n * 3 + k],
+      side = (a, b) => Math.hypot(q(a, 0) - q(b, 0), q(a, 1) - q(b, 1), q(a, 2) - q(b, 2)),
+      n = Math.max(1, Math.ceil(Math.max(side(0, 1), side(0, 2), side(1, 2)) / (st * 0.8)));
+    for (let u = 0; u <= n; u++)
+      for (let v = 0; v <= n - u; v++) around(...[0, 1, 2].map((k) => q(0, k) + ((q(1, k) - q(0, k)) * u + (q(2, k) - q(0, k)) * v) / n));
+  }
+  const lot = map.market?.lot;
+  for (let z = 0; z < L.nz; z++)
+    for (let x = 0; x < L.nx; x++) {
+      const at = [(x + 0.5) * st, (z + 0.5) * st];
+      let top = -1;
+      for (const a of [-1, 0, 1])
+        for (const b of [-1, 0, 1]) {
+          const cx = Math.floor(at[0] / S) + a,
+            cz = Math.floor(at[1] / S) + b;
+          if (cx >= 0 && cz >= 0 && cx < map.w && cz < map.h && map.kind(cx, cz) !== 'wall') top = Math.max(top, map.floor(cx, cz) + AIRY);
+        }
+      if (lot && Math.hypot(at[0] - lot.hall[0], at[1] - lot.hall[2]) < lot.hr + 1.5) top = lot.roof;
+      for (let y = 0; y < L.ny && (y + 0.5) * st <= top; y++) on[(z * L.ny + y) * L.nx + x] = 1;
     }
-  return y * FIELD.step > top + 0.8;
+  return on;
 }
 
-function write({ L, out, floor, grid, S, w }, map) {
-  // a tall level has twice the layers: a coarser direction, one step in two of light, and nothing at all over the low roofs, or it is too big for the web
+function write({ L, out, floor, grid, S, w }, read) {
+  // a tall level has twice the layers: a coarser direction, one step in two of light, and nothing at all where there is nothing to light, or it is too big for the web
   const tall = L.ny > FIELD.ny,
     fine = tall ? 8 : 2,
     dim = tall ? 2 : 1;
@@ -225,7 +254,7 @@ function write({ L, out, floor, grid, S, w }, map) {
           py = Math.floor(y / FIELD.cols) * L.nz + z,
           s = [3, 4, 5].map((k) => out[o + k]),
           l = Math.max(1, Math.hypot(...s)),
-          dead = tall && overRoof(map, L, x, y, z);
+          dead = tall && !read[(z * L.ny + y) * L.nx + x];
         put(
           px,
           py,

@@ -10,7 +10,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
-- **Newest (2026-12-24, night): levels 1 and 2 are played and liked, their balance settled; what they taught is law (`design/LEVEL_REQUIREMENTS.md`, 42 rows with tests); level 3 is DRAWN, not built (`design/LEVEL_3_DESIGN.md`), and waits for the owner's judgement.** All of it is local: the owner said "No push", which stands over the line about pushing below.
+- **Newest (2026-12-24, night): levels 1 and 2 are played and liked, their balance settled; what they taught is law (`design/LEVEL_REQUIREMENTS.md`, 42 rows with tests); level 3, Fishmarket Rows, is BUILT (`design/LEVEL_3_DESIGN.md`) and waits for the owner's play.** They want as many levels as possible in three days (from 2026-12-24): one is played while the next is built. **The bell of level 1 is the last boss** (`design/THE_LAST_BELL.md`). Level 4 is a drawing that waits for their yes (`design/LEVEL_4_DESIGN.md`). A stranger will see only the levels that are out, and no legal screen (below). All of it is local: the owner said "No push", which stands over the line about pushing below.
 - **The public game is version 1.0.1** (`main`). Everything since is on branch `quay-bell`, which IS on GitHub as a backup. Push `quay-bell` freely; never push `main` without the owner's word, because the website publishes from it.
 - **Newest (the night of 2026-12-23): levels 1 and 2 load at once, on a phone line too (each level fetches only its own paintings), leak nothing, are dressed, and hits show (PT-104). NOT PLAYED.** Next: the owner plays both on Easy.
 - **The work is on level 2, Customs Hall (C1E1M02), since 2026-12-23 at the owner's word.** They played version 5 (PT-101) and approved a plan for more. Version 6 and Marrow Quay version 21 were PLAYED (PT-103): they love the pod and the fall. Its notes are fixed. Next: polish levels 1 and 2 (`design/POLISH.md`); level 3 waits, with `design/THE_TAKING.md`.
@@ -22,6 +22,14 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 - **What was in flight before that:** rounds 1 to 3, the climb (map version 18) and thirteen new monster bodies are BUILT, the monsters SEEN in the real game, and NOT PLAYED. Next: the owner plays Marrow Quay and looks at the monsters (a pictures sheet of old beside new); fix what they report.
 - **Shaders:** `glsl-check.mjs C1E1M01` passed on the owner's card for version 20.
 
+## Letting levels out, one a week (the owner, 2026-12-24)
+
+Their words: maps that are not done are "setup as "Being refined and reworked, to be released soon"? So we can work week by week". On the finished page only the levels in `OUT` (`src/game/release.js`) can be entered. The rest stand on the Levels page, locked, with those words.
+1. The owner plays a rebuilt level and says it is good. Only that puts its id into `OUT`; `tests/release.test.js` refuses a level that is not rebuilt, or a gap in the order.
+2. Who finished the last open level finds what comes next and a big **Follow / Notify me** button on the results screen itself (their words: "Don't hide it in a menu"). What they carry is saved for the locked level, so Continue walks them in with it on the day it opens, whatever was rebuilt meanwhile.
+3. On this computer everything is open. `http://localhost:5173/?public` shows the game as a stranger gets it.
+4. **Before the first push to `main`:** the owner's word; the README and the page's description still say 68 maps can be played now; one regeneration of the browser evidence (its own yes); a check of the finished build (`npm run check-dist`, `probe-build.mjs`). Whoever has an old save deep in the campaign sees Continue locked, and a new game writes over that save.
+
 ## Decisions already made (do not reopen)
 
 | Subject | The rule |
@@ -30,7 +38,7 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 | Secrets | Hidden things must be NOTICEABLE. Reviewers call them too obvious; the owner wants them so. |
 | Breaking things | Walls stay solid (a cracked secret wall falls down). Any prop, light or window pane should break. Wreckage clears itself. |
 | Loot | Crates that are marked ALWAYS drop, everything else breaks for fun. In the map: `supply: true` on a prop. |
-| The bell | It opens the nearest pods. It rings when the player takes a key or a new weapon, when things go quiet, and (new, the owner, 2026-12-23) when it is SHOT. It cannot be destroyed. It must never be an annoying sound. It foreshadows the last boss, the Root Bell. |
+| The bell | It opens the nearest pods. It rings when the player takes a key or a new weapon, when things go quiet, and (new, the owner, 2026-12-23) when it is SHOT. It cannot be destroyed until the last level, where shooting it down wins the game: it IS the last boss, the flower of the Root Bell (the owner, 2026-12-24; `design/THE_LAST_BELL.md`). It must never be an annoying sound. |
 | Tone | An old-school shooter first: "the shooting is the point". Not a Doom copy. |
 | Release | Free on GitHub Pages. No store. |
 | Art | Made by code only: Three.js shapes wearing textures painted by p5.js. No downloaded or AI-generated pictures or models. |

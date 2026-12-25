@@ -4,7 +4,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drain } from './steps.js';
 
-/** Replace every mesh under `root` with merged meshes (world-space geometry, one per material). Lights and non-meshes are untouched. */
+/**
+ * Replace every mesh under `root` with merged meshes (world-space geometry, one per material). Lights and non-meshes are untouched. The place `root` had is in the
+ * geometry from now on, so root itself goes back to zero: left where it was, everything in it was moved twice (two nets hung 46 m away for a whole version)
+ */
 export const mergeStatic = (root, opts) => drain(mergeSteps(root, opts));
 /** the same, a slice at a time (steps.js) */
 export function* mergeSteps(root, { disposeSources = true, cull = false } = {}) {
@@ -40,6 +43,9 @@ export function* mergeSteps(root, { disposeSources = true, cull = false } = {}) 
     m.parent?.remove(m);
     if (disposeSources) m.geometry.dispose();
   }
+  root.position.set(0, 0, 0);
+  root.rotation.set(0, 0, 0);
+  root.scale.setScalar(1);
   const out = [];
   for (const { material, dressing, geoms, parts } of buckets.values()) {
     yield;

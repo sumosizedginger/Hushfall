@@ -5,7 +5,7 @@
 
 const LOW = 'cello';
 
-// THE STREETS (Customs Hall, the Fishmarket, the Chandlery, Lamplighter Hill): a clerk's waltz in G minor on a wheezing reed. Every fourth bar is one beat
+// THE STREETS (the Chandlery, Lamplighter Hill): a clerk's waltz in G minor on a wheezing reed. Every fourth bar is one beat
 // short, and where the beat should be a ledger is stamped. Battle: the same waltz at a run.
 const streets = {
   name: 'streets',
@@ -201,7 +201,7 @@ const bars = (s) =>
   tune = (s) => bars(s).flat(),
   chords = (s) => s.split('|').map((c) => c.trim().split(/\s+/));
 
-// THE COUNT (Customs Hall, the Fishmarket): C minor over a broken beat. Three knocks on one note and a reach that falls back: one, two, three, and you.
+// THE COUNT (Customs Hall): C minor over a broken beat. Three knocks on one note and a reach that falls back: one, two, three, and you.
 const COUNT_A =
   'C4 .5 C4 .5 C4 .5 Ab4 1 G4 1.5 | C4 .5 C4 .5 C4 .5 F4 1 Eb4 1.5 | C4 .5 D4 .5 Eb4 .5 Bb4 1 Ab4 .5 G4 1 | D4 .5 Eb4 .5 B3 3 |' +
   'C4 .5 C4 .5 C4 .5 C5 1 Bb4 1.5 | Ab4 .5 G4 .5 F4 .5 G4 1 Eb4 1.5 | F4 .5 Eb4 .5 Db4 .5 Ab4 1 F4 1.5 |';
@@ -328,6 +328,131 @@ const count = {
     killBell: 'G2',
     ringBell: 'C3',
     clear: ['C2', 'G2', 'C3', 'Eb3', 'G3'],
+  },
+};
+
+// THE HAUL (the Fishmarket): D minor, men on one rope. A low voice calls two bars, everybody answers two, and both feet come down on the pull. Then the
+// auction: one note for each stroke of the hand, falling, and it starts higher every time.
+const HAUL_A =
+  'D3 1 D3 .5 F3 .5 G3 1 A3 1 | C4 1 A3 .5 G3 .5 A3 2 | D4 1.5 C4 .5 A3 1 G3 1 | F3 .5 G3 .5 E3 1 D3 2 |' +
+  'D3 1 D3 .5 F3 .5 G3 1 A3 1 | D4 1 E4 .5 D4 .5 C4 2 | D4 1.5 C4 .5 A3 1 G3 1 | F3 .5 E3 .5 C3 1 D3 2';
+const HAUL_ANSWER = '- 4 | - 4 | F4 1.5 E4 .5 D4 1 Bb3 1 | A3 .5 Bb3 .5 G3 1 A3 2 |' + '- 4 | - 4 | F4 1.5 E4 .5 D4 1 Bb3 1 | A3 .5 G3 .5 E3 1 A3 2';
+const HAUL_B =
+  'F4 2 E4 1 D4 1 | C4 1.5 D4 .5 C4 1 A3 1 | Bb3 1 C4 1 D4 1 F4 1 | E4 3 - 1 | F4 2 G4 1 A4 1 | G4 1.5 F4 .5 E4 1 C4 1 | D4 1 C4 .5 A3 .5 Bb3 1 G3 1 | A3 3 - 1';
+const LOT =
+  'A4 1 G4 1 F4 1 E4 1 | F4 1 E4 1 D4 1 C4 1 | D4 1 C4 1 Bb3 1 A3 1 | G3 2 - 2 |' +
+  'Bb4 1 A4 1 G4 1 F4 1 | G4 1 F4 1 E4 1 D4 1 | E4 1 D4 1 C4 1 Bb3 1 | A3 2 - 2';
+const HAUL_A_CHORDS = chords('D2 A2 D3 A3 | A1 E3 A3 C4 | Bb1 F3 Bb3 D4 | D2 A2 D3 A3 | D2 A2 D3 A3 | C2 G3 C4 E4 | Bb1 F3 Bb3 D4 | D2 A2 D3 A3');
+const HAUL_B_CHORDS = chords('F1 C3 F3 A3 | A1 E3 A3 C4 | Bb1 F3 Bb3 D4 | C2 G3 C4 E4 | F1 C3 F3 A3 | C2 E3 G3 C4 | G1 D3 G3 Bb3 | A1 E3 A3 C#4');
+const LOT_CHORDS = chords('F1 C3 F3 A3 | D2 A2 D3 F3 | Bb1 F3 Bb3 D4 | G1 D3 G3 Bb3 | Bb1 F3 Bb3 D4 | C2 E3 G3 C4 | G1 D3 G3 Bb3 | A1 E3 A3 C#4');
+const higher = (s) => s.replace(/([A-G][b#]?)(\d)/g, (_, n, o) => n + (Number(o) + 1));
+const PULL = { kick: 'x.......x.....x.', stamp: 'x.......x.......', grind: '....o...........' };
+const haul = {
+  name: 'haul',
+  calm: {
+    bpm: 92,
+    meter: 4,
+    bell: null,
+    voices: { mel: 'monks', pad: 'cello', melGain: 0.17, padGain: 0.4 },
+    phrases: [
+      {
+        // the pull alone, twice: then somebody sings to it
+        mel: [[null, 8]],
+        chords: chords('D2 A2 D3 | D2 A2 D3'),
+        drums: { ...PULL, clank: '..............o.' },
+        bass: 'x.....x.x.......',
+        rest: 0,
+      },
+      {
+        mel: tune(HAUL_A),
+        chords: HAUL_A_CHORDS,
+        lines: [{ voice: 'horn', gain: 0.055, pan: -0.3, mel: tune(HAUL_ANSWER) }],
+        drums: { ...PULL, snap: '....o.......o...' },
+        bass: 'x.....x.x.......',
+      },
+      {
+        mel: tune(HAUL_B),
+        chords: HAUL_B_CHORDS,
+        voices: { mel: 'strings', melGain: 0.1 },
+        lines: [{ voice: 'pluck', gain: 0.1, pan: 0.35, mel: tune('F3 .5 A3 .5 C4 .5 A3 .5 F3 .5 A3 .5 C4 .5 A3 .5 | A3 .5 C4 .5 E4 .5 C4 .5 A3 .5 C4 .5 E4 .5 C4 .5 | Bb3 .5 D4 .5 F4 .5 D4 .5 Bb3 .5 D4 .5 F4 .5 D4 .5 | C4 .5 E4 .5 G4 .5 E4 .5 C4 .5 E4 .5 G4 .5 E4 .5 | F3 .5 A3 .5 C4 .5 A3 .5 F3 .5 A3 .5 C4 .5 A3 .5 | C4 .5 E4 .5 G4 .5 E4 .5 C4 .5 E4 .5 G4 .5 E4 .5 | G3 .5 Bb3 .5 D4 .5 Bb3 .5 G3 .5 Bb3 .5 D4 .5 Bb3 .5 | A3 .5 C#4 .5 E4 .5 C#4 .5 A3 2') }], // prettier-ignore
+        drums: { kick: 'x.......x.x.....', stamp: '........x.......', snap: '....x.......x...', hat: '..o...o...o...o.' },
+        bass: 'x...x...x...x...',
+      },
+      {
+        // everybody on the rope, and a fiddle over their heads
+        mel: tune(HAUL_A),
+        chords: HAUL_A_CHORDS,
+        voices: { melGain: 0.2 },
+        lines: [
+          { voice: 'horn', gain: 0.07, pan: -0.3, mel: tune(HAUL_ANSWER) },
+          { voice: 'choir', gain: 0.05, pan: 0.3, mel: tune(HAUL_ANSWER) },
+          { voice: 'fiddle', gain: 0.045, pan: 0.45, mel: tune('A4 4 | E4 2 A4 2 | D4 2 F4 2 | D4 4 | A4 4 | G4 2 E4 2 | F4 2 D4 2 | A4 4') },
+        ],
+        drums: { kick: 'x..x....x..x..x.', stamp: 'x.......x.......', snap: '....x..o....x..o', grind: '....o.......o...', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'x..x..x.x..x..x.',
+        rest: 0,
+      },
+      {
+        // the hand comes down
+        mel: tune(LOT),
+        chords: LOT_CHORDS,
+        voices: { mel: 'pluck', melGain: 0.2 },
+        lines: [{ voice: 'cello', gain: 0.1, pan: -0.3, mel: tune('F2 4 | D2 4 | Bb2 4 | G2 4 | Bb2 4 | C3 4 | G2 4 | A2 4') }],
+        drums: { snap: 'x...x...x...x...', stamp: 'x...............', clank: '............o...' },
+        bass: 'x.......x.......',
+        rest: 0,
+      },
+    ],
+    order: [0, 1, 2, 3, 4, 2],
+    rest: 0,
+  },
+  battle: {
+    bpm: 144,
+    meter: 4,
+    roots: [
+      ...['D2', 'A1', 'Bb1', 'D2', 'D2', 'C2', 'Bb1', 'D2'],
+      ...['F1', 'A1', 'Bb1', 'C2', 'F1', 'C2', 'G1', 'A1'],
+      ...['F1', 'D2', 'Bb1', 'G1', 'Bb1', 'C2', 'G1', 'A1'],
+    ],
+    chords: {
+      D2: ['D3', 'A3', 'D4'],
+      A1: ['A2', 'E3', 'A3'],
+      Bb1: ['Bb2', 'D3', 'F3'],
+      C2: ['C3', 'E3', 'G3'],
+      F1: ['F2', 'A2', 'C3'],
+      G1: ['G2', 'Bb2', 'D3'],
+    },
+    lead: [...bars(higher(HAUL_A)), ...bars(HAUL_B), ...bars(LOT)],
+    band: [
+      {
+        lead: 'brass',
+        gain: 0.085,
+        double: ['monks', -1, 0.12],
+        stabs: 'x.......x.......',
+        drums: { taiko: 'X.......X.....x.', kick: 'X..x..x.X..x..x.', snap: '....X.......X..o', clank: '......x.......x.', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'X..x..x.X..x..x.',
+      },
+      {
+        lead: 'strings',
+        gain: 0.14,
+        double: ['horn', -1, 0.08],
+        arp: ['spicc', '0120120120120121', 0.06],
+        drums: { taiko: 'X.....x.X.....x.', kick: 'X.......X.......', snap: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
+        bass: 'X...x...X...x.x.',
+      },
+      {
+        lead: 'rust',
+        gain: 0.17,
+        double: ['choir', 0, 0.06],
+        stabs: 'x...x...x...x...',
+        drums: { taiko: 'X...X...X...X...', kick: 'X.x.X.x.X.x.X.x.', clank: '..x...x...x...x.', grind: '........x.......' },
+        bass: 'X.x.X.x.X.x.X.xx',
+      },
+    ],
+    bell: 'D2',
+    killBell: 'A1',
+    ringBell: 'D3',
+    clear: ['D2', 'A2', 'D3', 'F3', 'A3'],
   },
 };
 
@@ -572,7 +697,7 @@ const cantor = {
   },
 };
 
-export const E1_THEMES = { streets, count, signal, chant, cantor };
+export const E1_THEMES = { streets, count, haul, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the
@@ -582,7 +707,7 @@ export const E1_THEMES = { streets, count, signal, chant, cantor };
 export const E1_LEVELS = {
   C1E1M01: { tune: 'harbour' },
   C1E1M02: { tune: 'count' },
-  C1E1M03: { tune: 'count', key: 2, tempo: 1.12, lead: 'fiddle', from: 1 },
+  C1E1M03: { tune: 'haul' },
   C1E1M04: { tune: 'streets', key: -5, tempo: 0.78, lead: 'glass', without: ['stamp'], from: 4 },
   C1E1M05: { tune: 'streets', key: -2, tempo: 0.9, lead: 'musicbox', from: 2 },
   C1E1M06: { tune: 'harbour', key: -3, tempo: 1.08, lead: 'reed', from: 3 },

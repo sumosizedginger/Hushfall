@@ -152,6 +152,7 @@ export function compile(lv) {
     ...(lv.windows ? { windows: lv.windows } : {}),
     ...(lv.rollers ? { rollers: lv.rollers } : {}),
     ...(lv.freight ? { freight: lv.freight } : {}),
+    ...(lv.market ? { market: lv.market } : {}), // the machine of the fish market (src/engine/market.js)
     ...(lv.training ? { training: true } : {}),
     ...(lv.range ? { range: true } : {}), // PT-016: the dev-only weapons range (see maps-dev/)
   };

@@ -28,6 +28,7 @@ import {
   WEAPONS,
 } from './defs.js';
 import { patchAt } from './enemies.js';
+import { notYet } from './lotclock.js';
 import { turnMirror } from './place.js';
 import { activateSwitch, updateSectors } from './script.js';
 import { blockedCircle, perchTop, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
@@ -518,7 +519,7 @@ function moveKit(w, p, cmd, dt) {
   if (p.slide && (!cmd.crouch || !alive)) endSlide(p); // let go of the key: stand up with the speed you have
   if (grounded && (cmd.crouch || p.slide)) p.sprinting = false; // crouched you walk (in the air the sprint carries: a dive)
   if (cmd.jump && !grounded) p.jumpBuf = MOVE.jump.buffer;
-  if ((cmd.jump || p.jumpBuf > 0) && grounded && alive && !noHop(w.map) && standRoom(w, p)) startHop(w, p);
+  if ((cmd.jump || p.jumpBuf > 0) && grounded && alive && !(p.snare > w.time) && !noHop(w.map) && standRoom(w, p)) startHop(w, p);
   const target = p.slide ? PLAYER.eye - S.eye : cmd.crouch || !standRoom(w, p) ? PLAYER.eye - C.eye : 0,
     d = p.duck || 0;
   if (d !== target) {
@@ -620,6 +621,7 @@ export function movePlayer(w, cmd, diff, dt) {
       (1 - (1 - PLAYER.adsMoveMult) * p.ads) *
       (1 - 0.3 * p.guard) *
       (p.graftT > 0 ? 1 - GRAFT.slow : 1) *
+      (p.snare > w.time ? 0 : 1) * // (a net lies on the player: nets.js)
       (p.saw && WEAPONS[p.weapon].saw ? 1 - WEAPONS[p.weapon].saw.slow * p.saw.spin : 1) *
       (1 - (1 - MOVE.crouch.speed) * (p.air ? 0 : Math.min(1, (p.duck || 0) / (PLAYER.eye - MOVE.crouch.eye)))),
     fwdSpeed = speed * (p.sprinting ? PLAYER.sprintMult : 1);
@@ -722,6 +724,7 @@ export function useAction(w, cmd) {
         emit(w, 'door_remote', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (hit.key && !p.keys.includes(hit.key))
         emit(w, 'door_locked', { key: hit.key, cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
+      else if (notYet(w, hit)) emit(w, 'door_unsold', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (hit.interlock && hit.target === 0 && lockBusy(w, hit)) {
         hit.want = true;
         emit(w, 'door_cycling', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });

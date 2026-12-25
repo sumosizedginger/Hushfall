@@ -54,6 +54,8 @@ export class Bot {
     this.fireHeld = false;
     this.lastPos = [world.player.x, world.player.z];
     this.stillFor = 0;
+    /** @type {number | null} */
+    this.sluiceT = null; // the tick it first shot at the red weight
     this.calm = 0;
     this.failed = null;
     this.log = [];
@@ -1092,6 +1094,24 @@ export class Bot {
     const p = this.w.player;
     this.in.addYaw(clamp(norm(DM.atan2(-(x - p.x), -(z - p.z)) - p.yaw), -0.15, 0.15));
   }
+  /** the red weight of a fish market's sluice: stand at `from`, and shoot it until the sea comes in; true when it does */
+  shootSluice(op) {
+    const w = this.w,
+      p = w.player,
+      [x, y, z] = w.map.market.sluice.weight;
+    if (this.sluiceT != null && w.market?.sluice?.at > this.sluiceT) {
+      this.setHeld('fire', false);
+      return true;
+    }
+    if (!this.follow(op.from, 0.6)) return false;
+    this.sluiceT ??= w.tick;
+    const up = DM.atan2(y - p.y - PLAYER.eye, Math.hypot(x - p.x, z - p.z)) - p.pitch;
+    this.aimAt(x, z);
+    this.in.addPitch(clamp(up, -0.1, 0.1));
+    this.stillFor = 0;
+    this.setHeld('fire', this.opTicks % 40 < 4 && Math.abs(up) < 0.02 && Math.abs(norm(DM.atan2(-(x - p.x), -(z - p.z)) - p.yaw)) < 0.02);
+    return false;
+  }
   pressUse() {
     if (!this.usePressed) {
       this.in.press('use');
@@ -1258,7 +1278,8 @@ export class Bot {
         this.aimAt(tx, tz);
         this.setHeld('fire', Math.abs(norm(DM.atan2(-(tx - p.x), -(tz - p.z)) - p.yaw)) < 0.06);
       }
-    } else if (op.op === 'switch') {
+    } else if (op.op === 'sluice') done = this.shootSluice(op);
+    else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;
       else if (w.switchState[op.id]?.used) done = true;

@@ -179,11 +179,18 @@ test('a crane that turns carries its load along, and it falls where it was cut',
   assert.ok(r.ok, r.detail);
   assert.deepEqual(whereHung(r.world, h), whereHung(w, h));
 });
-test('on both levels every load passes close over the head of somebody who is there from the start', () => {
+test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, or a net', () => {
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
-      loads = hungOf(m).filter((h) => h.kind === 'cargo');
-    assert.equal(loads.length, 2, m.id);
+      loads = hungOf(m).filter((h) => h.kind === 'cargo'),
+      nets = m.market?.nets ?? [];
+    assert.equal(loads.length + nets.length, 2, m.id);
+    for (const { id, at, half } of nets)
+      assert.ok(
+        w.enemies.some((e) => Math.abs(e.x - at[0]) < half[0] && Math.abs(e.z - at[2]) < half[1]) ||
+          m.props.some((p) => p.hatch && Math.abs(p.x - at[0]) < half[0] && Math.abs(p.z - at[2]) < half[1]),
+        `${m.id} net ${id}: nobody under it`,
+      );
     for (const h of loads) {
       let best = Infinity,
         ground = true;

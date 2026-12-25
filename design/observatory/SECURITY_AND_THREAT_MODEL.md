@@ -17,7 +17,7 @@ page are not authentication; they only filter honest mistakes. Only the admin si
 
 | # | Risk | Likelihood | Impact | Control (status in this repo) | Residual |
 |---|---|---|---|---|---|
-| R1 | Telemetry sent without consent | would be critical | privacy/legal | a single `canSend(kind, tier)` gate used by the queue AND the uploader; default all false; test "no consent means no request" with a fake `fetch` that fails the test if called (PROPOSED) | a bug in the gate; mitigated by the test being adversarial |
+| R1 | Telemetry sent after the switch is off, or anything personal sent at all (since 2026-12-24 anonymous run numbers are on by default: `PROJECT_OBSERVATORY.md`, decision 1) | would be critical | privacy/legal | a single `canSend(kind, tier)` gate used by the queue AND the uploader; recordings default to false; test "no consent means no request" with a fake `fetch` that fails the test if called (PROPOSED) | a bug in the gate; mitigated by the test being adversarial |
 | R2 | Revoked consent still uploads queued data | medium | privacy | withdrawal clears the queue and refuses any batch whose `policy`/tier no longer holds at send time (PROPOSED, tested) | a batch already received stays until a deletion request |
 | R3 | Old local play log uploaded retroactively | low | privacy | separate storage key, the SDK never reads `hushfall.playlog` or `hushfall.errors` except through an explicit, tested, consented adapter that copies only sanitised fields (PROPOSED) | none if the test holds |
 | R4 | Telemetry slows or breaks the game | medium | gameplay | every SDK call wrapped, all work off the hot path (batch on pause, level end, idle), queue writes via `requestIdleCallback`, hard budget of microseconds per tick, kill switch on any SDK exception (circuit breaker); failure of ALL services must leave play intact (PROPOSED; measured) | measured overhead, to be published in `TEST_REPORT.md` |
@@ -37,7 +37,7 @@ page are not authentication; they only filter honest mistakes. Only the admin si
 | R18 | Cross-origin abuse (other sites POST to the Worker) | high | quota | Origin allowlist + `Sec-Fetch-Site`; documented as convenience only | forgeable outside browsers |
 | R19 | Telemetry endpoint URL in the build breaks `check-dist`/licence tests | medium | release | endpoint comes from a runtime config constant; both tests re-run before the first build with the SDK (PROPOSED) | |
 | R20 | Evidence staleness: `src` edits invalidate map evidence | certain | release process | keep `src` edits to hooks; regeneration is the owner's named-yes Chrome job | one `npm run regen` owed before release |
-| R21 | The "sends nothing" promise becomes false | certain on ship | trust | all promise sites changed in the same commit; first-run screen explains plainly; tested by grep test of the known sentences | |
+| R21 | The "sends nothing" promise becomes false | certain on ship | trust | all promise sites changed in the same commit; the line under the difficulty buttons says it plainly; tested by grep test of the known sentences | |
 | R22 | Legal: selling gameplay data internationally | unknown | critical | not enabled until reviewed; `PRIVACY_AND_CONSENT.md` is a draft for counsel | needs counsel |
 
 ## Adversarial cases to test (phase 3, local; never against production)

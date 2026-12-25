@@ -69,7 +69,9 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/pod-heads.test.js` | the heads in the pods, drawn in one batch, are in their pods, turn, and go when it opens | how they look |
 | `tests/panes.test.js` | the rules' windows are the drawn ones; shots pass both ways, not through brick | how they look |
 | `tests/roofs.test.js` | every indoor cell of the two harbour levels has a roof; each roof is whole from every side; nothing is drawn across a way through | whether it looks right |
-| `tests/castoff-deck.test.js` | the drawn deck of the ferry is under the drawn feet | how she looks |
+| `tests/castoff-deck.test.js` | the drawn deck of the ferry is under the drawn feet, measured on the planks themselves (since 2026-12-24: before, it asked only where the ship was put, and passed while the stern was 45 cm wrong) | how she looks |
+| `tests/release.test.js` | which levels are out: only rebuilt ones, in order; locked ones say so and cannot be started; what is carried survives a rebuilt level; the five links and the Follow button on the end screen | whether anybody follows |
+| `tests/market.test.js` | the machine of level 3: nets, sluice, fish, ice (whoever a stack shows is who slides out of it, whole), clock and its ropes, scales, saves; what is merged stays where it stood; the bell's light leans to the player | whether any of it is fun |
 | `tests/castoff-bodies.test.js` | bodies on the ferry are drawn where they lie while she sails | how they look |
 | `tests/light-stale.test.js` | baked light goes out of date when a crate, lamp, wall or height changes, and not when a monster does | whether the light looks right |
 | `tests/lightfield.test.js` | the baked light is this map's and up to date; 14 s of the real view through a toll give no broken number | frame rate |

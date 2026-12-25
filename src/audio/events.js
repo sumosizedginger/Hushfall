@@ -180,8 +180,11 @@ export function soundsForEvent(e) {
     case 'phys_hit':
       return [{ id: 'phys_hit', pos: at(e) }];
     case 'prop_hurt':
+      if (e.kind === 'ice') return [{ id: 'ice_crack', pos: at(e), gain: 0.8 }];
       return e.how === 'shot' ? [] : [{ id: 'phys_hit', pos: at(e), gain: 0.8 }]; // (a shot that hits wood already says so)
     case 'prop_break':
+      if (e.kind === 'ice') return [{ id: 'ice_burst', pos: at(e) }];
+      if (e.kind === 'fishbox') return [{ id: 'crate_burst', pos: at(e) }, { id: 'side_thud', pos: at(e), gain: 0.5, delay: 0.06 }]; // prettier-ignore
       return [{ id: e.kind === 'sack' ? 'impact_soft' : e.kind === 'barrel' ? 'cask_burst' : 'crate_burst', pos: at(e) }];
     case 'prop_lit':
       return [{ id: 'tar_fizz', pos: at(e) }];
@@ -196,6 +199,47 @@ export function soundsForEvent(e) {
       return [{ id: 'drum_boom', pos: at(e) }];
     case 'hung_land':
       return [{ id: ['cargo', 'drums', 'stack', 'casks', 'bones'].includes(e.kind) ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
+    // the machine of the fish market (nets.js, fishrail.js, sluice.js, lotclock.js)
+    case 'thaw':
+      return [{ id: 'thaw_gasp', pos: at(e), delay: 0.25 }];
+    case 'net_cut':
+      return [{ id: 'wire_snap', pos: at(e), gain: 0.5 }, { id: 'net_fall', pos: at(e), delay: 0.05 }]; // prettier-ignore
+    case 'net_land':
+      return [{ id: 'net_land', pos: at(e) }];
+    case 'side_hit':
+      return [{ id: 'side_slap', pos: at(e) }];
+    case 'side_cut':
+      return [{ id: 'side_slap', pos: at(e) }, { id: 'side_off', pos: at(e), delay: 0.03 }]; // prettier-ignore
+    case 'side_land':
+      return [{ id: 'side_thud', pos: at(e) }];
+    case 'sluice_open':
+      return [{ id: 'sluice_roar', pos: at(e), gain: 1.1 }];
+    case 'sluice_empty':
+      return [{ id: 'sluice_dry', pos: at(e) }];
+    case 'sluice_full':
+      return [{ id: 'sluice_ready', pos: at(e) }];
+    case 'flap':
+      return [{ id: 'flap_bang', pos: at(e), gain: e.open ? 1 : 0.7 }];
+    case 'swept':
+      return e.you ? [{ id: 'swept' }] : [{ id: 'swept', pos: at(e), gain: 0.8 }];
+    case 'washed_up':
+      return [{ id: 'washed_up' }];
+    case 'lot_bell':
+      return [{ id: 'lot_bell', pos: at(e) }];
+    case 'lot_dull':
+      return [{ id: 'lot_dull', pos: at(e) }];
+    case 'lot_clank':
+      return [{ id: 'lot_clank', pos: at(e) }];
+    case 'lot_chain':
+      return [{ id: 'wire_snap', pos: at(e), gain: 0.7 }, { id: 'lot_groan', pos: at(e) }]; // prettier-ignore
+    case 'lot_cut':
+      return [{ id: 'wire_snap', pos: at(e), gain: 0.9 }];
+    case 'lot_land':
+      return [{ id: 'lot_crash', pos: at(e), gain: 1.1 }];
+    case 'lot_sold':
+      return [{ id: 'lot_sold', pos: at(e) }];
+    case 'door_unsold':
+      return [{ id: 'door_locked', pos: at(e) }, { id: 'lot_tock', pos: at(e), delay: 0.28 }]; // prettier-ignore
     case 'boat_sink':
       return [{ id: 'hull_sink', pos: at(e) }];
     case 'decor_break': // (the view's own word: what only it knows of has broken, render/decor.js)

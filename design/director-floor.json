@@ -68,11 +68,11 @@
   },
   "C1E1M03": {
    "density": 24,
-   "rangedShare": 28,
+   "rangedShare": 20,
    "ambushes": 4,
    "kinds": 3,
-   "loops": 1,
-   "topShare": 37,
+   "loops": 0,
+   "topShare": 44,
    "symmetry": 0.82,
    "walk": 1789
   },
@@ -1136,6 +1136,7 @@
  },
  "lowered": {
   "C1E1M02": "PT-083 D3: the second level of the game was harder than the four after it on Normal; a shooter and a gaunt now stand only on Hard, one slow melee creature breaks the long walk; PT-105: its size may be 1419 cells and not 1310, because the owner asked for a room of ten pods before the end (Dispatch, 81 creatures in all, 57 for every thousand cells)",
-  "C2M17": "PT-083 D3: the opener of Act C was the peak of its stretch on Normal; four creatures now stand only on Hard"
+  "C2M17": "PT-083 D3: the opener of Act C was the peak of its stretch on Normal; four creatures now stand only on Hard",
+  "C1E1M03": "PT-111: another level stands here since 2026-12-24 (design/LEVEL_3_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. It holds 85 creatures and not 40, most of them in pods. Its commonest kind is 44% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. It has three ways through, but they cross in one open market, which this count sees as one room without a loop"
  }
 }

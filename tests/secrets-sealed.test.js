@@ -16,8 +16,13 @@ test('every secret of every shipped map is sealed: none of its cells can be reac
   for (const f of fs.readdirSync(path.join(ROOT, 'maps')).filter((x) => x.endsWith('.json'))) {
     const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', f), 'utf8'));
     if (!src.secrets?.length) continue;
-    const m = parseMap(src),
-      pub = findTraps(m, { secrets: false });
+    const m = parseMap(src);
+    // a door that only somebody already inside can open is no way in (the drain under the fish market: the sea lets you in, a bolt lets you out)
+    const inside = new Set(src.secrets.flatMap((s) => s.cells.map(String))),
+      opens = (what) => (what.do ?? []).filter((d) => d.open).map((d) => String(d.open)),
+      outer = new Set([...(src.triggers ?? []).filter((t) => !(t.when === 'enter' && inside.has(String(t.at)))), ...(src.switches ?? [])].flatMap(opens)),
+      shut = (src.triggers ?? []).flatMap(opens).filter((d) => !outer.has(d)),
+      pub = findTraps(m, { secrets: false, shut });
     for (const s of src.secrets) {
       checked++;
       const reachable = s.cells.filter(([x, z]) => pub.reach.has(pub.key(x, z)));

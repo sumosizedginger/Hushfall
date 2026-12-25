@@ -21,5 +21,21 @@
     "forward": "bulwark",
     "high": { "at": [48, 39] },
     "signature": { "field": "freight", "what": "The way out is a pod that takes you: shoot the flower over your head before it shuts." }
+  },
+  "C1E1M03": {
+    "questions": [
+      { "at": [21, 26], "trick": "net", "ask": "One rope and the net has them: now, or when more of them stand under it?" },
+      { "at": [31, 25], "trick": "sluice", "ask": "Call them into the gutter and bring the sea, or keep the forty seconds for the way back?" },
+      { "at": [28, 9], "trick": "fish", "ask": "Walk with the side of fish that hides you, or stop for the Bellhand and lose it?" },
+      { "at": [41, 24], "trick": "ice", "ask": "Two of his shots and your ice is gone: which stack next, and what is in it?" },
+      { "at": [23, 41], "trick": "racks", "ask": "They keep still while you look at them, and there is one on each side of you: which one do you watch?" },
+      { "at": [58, 24], "trick": "clock", "ask": "Hold out until the hand falls, ring the little bell for the door now, or bring the clock down on them?" }
+    ],
+    "forward": "marksman",
+    "high": { "at": [52, 8] },
+    "signature": {
+      "field": "market",
+      "what": "The market is a machine that still runs: nets, moving fish, a sluice, and a clock whose falling hand makes the bell toll and opens the last door."
+    }
   }
 }

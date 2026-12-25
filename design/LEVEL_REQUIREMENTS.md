@@ -15,6 +15,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 4. **Toys may be excused, in a sentence.** What a map cannot say about itself stands in `design/level-sheets.json`: what each big fight is about, the creature that steps forward, the high place, the one thing no other level has, and excuses. Only rows marked *(toy)* can be excused. Fair, honest, fast and whole cannot.
 5. **Tricks have names.** Two tricks are the same if they WORK the same way on a crowd (drop, roll, topple, burst, holes, charge, chain), whatever they look like. One old trick may open a level, as something you know already; never two, and never the biggest fight.
 6. **The list grows.** A note from play about a rebuilt level ends as a new row, a sharper row or a test. A row leaves only when the owner says so.
+7. **Start with what we have.** The game already has more weapons, creatures and toys than one level can use. A level's tricks come from those first. A new one is put to the owner in a sentence before it goes into a drawing, and ideas for later levels stay out of this level's drawing (the owner, 2026-12-24: "you have some scope creep in your plan", "We have a ton of weapons already"). **An old trick may come back where it makes sense, with a twist or another job in the fight**, but not two levels in a row and not as the big moment twice ("you can reuse mechanics if it makes sense, I just don't want it to be 'oh look this again' over and over").
 
 ## The rows
 | # | A rebuilt level | Why (who said it, or what went wrong) | Who asks |

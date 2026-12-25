@@ -23,6 +23,7 @@ import { sawStep } from './saw.js';
 import { blastBoats, boatAt, hurtBoat } from './hulks.js';
 import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
+import { updateMarket } from './market.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import * as DM from './dmath.js';
@@ -676,6 +677,28 @@ export function rayClear(w, x0, y0, z0, x1, y1, z1, skipPhys = false) {
   return true;
 }
 
+/**
+ * a creature's bullet from (x0, y0, z0) toward (x1, y1, z1), on a map where things break: the first thing in its way, or null: { x, y, z, harm() }. `harm`
+ * does to it what a shot of the player's would (ice, a side of fish, the rope of a net, a chain)
+ */
+export function bulletStop(w, x0, y0, z0, x1, y1, z1, dmg) {
+  const dx = x1 - x0,
+    dy = y1 - y0,
+    dz = z1 - z0,
+    n = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / 0.2));
+  for (let i = 1; i <= n; i++) {
+    const x = x0 + (dx * i) / n,
+      y = y0 + (dy * i) / n,
+      z = z0 + (dz * i) / n,
+      over = hungAt(w, x, y, z);
+    if (over) return { x, y, z, harm: () => hurtHung(w, over, dmg) };
+    const pr = standing(w).find((q) => inProp(w, q, x, y, z));
+    if (pr) return { x, y, z, harm: () => hurtProp(w, pr, dmg, 'shot', dx, dz) };
+    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell))) return { x, y, z, harm() {} };
+  }
+  return null;
+}
+
 /** the point on a body the arc strikes: its torso, 60% of the way up the drawn volume (a flyer's included) */
 const arcPoint = (e) => {
   const c = hitCylinder(e);
@@ -1195,4 +1218,5 @@ export function updateProjectiles(w, dt) {
     }
   }
   if (w.smash) updateFalls(w, explode, ignite);
+  if (w.map.market) updateMarket(w);
 }

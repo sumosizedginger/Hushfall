@@ -116,6 +116,22 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
  * -> [{ title, rows: [{ id, name, par, secretsTotal, docs: { found, total }, diffs: { easy: { rank, time, secrets, done: [labels] } | null, ... } }]
  * }]
  */
+/** one level on a list: its par, what it hides, and the best you did on each difficulty (`m` = its place in the profile, or nothing) */
+export function mapRow(slot, map, m, isDocument) {
+  return {
+    id: slot.id,
+    name: map.name,
+    par: map.par?.time ? mmss(map.par.time) : null,
+    secretsTotal: (map.secrets ?? []).length,
+    docs: { found: m?.docs.length ?? 0, total: (map.messages ?? []).filter((x) => isDocument(x.speaker || '')).length },
+    diffs: Object.fromEntries(
+      DIFFS.map((d) => {
+        const b = m?.byDiff[d];
+        return [d, b ? { rank: b.rank, time: mmss(b.time), secrets: b.secrets, done: Object.keys(b.done).map((k) => CHALLENGES[k]) } : null];
+      }),
+    ),
+  };
+}
 export function mapRows(manifest, maps, profile, isDocument) {
   const groups = new Map();
   for (const slot of manifest.maps ?? []) {
@@ -125,20 +141,7 @@ export function mapRows(manifest, maps, profile, isDocument) {
     const camp = manifest.campaigns?.find((c) => c.id === slot.campaign),
       title = camp?.episodes?.find((e) => e.episode === slot.episode)?.title ?? camp?.name ?? 'Campaign';
     if (!groups.has(title)) groups.set(title, []);
-    const docsTotal = (map.messages ?? []).filter((x) => isDocument(x.speaker || '')).length;
-    groups.get(title).push({
-      id: slot.id,
-      name: map.name,
-      par: map.par?.time ? mmss(map.par.time) : null,
-      secretsTotal: (map.secrets ?? []).length,
-      docs: { found: m.docs.length, total: docsTotal },
-      diffs: Object.fromEntries(
-        DIFFS.map((d) => {
-          const b = m.byDiff[d];
-          return [d, b ? { rank: b.rank, time: mmss(b.time), secrets: b.secrets, done: Object.keys(b.done).map((k) => CHALLENGES[k]) } : null];
-        }),
-      ),
-    });
+    groups.get(title).push(mapRow(slot, map, m, isDocument));
   }
   return [...groups].map(([title, rows]) => ({ title, rows }));
 }

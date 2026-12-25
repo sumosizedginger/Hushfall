@@ -128,15 +128,16 @@ test('H-E3: a trigger fires once, every shipped switch is single-use, and a swit
     }
   } // (11 lift and car switches are repeatable on purpose; none of them spawns)
   assert.ok(switches > 40 && spawning >= 4, `switches ${switches}, spawning ${spawning}`);
-  const m = loadMapFile(path.join(ROOT, 'maps', 'C1E1M03.json')),
+  const m = loadMapFile(path.join(ROOT, 'maps', 'C2M04.json')),
     w = createWorld(m, { seed: 1 }),
-    sw = m.switches.find((s) => s.id === 'north');
-  assert.ok(sw.do.some((a) => a.spawn));
+    sw = m.switches.find((s) => s.do?.some((a) => a.spawn)),
+    three = sw.do.filter((a) => a.spawn).length;
+  assert.equal(three, 3);
   const total0 = w.stats.total.enemies;
   activateSwitch(w, sw);
   const n1 = w.enemies.length,
     total1 = w.stats.total.enemies;
-  assert.equal(total1, total0 + 4, 'four Gaunts, once');
+  assert.equal(total1, total0 + three, 'all three, once');
   activateSwitch(w, sw);
   drainEvents(w);
   assert.equal(w.enemies.length, n1, 'the second flip spawns nothing');

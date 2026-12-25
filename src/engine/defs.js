@@ -1714,6 +1714,11 @@ export const PROPS = {
   shelf: { radius: 0.7, blocksCell: true, blocksSight: true },
   stack: { radius: 0.7, blocksCell: true, blocksSight: true, tall: 3.9, box: [1, 0.3] }, // racking close to four metres high: a whole row of it goes over (topple.js)
   casks: { radius: 0.9, blocksCell: true, blocksSight: true, tall: 1.75, box: [1, 0.95] }, // a pile of rum on one rope: it rolls (topple.js)
+  // the fish market (Fishmarket Rows, 2026-12-24)
+  ice: { radius: 0.95, blocksCell: true, blocksSight: true, tall: 3, box: [0.98, 0.98] }, // blocks of ice taller than a man, with something in them (`iced`)
+  rack: { radius: 0.7, blocksCell: true, blocksSight: true, tall: 3.4, box: [1, 0.45] }, // a smokehouse rack, floor to roof
+  mast: { radius: 0.2, blocksCell: false, tall: 6 }, // a post of a net's boom
+  fishbox: { radius: 0.85, blocksCell: true, blocksSight: true, tall: 2.3, box: [0.92, 0.8] }, // fish boxes, five high
   lantern: { radius: 0, blocksCell: false }, // small lamp on a hook: warm light, survivors' signal
   bellnode: { radius: 0.7, blocksCell: false }, // decor twin of the boss ring nodes
   // Episode 3, Batches D and E: the second half's own furniture
@@ -1752,6 +1757,9 @@ export const SMASH = {
   shelf: { hp: 26, h: 1.8 },
   stack: { hp: 27, h: 3.9 },
   casks: { hp: 24, h: 1.8 },
+  ice: { hp: 27, h: 3 }, // two shots of the Marksman's, or two flares
+  rack: { hp: 20, h: 3.4 },
+  fishbox: { hp: 26, h: 2.3 },
 };
 
 /** distant, non-colliding set dressing (may lie outside the playable grid) */

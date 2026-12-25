@@ -94,7 +94,26 @@ export function lookUp(s, time) {
 }
 
 /** once a frame: put the bell where the simulation says it is */
-export function updateQuayBell(b, s, time, lean = null) {
+/**
+ * It has noticed you (design/THE_LAST_BELL.md: the bell of level 1 is the last boss, and it looks at you with its mouth). From level 3 on, the light in its mouth is
+ * never quite in the middle: it leans, slowly, to where you stand. Nobody in the game says so before C2M29. On the first two levels it has no reason to look
+ */
+export const WATCH = Object.freeze({ blind: ['C1E1M01', 'C1E1M02'], out: 0.95, ease: 0.9 });
+const V = new THREE.Vector3();
+function watch(b, who, time) {
+  const jump = !(Math.abs(time - b.seen) < 0.5), // (its first look, or a loaded game: it has been watching all along)
+    dt = Math.min(0.1, Math.max(0, time - (b.seen ?? time)));
+  b.seen = time;
+  b.pivot.updateWorldMatrix(true, false);
+  b.pivot.worldToLocal(V.set(who.x, who.y, who.z)).setY(0);
+  if (V.lengthSq() > 1) V.setLength(WATCH.out);
+  const k = jump ? 1 : 1 - Math.exp(-dt * WATCH.ease);
+  b.lamp.position.x += (V.x - b.lamp.position.x) * k;
+  b.lamp.position.z += (V.z - b.lamp.position.z) * k;
+}
+/** `who` = where the player is, on a level where it looks (null: it does not) */
+export function updateQuayBell(b, s, time, lean = null, who = null) {
+  if (who) watch(b, who, time);
   b.pivot.rotation.x = bellSwing(s, time, lean);
   b.lamp.scale.setScalar(1 + 0.16 * Math.sin(time * 1.7) + 0.9 * Math.exp(-Math.max(0, time - s.toll) * 2.2));
 }

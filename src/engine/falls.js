@@ -21,6 +21,7 @@ import { floorAt } from './terrain.js';
 import { hurtProp, standing } from './smash.js';
 import { openSupply } from './drops.js';
 import { tearPods } from './podbell.js';
+import { blastGear, gearAt, hurtGear, marketRules } from './market.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
 import { rowRules, updateRows } from './topple.js';
 import * as DM from './dmath.js';
@@ -98,6 +99,8 @@ export function whereHung(w, h, ahead = 0) {
 /** what still hangs at this point: { h, cut (the cable itself) } or null */
 export function hungAt(w, x, y, z) {
   if (!w.map.smash) return null;
+  const gear = w.map.market ? gearAt(w, x, y, z) : null;
+  if (gear) return gear;
   for (const h of hungOf(w.map)) {
     if (h.kind === 'drums') {
       if (onBoard(h, x, y, z) && hangs(w, h)) return { h, cut: false };
@@ -120,6 +123,7 @@ export function hungAt(w, x, y, z) {
 }
 /** a shot, a bolt or a blast reached it */
 export function hurtHung(w, { h, cut }, dmg) {
+  if (h.gear) return hurtGear(w, { h, cut }, dmg);
   if (!hangs(w, h) || !(dmg > 0)) return;
   const all = ((w.smash ??= { hp: {}, gone: [] }).falls ??= {}),
     left = cut ? 0 : (all[h.key]?.hp ?? HUNG[h.kind].hp) - dmg,
@@ -135,6 +139,7 @@ export function hurtHung(w, { h, cut }, dmg) {
 }
 export function blastHung(w, x, y, z, def) {
   if (!w.map.smash) return;
+  if (w.map.market) blastGear(w, x, y, z, def);
   for (const h of hungOf(w.map)) {
     const at = whereHung(w, h),
       d = Math.hypot(apart(h, at, x, z), h.y - y) - HUNG[h.kind].r;
@@ -280,6 +285,7 @@ export function toyErrors(src) {
     if (e.wire != null && (e.kind !== 'lamp' || !(e.wire > 0 && e.wire <= 12))) bad.push(`entity ${i}: wire (metres, up to 12) is for a ceiling lamp`);
     if (e.volatile != null && (e.type !== 'prop' || e.kind !== 'barrel' || e.volatile !== true || e.supply || e.movable || !src.smash))
       bad.push(`entity ${i}: volatile: true is for a barrel without supplies, on a map with smash`);
+    if (e.iced != null && (e.kind !== 'ice' || !ENEMIES[e.iced])) bad.push(`entity ${i}: iced: a creature, in a stack of ice`);
     if (e.job != null && (e.type !== 'enemy' || !JOBS.includes(e.job))) bad.push(`entity ${i}: job must be one of ${JOBS.join(', ')}, on an enemy`);
   });
   (src.scenery ?? []).forEach((s, i) => {
@@ -294,9 +300,9 @@ export function toyErrors(src) {
   for (const q of src.bones ?? [])
     if (!q?.id || !Array.isArray(q.at) || q.at.length !== 3 || !q.at.every(Number.isFinite) || !(q.long > 0) || !src.smash)
       bad.push(`bones ${q?.id}: { id, at: [x, y, z], long } on a map with smash`);
-  bad.push(...rollerErrors(src), ...rowRules(src));
+  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src));
   return bad;
 }
 /** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a
- * church bell: it is deaf and blind until a blow or the map's own `wake` */
-export const JOBS = ['haul', 'count', 'scrub', 'bell'];
+ * church bell: it is deaf and blind until a blow or the map's own `wake`. 'sport' = a Marksman who shoots at the fish that go by (marksman.js) */
+export const JOBS = ['haul', 'count', 'scrub', 'bell', 'sport'];

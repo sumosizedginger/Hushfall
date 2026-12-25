@@ -185,7 +185,7 @@ test('the shell: the button is on the intermission, Enter on it saves instead of
   const main = flatSource('src/game/main.js'),
     ui = flatSource('src/game/ui.js');
   assert.ok(ui.includes("$('btn-savepoint').style.display = data.hasNext"), 'no save offered with no next map (a replay, the end of the game)');
-  assert.ok(main.includes("if (g.mode !== 'complete' || !g.nextId) return;"), 'nothing saved from a replay');
+  assert.ok(main.includes("if (g.mode !== 'complete' || !g.nextId || !isOut(g.nextId)) return;"), 'nothing saved from a replay, or for a level that is not out');
   assert.ok(main.includes("atStart: save.kind === 'level-start'"), "Continue from a level's start is that level's start: its title card, no old checkpoint");
   assert.ok(main.includes("closest?.('button, input, select, summary')"), 'Enter on a focused button presses that button, not "next level"');
   assert.ok(!ui.includes('not built yet') && !ui.includes('levels built so far'), 'the last screen of the game does not say it is unfinished');

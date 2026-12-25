@@ -18,7 +18,7 @@ export const chance = (a, b = 0) => {
   return s - Math.floor(s);
 };
 const rgb = {};
-const paint = (hex) => (rgb[hex] ??= new THREE.Color(hex).toArray());
+const paint = (hex) => (Array.isArray(hex) ? hex : (rgb[hex] ??= new THREE.Color(hex).toArray()));
 
 /** collects painted parts and gives them back as one mesh for each material */
 export class Kit {

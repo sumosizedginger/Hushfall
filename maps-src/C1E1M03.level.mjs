@@ -1,122 +1,306 @@
-// C1E1M03 FISHMARKET ROWS: dense stalls, flanking pressure, sightline management. The town tried to flee and was herded here.
-// New ideas: wall switches (two fish hoists run the auction shutters), Bellhand packs on a raised boardwalk, gutter water that slows you, spawn waves.
-// Route: west gate -> stairs up to the boardwalk (three Bellhands) -> north hoist switch (a wave of Gaunts comes for you) -> back through the rows ->
-//        south smokehouse (closets) -> south hoist switch -> the auction hall's two shutters -> exit.
+// C1E1M03 FISHMARKET ROWS (version 3, 2026-12-24, design/LEVEL_3_DESIGN.md): a fish market is a machine that moves bodies from the sea to a buyer. The Vael kept the
+// machine and changed the fish. Five words over five doors: LANDED, GUTTED, SMOKED, WEIGHED, SOLD.
+// Route: the landing yard -> the net bank -> up on the gutting deck -> the hoist of the hall's shutter -> down through the ice yard -> across the gutter -> the smokehouse (brass
+//        key) -> the scales -> the auction hall (iron key) -> the door that says SOLD, when the hand of the clock has fallen. Hoist and brass key go in either order.
+// The machine is `market` (src/engine/market.js): nets hold, the sluice sweeps, the fish move, the clock rings; the ice breaks. In metres, but the doors.
 import { Level } from '../tools/mapkit/builder.mjs';
-import { Shape, laneOf } from '../tools/mapkit/shape.mjs';
-import { Encounters } from '../tools/mapkit/encounters.mjs';
-import { reroster } from '../tools/mapkit/roster.mjs';
 
-const L = new Level(66, 48);
+const L = new Level(72, 52),
+  X = [], // the things that carry more than a letter can say
+  prop = (kind, x, z, more = {}) => X.push({ type: 'prop', kind, at: [x, z], ...more }),
+  man = (kind, x, z, more = {}) => X.push({ type: 'enemy', kind, at: [x, z], ...more }),
+  pod = (hatch, x, z, n = 1, more = {}) => prop('pod', x, z, { hatch, ...(n > 1 ? { n } : {}), ...more }),
+  pick = (kind, x, z) => X.push({ type: 'pickup', kind, at: [x, z] }),
+  wall = (skin, ...cells) => cells.forEach((r) => L.rect(r.length === 2 ? [...r, ...r] : r, skin)),
+  high = (h, ...rects) => rects.forEach((r) => L.height(r.length === 2 ? [...r, ...r] : r, h)),
+  G = 1; // the ground lies half a metre up, so that the gutter can lie half a metre lower
 
-// ---- rooms -------------------------------------------------------------------------------------------------------------
-L.room([3, 22, 6, 26], { floor: 's', wall: 'B' });                                          // the west gate lane
-L.room([7, 11, 50, 40], { floor: ':', wall: 'B' });                                         // the market floor (open air)
-L.room([51, 11, 54, 40], { floor: ':', wall: 'B' });                                        // the east lane, running south to the auction shutters
-L.room([7, 8, 54, 10], { floor: 'p', wall: 'B' }); L.height([7, 8, 54, 10], 4);              // the boardwalk, 2 m up, running the width of the market
-L.stairs([7, 11, 8, 15], 'z', 4, 0); L.stairs([52, 11, 53, 15], 'z', 4, 0);                    // west and east stairs down from the boardwalk (0.5 m steps); everywhere else the edge is a 2 m drop
-L.rect([8, 17, 54, 18], 'm'); L.fx([8, 17, 54, 18], 'w'); L.rect([8, 29, 54, 30], 'm'); L.fx([8, 29, 54, 30], 'w');      // two gutters run the width of the market
-L.room([8, 42, 20, 45], { floor: 'f', wall: 'W' }); L.door(14, 41);                          // the smokehouse
-for (const z of [42, 44]) { L.room([22, z, 22, z], { floor: 'f', wall: 'W' }); L.closet(21, z); }          // smokehouse closets
-L.room([56, 25, 56, 25], { floor: 'g', wall: 'I' }); L.door(55, 25, { remote: true }); L.door(57, 25, { remote: true });   // the two auction shutters
-L.room([58, 22, 63, 28], { floor: 't', wall: 'T' }); L.height([61, 23, 61, 27], 1); L.height([62, 23, 63, 27], 2);           // the auction hall, and its stage (+1 m)
+// ---- LANDED: the yard she falls into, and the arch out of it ----
+L.room([3, 21, 9, 29], { floor: 's', wall: 'B', height: G });
+L.rect([10, 23, 10, 27], 's');
+high(G, [10, 23, 10, 27]);
+wall('B', [3, 21, 4, 21], [3, 29, 4, 29], [3, 22], [3, 28]);
 
-// ---- PT-081 (design/FUN_CHECK.md: "one big rectangle of parallel aisles"): a raised AUCTION BLOCK in the middle of the market (1 m, a half-metre step up on its west and east sides, a drop on the others) and a
-// BACK ALLEY from the smokehouse round to the west gate, so the market loops and can be flanked ----
-L.height([27, 23, 33, 27], 2); L.height([26, 23, 26, 27], 1); L.height([34, 23, 34, 27], 1);
-L.room([4, 27, 5, 44], { floor: 's', wall: 'B' }); L.room([6, 43, 7, 44], { floor: 'f', wall: 'W' });
-// ---- end PT-081 ----
+// ---- THE ROWS: two banks, and the great gutter between them ----
+L.room([11, 12, 29, 36], { floor: ':', wall: 'B', height: G });
+L.room([33, 12, 48, 36], { floor: ':', wall: 'B', height: G });
+L.rect([30, 12, 32, 36], 'm');
+high(0, [30, 12, 32, 36]);
 
-// ---- objects -------------------------------------------------------------------------------------------------------------
-L.put(4, 24, '@');
-L.put(4, 32, 'g'); L.put(5, 39, 'b'); L.put(4, 36, 'h'); L.put(5, 41, 'r');          // PT-081: the alley's Gaunt and Bellhand and what they were guarding
-// stall blocks in staggered rows (two stalls each)
-const stalls = [];
-for (const [ri, row] of [14, 20, 26, 32, 38].entries()) for (let i = 0; i < 7; i++) { const x0 = 12 + i * 6 + (ri % 2 ? 3 : 0); if (x0 + 1 > 49) continue; stalls.push([x0, row], [x0 + 1, row]); }
-L.putAll('A', stalls);
-// lanterns on iron posts, lamps
-L.putAll('n', [[9, 16], [9, 22], [9, 28], [9, 34], [30, 16], [30, 24], [30, 36], [50, 20], [50, 32], [15, 38], [45, 38]]);
-// tollbearers between the blocks (the herded crowd), gaunts lurking in the gutters, crates and carts as cover
-const crowd = [];
-for (const [ri, row] of [14, 20, 26, 32, 38].entries()) for (let i = 0; i < 7; i++) { const x0 = 12 + i * 6 + (ri % 2 ? 3 : 0); if (x0 + 3 < 50 && (i + ri) % 3 !== 2) crowd.push([x0 + 3, row]); }
-L.putAll('t', crowd);
-L.putAll('g', [[16, 17], [28, 18], [40, 17], [22, 29], [34, 30], [46, 29], [12, 30], [50, 18]]);
-L.putAll('C', [[15, 22], [27, 24], [39, 22], [21, 27], [33, 35], [45, 27], [17, 34]]); L.putAll('c', [[16, 22], [28, 24], [40, 22], [22, 27], [34, 35], [46, 27]]); L.putAll('z', [[24, 22], [36, 33], [44, 20], [12, 36]]); L.putAll('o', [[19, 25], [31, 27], [43, 25]]);
-// the boardwalk: three Bellhands, health at the far end, the north hoist switch
-L.putAll('b', [[19, 9], [33, 9], [47, 9]]); L.putAll('C', [[12, 10], [16, 8], [23, 10], [27, 8], [30, 10], [37, 8], [40, 10], [43, 8], [50, 10]]);         // cover every few cells so the boardwalk can be taken a Bellhand at a time L.putAll('h', [[10, 9], [30, 9]]); L.put(51, 9, 'H'); L.putAll('r', [[14, 9], [21, 9], [28, 9], [35, 9], [41, 9], [49, 9]]);
-L.put(53, 9, 'j'); L.put(48, 9, 'e');
-// pickups through the market: ammo and health in the stalls' lee
-L.putAll('e', [[20, 22], [38, 24], [26, 35], [44, 34]]); L.putAll('a', [[14, 24], [32, 28], [48, 26]]); L.putAll('r', [[17, 22], [35, 22], [23, 28], [41, 31], [53, 18], [13, 26], [25, 24], [31, 30], [37, 27], [46, 22], [19, 33], [29, 37], [43, 37], [52, 30]]); L.putAll('e', [[24, 20], [36, 36], [48, 30]]); L.putAll('a', [[20, 30], [40, 24]]);
-L.putAll('h', [[15, 19], [27, 21], [39, 33], [21, 36]]); L.putAll('H', [[33, 26], [47, 36]]); L.put(11, 24, 'v'); L.put(49, 24, 'v');
-// smokehouse: the south hoist switch, racks of fish, three ambush closets
-L.putAll('t', [[22, 42], [22, 44]]); L.putAll('F', [[10, 43], [12, 43], [16, 43], [18, 43]]); L.put(14, 44, 'H'); L.putAll('e', [[10, 44], [18, 44]]); L.put(14, 43, 'n'); L.put(9, 42, 'r'); L.put(19, 42, 'r');
-// auction hall: the exit, the stage guards
-L.putAll('b', [[62, 24], [62, 26]]); L.putAll('t', [[60, 23], [60, 27]]); L.put(60, 25, 'H'); L.put(63, 25, '>'); L.put(59, 22, 'Q'); L.put(59, 28, 'Q');
+// ---- GUTTED: the deck along the north side, 2 m over the rows, a stair at each end of the fish's road ----
+L.room([11, 7, 48, 11], { floor: 'p', wall: 'B', height: 5 });
+L.stairs([12, 12, 13, 15], 'z', 4, 1);
+L.stairs([38, 12, 39, 15], 'z', 4, 1); // (not at the far end: whoever comes up here still walks the deck, and sees him shoot at the fish)
 
-// ---- PT-052 R2 (the Director's Plan, the roster pass, design/ROADMAP.md 0.12): fewer Tollbearers, a quarter of the creatures shoot, a secret (the kit: tools/mapkit/roster.mjs and encounters.mjs; the rules: design/DIRECTOR_AUDIT.md) ----
-reroster(L, { id: 'C1E1M03', lane: laneOf('C1E1M03'), keep: [[22, 42], [22, 44], [60, 23], [60, 27]], plan: [{ from: 't', to: 'b', n: 4, pick: 'range' }, { from: 't', to: 'g', n: 4, pick: 'spread' }] });          // the closet pair and the stage guards stay as they were
-const E = new Encounters(L);
-E.secretRoom({ id: 'strongbox-room', search: { region: [8, 11, 50, 40], prefer: [40, 40], lane: laneOf('C1E1M03') }, rewards: ['v', 'H', 'r'], message: { speaker: 'INES', text: "A stallholder's cupboard, shut from the inside. Somebody hid here and left the good coat." } });
-E.secretRoom({ id: 'ice-room', search: { region: [3, 3, 62, 44], prefer: [12, 14], lane: laneOf('C1E1M03') }, open: 'shoot', rewards: ['v', 'e', 'H'], message: { speaker: 'INES', text: 'An ice room, bricked shut when the boats stopped. Cheap mortar. It gave at the first shot.' } });          // PT-081: a second secret of another kind, a cracked wall
-E.dropIn({ at: [24, 21], radius: 2, cells: E.around([24, 21], { n: 3, min: 6, max: 10 }), kind: 'g' });                  // the middle of the rows: a pack of Gaunts closes in from the stalls as the player crosses the open
-// ---- end PT-052 ----
+// ---- the ice house: the hoist on its landing, the way up behind it, its roof ----
+L.room([49, 4, 56, 11], { floor: 's', wall: 'B', height: 11 });
+L.rect([49, 12, 56, 13], ':');
+high(G, [49, 12, 56, 13]);
+high(5, [49, 7, 49, 11]);
+wall('B', [49, 9]); // (the wall the fish go into)
+[[49, 6], [49, 5], [49, 4], [50, 4], [51, 4]].forEach((c, i) => high(6 + i, c)); // prettier-ignore
 
-// ---- PT-021, rooms that are not boxes (tools/mapkit/shape.mjs: only floor is added and corners are cut, away from every object and the routes' lane; props go into the new bays) ----
-const S = new Shape(L, { lane: laneOf('C1E1M03'), keep: [[52, 7], [14, 46]], foes: [[8, 22], [8, 24], [8, 26], [8, 28]] });                                                // the two hoist switches' walls stay
-S.bays('w', 6, 12, 40, { w: 3, gap: 3, d: 1 }); S.dressBays('stall');                                                          // stall recesses in the market's west wall (the gate lane skips itself)
-const m1 = S.bayLog.length;
-S.bays('s', 41, 24, 50, { w: 3, gap: 3, d: 2 }); S.bays('e', 55, 12, 40, { w: 3, gap: 3, d: 1 }); S.bays('n', 7, 9, 50, { w: 3, gap: 4, d: 1 });   // loading bays under the south wall, the east lane, the boardwalk's hatches
-S.dressBays('barrel', m1);
-S.chamfer([7, 11, 54, 40], 'sw se', 3); S.chamfer([8, 42, 20, 45], 'nw ne sw se', 1); S.chamfer([58, 22, 63, 28], 'nw ne sw se', 1);
-console.log('C1E1M03 shape:', S.report.bays, 'bays,', S.report.corners, 'corners,', S.report.nibs, 'nibs,', S.report.skipped.length, 'skipped,', S.dressing().length, 'props'); if (process.env.SHAPE_REPORT) console.log(S.report.skipped.join(String.fromCharCode(10)));
-// ---- end PT-021 shaping ----
+// ---- SMOKED: the smokehouse ----
+L.room([12, 38, 25, 44], { floor: 'f', wall: 'W', height: G });
+L.door(22, 37);
+L.door(26, 40);
+L.ceiling([12, 38, 25, 44], 4.5);
+wall('W', [12, 38, 13, 38], [12, 39], [25, 38], [25, 44]);
 
-const layers = L.layers();
+// ---- the quay, the gutter's mouth, the harbour ----
+L.room([27, 38, 46, 41], { floor: 'p', wall: 'B', height: G });
+L.rect([3, 46, 69, 50], '~');
+L.rect([27, 42, 48, 45], '~');
+L.rect([30, 37, 32, 43], 'm');
+L.rect([42, 37, 45, 37], 'p');
+high(0, [30, 37, 32, 43]);
+high(G, [42, 37, 45, 37], [22, 37], [26, 40]);
+L.fx([30, 12, 32, 43], 'w');
+
+// ---- the drain: where the sea leaves what it takes, you as well ----
+L.rect([33, 42, 37, 45], 'B');
+L.rect([34, 43, 36, 43], 'n');
+L.secretPanel(33, 43);
+high(0, [33, 43, 34, 43]);
+high(1, [35, 43, 36, 43]);
+L.door(35, 42, { remote: true }); // (it opens from the inside: a trigger)
+
+// ---- WEIGHED and SOLD: the scales, the auction hall ----
+L.room([51, 15, 66, 33], { floor: 't', wall: 'T', height: G });
+L.ceiling([51, 15, 66, 33], 11);
+L.rect([51, 22, 53, 26], 'T');
+L.rect([51, 23, 52, 25], 't');
+L.ceiling([51, 23, 52, 25], 5);
+high(2, [51, 23, 51, 25]);
+high(G, [52, 23, 52, 25]);
+L.door(50, 23, { remote: true });
+L.door(53, 25, { key: 'brass' });
+L.rect([49, 14, 49, 36], ':');
+high(G, [49, 14, 49, 36]);
+high(2, [46, 18, 49, 29]); // the step in front of the hall
+for (let i = 0; i < 3; i++) high(4 - i, [54, 15 + i, 63, 15 + i], [54, 33 - i, 63, 33 - i]); // the buyers' steps
+[[64, 15], [65, 15], [66, 15]].forEach((c, i) => high(5 + i, c)); // prettier-ignore
+high(8, [65, 16, 66, 18]); // the auctioneer's box
+high(2, [62, 22, 65, 26]);
+high(3, [63, 23, 64, 25]); // the block
+L.door(67, 24, { key: 'iron' });
+L.rect([68, 24, 69, 24], 's');
+high(G, [68, 24, 69, 24]);
+wall('T', [57, 21], [57, 27], [62, 19], [62, 29], [51, 15], [51, 33], [66, 33]);
+
+// ---- the houses that break the banks up; corners taken ----
+wall('B', [17, 29, 20, 32], [38, 29, 42, 33], [11, 12, 11, 19], [11, 33, 12, 36], [13, 35, 13, 36], [46, 33, 49, 36]);
+L.rect([39, 30, 41, 32], 'n');
+high(G, [39, 30, 41, 32]);
+L.secretPanel(40, 29);
+// (the edge of the world is wall or water)
+for (let z = 0; z < 52; z++) for (const x of [0, 1, 2, 70, 71]) if (L.g[z][x] !== '~') L.g[z][x] = '#';
+
+// ---- things ----
+L.put(5, 25, '@');
+const free = (x, z) => L.ob[z][x] === '.' && ':s'.includes(L.g[z][x]) && L.ht[z][x] === 1;
+for (const [z, xs] of [[17, [15, 19, 23, 27]], [20, [13, 17, 21, 25]], [22, [15, 19, 23]], [28, [14, 18, 22, 26]], [31, [16, 24]], [34, [16]]]) // prettier-ignore
+  for (const x of xs) L.putAll('A', [[x, z], [x + 1, z]].filter(([a, b]) => free(a, b))); // prettier-ignore
+for (const [x, z] of [[12, 22], [12, 28], [28, 22], [28, 28], [34, 22], [34, 28], [48, 20], [48, 28], [22, 35], [46, 15], [30, 7], [20, 7], [41, 7], [33, 38], [45, 39]]) prop('lamppost', x, z); // prettier-ignore
+prop('crate2', 8, 22);
+prop('barrel', 8, 28);
+// the ice yard: stacks taller than you, in aisles that run north to south. In two of them somebody was put away alive
+const ALIVE = ['40,17', '44,19'];
+for (const [x, z] of [
+  [36, 14],
+  [36, 15],
+  [36, 18],
+  [36, 19],
+  [36, 21],
+  [40, 13],
+  [40, 16],
+  [40, 17],
+  [40, 20],
+  [40, 21],
+  [44, 14],
+  [44, 15],
+  [44, 18],
+  [44, 19],
+  [36, 28],
+  [36, 29],
+  [36, 32],
+  [36, 33],
+  [44, 28],
+  [44, 29],
+  [44, 32],
+  [52, 6],
+  [54, 9],
+])
+  // prettier-ignore
+  prop('ice', x, z, ALIVE.includes(x + ',' + z) ? { iced: 'tollbearer' } : {});
+// fish boxes on the deck, a shoulder high wall of them at a time
+for (const [x, z] of [[30, 8], [35, 11], [40, 8], [45, 11]]) prop('fishbox', x, z); // prettier-ignore
+// the posts of the two nets (their booms and what hangs on them: `market.nets`)
+for (const [x, z] of [[20.1, 23.5], [24.9, 23.5], [21.3, 34.5], [24.9, 34.5]]) prop('mast', x, z); // prettier-ignore
+
+// LANDED: one shakes at the first ring, in plain sight, over the lane
+pod('tollbearer', 15, 26);
+// the net bank: a gang on one rope, right under a net
+for (const x of [21, 22, 23, 24]) man('tollbearer', x, 24, { job: 'haul' });
+man('gaunt', 18, 26, { job: 'scrub' });
+man('bellhand', 27, 25, { job: 'count' });
+for (const [k, x, z, n] of [['tollbearer', 17, 18], ['gaunt', 21, 23, 2], ['tollbearer', 26, 22], ['bellhand', 27, 20], ['tollbearer', 15, 30], ['gaunt', 24, 29, 2], ['tollbearer', 22, 34, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+// GUTTED
+for (const [x, z] of [[25, 8], [31, 10], [38, 8]]) man('bellhand', x, z, { job: 'count' }); // prettier-ignore
+for (const [k, x, z] of [['gaunt', 23, 8], ['tollbearer', 33, 10], ['gaunt', 42, 8]]) pod(k, x, z); // prettier-ignore
+man('tollbearer', 43, 10, { job: 'haul' });
+pick('weapon_boathook', 24, 10);
+// two who went down into the gutter: the red weight takes them out to sea
+man('tollbearer', 31, 20, { job: 'scrub' });
+man('tollbearer', 31, 33, { job: 'scrub' });
+// THE MARKSMAN on the roof of the ice house: until he sees you he shoots at the fish
+man('marksman', 50, 11, { facing: 'west', job: 'sport' });
+pod('gaunt', 55, 8, 2);
+prop('crate', 53, 10, { supply: true });
+pick('armor_vest', 54, 6);
+prop('crate', 55, 13, { supply: true }); // (where you land when you drop off his roof)
+// the ice yard
+for (const [k, x, z, n] of [['tollbearer', 42, 19], ['gaunt', 38, 21, 3], ['tollbearer', 42, 27, 2], ['tollbearer', 47, 28, 2], ['tollbearer', 34, 15], ['bellhand', 47, 19]]) pod(k, x, z, n ?? 1); // prettier-ignore
+man('tollbearer', 44, 25, { job: 'count' });
+man('bellhand', 45, 31, { job: 'count' });
+pod('bellhand', 42, 14);
+man('gaunt', 41, 23, { job: 'scrub' });
+man('tollbearer', 38, 26, { job: 'haul' });
+prop('barrel', 38, 18, { volatile: true });
+prop('barrel', 43, 31, { volatile: true });
+prop('barrel', 19, 43, { volatile: true }); // fish oil, between two nests of the smokehouse
+// SMOKED: racks from floor to roof make one long bend of it; three nests of Gaunts, and they mind your eyes
+for (const [x, z0, z1] of [[21, 39, 44], [18, 38, 42], [15, 40, 44]]) for (let z = z0; z <= z1; z++) prop('rack', x, z, { yaw: Math.PI / 2 }); // prettier-ignore
+for (const [x, z, n] of [[20, 41, 2], [17, 41, 2], [14, 40, 1]]) pod('gaunt', x, z, n); // prettier-ignore
+man('gaunt', 24, 42, { job: 'scrub' });
+pick('key_brass', 13, 43);
+pick('health_large', 24, 39);
+pick('health_small', 20, 35);
+pick('health_large', 48, 26); // on the step in front of the hall: the biggest fight of the level is behind that door
+// the brass key's own: five at the two doors of the smokehouse, five on the way to the scales
+for (const [k, x, z] of [['tollbearer', 26, 34], ['gaunt', 24, 36], ['bellhand', 28, 36], ['tollbearer', 18, 36], ['tollbearer', 29, 39], ['tollbearer', 34, 40], ['bellhand', 38, 40], ['gaunt', 34, 31], ['bellhand', 36, 36], ['tollbearer', 28, 32]]) pod(k, x, z, k === 'gaunt' ? 2 : 1, { waits: 'brass' }); // prettier-ignore
+// two still at work on the quay
+man('tollbearer', 43, 40, { job: 'count' });
+man('tollbearer', 36, 39, { job: 'haul' });
+// SOLD: buyers on the steps on both sides, and the lots in the middle, which are the iron key's
+for (const [k, x, z, own] of [['tollbearer', 55, 16], ['tollbearer', 61, 16], ['gaunt', 57, 18], ['tollbearer', 55, 32], ['tollbearer', 61, 32], ['gaunt', 57, 30], ['tollbearer', 59, 23, 1], ['tollbearer', 59, 25, 1], ['bellhand', 65, 20, 1], ['bellhand', 65, 28, 1], ['gaunt', 60, 22, 1], ['gaunt', 60, 26, 1]]) pod(k, x, z, k === 'gaunt' ? 2 : 1, own ? { waits: 'iron' } : {}); // prettier-ignore
+man('marksman', 66, 17, { facing: 'west' });
+// (four who have been bidding since before you came: the room is at you as you come in)
+for (const [k, x, z] of [['bellhand', 59, 16], ['tollbearer', 57, 15], ['bellhand', 59, 32], ['tollbearer', 57, 33]]) man(k, x, z, { job: 'count' }); // prettier-ignore
+pick('key_iron', 63, 24);
+pick('health_large', 62, 24); // beside it on the block: taking the key opens six more, and there is nowhere to go until the hand falls
+for (const [x, z] of [[55, 24], [59, 19], [59, 29], [65, 30]]) prop('lamp', x, z, { tint: 'warm', wire: 5 }); // prettier-ignore
+prop('lamp', 23, 41, { tint: 'warm' });
+prop('lamp', 13, 41, { tint: 'warm' });
+for (const [x, z] of [[19, 39], [16, 43]]) prop('lamp', x, z, { tint: 'warm' }); // (between the racks: it is a smokehouse, not a hive)
+for (const [x, z] of [[28, 13], [16, 36], [45, 35], [54, 31], [36, 43], [40, 31]]) prop('crate', x, z, { supply: true }); // prettier-ignore
+pick('health_large', 39, 32);
+pick('armor_vest', 41, 32);
+X.push({ type: 'exit', dest: 'next', at: [69, 24] });
+X.push({
+  type: 'switch',
+  id: 'north',
+  at: [48, 7],
+  wall: 'north',
+  do: [{ open: [50, 23] }, { shake: 0.8 }, { sound: 'hoist' }],
+});
 
 const MAP = {
-  id: 'C1E1M03', name: 'Fishmarket Rows', version: 2, ceilingHeight: 4.2, par: { time: 700 },
-  atmosphere: { fog: '#1a2438', fogDensity: 0.012, sky: 'night', look: 'market' },
+  id: 'C1E1M03',
+  name: 'Fishmarket Rows',
+  version: 3,
+  smash: true,
+  bell: { first: [15, 26] },
+  // the quay bell, from the other side of the channel now: over the ice house, in the same look as the clock
+  targets: [{ id: 'bell', at: [50, -4], y: 19, r: 2.9 }],
+  market: {
+    nets: [
+      { id: 'gang', at: [46, 5.7, 48], half: [4.6, 2.4], rope: [53.2, 0.7, 48] },
+      { id: 'smokehouse', at: [47.2, 5.7, 70], half: [3.4, 2.4], rope: [54, 0.7, 70] },
+    ],
+    rail: { x: [22.6, 97.4], z: 19, y: 5.85, deck: 2.5, n: 8, speed: 3 },
+    sluice: { x: [60, 66], z: [24.4, 87.6], weight: [67.7, 3.2, 24.9], flap: [33, 43], out: [71.6, 87] },
+    lot: {
+      dial: [99.7, 12.6, 49],
+      r: 4.4,
+      hall: [119.4, 7.6, 49],
+      hr: 2.1,
+      roof: 11,
+      chains: [-1.5, 1.5],
+      ties: [
+        [126.17, 40.17],
+        [116.17, 56.17],
+      ],
+      bell: [119.2, 4.1, 49],
+      door: [67, 24],
+    },
+    scales: { plate: [105, 0.5, 48.6, 1.8, 3.2], dial: [105.9, 2.7, 47.2, 0.72] },
+  },
+  // holes in the walls: from the step into the hall, from the rows into the smokehouse (drawn by src/render/works_market.js)
+  windows: [
+    ...[17, 20, 28, 31].map((z) => ({ at: [50, z], n: [1, 0], w: 1.4, y: [1.55, 3.85] })),
+    ...[14, 17, 20].map((x) => ({ at: [x, 37], n: [0, 1], w: 1.36, y: [1.62, 3.42] })),
+  ],
+  ceilingHeight: 4.2,
+  par: { time: 700 },
+  atmosphere: { fog: '#1a2438', fogDensity: 0.008, sky: 'night', look: 'market' },
+  intro: { title: 'FISHMARKET ROWS', lines: ['In at one end off the boats. Out at the other, sold.', 'They kept the machine. They changed the fish.'] },
+  outro: 'Lot 213: sold. Next: the Drowned Chandlery, where the cellars flood on the ebb.',
+  objective: 'The way out is under the clock',
   entryLoadout: { hp: 100, armor: 0, ammo: { flare: 8, shell: 18, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet'] },
-  intro: { title: 'FISHMARKET ROWS', lines: ['The town tried to run. It ran here.', 'Every lane is a queue that never moved.'] },
-  outro: 'Next: the Drowned Chandlery. The cellars flood on the ebb.',
-  objective: 'Get up on the boardwalk (stairs, west end)',
-  ...layers,
-  groups: [{ name: 'smoke-closet', rect: [22, 42, 22, 44] }],
-  scenery: [{ kind: 'tower', at: [80, 6], scale: 1.4 }],
-  entities: [
-    { type: 'switch', id: 'north', at: [52, 8], wall: 'north', do: [{ open: [55, 25] }, { objective: 'North hoist raised. Now the south hoist, in the smokehouse' }, { spawn: { kind: 'gaunt', at: [8, 22], group: 'wave-n', facing: 'east' } }, { spawn: { kind: 'gaunt', at: [8, 24], group: 'wave-n', facing: 'east' } }, { spawn: { kind: 'gaunt', at: [8, 26], group: 'wave-n', facing: 'east' } }, { spawn: { kind: 'gaunt', at: [8, 28], group: 'wave-n', facing: 'east' } }, { shake: 1 }, { message: 'north' }] },
-    { type: 'switch', id: 'south', at: [14, 45], wall: 'south', do: [{ open: [57, 25] }, { open: [21, 42] }, { open: [21, 44] }, { wake: 'smoke-closet' }, { objective: 'Both hoists are up. Auction hall, east end: the way out' }, { shake: 1 }] },
+  ...L.layers(),
+  scenery: [
+    { kind: 'tower', at: [50, -4], great: true },
+    { kind: 'town', at: [36, -14], yaw: 0, w: 130, rows: 3, seed: 7, rise: 5 },
+    { kind: 'boat', at: [16, 48.4], yaw: 0.06 },
+    { kind: 'boat', at: [54, 48.2], yaw: 3.2 },
+    { kind: 'lighthouse', at: [20, 78] },
+  ],
+  secrets: [
+    { id: 'wave', panel: [33, 43], cells: [[34, 43], [35, 43], [36, 43]], open: 'sea' }, // prettier-ignore
+    { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot' }, // prettier-ignore
   ],
   messages: [
-    { id: 'start', at: [4, 24], radius: 3, speaker: 'SIGNAL HOUSE', text: 'Calder, the boardwalk runs the length of the market. Keep to cover.' },
-    { id: 'boardwalk', at: [14, 9], radius: 3, speaker: 'INES', text: 'Bells overhead. Three of them, patient as gulls.' },
-    { id: 'north', at: [52, 9], radius: 2, speaker: 'FISH HOIST LOG', text: 'Auction shutters run on two hoists, north and south. Somebody wanted that hall shut, and set both to fail closed.' },
-    { id: 'mid', at: [30, 24], radius: 4, speaker: 'INES', text: 'Scales set, stalls open, nobody behind them.' },
-    { id: 'smoke', at: [14, 43], radius: 3, speaker: 'LEDGER', text: 'Order from the Vael: keep them in the rows till the tone finds them all. Fish keep. People will too.' },
-  ],
-  triggers: [{ id: 'boardwalk', when: 'enter', at: [10, 9], radius: 2, do: [{ objective: 'Three Bellhands on the boardwalk: take them one at a time from behind the crates' }] }],
-  quality: { enemies: [36, 56], botSeconds: [150, 480], mechanics: ['switches', 'heights', 'triggers', 'hazards', 'closets'], skins: 7 },
+    { id: 'landed', at: [5, 25], radius: 3, speaker: 'SIGNAL HOUSE', text: "Calder? It dropped you in the fish market. Stock comes in by your door and goes out by one other. It's under the clock." },
+    { id: 'clock', at: [13, 25], radius: 2.2, speaker: 'INES', text: "They sell fish by that. The hand drops till somebody shouts. It hits the bottom, and the bell answers." },
+    { id: 'net', at: [18, 25], radius: 2, speaker: 'NET LOFT', text: 'One rope to a net. Do not stand under a net. Do not touch the rope.' },
+    { id: 'sluice', at: [28, 24], radius: 2.6, speaker: 'SLUICE KEEPER', text: 'Red weight down, sea comes in. Clear the gutter FIRST. Count forty before you do it again.' },
+    { id: 'tide', at: [29, 41], radius: 2.4, speaker: 'TIDE BOARD', text: 'What the wash takes, look for in the drain. The flap opens while the water runs, and for no one.' },
+    { id: 'bored', at: [16, 9], radius: 3, speaker: 'INES', text: "Up on the ice house. He's shooting the fish as they come round. He's bored, and he hasn't seen me." },
+    { id: 'found-boathook', at: [24, 10], radius: 1.5, speaker: 'BOAT HOOK', text: 'A gaff, left in a fish box, the point still wet. It reaches further than a fist, and what it hooks comes to you.' },
+    { id: 'ledger', at: [34, 8], radius: 2, speaker: 'LEDGER', text: 'Order from the Vael: keep them in the rows till the tone finds them all. Fish keep. People will too.' },
+    { id: 'hoist', at: [47, 8], radius: 2, speaker: 'HOIST LOG', text: 'Hall shutter runs off this hoist. Buyers wait at the scales. The inner door is brass, and the smoker has the key.' },
+    { id: 'ice', at: [38, 19], radius: 3, speaker: 'ICE TALLY', text: 'Blocks 1 to 40, herring. Blocks 41 to 61, do not cut.' },
+    { id: 'smoke', at: [23, 39], radius: 2, speaker: 'SMOKEHOUSE BOOK', text: 'Mind the racks. They keep still while you look at them.' },
+    { id: 'scales', at: [52, 24], radius: 1.4, speaker: 'WEIGH BOOK', text: 'Lot 213. One, live. Weight as expected.' },
+    { id: 'hall', at: [54, 25], radius: 1.6, speaker: "AUCTIONEER'S BOOK", text: 'A lot is sold when the hand falls and not before. For a quick sale, ring the little bell.' },
+    { id: 'ties', at: [58, 25], radius: 2.2, speaker: 'PORTER', text: 'The clock hangs by two ropes, one to a pillar, red rag on each. Both go and it comes down. It is a tonne. Stand clear.' },
+    { id: 'drain', at: [35, 43], radius: 1.2, speaker: 'INES', text: 'So this is where the sea puts it all.' },
+    { id: 'cupboard', at: [40, 31], radius: 1.4, speaker: 'INES', text: "A stallholder's cupboard, shut from the inside. Whoever it was left the good stuff." },
+  ], // prettier-ignore
+  triggers: [
+    { id: 'start', when: 'start', do: [{ objective: 'The way out is under the clock' }] },
+    { id: 'rows', when: 'enter', at: [16, 25], radius: 3, do: [{ objective: "Hall shut. Its hoist: up on the deck, east. Its key: the smokehouse, south" }] },
+    { id: 'both-n', when: ['key:brass', 'did:north'], do: [{ objective: 'The shutter is up and you have brass: the hall, under the clock' }] },
+    { id: 'hoist-first', when: ['did:north', 'not:key:brass'], do: [{ objective: 'The shutter is up. Now its key: the smokehouse, south' }] },
+    { id: 'brass', when: 'key:brass', do: [{ shake: 1.4 }] },
+    { id: 'brass-first', when: ['key:brass', 'not:did:north'], do: [{ objective: 'Brass key. Now the hoist: up on the deck, east end' }] },
+    { id: 'weighed', when: 'enter', at: [52, 24], radius: 1.1, do: [{ sound: 'gavel' }] },
+    { id: 'sold', when: 'enter', at: [54, 25], radius: 1.4, do: [{ objective: 'The iron key is on the block, under the clock' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'SOLD, east wall: it opens when the hand falls. The little bell drops it now' }] },
+    { id: 'drained', when: 'enter', at: [35, 43], radius: 0.8, do: [{ open: [35, 42] }] },
+  ], // prettier-ignore
+  quality: { enemies: [14, 30], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers', 'keys>=2', 'hazards'], skins: 6 },
 };
-
-// PT-021: the props set down in the new bays (after every other entity: no id shifts)
-MAP.entities = [...(MAP.entities ?? []), ...S.dressing()];
-// ---- PT-021 marks and growth (render-only data, validated by mapformat: what the place has been through, and where the Vael's growth started) ----
-MAP.decals = [{ kind: 'bloodpool', at: [21, 23], size: 1.3 }, { kind: 'smear', at: [36, 28], rot: 0.2, size: 2.4, h: 1.0 }, { kind: 'damp', at: [20, 16], size: 1.6 }, { kind: 'bloodpool', at: [44, 31], size: 1.2 },   // the rows, the gutters
-  { kind: 'scrape', at: [58, 24], wall: 'west', y: 1.0, size: 1.2 }, { kind: 'bloodpool', at: [30, 9], size: 1.1 }];                                                                                       // the auction hall's shutter, the boardwalk
-// ---- end PT-021 marks and growth ----
-
-// ---- PT-023 (owner, 2026-10-08: "update all the maps"): found here: the boat hook, a gaff left on a stall post on the boardwalk ----
-// Every pickup is ON the lane the routes walk (tools/dev/place-near.mjs) and every movable prop OFF the traffic of every route, all appended after every other entity so no id shifts and no route moves.
-MAP.entities ??= [];
-MAP.entities.push(...[['weapon_boathook', 14, 9]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
-(MAP.messages ??= []).push({ id: 'found-boathook', at: [14, 9], radius: 1.5, speaker: 'BOAT HOOK', text: 'A gaff left on a stall post, the point still wet. It reaches further than a fist, and what it hooks comes to you.' });
-MAP.quality.introduces += '; also found here: the boat hook, a gaff left on a stall post on the boardwalk';
-// ---- end PT-023 ----
-
-// ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----
+MAP.entities = [...(MAP.entities ?? []), ...X];
+MAP.decals = [
+  { kind: 'bloodpool', at: [27, 9], size: 1.4 },
+  { kind: 'smear', at: [36, 10], rot: 0.1, size: 2.6, h: 0.9 }, // the deck: it was never washed down
+  { kind: 'soot', at: [13, 44], wall: 'south', y: 1.8, size: 2 },
+  { kind: 'damp', at: [27, 40], size: 1.6 },
+  { kind: 'scrape', at: [52, 24], size: 1.2 },
+];
+// ammunition comes from the dead (src/engine/drops.js); marked crates always hold some
 MAP.drops = { scale: 1 };
-
-// ---- PT-052 R2: what the kit built (groups, triggers, messages, the secret and its hint) joins the map ----
-E.apply(MAP);
 
 export default MAP;

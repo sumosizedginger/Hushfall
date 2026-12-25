@@ -23,7 +23,8 @@ Eight exist and get the harbour's treatment (more phrases, a longer fight). Eigh
 | Tune | Where | What it sounds like |
 |---|---|---|
 | harbour *(done)* | Marrow Quay, Ferry Terminal | accordion-slow, a hymn for people who left |
-| **streets** *(new)* | Customs Hall, Fishmarket Rows, Drowned Chandlery, Lamplighter Hill | a clerk's waltz with one beat missing |
+| haul *(done, 2026-12-24)* | Fishmarket Rows | men hauling a net: one low voice calls, all answer |
+| **streets** *(new)* | Customs Hall, Drowned Chandlery, Lamplighter Hill | a clerk's waltz with one beat missing |
 | **tower** *(new)* | Signal House, Bell Tower of St. Orrin, Lighthouse Cellar | one bell and a voice on the radio that nearly makes a tune |
 | works | Rail Yard, Kiln Row, Pump Cathedral | machines keeping time, brass on top |
 | **salt** *(new)* | Brine Gate, Evaporation Pans, Rime Vault | thin glass notes, wide open, too bright |

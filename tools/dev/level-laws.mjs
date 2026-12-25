@@ -13,10 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap } from '../../src/engine/mapformat.js';
 import { createWorld, drainEvents, hasLOS, spawnEnemy, step, wakeEnemy } from '../../src/engine/world.js';
+import { noise } from '../../src/engine/enemies.js';
 import { runRoute } from '../../src/engine/harness.js';
 import { HUNG, hungOf, swungTo } from '../../src/engine/falls.js';
 import { inStrip, rowsOf } from '../../src/engine/topple.js';
 import { laneOf, ROLL } from '../../src/engine/rollers.js';
+import { SIDE } from '../../src/engine/fishrail.js';
+import { LOT } from '../../src/engine/lotclock.js';
 import { ENEMIES, PROPS, SMASH, STEP } from '../../src/engine/defs.js';
 import { windowsOf } from '../../src/render/quayworks.js';
 import { E1_LEVELS } from '../../src/audio/themes_e1.js';
@@ -148,10 +151,32 @@ export function reach(map, h, b) {
   return Math.min(...spots.map((q) => flat(q.x, q.z))) - HUNG.cargo.hit;
 }
 export const rowReach = (r, b) => (Object.keys(r.ways).some((d) => inStrip(r, +d, 0, r.ways[d].lane?.at(-1) ?? r.ways[d].room, b, 4)) ? 0 : 99);
+/** the machine of a fish market: what each part of it takes hold of, comes down on or washes away (src/engine/market.js) */
+function machine(map) {
+  const M = map.market ?? {},
+    out = (v, a, b) => Math.max(0, a - v, v - b),
+    all = (M.nets ?? []).map((n) => ({
+      what: 'net:' + n.id,
+      x: n.at[0],
+      z: n.at[2],
+      off: (b) => Math.hypot(out(b.x, n.at[0] - n.half[0], n.at[0] + n.half[0]), out(b.z, n.at[2] - n.half[1], n.at[2] + n.half[1])),
+    }));
+  if (M.sluice) {
+    const { x, z } = M.sluice;
+    all.push({ what: 'sluice', x: mid(x), z: mid(z), off: (b) => Math.hypot(out(b.x, ...x), out(b.z, ...z)) });
+  }
+  if (M.rail) {
+    const { x, z } = M.rail;
+    all.push({ what: 'fish', x: mid(x), z, off: (b) => Math.hypot(out(b.x, ...x), b.z - z) - SIDE.hit });
+  }
+  if (M.lot) all.push({ what: 'clock', x: M.lot.hall[0], z: M.lot.hall[2], off: (b) => Math.hypot(b.x - M.lot.hall[0], b.z - M.lot.hall[2]) - LOT.hit });
+  return all;
+}
 /** all that can be brought down on somebody: [{ what, x, z, off: (body) -> metres it misses them by at its nearest }] */
 const answers = (map) => [
   ...hungOf(map).filter((h) => HEAVY.includes(h.kind)).map((h) => ({ what: h.key, x: h.x, z: h.z, off: (b) => reach(map, h, b) })), // prettier-ignore
   ...rowsOf(map).map((r) => ({ what: 'row:' + r.id, x: map.props[r.props[0]].x, z: map.props[r.props[0]].z, off: (b) => rowReach(r, b) })),
+  ...machine(map),
   ...map.props.filter((p) => p.volatile).map((p) => ({ what: 'tar', x: p.x, z: p.z, off: (b) => Math.hypot(b.x - p.x, b.z - p.z) - 3 })), // prettier-ignore
 ];
 /** what a room gives you besides your gun, for each fight of BIG bodies or more: [{ room, at, bodies: [...], answers: [...] }] */
@@ -185,7 +210,15 @@ export const TRICKS = {
   windows: { works: 'holes', there: (c, room) => windowsOf(c.map).filter((w) => c.map.panes?.has(w.cell[1] * c.map.w + w.cell[0]) && [1, -1].some((s) => c.room((w.cell[0] + w.n[0] * s + 0.5) * c.map.cell, (w.cell[1] + w.n[2] * s + 0.5) * c.map.cell) === room)).length >= 3 }, // prettier-ignore
   heavy: { works: 'charge', there: podded((p) => ENEMIES[p.hatch]?.ram || p.hatch === 'bulwark') }, // he runs at you: put a wall behind you
   strung: { works: 'chain', there: podded((p) => p.strung) }, // many pods on one cord: fight them all or run
+  // the machine of the fish market (src/engine/market.js)
+  net: { works: 'hold', there: (c, room) => !!c.map.market?.nets?.some((n) => c.room(n.at[0], n.at[2]) === room) }, // it takes nobody's life: it gives you time
+  sluice: { works: 'sweep', there: (c, room) => !!c.map.market?.sluice && c.room(mid(c.map.market.sluice.x), mid(c.map.market.sluice.z)) === room },
+  ice: { works: 'thin', there: (c, room) => c.map.props.some((p) => p.kind === 'ice' && c.room(p.x, p.z) === room) }, // cover that lasts for two shots
+  fish: { works: 'pass', there: (c, room) => !!c.map.market?.rail && c.room(mid(c.map.market.rail.x), c.map.market.rail.z) === room }, // cover that walks
+  racks: { works: 'watch', there: (c, room) => c.map.props.some((p) => p.kind === 'rack' && c.room(p.x, p.z) === room) }, // what you look at stands still
+  clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
+const mid = ([a, b]) => (a + b) / 2;
 const works = (q) => TRICKS[q.trick]?.works;
 
 // ---------------------------------------------------------------------------------------------------------------------------------- a robot's run
@@ -245,6 +278,7 @@ const STANDS = {
   pod: 'opens',
   cradle: 'hangs with somebody in it',
   coil: 'a boot pushes it along (fair-shot-view.test.js)',
+  mast: 'carries the net that comes down (market.test.js)',
 };
 export const LAWS = [
   {
@@ -692,7 +726,8 @@ function crowd(c, w) {
 }
 /**
  * A SAFE SPOT: you can hit somebody from there, and in twenty seconds nobody hits you or comes near. Whoever you can see is let out and set on you;
- * you stand still and cannot die. `every` = how many of the places are tried.
+ * you stand still, make the noise of a gun and cannot die. `every` = how many of the places are tried. (`shown` = the seconds that somebody stood where a
+ * shot of yours would have reached: one who goes out of your sight to find the way up to you is no target, and no fault)
  */
 export function safeSpots(c, every = 3) {
   const { map } = c,
@@ -708,13 +743,18 @@ export function safeSpots(c, every = 3) {
     const shown = crowd(c, w);
     if (!shown) continue;
     seen++;
-    let near = 99;
+    let near = 99,
+      target = 0;
     for (let i = 0; i < 20 * 60 && !w.stats.damageTaken; i++) {
+      if (i % 60 === 0) {
+        noise(w, p.x, p.z, 30);
+        if (w.enemies.some((e) => e.state !== 'dead' && hasLOS(w, p.x, p.z, e.x, e.z))) target++;
+      }
       step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false });
       drainEvents(w);
       for (const e of w.enemies) if (e.state !== 'dead') near = Math.min(near, Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y));
     }
-    if (w.status === 'playing' && !w.stats.damageTaken && near > 2.5)
+    if (w.status === 'playing' && !w.stats.damageTaken && near > 2.5 && target > 5)
       faults.push(`${cx},${cz}: ${plural(shown, 'creature')} in sight, and in twenty seconds none came nearer than ${near.toFixed(0)} m or hit`);
   }
   return { seen, faults };

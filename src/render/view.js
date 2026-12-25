@@ -10,6 +10,7 @@ import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
+import { MARKET_EVENTS, MarketView } from './marketview.js';
 import {
   shotFeel,
   FLINCH,
@@ -29,6 +30,7 @@ import {
   LOAD_LIGHT,
 } from './feel.js';
 import { THROWN } from './deathpose.js';
+import { slimeOf } from './podmodels.js';
 import { updatePods, burstPod } from './podview.js';
 import { heavyEvent, heavyPose, heavyTrail } from './heavyview.js';
 import { Castaway } from './castaway.js';
@@ -40,7 +42,7 @@ import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
 import { freeMaterial, freeTree, keep } from './free.js';
-import { updateQuayBell, lookUp } from './quaybell.js';
+import { WATCH, updateQuayBell, lookUp } from './quaybell.js';
 import { makeHandLantern, makePickupOil, makePickupCrate } from './models_c2.js';
 import { makeFlareCannon, makeScattergun, makePickup, makeCrate, makeBarrel } from './models.js';
 import { makeSack } from './models_g2.js';
@@ -363,6 +365,7 @@ export class GameView {
           dust: (x, z) => this.wallDust(x, z, null, 1.1),
         })
       : null; // whole rows of props (engine/topple.js)
+    this.market = map.market ? new MarketView(scene, map, { impacts: this.impacts, rnd: () => this.rnd() }) : null; // nets, fish, sea, clock (engine/market.js)
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
@@ -547,6 +550,7 @@ export class GameView {
     for (const m of this.own()) if (m instanceof THREE.Material) this.kept.add(new THREE.Mesh(this.puffGeo, m));
     this.keptFire = makeFire({ rnd: () => 0.5 });
     this.kept.add(this.keptFire.group, makeFlareRound());
+    if (this.lvl.podViews?.size) this.kept.add(new THREE.Mesh(this.puffGeo, slimeOf('husk')));
     this.kept.visible = false;
     this.scene.add(this.kept);
   }
@@ -982,6 +986,12 @@ export class GameView {
           this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.75 * near);
           this.shakeT = Math.max(this.shakeT || 0, 0.35);
         }
+      } else if (MARKET_EVENTS.has(e.type)) {
+        const k = (this.market?.event(e) ?? 0) * Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 40);
+        if (k > 0) {
+          this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.8 * k);
+          this.shakeT = Math.max(this.shakeT || 0, 0.4);
+        }
       } else if (e.type === 'boat_sink') {
         this.impacts.burst('wood', e.x, e.y, e.z, 5);
         this.impacts.burst('water', e.x, WATER_Y, e.z, 6);
@@ -991,7 +1001,7 @@ export class GameView {
           near = Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 12);
         if (gone) this.marks.gone.add(e.i);
         if (loose) this.marks.holes.drop(loose);
-        this.impacts.burst('wood', e.x, e.y, e.z, gone ? 5 : 1.5);
+        this.impacts.burst(e.kind === 'ice' ? 'glass' : 'wood', e.x, e.y, e.z, gone ? 5 : 1.5);
         if (gone) {
           this.impacts.burst('soft', e.x, e.y, e.z, 5); // the dust of years
           this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.35 * near);
@@ -1303,7 +1313,8 @@ export class GameView {
     this.tex.water_dusk.offset.x += dt * 0.0035;
     this.tex.water_dusk.offset.y += dt * 0.0022; // slow drift of the painted water
     if (this.lvl.podViews.size || w.kept) updatePods(this, w, w.time + alpha * TICK);
-    if (this.lvl.quayBell && w.targets?.bell) updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK, w.bell?.lean); // swings
+    if (this.lvl.quayBell && w.targets?.bell)
+      updateQuayBell(this.lvl.quayBell, w.targets.bell, w.time + alpha * TICK, w.bell?.lean, WATCH.blind.includes(w.map.id) ? null : w.player); // it swings, and looks
     this.xray = runXray(this.xray, dt); // (X: the picture peeled apart, xray.js)
     this.post.uniforms.uXray.value.set(this.xray?.mode ?? 0, this.xray?.at ?? 0);
     if (this.xray) this.post.uniforms.uXraySun.value.set(...sunTint(this.sun.color.r, this.sun.color.g, this.sun.color.b));
@@ -1325,6 +1336,7 @@ export class GameView {
       this.falls?.update(w, this.time, dt, alpha, since, this.calm?.reducedMotion);
       this.falls?.haul(w, this.enemyViews);
       this.topple?.update(w, dt, alpha, this.calm?.reducedMotion ? 0.35 : 1);
+      this.market?.update(w, dt, alpha, this.calm?.reducedMotion);
       if (this.lvl.counter?.by) {
         const c = w.triggerState?.[this.lvl.counter.by];
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
@@ -1456,8 +1468,9 @@ export class GameView {
         walk: Math.max(e.walk, 0.6 * mv.turn),
         phase: e.phase + mv.ph,
         look,
-        leanF: mv.lf + hitF - stag + leapAt(e, def).lean,
-        leanS: mv.ls + hitS,
+        // (one the sea has taken goes over and over, sluice.js)
+        leanF: mv.lf + hitF - stag + leapAt(e, def).lean + (e.washed && live ? 1.25 * Math.sin(t * 6.1 + e.id) : 0),
+        leanS: mv.ls + hitS + (e.washed && live ? 1.1 * Math.cos(t * 4.7 + e.id) : 0),
         ...(v.fall ? { fall: v.fall } : {}),
         ...(e.dead > 0 && v.die ? { die: v.die } : {}),
         ...(reel > 0 ? { reel } : {}),
@@ -1466,7 +1479,7 @@ export class GameView {
         lunge,
         dead: e.dead,
         flash: e.flash,
-        awake: e.state !== 'idle',
+        awake: e.state !== 'idle' || e.job === 'sport', // (he has noticed nobody, and he is not asleep: he looks along the rail for the next fish)
         swell,
         weep,
         sweep,

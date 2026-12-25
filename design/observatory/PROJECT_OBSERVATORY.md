@@ -6,8 +6,8 @@ shows it works, named), **PARTIAL**, **PROPOSED** (nothing built). Nothing is ma
 
 ## What this is, in one paragraph
 
-An opt-in system that lets a player hand HUSHFALL's developers (and, only if they separately agree, outside buyers) a recording of how they
-played, so the game can be balanced from real play, bugs can be replayed exactly, and one day a bot can be taught from human behaviour.
+Two things. **Today:** a few anonymous numbers about each finished run, on by default, with a switch (decision 1). **Later, opt-in only:** a player may hand
+HUSHFALL's developers (and, only if they separately agree, outside buyers) a recording of how they played, so the game can be balanced from real play, bugs can be replayed exactly, and one day a bot can be taught from human behaviour.
 The game keeps working if every part of it is switched off. Cloudflare's free tier is a temporary mailbox; the permanent copy lives on the
 owner's own computer.
 
@@ -19,12 +19,11 @@ owner's own computer.
 | 1 | Recording codec (lossless), recorder, deterministic replayer, divergence locator (`observatory/replay`, `adapters`) | **IMPLEMENTED + TESTED in node**: `tests/observatory-replay.test.js`, 9 tests, 3 maps replay exactly |
 | 3 | Ingestion Worker + D1 schema (`observatory/worker`) | **IMPLEMENTED + TESTED**: `tests/observatory-worker.test.js`, 17 tests incl. adversarial cases; three safeguards mutation-checked |
 | 3 | Provisioned on Cloudflare Free (Worker, D1, workers.dev address) and smoke-tested live | **DONE 2026-12-06**: `CLOUD_DEPLOYMENT.md` |
-| 2 | Consent screens, settings, local queue, uploader; the hook lines in `src/game/main.js` | PROPOSED, **next** (decisions below are settled) |
+| 2 | The small print, the terms page, the switch, the uploader; the hook lines in `src/game/main.js` | **IMPLEMENTED + TESTED** 2026-12-24: `tests/observatory-game.test.js`, and in the real page by `tools/dev/probe-observatory.mjs` |
 | 2 | One real browser recording replayed in node (proves cross-engine determinism) | PROPOSED; needs a Chrome job and the owner's named yes |
 | 4 | Archive tool (`obs:sync`), dataset exports, dashboard, agent reports | PROPOSED |
-| 5 | Ship the SDK in the public game | **NOT AUTHORISED** until the consent screens exist and the owner says so |
+| 5 | Ship the SDK in the public game | The version with the first-run screen is public (`main`); the default-on version waits for the owner's push |
 
-Nothing under `src/` has been changed. The public game does not call the Worker.
 
 ## The proof that makes the replay half possible
 
@@ -44,11 +43,15 @@ A human's commands are noisier than a bot's, so the real size and compression ra
 
 ## Decisions (settled by the owner, 2026-12-06)
 
-1. **Consent default.** The owner asked for default-yes. A pre-ticked box, or collecting before any click, is not valid consent (GDPR, ePrivacy and
-   the brief's own rule), so the build does this instead: the first-run screen asks in plain words and the **"Yes, share"** button is the highlighted
-   primary choice (one click, nothing to find); nothing is collected, queued or sent until that click, and "No thanks" is equally visible and costs the
-   player nothing. Tiers are separate: one Yes covers `basic` and `research`; `commercial` is never offered while its flag is off. Withdrawal is one
-   click in Settings. Dropping this to silent opt-out would also change the sentence the game tells players, and I will not do that without being told twice.
+1. **On by default, tied to nobody (the owner, 2026-12-24; replaces the first-run screen of 2026-12-06).** Their words: "Legal walls make some impatient
+   browser players bounce", then "No, on by default, I'm offering free, and I am only collecting anonymous data", "For improving the game". This is not
+   consent and does not pretend to be. It rests on there being nothing personal to consent to, so it was made true first:
+   - no id is made; every row carries the same `contributor` (`c_0000000000000000`), its own random `session` and `seq` 0, so two runs cannot be linked;
+   - nothing is stored on the player's device except the switch, once they touch it; what could not be sent waits in memory and dies with the page;
+   - the line under the difficulty buttons says so before a run can start; the page behind it names every number (a test compares it with `summaryOf`);
+   - the switch is on that page and in Settings > Gameplay; whoever said No to the old screen stays off; an old Yes loses its random id.
+   **A row whose contributor is all zeros was NOT opted in: it may be counted, never sold or licensed.** Recordings still need a real yes. The network
+   (Cloudflare) sees a visitor's address, as with any website, and the page says that. No lawyer has read this.
 2. **Commercial tier.** Built, switched OFF (`commercialEnabled = '0'` in D1, and the client never offers it). For now the data is the owner's own
    research data. Turning it on later needs the lawyer review in `PRIVACY_AND_CONSENT.md`.
 3. **Age gate.** None, by the owner's decision: nothing personal is collected, everything is anonymous. Caveat recorded for the later legal review:

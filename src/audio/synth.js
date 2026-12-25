@@ -5,6 +5,7 @@ import { LAW } from '../engine/podbell.js';
 import { BELL_PARTIALS } from './belldrop.js';
 import { BELL_DROP } from '../render/feel.js';
 import { makeSawVoice } from './sawvoice.js'; // the chainsaw voice's QA excerpt (saw_loop)
+import { marketSfx } from './synth_market.js';
 const EPS = 0.0001;
 
 // ------------------------------------------------------------------ toolkit
@@ -1983,6 +1984,8 @@ Object.assign(SFX, {
     return 0.5;
   },
 });
+
+Object.assign(SFX, marketSfx({ tone, noise, bell, thump, crack, drive })); // Fishmarket Rows (synth_market.js)
 
 // ------------------------------------------------------------------ helpers shared with the engine
 /** deterministic [0,1) source for offline renders */

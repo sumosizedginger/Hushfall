@@ -1,119 +1,109 @@
-// OBSERVATORY SCREEN PROBE: the first-run Terms + data-choice screen in a real (headless) Chrome, with the endpoint FAKE so nothing ever leaves this machine
-// (every request to it is caught and counted by the page's interception; the live Worker is never contacted). Checks the words, the focus, that nothing is
-// requested before an answer, that "I do not agree" keeps the player out, that "Agree and play" reaches the title and is remembered across a reload, and
-// takes stills at a desktop and a phone-sized window into review/observatory/ (git-ignored; delete them when you have looked).
-// One headless-Chrome job: run it through tools/dev/low.ps1 and only with the owner's named yes. The pointer lock is refused; the count must be 0.
-//   node tools/dev/probe-observatory.mjs     -> JSON; exit code 1 when a check fails
+// the title's small print, the terms page and the data switch in the REAL page (a hidden Chrome, a FAKE endpoint: nothing is ever sent to the real one).
+// It checks what node cannot: that the title is the first thing a new player sees, that nothing is requested or stored before a run ends, that a finished run
+// sends one batch, and that the switch stops it and is remembered. Stills go to <outDir> (default review/observatory/, git-ignored; delete them after looking).
+//   node tools/dev/probe-observatory.mjs [outDir]     -> JSON; exit code 1 when a check fails
+/* global process, console, window, document, localStorage, setTimeout, Event, URL */
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import fs from 'node:fs';
 import path from 'node:path';
 import { refuseLock, reportLock } from './lockguard.mjs';
-const root = path.resolve(import.meta.dirname, '../..'),
-  outDir = path.join(root, 'review', 'observatory'),
-  FAKE = 'https://observatory.fake.invalid';
+
+const root = path.resolve(import.meta.dirname, '..', '..'),
+  outDir = path.resolve(process.argv[2] ?? path.join(root, 'review', 'observatory')),
+  FAKE = 'https://observatory.fake.invalid',
+  port = 5287;
 fs.mkdirSync(outDir, { recursive: true });
+setTimeout(() => process.exit(3), 8 * 60000);
 process.env.VITE_OBSERVATORY_URL = FAKE;
-const port = 5287,
-  server = await createServer({ root, logLevel: 'error', server: { port, strictPort: true } });
+const server = await createServer({ root, logLevel: 'error', server: { port, strictPort: true, hmr: false } });
 await server.listen();
-const browser = await puppeteer.launch({
-  headless: true,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-});
-const out = { checks: [], errors: [], endpointRequests: [] },
-  ok = (name, pass, detail = null) => out.checks.push({ name, pass: !!pass, ...(detail != null ? { detail } : {}) });
+const gpu = process.env.GPU ? ['--enable-gpu', '--use-angle=d3d11'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const browser = await puppeteer.launch({ headless: true, args: ['--ignore-gpu-blocklist', '--mute-audio', ...gpu] });
+const out = { checks: [], errors: [], sent: [] },
+  ok = (name, pass, detail = null) => out.checks.push({ name, pass: !!pass, ...(detail != null ? { detail } : {}) }),
+  wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const page = await browser.newPage();
 await refuseLock(page);
 await page.setRequestInterception(true);
 page.on('request', (r) => {
-  if (r.url().startsWith(FAKE)) {
-    out.endpointRequests.push(r.method() + ' ' + r.url().replace(FAKE, ''));
-    r.respond({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"collection":true,"recordingSample":0}' });
-  } else r.continue();
+  if (!r.url().startsWith(FAKE)) return r.continue();
+  if (r.method() !== 'OPTIONS') out.sent.push(r.method() + ' ' + new URL(r.url()).pathname);
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  r.respond({ status: 200, contentType: 'application/json', headers, body: '{"ok":true,"collection":true,"recordingSample":0}' });
 });
 page.on('pageerror', (e) => out.errors.push(String(e)));
 page.on('console', (m) => m.type() === 'error' && out.errors.push(m.text()));
-const url = `http://localhost:${port}/`;
-const shown = (id) => page.evaluate((i) => !document.getElementById(i).classList.contains('hidden'), id);
-const visible = (sel) =>
-  page.evaluate((s) => {
-    const e = document.querySelector(s);
-    if (!e) return false;
-    const r = e.getBoundingClientRect(),
-      cs = getComputedStyle(e);
-    return cs.display !== 'none' && r.width > 0 && r.height > 0;
-  }, sel);
-const fitsWindow = () =>
-  page.evaluate(() => {
-    const p = document.getElementById('obs-panel').getBoundingClientRect();
-    return { top: p.top, bottom: p.bottom, left: p.left, right: p.right, h: innerHeight, w: innerWidth, scrolls: document.getElementById('obs-panel').scrollHeight > document.getElementById('obs-panel').clientHeight };
+const screen = () => page.evaluate(() => document.body.dataset.screen),
+  text = (id) => page.evaluate((i) => document.getElementById(i).innerText, id),
+  stored = () => page.evaluate(() => localStorage.getItem('hushfall.observatory')),
+  shot = (n) => page.screenshot({ path: path.join(outDir, n + '.png') }),
+  batches = () => out.sent.filter((s) => s === 'POST /v1/batch').length;
+const inView = (id) =>
+  page.evaluate((i) => {
+    const b = document.getElementById(i).getBoundingClientRect();
+    return b.height > 0 && b.top >= 0 && b.bottom <= window.innerHeight + 1;
+  }, id);
+const open = async () => {
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForFunction('window.__GAME_TEST__ && window.__GAME_TEST__.ready && document.body.dataset.screen', { timeout: 120000 });
+  await wait(1500);
+};
+/** start a level and leave it again: a run that ended */
+const run = async () => {
+  await page.evaluate(() => window.__GAME_TEST__.newGame('easy', 3, { mapId: 'C1E1M01', realtime: true }));
+  await page.waitForFunction('document.body.dataset.screen === ""', { timeout: 90000 });
+  await wait(1500);
+  await page.evaluate(() => document.getElementById('btn-quit').click());
+  await wait(1500);
+};
+try {
+  await page.setViewport({ width: 1280, height: 720 });
+  await open();
+  ok('a new player sees the title first', (await screen()) === 'title', await screen());
+  const line = await text('small-print');
+  ok(
+    'the small print names the terms and the data, on screen without scrolling',
+    /accept the terms/.test(line) && /anonymous play data/.test(line) && (await inView('small-print')),
+    line,
+  );
+  ok('nothing is requested or stored by opening the page', out.sent.length === 0 && (await stored()) === null, [...out.sent]);
+  await shot('1-title');
+  await page.click('#btn-terms');
+  ok('the terms page opens, with Back in view', (await screen()) === 'terms' && (await inView('btn-terms-back')));
+  ok('its switch is on', await page.evaluate(() => document.getElementById('terms-share').checked));
+  await shot('2-terms');
+  await page.setViewport({ width: 390, height: 780 });
+  await wait(300);
+  await shot('3-terms-phone');
+  await page.click('#btn-terms-back');
+  await wait(300);
+  ok('phone: Back reaches the title and the small print is in view', (await screen()) === 'title' && (await inView('small-print')));
+  await shot('4-title-phone');
+  await page.setViewport({ width: 1280, height: 720 });
+  await run();
+  ok('one finished run sends one batch, and stores nothing', batches() === 1 && (await stored()) === null, out.sent);
+  await page.evaluate(() => {
+    const c = document.getElementById('terms-share');
+    c.checked = false;
+    c.dispatchEvent(new Event('change'));
   });
-
-await page.setViewport({ width: 1280, height: 720 });
-await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 0 });
-await page.waitForFunction("!document.getElementById('screen-observatory').classList.contains('hidden')", { timeout: 120000 });
-const text = await page.evaluate(() => document.getElementById('obs-panel').innerText);
-ok('the first run shows the Terms and data screen, not the title', (await shown('screen-observatory')) && !(await shown('screen-title')));
-ok('NO PERSONAL DATA IS COLLECTED is on the screen', text.includes('NO PERSONAL DATA IS COLLECTED'));
-ok('the terms are there', /TERMS OF PLAY/i.test(text) && /free to play/.test(text));
-ok('the never-collected list names the IP address', /IP address/.test(text));
-ok('the focused element is the one-click Yes', (await page.evaluate(() => document.activeElement?.id)) === 'btn-obs-yes');
-const inView = (id) => page.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1; }, id);
-ok('all three answers are visible AND on screen without scrolling (sticky bar)', (await inView('btn-obs-yes')) && (await inView('btn-obs-no')) && (await inView('btn-obs-decline')));
-ok('the plain "Agree and play" (no data question) is hidden when the data question is shown', !(await visible('#btn-obs-agree')));
-ok('NOTHING was requested from the endpoint before an answer', out.endpointRequests.length === 0, out.endpointRequests);
-ok('nothing is stored before an answer', (await page.evaluate(() => [localStorage.getItem('hushfall.agreement'), localStorage.getItem('hushfall.observatory')])).every((v) => v === null));
-await page.screenshot({ path: path.join(outDir, 'desktop-1280x720.png') });
-const fit = await fitsWindow();
-ok('desktop: the panel fits inside the window (or scrolls inside itself)', fit.top >= 0 && fit.bottom <= fit.h + 1, fit);
-
-// a phone-sized window
-await page.setViewport({ width: 390, height: 780, isMobile: true });
-await new Promise((r) => setTimeout(r, 400));
-await page.screenshot({ path: path.join(outDir, 'phone-390x780.png') });
-const fitP = await fitsWindow();
-ok('phone: the panel stays inside the window, and scrolls within itself if it is taller', fitP.left >= 0 && fitP.right <= fitP.w + 1 && fitP.top >= 0 && fitP.bottom <= fitP.h + 1, fitP);
-await page.evaluate(() => (document.getElementById('obs-panel').scrollTop = 99999));
-ok('phone: the answers stay on screen', (await inView('btn-obs-yes')) && (await inView('btn-obs-decline')));
-await page.setViewport({ width: 1280, height: 720 });
-
-// I do not agree
-await page.click('#btn-obs-decline');
-ok('"I do not agree" keeps the player on the screen with the explanation', (await shown('screen-observatory')) && !(await shown('screen-title')) && /cannot be played without agreeing/.test(await page.evaluate(() => document.getElementById('obs-declined').textContent)));
-ok('declining stores nothing and requests nothing', out.endpointRequests.length === 0 && (await page.evaluate(() => localStorage.getItem('hushfall.agreement'))) === null);
-
-// Agree, without sharing
-await page.click('#btn-obs-no');
-await page.waitForFunction("!document.getElementById('screen-title').classList.contains('hidden')", { timeout: 20000 });
-const st1 = await page.evaluate(() => ({ a: JSON.parse(localStorage.getItem('hushfall.agreement')), o: JSON.parse(localStorage.getItem('hushfall.observatory')) }));
-ok('"Agree and play, without sharing" reaches the title', await shown('screen-title'));
-ok('the agreement is stored as a version and a day only', st1.a && Object.keys(st1.a).sort().join() === 'at,version', st1.a);
-ok('the data choice is "decided, nothing granted, no random id"', st1.o?.decided === true && st1.o.consent.contributor === null && !Object.values(st1.o.consent.tiers).some(Boolean), st1.o);
-await new Promise((r) => setTimeout(r, 1200));
-ok('still nothing requested from the endpoint after a No', out.endpointRequests.length === 0, out.endpointRequests);
-ok('the Settings row for sharing exists and is unchecked', await page.evaluate(() => document.getElementById('set-observatory').checked === false));
-
-// the answer is remembered across a reload: no screen, straight to the title
-await page.reload({ waitUntil: 'domcontentloaded' });
-await page.waitForFunction("!document.getElementById('screen-title').classList.contains('hidden') || !document.getElementById('screen-observatory').classList.contains('hidden')", { timeout: 120000 });
-ok('after a reload the title shows and the screen does not come back', (await shown('screen-title')) && !(await shown('screen-observatory')));
-
-// a fresh profile, Yes
-await page.evaluate(() => localStorage.clear());
-await page.reload({ waitUntil: 'domcontentloaded' });
-await page.waitForFunction("!document.getElementById('screen-observatory').classList.contains('hidden')", { timeout: 120000 });
-await page.keyboard.press('Enter'); // the focused one-click answer
-await page.waitForFunction("!document.getElementById('screen-title').classList.contains('hidden')", { timeout: 20000 });
-const st2 = await page.evaluate(() => JSON.parse(localStorage.getItem('hushfall.observatory')));
-ok('Enter on the focused button = "Agree and play, and share": basic granted, research and commercial not', st2?.consent.tiers.basic === true && !st2.consent.tiers.research && !st2.consent.tiers.commercial, st2?.consent.tiers);
-ok('the random id is made and is not derived from anything readable', /^c_[0-9a-f]{16}$/.test(st2?.consent.contributor || ''));
-ok('the Settings row now reads checked', await page.evaluate(() => document.getElementById('set-observatory').checked === true));
-// Settings off: forgets
-await page.evaluate(() => { const c = document.getElementById('set-observatory'); c.checked = false; c.dispatchEvent(new Event('change')); });
-await new Promise((r) => setTimeout(r, 400));
-const st3 = await page.evaluate(() => JSON.parse(localStorage.getItem('hushfall.observatory')));
-ok('turning it off in Settings forgets the id and the grant', st3.consent.contributor === null && !st3.consent.tiers.basic, st3.consent);
+  await wait(300);
+  ok(
+    'switched off: remembered, and the settings and the small print say so',
+    (await stored()) === '{"share":false}' &&
+      /off/.test(await text('small-print')) &&
+      !(await page.evaluate(() => document.getElementById('set-observatory').checked)),
+    await text('small-print'),
+  );
+  const before = out.sent.length;
+  await run();
+  await open();
+  await run();
+  ok('off means off: two more runs and a reload send nothing at all', out.sent.length === before, out.sent.slice(before));
+} catch (e) {
+  out.errors.push('SCRIPT ' + e.message);
+}
 ok('no page errors', out.errors.length === 0, out.errors.slice(0, 5));
 await reportLock(page);
 ok('the pointer lock was never requested', (await page.evaluate('window.__lockAsks')) === 0);

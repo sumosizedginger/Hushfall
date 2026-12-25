@@ -1,4 +1,4 @@
-# LEVEL 3, FISHMARKET ROWS: the design (a drawing; nothing of it is in the game)
+# LEVEL 3, FISHMARKET ROWS: the design (BUILT 2026-12-24; what changed on the way is in the last section)
 
 Written 2026-12-24, second version the same day, after AGY attacked the first (25 findings; what came of them is at the end). Replaces part 2 of `design/LEVEL_3_PLAN.md`. **APPROVED by the owner the same night: "I think this is AWESOME!", "Yes, I wanna play it", "all seem savage". The build is a go.**
 
@@ -41,7 +41,7 @@ A line of light follows you, stops moving, and half a second later he shoots alo
 - **You learn him where he cannot reach you.** He is bored: until he notices you he shoots at the fish as they come round. From the west half of the deck you watch it: the line follows a fish, freezes, bang. The fish stops the bullet. That is the whole lesson, and he teaches it himself.
 - **His reach is 40 m.** The net bank is out of it. The gutter is out of it except at its very head. The ice yard and the east half of the deck are his.
 - Wherever he can hit you, something taller than you stands within 10 m (measured on the drawing); at a sprint that is one second, and he needs 1.35.
-- **He is blind close up** (under 10 m): get to him and he is yours.
+- **He is no good close up** (under 10 m he wants to be somewhere else and moves off): get to him and he is yours. With his back to a wall he still fires.
 - His bullet breaks what yours breaks: ice, fish hooks, the rope of a net, the chains of the clock. Stand in the right place and he does your work.
 - One at a time, never both, and always with a light behind him.
 
@@ -87,3 +87,13 @@ It is a real map file (kept outside the game), so the laws of `tools/dev/level-l
 - **The two banks were twins.** The east one is now the ice yard, with a trick of its own.
 - The hall's clock hung over the iron key. The Marksman could be shot from outside the hall, through two doors in line. His ground had no cover in the hall. The brass key opened most of its pods 50 m away. The drain had no door and nothing in it. The second secret was not drawn. A pod hung inside a stall. The four who can be netted were nowhere near a net. The sluice refilled so fast that it was free. All changed.
 - **Not taken:** the harbour is not shallow (deep water is a wall in this game); the barrel in the yard is not tar; the Marksman does not get faster (a creature hits the same on every level); the way up behind the second one is on purpose; emptying pods from afar when they glow is the bell's law, and you like it.
+
+## What was built, and what changed on the way (2026-12-24)
+- **All five toys are in**: the nets (`src/engine/nets.js`), the sluice (`sluice.js`), the moving fish (`fishrail.js`), the ice, the clock (`lotclock.js`); `market.js` ties them together. Drawn by `src/render/marketview.js` (what moves), `works_market.js` (what stands) and `props_market.js`. Heard through `src/audio/synth_market.js` and `marketsounds.js`; its tune is `haul`, a hauling song in D minor (one voice calls, all answer).
+- **The test of the moving fish was run, forty crossings each way.** Behind the fish the Marksman hit nobody, 0 times. Walking a zigzag he hit 3 times in 40, running straight he hits often. So they earn their place, but a player who dodges does not NEED them. If the owner never uses them, that is why.
+- **AGY attacked the drawing a second time.** Taken: cover on the sniper's ground, a trick of its own for the ice yard. Not taken: cutting the moving fish on opinion (the test above), sniping from 42 m, rows of 73 columns, a blind change of place.
+- **The first look in the real game found three faults the offline pictures had not made plain**: the rolled nets hung 46 m away in the sky, the fish looked like sacks, and the wave was lit like custard.
+- **The bell watches from here on** (`WATCH` in `quaybell.js`, `design/THE_LAST_BELL.md`): the light in its mouth leans, slowly, to where you stand. No text says so.
+- **AGY played the built level twice more** (its code and its pictures). Taken: the clock's rope goes over a wheel and down a pillar to a cleat with a red rag, so that the hall has something to shoot at eye height (its best idea); the clock outside stops with its twin and stays stopped; the weighing plate was half under the floor; men in the gutter, so that the wave has somebody to take before you wade; the sniper followed a fish that was already cut down. Not taken, on purpose: a cornered sniper who gives up, a quieter wave, other windows.
+- **The people in the ice come out of it** (`src/render/icefolk.js`). The owner: "We also don't have a look at the bodies that fall out of the ice when you blow them up." They were right, and it was worse: until then they were only a shape painted on the face, the stack burst into flat boards, and nobody was in it. Now one function says what is in each stack, and both the picture on the ice and what falls out ask it. Struck once the ice cracks; the next blow breaks it into lumps that melt. Whoever is in it slides out on the side where he was seen: whole, knees up, hat down over all of it, mittens round his knees, a lot tag on his boot. Fish fall round him, stiff. The two who are still alive shed their shell from the head down. Seven of the 23 stacks hold a sleeper, two hold somebody awake.
+- **The smokehouse was green.** The light of the egg clusters had eaten the embers. A lamp hangs in each aisle now.

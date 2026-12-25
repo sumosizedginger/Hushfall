@@ -113,11 +113,12 @@ export const FLOOR_FAMILY = {
 
 /** what a prop is made of; one that is not here sounds like the floor it stands on */
 const PROP_FAMILY = {
-  ...Object.fromEntries(['crate', 'crate2', 'barrel', 'stall', 'cart', 'pew', 'table', 'shelf', 'stack', 'casks'].map((k) => [k, 'wood'])),
+  ...Object.fromEntries(['crate', 'crate2', 'barrel', 'stall', 'cart', 'pew', 'table', 'shelf', 'stack', 'casks', 'rack', 'fishbox', 'mast'].map((k) => [k, 'wood'])),
   ...Object.fromEntries(['bollard', 'lamppost', 'lighter', 'vat', 'organ', 'bellnode', 'resonator'].map((k) => [k, 'metal'])),
   sack: 'soft',
   rope: 'soft',
   grave: 'stone',
+  ice: 'stone',
 };
 
 export const SURFACE_FAMILIES = Object.freeze(['wood', 'stone', 'metal', 'earth', 'soft', 'organic', 'water']);

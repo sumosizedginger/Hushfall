@@ -189,8 +189,9 @@ export function* trimSteps(T, map, still, pictures = []) {
       box,
       (a, b) => map.kind(...b) === 'wall' && map.ceilingAt(...a),
       (y, x, z, n) => {
-        bar(n, S, 0.26, 0.2, tone(main, 0.75), x, y - 0.14, z, -0.1);
-        bar(n, S, 0.09, 0.3, main, x, y - 0.045, z, -0.15);
+        // (its ends a little past the corner: flush with the wall round it, the two fought)
+        bar(n, S + 0.01, 0.26, 0.2, tone(main, 0.75), x, y - 0.14, z, -0.1);
+        bar(n, S + 0.01, 0.09, 0.3, main, x, y - 0.045, z, -0.15);
       },
     );
   }

@@ -14,16 +14,16 @@ import { carLinks } from './cars.js';
  */
 /**
  * `props`: 'static' also treats the cell of every static prop that blocks its cell (a crate, a stall, a pillar) as a wall; 'all' adds the movable
- * props (a player without the tuning-fork cannot move them)
+ * props (a player without the tuning-fork cannot move them). `shut`: doors ('x,z') to be taken as walls
  */
-export function findTraps(map, { props = null, secrets = true } = {}) {
+export function findTraps(map, { props = null, secrets = true, shut = [] } = {}) {
   const W = map.w,
     H = map.h,
     key = (x, z) => z * W + x;
   const sectorH = new Map();
   for (const s of map.sectors) for (const [x, z] of s.cells) sectorH.set(key(x, z), [s.low ?? 0, s.high ?? 0]);
   const heights = (x, z) => sectorH.get(key(x, z)) ?? [map.floor(x, z)];
-  const blocked = new Set();
+  const blocked = new Set(shut.map((c) => key(...String(c).split(',').map(Number))));
   if (props)
     for (const e of map.entities)
       if (e.type === 'prop' && ((!e.movable && PROPS[e.kind]?.blocksCell) || (props === 'all' && e.movable)))

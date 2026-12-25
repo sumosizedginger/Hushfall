@@ -168,10 +168,12 @@ function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
   return g;
 }
 
+/** what drips from an opened one (the view keeps one from the start, so that the first pod to tear has its shader: view.js wardrobe) */
+export const slimeOf = (look) => lam({ color: SKIN[look].glow, emissive: SKIN[look].glow, emissiveIntensity: 0.35, transparent: true, opacity: 0.8 });
 /** what is left under an opened one: strings of slime and a wet patch that shines for a while */
-function strings(S, n = 5) {
+function strings(look, n = 5) {
   const g = new THREE.Group(),
-    mat = lam({ color: S.glow, emissive: S.glow, emissiveIntensity: 0.35, transparent: true, opacity: 0.8 });
+    mat = slimeOf(look);
   for (let i = 0; i < n; i++) {
     const len = 0.5 + 0.75 * Math.abs(Math.sin(i * 4.7 + 1)),
       s = new THREE.Mesh(new THREE.ConeGeometry(0.035, len, 5).rotateX(Math.PI).translate(0, -len / 2, 0), mat);
@@ -334,7 +336,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   v.tear = () => {
     const n = amber ? 4 : bound ? 7 : 5;
     for (let i = 0; i < n; i++) v.petals.push(petal(prof, i, n, torn, crown));
-    v.strings = strings(S);
+    v.strings = strings(v.look);
     v.strings.position.y = crown - 0.05;
     v.pool = puddle(S, q.floor - q.top + 0.03);
     hang.add(...v.petals, v.strings);

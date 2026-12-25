@@ -9,7 +9,9 @@ import { carLinks } from './cars.js';
  */
 export function analyseReach(map, opts = {}) {
   const STEPH = opts.step ?? STEP;
-  const blocked = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell && !(opts.hopProps && PROPS[p.kind].hop)).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])));
+  const blocked = new Set(
+    map.props.filter((p) => PROPS[p.kind]?.blocksCell && !(opts.hopProps && PROPS[p.kind].hop)).map((p) => Math.floor(p.at[0]) + ',' + Math.floor(p.at[1])),
+  );
   const keys = new Set(),
     reach = new Set();
   // heights a cell can have: a sector cell may be at either end of its travel; anything else has one static height
@@ -21,6 +23,7 @@ export function analyseReach(map, opts = {}) {
     for (const fa of floors(ax, az)) for (const fb of floors(bx, bz)) if (fb - fa <= STEPH + 1e-6) return true;
     return false;
   };
+  const beside = (cx, cz) => [`${cx - 1},${cz}`, `${cx + 1},${cz}`, `${cx},${cz - 1}`, `${cx},${cz + 1}`];
   const cellOf = (e) => [Math.floor(e.at[0]), Math.floor(e.at[1])];
   const passable = (cx, cz) => {
     const k = map.kind(cx, cz);
@@ -94,7 +97,11 @@ export function analyseReach(map, opts = {}) {
     unreachable: map.entities
       .filter((e) => e.type !== 'player' && !(e.type === 'prop' && PROPS[e.kind]?.blocksCell) && !at(e))
       .map((e) => ({ type: e.type, kind: e.kind ?? null, at: e.at })),
-    secretsReachable: map.secrets.map((s) => ({ id: s.id, reachable: s.cells.every(([cx, cz]) => reach.has(cx + ',' + cz)) })),
+    // (a crate that stands in a secret room fills its own cell: that cell is reached when the one beside it is)
+    secretsReachable: map.secrets.map((s) => ({
+      id: s.id,
+      reachable: s.cells.every(([cx, cz]) => reach.has(cx + ',' + cz) || (blocked.has(cx + ',' + cz) && beside(cx, cz).some((k) => reach.has(k)))),
+    })),
     reachableCells: reach.size,
   };
 }

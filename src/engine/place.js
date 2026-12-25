@@ -50,6 +50,17 @@ export function turnMirror(w, id) {
   if (w.beams) updateBeams(w);
 }
 
+/** does a living body stand IN the doorway, so that the door would shut on it? (it could never move again: a robot found this on Marrow Quay) */
+function inDoorway(w, d) {
+  const C = w.map.cell,
+    inside = (o, r) => {
+      const dx = Math.max(d.cx * C - o.x, 0, o.x - (d.cx + 1) * C),
+        dz = Math.max(d.cz * C - o.z, 0, o.z - (d.cz + 1) * C);
+      return dx * dx + dz * dz < (r - 0.005) ** 2;
+    };
+  return inside(w.player, PLAYER.radius) || w.enemies.some((e) => e.state !== 'dead' && inside(e, ENEMIES[e.kind].radius));
+}
+
 /**
  * a BREATHING gate (breath.js): open while its clock says so, whatever anyone does; it never shuts on a body (anyone within the door clearance holds
  * it open), and it announces every change
@@ -70,7 +81,7 @@ function breathGate(w, d, dt) {
     emit(w, goal ? 'door_open' : 'door_close', { cx: d.cx, cz: d.cz, x: cxw, z: czw, breath: true });
   }
   if (d.open < d.target) d.open = Math.min(d.target, d.open + dt * DOOR.speed);
-  else if (d.open > d.target) d.open = Math.max(d.target, d.open - dt * DOOR.speed);
+  else if (d.open > d.target) d.open = inDoorway(w, d) ? 1 : Math.max(d.target, d.open - dt * DOOR.speed);
 }
 
 /** the spore regions announce their blooms (audio and the view; the damage itself is just fxAt): lazy state, so a map without pulses is untouched */
@@ -168,7 +179,7 @@ export function updateDoors(w, dt) {
         emit(w, 'door_close', { cx: d.cx, cz: d.cz, x: cxw, z: czw });
       }
     } else if (d.target === 0 && d.open > 0) {
-      d.open = Math.max(0, d.open - dt * DOOR.speed);
+      d.open = inDoorway(w, d) ? 1 : Math.max(0, d.open - dt * DOOR.speed); // it waits for whoever is in it, then shuts
       if (d.open === 0 && d.interlock) d.closedAt = w.time;
     }
   }

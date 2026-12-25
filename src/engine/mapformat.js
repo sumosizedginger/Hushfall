@@ -245,6 +245,7 @@ export class MapData {
     if (src.bones) this.bones = src.bones; // a skeleton on its wires, to be shot down (falls.js)
     if (src.freight) this.freight = src.freight; // or she is taken up on the line (freight.js)
     if (src.castoff) this.castoff = src.castoff; // the ferry steams off with the player on her when the level is won (castoff.js)
+    if (src.market) this.market = src.market; // the machine of the fish market: its nets, its rail, its sluice, its clock (market.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
@@ -430,7 +431,7 @@ function validateMapChecks(src) {
     if (!s.id) err('secret without id');
     if (!s.panel || tile(...s.panel) !== 'S') err(`secret '${s.id}' panel must be on an 'S' tile`);
     if (!Array.isArray(s.cells) || !s.cells.length) err(`secret '${s.id}' has no cells`);
-    if (s.open !== undefined && !['use', 'shoot', 'switch'].includes(s.open)) err(`secret '${s.id}' open must be use, shoot or switch`);
+    if (s.open !== undefined && !['use', 'shoot', 'switch', 'sea'].includes(s.open)) err(`secret '${s.id}' open must be use, shoot, switch or sea`);
     if (
       s.open === 'switch' &&
       s.panel &&
@@ -1097,8 +1098,8 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
         if (!m || !(Number(m[2]) > 0 && Number(m[2]) <= 1)) err(`${tag}: '${wn}' must be hp:<group><fraction between 0 and 1>`);
         else if (!groups.has(m[1])) err(`${tag}: unknown group in '${wn}'`);
       } // a group has less than that share of its hit points left (phases.js)
-      else if (wn.startsWith('did:') && src.training)
-        continue; // what the training yard has seen you do
+      else if (wn.startsWith('did:') && (src.training || (src.entities || []).some((q) => q.type === 'switch' && q.id === wn.slice(4))))
+        continue; // what the training yard has seen you do; a switch that was thrown
       // the hand lantern is lit (the Unrung Gate), or held lit N s (the Gate pushes back)
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {

@@ -23,6 +23,7 @@ import { hangTally } from './tally.js';
 import { doorIron, quayPillar } from './trim.js';
 import { customsCasks, customsDesk, customsShelf, customsStack, hallColumn, makeHoist } from './props_customs.js';
 import { buildTrims } from './trims.js';
+import { marketBoxes, marketIce, marketMast, marketRack } from './props_market.js';
 import { WORKS, worksSteps, windowsOf } from './quayworks.js';
 import { DecorList } from './decor.js';
 import { FIELD, readField, makeField, makeSwing, patchField } from './lightfield.js';
@@ -1105,6 +1106,14 @@ export function* levelSteps(map, tex, opts = {}) {
       m = customsCasks(tex, nth, nth - 1);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
+    } else if (p.kind === 'ice') {
+      m = marketIce(nth, !!p.iced);
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = yaw * 0.16;
+    } else if (p.kind === 'rack' || p.kind === 'fishbox' || p.kind === 'mast') {
+      m = { rack: marketRack, fishbox: marketBoxes, mast: marketMast }[p.kind](tex, nth);
+      m.position.set(p.x, fy, p.z);
+      m.rotation.y = (p.yaw ?? 0) + (p.kind === 'fishbox' ? yaw * 0.4 : 0);
     } else if (p.kind === 'cradle') {
       const r = works ? quayCaptive(tex, roofUp(p.x, p.z), nth) : makeCradle(tex.tollbearer_atlas, roofUp(p.x, p.z));
       m = r.group;
@@ -1279,10 +1288,13 @@ export function* levelSteps(map, tex, opts = {}) {
     }
     if (m === ship && map.castoff) {
       // the tide takes her when the level is won (castaway.js): a body of her own
-      const at = m.position.clone();
+      const at = m.position.clone(),
+        lean = m.rotation.clone();
       m.position.set(0, 0, 0);
+      m.rotation.set(0, 0, 0); // built level: the lean is where she IS, and it goes when she floats (castaway.js)
       mergeStatic(m);
       m.position.copy(at);
+      m.rotation.copy(lean);
       group.add(m);
       continue;
     }
@@ -1476,9 +1488,6 @@ function hangLoad(tex, map, sc, into, arm = null) {
   heap.scale.setScalar(sc.scale ?? 1);
   heap.traverse((o) => o.isMesh && (o.userData.prop = 'cargo:' + i));
   const wreck = mergeStatic(heap);
-  heap.position.set(0, 0, 0);
-  heap.rotation.set(0, 0, 0);
-  heap.scale.setScalar(1);
   for (const m of wreck) m.visible = false;
   into.add(group, heap);
   if (arm) {

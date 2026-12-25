@@ -105,6 +105,8 @@ function toll(w) {
   if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: true });
   emit(w, 'bell_beat', { n: b.tolls, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
 }
+/** the hand of the auctioneer's clock was struck down to nothing (lotclock.js): the bell tolls now, not when it is due */
+export const tollNow = (w) => toll(w);
 /** a pod is woken: it shakes from `stir` on and opens at `due` */
 function stirPod(w, q, stir, due) {
   (w.pods ??= {})[q.key] = { stir, due, open: null, out: 0 };

@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lightHash } from '../tools/bake-light.mjs';
+import { parseMap } from '../src/engine/mapformat.js';
 import { WORKS } from '../src/render/quayworks.js';
 import { FINISHED } from './helpers.js';
 
@@ -31,7 +32,7 @@ for (const id of FINISHED) {
         m.entities.find((e) => e.hatch === 'gaunt'),
         { n: 2 },
       );
-      m.triggers = m.triggers.filter((t) => t.id === 'start');
+      m.triggers = m.triggers.filter((t) => t.id === 'start' || t.do.some((d) => d.open)); // (a door nothing opens is refused)
     });
     assert.equal(same, now);
   });
@@ -39,8 +40,10 @@ for (const id of FINISHED) {
     const prop = (m, kind) => m.entities.find((e) => e.type === 'prop' && e.kind === kind),
       wall = (m) => {
         // a wall two cells deep loses its face: no hole to fall through, and a corner more
-        const z = m.grid.findIndex((r) => /[^#]##/.test(r));
-        const x = m.grid[z].search(/[^#]##/);
+        const q = parseMap(m),
+          deep = (x, z) => q.kind(x, z) === 'floor' && q.kind(x + 1, z) === 'wall' && q.kind(x + 2, z) === 'wall',
+          z = m.grid.findIndex((r, i) => [...r].some((_, x) => deep(x, i))),
+          x = [...m.grid[z]].findIndex((_, i) => deep(i, z));
         m.grid[z] = m.grid[z].slice(0, x + 1) + m.grid[z][x] + m.grid[z].slice(x + 2);
       };
     for (const change of [

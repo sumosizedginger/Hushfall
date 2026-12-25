@@ -23,6 +23,12 @@ import { Decor } from '../../src/render/decor.js';
 import { TORN, poseHatchPod, watch } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
 import { FallsView } from '../../src/render/fallsview.js';
+import { MarketView } from '../../src/render/marketview.js';
+import { updateMarket } from '../../src/engine/market.js';
+import { cutNet } from '../../src/engine/nets.js';
+import { hurtSide } from '../../src/engine/fishrail.js';
+import { openSluice } from '../../src/engine/sluice.js';
+import { hurtLot } from '../../src/engine/lotclock.js';
 import { FACTORIES as CHOIR } from '../../src/render/models_choir.js';
 import { choirAtlasName } from '../../src/render/choir_cells.js';
 import { makeHatchPod } from '../../src/render/podmodels.js';
@@ -150,6 +156,30 @@ const bodies = new Map(),
       return { id: i, kind, x: +x * S, z: +z * S, state: 'idle', job };
     });
 const hush = { burst() {} };
+// the machine of a fish market: --gear="weight" "net:gang" "chain:0;chain:1" "side:3" shot at the start, --run=seconds after it (else as it stands after --run)
+let market = null;
+if (map.market) {
+  const w = createWorld(map, { seed: 3, difficulty: 'easy' }),
+    view = (market = new MarketView(scene, map, { impacts: hush, rnd: () => 0.5 })),
+    M = map.market;
+  Object.assign(w.player, { x: at[0] * S, z: at[1] * S, hp: 1e6 });
+  w.props = [];
+  w.bell ??= { last: 0, rang: -99, rings: 1, tolls: 0, dark: null, lean: null }; // (the clock runs)
+  for (const g of (flag.gear ?? '').split(';').filter(Boolean)) {
+    const [what, which] = g.split(':');
+    if (what === 'weight') openSluice(w);
+    else if (what === 'net') cutNet(w, M.nets.find((n) => n.id === which));
+    else if (what === 'side') hurtSide(w, { gear: 'side', i: +which }, 99, true);
+    else hurtLot(w, { part: what, c: +which }, () => {});
+  }
+  for (let i = 0; i < Number(flag.run ?? 0) * 60; i++) {
+    w.time += 1 / 60;
+    w.tick++;
+    updateMarket(w);
+    view.update(w, 1 / 60, 0);
+  }
+  view.update(w, 1 / 60, 0);
+}
 let falls = new FallsView(scene, lvl, map, { impacts: hush, rnd: () => 0.5 });
 falls.update({ tick: 0, projectiles: [], map, sectors: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
 falls.haul({ enemies: folk }, bodies);
@@ -165,7 +195,7 @@ if (flag.shoot) {
     marks = new ShotMarks(new THREE.Group(), lvl, map, rnd),
     smash = new SmashFx(lvl, -0.55, rnd),
     decor = map.smash ? new Decor(lvl, map, smash, marks) : null,
-    sinking = new Sinking(lvl.sinkers, marks, () => {}, rnd, -0.55);
+    sinking = new Sinking(lvl.sinkers ?? [], map.scenery ?? [], marks, () => {}, rnd, -0.55);
   if (decor) marks.lamps = (a, b) => decor.lampOn(a, b);
   falls = new FallsView(scene, lvl, map, { smash, decor, impacts: hush, rnd });
   holes = marks.holes;
@@ -182,9 +212,10 @@ if (flag.shoot) {
         } else if (e.type === 'prop_hurt' || e.type === 'prop_break') {
           const loose = smash.handle(w, e);
           if (loose) holes.drop(loose);
-        }
+        } else if (e.type === 'thaw') market?.event(e);
       }
       decor?.fly(w);
+      market?.update(w, 1 / 60, 0);
       falls.update(w, TIME, 1 / 60);
       sinking.update(w);
       smash.update(w, 1 / 60);
@@ -429,6 +460,13 @@ for (const o of solids) {
       if (png) {
         const i = (Math.floor((1 - fract(a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4;
         c = c.map((v, k) => v * LIN[png.data[i + k]]);
+      }
+      if (m.alphaTest && m.map?.isDataTexture) {
+        // a cloth with holes in it, made in code (the nets of the fish market)
+        const { data, width: n } = m.map.image,
+          i = (Math.floor(fract(a[7]) * n) * n + Math.floor(fract(a[6]) * n)) * 4;
+        if (data[i + 3] < 255 * m.alphaTest) return null;
+        c = c.map((v, k) => v * (data[i + k] / 255) ** 2.2);
       }
       if (m.vertexColors) c = c.map((v, k) => v * a[8 + k]);
       if (m.isMeshBasicMaterial) return c.map((v, k) => (v + [0.42, 0.75, 0.72][k] * crest) * 0.5);

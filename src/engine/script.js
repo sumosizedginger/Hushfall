@@ -196,7 +196,7 @@ export function conditionMet(w, t) {
     return !!s && Math.abs(s.h - s.target) < 1e-6 && Math.abs(s.h - (pos === 'high' ? def.high : def.low)) < 1e-6;
   }
   if (c.startsWith('rang:')) return !!w.bell?.[c.slice(5)]; // the great bell rang for this reason (podbell.js): taken, shot
-  if (c.startsWith('did:')) return !!w.did?.[c.slice(4)]; // the training yard saw you do it (training.js)
+  if (c.startsWith('did:')) return !!w.did?.[c.slice(4)] || !!w.switchState?.[c.slice(4)]?.used; // the training yard saw it (training.js), or a switch was thrown
   if (c === 'lamp:on') return !!w.player.lamp?.on; // the hand lantern is lit
   if (c.startsWith('hp:')) return !!hpCondition(w, c); // a group is under a share of its hit points (phases.js)
   // the hand lantern has been held lit for N seconds without going out (the Gate at the end of the game pushes back while it is held)

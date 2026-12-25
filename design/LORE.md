@@ -61,6 +61,12 @@ The owner, 2026-10-11: "ALL DECISIONS ARE YOURS, KNOW PLAYERS ARE GOING TO WANT 
 - **Pellew's last page** (C2M30, a seam in the Deep's room): the line the Ossuary's log broke off on ("There is something at the bottom of it that is") ends on a sound, ringing once in a very long while, and on a plain correction: it is not the water.
 - **Voices in Act D:** the Silent (C2M25 note, C2M26, C2M27 note), a Zealot of the guard (C2M29, one line), HULL, Ines, a plate that counts (C2M28), SIGNAL HOUSE (C2M30 only: at the Gate and when the lamp is lit), and Pellew's last page (C2M30).
 
+## 2e. The flower and the root (decided 2026-12-24 with the owner; full plan in design/THE_LAST_BELL.md)
+- **The Root Bell and the bell on Marrow Quay are one living thing.** The root hangs under Anselm-Nine; the quay bell is its flower, the pods are its fruit. A bell on any level with pods is another bloom of it. This is why a shot at it only makes it ring: the root is alive.
+- **The last boss is the first bell.** With the root stopped (C2M29) the flower can be broken. The last level is Marrow Quay again, at first light, and she shoots it down.
+- **SUPERSEDES the end of section 2 and of 2d:** Ines does not stay on the far side. When the flower dies nothing rings the Gate open and it shuts; she keeps the light on her own quay. The shipped text of C2M29, C2M30 and the second ending still tells the old end until that level is rebuilt.
+- **No line of text says any of this before C2M29.** Until then it is only seen: the light in the bell's mouth leans toward the player (from level 3).
+
 ## 3. The four acts, in one line each (what the player learns)
 - **A THRESHOLD.** The world is dying and quiet; the people who came before you are standing in rows; the Vael are people, and some of them have stopped singing; the Song is a count, and the count is short.
 - **B THE SOUNDING DEEP.** The Vael live underground, in cities grown round caves that still carry sound. They are divided; the Silent are real, and they are few. Ines carries light into dark places.

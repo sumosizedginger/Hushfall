@@ -8,7 +8,7 @@ import { hitCylinder, insideFuse } from './hitvolume.js';
 import { beatOk, isBeatTick } from './hive.js';
 import { hiveStep } from './hivecantor.js';
 import { ram, ramLane, takeAim } from './heavy.js';
-import { snipeStep } from './marksman.js';
+import { snipeStep, sportStep } from './marksman.js';
 import { healStep } from './mender.js';
 import { distanceField, navWaypoint } from './nav.js';
 import { breakPane } from './glass.js';
@@ -39,7 +39,7 @@ import {
 import { sweepStep } from './sweep.js';
 import { TACTICS, fanPoint, ordinary, takeTurn } from './tactics.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
-import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns } from './weapons.js';
+import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, rayClear, updateBurns, bulletStop } from './weapons.js';
 import { acrossPane, toWindow, vaultTick } from './vault.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
@@ -1098,7 +1098,7 @@ function updateEnemy(w, e, diff, dt) {
   } // a range target that cannot see you goes back to its post and its heading
   if (e.state === 'idle') {
     if (sees && e.job !== 'bell') wakeEnemy(w, e, true);
-    else return;
+    else return e.job === 'sport' ? sportStep({ w, e, def, dt, emit, bulletStop }) : undefined;
   } else if (!sees) e.lost = (e.lost || 0) + dt;
   // hunt: head for the last place the player was seen; give up after a while (or on arrival) and go back to sleep
   const tx = sees || e.hunt ? p.x : (e.lastX ?? p.x),
@@ -1173,6 +1173,7 @@ function updateEnemy(w, e, diff, dt) {
       emit,
       hurt: (d) => hurtPlayer(w, d, e),
       rayClear,
+      bulletStop: w.map.smash ? bulletStop : null,
       retreat: () => (e.hold ? false : retreatStep(w, e, def, dt)),
       ...runCtx(w, e, def, dt),
     })

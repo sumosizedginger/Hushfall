@@ -10,6 +10,8 @@ import { lam } from './models.js';
 /** where one hangs: the wall's face in cells, the way off it, the height, what it reads, and the trigger that turns it on by one */
 export const COUNTERS = Object.freeze({
   C1E1M01: { at: [40.5, 28], n: [0, -1], y: 1.62, reads: 212, by: 'counted' },
+  // and by the scales of the fish market: this time you see who turns it
+  C1E1M03: { at: [53, 24.72], n: [-1, 0], y: 2.1, reads: 212, by: 'weighed' },
   C2M23: { at: [60.5, 30], n: [0, -1], y: 1.62, reads: 213 },
 });
 const WHEEL = 0.215,

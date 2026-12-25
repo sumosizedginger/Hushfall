@@ -24,7 +24,7 @@ One long night in Port Marrow. The player begins as a harbour pilot on an empty 
 
 **M02 Customs Hall — key hunt in a looping hall with ambush closets.** New: triggers/closets, iron key, first raised gallery, rivet driver. A grand tiled hall (plaster + checker floor) ringed by a mezzanine; two keys (brass upstairs, iron behind a ledge). Every time the player takes a key, a closet along the hall opens (Gaunts). Manifests on the walls: "212 received, 212 processed." Palette: cold institutional cream and green lamps.
 
-**M03 Fishmarket Rows — dense stalls, flanking, sightlines.** New: switches (roll-down shutters open flank lanes), Bellhand packs, gutter water that slows. Sunken market floor with stalls in rows; the town was herded here. Palette: awnings, wet stone, night lanterns.
+**M03 Fishmarket Rows (REBUILT 2026-12-24 from `design/LEVEL_3_DESIGN.md`; the rest of this paragraph is the old one) — dense stalls, flanking, sightlines.** New: switches (roll-down shutters open flank lanes), Bellhand packs, gutter water that slows. Sunken market floor with stalls in rows; the town was herded here. Palette: awnings, wet stone, night lanterns.
 
 **M04 The Drowned Chandlery — flooded cellars, water hazard, secret exit.** New: wading water, toxic residue pools ("alien residue in the water table"), low ceilings, darkness. Timber siding, drips, a teal glow where the residue seeps. The secret exit is a hidden panel behind rope-stacks (to S01).
 
