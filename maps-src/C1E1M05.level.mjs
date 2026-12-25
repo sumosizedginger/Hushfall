@@ -85,6 +85,8 @@ man('tollbearer', 23, 59, { job: 'haul', facing: 'north' });
 man('tollbearer', 25, 60, { job: 'haul', facing: 'north' });
 man('gaunt', 30, 62, { job: 'scrub' });
 prop('crate', 11, 64, { supply: true });
+for (const [x, z] of [[8, 57], [9, 57], [45, 9], [45, 10]]) prop('solid', x, z); // the watchman's hut; the winch
+for (const [x, z] of [[41, 33], [47, 39]]) prop('post', x, z); // chimneys
 pick('health_small', 20, 60);
 // the file: eight pods over the road, and one stair down to you
 for (const [k, x, n] of [['tollbearer', 18, 2], ['bellhand', 16], ['tollbearer', 14], ['tollbearer', 12, 2], ['bellhand', 9], ['tollbearer', 7, 2]]) over(k, x, 56, 's', n ?? 1, { waits: 'harpoon' }); // prettier-ignore
@@ -160,6 +162,7 @@ pick('ammo_flare', 41, 63);
 // the oil store and the locker
 prop('crate', 5, 32, { supply: true });
 pick('armor_vest', 6, 33);
+pick('ammo_crate', 5, 34);
 prop('crate', 36, 30, { supply: true });
 X.push({ type: 'exit', dest: 'next', at: [51, 62], locked: true });
 X.push({ type: 'switch', id: 'cage-up', at: [34, 25], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'high' } }] });
@@ -178,6 +181,7 @@ const MAP = {
   version: 5,
   smash: true,
   edges: true,
+  peak: 2.4, // five at once is an ordinary minute on this hill
   bell: { first: [14, 59] },
   // the quay bell, across the harbour, too far for any gun: from up here you see it from above
   targets: [{ id: 'bell', at: [3.5, 110.5], y: 19, r: 2.9, sky: 40 }],
@@ -208,7 +212,7 @@ const MAP = {
     { id: 'file', at: [17, 61], radius: 2, speaker: 'INES', text: "They're on the wall above me and there's one stair. They can queue for it, or they can come over the edge." },
     { id: 'quay', at: [9, 55], radius: 2.6, speaker: 'INES', text: "That's our bell across the water. No wind, nobody on the rope, and it's swinging." },
     { id: 'casks', at: [15, 37], radius: 2, speaker: 'ROPE STREET NOTICE', text: 'Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway.' },
-    { id: 'mallet', at: [17, 24], radius: 1.4, speaker: 'LAMPLIGHTER', text: 'My mallet, for the stuck brackets. One good swing and anything in front of you goes backwards. Look what is behind it first.' },
+    { id: 'found-mallet', at: [17, 24], radius: 1.4, speaker: 'LAMPLIGHTER', text: 'My mallet, for the stuck brackets. One good swing and anything in front of you goes backwards. Look what is behind it first.' },
     { id: 'sextons', at: [16, 21], radius: 2, speaker: 'INES', text: 'Two sextons. They buried half my street. Now whatever I put down, they get up again.' },
     { id: 'winch', at: [31, 9], radius: 2.4, speaker: 'WINCH SLATE', text: 'Cage runs to the bottom of the cut and back. Lever at each end. Gate key on the hook by the edge. MIND THE EDGE.' },
     { id: 'street', at: [38, 36], radius: 2, speaker: 'INES', text: 'Bellhands on the roofs. A roof has edges too.' },
@@ -238,6 +242,9 @@ MAP.drops = { scale: 1 };
 // what the robot walks: [x, z] = go there and fight, [x, z, 0] = only go there
 const top = [[13, 62], [18, 62], [23, 61], [20, 57], [20, 52], [20, 44], [14, 43], [13, 36], [12, 30], [13, 25], [17, 24], [17, 20], [12, 17], [22, 18], [24, 10], [30, 9], [35, 15], [30, 21], [36, 18], [39, 23], [39, 30], [39, 37], [44, 40], [48, 44], [43, 46], { op: 'use', at: [43, 49] }, [43, 50, 0], [43, 54], [43, 60], [38, 64], [48, 62], [41, 59, 0]]; // prettier-ignore
 const end = [{ op: 'switch', id: 'beacon' }, { op: 'wait', seconds: 1 }, [46, 63, 0], [51, 62, 0]];
-export const waypoints = { main: [...top, ...end] };
+// (and through the oil store, which has its boards shot in)
+const store = [{ op: 'crack', at: [8, 32], from: [11, 32] }, [7, 32, 0], [6, 33, 0], [6, 32, 0], [11, 32, 0]];
+const turn = 9; // from the street, once it is quiet
+export const waypoints = { main: [...top, ...end], secret: [...top.slice(0, turn), ...store, ...top.slice(turn), ...end] };
 
 export default MAP;

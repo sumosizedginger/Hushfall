@@ -68,7 +68,12 @@ export function edgesOf(map, least, sea = -0.55) {
         if (k === 'wall' || k === 'door' || k === 'secret' || s >= 0) continue;
         const low = k === 'water' ? sea : map.floor(cx + nx, cz + nz);
         if (y - low < least) continue;
-        out.push({ x: (cx + 0.5 + nx * 0.5) * S, z: (cz + 0.5 + nz * 0.5) * S, n: [nx, nz], y, low, cell: [cx, cz], water: k === 'water' });
+        // (`near`: the highest ground a body may stand on at the foot of it, to both sides: a stair goes up beside many of them)
+        const near = [-1, 1].reduce((h, i) => {
+          const [a, b] = [cx + nx + i * nz, cz + nz + i * nx];
+          return ['floor', 'outdoor'].includes(map.kind(a, b)) ? Math.max(h, map.floor(a, b)) : h;
+        }, low);
+        out.push({ x: (cx + 0.5 + nx * 0.5) * S, z: (cz + 0.5 + nz * 0.5) * S, n: [nx, nz], y, low, near, cell: [cx, cz], water: k === 'water' });
       }
     }
   return out;
@@ -77,7 +82,7 @@ export function edgesOf(map, least, sea = -0.55) {
 /** the faces: a pale lip that says "over this you fall", courses, piers, rocks where the hill shows through, what grows and what drips */
 export function cliffs(k, edges, S = 2) {
   for (const e of edges) {
-    const { x, z, y, low, n } = e,
+    const { x, z, y, low, near, n } = e,
       [cx, cz] = e.cell,
       drop = y - low,
       yaw = Math.atan2(n[0], n[1]),
@@ -106,9 +111,9 @@ export function cliffs(k, edges, S = 2) {
       // the hill itself, where the masonry has come away
       const m = 2 + Math.floor(r(2) * 3);
       for (let i = 0; i < m; i++) {
-        const h = Math.max(low + 2.9, low + (0.25 + 0.65 * r(i + 10)) * drop),
-          s = 0.5 + 0.7 * r(i + 20);
-        if (h > y - 0.7) continue;
+        const s = 0.5 + 0.7 * r(i + 20),
+          h = Math.max(near + 2.3 + s, low + (0.25 + 0.65 * r(i + 10)) * drop);
+        if (h > y - 0.7) continue; // (over a head, whoever walks below)
         k.add(
           'plain',
           new THREE.DodecahedronGeometry(s, 0),
@@ -124,6 +129,7 @@ export function cliffs(k, edges, S = 2) {
       for (let i = 0; i < 5; i++) {
         const a = (r(i + 40) - 0.5) * 1.7,
           d = 0.15 + 0.28 * i * r(i + 50);
+        if (y - d < near + 2.6) continue;
         k.ball('plain', 0.16 + 0.12 * r(i + 60), tint(0x46603a, 0.7 + 0.5 * r(i + 70)), [a, y - d, 0.2 + 0.06 * r(i)], [1.2, 1, 0.6], 5);
       }
     // a drain, and what has run down from it
@@ -311,6 +317,44 @@ export function crypt(k, x, z, w, d, y, h, seed = 0) {
 }
 
 /** a wind-bent thorn tree: nothing on a hill over the sea grows straight. It stands on the far side of what a body can reach, or in a tub */
+/** a dead tree, bent by a hundred years of the same wind: `lean` = [x, z] the way it blows. Every limb is a bent tube, thinner than the one it grew from */
+export function deadTree(k, [x, y, z], h, seed, lean) {
+  const limb = (p, dir, len, r, deep, id) => {
+    const pts = [p];
+    let d = dir;
+    for (let i = 1; i <= 4; i++) {
+      const j = (n) => (chance(id * 7 + i, n) - 0.5) * (deep ? 0.7 : 0.4),
+        w = deep ? 0.16 : 0.1;
+      d = [d[0] + j(1) + lean[0] * w, d[1] + j(2) * 0.6 - 0.04 * deep, d[2] + j(3) + lean[1] * w];
+      const l = Math.hypot(...d);
+      d = d.map((v) => v / l);
+      pts.push(pts[i - 1].map((v, a) => v + (d[a] * len) / 4));
+    }
+    k.tube(
+      'plain',
+      pts,
+      (t) => r * (1 - 0.62 * t),
+      () => tint(0x4a3a48, 0.75 - 0.1 * deep),
+      deep ? 6 : 12,
+      deep > 1 ? 4 : 7,
+    );
+    if (deep > 2) return;
+    for (let b = 0; b < (deep ? 3 : 5); b++) {
+      const at = pts[Math.min(4, 2 + ((b + 1) >> 1))],
+        a = chance(id * 5 + b, 4) * TAU,
+        up = 0.35 + 0.5 * chance(id * 5 + b, 5);
+      limb(
+        at,
+        [Math.cos(a) + lean[0] * 0.7, up, Math.sin(a) + lean[1] * 0.7],
+        len * (0.72 - 0.1 * deep) * (0.75 + 0.4 * chance(id + b, 6)),
+        r * 0.46,
+        deep + 1,
+        id * 6 + b + 1,
+      );
+    }
+  };
+  limb([x, y, z], [-0.1 * lean[0], 1, -0.1 * lean[1]], h * 0.62, h * 0.045, 0, seed);
+}
 export function thorn(k, at, s = 1, seed = 0, lean = 1) {
   const [x, y, z] = at,
     pts = [[x, y, z], [x + 0.1 * lean * s, y + 0.9 * s, z], [x + 0.6 * lean * s, y + 1.7 * s, z + 0.1], [x + 1.5 * lean * s, y + 2.3 * s, z + 0.2]]; // prettier-ignore

@@ -979,7 +979,7 @@ export function* levelSteps(map, tex, opts = {}) {
     nth++;
     if (p.kind === 'chime' || p.kind === 'chimetree') continue; // drawn by GameView from the sim's own state (chimefx.js)
     // the Mirror Array's furniture is drawn by GameView from the sim's own state (beamfx.js)
-    if (['mirror', 'emitter', 'receiver', 'trunk'].includes(p.kind)) continue;
+    if (['mirror', 'emitter', 'receiver', 'trunk', 'solid', 'post'].includes(p.kind)) continue;
     const yaw = (rnd() - 0.5) * 0.5;
     let m = null;
     const pcx = Math.floor(p.at[0]),

@@ -250,6 +250,7 @@ export class MapData {
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.hill = src.hill ?? null; // the lamps of the hill, and its beacon (hill.js)
     this.lift = src.lift ?? null; // the pod that carries you (lift.js)
+    this.peak = src.peak ?? 0; // how much higher than elsewhere the music's top lies (audio/intensity.js)
     this.edges = src.edges === true; // who goes over an edge falls, and it hurts (tumble.js)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
@@ -602,6 +603,13 @@ function validateMapChecks(src) {
   return errors.length ? { ok: false, errors } : { ok: true, errors: [] };
 }
 
+/** `time:N` seconds; `lamps:N`: so many street lamps are lit (hill.js) */
+function countWhen(src, wn, tag, err) {
+  const n = Number(wn.slice(wn.indexOf(':') + 1));
+  if (wn.startsWith('time:')) {
+    if (!(n >= 0)) err(`${tag}: bad time in '${wn}'`);
+  } else if (!(n >= 1 && n <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);
+}
 /** Gate 2 production-kit validation: terrain layers, sectors, closets, switches, triggers, exits and every action they run. */
 function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
   const layer = (name, rows, allowed) => {
@@ -1116,12 +1124,9 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
-      } else if (wn.startsWith('lamps:')) {
-        if (!(Number(wn.slice(6)) >= 1 && Number(wn.slice(6)) <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);
-      } else if (wn.startsWith('rang:')) {
+      } else if (wn.startsWith('lamps:') || wn.startsWith('time:')) countWhen(src, wn, tag, err);
+      else if (wn.startsWith('rang:')) {
         if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
-      } else if (wn.startsWith('time:')) {
-        if (!(Number(wn.slice(5)) >= 0)) err(`${tag}: bad time in '${wn}'`);
       } else if (wn.startsWith('after:')) {
         afterRules(wn, tag, err, src);
       } else if (wn.startsWith('sector:')) {

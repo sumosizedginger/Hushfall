@@ -11,6 +11,7 @@ export const INTENSITY = {
   far: 32,
   gone: 40, // metres: full weight within `near`, falling to `farW` at `far`, nothing beyond `gone`
   farW: 0.35,
+  high: 2, // a metre up or down counts as so many along (after the first two): who stands under a cliff has the whole hill still to climb
   floorW: 0.25, // a creature that is after you but far still counts this much (it keeps the pulse going)
   line2: 1.6,
   line3: 4.2, // danger at which the band (2) and the overwhelmed layer (3) come in
@@ -51,7 +52,7 @@ export function dangerOf(world, recentHurt = 0) {
     }
     const w = weightOf(e.kind);
     if (w === 0) continue;
-    const dist = Math.hypot(e.x - p.x, e.z - p.z);
+    const dist = Math.hypot(e.x - p.x, e.z - p.z) + Math.max(0, Math.abs((e.y || 0) - (p.y || 0)) - 2) * I.high;
     if (dist > I.gone) continue;
     const prox = dist <= I.near ? 1 : dist >= I.far ? I.farW : 1 - ((1 - I.farW) * (dist - I.near)) / (I.far - I.near);
     score += Math.max(I.floorW, w * prox);
@@ -113,7 +114,7 @@ export class IntensityTracker {
       step = Number.isFinite(dt) ? Math.max(0, dt) : 0;
     this._momentum(world, d);
     const [up, off, most] = INTENSITY.tire,
-      line3 = INTENSITY.line3 + this.tired;
+      line3 = INTENSITY.line3 + (world?.map?.peak ?? 0) + this.tired; // (`peak`: a level where more of them come at once has its top higher up)
     this.tired = Math.min(most, Math.max(0, this.tired + step * (this.level === 3 ? up : -up * off)));
     const want = levelFor(d, line3);
     this.top = this.level === 3 ? this.top + step : 0;

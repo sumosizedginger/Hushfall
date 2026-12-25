@@ -3,7 +3,7 @@
 // the morning over the sea. What moves and burns is hillview.js. In metres.
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
-import { IRON, PALE, STONE, beaconHead, cliffs, crypt, edgesOf, hut, thorn, winch, winchFrame } from './props_hill.js';
+import { IRON, PALE, STONE, beaconHead, cliffs, crypt, edgesOf, hut, deadTree, thorn, winch, winchFrame } from './props_hill.js';
 
 export const HILL = {
   far: 340, // how far the eye reaches: the town is on the other side of the harbour, and it has to answer from there
@@ -43,7 +43,7 @@ export const HILL = {
     { box: [13.7, 91.7, 22.3, 100.3], y: 10, rise: 2.7, axis: 'x', chimney: [16, 96], over: 0.4 },
     { box: [25.7, 77.7, 34.3, 84.3], y: 10, rise: 2.3, axis: 'x', chimney: [31, 81], over: 0.4 },
     { box: [83.7, 11.7, 94.3, 28.3], y: 20, rise: 3.4, axis: 'z', chimney: [91, 16], over: 0.4 }, // the engine house
-    { box: [63.7, 47.7, 74.3, 54.3], y: 20, rise: 2, axis: 'x', over: 0.3 }, // over the cage
+    { box: [63.7, 47.7, 73.7, 53.8], y: 20, rise: 2, axis: 'x', over: 0.2 }, // over the cage
   ],
   life: {
     perches: [
@@ -79,17 +79,17 @@ export const HILL = {
       ['coil', 58.2, 104.2, 0.2],
       ['hat', 24.6, 60.2, 1.1],
       ['boot', 20.4, 36.4, 0.3],
-      ['lamp', 78.4, 62, 1.9],
+      ['lamp', 78.4, 63, 1.9],
       ['hat', 90, 86.6, 2.1],
     ],
   },
-  hut: [18, 0, 115.6, 0],
+  hut: [18, 0, 115.22, 0],
   crypts: [
     [25, 30, 6, 4, 12, 4],
     [47, 32, 6, 4, 12, 4],
   ],
   wheel: { at: [69, 23.6, 51], r: 1.7, foot: 20 },
-  winch: [90.4, 16, 20], // the drum its rope is wound on, in the house
+  winch: [90.9, 16, 20], // the drum its rope is wound on, in the house
   beacon: { at: [80, 38.6, 124], foot: 30 },
   // it came up out of the harbour, and went for the light (hillview.js: it dies when the light comes back)
   choke: [
@@ -275,15 +275,18 @@ export function hillPieces(W, map, still, T) {
   k.place();
   // chimneys on the roofs you can stand on, and nothing straight that grows
   for (const [x, z] of [
-    [83.3, 67.2],
-    [95.4, 79.2],
+    [83, 67],
+    [95, 79],
   ])
     (k.box('plain', 0.7, 1.7, 0.7, tint(0x8a5a4c, 0.8), [x, 25.3, z]), k.box('plain', 0.86, 0.14, 0.86, PALE, [x, 26.2, z]));
-  thorn(k, [102.6, 25.9, 119.4], 1.3, 5, -1);
+  // two dead trees behind the churchyard wall, over it: the first thing you see against the red from the lane
+  deadTree(k, [8.6, 12.5, 21], 17, 3, [0.8, 0.5]);
+  deadTree(k, [33, 12.5, 14.4], 14, 8, [0.9, 0.3]);
+  thorn(k, [105.6, 25.9, 119.4], 1.2, 5, -1);
   thorn(k, [9.4, 15.4, 24], 1.5, 11, 1);
   thorn(k, [9.2, 15.6, 40], 1.2, 17, 1);
   // a rail where the last stair hangs over nothing, half of it gone
-  for (let i = 0; i < 6; i++) if (i !== 3) k.bar('plain', [74.2, 16.6 + i * 1.0, 50 + i * 4], [74.2, 17.7 + i * 1.0, 50 + i * 4], 0.06, IRON);
+  for (let i = 0; i < 6; i++) if (i !== 3) k.bar('plain', [73.9, 16.6 + i * 1.0, 50 + i * 4], [73.9, 17.7 + i * 1.0, 50 + i * 4], 0.06, IRON);
   still.add(k.group());
   ridge(still);
 }

@@ -392,6 +392,36 @@
    "supply": true
   },
   {
+   "type": "prop",
+   "kind": "solid",
+   "at": [8, 57]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [9, 57]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [45, 9]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [45, 10]
+  },
+  {
+   "type": "prop",
+   "kind": "post",
+   "at": [41, 33]
+  },
+  {
+   "type": "prop",
+   "kind": "post",
+   "at": [47, 39]
+  },
+  {
    "type": "pickup",
    "kind": "health_small",
    "at": [20, 60]
@@ -1004,6 +1034,11 @@
    "at": [6, 33]
   },
   {
+   "type": "pickup",
+   "kind": "ammo_crate",
+   "at": [5, 34]
+  },
+  {
    "type": "prop",
    "kind": "crate",
    "at": [36, 30],
@@ -1343,7 +1378,7 @@
    "text": "Oil comes DOWN this street on Fridays. One rope holds the lot. When you hear it, get in a doorway."
   },
   {
-   "id": "mallet",
+   "id": "found-mallet",
    "at": [17, 24],
    "radius": 1.4,
    "speaker": "LAMPLIGHTER",
@@ -1504,6 +1539,7 @@
   "switch": "beacon"
  },
  "edges": true,
+ "peak": 2.4,
  "bell": {
   "first": [14, 59]
  },

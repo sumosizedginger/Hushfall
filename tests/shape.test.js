@@ -153,7 +153,8 @@ test('every authored mark of a shipped map sits where it says: wall marks on a w
       n++;
       if (['wall', 'door', 'secret', 'water'].includes(m.kind(cx, cz))) bad.push(`${tag}: stands on ${m.kind(cx, cz)}`);
       if (d.wall) {
-        if (m.kind(cx + DIRS[d.wall][0], cz + DIRS[d.wall][1]) !== 'wall') bad.push(`${tag}: no wall on its ${d.wall} side`);
+        // (a hidden panel is a wall to whoever looks at it: the soot on its boards is what gives it away, secret-tell.test.js)
+        if (!['wall', 'secret'].includes(m.kind(cx + DIRS[d.wall][0], cz + DIRS[d.wall][1]))) bad.push(`${tag}: no wall on its ${d.wall} side`);
       } else if (m.fx(cx, cz) === 'w') bad.push(`${tag}: in wading water`);
     }
   }

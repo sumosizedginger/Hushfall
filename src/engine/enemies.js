@@ -1023,6 +1023,13 @@ function giveUp(e, dt) {
   e.walk = 0;
 }
 
+/** ENEMY ACTIONS: after a shot, now and then, a step to one side */
+function sidestep(w, e) {
+  const Sh = TACTICS.shuffle;
+  if (rand(w) >= Sh.chance) return;
+  e.shufT = Sh.t[0] + rand(w) * (Sh.t[1] - Sh.t[0]);
+  e.shufDir = rand(w) < 0.5 ? -1 : 1;
+}
 /** what slows it wears off, and for a while nothing slows it again */
 function slowTick(e, dt) {
   if (e.slowT > 0) {
@@ -1337,13 +1344,7 @@ function updateEnemy(w, e, diff, dt) {
       if (R && !def.strafe && ordinary(e)) {
         if (def.brain?.strafe) {
           if (!e.hold) startStrafe(brainCtx(w, e, def, diff, dt, true, dist));
-        } else {
-          const Sh = TACTICS.shuffle;
-          if (rand(w) < Sh.chance) {
-            e.shufT = Sh.t[0] + rand(w) * (Sh.t[1] - Sh.t[0]);
-            e.shufDir = rand(w) < 0.5 ? -1 : 1;
-          }
-        }
+        } else sidestep(w, e);
       }
     } // (ENEMY ACTIONS: a walking shooter side-steps after a shot; one with a brain RUNS across, brain.js)
   } else if (R && sees && e.cd <= 0 && dist <= R.maxRange && dist >= R.minRange && beatOk(w, e) && takeTurn(w, e, 'ranged')) {

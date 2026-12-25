@@ -1731,6 +1731,8 @@ export const PROPS = {
   fishbox: { radius: 0.85, blocksCell: true, blocksSight: true, tall: 2.3, box: [0.92, 0.8] }, // fish boxes, five high
   // the chandlery (level 4)
   tallow: { radius: 0.85, blocksCell: true, hop: 0.9 }, // a dipping vat of tallow, still warm
+  solid: { radius: 0.92, blocksCell: true }, // the body of something drawn as a set piece: a hut, a winch (render/works_hill.js)
+  post: { radius: 0.5, blocksCell: true }, // the same, thinner: a chimney
   headstone: { radius: 0.5, blocksCell: false, hop: 1.2 }, // (level 5): it stops a shot until it is in pieces
   pump: { radius: 0.8, blocksCell: true, tall: 2.2 }, // a ship's pump with two handles, that never gets anywhere
   trunk: { radius: 0.85, blocksCell: true, blocksSight: true }, // the root under the dome, where it stands up out of the water (drawn by plugview.js)
