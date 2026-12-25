@@ -39,6 +39,7 @@ import {
 } from './defs.js';
 
 import { makeCar, carState, boardingCells } from './cars.js';
+import { LIFT_WHEN } from './lift.js';
 
 export const MAP_FORMAT = 1;
 // One char per cell. Several chars can share a kind: they differ only in how they are drawn (skins).
@@ -603,10 +604,12 @@ function validateMapChecks(src) {
   return errors.length ? { ok: false, errors } : { ok: true, errors: [] };
 }
 
-/** `time:N` seconds; `lamps:N`: so many street lamps are lit (hill.js) */
+/** `time:N` seconds; `lamps:N`: so many street lamps are lit (hill.js); `lift:open|up|down`: what the pod that carries you has done (lift.js) */
 function countWhen(src, wn, tag, err) {
   const n = Number(wn.slice(wn.indexOf(':') + 1));
-  if (wn.startsWith('time:')) {
+  if (wn.startsWith('lift:')) {
+    if (!src.lift || !LIFT_WHEN[wn.slice(5)]) err(`${tag}: '${wn}' must be lift:open, lift:up or lift:down, on a map with a pod that carries you`);
+  } else if (wn.startsWith('time:')) {
     if (!(n >= 0)) err(`${tag}: bad time in '${wn}'`);
   } else if (!(n >= 1 && n <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);
 }
@@ -1124,7 +1127,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
-      } else if (wn.startsWith('lamps:') || wn.startsWith('time:')) countWhen(src, wn, tag, err);
+      } else if (/^(lamps|time|lift):/.test(wn)) countWhen(src, wn, tag, err);
       else if (wn.startsWith('rang:')) {
         if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
       } else if (wn.startsWith('after:')) {

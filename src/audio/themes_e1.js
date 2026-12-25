@@ -980,7 +980,7 @@ export const E1_LEVELS = {
   C1E1M02: { tune: 'count' },
   C1E1M03: { tune: 'haul' },
   C1E1M04: { tune: 'ebb' }, // (`haul` and `ebb`: the owner listened and said yes, 2026-12-24)
-  C1E1M05: { tune: 'streets', key: -2, tempo: 0.9, lead: 'musicbox', from: 2 },
+  C1E1M05: { tune: 'round' }, // (the owner listened and said yes, 2026-12-25)
   C1E1M06: { tune: 'harbour', key: -3, tempo: 1.08, lead: 'reed', from: 3 },
   C1E1M07: { tune: 'signal' },
   C1E1M08: { tune: 'chant', boss: { cantor: 'cantor' } },

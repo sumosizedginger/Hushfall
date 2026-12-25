@@ -2,7 +2,8 @@
 // whoever stands under it. Then it opens, lit from inside. Stand right under it and it shivers for a second: step away and it lets you be, stay and it has you. The
 // fight goes on meanwhile: the guns work, they shoot at you, you shoot down at them. One shot or blow straight up into its heart and you drop, where you are, and land
 // on your feet as always. At the end of its line it lets go by itself. Once.
-// A map says `lift: { at: [x, z], path: [[seconds, x, y, z], ...] (metres, the line itself), end: seconds, waits: '<key>' }`.
+// A map says `lift: { at: [x, z], path: [[seconds, x, y, z], ...] (metres, the line itself), end: seconds, waits: '<key>', ribs?: [[seconds, x, y, z], ...] }`
+// (`ribs`: where the ribs that hold the cable at that second of it grow out of the ground; drawn only, src/render/liftview.js).
 // Plain data: w.lift = { open: tick, near: ticks under it, t: seconds on the line, cut: seconds }. No RNG.
 import { TICK } from './defs.js';
 import { emit } from './simcore.js';
@@ -24,7 +25,7 @@ export const isRiding = riding;
 /** nobody heavy is left on its floor, and none is still to come */
 function quiet(w, y) {
   return (
-    mapPods(w.map).every((q) => !q.sealed || (w.pods?.[q.key]?.out ?? 0) >= q.n) &&
+    mapPods(w.map).every((q) => !q.sealed || Math.abs(q.floor - y) >= 2.5 || (w.pods?.[q.key]?.out ?? 0) >= q.n) &&
     !w.enemies.some((e) => e.heavy && e.state !== 'dead' && Math.abs(e.y - y) < 2.5)
   );
 }
@@ -91,6 +92,7 @@ export function liftRules(src) {
   )
     return ['lift: { at: [x, z], path: [[seconds, x, y, z], ...], end, waits }, in metres'];
   if (L.path.some((q, i) => i && q[0] <= L.path[i - 1][0])) bad.push('lift.path: in the order of its seconds');
+  if (!(L.ribs ?? []).every((q) => q.length === 4 && q.every(num))) bad.push('lift.ribs: [[seconds, x, y, z], ...]');
   if (!(src.entities ?? []).some((e) => e.type === 'pickup' && e.kind === 'key_' + L.waits))
     bad.push(`lift: it waits for the ${L.waits} key, and there is none`);
   return bad;
@@ -107,6 +109,8 @@ export function badLandings(map) {
   }
   return out;
 }
+/** what a trigger may ask of it (`when: 'lift:open' | 'lift:up' | 'lift:down'`) */
+export const LIFT_WHEN = { open: (s) => !!s, up: (s) => s?.t !== undefined, down: (s) => s?.cut !== undefined };
 /** a saved ride the map could have made */
 export function liftErrors(map, s, tick) {
   if (s === undefined) return [];

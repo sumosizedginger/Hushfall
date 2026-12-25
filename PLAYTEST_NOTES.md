@@ -811,9 +811,14 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-115 · The pod that carries you, on level 5; its own tune · BUILT 2026-12-25, awaiting the owner's play on Easy
+Asked: "Music is good and I like the idea of the ride on level 5".
+**Try:** in the winch yard take the iron key and put Big Bell Guy down. The pod at the foot of the last stair opens and lights the ground: stand in the light for a second. You can shoot all the way. Look up and shoot the heart to drop where you like, for instance onto a roof with a Bellhand on it.
+**Unsure:** whether you notice it opening while you are still busy in the yard; whether ten seconds is too short to do something with it.
+
 ## PT-114 · Level 5, Lamplighter Hill, built · BUILT 2026-12-25, awaiting the owner's play on Easy
 **Try:** 1. Take the harpoon rifle and look up: six pods hang out over the road. Shoot them, or run for the stair. 2. Put a flare into a dead street lamp and watch the town across the water. 3. Hit somebody at an edge with the mallet. 4. In Rope Street, keep the casks for whoever comes up behind you. 5. In the winch yard, let Big Bell Guy run at you with the cliff at your back, and step aside. 6. In the upper street, shoot the cable of the hoist. 7. Light the beacon with the flare cannon.
-**Yes or no:** bodies fall over edges and are hurt; an open pod carries you if you step under it on purpose (not built into the level); the tune.
+**Answered 2026-12-25:** the tune and the pod that carries you: yes (PT-115). Bodies that fall over edges and are hurt: on, your play decides.
 **Unsure:** whether knocking them over wins too much; whether being shot from above annoys; whether the lamps feel like an errand.
 
 ## PT-113 · Level 4, The Drowned Chandlery, built; level 3 relit · BUILT 2026-12-25, awaiting the owner's play on Easy
