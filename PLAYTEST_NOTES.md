@@ -811,6 +811,13 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
+## PT-116 · C1E1M02 Customs Hall · the game threw the owner out in the middle of a run · BLOCKER · FIXED-IN-CODE 2026-12-25 (awaiting the owner)
+**Reported (2026-12-25, the error report pasted):** "Cannot read properties of undefined (reading 'NaN')", tick 13315, Easy, in `SmashFx.update`.
+**Root cause, CONFIRMED (the same error, the same lines, on demand):** a shot at the tally board on the wall at [76, 49] metres. The slash through each bundle of five was drawn with two of its four corners in the wrong place, so it was a line and not a shape: 126 slashes with no corners at all. Nobody saw them (the board has hung there without its slashes), and when the board broke, 126 pieces that lie nowhere were thrown, and the first look at what is under them ended the game.
+**Fixed at three places:** the slashes are drawn (`pictures.js`); a shape with nothing in it is never a piece of anything (`merge.js`); `tests/demolition.test.js` breaks EVERYTHING that can break on every level that has such things (1,974 things on five levels) in the real frame loop while somebody runs through it.
+**Found by that test on its first run:** levels 2 and 4 hang 19 lamps each and the shader had places for 16. The last three could be shot, and something fell and hurt, but the lamp one sees went on hanging and shining. Every lamp hangs, swings and falls now; the 16 light places go to the nearest (the 17th is never closer than 46 m on these two maps).
+**Why the checks missed it:** they broke a crate here and a sign there, chosen by hand; "every piece comes to rest" was asked of Marrow Quay only. **Try:** shoot the tally board, and the hanging lamps you could not get down before.
+
 ## PT-115 · The pod that carries you, on level 5; its own tune · BUILT 2026-12-25, awaiting the owner's play on Easy
 Asked: "Music is good and I like the idea of the ride on level 5".
 **Try:** in the winch yard take the iron key and put Big Bell Guy down. The pod at the foot of the last stair opens and lights the ground: stand in the light for a second. You can shoot all the way. Look up and shoot the heart to drop where you like, for instance onto a roof with a Bellhand on it.

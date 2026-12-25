@@ -1,6 +1,10 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-25, night: **THE OWNER'S CRASH ON LEVEL 2 IS FIXED (PT-116).** On `quay-bell`, LOCAL ONLY ("No push"). EXACT NEXT TASK, unchanged: the owner plays levels 3, 4 and 5 on Easy; level 6 is a no-go until they say so.
+  - A painting had 126 shapes with nothing in them; shot, it threw pieces that lie nowhere (NaN) and the game ended. Drawn right now (`pictures.js`), refused where the level is put together (`merge.js`), and `tests/demolition.test.js` breaks everything on every level with `smash`.
+  - THE SAME TEST FOUND: 19 hanging lamps on levels 2 and 4, places for 16. `makeSwing` (`lightfield.js`) keeps them all and gives the places to the nearest (`seats`); `SWING.max` stays 16 because every lamp costs seven of the numbers a phone's card has room for. The light of levels 2 and 4 is baked again.
+  - LESSON: a test that picks its examples by hand tests what its author thought of. Ask the level what it has, and do it to all of it.
 - 2026-12-25, evening: **LEVEL 5 HAS ITS TUNE AND ITS RIDE (PT-115), AND THERE IS PROMO MATERIAL.** On `quay-bell`, LOCAL ONLY ("No push"). NOT PLAYED. EXACT NEXT TASK: the owner plays levels 3, 4 and 5 on Easy. **Level 6 is a no-go until they say so, not even a drawing.**
   - THE RIDE: `src/engine/lift.js` (rules, now also `LIFT_WHEN` for triggers: `lift:open`, `lift:up`, `lift:down`), `src/render/liftview.js` (picture), the line itself in `maps-src/C1E1M05.level.mjs` `lift`. FOUND ON THE WAY: it would never have opened, because it waited for the second Big Bell Guy, the one behind the gate it takes you to. `quiet` asks about its own floor now (`tests/hill.test.js`). The baked light is unchanged (hash `3ff0e2d1ae00ae6a`).
   - PROMO (`review/promo/`, on disk only): filmed with a private rig in the real game, robots at the controls, every cut on a beat of the owner's approved tunes, all sound from the game's own recipes. The "before" pictures are the real old builds out of git, run side by side. The rig is kept in `D:\Doom_archive\2026-12-25-film-rig\` (`design/ARCHIVE_INDEX.md`).

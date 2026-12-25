@@ -1357,7 +1357,7 @@ export class GameView {
         u = this.post.uniforms;
       if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
       u.uRingK.value.set(R.k, R.shake);
-      this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion);
+      this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion, 1, this.cam.position);
       this.lvl.works?.update(this.time, this.calm?.reducedMotion);
       if (this.lvl.works && hung) this.lvl.works.bell(hung, RING.start + RING.speed * since, since, this.calm);
       if (!bell?.soft) this.shake(hung, R, since);

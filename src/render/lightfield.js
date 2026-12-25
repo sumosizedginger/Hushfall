@@ -16,7 +16,7 @@ export const KEEP = Object.freeze({ dark: 0.3, lit: 0.95, from: 0.25, to: 2.6 })
 export const AIR = Object.freeze({ least: [0.17, 0.16, 0.27], sun: 4.4, sky: [0.5, 0.56, 0.95] });
 /** the ceiling lamps: the shade's edge (cosines from its axis), what leaks past it, how far the light is softened near the bulb, the swing */
 export const SWING = Object.freeze({
-  max: 16, // (every level's shader has room for them all and counts to uSwN, the lamps it has: one shader for all levels, made once)
+  max: 16, // (the lamps that light at one time, the nearest: every level's shader has room for them and counts to uSwN; one shader for all levels, made once)
   blocks: 3,
   edge: [0.42, 0.56],
   spill: 0.24,
@@ -379,9 +379,15 @@ export function roomBox(map, x, z) {
  * lamps = [{ group, light, pivot: [x, y, z], drop, blocks }]
  */
 export function makeSwing(map, list, field) {
-  const lamps = list
-    .slice(0, SWING.max)
-    .map((l, i) => ({ ...l, box: roomBox(map, l.pivot[0], l.pivot[2]), ph: i * 2.1, p: [0, 0, 0], axis: [0, -1, 0], at: new THREE.Matrix4() }));
+  const lamps = list.map((l, i) => ({
+    ...l,
+    blocks: l.blocks.slice(0, SWING.blocks),
+    box: roomBox(map, l.pivot[0], l.pivot[2]),
+    ph: i * 2.1,
+    p: [0, 0, 0],
+    axis: [0, -1, 0],
+    at: new THREE.Matrix4(),
+  }));
   const U = field?.uniforms;
   // the lamps' own parts, drawn together: one instanced mesh for every material they share (a halo is a shader of its own and stays with its lamp)
   const long = (g) => (g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox)).max.y, // how far its wire goes up
@@ -407,15 +413,32 @@ export function makeSwing(map, list, field) {
     mesh.userData.swing = true;
     parts.push({ mesh, of: s.of, bulb: !!material.isMeshBasicMaterial && c.r + c.g + c.b > 0.6 });
   }
-  lamps.forEach((l, i) => {
-    U?.uSwBox.value.set(l.box, i * 4);
-    U?.uSwColor.value.set([l.light.color.r, l.light.color.g, l.light.color.b], i * 3);
-    l.blocks.slice(0, SWING.blocks).forEach((b, k) => U?.uSwBlock.value.set(b, (i * SWING.blocks + k) * 4));
-  });
-  /** `since` = seconds since the bell last rang (any large number if never); `still` = the player asked for less motion */
-  const update = (time, since = 99, still = false, sway = 1) => {
+  // who has a place in the shader: with more lamps than places it goes to the nearest (two levels hang nineteen, and their last three could not be shot down)
+  const seats = lamps.slice(0, SWING.max).map((_, i) => i),
+    seat = (k) => {
+      const l = lamps[seats[k]],
+        n = SWING.blocks * 4;
+      U?.uSwBox.value.set(l.box, k * 4);
+      U?.uSwColor.value.set([l.light.color.r, l.light.color.g, l.light.color.b], k * 3);
+      U?.uSwBlock.value.fill(0, k * n, (k + 1) * n);
+      l.blocks.forEach((b, j) => U?.uSwBlock.value.set(b, k * n + j * 4));
+    },
+    reseat = (eye) => {
+      const far = lamps.map((l) => (l.pivot[0] - eye.x) ** 2 + (l.pivot[2] - eye.z) ** 2),
+        near = lamps.map((_, i) => i).sort((a, b) => far[a] - far[b]).slice(0, SWING.max), // prettier-ignore
+        come = near.filter((i) => !seats.includes(i));
+      seats.forEach((i, k) => {
+        if (near.includes(i)) return;
+        seats[k] = come.pop();
+        seat(k);
+      });
+    };
+  seats.forEach((_, k) => seat(k));
+  /** `since` = seconds since the bell last rang (any large number if never); `still` = the player asked for less motion; `eye` = where the player looks from */
+  const update = (time, since = 99, still = false, sway = 1, eye = null) => {
+    if (eye && lamps.length > SWING.max) reseat(eye);
     const kick = SWING.toll * Math.exp(-Math.max(0, since) * SWING.damp) * Math.min(1, since * 2.5);
-    lamps.forEach((l, i) => {
+    lamps.forEach((l) => {
       const a = sway * (still ? 0.25 : 1) * (SWING.rest * (1 + 0.5 * Math.sin(time * 0.23 + l.ph)) + kick),
         w = Math.sqrt(9.81 / Math.max(0.6, l.drop)) * 0.8,
         tx = a * Math.sin(time * w + l.ph),
@@ -429,10 +452,12 @@ export function makeSwing(map, list, field) {
       l.light.position.set(...l.p);
       l.power = l.out ? 0 : (l.light.userData.base ?? 110) * SWING.power * (0.95 + 0.05 * Math.sin(time * 13 + l.ph));
       l.color = [l.light.color.r, l.light.color.g, l.light.color.b];
-      U?.uSwP.value.set([...l.p, l.power], i * 4);
-      U?.uSwAxis.value.set(l.axis, i * 3);
       l.group.updateMatrix();
       l.at.copy(l.group.matrix).multiply(low.makeTranslation(0, l.body?.position.y ?? 0, 0)); // (a lamp on a longer rod hangs lower from its hook)
+    });
+    seats.forEach((i, k) => {
+      U?.uSwP.value.set([...lamps[i].p, lamps[i].power], k * 4);
+      U?.uSwAxis.value.set(lamps[i].axis, k * 3);
     });
     for (const { mesh, of, bulb } of parts) {
       of.forEach((i, k) => mesh.setMatrixAt(k, lamps[i].gone || (bulb && lamps[i].out) ? none : lamps[i].at));
@@ -442,11 +467,12 @@ export function makeSwing(map, list, field) {
   update(0, 99, false, 0); // it hangs straight until the first frame
   /** a crate that is gone throws no shadow under a lamp any more */
   const clear = (x, z) =>
-    lamps.forEach((l, i) =>
-      l.blocks.slice(0, SWING.blocks).forEach((b, k) => {
-        if (Math.hypot(b[0] - x, b[1] - z) < 0.05) U?.uSwBlock.value.fill(0, (i * SWING.blocks + k) * 4, (i * SWING.blocks + k + 1) * 4);
-      }),
-    );
+    lamps.forEach((l, i) => {
+      const left = l.blocks.filter((b) => Math.hypot(b[0] - x, b[1] - z) >= 0.05);
+      if (left.length === l.blocks.length) return;
+      l.blocks = left;
+      if (seats.includes(i)) seat(seats.indexOf(i));
+    });
   /** its bulb is shot out: the shade still swings, dark (decor.js) */
   const douse = (i) => {
     lamps[i].out = true;
@@ -459,5 +485,5 @@ export function makeSwing(map, list, field) {
       lamps[i].group.visible = false;
       douse(i);
     };
-  return { lamps, update, clear, douse, drop, gone, meshes: parts.map((p) => p.mesh) };
+  return { lamps, seats, update, clear, douse, drop, gone, meshes: parts.map((p) => p.mesh) };
 }
