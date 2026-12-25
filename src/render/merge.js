@@ -20,6 +20,7 @@ export function* mergeSteps(root, { disposeSources = true, cull = false } = {}) 
   for (const m of meshes) {
     yield;
     const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    if (!g.attributes.position?.count) continue; // nothing to draw, and nothing to break off: a piece without corners lies nowhere (tests/demolition.test.js)
     g.applyMatrix4(m.matrixWorld);
     for (const k of Object.keys(g.attributes))
       if (k !== 'position' && k !== 'normal' && k !== 'uv' && !(k === 'color' && m.material.vertexColors)) g.deleteAttribute(k);

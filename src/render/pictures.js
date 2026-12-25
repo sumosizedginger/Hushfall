@@ -416,7 +416,7 @@ const DRAW = {
           b = five ? [x + s * 3.7, y + h * 0.78 + j(2)] : [up + j(5), y + h + j(6)],
           q = five ? [0, t] : [t, 0],
           c = chance(seed + i, 7) < 0.3 ? 0x98a096 : 0xd4d6c8;
-        p.poly([[a[0] - q[0], a[1] - q[1]], [a[0] + q[0], a[1] - q[1]], [b[0] + q[0], b[1] + q[1]], [b[0] - q[0], b[1] + q[1]]], c); // prettier-ignore
+        p.poly([[a[0] - q[0], a[1] - q[1]], [a[0] + q[0], a[1] + q[1]], [b[0] + q[0], b[1] + q[1]], [b[0] - q[0], b[1] - q[1]]], c); // prettier-ignore
       }
     };
     p.same(() => {

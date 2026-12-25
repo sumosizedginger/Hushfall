@@ -82,6 +82,7 @@ Numbers below were read from the evidence files at the commit named in `validati
 | `tests/fists.test.js` | both finished levels crossed with bare hands; every wall a shot opens, a fist opens | whether that is any fun |
 | `tests/topple.test.js`, `tests/falls.test.js` | rows that go over, casks that roll, bones and lamps that fall: on whom, when, and in a save | how it sounds |
 | `tests/late-shaders.test.js` | a robot plays each finished level through the real view and no new kind of material appears after loading | the driver's own time: `probe-hitch.mjs` |
+| `tests/demolition.test.js` | everything that can break, broken, on every level with `smash: true`, in the real frame loop; every shape a painter hands over has something in it; every hanging lamp comes down when it is shot | how it looks |
 | `tests/smash.test.js` | props, boats, decor, panes, the falling wall, supplies and bullet holes | speed when much breaks at once |
 | `tests/bugreport.test.js`, `tests/owner-reports-1222.test.js` | the F9 report and its inbox; the owner's first reports stay fixed | |
 | `node tools/dev/difficulty-ratio.mjs` | how hard Normal and Hard are against Easy, for a robot that dodges | how hard they are for a person: read the owner's `-play` records in `D:\Doom_bugs` |

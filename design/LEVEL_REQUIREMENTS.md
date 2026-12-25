@@ -37,7 +37,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | 14 | It can be finished with fists | an empty gun is not the end | `fists` |
 | 15 | Nobody is stuck, tangled or trapped | half way through the floor of the boat | `traps` (the whole game at once), `waiting-pods` (the whole game at once) |
 | | **The place** | | |
-| 16 | Everything breaks, falls or opens, except what holds the place up | "any prop should break"; walls stay solid | the map itself, `bare-walls`, `fair-shot` |
+| 16 | Everything breaks, falls or opens, except what holds the place up | "any prop should break"; walls stay solid | the map itself, `bare-walls`, `fair-shot`, `demolition` (breaks all of it) |
 | 17 | Three marked crates or more, in two places or more; they always give, nothing else does | "I shot a lot of different barrels and boxes, only a few dropped any items" | the map itself |
 | 18 | A window is a hole, for eyes, shots and Gaunts, both ways | "Like a window." "BOTH WAYS!" *(toy)* | the map itself |
 | 19 | Every roof is whole, and nothing is drawn across an open way | "Roof, part of a wall missing. Roof missing." | `roofs`, `bare-walls` |
