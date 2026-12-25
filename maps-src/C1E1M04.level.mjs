@@ -290,7 +290,7 @@ const MAP = {
 MAP.entities = [...(MAP.entities ?? []), ...X];
 MAP.decals = [
   { kind: 'damp', at: [22, 20], size: 1.6 },
-  { kind: 'soot', at: [7, 14], wall: 'north', y: 1.4, size: 1.8 },
+  { kind: 'soot', at: [6, 14], wall: 'north', y: 1.4, size: 1.8 },
   { kind: 'scrape', at: [36, 9], size: 1.2 },
 ];
 // ammunition comes from the dead (src/engine/drops.js); marked crates always hold some
