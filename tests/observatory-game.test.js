@@ -211,7 +211,7 @@ test('no wall: the title is the first screen, and it says plainly that data is s
   const main = fs.readFileSync('src/game/main.js', 'utf8'),
     html = fs.readFileSync('index.html', 'utf8'),
     title = html.slice(html.indexOf('id="screen-title"'), html.indexOf('id="testers-box"'));
-  assert.match(main, /resize\(\);\nui\.show\('title'/);
+  assert.match(main, /resize\(\);\r?\nui\.show\('title'/);
   assert.doesNotMatch(main + html, /hasAgreed|needsAsk|do not agree/);
   assert.ok(title.indexOf('id="btn-hard"') < title.indexOf('id="small-print"') && title.indexOf('id="small-print"') < title.indexOf('id="btn-record-title"'));
   assert.match(smallPrint(true, true), /accept the terms.*sends anonymous play data/);

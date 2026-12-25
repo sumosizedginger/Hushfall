@@ -123,7 +123,7 @@ prop('pump', 28, 20);
 man('tollbearer', 27, 19, { job: 'haul', facing: 'east' });
 man('tollbearer', 27, 21, { job: 'haul', facing: 'east' });
 man('tollbearer', 29, 21, { job: 'haul', facing: 'east' });
-for (const [k, x, z, n] of [['tollbearer', 26, 14], ['tollbearer', 26, 25], ['gaunt', 30, 27, 2], ['tollbearer', 33, 13, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+for (const [k, x, z, n] of [['tollbearer', 26, 14], ['tollbearer', 26, 25], ['gaunt', 30, 27, 2], ['gaunt', 33, 13, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
 // the great cellar
 for (const [k, x, z, n] of [
   ['tollbearer', 34, 18],
@@ -180,7 +180,7 @@ for (const [k, x, z, n] of [
   ['tollbearer', 31, 15, 2],
   ['bellhand', 44, 15],
   ['bellhand', 32, 25],
-  ['tollbearer', 39, 25, 2],
+  ['gaunt', 39, 25, 2],
   ['tollbearer', 35, 18, 2],
   ['gaunt', 32, 19, 2],
   ['tollbearer', 43, 22, 2],
@@ -238,8 +238,8 @@ const MAP = {
   bones: [{ id: 'wheel', at: [21.4, 13.2, 41], long: 1.6, look: 'wheel' }],
   windows: [
     // the walk looks down on the cellar; the office looks out on it, level
-    ...[45, 48].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.5, y: [6.5, 8.4] })),
-    ...[33, 40].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.4, y: [4.6, 6.6] })),
+    ...[45, 48].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.5, y: [6.5, 8.4], bare: true })),
+    ...[33, 40].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.4, y: [4.6, 6.6], bare: true })),
   ],
   ceilingHeight: 4,
   par: { time: 660 },
@@ -290,7 +290,7 @@ const MAP = {
 MAP.entities = [...(MAP.entities ?? []), ...X];
 MAP.decals = [
   { kind: 'damp', at: [22, 20], size: 1.6 },
-  { kind: 'soot', at: [6, 14], wall: 'north', y: 1.4, size: 1.8 },
+  { kind: 'soot', at: [7, 14], wall: 'north', y: 1.4, size: 1.8 },
   { kind: 'scrape', at: [36, 9], size: 1.2 },
 ];
 // ammunition comes from the dead (src/engine/drops.js); marked crates always hold some

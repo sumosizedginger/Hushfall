@@ -7,6 +7,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { cellSolid } from '../src/engine/simcore.js';
 import { windowsOf } from '../src/render/quayworks.js';
 import { LIP, baysOf, gapAt, inPane } from '../src/engine/panes.js';
+import { glassBetween, meets } from '../src/engine/glass.js';
 import * as THREE from 'three';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { texProxy } from './stubs.js';
@@ -22,7 +23,10 @@ test('the windows the rules know are the windows that are drawn', () => {
   for (const f of fs.readdirSync('maps')) {
     const m = loadMapFile('maps/' + f),
       drawn = windowsOf(m).filter((w) => open(m, w));
-    assert.equal(m.panes?.size ?? 0, drawn.length, f);
+    // (a bare one is a hole and nothing else: there is no glass to draw, and none to break)
+    const bare = [...(m.panes?.values() ?? [])].filter((q) => q.bare);
+    assert.equal((m.panes?.size ?? 0) - bare.length, drawn.length, f);
+    for (const q of bare) assert.ok(!drawn.some((w) => w.cell.join() === q.at.join()), `${f} ${q.at}: bare, and drawn with glass`);
     for (const w of drawn) {
       const q = m.panes.get(w.cell[1] * m.w + w.cell[0]);
       assert.ok(Math.abs(q.y[0] - (w.p[1] - w.h / 2)) < 0.01 && Math.abs(q.y[1] - (w.p[1] + w.h / 2)) < 0.01 && q.w === w.w, `${f} ${w.cell}`);
@@ -113,4 +117,27 @@ test('the glass is a hand deep in the wall, and what is drawn round it is what s
       }
     }
   }
+});
+
+test('a hole that never had glass: nothing breaks in it, and what is behind it is seen at once (level 4, the office over the cellar)', () => {
+  const m = loadMapFile('maps/C1E1M04.json'),
+    q = [...m.panes.values()].find((o) => o.at[0] === 33),
+    S = m.cell,
+    [x, z] = [(q.at[0] + 0.5) * S, (q.at[1] - 0.6) * S],
+    look = (bare) => {
+      const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
+        was = q.bare;
+      q.bare = bare;
+      try {
+        Object.assign(w.player, { x, z });
+        const shut = glassBetween(w, x, (q.at[1] + 1.8) * S);
+        for (let d = 0; d < 4; d += 0.1) meets(w, x, (q.y[0] + q.y[1]) / 2, z + d); // a shot out through it
+        return [shut, !!w.broken];
+      } finally {
+        q.bare = was;
+      }
+    };
+  assert.equal(q.bare, true);
+  assert.deepEqual(look(false), [true, true], 'with glass in it: shut, and a shot breaks it (or this test sees nothing)');
+  assert.deepEqual(look(true), [false, false]);
 });

@@ -26,7 +26,7 @@ One long night in Port Marrow. The player begins as a harbour pilot on an empty 
 
 **M03 Fishmarket Rows (REBUILT 2026-12-24 from `design/LEVEL_3_DESIGN.md`; the rest of this paragraph is the old one) — dense stalls, flanking, sightlines.** New: switches (roll-down shutters open flank lanes), Bellhand packs, gutter water that slows. Sunken market floor with stalls in rows; the town was herded here. Palette: awnings, wet stone, night lanterns.
 
-**M04 The Drowned Chandlery — flooded cellars, water hazard, secret exit.** New: wading water, toxic residue pools ("alien residue in the water table"), low ceilings, darkness. Timber siding, drips, a teal glow where the residue seeps. The secret exit is a hidden panel behind rope-stacks (to S01).
+**M04 The Drowned Chandlery is another level since 2026-12-24: `design/LEVEL_4_DESIGN.md`. What stood here before:** **M04 The Drowned Chandlery — flooded cellars, water hazard, secret exit.** New: wading water, toxic residue pools ("alien residue in the water table"), low ceilings, darkness. Timber siding, drips, a teal glow where the residue seeps. The secret exit is a hidden panel behind rope-stacks (to S01).
 
 **M05 Lamplighter Hill — vertical switchbacks, ranged pressure from above.** New: real stairs and ledges, a funicular lift you call with a switch, Sexton (resurrects the fallen), lamps that survivors light as you pass. Bellhands on terraces above; drop-downs as shortcuts and traps.
 

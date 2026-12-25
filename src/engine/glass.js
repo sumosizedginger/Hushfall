@@ -28,7 +28,7 @@ export function blastPanes(w, x, z, r) {
   for (const [cell, q] of w.map.panes ?? []) {
     const gx = (q.at[0] + 0.5 - q.n[0] / 2) * S,
       gz = (q.at[1] + 0.5 - q.n[1] / 2) * S;
-    if (Math.hypot(gx - x, gz - z) < r && hasLOS(w, x, z, gx, gz)) breakPane(w, cell);
+    if (!q.bare && Math.hypot(gx - x, gz - z) < r && hasLOS(w, x, z, gx, gz)) breakPane(w, cell);
   }
 }
 /** is whole glass between the player and (x, z)? */
@@ -46,7 +46,7 @@ export function glassBetween(w, x, z) {
       qz = p.z + (z - p.z) * t;
     if (!cellSolid(w, Math.floor(qx / map.cell), Math.floor(qz / map.cell))) continue;
     const c = windowAt(map, qx, a + (b - a) * t, qz);
-    if (c != null && !w.broken?.[c]) return true;
+    if (c != null && !w.broken?.[c] && !map.panes.get(c).bare) return true;
   }
   return false;
 }

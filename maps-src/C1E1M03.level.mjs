@@ -174,6 +174,7 @@ for (const [x, z0, z1] of [[21, 39, 44], [18, 38, 42], [15, 40, 44]]) for (let z
 for (const [x, z, n] of [[20, 41, 2], [17, 41, 2], [14, 40, 1]]) pod('gaunt', x, z, n); // prettier-ignore
 man('gaunt', 24, 42, { job: 'scrub' });
 pick('key_brass', 13, 43);
+pick('armor_vest', 14, 42); // beside it: ten pods open for that key, and two of them shoot at the door out
 pick('health_large', 24, 39);
 pick('health_small', 20, 35);
 pick('health_large', 48, 26); // on the step in front of the hall: the biggest fight of the level is behind that door
@@ -199,7 +200,6 @@ prop('lamp', 51, 24, { tint: 'warm' }); // the scales
 for (const [x, z] of [[19, 39], [16, 43]]) prop('lamp', x, z, { tint: 'warm' }); // (between the racks: it is a smokehouse, not a hive)
 for (const [x, z] of [[28, 13], [16, 36], [45, 35], [54, 31], [36, 43], [40, 31]]) prop('crate', x, z, { supply: true }); // prettier-ignore
 pick('health_large', 39, 32);
-pick('armor_vest', 41, 32);
 X.push({ type: 'exit', dest: 'next', at: [69, 24] });
 X.push({
   type: 'switch',

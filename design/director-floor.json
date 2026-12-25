@@ -78,11 +78,11 @@
   },
   "C1E1M04": {
    "density": 60,
-   "rangedShare": 33,
+   "rangedShare": 26,
    "ambushes": 5,
    "kinds": 4,
    "loops": 2,
-   "topShare": 36,
+   "topShare": 39,
    "symmetry": 0.59,
    "walk": 1095
   },

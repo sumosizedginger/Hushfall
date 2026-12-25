@@ -1,6 +1,7 @@
 // A WINDOW IS A HOLE FOR A SHOT (the owner, 2026-12-23: "like a window, both ways"). A wall cell with a window in it is still a wall for bodies, but eyes
 // (simcore.js `hasLOS`) and shots, the player's and the creatures', go through its opening from both sides; vault.js says who dives through it. A map lists the windows with a place on both sides:
-// { at: [cx, cz], n: [nx, nz] (into the room), w (metres), y: [low, high] }; tests/panes.test.js holds the list to the windows that are drawn.
+// { at: [cx, cz], n: [nx, nz] (into the room), w (metres), y: [low, high], bare (it never had glass) };
+// tests/panes.test.js holds the list to the windows that are drawn.
 // "DEEPEST WINDOWS EVER! ... not a tunnel but a hole" (the owner, 2026-12-24). A wall is a cell thick, two metres, and cannot be thinner for bodies. So its masonry is
 // cut away on the room's side, as the walls of forts are: at the outer face the hole is a hand deep and holds the glass, and from there it opens to the sides, up
 // and a little down, into the wall cells beside it. `gapAt` is the one place that knows that shape: shots and eyes ask it, and levelmesh.js draws it.
@@ -32,7 +33,7 @@ export function atGlass(map, x, y, z) {
       baysOf(map)
         .get(q.at[1] * map.w + q.at[0])
         .find((o) => o.q === q);
-  return !!b && (x - b.x) * b.n[0] + (z - b.z) * b.n[1] < LIP + 0.3;
+  return !!b && !q.bare && (x - b.x) * b.n[0] + (z - b.z) * b.n[1] < LIP + 0.3;
 }
 /** the hole `d` metres in from the outer face: [from, to] along the wall and [low, high] */
 export function gapAt(b, d) {

@@ -86,7 +86,7 @@ Blue-black and gold. Dark is not black: the water carries a cold glimmer everywh
 
 **Whose shoes are those?** On the steps down into the pool stand pairs of shoes, side by side, and candles float on bits of board. Somebody came down here to be taken, and took their shoes off first. Nobody says a word about it.
 
-**The robot** (six runs each): Easy takes 39 to 83 damage and always gets out; Normal 64 to 100, always out; on Hard two of six die where the passage meets the cistern.
+**The robot** (twelve runs each, dodging): 45 damage on Easy, 66 on Normal, 94 on Hard, which is 1 / 1.5 / 2.1; one of twelve dies, on Hard. A robot that stands still and shoots takes 87 / 110 / 105 and dies 0 / 3 / 7 times. The first version had too many Bellhands across the cellar: Easy was as dangerous as Hard to anybody who stood still, so four of them became walkers.
 
 **What the level taught the engine** (true on every finished level now): a creature that stands as high as you does not run, circle, leap or hop back over an edge. A Gaunt climbed the whole stair round the pool, saw you across it, ran straight at you and fell in again, for ever. And lamps on wires of different length hang from their own wire.
 

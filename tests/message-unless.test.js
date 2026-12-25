@@ -113,9 +113,35 @@ const shipped = fs
     return map.messages.filter((m) => m.unless != null).map((m) => ({ id, map, m }));
   });
 
+/** the other way round (`not:did:plug`): it holds from the start, and stops the message until the thing is done */
+const after = (m) => m.unless.startsWith?.('not:did:');
+/** the thing is done: the switch is thrown */
+const done = (w, m) => ((w.switchState[m.unless.slice(8)].used = true), w);
+
+test('a message that waits for something done is not said before, and is said after', () => {
+  const some = shipped.filter((s) => after(s.m));
+  assert.ok(some.length >= 1);
+  for (const { id, map, m } of some)
+    for (const yes of [false, true]) {
+      const said = standNear(createWorld(map, { seed: 1, difficulty: 'normal' }), m)
+        .slice(0, 40)
+        .some((at) => {
+          const w = createWorld(map, { seed: 1, difficulty: 'normal' });
+          Object.assign(w.player, { x: at.x, z: at.z });
+          if (yes) done(w, m);
+          for (let i = 0; i < 40; i++) {
+            step(w, idle());
+            if (drainEvents(w).some((e) => e.type === 'message' && e.id === m.id)) return true;
+          }
+          return false;
+        });
+      assert.equal(said, yes, `${id}: ${m.id} ${yes ? 'after' : 'before'}`);
+    }
+});
+
 test('every shipped message with unless is said to a player who stands there at the start', () => {
   assert.ok(shipped.length >= 14, `${shipped.length} reminders carry unless`);
-  for (const { id, map, m } of shipped) {
+  for (const { id, map, m } of shipped.filter((s) => !after(s.m))) {
     const spots = standNear(createWorld(map, { seed: 1, difficulty: 'normal' }), m).slice(0, 40);
     let said = false; // a cell over a drop throws the player back: take the first cell the message can be heard from
     for (const at of spots) {

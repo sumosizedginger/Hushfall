@@ -11,8 +11,9 @@ import path from 'node:path';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, cellSolid } from '../src/engine/world.js';
 import { cellFloor } from '../src/engine/terrain.js';
+import { waterNow } from '../src/engine/tide.js';
 import { distanceField, walkableCell } from '../src/engine/nav.js';
-import { PROPS, STEP, DOOR } from '../src/engine/defs.js';
+import { PROPS, STEP, DOOR, TIDE } from '../src/engine/defs.js';
 import { ROOT } from './helpers.js';
 
 // ---- the OLD implementation, kept as the reference
@@ -51,6 +52,11 @@ function refWalkable(w, cx, cz) {
   const k = m.kind(cx, cz);
   if (k === 'wall' || k === 'water' || k === 'void') return false;
   if (cellSolid(w, cx, cz) && !(k === 'door' && w.doors.find((d) => d.cx === cx && d.cz === cz)?.breath)) return false;
+  // deep water is a wall for whoever walks, until the plug is pulled (written out again here, as the rest of this file is)
+  const t = m.tide,
+    r = t?.rect;
+  if (t?.plug && (!r || (cx >= r[0] && cx <= r[2] && cz >= r[1] && cz <= r[3])) && (k === 'floor' || k === 'outdoor'))
+    if (Math.round(waterNow(w) * 4) / 4 - cellFloor(w, cx, cz) > TIDE.deep) return false;
   return !refBlocked(m).has(cx + ',' + cz);
 }
 function refField(w, tcx, tcz) {

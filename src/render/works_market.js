@@ -28,7 +28,8 @@ export const MARKET = {
   lampPower: 2.3,
   // (only in the baked picture: the embers under the racks of the smokehouse, and what the dial of the hall's own clock throws at the scales)
   glows: [
-    ...[[42.9, 79], [42.9, 83], [42.9, 87], [37, 77], [37, 81], [37, 85], [31, 81], [31, 85], [31, 89]].map(([x, z]) => ({ at: [x, 0.7, z], color: 0xff6a24, power: 60, reach: 9 })),
+    ...[[42.9, 79], [42.9, 83], [42.9, 87], [37, 77], [37, 81], [37, 85], [31, 81], [31, 85], [31, 89]]
+      .map(([x, z]) => ({ at: [x, 0.7, z], color: 0xff6a24, power: 60, reach: 9 })),
     { at: [122, 6.6, 48], color: 0xffd08a, power: 220, reach: 26 },
   ], // prettier-ignore
   heroes: [],
