@@ -77,7 +77,7 @@ A red strip along the sea, stars above it, violet stone. The only warm light is 
 - Five gunners on one square were a wall on Hard: a robot that stood still died there two times in three. Two of them are walkers now, and the winch yard has the gunners.
 
 ## Its numbers
-Damage to a robot that dodges, 24 runs each: **Easy 52, Normal 89, Hard 113**, that is 1 / 1.7 / 2.2 (the owner's rule: 1 / 1.5 / 2). One run in 72 was not finished, on Hard.
+Damage to a robot that dodges, 24 runs each: **Easy 57, Normal 82, Hard 113**, that is 1 / 1.4 / 2 (the owner's rule: 1 / 1.5 / 2). One run in 72 was not finished, on Hard.
 
 ## Where it is weakest, and what would prove it
 1. **Knocking them over the edge may win everything.** A robot cannot aim a mallet; only a play answers it.
