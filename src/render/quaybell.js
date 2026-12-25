@@ -26,6 +26,58 @@ export function bellSwing(s, time, lean = null) {
 
 const keep = (m) => ((m.userData.keep = true), m);
 
+/**
+ * From underneath it is not cast at all (level 4 is the one place where somebody stands there; design/THE_LAST_BELL.md): nine petals grow from the inside of the
+ * bronze, their tips turned in at the lip, and in front of the light they hold hangs the clapper. It is drawn on
+ * the light where that faces you: so it faces you wherever you stand
+ */
+function mouth(atlasTex) {
+  const petal = (n, at) => {
+    const c = [
+        [1.5, -0.95],
+        [1.45, -1.7],
+        [1.5, -2.8],
+        [1.86, -3.8],
+        [2.34, -4.62],
+        [2.3, -5.05],
+        [1.98, -5.3],
+      ].map(([x, y]) => new THREE.Vector2(x, y)),
+      g = new THREE.LatheGeometry(c, 6, at, (Math.PI * 2) / n - 0.13),
+      p = g.attributes.position;
+    // a leaf, not a strip: narrow where it grows and at its tip, a fold down its middle
+    for (let i = 0; i < p.count; i++) {
+      const j = i % c.length,
+        side = Math.floor(i / c.length) / 6 - 0.5,
+        a = at + ((Math.PI * 2) / n - 0.13) * (0.5 + side * [0.5, 0.8, 1, 1, 0.92, 0.6, 0.12][j]),
+        r = Math.hypot(p.getX(i), p.getZ(i)) - 0.12 * (1 - 4 * side * side);
+      p.setX(i, Math.sin(a) * r);
+      p.setZ(i, Math.cos(a) * r);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
+  const petals = new THREE.Group(),
+    skin = new THREE.MeshLambertMaterial({ map: atlasTex, color: 0x8a4a9c, emissive: 0x140a1c, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) petals.add(keep(new THREE.Mesh(atlas(petal(9, (i / 9) * Math.PI * 2), 6), skin)));
+  const eye = new THREE.ShaderMaterial({
+    vertexShader:
+      'varying vec3 vN, vE;\nvoid main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vE = -p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: `varying vec3 vN, vE;
+void main() {
+  vec3 n = normalize(vN), e = normalize(vE);
+  vec3 s = normalize(cross(e, vec3(0.0, 1.0, 0.001)));
+  float x = dot(n, s), y = dot(n, cross(s, e)), r = length(vec2(x, y));
+  float rays = 0.5 + 0.5 * sin(atan(y, x) * 23.0 + 3.0 * sin(r * 9.0));
+  vec3 c = mix(vec3(0.62, 1.0, 0.86), vec3(0.05, 0.62, 0.5), smoothstep(0.25, 0.95, r)) * (0.82 + 0.3 * rays * smoothstep(0.2, 0.5, r));
+  // the clapper: a dark ball in front of its own light, an edge of light round it, and one small reflection
+  float ball = smoothstep(0.4, 0.37, r + 0.012 * sin(atan(y, x) * 11.0)), spark = smoothstep(0.075, 0.05, length(vec2(x + 0.13, y - 0.15)));
+  c += 0.35 * smoothstep(0.5, 0.41, r);
+  gl_FragColor = vec4(mix(c, vec3(0.012, 0.03, 0.035) + spark * vec3(0.3, 0.55, 0.5), ball), 1.0);
+}`,
+  });
+  return { petals, eye };
+}
+
 /** `bare`: the bell and nothing round it (level 4 looks up at it through a hole, and has built its own shaft) */
 export function makeQuayTower(stoneTex, atlasTex, bare = false) {
   const g = new THREE.Group(),
@@ -72,6 +124,12 @@ export function makeQuayTower(stoneTex, atlasTex, bare = false) {
   const lamp = keep(new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), new THREE.MeshBasicMaterial({ color: 0x3fffe0, fog: false })));
   lamp.position.y = -4.7;
   pivot.add(lamp);
+  if (bare) {
+    const m = mouth(atlasTex);
+    lamp.geometry = new THREE.SphereGeometry(1.25, 28, 20);
+    lamp.material = m.eye;
+    pivot.add(m.petals);
+  }
   const iron = new THREE.MeshLambertMaterial({ color: 0x1c1a20 });
   for (const [r, h, y] of [
     [0.13, 4.4, -2.4],

@@ -76,6 +76,35 @@ const WAVE = [
 ];
 const ACROSS = 24;
 
+/** the back of the clock, z behind the dial: an open movement, wheels that drive each other round one great one, and lamplight through the holes of its plate */
+function movement(k, r) {
+  const z = -0.64,
+    wheel = (x, y, R, teeth, hex, d) => {
+      k.add('plain', new THREE.TorusGeometry(R * 0.86, R * 0.12, 5, 28), hex, [x, y, d], [0, 0, 0], [1, 1, 0.5]);
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * TAU;
+        k.box('plain', R * 0.09, R * 0.16, 0.07, hex, [x + Math.sin(a) * R, y + Math.cos(a) * R, d], [0, 0, -a]);
+      }
+      for (let i = 0; i < 4; i++) k.box('plain', R * 0.11, R * 1.7, 0.05, hex, [x, y, d], [0, 0, (i / 4) * Math.PI + R]);
+      k.add('plain', new THREE.CylinderGeometry(R * 0.2, R * 0.2, 0.2, 10), 0x5a4428, [x, y, d], [Math.PI / 2, 0, 0]);
+    };
+  k.add('plain', new THREE.CircleGeometry(r * 1.02, 36), 0x86602c, [0, 0, z - 0.005], [0, Math.PI, 0]);
+  k.add('plain', new THREE.TorusGeometry(r * 1.06, 0.13, 6, 36), 0xd8a040, [0, 0, z]);
+  for (let i = 0; i < 10; i++) {
+    const a = ((i + 0.5) / 10) * TAU;
+    k.add('glow', new THREE.CircleGeometry(r * 0.075, 12), 0xffc878, [Math.sin(a) * r * 0.88, Math.cos(a) * r * 0.88, z - 0.012], [0, Math.PI, 0]);
+  }
+  wheel(0, -0.08 * r, 0.44 * r, 26, 0xffcc66, z - 0.1);
+  wheel(0.5 * r, 0.32 * r, 0.24 * r, 15, 0xe09a40, z - 0.16);
+  wheel(-0.46 * r, 0.36 * r, 0.27 * r, 17, 0xd8c494, z - 0.16);
+  wheel(-0.34 * r, -0.56 * r, 0.2 * r, 13, 0xe09a40, z - 0.16);
+  // the drum its rope winds on, and the bar that holds the lot
+  k.add('plain', new THREE.CylinderGeometry(0.13 * r, 0.13 * r, 0.6, 14), 0xa87840, [0.42 * r, -0.46 * r, z - 0.3], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 6; i++) k.add('plain', new THREE.TorusGeometry(0.14 * r, 0.025, 5, 16), 0xc8a868, [0.42 * r, -0.46 * r, z - 0.1 - i * 0.075]);
+  k.box('plain', 1.9 * r, 0.12, 0.08, 0x70767e, [0, 0.36 * r, z - 0.3]);
+  for (const s of [-1, 1]) k.bar('plain', [s * 0.92 * r, 0.36 * r, z - 0.3], [s * 0.92 * r, 0.36 * r, z], 0.06, 0x70767e);
+}
+
 export class MarketView {
   constructor(scene, map, { impacts, rnd }) {
     Object.assign(this, { map, impacts, rnd, Q: map.market });
@@ -359,6 +388,7 @@ export class MarketView {
     body.add('glow', new THREE.CircleGeometry(r, 40), 0xffdc98, [0, 0, 0]);
     for (const s of [-1, 1]) body.add('plain', new THREE.TorusGeometry(0.2, 0.06, 6, 12), 0x4a4e54, [s * 1.35, r * 0.98, -0.3], [0, Math.PI / 2, 0]);
     dialMarks(body, r);
+    movement(body, r);
     this.twin = new THREE.Group();
     this.back = this.works(r);
     this.back.g.position.z = 0.015;

@@ -157,8 +157,8 @@ test('a drop is the ordinary box of its type, lands off a hazard, is not an item
   assert.equal(w.player.ammo.rivet, 60);
   assert.equal(w.stats.items, items, 'a drop is not an item');
   assert.equal(w.stats.gained.rivet, 40);
-  // a hazard: the death cell is toxic residue (the Chandlery's pools): the box lies beside it
-  const m = shippedMap('C1E1M04'),
+  // a hazard: the death cell is toxic residue (the Foundry's): the box lies beside it
+  const m = shippedMap('C1E3M07'),
     W = createWorld(m, { seed: 1, carry: { hp: 1e6, armor: 0, ammo: {}, weapons: ['flare', 'rivet'] } });
   W.enemies.length = 0;
   W.pickups.length = 0;
@@ -166,7 +166,7 @@ test('a drop is the ordinary box of its type, lands off a hazard, is not an item
   W.drops = { rngState: 1, dry: 99, seen: {}, firedAt: {} };
   let cell = null;
   for (let z = 0; z < m.h && !cell; z++) for (let x = 0; x < m.w && !cell; x++) if (m.fxRows && m.fx(x, z) === 'x' && m.kind(x, z) === 'floor') cell = [x, z];
-  assert.ok(cell, 'the Chandlery has toxic residue');
+  assert.ok(cell, 'the Foundry has toxic residue');
   const e = kill(W, 'tollbearer', (cell[0] + 0.5) * m.cell, (cell[1] + 0.5) * m.cell),
     d = maybeDrop(W, e);
   assert.ok(d, 'dropped');

@@ -1,48 +1,66 @@
-// PT-015: the Chandlery's only secret (a resin panel in the vault's east wall) went unseen: the owner finished with 6 kills missing and "no sign of a
-// secret". Two causes were possible and the fix covers both: nothing outside the vault
-// pointed at its hatch (lanterns and a log entry now do), and the panel's own tell was a 5 cm hairline (see tests/render.test.js for its floor).
+// Every secret of the Drowned Chandlery can be found by somebody who looks (PT-015: the old one went unseen, "no sign of a secret"). The cupboard behind the counter has
+// soot over its boards and candles burning on both sides of them; the lighthouse stair opens by itself, with a lamp burning in it, on the way to the gate.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld, step, drainEvents } from '../src/engine/world.js';
+import * as THREE from 'three';
+import { createWorld, step } from '../src/engine/world.js';
+import { pullPlug } from '../src/engine/plug.js';
+import { buildWorks } from '../src/render/quayworks.js';
 import { shippedMap } from './helpers.js';
 
-const HATCH = [48, 31]; // the vault's hatch door, in the south wall of the chandler's office
 const idle = () => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false });
+const run = (w, s) => {
+  for (let i = 0; i < s * 60; i++) step(w, idle());
+};
+const quiet = (m) => {
+  const w = createWorld(m, { seed: 1, difficulty: 'easy' });
+  w.enemies.length = 0;
+  return w;
+};
 
-test('the Chandlery hatch is flanked by two lanterns, one on each side, in the room the player reaches it from', () => {
+test('the cupboard behind the counter: soot on its boards, and something burns on the floor on both sides of them', () => {
   const m = shippedMap('C1E1M04'),
-    lanterns = m.props.filter((p) => p.kind === 'lantern').map((p) => [Math.floor(p.at[0]), Math.floor(p.at[1])]);
-  for (const c of [
-    [HATCH[0] - 1, HATCH[1] - 1],
-    [HATCH[0] + 1, HATCH[1] - 1],
-  ])
-    assert.ok(
-      lanterns.some((l) => l[0] === c[0] && l[1] === c[1]),
-      'a lantern at ' + c,
-    );
-  assert.ok(m.doors.has(HATCH.join(',')), 'the hatch is a door');
+    { panel } = m.secrets.find((s) => s.id === 'cupboard');
+  assert.ok(
+    m.decals.some((d) => d.kind === 'soot' && Math.abs(d.at[0] - panel[0]) < 0.6 && Math.abs(d.at[1] - panel[1] - 1) < 0.6),
+    'soot at the panel',
+  );
+  const { still } = buildWorks(m, () => new THREE.Texture(), { fade: false }),
+    v = new THREE.Vector3(),
+    sides = new Set(),
+    floor = m.floor(panel[0], panel[1] + 1);
+  still.updateMatrixWorld(true);
+  still.traverse((o) => {
+    const p = o.isMesh && o.material.isMeshBasicMaterial ? o.geometry.attributes.position : null; // (what glows: flames)
+    for (let i = 0; p && i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      const dx = v.x / m.cell - panel[0] - 0.5;
+      if (v.y - floor < 1.2 && Math.abs(v.z / m.cell - panel[1] - 1) < 0.3 && Math.abs(dx) < 1.2) sides.add(Math.sign(dx));
+    }
+  });
+  assert.deepEqual([...sides].sort(), [-1, 1]);
 });
 
-test('standing at the hatch in the office the player gets the log entry that names the strongroom and what lies behind its east wall; it fires once', () => {
+test('the lighthouse stair stands open once the water is gone AND the iron key is taken, in either order; not for one of them: that would be a way past the key', () => {
   const m = shippedMap('C1E1M04'),
-    w = createWorld(m, { seed: 1 });
-  w.enemies.length = 0;
-  const msg = m.messages.find((x) => x.id === 'hatch');
-  assert.ok(msg, 'a message with the id hatch');
-  assert.ok(Math.hypot(msg.at[0] - HATCH[0], msg.at[1] - HATCH[1]) <= 2.5, 'at the hatch');
-  assert.match(msg.text, /hatch/i);
-  assert.match(msg.text, /east/i);
-  assert.ok(msg.text.length <= 180);
-  w.player.x = (msg.at[0] + 0.5) * m.cell;
-  w.player.z = (msg.at[1] + 0.5) * m.cell;
-  const seen = [];
-  for (let i = 0; i < 90; i++) {
-    step(w, idle());
-    seen.push(...drainEvents(w).filter((e) => e.type === 'message'));
-  }
-  assert.deepEqual(
-    seen.map((e) => e.id).filter((id) => id === 'hatch'),
-    ['hatch'],
-    'once',
+    { panel } = m.secrets.find((s) => s.id === 'lighthouse'),
+    door = (w) => Object.values(w.doors).find((d) => d.secretId === 'lighthouse'),
+    take = (w) => w.player.keys.push('iron');
+  assert.ok(
+    m.props.some((p) => p.kind === 'lamp' && Math.floor(p.x / m.cell) === panel[0] && p.z / m.cell < panel[1]),
+    'a lamp burns in it',
   );
+  for (const order of [
+    [pullPlug, take],
+    [take, pullPlug],
+  ]) {
+    const w = quiet(m);
+    w.pickups.length = 0;
+    order[0](w);
+    run(w, 20);
+    assert.ok(door(w).open < 0.01, 'half of it opens nothing');
+    order[1](w);
+    run(w, 20);
+    assert.ok(door(w).open > 0.99, 'open');
+  }
 });

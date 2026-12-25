@@ -342,6 +342,32 @@ export function validateMap(src) {
 }
 const MAX_CELLS = 160 * 160,
   MAX_SIDE = 400;
+/** when a message keeps quiet (`unless`) */
+function unlessChecks(src, msgIds, err) {
+  for (const [i, m] of (src.messages || []).entries()) {
+    // `unless` = one condition or a list (msg:<id> | key:<k> | dead:<group> | sector:<id>:<low|high> | lit:<receiver> | [not:]did:<switch> | lamp:on), the message is
+    // silent once any holds
+    if (m.unless == null) continue;
+    const tag = `message #${i} (${m.id})`;
+    for (const term of Array.isArray(m.unless) ? m.unless : [m.unless])
+      for (const q of Array.isArray(term) ? term : [term]) {
+        // a list item that is itself a list is an AND
+        if (typeof q !== 'string') {
+          err(`${tag}: unless must be a condition or a list of conditions`);
+          continue;
+        }
+        if (q.startsWith('msg:')) {
+          if (!msgIds.has(q.slice(4))) err(`${tag}: unless names an unknown message '${q}'`);
+        } else if (/^(key|dead|lit|sector):/.test(q) || q === 'lamp:on') {
+          /* the same forms a trigger accepts: checked by the trigger validator's rules at play time */
+        } else if (/^(not:)?did:/.test(q)) {
+          // a switch of the map has been thrown, or has not (the Chandlery: a line about a dry floor is said when the floor is dry)
+          const id = q.slice(q.indexOf('did:') + 4);
+          if (!(src.entities || []).some((e) => e.type === 'switch' && e.id === id)) err(`${tag}: unless names an unknown switch '${q}'`);
+        } else err(`${tag}: unless '${q}' must be msg:<id> | key:<k> | dead:<group> | sector:<id>:<low|high> | lit:<receiver> | [not:]did:<switch> | lamp:on`);
+      }
+  }
+}
 function validateMapChecks(src) {
   const errors = [];
   const err = (m) => errors.push(m);
@@ -563,25 +589,7 @@ function validateMapChecks(src) {
     // shown only when the remembered choice matches (or does not)
     if (m.choice != null && !/^[a-z0-9-]{1,24}(=|!=)[a-z0-9-]{1,24}$/.test(String(m.choice))) err(`${tag}: choice must be '<id>=<value>' or '<id>!=<value>'`);
   }
-  for (const [i, m] of (src.messages || []).entries()) {
-    // `unless` = one condition or a list (msg:<id> | key:<k> | dead:<group> | sector:<id>:<low|high> | lit:<receiver> | lamp:on), the message is
-    // silent once any holds
-    if (m.unless == null) continue;
-    const tag = `message #${i} (${m.id})`;
-    for (const term of Array.isArray(m.unless) ? m.unless : [m.unless])
-      for (const q of Array.isArray(term) ? term : [term]) {
-        // a list item that is itself a list is an AND
-        if (typeof q !== 'string') {
-          err(`${tag}: unless must be a condition or a list of conditions`);
-          continue;
-        }
-        if (q.startsWith('msg:')) {
-          if (!msgIds.has(q.slice(4))) err(`${tag}: unless names an unknown message '${q}'`);
-        } else if (/^(key|dead|lit|sector):/.test(q) || q === 'lamp:on') {
-          /* the same forms a trigger accepts: checked by the trigger validator's rules at play time */
-        } else err(`${tag}: unless '${q}' must be msg:<id> | key:<k> | dead:<group> | sector:<id>:<low|high> | lit:<receiver> | lamp:on`);
-      }
-  }
+  unlessChecks(src, msgIds, err);
   if (src.intro != null && (typeof src.intro.title !== 'string' || !Array.isArray(src.intro.lines))) err('intro needs a title and lines[]');
   for (const d of doors) if (d.key && !keyPickups.has(d.key)) err(`door ${d.at} needs '${d.key}' but no such key pickup exists`);
   for (const e of ents)

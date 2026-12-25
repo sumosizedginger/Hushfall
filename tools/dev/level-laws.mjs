@@ -302,6 +302,7 @@ const plural = (n, a) => `${n} ${a}${n === 1 ? '' : 's'}`,
   prizes = (c) => c.src.entities.filter((e) => e.type === 'pickup');
 /** what stays standing in a level where all but the walls breaks, and why */
 const STANDS = {
+  trunk: 'the root under the dome: thicker than a man, and it is the last level that brings it down',
   pillar: 'holds the roof up',
   bollard: 'an iron post sunk in the quay',
   lamppost: 'its head comes down and burns (fair-shot.test.js)',
@@ -551,11 +552,12 @@ export const LAWS = [
     check: (c) => {
       const s = c.sheet.signature;
       if (!s) return { seen: 0, faults: [] };
-      const else_ = ROAD.filter((id) => id !== c.id && read(`maps/${id}.json`)[s.field] !== undefined);
+      const of = (map) => s.field.split('.').reduce((o, k) => o?.[k], map), // ('tide.plug': the plug of a tide)
+        else_ = ROAD.filter((id) => id !== c.id && of(read(`maps/${id}.json`)) !== undefined);
       return {
         seen: 1,
         faults: [
-          ...(c.src[s.field] === undefined ? [`the map has no '${s.field}'`] : []),
+          ...(of(c.src) === undefined ? [`the map has no '${s.field}'`] : []),
           ...else_.map((id) => `${id} has it too: '${s.field}'`),
           ...(s.what?.length > 20 ? [] : ['the sheet does not say what it does']),
         ],
@@ -751,9 +753,11 @@ const painted = (map) =>
 /** the four nearest you can see within twenty-two metres (further off, across a harbour, a shot at them is a long shot and they are nobody's fight), out of their pods and after you; nobody else is there. Returns how many */
 function crowd(c, w) {
   const p = w.player,
+    { map } = c,
     seen = c.bodies
       .map((b) => ({ ...b, d: Math.hypot(b.x - p.x, b.z - p.z) }))
       .filter((b) => b.d > 3 && b.d < 22 && hasLOS(w, p.x, p.z, b.x, b.z))
+      .filter((b) => !map.tide?.plug || ENEMIES[b.kind].flying || !deepAt(w, Math.floor(b.x / map.cell), Math.floor(b.z / map.cell))) // (who is under the black water is nobody's yet)
       .sort((a, b) => a.d - b.d)
       .slice(0, 4);
   w.enemies.length = 0;
@@ -770,12 +774,15 @@ export function safeSpots(c, every = 3) {
   const { map } = c,
     S = map.cell,
     faults = [],
-    spots = [...c.reach].map((k) => k.split(',').map(Number)).filter((_, i) => i % every === 0);
+    places = [...c.reach].map((k) => k.split(',').map(Number)).filter((_, i) => i % every === 0),
+    // (a level whose water goes is two levels: every place is tried with the water in it and without)
+    spots = places.flatMap((q) => (map.tide?.plug ? [[...q, false], [...q, true]] : [[...q, false]])); // prettier-ignore
   let seen = 0;
-  for (const [cx, cz] of spots) {
+  for (const [cx, cz, dry] of spots) {
     const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
       p = w.player;
-    if (deepAt(w, cx, cz)) Object.assign(w, { plug: { at: 0 }, tick: Math.ceil(drainTime(map) / TICK) + 1 }); // whoever stands here has let the water out
+    if (!dry && deepAt(w, cx, cz)) continue;
+    if (dry) Object.assign(w, { plug: { at: 0 }, tick: Math.ceil(drainTime(map) / TICK) + 1 }); // whoever stands here has let the water out
     Object.assign(p, { x: (cx + 0.5) * S, z: (cz + 0.5) * S, y: map.floor(cx, cz), hp: 1e6 });
     for (const d of w.doors) if (!d.secret) Object.assign(d, { key: null, open: 1, target: 1, hold: -1e6 }); // whoever stands here has opened them
     const shown = crowd(c, w);
@@ -793,7 +800,9 @@ export function safeSpots(c, every = 3) {
       for (const e of w.enemies) if (e.state !== 'dead') near = Math.min(near, Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y));
     }
     if (w.status === 'playing' && !w.stats.damageTaken && near > 2.5 && target > 5)
-      faults.push(`${cx},${cz}: ${plural(shown, 'creature')} in sight, and in twenty seconds none came nearer than ${near.toFixed(0)} m or hit`);
+      faults.push(
+        `${cx},${cz}${dry ? ' (drained)' : ''}: ${plural(shown, 'creature')} in sight, and in twenty seconds none came nearer than ${near.toFixed(0)} m or hit`,
+      );
   }
   return { seen, faults };
 }

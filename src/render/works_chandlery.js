@@ -13,6 +13,12 @@ const domeY = (r) => DOME.y + DOME.rise * Math.sqrt(Math.max(0, 1 - (r / DOME.r)
 
 export const CHANDLERY = {
   roofs: [], // it is all under the town: nobody ever stands outside it and looks at a roof (roofs.test.js looks up from every cell instead)
+  lampPower: 2.2, // (how strong its lamps are, against those of other levels: nothing else lights a cellar)
+  // the candles on the water, for the baked light (tools/bake-light.mjs): the vaults are lit from below
+  glows: [
+    ...[55, 65, 75, 85, 96].flatMap((x) => [31, 41, 51].map((z) => ({ at: [x, 5, z], color: 0xffa850, power: 17 }))),
+    ...[118, 131].flatMap((x) => [34, 48].map((z) => ({ at: [x, 5.2, z], color: 0xffa850, power: 15 }))),
+  ],
   under: { eye: [125, 41, 4.6] }, // (the one hole to the sky: the eye of the dome, x, z, half its width)
   windows: [16, 19, 22, 25].map((z) => [[2, z], [1, 0], 'west', SHOP]),
   sun: { color: [0.5, 0.66, 1], power: 3, sky: [0.3, 0.4, 0.66], glow: 1.4 },
@@ -209,11 +215,28 @@ function cellar(still, k, tex) {
       k.box('plain', 4.36, 0.34, 4.36, STONE(1), [x, C.y - 0.17, z]);
       k.box('plain', 4.2, 0.2, 4.2, STONE(0.8), [x, C.y - 0.44, z]);
       for (const [w, d] of [[4.04, 4.04]]) k.box('plain', w, 0.5, d, (px, py) => (py > 0 ? [0.16, 0.2, 0.16] : [0.07, 0.11, 0.09]), [x, 3.24, z]); // prettier-ignore
-      k.box('plain', 4.06, 0.035, 4.06, 0xb8b49c, [x, 3.5, z]); // (the salt, where it stood longest)
+      k.box('plain', 4.06, 0.035, 4.06, 0xb8b49c, [x, 3.47, z]); // (the salt, where it stood longest)
     }
   // iron, from pillar to pillar
   for (const [z0, z1] of C.zs) for (const [a, b] of gaps(C.x, C.xs)) k.bar('plain', [a, C.y + 0.15, (z0 + z1) / 2], [b, C.y + 0.15, (z0 + z1) / 2], 0.07, IRON); // prettier-ignore
   for (const [x0, x1] of C.xs) k.bar('plain', [(x0 + x1) / 2, C.y + 0.15, 34], [(x0 + x1) / 2, C.y + 0.15, 48], 0.07, IRON);
+  // where a rod goes into the stone there is a plate over it, with four bolts
+  for (const [x0, x1] of C.xs)
+    for (const [z0, z1] of C.zs) {
+      const z = (z0 + z1) / 2,
+        x = (x0 + x1) / 2;
+      for (const s of [-1, 1]) {
+        k.box('plain', 0.07, 0.62, 0.62, 0x4a4038, [x + s * 2.2, C.y + 0.15, z]);
+        if (z1 < 50 || s < 0) k.box('plain', 0.62, 0.62, 0.07, 0x4a4038, [x, C.y + 0.15, z + (z1 < 50 ? s : -1) * 2.2]);
+      }
+    }
+  // the face of the loft over the water: a beam along its edge, the ends of its joists, posts down into the water, and the line where it stood
+  const face = 58;
+  k.box('wood', 44, 0.34, 0.2, wood(0.72), [78, 5.86, face - 0.1]);
+  for (let x = 57; x <= 99; x += 2) k.box('wood', 0.22, 0.24, 0.2, wood(0.5), [x, 5.56, face - 0.11]);
+  for (let x = 58; x <= 86; x += 4) k.box('wood', 0.34, 2.9, 0.2, wood(0.6 + 0.12 * chance(x, 2)), [x, 4.3, face - 0.1]);
+  k.box('plain', 32, 0.6, 0.05, (px, py) => (py > 0.1 ? [0.15, 0.19, 0.14] : [0.06, 0.1, 0.08]), [72, 3.3, face - 0.03]);
+  k.box('plain', 32, 0.04, 0.07, 0xb8b49c, [72, 3.62, face - 0.035]);
 }
 
 /** the stair: a vault that goes down with it, in four steps, each on a rib of stone */
@@ -241,8 +264,8 @@ function stair(still, k, tex) {
   for (const [i, y] of [9.95, 8.95, 7.95, 6.95, 6.35].entries()) {
     const x0 = 30 + i * 4;
     tunnel(x0, x0 + 4, 38, 46, y, 1.85);
-    arch(k, [x0 + 0.24, 38], [x0 + 0.24, 46], y - 0.06, 1.85, 0.5, 0.3, 11);
-    for (const z of [38.14, 45.86]) k.box('plain', 0.5, 0.3, 0.42, STONE(0.95), [x0 + 0.24, y - 0.2, z]);
+    arch(k, [x0 + 0.26, 38], [x0 + 0.26, 46], y - 0.06, 1.85, 0.5, 0.3, 11);
+    for (const z of [38.1, 45.9]) k.box('plain', 0.46, 0.3, 0.26, STONE(0.95), [x0 + 0.24, y - 0.2, z]);
     if (i < 4) {
       // the piece of wall between this one and the next, over the lower arch
       const p = new THREE.Shape();
@@ -260,12 +283,12 @@ function stair(still, k, tex) {
       still.add(m);
     }
   }
-  tunnel(102, 112, 38, 44, 7.4, 1.95); // and the passage to the cold light
-  for (const x of [102.24, 106, 109.8]) arch(k, [x, 38], [x, 44], 7.34, 1.95, 0.46, 0.26, 9);
+  tunnel(102, 109.99, 38, 44, 7.4, 1.95); // and the passage to the cold light (to the end of its walls: past them is the gallery)
+  for (const x of [102.24, 106, 109.76]) arch(k, [x, 38], [x, 44], 7.34, 1.95, 0.46, 0.26, 9);
 }
 
 /** the dome: bricks in rings, twelve ribs of stone up to the ring of the hole, the shaft over it with the night in its slits */
-function cistern(still, k, tex) {
+function cistern(still, k, tex, map) {
   const D = DOME,
     pos = [],
     uv = [],
@@ -296,6 +319,8 @@ function cistern(still, k, tex) {
   const ring = (r, tube, y, c, flat = 1) => k.add('plain', new THREE.TorusGeometry(r, tube, 6, 40), c, [D.x, y, D.z], [Math.PI / 2, 0, 0], [1, 1, flat]);
   ring(D.eye + 0.08, 0.34, domeY(D.eye) - 0.02, STONE(1.15));
   ring(D.eye + 0.02, 0.1, domeY(D.eye) - 0.4, 0x9a6a2a);
+  drum(still, k, tex);
+  coping(k, map);
   // the shaft: stone, ten slits, the sky behind them
   const top = 23,
     foot = domeY(D.eye) - 0.1;
@@ -311,6 +336,70 @@ function cistern(still, k, tex) {
   }
   ring(5, 0.3, foot + 2.2, STONE(0.9));
   k.bar('wood', [D.x - 5, 20, D.z], [D.x + 5, 20, D.z], 0.6, wood(0.5), 0.7); // what the bell hangs from
+}
+
+/**
+ * the wall is built of squares and the dome is round: a drum of brick stands between them, on a ledge of stone well over every head, and the ribs come down on it.
+ * Over the gate, the marks of the high waters
+ */
+function drum(still, k, tex) {
+  const D = DOME,
+    R = 13.8,
+    foot = 9.5,
+    top = domeY(R) + 0.1,
+    M = lam({ map: tex.brick, color: 0x98a0a4, side: THREE.DoubleSide }),
+    bricks = (g, u, v) => {
+      const q = g.attributes.uv;
+      for (let i = 0; i < q.count; i++) q.setXY(i, q.getX(i) * u, q.getY(i) * v);
+      return g;
+    };
+  const wall = new THREE.Mesh(bricks(new THREE.CylinderGeometry(R, R, top - foot, 60, 1, true), 43, (top - foot) / 2), M);
+  wall.position.set(D.x, (foot + top) / 2, D.z);
+  still.add(wall);
+  const N = 60;
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) / N) * Math.PI * 2,
+      at = (r, y) => [D.x + Math.sin(a) * r, y, D.z + Math.cos(a) * r];
+    k.box('plain', 1.43, 0.3, 2.5, STONE(0.86 + 0.2 * chance(i, 3)), at(R + 0.95, foot), [0, a, 0]);
+    k.box('plain', 1.5, 0.16, 0.5, STONE(0.7), at(R - 0.02, top - 0.12), [0, a, 0]);
+    if (i % 5 === 2) k.box('plain', 0.62, 1.1, 0.5, STONE(1.05), at(R - 0.05, foot + 0.6), [0, a, 0]); // (a rib stands on it)
+  }
+  // over the gate: a wall of its own, an arch in it, and a board with the marks of the high waters
+  const x = 137.96,
+    over = new THREE.Mesh(bricks(new THREE.PlaneGeometry(10, 6.4), 5, 3.2), M);
+  over.position.set(x, 8.2, D.z);
+  over.rotation.y = -Math.PI / 2;
+  still.add(over);
+  arch(k, [x - 0.06, 36.3], [x - 0.06, 45.7], 5.1, 2.3, 0.3, 0.42, 15);
+  k.box('plain', 0.24, 0.42, 10, STONE(1.05), [x - 0.08, 5.2, D.z]);
+  k.box('wood', 0.08, 3.1, 0.62, wood(1.1), [x - 0.1, 9, D.z]);
+  for (let i = 0; i < 12; i++) k.box('plain', 0.03, 0.035, i % 3 ? 0.2 : 0.42, 0x1c1612, [x - 0.16, 7.7 + i * 0.24, D.z - (i % 3 ? 0.2 : 0.09)]);
+  k.box('plain', 0.03, 0.09, 0.56, 0xb02a1c, [x - 0.17, 10.2, D.z]);
+}
+/** a stone along every edge of the pool that is walked on: worn, no two alike */
+function coping(k, map) {
+  const S = map.cell;
+  for (let z = 12; z <= 28; z++)
+    for (let x = 54; x <= 70; x++) {
+      if (map.kind(x, z) === 'wall') continue;
+      const y = map.floor(x, z);
+      if (y < 0.6) continue;
+      for (const [dx, dz] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        // prettier-ignore
+        if (map.kind(x + dx, z + dz) === 'wall' || map.floor(x + dx, z + dz) > y - 0.4) continue;
+        const gallery = y > 5;
+        k.box('plain', dx ? 0.42 : S * 0.985, gallery ? 0.24 : 0.14, dx ? S * 0.985 : 0.42, STONE((gallery ? 1.15 : 0.95) + 0.2 * chance(x + dx, z * 3 + dz)), [
+          (x + 0.5 + dx * 0.5) * S - dx * 0.05,
+          y - (gallery ? 0.08 : 0.03),
+          (z + 0.5 + dz * 0.5) * S - dz * 0.05,
+        ]);
+      }
+    }
 }
 
 /** what the water had covered: slime to the line it stood at, and on every step a pair of shoes, set down side by side, their toes to the water */
@@ -388,17 +477,17 @@ function stock(still, k, tex, map) {
     }
     for (let j = 0; j < 5; j++) dips(k, [x, y + 0.03, z - 0.64 + j * 0.32], 3.9, 13, 0.62, i * 31 + j * 7);
   }
-  // the big ones, for ships and churches, on the end of the counter, still lit
-  for (const [x, z, h] of [
-    [8.7, 30.7, 0.5],
-    [9.3, 31.2, 0.34],
-    [16.4, 30.8, 0.42],
-    [17.2, 31.3, 0.6],
-    [15.7, 31.2, 0.28],
+  // the big ones, for ships and churches. Somebody has stood them on the floor on both sides of the boards behind the counter, and lit them: that is where the cupboard is
+  for (const [x, h] of [
+    [11.5, 0.62],
+    [11.2, 0.36],
+    [14.5, 0.5],
+    [14.85, 0.7],
+    [14.72, 0.3],
   ]) {
-    // prettier-ignore
-    k.add('plain', new THREE.CylinderGeometry(0.075, 0.1, h, 8), wax(1.1), [x, 8.9 + h / 2, z]);
-    flame(k, [x, 8.93 + h, z], 2.2);
+    const z = 28.12;
+    k.add('plain', new THREE.CylinderGeometry(0.075, 0.1, h, 8), wax(1.1), [x, 8 + h / 2, z]);
+    flame(k, [x, 8.03 + h, z], 2.2);
   }
   still.add(candleWheel({ crate_wood_a: tex.crate }, 1.6, [21.4, 13.2 - 1.2, 41], 3.05));
   // the loft: the drum the goods came up on
@@ -431,7 +520,7 @@ export function chandleryPieces(W, map, still, T) {
     k = new Kit({ crate_wood_a: tex.crate });
   cellar(still, k, tex);
   stair(still, k, tex);
-  cistern(still, k, tex);
+  cistern(still, k, tex, map);
   drowned(still, k, map, tex);
   stock(still, k, tex, map);
   jib(k, map, W.plug);

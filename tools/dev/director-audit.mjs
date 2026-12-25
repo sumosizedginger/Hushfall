@@ -22,9 +22,14 @@ import { mapFeel } from './map-feel.mjs';
 import { roomGraph } from './roomgraph.mjs';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
 
-/** a bell that opens pods is the ambush of its level: once as you arrive, and once for each key or weapon you take (engine/podbell.js) */
+/**
+ * a bell that opens pods is the ambush of its level: once as you arrive, and once for each key or weapon you take (engine/podbell.js); and the pods that hang under
+ * deep water open when its plug is out (engine/plug.js)
+ */
 const bellRings = (map) =>
-  map.bell && mapPods(map).some((q) => q.hatch) ? 1 + map.entities.filter((e) => e.type === 'pickup' && /^(key|weapon)_/.test(e.kind)).length : 0;
+  map.bell && mapPods(map).some((q) => q.hatch)
+    ? 1 + (map.tide?.plug ? 1 : 0) + map.entities.filter((e) => e.type === 'pickup' && /^(key|weapon)_/.test(e.kind)).length
+    : 0;
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // ---- the rules (tunable; change them here, not in the callers)

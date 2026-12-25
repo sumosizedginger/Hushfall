@@ -83,3 +83,9 @@ test('map:new scaffolds source, views, a route stub and a brief from the manifes
     assert.equal(r.status, 2);
   });
 });
+
+test('a word of a level source that the compiler does not know is an error, never dropped in silence', async () => {
+  const { default: lv } = await import('../maps-src/C1E1M04.level.mjs');
+  assert.deepEqual(compile(lv).errors, []);
+  assert.match(compile({ ...lv, bonse: [{ id: 'wheel' }] }).errors.join(), /'bonse' is in the source and nothing reads it/);
+});

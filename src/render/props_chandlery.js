@@ -124,7 +124,7 @@ export function candleWheel(tex, r, at, up) {
         [x, z] = [Math.sin(a) * R, Math.cos(a) * R];
       k.add('plain', new THREE.CylinderGeometry(0.07, 0.045, 0.03, 6), 0x7a5a2c, [x, y + 0.02, z]);
       k.add('plain', new THREE.CylinderGeometry(0.026, 0.034, h, 6), wax(1.15), [x, y + 0.03 + h / 2, z]);
-      flame(k, [x, y + 0.055 + h, z], 1.5);
+      flame(k, [x, y + 0.055 + h, z], 2.3);
       // years of it, under the iron
       const L = 0.08 + 0.34 * chance(i, 7) ** 2;
       k.add('plain', new THREE.ConeGeometry(0.034, L, 5), wax(0.9), [x + 0.02, y - 0.04 - L / 2, z], [Math.PI, 0, 0]);

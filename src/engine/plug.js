@@ -23,7 +23,8 @@ export function swingHook(w, reach) {
   const dx = h[0] - p.x,
     dz = h[2] - p.z,
     d = Math.hypot(dx, dz);
-  if (d > reach + HOOK.r || (-DM.sin(p.yaw) * dx - DM.cos(p.yaw) * dz) / (d || 1) < 0.7) return false;
+  // (right under it there is no wrong way to face)
+  if (d > reach + HOOK.r || (d > HOOK.r && (-DM.sin(p.yaw) * dx - DM.cos(p.yaw) * dz) / d < 0.7)) return false;
   pullPlug(w);
   return true;
 }
@@ -48,12 +49,16 @@ export function updatePlug(w) {
   if (t === all) emit(w, 'plug_dry', { x: P.hook[0], y: P.hook[1], z: P.hook[2] });
 }
 
-/** the pump they work in the cellar: three strokes and a breath, for ever. { x, z, phase 0..4 (3 = the breath), works: somebody is at it } or null when it is gone */
+/**
+ * the pump they work in the cellar: three strokes and a breath, for as long as there is water.
+ * { x, z, phase 0..4 (3 = the breath), works: somebody is at it } or null when it is gone
+ */
 export function pumpAt(w) {
   const i = w.map.props.findIndex((q) => q.kind === 'pump');
   if (i < 0 || w.smash?.gone?.includes(i)) return null;
   const { x, z } = w.map.props[i],
-    works = w.enemies.some((e) => e.job === 'haul' && e.state === 'idle' && Math.hypot(e.x - x, e.z - z) < 5);
+    dry = !!w.plug && (w.tick - w.plug.at) * TICK > drainTime(w.map),
+    works = !dry && w.enemies.some((e) => e.job === 'haul' && e.state === 'idle' && Math.hypot(e.x - x, e.z - z) < 5);
   return { x, z, phase: w.time % 4, works };
 }
 

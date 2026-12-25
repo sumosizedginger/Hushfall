@@ -492,13 +492,23 @@ export function quayStall(tex, seed = 0) {
   return k.group();
 }
 
-/** a storm lantern on a chain, `drop` metres under the ceiling: { group, light }; the group's origin is the floor under it, the flame at 2.25 m */
-export function quayLantern(ceil = 3.6) {
+/**
+ * a storm lantern: { group, light }; the group's origin is the floor under it, the flame at 2.25 m. It hangs on a rod from the ceiling `ceil` metres up, or, where there is
+ * only sky (`crook`), from an iron crook that stands 85 cm off, on the side the group is turned to
+ */
+export function quayLantern(ceil = 3.6, crook = false) {
   const k = new Kit(),
     hook = new Kit(),
     y = 2.1;
-  hook.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], 0.018, IRON);
-  hook.add('plain', new THREE.CylinderGeometry(0.06, 0.1, 0.04, 8), IRON, [0, ceil - 0.02, 0]);
+  if (crook) {
+    // prettier-ignore
+    hook.tube('plain', [[0, 0, 0.85], [0, 1.5, 0.85], [0, 2.5, 0.84], [0, 2.86, 0.6], [0, 2.86, 0.24], [0, 2.7, 0.03], [0, 2.52, 0]], 0.028, IRON, 26, 6);
+    hook.add('plain', new THREE.CylinderGeometry(0.1, 0.16, 0.1, 8), IRON, [0, 0.05, 0.85]);
+    for (const t of [0.9, 1.7]) hook.add('plain', new THREE.TorusGeometry(0.04, 0.016, 5, 10), 0x8a6a34, [0, t, 0.85], [Math.PI / 2, 0, 0]);
+  } else {
+    hook.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], 0.018, IRON);
+    hook.add('plain', new THREE.CylinderGeometry(0.06, 0.1, 0.04, 8), IRON, [0, ceil - 0.02, 0]);
+  }
   k.add('plain', new THREE.TorusGeometry(0.1, 0.011, 4, 12, Math.PI), IRON, [0, y + 0.32, 0]);
   k.add('plain', new THREE.ConeGeometry(0.13, 0.1, 8), 0x7a2a1e, [0, y + 0.33, 0]);
   k.add('plain', new THREE.CylinderGeometry(0.1, 0.12, 0.09, 8), 0x7a2a1e, [0, y + 0.03, 0]);

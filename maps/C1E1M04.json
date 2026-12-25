@@ -206,7 +206,7 @@
    "radius": 2,
    "do": [
     {
-     "objective": "The gate is under the water. Its iron key: the office, over the north walk"
+     "objective": "The gate is at the bottom. Pull the red hook across the pool"
     }
    ]
   },
@@ -248,7 +248,7 @@
    ],
    "do": [
     {
-     "objective": "The water is going. Down the steps, to the gate"
+     "objective": "Iron key, and the water is gone. The gate is at the bottom of the cistern"
     }
    ]
   },
@@ -260,13 +260,16 @@
    ],
    "do": [
     {
-     "objective": "The water is going. The gate wants the iron key: the office, over the north walk"
+     "objective": "The water is going. The gate wants an iron key: the office, up the north walk"
     }
    ]
   },
   {
    "id": "aside",
-   "when": "after:pulled:13",
+   "when": [
+    "did:plug",
+    "key:iron"
+   ],
    "do": [
     {
      "open": [71, 17]
@@ -301,6 +304,13 @@
    "kind": "tollbearer",
    "at": [10, 22],
    "job": "scrub",
+   "facing": "east"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [10, 20],
+   "job": "count",
    "facing": "east"
   },
   {
@@ -399,6 +409,11 @@
    "at": [23, 21]
   },
   {
+   "type": "pickup",
+   "kind": "health_small",
+   "at": [22, 19]
+  },
+  {
    "type": "prop",
    "kind": "pump",
    "at": [28, 20]
@@ -447,7 +462,8 @@
    "type": "prop",
    "kind": "pod",
    "at": [33, 13],
-   "hatch": "bellhand"
+   "hatch": "tollbearer",
+   "n": 2
   },
   {
    "type": "prop",
@@ -517,9 +533,9 @@
   {
    "type": "enemy",
    "kind": "bellhand",
-   "at": [38, 26],
+   "at": [38, 27],
    "job": "count",
-   "facing": -1.745
+   "facing": -1.774
   },
   {
    "type": "prop",
@@ -559,9 +575,20 @@
    "at": [38, 20]
   },
   {
+   "type": "enemy",
+   "kind": "gill",
+   "at": [46, 18],
+   "facing": -1.523
+  },
+  {
    "type": "pickup",
    "kind": "health_large",
    "at": [50, 12]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [51, 21]
   },
   {
    "type": "enemy",
@@ -630,20 +657,14 @@
   {
    "type": "enemy",
    "kind": "gill",
-   "at": [64, 19],
-   "facing": -1.554
+   "at": [65, 18],
+   "facing": -1.538
   },
   {
    "type": "enemy",
    "kind": "gill",
-   "at": [62, 23],
-   "facing": -1.622
-  },
-  {
-   "type": "enemy",
-   "kind": "gill",
-   "at": [58, 23],
-   "facing": -1.626
+   "at": [63, 24],
+   "facing": -1.638
   },
   {
    "type": "prop",
@@ -678,9 +699,9 @@
   },
   {
    "type": "enemy",
-   "kind": "bellhand",
+   "kind": "tollbearer",
    "at": [47, 10],
-   "job": "count",
+   "job": "scrub",
    "facing": -1.342
   },
   {
@@ -718,7 +739,7 @@
   {
    "type": "pickup",
    "kind": "health_large",
-   "at": [32, 9]
+   "at": [36, 9]
   },
   {
    "type": "prop",
@@ -728,9 +749,17 @@
   },
   {
    "type": "prop",
+   "kind": "lamp",
+   "at": [40, 7],
+   "tint": "warm",
+   "wire": 1
+  },
+  {
+   "type": "prop",
    "kind": "pod",
    "at": [31, 15],
-   "hatch": "bellhand",
+   "hatch": "tollbearer",
+   "n": 2,
    "waits": "iron"
   },
   {
@@ -751,13 +780,6 @@
    "type": "prop",
    "kind": "pod",
    "at": [39, 25],
-   "hatch": "bellhand",
-   "waits": "iron"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [36, 14],
    "hatch": "tollbearer",
    "n": 2,
    "waits": "iron"
@@ -765,7 +787,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [40, 15],
+   "at": [35, 18],
    "hatch": "tollbearer",
    "n": 2,
    "waits": "iron"
@@ -773,7 +795,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [33, 17],
+   "at": [32, 19],
    "hatch": "gaunt",
    "n": 2,
    "waits": "iron"
@@ -797,34 +819,49 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [59, 21],
-   "hatch": "tollbearer",
-   "n": 2
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
    "at": [61, 23],
-   "hatch": "tollbearer"
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron"
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [64, 17],
+   "at": [65, 21],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [62, 18],
+   "hatch": "bellhand",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [59, 21],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [60, 17],
    "hatch": "gaunt",
    "n": 2
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [65, 20],
-   "hatch": "tollbearer",
-   "n": 2
+   "at": [64, 17],
+   "hatch": "bellhand"
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [60, 17],
+   "at": [63, 23],
    "hatch": "bellhand"
   },
   {
@@ -902,6 +939,19 @@
   {
    "type": "prop",
    "kind": "lamp",
+   "at": [60, 12],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [56, 30],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
    "at": [27, 23],
    "tint": "warm",
    "wire": 1.6
@@ -960,6 +1010,12 @@
    "type": "prop",
    "kind": "lamp",
    "at": [71, 13],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [70, 20],
    "tint": "warm"
   },
   {
@@ -1042,7 +1098,7 @@
   "title": "THE DROWNED CHANDLERY",
   "lines": [
    "The ebb has gone out of the harbour. It has not gone out of the cellars.",
-   "He sold every light on this quay. One of them is still burning down there."
+   "He sold every light on this quay. Tonight somebody has lit them all."
   ]
  },
  "outro": "Next: Lamplighter Hill. The survivors are signalling by lamp.",
@@ -1094,7 +1150,7 @@
    "at": [58, 14],
    "radius": 2.4,
    "speaker": "INES",
-   "text": "That's our bell up there. From underneath. The thing in the wall flinches when it rings."
+   "text": "That's our bell up there, from underneath. I've set my watch by it all my life and never once looked up inside."
   },
   {
    "id": "walk",
@@ -1102,6 +1158,14 @@
    "radius": 2.4,
    "speaker": "CHANDLER'S LOG",
    "text": "Office stair fell in. I drop down through the hatch and go out by the iron door, like a cask."
+  },
+  {
+   "id": "dry",
+   "at": [46, 9],
+   "radius": 2.2,
+   "unless": "not:did:plug",
+   "speaker": "INES",
+   "text": "The floor's showing down there. No water, no shortcut: the lamp takes them one at a time now."
   },
   {
    "id": "office",
@@ -1115,7 +1179,7 @@
    "at": [66, 21],
    "radius": 2.4,
    "speaker": "RESIN LOG",
-   "text": "It grows where the water is loud. It grows toward the tone. It has started to grow toward us."
+   "text": "Day 9. The root is fourteen metres down and still going. It leans toward the quay bell. We rang a hand bell beside it, and it leaned back."
   },
   {
    "id": "tunnel",
@@ -1136,7 +1200,7 @@
    "at": [6, 11],
    "radius": 1.6,
    "speaker": "INES",
-   "text": "A smuggler's cupboard behind the chandlery wall. He never came back for what he hid."
+   "text": "Two crates, no customs stamp, and his apron hung over them. The Customs Hall is forty metres from this wall."
   }
  ],
  "decals": [
@@ -1147,10 +1211,10 @@
   },
   {
    "kind": "soot",
-   "at": [9, 14],
+   "at": [6, 14],
    "wall": "north",
-   "y": 2,
-   "size": 2
+   "y": 1.4,
+   "size": 1.8
   },
   {
    "kind": "scrape",
@@ -1158,17 +1222,10 @@
    "size": 1.2
   }
  ],
- "growth": [
-  {
-   "at": [62, 13],
-   "r": 16,
-   "power": 1.2
-  }
- ],
  "tide": {
   "levels": [
    [0, 3.4],
-   [14, 0.3]
+   [11, 0.3]
   ],
   "rect": [
    24,
@@ -1207,8 +1264,7 @@
   "mechanics": [
    "switches",
    "heights",
-   "triggers",
-   "water"
+   "triggers"
   ],
   "skins": 5
  },
@@ -1248,6 +1304,18 @@
    "n": [0, 1],
    "w": 1.4,
    "y": [4.6, 6.6]
+  }
+ ],
+ "bones": [
+  {
+   "id": "wheel",
+   "at": [
+    21.4,
+    13.2,
+    41
+   ],
+   "long": 1.6,
+   "look": "wheel"
   }
  ],
  "drops": {

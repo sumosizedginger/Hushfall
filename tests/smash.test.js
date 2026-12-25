@@ -100,7 +100,7 @@ test('only on a map that says so, only what is wood, and nothing is written unti
   hurtProp(w, of('pillar'), 999, 'shot');
   hurtProp(w, of('lamppost'), 999, 'shot');
   assert.equal('smash' in w, false);
-  const other = createWorld(loadMapFile('maps/C1E1M04.json'), { seed: 1, difficulty: 'easy' }),
+  const other = createWorld(loadMapFile('maps/C1E3M06.json'), { seed: 1, difficulty: 'easy' }),
     crate = other.map.props.find((p) => SMASH[p.kind]);
   assert.ok(crate);
   assert.equal(hurtProp(other, crate, 999, 'shot'), false);
@@ -216,7 +216,7 @@ test('in the real level: a flare and a volley leave holes and wreckage in the vi
 test('a flare against a moored boat holes her; she sinks once, shots pass over her, and a save keeps her down', () => {
   const [a, b] = boatsOf(map);
   assert.equal(boatsOf(map).length, 2);
-  assert.equal(boatsOf(loadMapFile('maps/C1E1M04.json')).length, 0);
+  assert.equal(boatsOf(loadMapFile('maps/C1E3M02.json')).length, 0);
   const w = quiet();
   Object.assign(w.player, { x: a.x, z: 31, y: 0, yaw: 0, pitch: -0.2, weapon: 'flare', cooldown: 0, switchT: 0 });
   w.player.ammo.flare = 9;
@@ -299,7 +299,7 @@ test('what only the picture knows of breaks too: shelves, signs, lamps, the ship
   for (let i = 0; i < 900 && view.smash.flying.length; i++) view.smash.update(w, 1 / 60);
   assert.equal(view.smash.flying.length, 0, 'every piece comes to rest');
   // (a yes or no, not the thing itself: to print a whole level that differs takes a minute and two gigabytes)
-  const plain = loadMapFile('maps/C1E1M04.json');
+  const plain = loadMapFile('maps/C1E3M02.json');
   assert.ok(new GameView(stubRenderer(), texProxy(), plain, createWorld(plain, { seed: 1 })).decor === null, 'only on a level that says so');
 });
 test('a shot at a street lamp with only the sky behind it puts the lamp out', () => {

@@ -121,11 +121,7 @@ test('growth is deterministic, bounded, and absent when a map names none', () =>
   });
   assert.ok(meshes >= 1 && meshes <= 2, 'one or two draw calls: ' + meshes);
   assert.ok(verts < 160000, 'a bounded vertex count: ' + verts);
-  const choke = growthLobes(shippedMap('C1E1M04'));
-  assert.ok(
-    choke.some((l) => l.z < 31 * 2 && l.z > 25 * 2),
-    'the Chandlery growth has come through the hatch into the office',
-  );
+  // (through a door and not through a wall: the made-up plan above. The Chandlery's, which came through its hatch, went with the old map: its root is a model)
 });
 
 test('the growth list is validated: inside the grid, on a walkable cell, a sensible radius and power, and no more than the cap', () => {

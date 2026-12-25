@@ -77,14 +77,14 @@
    "walk": 1789
   },
   "C1E1M04": {
-   "density": 28,
-   "rangedShare": 20,
+   "density": 60,
+   "rangedShare": 33,
    "ambushes": 5,
-   "kinds": 3,
-   "loops": 0,
-   "topShare": 43,
-   "symmetry": 0.48,
-   "walk": 1555
+   "kinds": 4,
+   "loops": 2,
+   "topShare": 36,
+   "symmetry": 0.59,
+   "walk": 1095
   },
   "C1E1M05": {
    "density": 19,
@@ -1137,6 +1137,7 @@
  "lowered": {
   "C1E1M02": "PT-083 D3: the second level of the game was harder than the four after it on Normal; a shooter and a gaunt now stand only on Hard, one slow melee creature breaks the long walk; PT-105: its size may be 1419 cells and not 1310, because the owner asked for a room of ten pods before the end (Dispatch, 81 creatures in all, 57 for every thousand cells)",
   "C2M17": "PT-083 D3: the opener of Act C was the peak of its stretch on Normal; four creatures now stand only on Hard",
-  "C1E1M03": "PT-111: another level stands here since 2026-12-24 (design/LEVEL_3_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. It holds 85 creatures and not 40, most of them in pods. Its commonest kind is 44% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. It has three ways through, but they cross in one open market, which this count sees as one room without a loop"
+  "C1E1M03": "PT-111: another level stands here since 2026-12-24 (design/LEVEL_3_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. It holds 85 creatures and not 40, most of them in pods. Its commonest kind is 44% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. It has three ways through, but they cross in one open market, which this count sees as one room without a loop",
+  "C1E1M04": "PT-112: another level stands here since 2026-12-24 (design/LEVEL_4_DESIGN.md); the old numbers measured the map it replaced. Only one number got looser: its mirror overlap is 0.59 and not 0.48, because a round cistern and a vault on eight pillars are symmetrical by nature. The rest got tighter: 60 creatures for every thousand cells and not 28, four kinds and not three, two ways round and not none"
  }
 }

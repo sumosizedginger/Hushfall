@@ -189,9 +189,13 @@ man('marksman', 66, 17, { facing: 'west' });
 for (const [k, x, z] of [['bellhand', 59, 16], ['tollbearer', 57, 15], ['bellhand', 59, 32], ['tollbearer', 57, 33]]) man(k, x, z, { job: 'count' }); // prettier-ignore
 pick('key_iron', 63, 24);
 pick('health_large', 62, 24); // beside it on the block: taking the key opens six more, and there is nowhere to go until the hand falls
-for (const [x, z] of [[55, 24], [59, 19], [59, 29], [65, 30]]) prop('lamp', x, z, { tint: 'warm', wire: 5 }); // prettier-ignore
+for (const [x, z] of [[55, 24], [59, 19], [59, 29], [65, 30], [65, 18], [54, 18], [54, 30], [64, 24]]) prop('lamp', x, z, { tint: 'warm', wire: 5 }); // prettier-ignore
+// a night market: a lantern on a crook at the end of a row (the yaw is the way to the stall it leans on: 1 = east, -1 = west)
+for (const [x, z, s] of [[18, 17, 1], [25, 17, -1], [15, 20, -1], [20, 20, 1], [24, 20, 1], [18, 22, 1], [16, 28, -1], [21, 28, 1], [15, 31, 1], [23, 31, 1], [18, 34, -1]])
+  prop('lantern', x, z, { yaw: (s * Math.PI) / 2, tint: 'warm' }); // prettier-ignore
 prop('lamp', 23, 41, { tint: 'warm' });
 prop('lamp', 13, 41, { tint: 'warm' });
+prop('lamp', 51, 24, { tint: 'warm' }); // the scales
 for (const [x, z] of [[19, 39], [16, 43]]) prop('lamp', x, z, { tint: 'warm' }); // (between the racks: it is a smokehouse, not a hive)
 for (const [x, z] of [[28, 13], [16, 36], [45, 35], [54, 31], [36, 43], [40, 31]]) prop('crate', x, z, { supply: true }); // prettier-ignore
 pick('health_large', 39, 32);

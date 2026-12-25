@@ -92,9 +92,10 @@ function plugLid(r) {
   const k = new Kit(),
     bronze = (x, y, z) => {
       const a = Math.atan2(x, z),
-        d = Math.hypot(x, z) / r;
-      return new THREE.Color(d > 0.86 || (d > 0.3 && Math.cos(a * 8) > 0.82) ? 0xb07c38 : 0x5a5a3c)
-        .multiplyScalar(0.75 + 0.35 * chance(Math.round(x * 5), Math.round(z * 5)))
+        d = Math.hypot(x, z) / r,
+        wet = y < -0.12 ? 0.1 : 0.7; // (its underside has not been dry for a hundred years)
+      return new THREE.Color(d > 0.86 || (d > 0.3 && Math.cos(a * 8) > 0.82) ? 0x9a6a34 : 0x4a3a2c)
+        .multiplyScalar(wet * (0.75 + 0.35 * chance(Math.round(x * 5), Math.round(z * 5))))
         .toArray();
     };
   k.add('plain', new THREE.CylinderGeometry(r, r * 0.88, 0.3, 28, 1), bronze, [0, 0, 0]);
@@ -103,7 +104,7 @@ function plugLid(r) {
   for (let i = 0; i < 22; i++) {
     const a = (i / 22) * TAU,
       L = 0.3 + 0.7 * chance(i, 5);
-    k.box('plain', 0.07, L, 0.02, 0x274a34, [Math.sin(a) * r * 0.93, -0.1 - L / 2, Math.cos(a) * r * 0.93], [0.1, a, 0]);
+    k.box('plain', 0.07, L, 0.02, 0x0a120e, [Math.sin(a) * r * 0.93, -0.1 - L / 2, Math.cos(a) * r * 0.93], [0.1, a, 0]);
   }
   return k.group();
 }
@@ -120,16 +121,15 @@ const ROOT_HEAD = `uniform float uTime, uFlinch;\nattribute float aLong;\nvaryin
 /** the root: three arms wound round one another, thick as a man at the bottom. Light goes up in it, from the water to the bell. When the bell rings it draws itself in */
 function root(tex, paths) {
   const uniforms = { uTime: { value: 0 }, uFlinch: { value: 0 } },
-    mat = new THREE.MeshLambertMaterial({ map: tex ?? null, color: 0xffffff, vertexColors: true, emissive: 0x05080a }),
+    mat = new THREE.MeshLambertMaterial({ map: tex ?? null, color: 0x6a3f86, emissive: 0x07040c }),
     pos = [],
     uv = [],
     nor = [],
-    long = [],
-    skin = [];
+    long = [];
   for (const [n, { pts, r0, r1, wind }] of paths.entries()) {
     const c = new THREE.CatmullRomCurve3(pts.map(V)),
       seg = 60,
-      round = 8,
+      round = 12,
       F = c.computeFrenetFrames(seg, false),
       at = (i, j) => {
         const v = i / seg,
@@ -157,15 +157,10 @@ function root(tex, paths) {
           nor.push(d.x, d.y, d.z);
           uv.push(u * 2, v * 14);
           long.push(v * 26 + n * 0.7);
-          // dark in its furrows, raw where it is thick
-          const w = v * 9,
-            deep = 0.5 + 0.5 * Math.sin(u * TAU * 3 + v * 30),
-            k = 0.16 + 0.34 * deep * deep + 0.1 * Math.sin(w * 7 + n);
-          skin.push(k * 0.95, k * 0.5, k * 0.8);
         }
   }
   const g = new THREE.BufferGeometry();
-  const parts = { position: [pos, 3], normal: [nor, 3], uv: [uv, 2], aLong: [long, 1], color: [skin, 3] };
+  const parts = { position: [pos, 3], normal: [nor, 3], uv: [uv, 2], aLong: [long, 1] };
   for (const [name, [list, k]] of Object.entries(parts)) g.setAttribute(name, new THREE.Float32BufferAttribute(list, k));
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
@@ -176,10 +171,19 @@ function root(tex, paths) {
         `#include <begin_vertex>\nvLong = aLong;\ntransformed += objectNormal * (0.05 * sin(aLong * 1.3 - uTime * 1.6) - 0.2 * uFlinch * (0.6 + 0.4 * sin(aLong * 5.0 + uTime * 40.0)));`,
       );
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime, uFlinch;\nvarying float vLong;')
+      .replace('#include <common>', '#include <common>\nuniform float uTime, uFlinch;\nvarying float vLong;\nfloat vein;')
+      // the skin of the pods, for they are its fruit: furrows that wind up it, black at the bottom, and in every third one the light runs
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float wind_ = vMapUv.x * 2.0 + 0.32 * sin(vMapUv.y * 1.7) + 0.13 * sin(vMapUv.y * 5.3 + 1.0),
+  cut_ = abs(fract(wind_ * 2.0) - 0.5) * 2.0, thin_ = abs(fract(wind_ + 0.21 * sin(vMapUv.y * 0.9)) - 0.5) * 2.0;
+diffuseColor.rgb *= mix(0.22, 1.0, smoothstep(0.02, 0.3, cut_)) * (0.8 + 0.35 * sin(vMapUv.y * 9.0 + wind_ * 4.0));
+vein = smoothstep(0.17, 0.04, thin_);`,
+      )
       .replace(
         '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>\nfloat up = pow(0.5 + 0.5 * sin(vLong * 1.1 - uTime * 1.6), 10.0);\ntotalEmissiveRadiance += vec3(0.06, 0.55, 0.46) * (up * 0.8 + 0.05 + 0.9 * uFlinch);`,
+        `#include <emissivemap_fragment>\nfloat up = pow(0.5 + 0.5 * sin(vLong * 1.1 - uTime * 1.6), 10.0);\ntotalEmissiveRadiance += vec3(0.08, 0.95, 0.78) * (vein * (0.3 + 1.1 * up + 1.2 * uFlinch) + 0.10 * up + 0.12 * uFlinch);`,
       );
   };
   mat.customProgramCacheKey = () => 'root';

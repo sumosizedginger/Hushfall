@@ -252,8 +252,8 @@ export function makeField(F, lamps = 0) {
   const out = []; // lamps that went out before the light was here (a saved game with broken lamps, on a slow line)
   const dim = (map, p, light) => {
     if (!F.light) return void out.push([map, p, light]);
-    const reach = Math.min(12, light.distance || 12),
-      power = (light.userData.base ?? 60) * SWING.power,
+    const reach = light.userData.reach ?? Math.min(12, light.distance || 12),
+      power = (light.userData.bake ?? light.userData.base ?? 60) * SWING.power,
       c = [light.color.r, light.color.g, light.color.b],
       sees = (x, z) => {
         const n = Math.ceil(Math.hypot(x - p[0], z - p[2]) / 0.5);
@@ -369,7 +369,8 @@ export function makeSwing(map, list, field) {
     .map((l, i) => ({ ...l, box: roomBox(map, l.pivot[0], l.pivot[2]), ph: i * 2.1, p: [0, 0, 0], axis: [0, -1, 0], at: new THREE.Matrix4() }));
   const U = field?.uniforms;
   // the lamps' own parts, drawn together: one instanced mesh for every material they share (a halo is a shader of its own and stays with its lamp)
-  const none = new THREE.Matrix4().makeScale(0, 0, 0),
+  const long = (g) => (g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox)).max.y, // how far its wire goes up
+    none = new THREE.Matrix4().makeScale(0, 0, 0),
     low = new THREE.Matrix4(),
     shared = new Map(),
     parts = [];
@@ -377,7 +378,8 @@ export function makeSwing(map, list, field) {
     for (const m of [...(l.body?.children ?? [])]) {
       if (!m.isMesh || m.material.isShaderMaterial) continue;
       const s = shared.get(m.material) ?? { g: m.geometry, of: [] };
-      if (s.g.attributes.position.count !== m.geometry.attributes.position.count) continue; // (hung on a longer rod: it keeps its own)
+      // (hung on a longer wire, it keeps its own. The corners alone do not tell: a longer wire has as many, and it ended in the air)
+      if (s.g.attributes.position.count !== m.geometry.attributes.position.count || Math.abs(long(s.g) - long(m.geometry)) > 0.01) continue;
       s.of.push(i);
       shared.set(m.material, s);
       l.body.remove(m);

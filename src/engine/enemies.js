@@ -102,6 +102,21 @@ function bellCall(w, e, r, wake, most = Infinity) {
   return come.length;
 }
 
+/**
+ * a metre and a half that way is open: nothing stands there, and it does not lead off a landing while the player stands as high (a Gaunt that circled them on the
+ * gallery of the cistern circled into the pool)
+ */
+function openAt(w, e, def, a) {
+  const x = e.x + DM.sin(a) * 1.6,
+    z = e.z + DM.cos(a) * 1.6;
+  return !blockedCircle(w, x, z, def.radius, e) && !overEdge(w, e, x, z);
+}
+/** would the leap it could make now, at the player or the way it is facing, land it at the bottom of something? */
+function leapsOff(w, e, L) {
+  const far = L.speed * L.duration,
+    at = DM.atan2(w.player.x - e.x, w.player.z - e.z);
+  return [at, e.yaw].some((a) => overEdge(w, e, e.x + DM.sin(a) * far, e.z + DM.cos(a) * far));
+}
 /* * what the brain may use of the world (brain.js) */
 function brainCtx(w, e, def, diff, dt, sees, dist) {
   return {
@@ -117,7 +132,7 @@ function brainCtx(w, e, def, diff, dt, sees, dist) {
     hpMax: def.hp * diff.enemyHp,
     emit,
     moveAt: (a, k) => moveAlong(w, e, def, dt, a, k),
-    headingOpen: (a) => !blockedCircle(w, e.x + DM.sin(a) * 1.6, e.z + DM.cos(a) * 1.6, def.radius, e),
+    headingOpen: (a) => openAt(w, e, def, a),
     freeHeading: (prefer) => openHeading(w, e, def, prefer),
     clearTo: (x, z) => stepClear(w, e.x, e.z, x, z) && moveClear(w, e.x, e.z, x, z, def.radius),
     callable: (r) => bellCall(w, e, r, false) > 0,
@@ -245,7 +260,7 @@ function retreatStep(w, e, def, dt) {
     const a = away + off,
       sx = DM.sin(a) * spd,
       sz = DM.cos(a) * spd;
-    if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e)) {
+    if (!blockedCircle(w, e.x + sx, e.z + sz, def.radius, e) && !overEdge(w, e, e.x + sx, e.z + sz)) {
       e.x += sx;
       e.z += sz;
       e.y = restY(w, e, def.radius);
@@ -263,7 +278,7 @@ function openHeading(w, e, def, prefer) {
   const base = prefer ?? DM.atan2(e.x - w.player.x, e.z - w.player.z);
   for (const off of [0, 0.4, -0.4, 0.8, -0.8, 1.1, -1.1]) {
     const a = base + off;
-    if (!blockedCircle(w, e.x + DM.sin(a) * 1.6, e.z + DM.cos(a) * 1.6, def.radius, e)) return a;
+    if (openAt(w, e, def, a)) return a;
   }
   return null;
 }
@@ -281,7 +296,7 @@ function moveAlong(w, e, def, dt, a, k) {
 
 const runCtx = (w, e, def, dt) => ({
   freeHeading: (prefer) => (e.hold ? null : openHeading(w, e, def, prefer)),
-  headingOpen: (a) => !blockedCircle(w, e.x + DM.sin(a) * 1.6, e.z + DM.cos(a) * 1.6, def.radius, e),
+  headingOpen: (a) => openAt(w, e, def, a),
   moveAt: (a, k) => moveAlong(w, e, def, dt, a, k),
 });
 
@@ -1118,7 +1133,8 @@ function updateEnemy(w, e, diff, dt) {
   if (fp && stepClear(w, e.x, e.z, fp.x, fp.z) && !overEdge(w, e, fp.x, fp.z) && moveClear(w, e.x, e.z, fp.x, fp.z, def.radius)) {
     ax = fp.x;
     az = fp.z;
-  } else if (!e.hold && def.speed > 0 && (!sees || !stepClear(w, e.x, e.z, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
+  } else if (!e.hold && def.speed > 0 && (!sees || !stepClear(w, e.x, e.z, tx, tz) || overEdge(w, e, tx, tz) || !moveClear(w, e.x, e.z, tx, tz, def.radius))) {
+    // (`overEdge`: a Gaunt that had come up the stair round the pool saw the player across it, ran straight at them, and fell in again, for ever)
     const wp = navWaypoint(w, e.x, e.z, tx, tz);
     if (wp && wp.dist > 0) {
       ax = wp.x;
@@ -1264,7 +1280,7 @@ function updateEnemy(w, e, diff, dt) {
         return;
       }
     }
-    if (sees && e.attackT < 0 && e.lungeCd <= 0 && arm >= L.min && arm <= L.max && beatOk(w, e) && takeTurn(w, e, 'melee')) {
+    if (sees && e.attackT < 0 && e.lungeCd <= 0 && arm >= L.min && arm <= L.max && !leapsOff(w, e, L) && beatOk(w, e) && takeTurn(w, e, 'melee')) {
       e.lungeT = 0;
       e.lungeHit = false;
       emit(w, 'enemy_lunge', { id: e.id, kind: e.kind, x: e.x, z: e.z });

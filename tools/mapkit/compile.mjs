@@ -21,7 +21,21 @@ const swapFile = path.join(root, 'maps-src', 'roster-swaps.json');
 const ROSTER_SWAPS = fs.existsSync(swapFile) ? JSON.parse(fs.readFileSync(swapFile, 'utf8')) : {};
 const DIRS = { north: 0, south: Math.PI, east: -Math.PI / 2, west: Math.PI / 2 };
 
-export function compile(lv) {
+/** what a source may say that is not for the map: the route writers and this tool's own command line read it */
+const NOT_FOR_THE_MAP = ['waypoints', 'placementWarnings'];
+/**
+ * a level's source -> { map, errors }. A word of the source that nothing below reads is an error: `bones` was dropped without a sound (2026-12-24), and a
+ * wheel of candles hung there that nobody could shoot down
+ */
+export function compile(source) {
+  const read = new Set(NOT_FOR_THE_MAP),
+    r = build(new Proxy(source, { get: (o, k) => (read.add(k), o[k]) }));
+  const says = (v) => (v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v);
+  for (const [k, v] of Object.entries(source))
+    if (!read.has(k) && says(v)) r.errors.push(`'${k}' is in the source and nothing reads it: it would be missing from the map`);
+  return r;
+}
+function build(lv) {
   const errors = [],
     geo = lv.geometry,
     h = geo.length,
@@ -151,6 +165,7 @@ export function compile(lv) {
     ...(lv.targets ? { targets: lv.targets } : {}),
     ...(lv.windows ? { windows: lv.windows } : {}),
     ...(lv.rollers ? { rollers: lv.rollers } : {}),
+    ...(lv.bones ? { bones: lv.bones } : {}), // what hangs on one rope until it is shot down (falls.js)
     ...(lv.freight ? { freight: lv.freight } : {}),
     ...(lv.market ? { market: lv.market } : {}), // the machine of the fish market (src/engine/market.js)
     ...(lv.training ? { training: true } : {}),

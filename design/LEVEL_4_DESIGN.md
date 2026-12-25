@@ -1,4 +1,6 @@
-# LEVEL 4, THE DROWNED CHANDLERY: the drawing
+# LEVEL 4, THE DROWNED CHANDLERY
+
+**BUILT 2026-12-24 (night). Not played yet. The last chapter says what changed between the drawing and the level.**
 
 Third version, 2026-12-24. The owner, on the second: "you have some scope creep in your plan", "We have a ton of weapons already", "you can reuse mechanics if it makes sense, I just don't want it to be 'oh look this again' over and over", and then: "you are cleared to work on level 4 and 5, as long as you keep what we have discussed in mind, and you need to include the weapons we have created! Worked too hard for them not to be used." So the oil that spreads and the Gaunts that dive are gone, and **a weapon we already have is what the level is about.**
 
@@ -67,3 +69,25 @@ Blue-black and gold. Dark is not black: the water carries a cold glimmer everywh
 2. **One time to pull may simply be best.** TEST: runs that pull first and runs that pull last; if one is a quarter better on both health and time, I change the prices.
 3. **Wading is slow.** TEST: no walk in the water of more than 25 metres without a landing; no quiet stretch over 40 seconds.
 4. **Dark and wet may just be annoying.** No robot can tell me that.
+
+## What was built, and what changed on the way
+**The one big change: you pull the plug on your FIRST visit, not the last.** AGY's idea, and the best one of the level. In the drawing you waded to the office and back through the same water. Now you wade the cellar once with the lamp, pull the hook, take the north walk to the office, and come out through the iron door into **the same cellar, dry**: no water, no trick, new pods, and the lamp jumps from one to the next instead of taking the room. The same place asks two different questions. You may still fetch the key first and pull the hook after; both work.
+
+| Drawn | Built |
+|---|---|
+| Fourteen seconds to drain | Eleven. The sound of it runs down with it |
+| The gills over a mirror | And pods hang UNDER the black water. They come up as it goes down |
+| The lamp takes whoever stands in the water | It takes them all alike now. Standing close together used to protect them; that was a fault of the lamp, not of this level. You may also shoot the water itself |
+| The root crosses the floor | It comes down through the dome and into the floor. Through the hole it came by you look up **into the quay bell from underneath**: nine petals, a pale light, and the clapper hanging in front of it like a pupil. It looks at you wherever you stand (`design/THE_LAST_BELL.md`). She says one line about it: she has set her watch by it all her life and never looked up inside |
+| A hoist loft | And a load on the hoist to drop on them, as on level 1 |
+| The dipping wheel | Two hundred candles on one rope over the shop |
+| The lighthouse stair opens when the water goes | Only with the iron key in your pocket as well. Without that you could leave by it and miss half the level |
+| About 55 creatures | About 55, 66 on Hard |
+
+**Whose shoes are those?** On the steps down into the pool stand pairs of shoes, side by side, and candles float on bits of board. Somebody came down here to be taken, and took their shoes off first. Nobody says a word about it.
+
+**The robot** (six runs each): Easy takes 39 to 83 damage and always gets out; Normal 64 to 100, always out; on Hard two of six die where the passage meets the cistern.
+
+**What the level taught the engine** (true on every finished level now): a creature that stands as high as you does not run, circle, leap or hop back over an edge. A Gaunt climbed the whole stair round the pool, saw you across it, ran straight at you and fell in again, for ever. And lamps on wires of different length hang from their own wire.
+
+**Its weakest part:** the shop is the plainest room of the four. The wheel is its only idea.

@@ -34,7 +34,7 @@ Not an eye on a tower: that belongs to somebody else. **It is a bell that looks 
 |---|---|
 | Levels 1 and 2 | it rings when shot, and cannot be broken (built) |
 | From level 3 | the light in its mouth is never quite in the middle: it leans to where you stand |
-| Level 4 (drawn, not built) | the drained cistern: a root as thick as a man crosses the floor toward the quay, and flinches when the bell tolls |
+| Level 4 (built) | a root as thick as a man comes down through the dome of the cistern and flinches when the bell tolls. Through the hole it came by you look up into the quay bell from underneath: petals inside the bronze, and the clapper is a pupil that follows you |
 | Episode 2 | on a level where you are loud, it has tipped a little by the end |
 | Episode 4 | the clapper is no longer straight down |
 | C2M23, the copied harbour | the copy has a tower and an empty frame: the Hive could not copy its own flower |

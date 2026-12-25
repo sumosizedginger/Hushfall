@@ -1066,10 +1066,11 @@ export function* levelSteps(map, tex, opts = {}) {
       group.add(r.light);
       lights.push(r.light);
     } else if (p.kind === 'lantern') {
-      const r = works ? quayLantern(cy - fy + roofUp(p.x, p.z)) : makeLantern();
+      const r = works ? quayLantern(cy - fy + roofUp(p.x, p.z), p.yaw != null) : makeLantern(); // (one with a yaw stands in the open, on a crook)
       flame(r, 'lantern:' + (nth - 1));
       m = r.group;
       m.position.set(p.x, fy, p.z);
+      m.rotation.y = p.yaw ?? 0;
       r.light.position.set(p.x, fy + 2.3, p.z);
       group.add(r.light);
       lights.push(r.light);
@@ -1332,6 +1333,15 @@ export function* levelSteps(map, tex, opts = {}) {
     lights.push(r.light);
     exitViews.set(e.id, r);
   }
+  // forty candles on one hoop are the light of the shop, until the rope goes (fallsview.js)
+  for (const q of map.bones ?? []) {
+    if (q.look !== 'wheel') continue;
+    const l = new THREE.PointLight(0xffa850, 190, 20, 2);
+    l.position.set(q.at[0], q.at[1] - 2.1, q.at[2]);
+    Object.assign(l.userData, { base: 190, bake: 1700, reach: 28, flicker: 'lamp', hangs: q.id }); // (`bake`, `reach`: how it counts in the baked picture)
+    group.add(l);
+    lights.push(l);
+  }
   // (accents.js is generated: a lamp whose spill outshone the way on is softened HERE, by hand. Outside review 2026-11-27, the Unrung Gate: its blue
   // post lit the bare brick brighter than the door ahead; k scales its power, reach its range in metres)
   const ACCENT_DIM = { C2M30: { k: 0.4, reach: 9 } };
@@ -1427,6 +1437,7 @@ export function* levelSteps(map, tex, opts = {}) {
     ownTex.push(field);
   }
   yield;
+  for (const l of lights) if (works && l.userData.flicker !== 'pod' && !l.userData.hangs) l.userData.base *= WORKS[map.id].lampPower ?? 1;
   const swing = works && swings.length ? makeSwing(map, swings, field) : null;
   yield;
   if (swing) group.add(...swing.meshes);

@@ -1478,6 +1478,111 @@
   {
    "type": "prop",
    "kind": "lamp",
+   "at": [65, 18],
+   "tint": "warm",
+   "wire": 5
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [54, 18],
+   "tint": "warm",
+   "wire": 5
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [54, 30],
+   "tint": "warm",
+   "wire": 5
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [64, 24],
+   "tint": "warm",
+   "wire": 5
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [18, 17],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [25, 17],
+   "yaw": -1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [15, 20],
+   "yaw": -1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [20, 20],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [24, 20],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [18, 22],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [16, 28],
+   "yaw": -1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [21, 28],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [15, 31],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [23, 31],
+   "yaw": 1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [18, 34],
+   "yaw": -1.5707963267948966,
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
    "at": [23, 41],
    "tint": "warm"
   },
@@ -1485,6 +1590,12 @@
    "type": "prop",
    "kind": "lamp",
    "at": [13, 41],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [51, 24],
    "tint": "warm"
   },
   {

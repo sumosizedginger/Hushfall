@@ -10,6 +10,9 @@ import { hungAt, hurtHung } from '../src/engine/falls.js';
 import { distanceField } from '../src/engine/nav.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 import { ENEMIES, TICK, WEAPONS } from '../src/engine/defs.js';
+import { pullPlug, pumpAt, swingHook } from '../src/engine/plug.js';
+import { loadMapFile } from '../src/engine/harness.js';
+import { noise, wakeEnemy } from '../src/engine/world.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -168,4 +171,43 @@ test('the lamp in the water: a crowd that stands close gets no less than one who
   assert.equal(lost(away), full, 'and the one at the end of the cellar');
   assert.equal(lost(next), 0, 'but not the one behind the wall');
   assert.ok(full > ENEMIES.tollbearer.hp, 'which is the end of a Tollbearer');
+});
+
+test('a fist finds the hook from right under it, whichever way she faces; and not with her back to it from a step away', () => {
+  for (const yaw of [0, 1.6, 3.1, 4.7]) {
+    const w = world();
+    Object.assign(w.player, { x: 16, z: 3, y: 4, yaw });
+    assert.ok(swingHook(w, 1.8), 'standing on it, facing ' + yaw);
+  }
+  const w = world();
+  Object.assign(w.player, { x: 16, z: 4.5, y: 4, yaw: Math.PI });
+  assert.equal(swingHook(w, 1.8), false, 'her back to it');
+});
+
+const shipped = () => createWorld(loadMapFile('maps/C1E1M04.json'), { seed: 1, difficulty: 'easy' });
+test('nobody pumps a cellar that is dry', () => {
+  const w = shipped();
+  assert.ok(pumpAt(w).works, 'they pump as long as there is water');
+  pullPlug(w);
+  assert.ok(pumpAt(w).works, 'and while it runs out');
+  w.tick += Math.ceil(20 / TICK);
+  assert.equal(pumpAt(w).works, false, 'then there is nothing left to pump');
+});
+
+test('a Gaunt that has come up the stair round the pool does not run, circle, leap or hop back into it', () => {
+  const w = shipped();
+  Object.assign(w, { plug: { at: 0 }, tick: 2000, bell: null });
+  w.enemies.length = 0;
+  Object.assign(w.player, { x: 121, z: 27, y: w.map.floor(60, 13), hp: 1e6 });
+  wakeEnemy(w, spawnEnemy(w, 'gaunt', 121, 35), false, true);
+  const e = w.enemies[0];
+  let top = 0;
+  for (let i = 0; i < 40 / TICK; i++) {
+    if (i % 60 === 0) noise(w, w.player.x, w.player.z, 30);
+    step(w, idle());
+    drainEvents(w);
+    top = Math.max(top, e.y);
+    assert.ok(e.y > top - 1.2, `fell ${(top - e.y).toFixed(1)} m at ${(i * TICK).toFixed(1)} s`);
+  }
+  assert.ok(w.stats.damageTaken > 0, 'and it gets there');
 });

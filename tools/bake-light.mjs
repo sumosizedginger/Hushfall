@@ -60,12 +60,14 @@ function inputsOf(id, map, bare = false) {
         return {
           p: [p.x, p.y, p.z],
           c: [l.color.r, l.color.g, l.color.b],
-          i: (l.userData.base ?? 60) * SWING.power,
-          reach: Math.min(16, l.distance || 16),
+          i: (l.userData.bake ?? l.userData.base ?? 60) * SWING.power,
+          reach: l.userData.reach ?? Math.min(16, l.distance || 16),
           hung: hung.has(l),
         };
       });
   for (const l of pictureLamps(WORKS[id].pictures)) lamps.push({ ...l, i: l.i * SWING.power, hung: false });
+  // lights too small and too many to be lamps: candles on the water. They cost nothing in the game, they are only in the picture
+  for (const g of WORKS[id].glows ?? []) lamps.push({ p: g.at, c: col(g.color), i: g.power, reach: g.reach ?? 14, hung: false });
   const sl = Math.hypot(...look.sun[2]);
   return {
     L: fieldLayout(map),
@@ -262,12 +264,13 @@ function write({ L, out, floor, grid, S, w }, read) {
           px = (y % FIELD.cols) * L.nx + x,
           py = Math.floor(y / FIELD.cols) * L.nz + z,
           s = [3, 4, 5].map((k) => out[o + k]),
+          hot = Math.max(FIELD.max, out[o], out[o + 1], out[o + 2]) / FIELD.max, // (too bright for the picture: as bright as it goes, and still its own colour)
           l = Math.max(1, Math.hypot(...s)),
           dead = tall && !read[(z * L.ny + y) * L.nx + x];
         put(
           px,
           py,
-          [0, 1, 2].map((k) => (dead ? 0 : Math.min(255, Math.round(enc(out[o + k]) / dim) * dim))),
+          [0, 1, 2].map((k) => (dead ? 0 : Math.min(255, Math.round(enc(out[o + k] / hot) / dim) * dim))),
         );
         put(
           px,

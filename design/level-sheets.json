@@ -46,6 +46,6 @@
     ],
     "forward": "gill",
     "high": { "at": [31, 31] },
-    "signature": { "field": "tide", "what": "The water of the whole level hangs on one red hook. Pull it and the cellars drain: the way out was under it, and so were they." }
+    "signature": { "field": "tide.plug", "what": "The water of the whole level hangs on one red hook. Pull it and the cellars drain: the way out was under it, and so were they." }
   }
 }

@@ -59,7 +59,7 @@ export class FallsView {
         if (!it) continue;
         it.hung = h.key;
         it.bones = true; // (the simulation's from here on: decor.js leaves it alone)
-        this.bones.push({ h, it, off: false, down: false });
+        this.bones.push({ h, it, light: lvl.lights.find((q) => q.userData.hangs === h.id), off: false, down: false });
         continue;
       }
       const L = lvl.loads?.find((l) => l.i === h.i);
@@ -215,6 +215,11 @@ export class FallsView {
     this.smash.carry(it.id, M);
     if (f.down == null) return;
     l.down = true;
+    if (l.light) {
+      // its candles were a light, and that goes out on the floor
+      this.lvl.field?.dim(this.map, [h.x, h.y, h.z], l.light);
+      Object.assign(l.light.userData, { base: 0, out: true });
+    }
     this.smash.throw(w, { i: it.id, kind: 'whale', x: h.x, y: floorAt(w, h.x, h.z) + 0.2, z: h.z, dx: 0, dz: 0, how: 'blow' }, 1);
     if (quiet) this.smash.settle(w);
   }
