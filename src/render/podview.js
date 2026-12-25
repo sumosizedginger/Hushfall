@@ -1,10 +1,12 @@
 // The pods that open (src/engine/podbell.js says when): they breathe, tremble, split and hang there torn and dripping while their light dies. Render only.
-import { LAW } from '../engine/podbell.js';
+import { Color } from 'three';
+import { LAW, litK } from '../engine/podbell.js';
 import { podFrom, podKey } from '../engine/pods.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
 
 export const POD = { shake: 0.1, open: 0.26, fade: 2.2, ember: 0.16 };
 
+const LIT = new Color(0xe8fff6).multiplyScalar(1.5); // what a lit pod burns with, whatever its own colour
 const clamp = (x) => Math.min(1, Math.max(0, x));
 /** a pod at time `t`: { sway, squeeze, split 0..1, wet 0..1, glow }: `s` is its state in the simulation, or undefined while it sleeps */
 export function podPose(s, t, id = 0) {
@@ -30,10 +32,13 @@ export function podPose(s, t, id = 0) {
   return { sway: POD.shake * k * (0.35 + kick) * Math.sin(t * 37 + id), squeeze: 0.16 * k * kick, split: 0, wet: 0, glow: 1 + 0.6 * k * kick };
 }
 
-export function poseHatchPod(v, s, t, id = 0) {
+/** `lit` 0..1: the light of the bell is on it, and it is weak (podbell.js `litK`): it burns from inside and trembles */
+export function poseHatchPod(v, s, t, id = 0, lit = 0) {
   const q = podPose(s, t, id),
     open = q.split > 0;
   if (open && !v.pool) v.tear();
+  if (open) lit = 0;
+  q.sway += 0.03 * lit * Math.sin(t * 29 + id);
   v.hang.rotation.set(q.sway * 0.7, 0, q.sway);
   if (v.sacs.length) {
     v.hang.rotation.set(0, 0, 0);
@@ -63,7 +68,9 @@ export function poseHatchPod(v, s, t, id = 0) {
     v.pool.material.opacity = 0.45 * q.glow;
   }
   v.glow.color.setHex(SKIN[v.look].glow).multiplyScalar(Math.min(1.25, q.glow));
-  if (v.light) v.light.userData.base = 34 * q.glow;
+  if (lit > 0) v.glow.color.lerp(LIT, 0.85 * lit * (0.85 + 0.15 * Math.sin(t * 17)));
+  if (v.halo) v.halo.k = lit > 0.02 ? 0.34 * lit * (0.85 + 0.15 * Math.sin(t * 17 + 1)) : 0;
+  if (v.light) v.light.userData.base = 34 * q.glow * (1 + 2.2 * lit);
 }
 /** a pod that was torn open long before the player came */
 export const TORN = { stir: -99, due: -99, open: -99, out: 0 };
@@ -77,11 +84,14 @@ export function updatePods(view, w, t) {
   for (const [k, v] of views) {
     const s = v.torn ? TORN : w.pods?.[k],
       p = w.player;
-    poseHatchPod(v, s, t, i++ * 1.7);
+    const g = v.group.position,
+      at = { x: g.x, y: g.y + v.lightAt, z: g.z, sealed: v.look === 'heavy' };
+    poseHatchPod(v, s, t, i++ * 1.7, s || v.torn ? (s && s.open === null ? litK(w, at) : 0) : litK(w, at));
     // whoever is in there knows where you are
     if (v.heads && !(s?.open != null) && near(v)) watch(v, p, view.dt ?? 1 / 60);
   }
   view.lvl.podHeads?.update((v) => near(v, 18));
+  view.lvl.podHalos?.update();
 }
 /** the body inside knows you: at whichever window you stand, the head comes round to it, slowly, and two points of light with it */
 export function watch(v, p, dt = 1) {
@@ -123,6 +133,8 @@ export function burstPod(view, e) {
     c = SKIN[v.look];
   view.impacts.spray(e.x, y, e.z, c.light, 26);
   view.impacts.spray(e.x, y - 0.3, e.z, 0x8a4aa8, 14);
-  view.shakeAmp = Math.max(view.shakeT > 0 ? view.shakeAmp : 0, 0.25);
-  view.shakeT = Math.max(view.shakeT || 0, 0.25);
+  const big = v.look === 'heavy';
+  if (big) for (const d of [-0.9, 0, 0.9]) view.impacts.burst('metal', e.x, y + d, e.z, 8); // the hoops give
+  view.shakeAmp = Math.max(view.shakeT > 0 ? view.shakeAmp : 0, big ? 0.7 : 0.25);
+  view.shakeT = Math.max(view.shakeT || 0, big ? 0.6 : 0.25);
 }

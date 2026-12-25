@@ -2,6 +2,8 @@
 // out, every text escaped; ui.js puts it in the page.
 // Every table here is one query of report.js, and every thing the recorder writes appears on one of them (design/STATS_DATABASE.md "what the screen
 // shows"): so a player who starts a new game can check each number.
+import { DIFFICULTY } from '../../engine/defs.js';
+
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const clockOf = (s) => {
   s = Math.max(0, Math.round(Number(s) || 0));
@@ -225,19 +227,31 @@ export function statsHtml(m, story, { where = () => '', lifetime = false, mapOf 
   return out.join('');
 }
 
-/** the card after a level (ui.js puts it on the intermission) and the line on the death screen; `c` = report.js runCard */
-export function runCardHtml(c) {
-  if (!c) return '';
-  const rows = [
-    ['This attempt', clockOf(c.seconds) + (c.par ? ` (par ${clockOf(c.par)})` : '')],
-    ['Kills', n(c.kills)],
-    ...(c.gun ? [['Most used', `${c.gun.name}: ${c.gun.attacks} attacks${c.gun.accuracy != null ? ', ' + c.gun.accuracy + '% connected' : ''}`]] : []),
-    ...(c.hurt ? [['Hurt you most', `${c.hurt.name}, ${n(c.hurt.damage)}`]] : []),
-    ...(c.lowest != null ? [['Lowest health', n(c.lowest)]] : []),
-    ['Attempts at this level', `${c.attempts}${c.deaths ? `, ${c.deaths} ${c.deaths === 1 ? 'death' : 'deaths'}` : ''}`],
+/**
+ * the rows of the page after a level: ONE list, every fact in it once (the owner, F9, 2026-12-24: "Some of the information on the end screen is repeated").
+ * `d` = main.js completeData; `d.card` = report.js runCard, or null while the stats are off; `gold` = the gold time's share of par
+ */
+export function resultRows(d, gold) {
+  const s = d.stats,
+    t = s.total,
+    c = d.card,
+    took = Math.round(s.damageTaken);
+  return [
+    ['Kills', `${s.kills} / ${t.enemies}`],
+    ['Secrets', `${s.secrets} / ${t.secrets}`],
+    ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),
+    ['Time', `${clockOf(s.time)}${d.par ? `  (gold ${clockOf(d.par * gold)} · par ${clockOf(d.par)})` : ''}`],
+    ['Damage taken', took && c?.hurt ? `${took}, most of it: ${c.hurt.name}` : String(took)],
+    ...(took && c?.lowest != null ? [['Lowest health', n(c.lowest)]] : []),
+    ...(c?.gun ? [['Most used', `${c.gun.name}${c.gun.accuracy != null ? `, ${c.gun.accuracy}% on target` : ''}`]] : []),
+    ['Supplies taken', (t.items ? `${s.items} of ${t.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
+    ...(d.ride ? [['The ferry', `${d.ride.sent} sent back · ${d.ride.sky} shot out of the sky`]] : []),
+    ...(d.line ? [['The line', `${d.line.n} cut loose`]] : []),
+    ...(c && c.attempts > 1 ? [['Attempts', `${c.attempts}${c.deaths ? `, ${c.deaths} ${c.deaths === 1 ? 'death' : 'deaths'}` : ''}`]] : []),
+    ['Difficulty', DIFFICULTY[d.difficulty].name],
   ];
-  return `<h3>THIS LEVEL, FROM YOUR STATS</h3><div class="rows">${rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
 }
+export const rowsHtml = (rows) => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
 export function deathLine(c) {
   if (!c) return '';
   return `${c.killer ? `Killed by ${c.killer}` : 'Killed'} after ${clockOf(c.seconds)}. ${c.deaths === 1 ? 'Your first death on this level' : `Death ${c.deaths} on this level`} (attempt ${c.attempts}).`;

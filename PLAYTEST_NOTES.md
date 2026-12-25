@@ -811,7 +811,23 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
-## PT-106 · The owner's play of PT-105, 2026-12-24 10:20 to 10:48, F9 notes on levels 1 and 2, and the list for the big push · FIXED-IN-CODE (awaiting the owner)
+## PT-107 · The owner's play of PT-106, 2026-12-24 13:57 to 14:40, Easy, six F9 notes, and "find a way to make the player get in danger without that" · FIXED-IN-CODE (awaiting the owner)
+Marrow Quay in 298 s with no damage from a creature; Customs Hall in 367 s with 40. **Agreed in chat:** no waves; "a screen edge thing, not a reticule thing"; "include enemies and pods marked on the minimap when you can see them"; the Gaunts get no extra noise.
+1. The bell was silent for two minutes (it waited while there was a fight). It TOLLS every ten seconds now, whatever happens, low and far off, and opens nothing. Its light makes every shut pod GLOW for about three seconds: shot while it glows, what falls out is dazed and at half health; shot in the dark, it lands whole, and the nearest pod in sight wakes as well. The loud ring stays for a key, a new gun and a shot at the bell.
+2. The second boat rolled into the crane as it sank. It rolls the other way.
+3. The end page said kills and time twice. One short list.
+4. "The Heavy must be in a pod." BIG BELL GUY hangs behind the rostrum in a red pod bound in iron, with a brass lock: bullets clank off, the brass key opens it.
+5. He was slow and harmless. He lowers the bell and RUNS, through desks and through his own people; if he meets a wall he is stuck open for 3.4 s. A third of every shot from the front gets through (7% before), he has twice the life, and his bell cracks as he weakens.
+6. The flower took no punches, so a player with only fists hung there for ever. It does. Checked beyond the note: both levels can be crossed with nothing but fists (`tests/fists.test.js`); the cracked walls needed a gun too, and no longer do.
+**Danger without waves:**
+- A Gaunt minds your eyes. Looked at, it slinks for the edge of your picture; looked away from, it runs. Its first bite is small and it hops back.
+- A mark at the EDGE of the screen on the side a hit came from, brightest for the newest, gone in seconds.
+- Creatures and pods you can see are on both maps. Glass is painted solid, so a room behind a whole window is not; break it and there they are. A creature's mark fades 2.5 s after you lose it.
+- Not discussed, tell the owner: a pod now also wakes when you walk right under it (it shakes first, one pod at a time); two new first-time hints; a small per-level trim on creature damage (`bell.sting`).
+**What the measuring found that nobody had reported:** a pod that opens over your head dropped its creature INSIDE you, and then neither could move: one robot was beaten to death like that. Whoever is tangled can always walk out now (every level), and what falls lands in front of you.
+**Try:** wait for the glow once, then shoot a pod in the dark. Make Big Bell Guy hit a wall. Look away from a Gaunt. **The test I gave them:** if the next Easy run never drops below about 60 health, it did not work; if they die and it feels cheap, I went too far. **Unsure:** nobody has heard the new toll.
+
+## PT-106 · The owner's play of PT-105, 2026-12-24 10:20 to 10:48, F9 notes on levels 1 and 2, and the list for the big push · PLAYED, see PT-107
 **The bar (their words):** "polish until I say FUCKIN' A HELL YEAH!" Then, and only then, the public page. **"No push"** until they say so.
 1. Windows were tunnels, too deep. They are holes now: the wall is cut away round them and the glass stands by its outer face.
 2. "Picked up, taken to the line, shoot the flower, then end screen." The page comes after the flower on Customs Hall.

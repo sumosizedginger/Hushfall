@@ -9,6 +9,8 @@ import { drain, slice } from '../src/render/steps.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { texProxy, stubRenderer } from './stubs.js';
+import { hungOf, hurtHung } from '../src/engine/falls.js';
+import { rowsOf, tip } from '../src/engine/topple.js';
 import { FINISHED } from './helpers.js';
 
 /** everything that is drawn, as text: where it stands, whether it shows, how much of it there is, what it wears */
@@ -25,7 +27,7 @@ function picture(root) {
     out.push(
       [
         o.type,
-        o.matrixWorld.elements.map((v) => v.toFixed(3)).join(),
+        o.matrixWorld.elements.map((v) => +v.toFixed(3)).join(), // (a number again: -0.000 and 0.000 are one place)
         p?.count ?? o.intensity?.toFixed(3),
         sum.toFixed(2),
         m?.color?.getHexString() ?? '',
@@ -97,10 +99,24 @@ function played(map, difficulty, n) {
   }
   return w;
 }
+/** ... and everything that can come down has come down and lies there */
+function fallen(map) {
+  const w = createWorld(map, { seed: 5, difficulty: 'easy' });
+  for (const h of hungOf(map)) hurtHung(w, { h, cut: true }, 1e4);
+  for (const r of rowsOf(map)) tip(w, r.id, r.across?.[0] ?? 1, r.across?.[1] ?? 0, () => {});
+  for (let i = 0; i < 400; i++) {
+    step(w, { move: [0, 0], yaw: 0, pitch: 0 });
+    w.player.hp = 100;
+    drainEvents(w);
+  }
+  assert.ok(Object.keys(w.smash.falls).length > 5 && Object.values(w.smash.falls).every((f) => f.down != null), 'all of it is down');
+  return w;
+}
 for (const id of FINISHED)
   for (const [what, make] of [
     ['a fresh start on Hard', (map) => createWorld(map, { seed: 9, difficulty: 'hard' })],
     ['a save from the middle', (map) => played(map, 'easy', 900)],
+    ['a save with everything shot down', fallen],
   ])
     test(`${id}: a view warmed up with a stand-in shows ${what} as its own view would`, () => {
       const map = loadMapFile(`maps/${id}.json`),

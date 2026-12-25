@@ -356,6 +356,29 @@ export function bulwark(tex) {
         R.tube(n, arc(s, 0.86 * HB, RB * 0.4, 0.02), Array(9).fill(0.045), 4, C.shellDk);
       }
       R.J.lipEchoes = [...R.echo(R.J.halfALip, 1, 0.05), ...R.echo(R.J.halfBLip, 1, 0.05)];
+      // it cracks as he is worn down (`p.worn`, Big Bell Guy: src/engine/heavy.js): [half, name, [[angle from the front, share of the height], ...]]
+      const skinR = (y) => {
+        const P = churchBell(HB, RB, { crown: 0.29, waist: 0.41 }).sort((a, b) => a.y - b.y),
+          i = Math.max(
+            1,
+            P.findIndex((q) => q.y >= y),
+          );
+        return mix(P[i - 1].x, P[i].x, clamp01((y - P[i - 1].y) / (P[i].y - P[i - 1].y || 1))) + 0.012;
+      };
+      for (const [n, s, name, pts] of [
+        ['halfB', 1, 'crack1', [[0.95, 0.03], [0.78, 0.14], [1.02, 0.25], [0.72, 0.38], [0.98, 0.5], [0.7, 0.66], [0.9, 0.8]]], // prettier-ignore
+        ['halfB', 1, 'crack1b', [[1.02, 0.25], [1.4, 0.32], [1.55, 0.45]]], // prettier-ignore
+        ['halfA', -1, 'crack2', [[0.8, 0.03], [1.05, 0.12], [0.75, 0.24], [1.1, 0.36], [0.8, 0.52], [1.2, 0.62]]], // prettier-ignore
+        ['halfA', -1, 'crack2b', [[1.1, 0.36], [1.6, 0.4], [1.9, 0.56], [2.2, 0.6]]], // prettier-ignore
+      ])
+        R.tube(
+          n,
+          pts.map(([a, y]) => [s * S(a) * skinR(y * HB) - s * RB, y * HB, K(a) * skinR(y * HB)]),
+          pts.map((_, i) => 0.05 - (0.032 * i) / (pts.length - 1)),
+          4,
+          'glow',
+          { name },
+        );
     },
     (p, J, R) => {
       const t = p.t,
@@ -363,7 +386,10 @@ export function bulwark(tex) {
         ph = p.phase,
         a = p.attack,
         d = ease(clamp01(p.dead)),
-        open = a > 0 ? ease(clamp01(a / 0.2)) * (1 - ease(clamp01((a - 0.86) / 0.14))) : 0,
+        stuck = ease(clamp01(p.stuck ?? 0)), // he ran into a wall: the bell has ridden up on him, and he cannot get it down
+        low = clamp01(p.ram ?? 0) * (1 - stuck), // about to run (0..1), and running (2): the lip on the floor in front, like a ram's head
+        runs = (p.ram ?? 0) > 1 ? low : 0,
+        open = Math.max(stuck, a > 0 ? ease(clamp01(a / 0.2)) * (1 - ease(clamp01((a - 0.86) / 0.14))) : 0),
         b = blowPhases(p),
         lurch = b.slam * (1 - b.rec),
         coil = b.coil;
@@ -380,12 +406,19 @@ export function bulwark(tex) {
       // the bell: it drags, it rocks, one heave for each pull of an arm
       // (it sits on him crooked)
       const drag = 0.07 * Math.abs(S(ph)) * w + 0.02 * (1 + S(t * 1.5)) * (1 - d);
-      J.shell.rotation.set(-0.82 * open - drag - 0.05, 0, 0.08 * (1 - 0.6 * open) + 0.05 * S(ph) * w);
+      const rattle = 0.03 * S(t * 47) * (low - runs) + 0.05 * S(t * 13) * stuck;
+      J.shell.rotation.set(-0.82 * open - 0.22 * stuck - drag * (1 - low) - 0.05 + 0.17 * low, 0, 0.08 * (1 - 0.6 * open) + 0.05 * S(ph) * w + rattle);
+      for (const [n, k] of Object.entries({ crack1: 0.3, crack1b: 0.45, crack2: 0.6, crack2b: 0.75 })) {
+        const seen = (J[n].visible = (p.worn ?? 0) >= k);
+        J[n].scale.setScalar(seen ? 1 : 1e-4); // (a sleeping body is merged into one mesh, and a merge keeps what is only hidden)
+      }
       J.shell.position.x = 0.18;
       J.shell.position.z = -0.98 - 0.12 * lurch;
-      J.rig.position.z = 0.5 * lurch;
+      J.rig.position.z = 0.5 * lurch - 0.45 * ease(low) * (runs ? 0 : 1) + 0.15 * runs;
       J.neck.rotation.x = -0.1 - 0.25 * open;
-      J.head.rotation.set(0.05 * S(t * 0.9), 0.5 * (p.awake ? Math.max(-0.7, Math.min(0.7, p.look ?? 0)) : 0.2 * S(t * 0.4)), 0.1 * S(t * 0.6));
+      J.neck.position.z = 0.9 - 0.62 * ease(low); // for the run the head goes in, and the bell goes first
+      const eyes = p.awake ? Math.max(-0.7, Math.min(0.7, p.look ?? 0)) : 0.2 * S(t * 0.4);
+      J.head.rotation.set(0.05 * S(t * 0.9) - 0.3 * stuck, 0.45 * S(t * 7) * stuck + 0.5 * (1 - stuck) * eyes, 0.1 * S(t * 0.6));
       J.jaw.rotation.x = 0.12 + 0.75 * open + 0.08 * S(t * 11) * open;
       J.eye.scale.setScalar((p.awake || a > 0 ? 1.1 : 0.7) * (S(t * 0.8) > 0.985 ? 0.2 : 1) * (1 - 0.9 * d));
       // the hands: flat on the ground in front, pulling in turn; both go up for the blow and come down where you stand
@@ -394,8 +427,8 @@ export function bulwark(tex) {
         ['armB', -S(ph), 1],
       ]) {
         const c = n === 'armA' ? K(ph) : -K(ph),
-          y = 0.07 - J.hips.position.y + 0.16 * Math.max(0, c) * w + 1.05 * coil - 0.02 * lurch,
-          z = 1.62 + 0.24 * q * w - 0.05 * coil + 0.12 * lurch;
+          y = 0.07 - J.hips.position.y + 0.16 * Math.max(0, c) * w + 1.05 * coil - 0.02 * lurch + (0.75 + 0.25 * S(t * 9 + s)) * stuck,
+          z = 1.62 + 0.24 * q * w * (1 + runs) - 0.05 * coil + 0.12 * lurch - 0.35 * (low - runs);
         reachFor(J, n, J.hips, [s * (1.15 - 0.3 * open), y, z], { a: 0.56, b: 0.66, twist: s * 0.35 + PI });
         flatten(J, n + 'H', -0.9 * coil + 0.35 * Math.max(0, c) * w);
       }

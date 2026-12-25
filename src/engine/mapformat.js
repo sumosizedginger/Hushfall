@@ -238,7 +238,8 @@ export class MapData {
     // landmarks every gun can hit (bells.js)
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
-    this.bell = src.bell ?? null; // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
+    // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's), sting?: { hard: 1.2 } (player.js) }: this level is under the law of the bell (podbell.js)
+    this.bell = src.bell ?? null;
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
     if (src.rollers) this.rollers = src.rollers; // what rolls down the hall when it is shot off its wall (rollers.js)
     if (src.bones) this.bones = src.bones; // a skeleton on its wires, to be shot down (falls.js)
@@ -1103,7 +1104,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
       } else if (wn.startsWith('rang:')) {
-        if (!src.bell || !['taken', 'shot', 'quiet'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken, rang:shot or rang:quiet, on a map with a bell`);
+        if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
       } else if (wn.startsWith('time:')) {
         if (!(Number(wn.slice(5)) >= 0)) err(`${tag}: bad time in '${wn}'`);
       } else if (wn.startsWith('after:')) {

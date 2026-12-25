@@ -4,12 +4,15 @@ import { killsShown } from './castoff.js';
 import { cellSolid } from './world.js';
 import { KEYS } from './defs.js';
 import { noiseTell } from './noisetell.js';
+import { windowAt } from './glass.js';
+import { floorAt } from './terrain.js';
 
 export const EXPLORE_RADIUS_CELLS = 5;
 export const EXPLORE_EVERY_TICKS = 6;
 
 /**
- * Can the player see cell (cx,cz)? The ray stops as soon as it ENTERS the target cell, so a solid cell (wall, closed door) is seen by its near face.
+ * Can the player see cell (cx,cz)? The ray stops as soon as it ENTERS the target cell, so a solid cell (wall, closed door) is seen by its near face. A
+ * window whose glass is broken (glass.js) is a hole: the floor behind it is seen through it.
  */
 function canSee(w, cx, cz) {
   const S = w.map.cell,
@@ -24,7 +27,7 @@ function canSee(w, cx, cz) {
       px = Math.floor(x / S),
       pz = Math.floor(z / S);
     if (px === cx && pz === cz) return true;
-    if (cellSolid(w, px, pz)) return false;
+    if (cellSolid(w, px, pz) && !(w.broken && w.broken[windowAt(w.map, x, floorAt(w, p.x, p.z) + 1.5, z)])) return false;
   }
   return true;
 }

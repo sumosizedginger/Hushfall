@@ -12,13 +12,13 @@ export const BELL = {
 };
 
 /**
- * how far it swings at a time, in radians: a ring is a long swing, a shot only makes it shiver. `lean`: when it began to draw back for a ring of the quiet
- * (podbell.js), or null: slowly away, and through the middle as it strikes
+ * how far it swings at a time, in radians: a ring is a long swing, a toll half of one, a shot only makes it shiver. `lean`: when it began to draw back for
+ * the next toll (podbell.js), or null: slowly away, and through the middle as it strikes
  */
 export function bellSwing(s, time, lean = null) {
   const ring = time - s.toll,
     shot = time - s.at,
-    a = ring >= 0 && ring < 9 ? 0.42 * Math.exp(-ring * 0.45) * Math.sin(ring * 2.5) : 0;
+    a = ring >= 0 && ring < 9 ? (s.soft ? 0.2 : 0.42) * Math.exp(-ring * 0.45) * Math.sin(ring * 2.5) : 0;
   const back = lean == null ? 0 : Math.min(1, Math.max(0, (time - lean) / LAW.lead)),
     pull = -0.34 * back * Math.sin(Math.PI * back);
   return a + pull + (shot >= 0 && shot < 2 ? 0.035 * Math.exp(-shot * 3) * Math.sin(shot * 30) : 0);
@@ -85,11 +85,10 @@ export function makeQuayTower(stoneTex, atlasTex) {
 }
 
 /**
- * how far a head is thrown back to look at the bell, 0..1: every creature near it stops and looks up as it tolls (view only: it is the level's whole hint
- * that the bell matters, and it is never said)
+ * how far a head is thrown back to look at the bell, 0..1: every creature near it stops and looks up as it RINGS (view only); a ten-second toll turns no heads
  */
 export function lookUp(s, time) {
-  if (!s) return 0;
+  if (!s || s.soft) return 0;
   const t = time - s.toll;
   return t < 0 || t > BELL.look ? 0 : Math.min(1, t / 0.35, (BELL.look - t) / 0.6);
 }

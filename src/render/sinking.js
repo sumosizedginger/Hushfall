@@ -1,4 +1,4 @@
-// A HOLED BOAT GOES DOWN (engine/hulks.js says when). She heels to the side she was hit on, settles by the stern, and stops on the harbour's mud with her mast
+// A HOLED BOAT GOES DOWN (engine/hulks.js says when). She heels away from whatever stands beside her (`rollSide`), settles by the stern, and stops on the harbour's mud with her mast
 // and the head of her sail still out of the water. Drawn from the time since she was holed, so a loaded save finds her where she is. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
@@ -57,10 +57,31 @@ export function sinkPose(t, side = 1) {
   };
 }
 
+const TALL = new Set(['crane', 'gantry', 'ferry', 'tower', 'lighthouse', 'hoist']),
+  REACH = 9; // metres: farther off than this her mast cannot touch it
+/** which way she rolls: her mast goes down on the side away from the nearest tall thing (the owner, F9, 2026-12-24: "Ship goes through the crane when sunk") */
+export function rollSide(b, yaw, scenery) {
+  let best = REACH,
+    side = b.i % 2 ? 1 : -1;
+  for (const s of scenery) {
+    const dx = s.x - b.x,
+      dz = s.z - b.z,
+      d = Math.hypot(dx, dz);
+    if (!TALL.has(s.kind) || d >= best) continue;
+    best = d;
+    side = dx * Math.sin(yaw) + dz * Math.cos(yaw) > 0 ? -1 : 1; // (a heel above 0 lays the mast toward her own +z)
+  }
+  return side;
+}
+
 export class Sinking {
-  /** `boats` = levelmesh's [{ i, group }]; `burst(family, x, y, z, k)` throws spray */
-  constructor(boats, marks, burst, rnd, water) {
-    this.boats = boats.map((b) => ({ ...b, home: b.group.position.clone(), yaw: b.group.rotation.y, side: b.i % 2 ? 1 : -1, next: 0 }));
+  /** `boats` = levelmesh's [{ i, group }]; `scenery` = the map's; `burst(family, x, y, z, k)` throws spray */
+  constructor(boats, scenery, marks, burst, rnd, water) {
+    this.boats = boats.map((b) => {
+      const home = b.group.position.clone(),
+        yaw = b.group.rotation.y;
+      return { ...b, home, yaw, side: rollSide({ i: b.i, x: home.x, z: home.z }, yaw, scenery), next: 0 };
+    });
     this.marks = marks;
     this.burst = burst;
     this.rnd = rnd;

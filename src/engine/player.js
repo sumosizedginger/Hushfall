@@ -73,13 +73,15 @@ const srcOf = (from) => (from?.kind && ENEMIES[from.kind] ? 'enemy:' + from.kind
 export function hurtPlayer(w, dmg, from = null, src = null) {
   const p = w.player;
   if (p.hp <= 0 || dmg <= 0) return;
+  const sting = w.map.bell?.sting?.[w.difficulty]; // (a finished level's own trim of what its creatures do, so that Normal and Hard keep their distance from Easy)
+  if (sting && from && (src ?? srcOf(from)).startsWith('enemy')) dmg = Math.max(1, Math.round(dmg * sting));
   const absorbed = Math.min(p.armor, Math.floor(dmg * PLAYER.armorAbsorb));
   p.armor -= absorbed;
   const real = dmg - absorbed;
   p.hp -= real;
   p.hurt = 1;
   w.stats.damageTaken += real;
-  emit(w, 'hurt', from ? { amount: real, fx: from.x, fz: from.z, src: src ?? srcOf(from), hp: p.hp } : { amount: real, src: src ?? 'other:unknown', hp: p.hp });
+  emit(w, 'hurt', from ? { amount: real, soak: absorbed, fx: from.x, fz: from.z, src: src ?? srcOf(from), hp: p.hp } : { amount: real, src: src ?? 'other:unknown', hp: p.hp });
 }
 
 /*

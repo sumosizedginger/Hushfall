@@ -299,6 +299,7 @@ export function worldValueErrors(snap, map = null) {
         break;
       }
   if (map) bad.push(...smashErrors(map, snap.smash, snap.tick));
+  if (snap.broken !== undefined && (!snap.broken || typeof snap.broken !== 'object')) bad.push('broken is not a list of windows'); // (glass.js)
   bad.push(...targetErrors(map, snap.targets), ...podErrors(snap));
   if (!SAVE_STATUS.includes(snap.status)) bad.push('unknown status ' + String(snap.status));
   else if (snap.status === 'complete') bad.push(...endStatsErrors(snap.endStats));

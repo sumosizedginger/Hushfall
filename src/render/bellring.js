@@ -16,15 +16,16 @@ export const RING = Object.freeze({
   shake: 1.6, // how far, in 480-wide pixels
   color: [0.34, 0.95, 0.8],
   power: 1,
+  soft: 0.42, // the light of an ordinary toll against a ring's: enough to see it coming over the floor
   show: 1.1, // seconds a hidden thing stays lit once the ring has reached it
 });
 
-/** the ring `since` seconds after a toll: { r (metres from the bell), k (0..1) }; k = 0 when there is none */
-export function ringAt(since, { reducedMotion = false, reduceFlashes = false } = {}) {
+/** the ring `since` seconds after a toll (`soft`: the ten-second one, not a ring): { r (metres from the bell), k (0..1) }; k = 0 when there is none */
+export function ringAt(since, { reducedMotion = false, reduceFlashes = false } = {}, soft = false) {
   if (!(since >= 0 && since < RING.life)) return { r: 0, k: 0, shake: 0 };
   const out = 1 - (since / RING.life) ** 2,
-    k = Math.min(1, since * 4) * out * (reduceFlashes ? 0.35 : 1);
-  return { r: RING.start + since * RING.speed, k, shake: reducedMotion ? 0 : out };
+    k = Math.min(1, since * 4) * out * (reduceFlashes ? 0.35 : 1) * (soft ? RING.soft : 1);
+  return { r: RING.start + since * RING.speed, k, shake: reducedMotion || soft ? 0 : out };
 }
 /** how brightly a hidden thing `d` metres from the bell answers, 0..1 */
 export function answer(since, d) {

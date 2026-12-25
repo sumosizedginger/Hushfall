@@ -481,8 +481,10 @@ for (const [x, z] of [[30, 44], [32, 44], [34, 44]]) man('tollbearer', x, z, { f
 man('bellhand', 38, 44, { facing: 'west' });
 man('gaunt', 37, 36, { facing: 'west' });
 man('bellhand', 44, 32, { facing: 'west' });
-// THE FIRST HEAVY: a great cracked bell stands on the rostrum with the brass key in front of it. Whoever takes the key finds out what the bell is
-man('bulwark', 35, 41, { facing: 'north', job: 'bell', group: 'heavy' });
+// THE FIRST HEAVY hangs behind the rostrum in a pod bound in iron, the brass key before it: only the ring for that key opens it (src/engine/heavy.js). Clear of the
+// cargo's rail, which runs over the rostrum; he who hauls that very load stands under it
+pod('bulwark', 35, 43, 1, { waits: 'brass' });
+man('tollbearer', 35, 41, { facing: 'north', job: 'haul' });
 L.put(35, 39, 'k');
 L.put(24, 48, 'H');
 L.put(46, 30, 'v');
@@ -571,9 +573,9 @@ const MAP = {
   version: 8,
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
-  // `more`: on Normal a ring opens two pods more. Measured, 100 runs each of a robot that dodges: 24 damage on Easy, 39 on Normal, 50 on Hard (without it Normal
-  // was as gentle as Easy: the owner's rule is one and a half times)
-  bell: { first: [7, 42], more: { normal: 2 } },
+  // `more`: on Normal a ring opens two pods more; `sting`: what a blow is worth against the difficulty's own. Measured with 72 runs each of a robot that dodges
+  // (without them Normal is as gentle as Easy: the owner's rule is one and a half times, and Hard two)
+  bell: { first: [7, 42], more: { normal: 2 }, sting: { easy: 1.2, normal: 1.2, hard: 0.8 } },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   // the two halves of the counting board: shot off the wall, their wheels go down the hall (rollers.js; drawn by render/tally.js)
@@ -638,7 +640,7 @@ const MAP = {
       at: [35, 38],
       radius: 2,
       speaker: 'CUSTOMS NOTICE',
-      text: 'Item 1: one church bell, cracked. Item 2: contents of same, alive. Do not lift.',
+      text: 'Item 1: one pod, iron-bound, not to be opened. Item 2: contents, one church bell, occupied. It comes down with the key.',
     },
     {
       id: 'notice',
@@ -683,7 +685,7 @@ const MAP = {
     {
       id: 'brass',
       when: 'key:brass',
-      do: [{ wake: 'heavy' }, { shake: 1.6 }, { objective: 'Put it down when it opens, or outrun it: the brass door is up on the gallery' }],
+      do: [{ shake: 1.6 }, { objective: 'Make it hit a wall, then shoot under the bell. Brass door: on the gallery' }],
     },
     { id: 'filed', when: 'enter', at: [35, 24], radius: 2.6, do: [{ objective: 'The iron key is filed at the far end of the stacks, west side' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: out through Dispatch' }] },

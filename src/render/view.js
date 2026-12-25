@@ -30,6 +30,7 @@ import {
 } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { updatePods, burstPod } from './podview.js';
+import { heavyEvent, heavyPose, heavyTrail } from './heavyview.js';
 import { Castaway } from './castaway.js';
 import { Lineway } from './freightview.js';
 import { HarbourLife } from './harbourlife.js';
@@ -366,6 +367,7 @@ export class GameView {
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
           lvl.sinkers,
+          map.scenery ?? [],
           this.marks,
           (...a) => this.impacts.burst(...a),
           () => this.rnd(),
@@ -520,6 +522,8 @@ export class GameView {
     this.shockFree = [];
     this.shockGeo = new THREE.TorusGeometry(1, 0.03, 4, 28);
     this.shockMat = new THREE.MeshBasicMaterial({ color: 0xbafff2, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });
+    // the shell of sound round a creature's bell (choir_kit.js): in the wardrobe, for whoever only comes out of a pod
+    this.echoMat = new THREE.MeshBasicMaterial({ color: 0x3fffe0, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.BackSide });
     this.physViews = new Map();
     this.tractor = null;
     this.puntT = 9;
@@ -597,7 +601,7 @@ export class GameView {
     this.world = world;
     this.seed = SEED; // (what is broken already lies where it would have fallen)
     this.smash?.sync(world);
-    if (this.topple) this.topple.first = true;
+    for (const v of [this.topple, this.falls]) if (v) v.first = true; // (what fell before the save lies there: it does not fall again)
     this.seed = SEED;
     for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
     this.targetWeapon = this.prevWeapon = world.player.weapon;
@@ -765,15 +769,16 @@ export class GameView {
       else if (e.type === 'enemy_died') this.killed(e);
       else if (e.type === 'enemy_revived') this.revived(e);
       else if (e.type === 'pod_burst') burstPod(this, e);
+      else if (heavyEvent(this, e)) continue;
       else if (this.line?.event(e)) continue;
       else if (this.away) this.away.event(e);
       if (e.type === 'hurt') {
         const dir = Number.isFinite(e.fx) && Number.isFinite(e.fz),
           p = this.world?.player;
         this.hurtFlash.hit(e.amount, dir ? 0.45 : 1);
-        if (dir && p) this.hitMarks.hit(e.fx, e.fz, e.amount, p.x, p.z, p.yaw);
-        // look polish 10: a blow with a source points at it (hitdir.js) and flushes the edges less // the screen flash follows the size of the hit
-        // (hurtflash.js); p.hurt stays sim state
+        if (dir && p) this.hitMarks.hit(e.fx, e.fz, e.amount, p.x, p.z, p.yaw, e.soak);
+        // a blow with a source points at it (hitdir.js) and flushes the edges less; the flush follows the size of the hit (hurtflash.js); p.hurt stays
+        // sim state
       }
       // a hit, a death, a blast: the room keeps it (a shot's hole is shotmarks.js's)
       if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.decals.add(spec);
@@ -1305,16 +1310,18 @@ export class GameView {
     // the bell's ring of light, and the lamps it sets swinging (bellring.js, lightfield.js, quayworks.js)
     const bell = w.targets?.bell,
       hung = this.map.targets.find((t) => t.id === 'bell'), // (the world keeps when it rang; the map keeps where it hangs)
-      since = this.lvl.works && bell && hung ? w.time + alpha * TICK - bell.toll : 99;
+      lit = this.lvl.works && bell && hung ? w.time + alpha * TICK - bell.toll : 99; // since the last light, a toll's or a ring's
+    if (bell && !bell.soft) this.rangAt = bell.toll; // (only a RING shakes the level; a toll is a sign and no more)
+    const since = lit < 99 ? w.time + alpha * TICK - (this.rangAt ?? -99) : 99;
     {
-      const R = ringAt(since, this.calm),
+      const R = ringAt(lit, this.calm, bell?.soft),
         u = this.post.uniforms;
       if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
       u.uRingK.value.set(R.k, R.shake);
       this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion);
       this.lvl.works?.update(this.time, this.calm?.reducedMotion);
-      if (this.lvl.works && hung) this.lvl.works.bell(hung, R.k > 0 ? R.r : RING.speed * since, since, this.calm);
-      this.shake(hung, R, since);
+      if (this.lvl.works && hung) this.lvl.works.bell(hung, RING.start + RING.speed * since, since, this.calm);
+      if (!bell?.soft) this.shake(hung, R, since);
       this.falls?.update(w, this.time, dt, alpha, since, this.calm?.reducedMotion);
       this.falls?.haul(w, this.enemyViews);
       this.topple?.update(w, dt, alpha, this.calm?.reducedMotion ? 0.35 : 1);
@@ -1323,7 +1330,8 @@ export class GameView {
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
       }
       this.lvl.tally?.update(w, dt, alpha);
-      for (const g of this.lvl.glows) g.m.color.setScalar(1 + 2.5 * (R.k > 0 ? answer(since, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
+      for (const g of this.lvl.glows)
+        g.m.color.setScalar(1 + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
     }
     // the Bell breathes
@@ -1392,7 +1400,7 @@ export class GameView {
       // up before a pulse
       // (a Bellhand calling for help lifts its bell as for a shot, brain.js)
       let attack = e.attackT >= 0 ? e.attackT / def.attack.duration : e.actK === 'call' ? 0.4 * Math.min(1, 1 - e.actT / BRAIN.call.windup) : 0;
-      if (def.charge && (e.chargeT ?? -1) >= 0) attack = 0.55 * Math.min(1, e.chargeT / def.charge.windup);
+      if (def.charge && !e.heavy && (e.chargeT ?? -1) >= 0) attack = 0.55 * Math.min(1, e.chargeT / def.charge.windup);
       else if (def.support && (e.channelT ?? -1) >= 0) attack = 0.5;
       else if ((def.boss || def.ward) && (e.pulseT ?? -1) >= 0) attack = 0.55 * Math.min(1, e.pulseT / (def.pulse?.windup ?? def.hive?.windup ?? HIVE.beat));
       const swell =
@@ -1411,6 +1419,7 @@ export class GameView {
             : 0,
         // the Gate Warden's eye follows its beam
         aim = sweep > 0 && e.sweepLine ? Math.atan2(Math.sin(e.sweepLine.ang - v.root.rotation.y), Math.cos(e.sweepLine.ang - v.root.rotation.y)) : 0;
+      if (e.heavy && live) heavyTrail(this, e, v.root.position.y, t);
       if (v.glow) v.glow.color.setHex(eyeColor(e, attack, lunge));
       this.tells.add(
         v.root.position.x,
@@ -1467,6 +1476,7 @@ export class GameView {
         ...(gaze && !e.dead && attack === 0 ? { gaze } : {}),
         ...((e.snipeT ?? -1) >= 0 ? { snipe: Math.min(1, e.snipeT / (ENEMIES[e.kind].snipe.track + ENEMIES[e.kind].snipe.lock)) } : {}),
         ...(e.healTarget != null ? { heal: 1 } : {}),
+        ...(e.heavy ? heavyPose(e) : {}),
         ...(e.lift != null ? { lift: e.lift } : {}),
         ...(e.rb ? bellPose(e, v.root.rotation.y) : {}),
       }); // awake: 'idle' is asleep (a sleeper is frozen into one mesh below); the Bellhand's hand-bell rings only while awake

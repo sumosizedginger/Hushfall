@@ -30,7 +30,7 @@ import { wallRaise } from './walltops.js';
 import { floorCourses, COURSE } from './floorcourses.js';
 import { mapPods, podFrom, podKey } from '../engine/pods.js';
 import { LAW } from '../engine/podbell.js';
-import { makeHatchPod, podCords, PodHeads, podLight } from './podmodels.js';
+import { makeHatchPod, podCords, PodHalos, PodHeads, podLight } from './podmodels.js';
 import { gateAt } from './passage.js';
 import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
@@ -1415,7 +1415,8 @@ export function* levelSteps(map, tex, opts = {}) {
   yield;
   const podHeads = new PodHeads(podViews.values()); // who is in them, all in one go
   yield;
-  for (const m of podHeads.meshes) group.add(m);
+  const podHalos = new PodHalos(podViews.values());
+  for (const m of [...podHeads.meshes, ...podHalos.meshes]) group.add(m);
   const dispose = () => {
     for (const t of ownTex) t.dispose();
     ownTex.length = 0;
@@ -1426,6 +1427,7 @@ export function* levelSteps(map, tex, opts = {}) {
     doorViews,
     podViews,
     podHeads,
+    podHalos,
     roofUp,
     towerGlow,
     beacon,

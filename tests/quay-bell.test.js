@@ -1,13 +1,13 @@
 // THE LAW OF THE BELL (src/engine/podbell.js, pods.js, bells.js) on the level that has it, Marrow Quay: when it rings, the nearest pods open; what makes it
-// ring; shooting a pod early; and the player's own body, kept for the next try.
+// ring; the toll every ten seconds and the glow; shooting a pod early; and the player's own body, kept for the next try.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MapData, validateMap } from '../src/engine/mapformat.js';
-import { createWorld, step, drainEvents, damageEnemy, restartWorld } from '../src/engine/world.js';
+import { createWorld, step, drainEvents, damageEnemy, restartWorld, spawnEnemy } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { mapPods, podKey } from '../src/engine/pods.js';
-import { LAW, KEPT, bodyOf, hangBody, nearPods, podsOf, ringBell, shootPod } from '../src/engine/podbell.js';
-import { ENEMIES } from '../src/engine/defs.js';
+import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, podsOf, reaches, ringBell, shootPod } from '../src/engine/podbell.js';
+import { DIFFICULTY, ENEMIES } from '../src/engine/defs.js';
 import { BELL, bellSwing, lookUp } from '../src/render/quaybell.js';
 import { podPose, TORN } from '../src/render/podview.js';
 import { GameView } from '../src/render/view.js';
@@ -49,6 +49,8 @@ function run(w, seconds, { fire = false, peace = false } = {}) {
   }
   return ev;
 }
+/** a bell that has rung its first */
+const rung = () => ({ last: 0, rang: -99, rings: 1, tolls: 0, dark: null, lean: null });
 const of = (ev, type) => ev.filter((e) => e.type === type),
   secs = (e) => e.tick / 60;
 const pod = (w, cx, cz) => podsOf(w).find((q) => q.key === podKey(cx, cz));
@@ -73,7 +75,7 @@ test('a key or a new weapon always rings it, at once: a weapon opens the nearest
   ]) {
     const w = at(...cell);
     if (kind.startsWith('weapon')) w.player.weapons = ['flare'];
-    w.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
+    w.bell = rung();
     calm(w);
     const from = { x: w.player.x, z: w.player.z },
       off = (q) => Math.hypot(q.x - from.x, q.z - from.z),
@@ -111,16 +113,38 @@ test('a shot at it rings it, at once and never twice in its rest; it only lets t
   assert.ok(rings.every((r) => r.pods <= LAW.shot.normal));
 });
 
-test('a ring nobody asked for leans back first, so it is seen and heard coming', () => {
+test('it tolls every ten seconds, no matter what: it leans back first, opens nothing, and goes on when every pod is gone', () => {
   const w = createWorld(map, { seed: 3 });
-  w.player.x = 21 * S;
-  w.player.z = 18 * S;
-  const ev = run(w, 200, { peace: true }),
-    quiet = of(ev, 'bell_toll').filter((r) => r.why === 'quiet'),
-    leans = of(ev, 'bell_lean');
-  assert.ok(quiet.length >= 1 && leans.length === quiet.length);
-  quiet.forEach((r, i) => assert.ok(Math.abs(secs(r) - secs(leans[i]) - LAW.lead) < 0.05));
-  assert.ok(quiet.every((r) => r.pods <= LAW.calm.normal));
+  Object.assign(w.player, { x: 21 * S, z: 18 * S });
+  const ev = run(w, 125, { peace: true }),
+    tolls = of(ev, 'bell_beat').map(secs);
+  assert.ok(tolls.length >= 11, tolls.length + ' tolls in two minutes');
+  tolls.slice(1).forEach((t, i) => assert.ok(Math.abs(t - tolls[i] - 10) < 0.05, t - tolls[i] + ' s'));
+  assert.equal(of(ev, 'bell_toll').length, 1, 'the only ring is the one of the arrival');
+  assert.ok(of(ev, 'pod_burst').length <= 2, 'the first pod, and at most the one he stands under');
+  // it draws back before each, and that is on the world for the view to draw
+  while (w.time < w.bell.last + LAW.toll - LAW.lead / 2) step(w, cmd());
+  assert.ok(w.bell.lean > 0 && w.time - w.bell.lean < LAW.lead);
+  // nothing left to open, nobody left to fight: it is a signal, not a summons
+  w.pods = Object.fromEntries(podsOf(w).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }]));
+  calm(w);
+  assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
+});
+
+test('a toll makes the pods glow for about three seconds, each when the light has reached it; a ring does the same', () => {
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const w = at(20, 18, { difficulty });
+    w.bell = { ...rung(), last: 50 };
+    w.time = 50;
+    const q = podsOf(w).find((x) => reaches(T, x.x, x.y, x.z) > 0.3),
+      lag = reaches(T, q.x, q.y, q.z),
+      k = (t) => ((w.time = 50 + lag + t), litK(w, q));
+    assert.equal(k(-0.05), 0, 'not before the light is there');
+    assert.ok(k(0.5) > 0.95 && k(LAW.glow[difficulty] / 2) > 0.95);
+    assert.ok(k(LAW.glow[difficulty] + 0.01) === 0);
+    assert.ok(LAW.glow[difficulty] >= 2 && LAW.glow[difficulty] < LAW.toll / 2, 'dark for most of the time');
+  }
+  assert.ok(LAW.glow.easy > LAW.glow.normal && LAW.glow.normal > LAW.glow.hard);
 });
 
 test('the light travels: the pod further from the bell is reached later', () => {
@@ -135,73 +159,130 @@ test('the light travels: the pod further from the bell is reached later', () => 
   assert.ok(lit.every((q) => q.due > q.stir + 0.2));
 });
 
-test('too long quiet and it rings, 8 to 14 s after, never sooner; only after the first fight; never with nothing to open', () => {
-  const w = createWorld(map, { seed: 3 });
-  w.player.x = 21 * S;
-  w.player.z = 18 * S;
-  const ev = run(w, 400, { peace: true }),
-    rings = of(ev, 'bell_toll').slice(1);
-  assert.ok(rings.length >= 2 && rings.every((r) => r.why === 'quiet' && r.pods > 0));
-  const waits = [];
-  for (const r of rings) {
-    const last = Math.max(0, ...ev.filter((e) => e.tick < r.tick && (e.type === 'enemy_spawn' || e.type === 'enemy_died')).map(secs));
-    waits.push(secs(r) - last);
-    assert.ok(waits.at(-1) >= LAW.quiet[0] - 0.1 && waits.at(-1) <= LAW.quiet[1] + 0.2, waits.at(-1) + ' s');
-  }
-  assert.ok(new Set(waits.map((x) => x.toFixed(1))).size > 1, 'not on a clock you can count');
-  assert.equal(nearPods(w).length, 0, 'the yard ran out of pods');
-  assert.ok(secs(rings.at(-1)) < 300, 'and then the quiet stays quiet');
-  const untouched = createWorld(map, { seed: 1 });
-  untouched.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: false, dark: null };
-  untouched.enemies = [];
-  assert.equal(of(run(untouched, 60), 'bell_toll').length, 0, 'nobody is hurried before the first fight');
+test('walk right under a pod and it wakes, shaking first; not from across the room, and never one that waits for a key', () => {
+  const q = podsOf(at(20, 18)).find((x) => !x.waits && x.look === 'husk'),
+    stand = (dx, who = q) => {
+      const w = at(20, 18);
+      w.bell = rung();
+      w.enemies = [];
+      Object.assign(w.player, { x: who.x + dx, z: who.z });
+      return of(run(w, 2.5), 'pod_burst')
+        .filter((b) => b.x === who.x && b.z === who.z)
+        .map(secs);
+    };
+  const near = stand(2.5);
+  assert.equal(near.length, 1);
+  assert.ok(near[0] >= LAW.tremble * LAW.beat - 0.05, 'a warning first');
+  assert.equal(stand(LAW.feel + 2).length, 0);
+  for (const own of podsOf(at(20, 18)).filter((x) => x.waits)) assert.equal(stand(1.5, own).length, 0, own.key);
 });
 
-test('the last creature of a fight does not hold the bell, nor do those that lost you; two that see you do', () => {
-  const rings = (n, lost) => {
-    const w = at(20, 18);
-    w.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
-    w.enemies = w.enemies.filter((e) => e.kind === 'tollbearer').slice(0, n);
-    const ev = [];
-    for (let i = 0; i < 16 * 60; i++) {
-      for (const e of w.enemies) Object.assign(e, { state: 'chase', hunt: true, x: 30 * S, z: 23 * S + e.id * 0.01, lost });
-      w.player.hp = 100;
-      step(w, cmd());
-      ev.push(...drainEvents(w));
-      if (of(ev, 'bell_toll').length) return true;
+test('a pod shot in the dark wakes the nearest one in sight of it, a lit one nobody: haste makes the crowd', () => {
+  let woke = 0;
+  for (const lit of [false, true])
+    for (const q of mapPods(map).filter((x) => !x.waits)) {
+      const w = at(q.x / S - 0.5, q.z / S - 0.5);
+      w.enemies = [];
+      w.bell = rung();
+      shootPod(
+        w,
+        podsOf(w).find((x) => x.key === q.key),
+        lit,
+      );
+      const stirred = Object.keys(w.pods).filter((k) => k !== q.key);
+      assert.ok(stirred.length <= (lit ? 0 : LAW.wakes), q.key);
+      for (const k of stirred) {
+        const o = podsOf(w).find((x) => x.key === k);
+        assert.ok(!o.waits && Math.hypot(o.x - q.x, o.z - q.z) < LAW.wake, k);
+        assert.ok(w.pods[k].due - w.time >= LAW.tremble * LAW.beat - 1e-6, 'it shakes first');
+      }
+      woke += stirred.length;
     }
-    return false;
-  };
-  assert.equal(rings(1, 0), true);
-  assert.equal(rings(2, 0), false);
+  assert.ok(woke >= 4, woke + ' pods of the level have such a neighbour');
 });
 
-test('it holds its breath while the gun lies close by, so that taking it always opens something', () => {
-  const w = at(23, 7);
-  w.player.weapons = ['flare'];
-  w.enemies = [];
-  w.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
-  assert.equal(of(run(w, 30), 'bell_toll').length, 0);
-  w.player.x = 22.5 * S;
-  w.player.z = 6.5 * S;
-  const ring = of(run(w, 1), 'bell_toll');
-  assert.deepEqual([ring.length, ring[0].why, ring[0].pods], [1, 'taken', 3]);
+test('what falls out of a pod right over you lands before you, not inside you; and whoever is inside a creature all the same can walk out of it', () => {
+  // (2026-12-24, a robot on Hard: a Bellhand came down 0.4 m from it, and neither could move again: it was beaten to death on the spot)
+  for (const id of ['C1E1M01', 'C1E1M02']) {
+    const m = shippedMap(id);
+    for (const q of mapPods(m).filter((x) => !x.strung && !x.kept))
+      for (const yaw of [0, 2, 4]) {
+        const w = createWorld(m, { seed: 1, difficulty: 'hard' });
+        w.enemies = [];
+        w.bell = rung();
+        Object.assign(w.player, { x: q.x, z: q.z, yaw });
+        w.player.y = m.floor(Math.floor(q.x / S), Math.floor(q.z / S));
+        shootPod(
+          w,
+          podsOf(w).find((x) => x.key === q.key),
+        );
+        for (const e of w.enemies) {
+          const d = Math.hypot(e.x - q.x, e.z - q.z);
+          assert.ok(d > ENEMIES[e.kind].radius + 0.9, `${id} ${q.key}: ${d.toFixed(2)} m from your middle`);
+        }
+      }
+  }
+  for (const gap of [0, 0.2, 0.4])
+    for (const move of [
+      [0, 1],
+      [0, -1],
+      [1, 0],
+      [-1, 0],
+    ]) {
+      const w = at(25, 20);
+      w.enemies = [];
+      const p = w.player,
+        [x, z] = [p.x, p.z];
+      p.yaw = 0; // (looking along z, the creature to the right)
+      spawnEnemy(w, 'bellhand', x + gap, z, 0).stunT = 9;
+      for (let i = 0; i < 60; i++) step(w, cmd({ move }));
+      if (gap && move[0] === 1) continue; // (straight through its middle: the one way that stays shut)
+      assert.ok(Math.hypot(p.x - x, p.z - z) > 1, `${gap} m apart, walking ${move}`);
+    }
+});
+
+test('walking under several wakes them one at a time, seconds apart', () => {
+  const m = shippedMap('C1E1M02');
+  let pairs = 0;
+  const pods = mapPods(m).filter((x) => !x.waits),
+    spots = pods.flatMap((a, i) => pods.slice(i + 1).map((b) => ({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, apart: Math.hypot(a.x - b.x, a.z - b.z) })));
+  for (const q of spots.filter((o) => o.apart < 2 * LAW.feel - 0.4 && m.kind(Math.floor(o.x / S), Math.floor(o.z / S)) === 'floor')) {
+    const w = createWorld(m, { seed: 1, difficulty: 'easy' });
+    w.enemies = [];
+    w.bell = rung();
+    const when = [];
+    for (let i = 0; i < LAW.feels.easy * 60 * 1.5; i++) {
+      Object.assign(w.player, { x: q.x, z: q.z, hp: 100 });
+      step(w, cmd());
+      when.push(...of(drainEvents(w), 'pod_stir').map(secs));
+    }
+    assert.ok(when.length <= 2, when.length + ' at ' + q.x + ',' + q.z);
+    if (when.length < 2) continue; // (a wall between)
+    pairs++;
+    assert.ok(when[1] - when[0] >= LAW.feels.easy - 0.01, when[1] - when[0] + ' s apart');
+  }
+  assert.ok(pairs >= 1, 'there is such a place on the level');
 });
 
 test('a cluster shot open: its creatures get out of each other and come for you (the owner, 18:51: "Mob stuck in the eggs")', () => {
   for (const q of mapPods(map).filter((x) => x.n > 1)) {
     const w = at(q.x / S - 0.5, q.z / S - 0.5);
     w.enemies = [];
-    w.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
+    w.bell = rung();
     w.player.x = q.x - 5;
     shootPod(
       w,
       podsOf(w).find((x) => x.key === q.key),
     );
-    run(w, 4);
-    const out = w.enemies.filter((e) => e.group === 'pods');
+    const mine = new Set(w.enemies.map((e) => e.id)), // (a neighbour woken by the shot sends its own)
+      far = new Map(); // (a Gaunt bites and hops back, so where it is at one moment says nothing: how far did it get?)
+    for (let i = 0; i < 16; i++) {
+      run(w, 0.25);
+      for (const e of w.enemies) far.set(e.id, Math.max(far.get(e.id) ?? 0, Math.hypot(e.x - q.x, e.z - q.z)));
+    }
+    const out = w.enemies.filter((e) => mine.has(e.id));
     assert.equal(out.length, q.n);
-    for (const e of out) assert.ok(Math.hypot(e.x - q.x, e.z - q.z) > 0.7, q.key + ': it left the pod');
+    for (const e of out) assert.ok(far.get(e.id) > 2, q.key + ': it left the pod');
     assert.ok(Math.hypot(out[0].x - out[1].x, out[0].z - out[1].z) > 0.4, q.key + ': not in each other');
   }
 });
@@ -231,30 +312,36 @@ test('every pod opens once, whatever is in it counts from the moment it is out, 
   assert.equal(w.hushed, true);
 });
 
-test('every gun and the fists open a pod early: all of it falls out at once, hurt and dazed, and it does not open again when the bell rings', () => {
-  for (const gun of ['flare', 'scattergun', 'fists'])
-    for (const cell of [
-      [18, 21],
-      [22, 24],
-      [25, 20],
-    ]) {
-      const w = at(...cell, { gun }),
-        q = pod(w, ...cell),
-        far = gun === 'fists' ? 1.3 : 6;
-      calm(w);
-      w.player.z = q.z - far;
-      let ev = [];
-      for (let i = 0; i < 40 && !of(ev, 'pod_burst').length; i++) {
-        look(w, q.x, q.y, q.z);
-        ev = ev.concat(run(w, 0.1, { fire: i % 6 < 3 }));
+test('every gun and the fists open a pod early, all of it at once: hurt and dazed while it glows, whole and coming while it does not', () => {
+  for (const glows of [true, false])
+    for (const gun of ['flare', 'scattergun', 'fists'])
+      for (const cell of [
+        [18, 21],
+        [22, 24],
+        [25, 20],
+      ]) {
+        const w = at(...cell, { gun }),
+          q = pod(w, ...cell),
+          far = gun === 'fists' ? 1.3 : 6,
+          keep = () => (w.bell = { ...rung(), last: glows ? w.time - reaches(T, q.x, q.y, q.z) - 1 : w.time - LAW.toll / 2 });
+        calm(w);
+        w.player.z = q.z - far;
+        let ev = [];
+        for (let i = 0; i < 40 && !of(ev, 'pod_burst').length; i++) {
+          keep();
+          look(w, q.x, q.y, q.z);
+          ev = ev.concat(run(w, 0.1, { fire: i % 6 < 3 }));
+        }
+        const id = gun + ' at the ' + q.look + (glows ? ', lit' : ', dark');
+        assert.equal(of(ev, 'pod_burst').length, 1, id);
+        const out = w.enemies.filter((e) => e.group === 'pods' && Math.hypot(e.x - q.x, e.z - q.z) < 3),
+          full = (e) => ENEMIES[e.kind].hp * DIFFICULTY.normal.enemyHp;
+        assert.equal(out.length, q.n, id);
+        for (const e of out)
+          if (glows) assert.ok(e.stunT > 0.8 && e.hp <= full(e) * LAW.hurt + 0.01 && e.hp > 0, id);
+          else assert.ok(!(e.stunT > 0) && e.hp > full(e) * 0.99 && e.hunt, id);
+        assert.ok(!nearPods(w).some((r) => r.key === q.key));
       }
-      const id = gun + ' at the ' + q.look;
-      assert.equal(of(ev, 'pod_burst').length, 1, id);
-      const out = w.enemies.filter((e) => e.group === 'pods' && Math.hypot(e.x - q.x, e.z - q.z) < 3);
-      assert.equal(out.length, q.n, id);
-      for (const e of out) assert.ok(e.stunT > 0.8 && e.hp <= ENEMIES[e.kind].hp * LAW.hurt + 0.01 && e.hp > 0, id);
-      assert.ok(!nearPods(w).some((r) => r.key === q.key));
-    }
 });
 
 test('a wall between you and a pod stops the shot', () => {
@@ -287,7 +374,7 @@ test('the kept: die, try again, and you hang near where you fell with the gun yo
     assert.equal(podsOf(next).length, mapPods(map).length + 1, 'only ever one');
     // it hatches like any other
     calm(next);
-    next.bell = { calm: 0, wait: -1, last: 0, rings: 1, fought: true, dark: null };
+    next.bell = rung();
     Object.assign(next.player, { x: q.x + 8, z: q.z });
     next.pods = { [q.key]: { stir: 0, due: 0, open: null, out: 0 } };
     const ev = run(next, 0.1),
@@ -348,9 +435,15 @@ test('a save in the middle of a ring, with a body hanging, loads and goes on exa
   run(w, 5);
   run(l.world, 5);
   assert.deepEqual([l.world.pods, l.world.bell, l.world.kept, l.world.enemies.length], [w.pods, w.bell, w.kept, w.enemies.length]);
+  // (one from before the ten-second toll has other fields in its bell: it loads, and the bell tolls)
+  const old = JSON.parse(text);
+  old.world.bell = { calm: 3, wait: 9, last: 1, rings: 2, fought: true, dark: null };
+  const o = loadWorld(parseSave(JSON.stringify(old)).save, () => map);
+  assert.equal(o.ok, true, o.detail);
+  assert.ok(of(run(o.world, 11), 'bell_beat').length >= 1);
   for (const hurt of [
     (x) => (x.pods = { '1,1': { stir: 'a' } }),
-    (x) => (x.bell.calm = null),
+    (x) => (x.bell.last = 'a'),
     (x) => (x.kept = { x: 1 }),
     (x) => (x.targets = { bell: { at: 'x' } }),
   ]) {
@@ -430,6 +523,16 @@ test('the drawing: every pod is drawn, trembles, splits and dims; yours is hung 
     v = views.get(mine.key);
   assert.ok(v.body.visible && !v.petals.length);
   w.pods = { ...w.pods, [mine.key]: { stir: w.time, due: w.time + 0.2, open: null, out: 0 } };
+  // while the light is on a shut pod it burns from inside and stands in a shell of light
+  const other = views.get(podsOf(w).find((q) => !w.pods[q.key] && !q.waits).key),
+    dim = other.glow.color.clone();
+  w.bell = { ...rung(), last: w.time - 2 };
+  draw();
+  const [halos] = view.lvl.podHalos.meshes;
+  assert.ok(halos.visible && other.halo.k > 0.1 && other.glow.color.r > dim.r + 0.3);
+  w.bell.last = w.time - 6;
+  draw();
+  assert.ok(!halos.visible && !other.halo.k);
   for (let i = 0; i < 40; i++) draw();
   assert.ok(!v.body.visible && v.petals.every((p) => p.visible && p.rotation.x < -0.2) && v.pool.visible);
   const you = w.enemies.find((e) => e.kept);
@@ -442,7 +545,9 @@ test('the drawing: every pod is drawn, trembles, splits and dims; yours is hung 
   assert.equal(T.y, BELL.centre);
   assert.equal(T.r, BELL.radius);
   assert.ok(Math.abs(bellSwing({ toll: 10, at: -9 }, 10.6)) > 0.2 && Math.abs(bellSwing({ toll: -9, at: 10 }, 10.05)) < 0.05);
+  assert.ok(Math.abs(bellSwing({ toll: 10, at: -9, soft: true }, 10.6)) < 0.6 * Math.abs(bellSwing({ toll: 10, at: -9 }, 10.6)), 'a toll is half a ring');
   assert.equal(lookUp({ toll: 10, at: -9 }, 11), 1);
+  assert.equal(lookUp({ toll: 10, at: -9, soft: true }, 11), 0);
   assert.equal(lookUp({ toll: 10, at: -9 }, 10 + BELL.look + 0.01), 0);
 });
 

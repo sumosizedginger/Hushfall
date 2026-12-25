@@ -72,7 +72,7 @@ export function popPod(w, q) {
 function toll(w) {
   const t = w.map.targets[0];
   if (!t) return;
-  w.targets[t.id].toll = w.time;
+  Object.assign(w.targets[t.id], { toll: w.time, soft: false });
   emit(w, 'bell_toll', { why: 'shot', pods: 1, id: t.id, x: t.x, y: t.y, z: t.z });
   emit(w, 'shake', { amount: 0.35 });
 }

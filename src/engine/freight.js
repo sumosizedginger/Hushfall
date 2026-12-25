@@ -1,7 +1,7 @@
 // YOU LEAVE AS FREIGHT (2026-12-23, Customs Hall; the owner: "a better idea than just standing waves"). The level is WON when the player reaches the last room,
 // and everything is settled there. Then the hall does to them what it does to everybody: a pod shuts round them, the line lifts it out through the roof,
 // and they hang in a row of people over the evening water. Nothing attacks. The gun works: a pod that is shot splits, and whoever is in it goes down to
-// the water on its threads, alive. A shot straight up parts the player's own cord; the results come up in the middle of the fall (wayout.js), and
+// the water on its threads, alive. A shot or a punch straight up parts the player's own cord; the results come up in the middle of the fall (wayout.js), and
 // from them they fall out of the sky into the next level (world.js, `carry.fall`). THE CLOCK is the flower itself: its heart lights, its petals close; shut, it goes dark, opens, and there is another go.
 // The shell starts it (`takeUp`) and steps it (`stepFreight`) once the world is complete, as it does with the ferry (castoff.js); `step` never runs it.
 // Plain data: w.freight = { t, x, y, z, end, tolls, n, freed: { pod: seconds }, cut, laps, carry }. In the map: `freight: { path, tolls, end }` (freightErrors).
@@ -145,9 +145,12 @@ export function stepFreight(w, cmd) {
   p.air = null;
   place(w);
   selectWeapon(w, cmd, dt);
-  const shots = w.stats.shots;
+  const shots = w.stats.shots,
+    struck = p.swingHit;
   weaponInput(w, cmd, dt);
-  if (w.stats.shots > shots && p.pitch > LINE.up && f.t > LINE.own && f.cut == null) {
+  // a shot, a blow (a run with nothing but fists ends here too) or the saw
+  const hit = w.stats.shots > shots || (p.swingHit && !struck) || (cmd.fire && p.saw?.spin >= 1);
+  if (hit && p.pitch > LINE.up && f.t > LINE.own && f.cut == null) {
     f.cut = f.t;
     f.end = Math.min(f.end, f.t + LINE.drop);
     emit(w, 'freight_cut', { x: p.x, y: f.y, z: p.z });
@@ -157,7 +160,7 @@ export function stepFreight(w, cmd) {
     f.tolls++;
     const t = w.map.targets[0];
     if (!t) continue;
-    w.targets[t.id].toll = w.time;
+    Object.assign(w.targets[t.id], { toll: w.time, soft: false });
     emit(w, 'bell_toll', { why: 'shot', pods: 1, id: t.id, x: t.x, y: t.y, z: t.z });
   }
   w.status = 'complete';

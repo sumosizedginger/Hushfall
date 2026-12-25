@@ -1,10 +1,11 @@
 // DOM UI: HUD, toasts and modal screens (title, pause, death, intermission). Pure presentation; game logic lives in main.js/engine.
 import { pauseInfoHtml, pauseWhereHtml } from './pauseinfo.js';
 import { SAVED_LINE, notSavedLine, savedPageHtml, savedWhereHtml } from './savepoint.js';
+import { resultRows, rowsHtml } from './stats/page.js';
 import { weaponIcon } from './wheel.js';
 import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
-import { KEYS, PLAYER, AMMO_MAX, DIFFICULTY, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
+import { KEYS, PLAYER, AMMO_MAX, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
 import { killsShown } from '../engine/castoff.js';
 import { activeLoad, loadsOf } from '../engine/ammoloads.js';
 import { modMarks } from '../engine/mods.js';
@@ -45,7 +46,6 @@ import { pickupToast, pickupCard, cardIcon, pushToast, toastLabel, TOAST } from 
 import { crosshairCss } from './crosshair.js';
 
 const $ = (id) => document.getElementById(id);
-const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const fmtLong = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const TOASTS = {
   pickup: (e) => pickupToast(e.kind), // amounts come from PICKUPS (toasts.js)
@@ -559,22 +559,7 @@ export class UI {
     }
     if (name === 'complete') {
       this.survey(!!data.survey, data.survey?.answers, data.survey?.note);
-      const s = data.stats,
-        t = s.total;
-      $('stat-rows').innerHTML = [
-        ['Kills', `${s.kills} / ${t.enemies}`],
-        ['Secrets', `${s.secrets} / ${t.secrets}`],
-        ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),
-        ['Time', `${fmtTime(s.time)}${data.par ? `  (gold ${fmtTime(data.par * RANK.time[0][0])} · par ${fmtTime(data.par)})` : ''}`],
-        ['Damage taken', String(s.damageTaken)],
-        ['Supplies taken', (s.total?.items ? `${s.items} of ${s.total.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
-        ...(data.ride ? [['The ferry', `${data.ride.sent} sent back · ${data.ride.sky} shot out of the sky`]] : []),
-        ...(data.line ? [['The line', `${data.line.n} cut loose`]] : []),
-        ['Difficulty', DIFFICULTY[data.difficulty].name],
-      ]
-        .map(([k, v]) => `<div><b>${k}</b><span>${v}</span></div>`)
-        .join('');
-      $('run-card').innerHTML = data.runCard ?? ''; // this attempt from the stats database (stats/page.js builds and escapes it)
+      $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
         `<span class="rank r-${data.rank}">${data.rank}</span><span>score ${data.score.toFixed(2)} · ${data.gain > 0 ? '+' + data.gain + ' salvage' : 'no new salvage'}${data.record && data.record.rank !== data.rank ? ' · best ' + data.record.rank : ''}${data.advice ? '<div>' + escHtml(data.advice) + '</div>' : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');

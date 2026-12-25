@@ -110,22 +110,22 @@ test('a shot straight up parts your own cord over the water; level, or too early
   assert.equal(drainEvents(w).at(-1).type, 'ride_over');
 });
 
+test('a punch straight up parts it too: a run with nothing but fists ends (the owner, F9, 2026-12-24)', () => {
+  for (const melee of [true, false]) {
+    const w = won();
+    takeUp(w);
+    w.player.weapon = 'fists';
+    w.player.pitch = 0;
+    run(w, LINE.own + 2, { ...still, melee, fire: !melee });
+    assert.equal(w.freight.cut, null, 'a level swing does nothing');
+    w.player.pitch = 1.2;
+    for (let i = 0; i < 240 && w.freight.cut == null; i++) stepFreight(w, { ...still, melee, fire: !melee && i % 20 < 4 });
+    assert.ok(w.freight.cut != null, melee ? 'the quick blow' : 'the fists');
+  }
+});
+
 test('a map file that is wrong is told so', () => {
   assert.deepEqual(freightErrors({ freight: map.freight }), []);
   assert.ok(freightErrors({ freight: { ...map.freight, path: [[0, 1, 2]] } }).length);
   assert.ok(freightErrors({ freight: map.freight, castoff: {} }).length);
-});
-
-test('the Heavy passes for a bell: shots beside it do not wake it, the key does', () => {
-  const w = createWorld(map, { seed: 3, difficulty: 'easy' }),
-    e = w.enemies.find((o) => o.kind === 'bulwark'),
-    key = w.pickups.find((o) => o.kind === 'key_brass');
-  assert.ok(e && Math.hypot(e.x - key.x, e.z - key.z) < 6);
-  w.enemies = [e];
-  Object.assign(w.player, { x: e.x, z: e.z - 9, y: 0, yaw: 0, hp: 1e5 });
-  for (let i = 0; i < 90; i++) step(w, { ...still, fire: true });
-  assert.equal(e.state, 'idle');
-  Object.assign(w.player, { x: key.x, z: key.z, y: key.y });
-  for (let i = 0; i < 5; i++) step(w, still);
-  assert.notEqual(e.state, 'idle');
 });

@@ -37,7 +37,7 @@ test('no other ring touches them, however often the bell goes', () => {
   const w = world();
   for (let i = 0; i < 40; i++) {
     w.time += 20;
-    ringBell(w, i % 2 ? 'quiet' : 'shot');
+    ringBell(w, i % 2 ? 'taken' : 'shot');
     run(w, 0.05);
   }
   assert.equal(nearPods(w).length, 0, 'everything else has been opened');

@@ -324,13 +324,10 @@
    "when": "key:brass",
    "do": [
     {
-     "wake": "heavy"
-    },
-    {
      "shake": 1.6
     },
     {
-     "objective": "Put it down when it opens, or outrun it: the brass door is up on the gallery"
+     "objective": "Make it hit a wall, then shoot under the bell. Brass door: on the gallery"
     }
    ]
   },
@@ -1517,12 +1514,18 @@
    "facing": "west"
   },
   {
+   "type": "prop",
+   "kind": "pod",
+   "at": [35, 43],
+   "hatch": "bulwark",
+   "waits": "brass"
+  },
+  {
    "type": "enemy",
-   "kind": "bulwark",
+   "kind": "tollbearer",
    "at": [35, 41],
    "facing": "north",
-   "job": "bell",
-   "group": "heavy"
+   "job": "haul"
   },
   {
    "type": "prop",
@@ -1945,7 +1948,7 @@
    "at": [35, 38],
    "radius": 2,
    "speaker": "CUSTOMS NOTICE",
-   "text": "Item 1: one church bell, cracked. Item 2: contents of same, alive. Do not lift."
+   "text": "Item 1: one pod, iron-bound, not to be opened. Item 2: contents, one church bell, occupied. It comes down with the key."
   },
   {
    "id": "notice",
@@ -2079,6 +2082,11 @@
   "first": [7, 42],
   "more": {
    "normal": 2
+  },
+  "sting": {
+   "easy": 1.2,
+   "normal": 1.2,
+   "hard": 0.8
   }
  },
  "targets": [

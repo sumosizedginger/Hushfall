@@ -5,6 +5,7 @@
 // Plain data while it lasts: e.vault = { at, t, from: [x, y, z], to: [x, y, z], hit, broke, fists }. A leap that has begun is finished, dead or alive.
 import { emit, blockedCircle, moveClear, stepToward } from './simcore.js';
 import { floorAt, groundAt } from './terrain.js';
+import { breakPane } from './glass.js';
 import { LIP } from './panes.js';
 import { distanceField } from './nav.js';
 import * as DM from './dmath.js';
@@ -84,6 +85,7 @@ function fist(w, v) {
     { at, n, y } = w.map.panes.get(v.at),
     out = Math.sign((v.to[0] - v.from[0]) * n[0] + (v.to[2] - v.from[2]) * n[1]),
     s = v.fists++ ? 0.36 : -0.36;
+  breakPane(w, v.at);
   emit(w, 'pane_shot', {
     x: (at[0] + 0.5 - n[0] / 2) * S + n[0] * (LIP / 2) + n[1] * s,
     y: y[0] + (y[1] - y[0]) * (s > 0 ? 0.62 : 0.4),
@@ -113,6 +115,7 @@ export function vaultTick(w, e, def, dt, strike) {
   e.y = v.from[1] + (v.to[1] - v.from[1]) * u + V.lift * (1 - o * o * o * o);
   if (!v.broke && u > 0.2) {
     v.broke = true;
+    breakPane(w, v.at);
     const n = Math.hypot(v.to[0] - v.from[0], v.to[2] - v.from[2]) || 1;
     emit(w, 'pane_break', { at: v.at, x: e.x, y: e.y + 0.9, z: e.z, dx: (v.to[0] - v.from[0]) / n, dz: (v.to[2] - v.from[2]) / n });
   }

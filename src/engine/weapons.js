@@ -1,6 +1,7 @@
 // The player's weapons: damage and what a hit does, blasts, shots, the arc, swings, the fire key.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
-import { stopsShot } from './panes.js';
+import { atGlass, stopsShot } from './panes.js';
+import { blastPanes, breakPane, meets } from './glass.js';
 import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
 import { TARGET, overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
@@ -11,6 +12,7 @@ import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, eyeY, SUPPR
 import { maybeDrop } from './drops.js';
 import { noise, wakeEnemy, wardOf } from './enemies.js';
 import { frighten } from './folk.js';
+import { HEAVY, crackCheck } from './heavy.js';
 import { blastProps, gravDrop, gravInput, physAt, updatePhys, updateShoves } from './gravity.js';
 import { hitCylinder, insideFuse, insideHit } from './hitvolume.js';
 import { modDef, modTier } from './mods.js';
@@ -48,13 +50,13 @@ export function damageEnemy(w, e, dmg, opts = {}) {
   if (def.armor && !opts.splash && !opts.pierceArmor && !(def.armor.opens && e.attackT >= 0)) {
     // (a Bulwark Shell's carapace is open while it bashes,) plate on the front arc: only the shooter's side counts, splash and a harpoon bolt ignore
     // it
-    if ((e.stunT || 0) > 0) dmg *= def.armor.stunMult ?? 1;
+    if ((e.stunT || 0) > 0) dmg *= e.heavy ? HEAVY.open : (def.armor.stunMult ?? 1);
     else {
       const tx = w.player.x - e.x,
         tz = w.player.z - e.z,
         tl = Math.hypot(tx, tz) || 1;
       if ((DM.sin(e.yaw) * tx + DM.cos(e.yaw) * tz) / tl > def.armor.cos) {
-        dmg *= def.armor.front;
+        dmg *= e.heavy ? HEAVY.front : def.armor.front;
         plated = true;
         emit(w, 'armor_hit', { id: e.id, x: e.x, z: e.z });
       }
@@ -121,6 +123,7 @@ export function damageEnemy(w, e, dmg, opts = {}) {
   } // hurting a channelling Sexton breaks the rite, and it needs a moment to start again
   const wasAlive = e.state !== 'dead';
   e.hp -= dmg;
+  if (e.heavy) crackCheck(w, e, e.hp + dmg);
   e.flash = 1;
   if (e.hold) e.hurtT = 0;
   const by = opts.by,
@@ -327,6 +330,7 @@ function openCrack(w, d) {
 function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
   emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer, ...(by?.dir ? { d: by.dir } : {}) }); // (`d` the way it was flying: the hole it cuts)
   noise(w, x, z, NOISE.explosion);
+  if (w.map.panes) blastPanes(w, x, z, def.splash);
   if (w.map.hasCracks)
     for (const d of w.doors)
       if (d.hidden === 'shoot' && d.target === 0 && Math.hypot((d.cx + 0.5) * w.map.cell - x, (d.cz + 0.5) * w.map.cell - z) < def.splash + w.map.cell * 0.5)
@@ -395,7 +399,10 @@ function knockWall(w, S, fx, fz, y) {
   for (let s = 0.3; s <= S.reach; s += 0.1) {
     const x = p.x + fx * s,
       z = p.z + fz * s;
-    if (cellSolid(w, Math.floor(x / c), Math.floor(z / c))) return emit(w, 'impact', { x, y, z, surface: knock(w, x, y, z) });
+    if (!cellSolid(w, Math.floor(x / c), Math.floor(z / c))) continue;
+    emit(w, 'impact', { x, y, z, surface: knock(w, x, y, z) });
+    if (w.map.panes && atGlass(w.map, x, y, z)) breakPane(w, Math.floor(z / c) * w.map.w + Math.floor(x / c));
+    return crackCell(w, Math.floor(x / c), Math.floor(z / c)); // (what a shot opens a fist opens too: nobody has to own a gun to get anywhere)
   }
 }
 
@@ -432,7 +439,7 @@ function fireHitscan(w, def, cone) {
         x += f[0] * 0.25;
         y += f[1] * 0.25;
         z += f[2] * 0.25;
-        if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || stopsShot(w, x, y, z)) {
+        if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || meets(w, x, y, z)) {
           stop = true;
           if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
           break;
@@ -554,7 +561,7 @@ function fireBolt(w, def, cone) {
     x += f[0] * 0.25;
     y += f[1] * 0.25;
     z += f[2] * 0.25;
-    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || stopsShot(w, x, y, z)) {
+    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || meets(w, x, y, z)) {
       stop = true;
       if (map.hasCracks) crackCell(w, Math.floor(x / map.cell), Math.floor(z / map.cell));
       break;
@@ -1159,7 +1166,7 @@ export function updateProjectiles(w, dt) {
       q.x += (q.vx * dt) / n;
       q.y += (q.vy * dt) / n;
       q.z += (q.vz * dt) / n;
-      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || stopsShot(w, q.x, q.y, q.z)))) hit = true;
+      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || meets(w, q.x, q.y, q.z)))) hit = true;
       if (map.targets.length) {
         const bell = targetAt(w, q.x, q.y, q.z);
         if (bell) {

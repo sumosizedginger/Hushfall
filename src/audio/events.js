@@ -304,7 +304,14 @@ export function soundsForEvent(e) {
     case 'node_severed':
       return e.kind === 'vat' ? [] : [{ id: 'node_sever', pos: at(e) }]; // a vat bursts (enemy_died) instead of ringing off
     case 'warden_crash':
-      return [{ id: 'warden_crash', pos: at(e) }];
+      return [{ id: 'warden_crash', pos: at(e) }, ...(e.kind ? [{ id: 'bell_strike', pos: at(e), gain: 0.7 }] : [])]; // (it is a bell that hits the wall)
+    case 'heavy_crack':
+      return [
+        { id: 'armor_ping', pos: at(e), gain: 1.6 },
+        { id: 'bulwark_open', pos: at(e), gain: 1.2 },
+      ];
+    case 'pod_clank':
+      return [{ id: 'armor_ping', pos: at(e) }];
     case 'sexton_channel':
       return [{ id: 'sexton_channel', pos: at(e) }];
     case 'enemy_revived':
@@ -459,8 +466,8 @@ export function soundsForEvent(e) {
       ];
     case 'bell_clank':
       return [{ id: 'great_clank' }]; // a shot off it: with the toll on top when it answers
-    case 'bell_lean':
-      return [{ id: 'great_creak' }]; // it draws back: a ring is coming
+    case 'bell_beat':
+      return [{ id: 'far_toll' }]; // every ten seconds: a sign from a long way off, under the music
     case 'cue':
       return [{ id: e.name ?? 'bell_strike' }]; // a map's `{ sound: name }` action (script.js)
     case 'tremor':
@@ -493,7 +500,7 @@ export function soundsForEvent(e) {
     case 'sky_pop':
       return [{ id: 'sky_pop', pos: at(e) }];
     case 'pod_burst':
-      return [{ id: 'pod_burst', pos: at(e) }];
+      return [{ id: 'pod_burst', pos: at(e) }, ...(e.look === 'heavy' ? [{ id: 'bell_strike', pos: at(e) }] : [])];
     case 'kept_rise':
       return [{ id: 'kept_rise' }]; // your own body is out: heard centred, it is about you
     case 'kept_fell':

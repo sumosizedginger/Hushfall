@@ -225,7 +225,7 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 button.buy{display:inline-block;width:auto;margin:0 0 0 8px;padding:3px 14px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-align:center;border:1px solid var(--bronze);color:var(--bronze)}
 button.buy:hover,button.buy:focus-visible{padding-left:14px;border-color:var(--teal)}
 button.buy:disabled{opacity:.4;cursor:default;border-color:var(--slate);color:var(--paper);background:none}
-@media (max-width:860px){#screen-complete .panel{grid-template-columns:1fr}#rank-line,#screen-complete #stat-rows,#complete-side,#run-card{grid-column:1;grid-row:auto}}
+@media (max-width:860px){#screen-complete .panel{grid-template-columns:1fr}#rank-line,#screen-complete #stat-rows,#complete-side{grid-column:1;grid-row:auto}}
 @media (max-width:760px){#locker{grid-template-columns:1fr}#screen-title{padding-left:6vw}}
 /* ---- the end of a campaign "we need a real ending beat"). The Gate's picture, one line of the epilogue at a time typed over it, then the tally of the whole campaign. */
 #screen-ending{background:#05060a;align-items:flex-end;overflow:hidden;cursor:pointer}
@@ -290,7 +290,7 @@ button.buy:disabled{opacity:.4;cursor:default;border-color:var(--slate);color:va
 .st-wrap{overflow-x:auto}table.st{border-collapse:collapse;width:100%;font-size:0.93em;color:#c4d4d0}table.st th{text-align:left;font-weight:400;color:#7f9490;font-size:0.79em;letter-spacing:.1em;border-bottom:1px solid #26333a;padding:4px 8px 4px 0}table.st td{border-bottom:1px solid #1d272b;padding:4px 8px 4px 0}table.st .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #stats-status{font-size:0.86em;margin:8px 0 0}#screen-stats .row button{margin:6px 0 0}#screen-stats #btn-stats-close{margin-top:6px}
 .st-maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:6px 0 4px}.st-maps figure{margin:0}.st-map{display:block;width:100%;aspect-ratio:1;background:#0b0d12;border:1px solid #26333a}.st-maps figcaption{font-size:.79em;color:#8fa4a0;margin-top:3px}          /* the death maps */
-#run-card{grid-column:1;grid-row:4;margin-top:12px}#run-card h3{margin:0 0 4px;font:400 13px var(--serif);letter-spacing:.24em;color:var(--bronze)}#run-card .rows div{font-size:13px}
+
 #dead-stats{font-size:13px;color:#c4b4ac;margin:-14px 0 22px}
 /* (R13): the story scenes. Letterbox bars, a subtitle, a fade to black; the HUD, the toasts and the minimap are gone while one plays. */
 #cine{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -645,7 +645,7 @@ SOFTWARE.</pre></div></details>
 </div>
 
 <div id="screen-complete" class="screen hidden">
-  <div class="panel"><h2 id="complete-title"></h2><div id="rank-line"></div><div id="stat-rows" class="rows"></div><div id="run-card"></div><div id="complete-side"><div id="locker-box"><h3>THE LOCKER <small id="locker-salvage"></small></h3><div id="locker" class="rows"></div><div class="note" id="locker-note"></div></div><div class="sub" id="complete-outro" style="margin-top:12px"></div><div class="sub" id="complete-end"></div><div id="survey" class="hidden"><h3>FIVE QUICK QUESTIONS (optional)</h3><div id="survey-rows"></div><input id="survey-note" maxlength="200" placeholder="Anything else about this map? (optional)"></div><br><button id="btn-next">Back to title</button><button id="btn-savepoint">Save game</button></div></div>
+  <div class="panel"><h2 id="complete-title"></h2><div id="rank-line"></div><div id="stat-rows" class="rows"></div><div id="complete-side"><div id="locker-box"><h3>THE LOCKER <small id="locker-salvage"></small></h3><div id="locker" class="rows"></div><div class="note" id="locker-note"></div></div><div class="sub" id="complete-outro" style="margin-top:12px"></div><div class="sub" id="complete-end"></div><div id="survey" class="hidden"><h3>FIVE QUICK QUESTIONS (optional)</h3><div id="survey-rows"></div><input id="survey-note" maxlength="200" placeholder="Anything else about this map? (optional)"></div><br><button id="btn-next">Back to title</button><button id="btn-savepoint">Save game</button></div></div>
 </div>
 
 <div id="screen-saved" class="screen hidden">

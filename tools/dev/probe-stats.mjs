@@ -88,12 +88,8 @@ ok(
   (p1.guns ?? []).some((g) => g.weapon === 'flare' && g.attacks > 0 && g.connected > 0 && g.connected <= g.attacks),
   p1.guns,
 );
-const card = await page.evaluate(() => document.getElementById('run-card')?.innerText ?? '');
-ok(
-  'the card after the level shows this attempt from the stats',
-  /THIS LEVEL, FROM YOUR STATS/i.test(card) && /Attempts at this level/i.test(card),
-  card.slice(0, 300),
-);
+const card = await page.evaluate(() => document.getElementById('stat-rows')?.innerText ?? '');
+ok('the card after the level shows this attempt from the stats', /Damage taken/i.test(card) && /Most used/i.test(card), card.slice(0, 300));
 await sleep(600);
 const p1s = await T('t.statsProbe()');
 ok('the stats were saved when the level ended', p1s.saved && /^Saved on this device/.test(p1s.status), p1s.status);

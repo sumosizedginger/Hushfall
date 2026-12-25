@@ -9,6 +9,11 @@
 - **New bodies for the whole cast**, every boss included, and deaths that depend on how you killed them.
 - **The harbour fights with you.** Drop the crane's load on somebody, shoot down a lamp, set off a tar barrel (red band). Climb the cargo for a better view.
 - **The ferry leaves with you on it.** Finish Marrow Quay and the bell throws everything it has left. Shoot, or watch.
+- **The bell tolls every ten seconds**, and for a moment every pod it reaches glows. Shoot it then and what falls out is half dead. Shoot it in the dark and it is not.
+- **Big Bell Guy** runs at you through the furniture. Make him hit a wall.
+- **Gaunts that move when you look away.**
+- **A mark at the edge of the screen** shows where a hit came from.
+- **The map shows creatures and pods**, as far as you can see them.
 - **Fights you can win with the room.** Bring the whale down on them. Push over an archive, row after row (mind the pods that hang between them). Cut the rope on the rum.
 - **More blood**, and it goes where the shot went.
 - **X-ray.** Press X: the picture comes apart into shapes, paint, light and ink. In photo mode X stops at each layer.
@@ -27,6 +32,7 @@
 - Secret doors look like doors, and the way out is a lit passage.
 
 ### Fixed
+- A monster could land inside you, and then you could not move.
 - Flares have real drop, and cross your aim halfway along the arc.
 - The short freezes at the first explosion and the first flare.
 - Creatures stuck on ledges or inside benches.

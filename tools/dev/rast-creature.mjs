@@ -58,6 +58,11 @@ const POSES = {
   raise: { yaw: 0.75, p: { awake: true, attack: 0.36, strike: 0.427, dur: 1.5 } }, // the top of the warning
   lunge: { yaw: 0.75, p: { awake: true, lunge: 1 } },
   heal: { yaw: 0.75, p: { awake: true, heal: 1 } },
+  // Big Bell Guy (src/engine/heavy.js): about to run, running, stuck after a wall, and nearly done for
+  ram: { yaw: 0.6, p: { awake: true, ram: 1 } },
+  run: { yaw: 0.6, p: { awake: true, ram: 2, walk: 1, phase: 1.1 } },
+  stuck: { yaw: 0.6, p: { awake: true, stuck: 1, worn: 0.5 } },
+  worn: { yaw: 0.4, p: { awake: true, worn: 0.9 } },
   hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
 };
 const srgbToLin = (c) => c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),

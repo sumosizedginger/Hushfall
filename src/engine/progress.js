@@ -83,14 +83,14 @@ export function leanRun(end) {
     items = end.items + (end.drops ?? 0);
   return total >= 4 && items * 3 <= total ? { items, total } : null;
 }
-/** what cost the most of the score, in one line for the results screen; '' when the rank is already S. `par` in seconds */
-export function rankAdvice(result, par, fmt = (s) => s + ' s') {
+/** what cost the most of the score, in one line for the results screen; '' when the rank is already S (the gold time stands in the Time row) */
+export function rankAdvice(result) {
   if (result.rank === 'S') return '';
   const { kills, time, secrets } = result.parts,
     w = secrets === null ? RANK.weights.noSecrets : RANK.weights.withSecrets,
     lost = [
       [w.kills * (1 - kills), 'Most of what you lost: creatures left alive.'],
-      [w.time * (1 - time), `Most of what you lost: time. The gold time is ${fmt((par ?? 0) * RANK.time[0][0])}.`],
+      [w.time * (1 - time), 'Most of what you lost: time.'],
       [secrets === null ? 0 : RANK.weights.withSecrets.secrets * (1 - secrets), 'Most of what you lost: a secret not found.'],
     ].sort((a, b) => Number(b[0]) - Number(a[0]))[0];
   return Number(lost[0]) > 0 ? String(lost[1]) : '';

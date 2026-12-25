@@ -83,12 +83,9 @@ test('supplies never touch the score, and the results screen says what did', () 
     r = rankFor(end, 300);
   assert.deepEqual(rankFor({ ...end, items: 13 }, 300), r);
   assert.equal(r.rank, 'A');
-  assert.match(
-    rankAdvice(r, 300, (s) => `${s}s`),
-    /time.*150s/,
-  );
-  assert.match(rankAdvice(rankFor({ ...end, secrets: 0 }, 300), 300), /secret/);
-  assert.equal(rankAdvice(rankFor({ ...end, time: 100 }, 300), 300), '');
+  assert.match(rankAdvice(r), /lost: time/);
+  assert.match(rankAdvice(rankFor({ ...end, secrets: 0 }, 300)), /secret/);
+  assert.equal(rankAdvice(rankFor({ ...end, time: 100 }, 300)), '');
 });
 
 test('LEAN: a third of the supplies or less earns the badge, one more does not, and the score never hears of it', () => {

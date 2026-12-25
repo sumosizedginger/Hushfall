@@ -1,3 +1,5 @@
+import { drawMarks } from './mapmarks.js';
+
 // Canvas drawing of the automap model (engine/automap.js). Ink-and-paper look, redrawn each frame while open.
 const PAL = {
   lever: '#ff5a44',
@@ -148,6 +150,7 @@ export function drawAutomap(canvas, model) {
     ctx.arc(x, z, r * 1.3, 0, Math.PI * 2);
     ctx.stroke();
   }
+  drawMarks(ctx, model.marks, (o) => [ox + (o.x / model.cell) * s, oy + (o.z / model.cell) * s], s);
   // player arrow: forward in world is (-sin yaw, -cos yaw) on (x, z)
   const px = ox + (model.player.x / model.cell) * s,
     pz = oy + (model.player.z / model.cell) * s,
@@ -172,6 +175,8 @@ export function drawAutomap(canvas, model) {
   ctx.fillText(
     'LEVER ▪ red / green    EXIT ◆    KEY DOOR ▬ in the key colour' +
       (model.keyMarks?.length ? '    ◉ the key you need' : '') +
+      (model.marks?.foes.length ? '    ● somebody you see' : '') +
+      (model.marks?.pods.length ? '    ♦ a shut pod' : '') +
       (model.noise ? '    ○ how far a shot carries' : '') +
       (model.pins?.length ? '    ① where it was said (the Log)' : ''),
     ox,

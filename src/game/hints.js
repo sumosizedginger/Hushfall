@@ -4,6 +4,9 @@ import { prettyCode } from './bindings.js';
 import { padGlyph } from './gamepad.js';
 import { touchName } from './touch.js';
 import { ENEMIES, WEAPONS, MELEE_ORDER } from '../engine/defs.js';
+import { watched } from '../engine/gaze.js';
+import { glassBetween } from '../engine/glass.js';
+import { isShut, litK, podsOf } from '../engine/podbell.js';
 
 // the basics, one at a time where they matter (the outside playtest of 2026-11-18: aim, sprint, melee, switching and ammunition were only ever in
 // a legend). A hint with `known` is marked seen silently once the player has shown they know it, so it never lectures.
@@ -25,6 +28,22 @@ const facing = (world, r) => hostiles(world, r).filter((e) => inFront(world, e))
 
 /** each hint: `when(ctx)` is true the moment it matters; `known(ctx)`, when given, is true once the player plainly knows it; ctx = { world, events, firing, down } */
 export const HINTS = [
+  {
+    id: 'podlit', // the law of the bell (podbell.js), the first time a pod in front of the player glows
+    when: ({ world }) => {
+      const near = (q) => Math.hypot(q.x - world.player.x, q.z - world.player.z) < 26,
+        burns = (q) => litK(world, q) > 0.5 && isShut(world, q);
+      return (
+        !!world.map.bell && podsOf(world).some((q) => near(q) && burns(q) && inFront(world, q) && watched(world, q.x, q.z) && !glassBetween(world, q.x, q.z))
+      );
+    },
+    text: (k) => `The bell makes the pods glow. While one glows it is weak: ${k('fire')} then, and what falls out is hurt and dazed.`,
+  },
+  {
+    id: 'ram', // Big Bell Guy (heavy.js)
+    when: ({ world }) => world.enemies.some((e) => e.heavy && e.state !== 'dead' && (e.chargeT ?? -1) >= 0),
+    text: () => 'It lowers the bell and runs. Step aside with a wall behind you: when it hits the wall it is stuck open. Shoot then.',
+  },
   {
     id: 'aim',
     known: ({ world, down }) => down.has('aim') || (world.player.ads ?? 0) > 0.5,

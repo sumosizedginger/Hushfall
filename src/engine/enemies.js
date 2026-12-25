@@ -7,9 +7,11 @@ import { physAt } from './gravity.js';
 import { hitCylinder, insideFuse } from './hitvolume.js';
 import { beatOk, isBeatTick } from './hive.js';
 import { hiveStep } from './hivecantor.js';
+import { ram, ramLane, takeAim } from './heavy.js';
 import { snipeStep } from './marksman.js';
 import { healStep } from './mender.js';
 import { distanceField, navWaypoint } from './nav.js';
+import { breakPane } from './glass.js';
 import { atGlass, inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
@@ -25,6 +27,7 @@ import { SLOW_IMMUNE, SLOW_MAX, damageEnemy, hitEffects, loadFxStep, moveMult, r
 import { acrossPane, toWindow, vaultTick } from './vault.js';
 import { spawnEnemy } from './world.js';
 import { KEPT } from './podbell.js';
+import { PROWL, prowlStep, prowls } from './prowl.js';
 import { inProp, standing } from './smash.js';
 import * as DM from './dmath.js';
 
@@ -175,6 +178,7 @@ function updateEnemyShots(w, diff, dt) {
         emit(w, 'shot_impact', { x: q.x, y: q.y, z: q.z });
       } else if (map.panes && !q.pane && atGlass(map, q.x, q.y, q.z)) {
         q.pane = true;
+        breakPane(w, Math.floor(q.z / map.cell) * map.w + Math.floor(q.x / map.cell));
         emit(w, 'pane_shot', { x: q.x, y: q.y, z: q.z, dx: q.vx, dz: q.vz });
       }
       for (const pr of standing(w))
@@ -272,6 +276,7 @@ function chargeStep(w, e, def, diff, dt, sees, dist, dyv) {
   if ((e.chargeT ?? -1) >= 0) {
     e.chargeT += dt;
     if (e.chargeT < C.windup) {
+      if (C.ram) takeAim(w, e, dt);
       e.walk *= 0.85;
       return true;
     } // the tell: it stops and lowers its shoulder
@@ -295,12 +300,13 @@ function chargeStep(w, e, def, diff, dt, sees, dist, dyv) {
         e.chargeCd = C.cooldown * diff.reaction;
         return true;
       }
+      if (C.ram) ram(w, e, e.x + nx, e.z + nz, def.radius); // (heavy.js: he goes through what can break)
       if (blockedCircle(w, e.x + nx, e.z + nz, def.radius) || tooHigh(w, e, e.x + nx, e.z + nz, def.radius)) {
         // walls, doors, props, ledges: it crashes and is stunned
         e.stunT = C.stun;
         e.chargeT = -1;
         e.chargeCd = C.cooldown * diff.reaction;
-        emit(w, 'warden_crash', { id: e.id, x: e.x, z: e.z });
+        emit(w, 'warden_crash', { id: e.id, x: e.x, z: e.z, ...(e.heavy ? { kind: e.kind } : {}) });
         return true;
       }
       if (blockedCircle(w, e.x + nx, e.z + nz, def.radius, e)) {
@@ -325,7 +331,7 @@ function chargeStep(w, e, def, diff, dt, sees, dist, dyv) {
     dist <= C.max &&
     dyv < 1.2 &&
     beatOk(w, e) &&
-    moveClear(w, e.x, e.z, p.x, p.z, def.radius) &&
+    (C.ram ? ramLane(w, e, p.x, p.z, def.radius) : moveClear(w, e.x, e.z, p.x, p.z, def.radius)) &&
     takeTurn(w, e, 'melee')
   ) {
     e.chargeT = 0;
@@ -1105,7 +1111,8 @@ function updateEnemy(w, e, diff, dt) {
   let dy = DM.atan2(ax - e.x, az - e.z) - e.yaw;
   dy = DM.atan2(DM.sin(dy), DM.cos(dy));
   // a dash keeps its heading: that is what makes it dodgeable
-  const dashing = (def.lunge && (e.lungeT ?? -1) >= def.lunge.windup) || (def.charge && (e.chargeT ?? -1) >= def.charge.windup);
+  const run = e.chargeC ?? def.charge, // (one that rams aims by itself while it winds up, heavy.js)
+    dashing = (def.lunge && (e.lungeT ?? -1) >= def.lunge.windup) || (run && (e.chargeT ?? -1) >= (run.ram ? 0 : run.windup));
   if (e.attackT < 0 && !dashing && e.hold !== 'fixed' && !e.snipeRun && !(e.actK && e.actK !== 'dodge'))
     // (a creature running to open the range turns toward its heading, reposition.js; one in the middle of an act of the brain turns its own way,
     // brain.js)
@@ -1132,7 +1139,7 @@ function updateEnemy(w, e, diff, dt) {
     })
   )
     return; // the clapper (rootbell.js): hung and falling take the tick, on the ground the ordinary code below runs
-  if (def.charge && chargeStep(w, e, def, diff, dt, sees && !past, dist, dyv)) return;
+  if ((def.charge || e.chargeC) && chargeStep(w, e, def, diff, dt, sees && !past, dist, dyv)) return;
   if (def.support && !e.hold && supportStep(w, e, def, dt, sees, dist)) return;
   if (
     def.snipe &&
@@ -1221,7 +1228,8 @@ function updateEnemy(w, e, diff, dt) {
         e.lungeT = -1;
         e.lungeCd = L.cooldown * diff.reaction;
         e.lungeHit = false;
-        if (L.back && ordinary(e) && (-DM.sin(p.yaw) * (e.x - p.x) - DM.cos(p.yaw) * (e.z - p.z)) / (dist || 1) > 0.5) e.backT = L.back;
+        if (prowls(w, e, def)) e.backT = PROWL.back;
+        else if (L.back && ordinary(e) && (-DM.sin(p.yaw) * (e.x - p.x) - DM.cos(p.yaw) * (e.z - p.z)) / (dist || 1) > 0.5) e.backT = L.back;
         // (ENEMY ACTIONS: a Gaunt hops back after its lunge, `lunge.back` s, but only from a player who FACES it: turn your back or run and it keeps
         // coming)
       }
@@ -1265,6 +1273,7 @@ function updateEnemy(w, e, diff, dt) {
       e.attackT = -1;
       e.cd = def.attack.cooldown * diff.reaction;
       e.struck = false;
+      if (prowls(w, e, def)) e.backT = PROWL.back;
       if (R && !def.strafe && ordinary(e)) {
         if (def.brain?.strafe) {
           if (!e.hold) startStrafe(brainCtx(w, e, def, diff, dt, true, dist));
@@ -1285,7 +1294,7 @@ function updateEnemy(w, e, diff, dt) {
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * def.gait;
   } else if (!e.hold && (sees ? !((R ? dist : arm) <= engage && dyv < 1.6) : tdist > 1.2)) {
-    chaseStep(w, e, def, dt);
+    if (!prowls(w, e, def) || !prowlStep(w, e, def, dt, sees, dist, (a, k) => moveAlong(w, e, def, dt, a, k))) chaseStep(w, e, def, dt);
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * (def.gait ?? 5.2);
   } else {

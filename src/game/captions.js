@@ -42,7 +42,7 @@ export const CAPTIONS = {
   spike_strike: T('Spikes strike', { where: true }),
   bell_toll: T((e) => (e.pods ? 'The great bell rings: pods stir' : 'The great bell rings'), { danger: true }),
   bell_clank: T('Your shot clanks off the great bell'),
-  bell_lean: T('The great bell leans back: it is about to ring', { danger: true }),
+  bell_beat: T((e) => (e.n <= 3 ? 'The bell tolls far off: pods glow, and are weak while they do' : null)), // (three times, then the player knows)
   kept_rise: T('Your own body steps out of a pod', { danger: true, where: true }),
   kept_fell: T('What was left of you lies still', { where: true }),
   bell_strike: T('The clapper strikes: a ring crosses the floor', { danger: true }),
@@ -62,7 +62,9 @@ export const CAPTIONS = {
   vat_birth: T('A vat drops a creature', { where: true }),
   brood_swell: T('A sac swells', { where: true }),
   brood_birth: T('A creature drops from a sac', { where: true }),
-  warden_crash: T('The Warden-Graft crashes into stone: it is stunned', { where: true }),
+  warden_crash: T((e) => (e.kind ? 'It hits the wall: the bell is stuck up. Shoot' : 'The Warden-Graft crashes into stone: it is stunned'), { where: true }),
+  heavy_crack: T('The bell on it cracks', { where: true }),
+  pod_clank: T('Your shot rings off iron: this pod has a lock'),
   explode: T('An explosion', { where: true }),
   tremor: T('The ground shakes'),
   vacuum_enter: T('The air is leaving', { danger: true }),
@@ -217,6 +219,7 @@ export function captionFor(e, player) {
     if (!e.breath) return null;
   } // an ordinary door is shown by the door
   let text = typeof c.text === 'function' ? c.text(e) : c.text;
+  if (!text) return null;
   if (c.where && player && Number.isFinite(e.x) && Number.isFinite(e.z)) {
     const d = Math.hypot(e.x - player.x, e.z - player.z);
     if (d > 60 && !c.danger) return null;

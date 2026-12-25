@@ -13,6 +13,7 @@ export const SKIN = {
   sacs: { skin: 0xc2d28a, dark: 0x43482e, emissive: 0x1c3608, glow: 0xc2ff5a, light: 0x9cff4a },
   husk: { skin: 0xffffff, dark: 0x9a7aa0, emissive: 0x2a0f30, glow: 0x35d8c4, light: 0x3fffe0 },
   amber: { skin: 0xffb45a, dark: 0x8a5a34, emissive: 0x4a2203, glow: 0xffb83c, light: 0xffa23a },
+  heavy: { skin: 0xc25a44, dark: 0x2b2724, emissive: 0x2e0a05, glow: 0xff6a3c, light: 0xff7440 },
   kept: { skin: 0xd6e2f4, dark: 0x8792a6, emissive: 0x141c2a, glow: 0xffcf86, light: 0xffc070 },
 };
 const HUSK = V2([
@@ -34,6 +35,19 @@ const HUSK = V2([
     [0.3, 0.6],
     [0.16, 0.95],
     [0.05, 1.08],
+  ]),
+  // a great bell has grown in this one, and the skin has taken its shape
+  BELL = V2([
+    [0.001, -1.62],
+    [0.42, -1.5],
+    [0.86, -1.2],
+    [1.14, -0.84],
+    [0.98, -0.5],
+    [0.82, 0.05],
+    [0.74, 0.6],
+    [0.6, 1.0],
+    [0.32, 1.3],
+    [0.1, 1.5],
   ]);
 
 /** a petal of torn skin: one slice of the lathe, its free end ragged, hinged at the crown */
@@ -191,6 +205,47 @@ function grown(geo, foot = 0.3, crown = 1.12) {
   return geo;
 }
 
+/** the light that stands round every pod of a level while the bell's light is on it (podview.js): one draw for all, and none in between. `v.halo` = its place and `k` */
+export class PodHalos {
+  constructor(views) {
+    this.rows = [...views].filter((v) => v.halo);
+    this.meshes = [];
+    if (!this.rows.length) return;
+    const m = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1, 14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      this.rows.length,
+    );
+    m.frustumCulled = false;
+    m.userData.keep = true;
+    m.visible = false;
+    m.renderOrder = 5;
+    this.rows.forEach((v, i) => m.setColorAt(i, HALO.dark));
+    this.meshes.push(m);
+  }
+  /** after the pods are posed */
+  update() {
+    const [m] = this.meshes;
+    if (!m) return;
+    m.visible = this.rows.some((v) => v.halo.k > 0);
+    if (!m.visible) return;
+    this.rows.forEach((v, i) => {
+      const k = v.halo.k;
+      if (k > 0) v.halo.updateWorldMatrix(true, false);
+      m.setMatrixAt(i, k > 0 ? v.halo.matrixWorld : HALO.none);
+      m.setColorAt(i, HALO.now.setHex(HALO.hex).multiplyScalar(k));
+    });
+    m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+  }
+}
+const HALO = { hex: 0x8affe6, dark: new THREE.Color(0), now: new THREE.Color(), none: new THREE.Matrix4().makeScale(0, 0, 0) };
+function haloOf(w, h, y, z = 0) {
+  const o = new THREE.Object3D();
+  o.scale.set(w, h, w);
+  o.position.set(0, y, z);
+  return Object.assign(o, { k: 0 });
+}
+
 /** one mesh for each material: a pod is a handful of draw calls, not fifty (call it before the group gets a place) */
 const fuse = (g) => (mergeStatic(g, { cull: true }), g);
 
@@ -245,11 +300,13 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   hang.add(body);
   if (q.look === 'sacs') return sacs(v, S, q, { skin, torn, dark, glow });
   const amber = q.look === 'amber',
-    prof = amber ? AMBER : HUSK,
+    bound = q.look === 'heavy',
+    prof = amber ? AMBER : bound ? BELL : HUSK,
     mid = -(q.top - q.y), // the middle of the body
     crown = mid + prof[prof.length - 1].y;
-  body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, amber ? 9 : 11), 0.45), skin));
+  body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, bound ? 16 : amber ? 9 : 11), 0.45), skin));
   if (amber) amberParts(body, dark, glow, tex);
+  else if (bound) boundParts(body, dark, glow);
   else huskParts(body, dark, glow, (v.heads = []), shared);
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
@@ -266,11 +323,16 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
     held.add(c);
   }
   hang.add(fuse(held));
+  if (!bound) {
+    const lo = prof[0].y,
+      hi = prof[prof.length - 1].y;
+    body.add((v.halo = haloOf(1.2 * Math.max(...prof.map((q) => q.x)), 0.58 * (hi - lo), (lo + hi) / 2)));
+  }
   if (q.open) still.add(stalk(dark, dir, q.top - q.floor));
   else hangFrom(still, up, 0.035, cords, dark);
   v.lightAt = mid;
   v.tear = () => {
-    const n = amber ? 4 : 5;
+    const n = amber ? 4 : bound ? 7 : 5;
     for (let i = 0; i < n; i++) v.petals.push(petal(prof, i, n, torn, crown));
     v.strings = strings(S);
     v.strings.position.y = crown - 0.05;
@@ -352,6 +414,7 @@ function sacs(v, S, q, { skin, torn, dark, glow }) {
     v.sacs.push({ full: fuse(full), cup: null });
     v.hang.add(full);
   }
+  v.hang.add((v.halo = haloOf(0.98, 0.9, 0.45, 0.05)));
   // popped: ragged cups
   v.tear = () => {
     v.sacs.forEach((c, k) => {
@@ -398,6 +461,69 @@ function amberParts(body, dark, glow, tex) {
     [0.3, -1.32],
   ]);
   body.add(new THREE.Mesh(new THREE.LatheGeometry(horn, 10), lam({ map: tex, color: 0xc08a3a, side: THREE.DoubleSide })));
+}
+
+/** the radius of a profile at a height */
+const wide = (prof, y) => {
+  const i = Math.max(
+      1,
+      prof.findIndex((p) => p.y >= y),
+    ),
+    [a, b] = [prof[i - 1], prof[i]];
+  return a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
+};
+/** bound in iron: three hoops, four straps, a brass lock on both faces that says which key; between the straps the skin has split and something looks out */
+function boundParts(body, dark, glow) {
+  const brass = lam({ color: 0xe0ac44, emissive: 0x3a2606 }),
+    black = bas({ color: 0x070504 }),
+    add = (geo, m, x = 0, y = 0, z = 0, ry = 0) => {
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(x, y, z);
+      o.rotation.y = ry;
+      body.add(o);
+      return o;
+    };
+  for (const [y, r] of [
+    [-0.84, 0.075],
+    [0.02, 0.06],
+    [0.72, 0.055],
+  ])
+    add(new THREE.TorusGeometry(wide(BELL, y) + 0.02, r, 6, 20).rotateX(Math.PI / 2), dark, 0, y);
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.571 + 0.785,
+      path = new THREE.CatmullRomCurve3(
+        [-1.45, -1.15, -0.84, -0.4, 0.1, 0.72, 1.1, 1.4].map((y) => {
+          const r = wide(BELL, y) + 0.03;
+          return new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
+        }),
+      );
+    add(new THREE.TubeGeometry(path, 14, 0.06, 5), dark);
+    for (const y of [-0.84, 0.02, 0.72]) {
+      const r = wide(BELL, y) + 0.1;
+      add(new THREE.IcosahedronGeometry(0.085, 0), dark, Math.sin(a) * r, y, Math.cos(a) * r); // a rivet where they cross
+    }
+  }
+  for (const s of [0, Math.PI]) {
+    const r = wide(BELL, 0.02) + 0.1,
+      z = Math.cos(s);
+    add(new THREE.BoxGeometry(0.42, 0.5, 0.14), brass, 0, 0.0, z * r);
+    add(new THREE.TorusGeometry(0.14, 0.04, 5, 10, Math.PI), brass, 0, 0.25, z * r);
+    add(new THREE.SphereGeometry(0.062, 8, 6), black, 0, 0.05, z * (r + 0.05));
+    add(new THREE.BoxGeometry(0.05, 0.2, 0.06), black, 0, -0.07, z * (r + 0.06));
+  }
+  for (const s of [Math.PI / 2, -Math.PI / 2]) {
+    const x = Math.sin(s);
+    for (const [y, h, off] of [
+      [-0.42, 0.33, 0.1],
+      [0.36, 0.26, -0.08],
+    ]) {
+      const slit = add(new THREE.SphereGeometry(0.16, 8, 7), glow, x * (wide(BELL, y) - 0.03), y, off);
+      slit.scale.set(0.5, (h / 0.16) * 0.9, 0.75);
+      slit.rotation.x = 0.35 * Math.sign(off);
+    }
+    const eye = add(new THREE.SphereGeometry(0.1, 8, 6), black, x * (wide(BELL, 0.36) + 0.035), 0.36, -0.08);
+    eye.scale.set(0.5, 1.7, 0.42);
+  }
 }
 
 /** three windows, and the sinews that hold it shut between them */

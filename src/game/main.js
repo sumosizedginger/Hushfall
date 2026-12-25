@@ -50,7 +50,7 @@ import { pauseInfo } from './pauseinfo.js';
 import { keyMarks, keyObjective, lockedPrompt } from './keymarks.js';
 import { SAVE_POINT_SLOT, continueLabel, readSavePoint } from './savepoint.js';
 import { referenceRows } from './stats/schema.js';
-import { statsHtml, runCardHtml, deathLine } from './stats/page.js';
+import { statsHtml, deathLine } from './stats/page.js';
 import { seenKinds, bestiaryPage } from './bestiary.js';
 import { captionFor } from './captions.js';
 import { GameObservatory, hasAgreed, saveAgreement } from './observatory.js';
@@ -58,13 +58,15 @@ import { firstRunLine, controlsCard } from './firstrun.js';
 import { creditsLines, creditsHeight, creditsState } from './credits.js';
 import { loadLog, saveLog, clearLog, addLevel, addSurvey, exportText, describe, addCrash } from './playlog.js';
 import { drawMinimap, MINIMAP, nearbyCells, objectiveTarget } from './minimap.js';
+import { MapMarks } from './mapmarks.js';
 import { floorAt } from '../engine/terrain.js';
 import { resolveScene, cameraAt, startScene, advanceScene, skipScene, subtitleAt, fadeAt, hasSeen, markSeen } from './cinematics.js';
 import { SCENE, SCENES } from './scenes.js';
 
 const canvas = document.getElementById('c'),
   mapCanvas = document.getElementById('automap'),
-  miniCanvas = document.getElementById('minimap');
+  miniCanvas = document.getElementById('minimap'),
+  mapMarks = new MapMarks();
 // every level's file is here, and none is opened before somebody asks for it (levels.js)
 const levels = new Levels([...Object.values(import.meta.glob('../../maps/*.json', { eager: true, import: 'default' })), trainingSrc]),
   MAPS = levels.shelf;
@@ -1139,7 +1141,7 @@ function completeData() {
   const m = MAPS[g.mapId],
     e = g.lastEarn;
   return {
-    runCard: runCardHtml(statsCard()),
+    card: statsCard(),
     nextName: g.nextId ? mapName(CAMPAIGN, g.nextId) : null,
     stats: g.world.endStats,
     ride: g.world.ride ? { sent: g.world.ride.sent, sky: g.world.ride.sky } : null,
@@ -1153,7 +1155,7 @@ function completeData() {
     survey: settings.playLog ? { answers: g.survey?.answers ?? {}, note: g.survey?.note ?? '' } : null,
     rank: e.result.rank,
     score: e.result.score,
-    advice: rankAdvice(e.result, m.par?.time, (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`),
+    advice: rankAdvice(e.result),
     lean: leanRun(g.world.endStats),
     gain: e.gain,
     record: e.record,
@@ -2503,6 +2505,7 @@ function frameBody(now) {
   if (showMap) {
     const mdl = automapModel(g.world);
     mdl.keyMarks = keyMarks(g.world, g.keysAsked);
+    mdl.marks = mapMarks.update(g.world);
     if (ui.screen === 'journal' && g.journalPins?.length) mdl.pins = g.journalPins;
     drawAutomap(mapCanvas, mdl);
   }
@@ -2513,6 +2516,7 @@ function frameBody(now) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
         g.miniModel.keyMarks = keyMarks(g.world, g.keysAsked);
+        g.miniModel.marks = mapMarks.update(g.world);
         g.miniModel.near = nearbyCells(g.world.map, g.world.player);
         g.miniModel.target = objectiveTarget(g.miniModel);
         drawMinimap(miniCanvas, g.miniModel, mm);

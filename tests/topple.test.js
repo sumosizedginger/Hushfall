@@ -52,7 +52,7 @@ test('one shot at one end: the four rows go over one after another, away from it
   const between = [13, 17, 21, 25].map((x) => put(w, x, 9)),
     before = put(w, 8.2, 9), // on the shooter's side of the first row
     beside = put(w, 17, 17);
-  hurtProp(w, prop(w, 'a'), 3 * WEAPONS.scattergun.damage, 'shot', 1, 0);
+  hurtProp(w, prop(w, 'a'), 3 * WEAPONS.scattergun.damage, 'blow', 1, 0);
   assert.deepEqual(Object.keys(w.smash.rows), ['a']);
   run(w, Math.ceil(5 / TICK), seen);
   const cut = seen.filter((e) => e.type === 'hung_cut').map((e) => e.key),
@@ -69,7 +69,7 @@ test('it goes away from the blow, from either side; along the row, away from the
   const go = (dx, dz, px) => {
     const w = world(level(stack('a', 9, 3)));
     w.player.x = px;
-    hurtProp(w, prop(w, 'a'), 99, 'shot', dx, dz);
+    hurtProp(w, prop(w, 'a'), 99, 'blow', dx, dz);
     return rowState(w, 'a').dir;
   };
   assert.deepEqual([go(1, 0, 5), go(-1, 0, 30), go(0.5, 0.8, 5), go(0, 1, 5), go(0, 1, 30)], [1, -1, 1, 1, -1]);
@@ -83,7 +83,7 @@ test('there is time to get out from under it: more than a second, slow to start,
   const w = world(level([...stack('a', 5, 3, 2), ...stack('b', 7, 3, 2)]));
   w.player.x = 13;
   w.player.z = 9.4;
-  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  hurtProp(w, prop(w, 'a'), 99, 'blow', 1, 0);
   const hp = w.player.hp;
   for (let i = 0; i < 200; i++) step(w, { move: [0, -1] });
   assert.equal(w.player.hp, hp);
@@ -94,7 +94,7 @@ test('it does not care whose side you are on: under it the player is hurt, half 
     const w = world(level(stack('a', 9, 3)), d);
     w.player.x = 21;
     w.player.z = 9;
-    hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+    hurtProp(w, prop(w, 'a'), 99, 'blow', 1, 0);
     run(w, 120);
     took[d] = 100 - w.player.hp;
   }
@@ -105,7 +105,7 @@ test('a pod it falls through is torn open, and who was in it stands on the wreck
     pod = (x, z) => ({ type: 'prop', kind: 'pod', at: [x, z], hatch: 'gaunt', n: 2 }),
     w = world(level([...FOUR, pod(6, 4), pod(6, 8), pod(15, 9)], bell)),
     under = put(w, 13, 7);
-  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  hurtProp(w, prop(w, 'a'), 99, 'blow', 1, 0);
   const seen = run(w, 100),
     out = w.enemies.filter((e) => e !== under);
   assert.equal(under.state, 'dead', 'who stood there');
@@ -119,7 +119,7 @@ test('against a wall it leans and still takes who is under it; a row out of its 
     r = rowOf(w.map, 'a');
   assert.ok(r.ways[1].room < TOPPLE.tall && r.ways[1].ticks < r.ways[-1].ticks);
   assert.equal(r.ways[-1].next, null, 'ten metres off');
-  hurtProp(w, prop(w, 'a'), 99, 'shot', 1, 0);
+  hurtProp(w, prop(w, 'a'), 99, 'blow', 1, 0);
   run(w, 150);
   assert.equal(e.state, 'dead');
   assert.equal(rowState(w, 'b'), undefined);
@@ -138,7 +138,7 @@ test('the casks roll the length of the room and over everyone in the lane, once 
     seen = [];
   const lane = [6, 14, 24, 34].map((x) => put(w, x, 8)),
     beside = [put(w, 14, 13), put(w, 24, 13)];
-  hurtProp(w, prop(w, 'k'), SMASH.casks.hp, 'shot', -1, 0); // (shot from the front: there is a wall behind them)
+  hurtProp(w, prop(w, 'k'), SMASH.casks.hp, 'blow', -1, 0); // (shot from the front: there is a wall behind them)
   assert.equal(rowState(w, 'k').dir, 1);
   run(w, Math.ceil(9 / TICK), seen);
   for (const e of lane) assert.equal(e.state, 'dead', `the one at ${e.x}`);
@@ -160,7 +160,7 @@ test('a save half way down goes on from there and ends the same; a save the map 
   const src = level(FOUR),
     a = world(src);
   const who = put(a, 21, 9);
-  hurtProp(a, prop(a, 'a'), 99, 'shot', 1, 0);
+  hurtProp(a, prop(a, 'a'), 99, 'blow', 1, 0);
   run(a, 70);
   const s = parseSave(JSON.stringify(makeSave(a, 'mid-level')));
   assert.ok(s.ok, s.reason);
@@ -183,6 +183,25 @@ test('a save half way down goes on from there and ends the same; a save the map 
     t.world.smash.rows = bad;
     assert.ok(!loadWorld(parseSave(JSON.stringify(t)).save, () => a.map).ok, JSON.stringify(bad));
   }
+});
+test('a row goes over when you say so: with the crosshair on it, not for the pellets that pass somebody who looks round its end', () => {
+  const shots = (yaw, foe) => {
+    const w = world(level(FOUR)),
+      [r] = rowsOf(w.map),
+      p = w.player;
+    // before the end of row a, a little to its side, looking along it
+    Object.assign(p, { x: r.x - 3, z: r.z, pitch: 0, weapon: 'scattergun', weapons: ['scattergun'] });
+    p.ammo.shell = 50;
+    if (foe) Object.assign(put(w, r.x - 0.9, r.z + 1.6), { hp: 1e6, stunT: 99 });
+    for (let i = 0; i < 240; i++) {
+      p.yaw = foe ? Math.atan2(-(r.x - 0.9 - p.x), -(r.z + 1.6 - p.z)) : yaw;
+      Object.assign(p, { x: r.x - 3, z: r.z, hp: 100 });
+      step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: i % 60 < 5 });
+    }
+    return !!rowState(w, 'a');
+  };
+  assert.ok(shots(-Math.PI / 2, false), 'aimed at the row: over it goes');
+  assert.ok(!shots(0, true), 'aimed at the one in front of it: it stands');
 });
 test('the map says which stand together: one kind, one line, no gap, and only where things break', () => {
   const bad = (ents, more) => validateMap(level(ents, more)).errors.join('\n');

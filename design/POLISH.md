@@ -26,7 +26,8 @@ So: no lessons. One game at a time, this one first, and room to try wild things 
 | Marrow Quay, the gun shed | when do you bring the whale down? |
 | Marrow Quay, the hall | they shoot back and climb in through the windows: where do you stand? |
 | Customs Hall, the bond store | can you hold the shot until they are in the lane? |
-| Customs Hall, the Long Room | the Heavy sleeps in front of the key: is it worth the wheels off the great board? |
+| Every pod on both levels | shoot it now, in the dark, and wake its neighbour, or wait for the glow? |
+| Customs Hall, the Long Room | the brass key lets Big Bell Guy out: which wall do you make him hit? |
 | Customs Hall, the registry | spend the stacks now, or keep them? |
 | Customs Hall, Dispatch | ten pods on one cord: fight, or run for the shutter? |
 

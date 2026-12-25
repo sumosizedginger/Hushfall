@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RING_GLSL, RING_INK_GLSL, RING_UNIFORMS } from './bellring.js';
 import { HAZE, HAZE_UNIFORMS, HAZE_GLSL, GLOW_GLSL, GLOW } from './haze.js';
 import { TURN_GLSL } from './creases.js';
+import { HIT_GLSL } from './hitdir.js';
 import { XRAY_FN, XRAY_GLSL, XRAY_GUN } from './xray.js';
 
 /**
@@ -35,7 +36,7 @@ precision highp float;
 uniform sampler2D tColor, tDepth, tPaper, tWeapon;
 uniform vec2 uRes, uWRes;
 uniform float uWeapon;
-uniform vec4 uHit[4];          // look polish 10 (hitdir.js): where blows came from: (sin, cos) of the bearing from straight ahead, strength, half-width in radians
+${HIT_GLSL}
 uniform vec3 uShadowTint, uLightTint, uHostile;
 uniform float uShoulder, uShoulderPre;          // the tone shoulder (src/render/tonecurve.js is its node twin: never edit one without the other)
 uniform float uSat, uExposure, uNear, uFar, uLevels, uEdgeLo, uEdgeHi, uCreaseLo, uCreaseHi, uClassic, uOutline, uPaint, uDamage, uDebug, uFrost, uSep;
@@ -169,13 +170,8 @@ ${XRAY_GUN}
   col = mix(col, vec3(0.78, 0.9, 1.0), uFrost * clamp(dot(q, q) * 5.5 - 0.12, 0.0, 0.88));           // frost creeping in from the edges while you are in vacuum
   col = mix(col, vec3(dot(col, vec3(0.3, 0.59, 0.11))), uFrost * 0.35);
   col = mix(col, vec3(0.75, 0.05, 0.05), uDamage * clamp(dot(q, q) * 4.0 + 0.15, 0.0, 1.0));
-  // the direction of a blow: a red glow in a band along the edge of the picture on the attacker's side (ahead = the top edge, behind = the bottom); never in the middle
-  float edgeD = min(0.5 - abs(q.x), 0.5 - abs(q.y)), band = 1.0 - smoothstep(0.0, 0.11, edgeD);
-  if (band > 0.0) {
-    float ang = atan(q.x * uRes.x / uRes.y, q.y), hitA = 0.0;
-    for (int i = 0; i < 4; i++) { vec4 h = uHit[i]; if (h.z <= 0.0) continue; float d = abs(mod(ang - atan(h.x, h.y) + 3.14159265, 6.28318531) - 3.14159265); hitA = max(hitA, h.z * (1.0 - smoothstep(h.w * 0.55, h.w, d))); }
-    col = mix(col, vec3(0.86, 0.08, 0.05), clamp(hitA * band, 0.0, 0.85));
-  }
+  vec4 mark = hitMark(q, uRes.x / uRes.y); // the direction of a blow: a stroke along the edge on its side (ahead = the top, behind = the bottom), never in the middle
+  col = mix(col, mark.rgb, min(mark.a, 0.9));
   gl_FragColor = vec4(col, 1.0);
 }`;
 

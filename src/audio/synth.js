@@ -118,14 +118,6 @@ function drive(ctx, out, k) {
   return w;
 }
 
-/** a plain gain in front of `out` */
-function boost(ctx, out, k) {
-  const g = ctx.createGain();
-  g.gain.value = k;
-  g.connect(out);
-  return g;
-}
-
 // ------------------------------------------------------------------ recipes
 export const SFX = {
   // --- weapons ---
@@ -694,17 +686,14 @@ export const SFX = {
     tone(c, out, t + 0.1, { f0: 44.6, a: 1.1, d: 5, gain: 0.24 });
     return 7;
   },
-  // it leans back on its beam before it rings by itself: old timber under a great weight, twice
-  great_creak(c, out, t, o) {
-    out = drive(c, boost(c, out, 0.9), 5); // (a lean you must hear across the yard)
-    for (const [d, f, g] of [
-      [0, 74, 0.1],
-      [0.75, 88, 0.13],
-    ]) {
-      tone(c, out, t + d, { type: 'sawtooth', f0: f, f1: f * 1.35, a: 0.12, d: 0.55, gain: g * 0.5 });
-      noise(c, out, t + d, { dur: 0.6, gain: g, type: 'bandpass', f0: 420, f1: 700, q: 7, off: o.r() });
-    }
-    return 1.6;
+  // the same bell as it tolls every ten seconds: heard across water, no strike and no edge, only the hum of it and one round note on top
+  far_toll(c, out, t, o) {
+    tone(c, out, t, { f0: 58.3, a: 0.05, d: 3.6, gain: 0.2 });
+    tone(c, out, t + 0.05, { f0: 43.7, a: 0.5, d: 3.4, gain: 0.12 });
+    tone(c, out, t, { f0: 116.5, a: 0.03, d: 2.8, gain: 0.1, lp: 500 });
+    tone(c, out, t, { f0: 139, a: 0.04, d: 2, gain: 0.045, lp: 500 });
+    noise(c, out, t, { dur: 0.25, a: 0.03, gain: 0.03, type: 'lowpass', f0: 300, f1: 120, off: o.r() });
+    return 4.4;
   },
   // a shot off it: a small dull clank a long way up
   great_clank(c, out, t, o) {

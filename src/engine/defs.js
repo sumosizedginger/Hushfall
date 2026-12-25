@@ -1459,6 +1459,7 @@ export const ENEMIES = {
     turnRate: 6,
     attack: { range: 1.5, reach: 2.1, windup: 0.4, duration: 0.75, cooldown: 0.4, damage: 9 },
     lunge: { min: 3, max: 6, windup: 0.3, duration: 0.36, speed: 11, cooldown: 2.4, back: 0.55 },
+    prowl: true, // it minds the player's eyes (prowl.js)
     // through a window (vault.js): `reach` metres it runs for one, `gain` metres that must save over the door, `out` from the wall it leaps and lands,
     // `crouch` s of warning, `fly` s in the air, `lift` over the sill, `wait` s before its next move, `hit` metres of whoever stands where it lands
     vault: { reach: 16, gain: 5, out: 0.75, crouch: 0.6, fly: 0.46, lift: 1.05, wait: 0.5, hit: 1.5 },

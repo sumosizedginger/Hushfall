@@ -1,11 +1,12 @@
 // the MINIMAP: a small corner map from the SAME model as the automap (engine/automap.js): only what the player has
-// actually seen, north up, the player's arrow in the middle, doors, exits and levers as on the big map. It shows no creature and no pickup: it is
-// where you have been, not where things are. The shell redraws it every few frames (MINIMAP.every) from a model it
+// actually seen, north up, the player's arrow in the middle, doors, exits and levers as on the big map. Creatures and pods are on it only as far
+// as you see them (mapmarks.js), pickups never. The shell redraws it every few frames (MINIMAP.every) from a model it
 // builds every few frames too; the sim is not touched. `minimapView` is PURE (what part of the model is shown), `drawMinimap` only draws.
 // (Session 2 of design/OPUS_HANDOFF.md, item G5) the corner map is never empty: while fewer than `sparse` explored cells are in view, the walls
 // within the automap's own explore radius are drawn as a dim outline straight from the map data (drawing only: nothing is marked explored, and a
 // secret wall is just a wall). And when the goal has a known spot (the exit the player has seen) outside the window, a tick on the border points at it.
 import { EXPLORE_RADIUS_CELLS } from '../engine/automap.js';
+import { drawMarks } from './mapmarks.js';
 export const MINIMAP = Object.freeze({ every: 6, sparse: 20, sizes: { small: { s: 7, r: 10 }, large: { s: 7, r: 14 } } });
 
 /** the cells within `R` of the player straight from the map (a secret reads as wall, off the map is wall): [{ cx, cz, kind }] */
@@ -95,6 +96,7 @@ export function minimapView(model, r) {
       k = most > r ? r / most : 1;
     return { fx: o.fx * k, fz: o.fz * k, far: most > r, color: m.color };
   });
+  const rel2 = (m) => ({ ...m, ...rel(m) });
   const seenAt = new Set(cells.map((c) => c.dx + ',' + c.dz)),
     sparse = cells.length < MINIMAP.sparse,
     near = sparse ? (model.near ?? []).map((c) => ({ dx: c.cx - pcx, dz: c.cz - pcz, kind: c.kind })).filter((c) => within(c.dx, c.dz)) : [];
@@ -110,6 +112,7 @@ export function minimapView(model, r) {
     exits,
     switches,
     keys,
+    marks: model.marks ? { foes: model.marks.foes.map(rel2), pods: model.marks.pods.map(rel2) } : null,
     near: near.map((c) => ({ ...c, seen: seenAt.has(c.dx + ',' + c.dz) })),
     tick,
     yaw: model.player.yaw,
@@ -235,6 +238,7 @@ export function drawMinimap(canvas, model, mode = 'small') {
     ctx.fill();
     ctx.stroke();
   }
+  drawMarks(ctx, v.marks, (o) => (Math.abs(o.fx) <= r + 0.3 && Math.abs(o.fz) <= r + 0.3 ? P(o) : null), s);
   const fx = -Math.sin(v.yaw),
     fz = -Math.cos(v.yaw),
     a = Math.max(5, s * 1.5);

@@ -3,14 +3,16 @@
 // it stops no shot, hides nobody, and the way through it is open. Creatures' own shots do not break cover.
 // Plain data in the world, made by the first hit: w.smash { hp: { index: left }, gone: [index] }, the index being the prop's place in map.props.
 // What was in it: nothing, unless it is one of the few painted ones (`supply: true` in the map): drops.js `openSupply`. The moored boats: hulks.js.
-import { PROPS, SMASH } from './defs.js';
-import { cellSolid, emit, hidden } from './simcore.js';
+import { ENEMIES, PROPS, SMASH, eyeY } from './defs.js';
+import { cellSolid, emit, forwardVec, hasLOS, hidden } from './simcore.js';
 import { floorAt } from './terrain.js';
 import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
 import { TAR, fallErrors, lightBarrel } from './falls.js';
 import { rowErrors, tip } from './topple.js';
 import * as DM from './dmath.js';
+
+const MEANT = 0.35; // metres beside a creature's body that still count as aiming at it
 
 function known(w) {
   const g = w.smash.gone,
@@ -42,13 +44,33 @@ export function inProp(w, pr, x, y, z) {
 /** can this prop be broken on this map? */
 export const canBreak = (w, p) => !!w.map.smash && !!SMASH[p.kind];
 
+/**
+ * is the crosshair on the row this prop belongs to, and not on a creature in sight (its body, or a hand beside it)? A row of racking goes over when you
+ * say so, not for what went past somebody who looked round its end (measured: 22 of 24 robots who never aimed at a row had one come down)
+ */
+function meant(w, p) {
+  const P = w.player,
+    [fx, fy, fz] = forwardVec(P),
+    row = standing(w).filter((q) => q.row === p.row);
+  let on = false;
+  const l = Math.hypot(fx, fz) || 1;
+  for (let d = 0.4; d < 40 && !on; d += 0.2)
+    for (const side of [0, 0.25, -0.25]) on ||= row.some((q) => inProp(w, q, P.x + fx * d + (fz / l) * side, eyeY(P) + fy * d, P.z + fz * d - (fx / l) * side));
+  const under = (e) => {
+    const dx = e.x - P.x,
+      dz = e.z - P.z;
+    return (dx * fx + dz * fz) / l > 0 && Math.abs(dx * fz - dz * fx) / l < (ENEMIES[e.kind].hitRadius ?? ENEMIES[e.kind].radius) + MEANT;
+  };
+  return on && !w.enemies.some((e) => e.state !== 'dead' && under(e) && hasLOS(w, P.x, P.z, e.x, e.z));
+}
 /** `dmg` to a prop, coming along (dx, dz); `how` 'shot' | 'blow' | 'blast' for the view. True when it broke. */
 export function hurtProp(w, p, dmg, how, dx = 0, dz = 0) {
   if (!canBreak(w, p) || isGone(w, p) || !(dmg > 0)) return false;
   const i = w.map.props.indexOf(p),
     S = SMASH[p.kind],
     s = (w.smash ??= { hp: {}, gone: [] }),
-    left = (s.hp[i] ?? S.hp) - dmg,
+    whole = (s.hp[i] ?? S.hp) - dmg,
+    left = p.row && whole <= 0 && how === 'shot' && !meant(w, p) ? 1 : whole,
     d = Math.hypot(dx, dz) || 1,
     at = { i, kind: p.kind, x: p.x, y: floorAt(w, p.x, p.z) + S.h / 2, z: p.z, how, dx: dx / d, dz: dz / d };
   if (p.volatile) {

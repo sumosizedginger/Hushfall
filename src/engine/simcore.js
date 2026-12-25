@@ -136,12 +136,15 @@ export function blockedCircle(w, x, z, r, self = null) {
         e !== self &&
         e.state !== 'dead' &&
         (x - e.x) ** 2 + (z - e.z) ** 2 < (r + ENEMIES[e.kind].radius) ** 2 &&
-        // two creatures already inside one another may always step APART (one spawned where another stood: they jammed there for good)
-        !(self !== w.player && (x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) &&
+        // two bodies already inside one another may always step APART (one spawned where another stood: they jammed there for good, the player as well)
+        !((x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) &&
         !(air && (self.y > (e.y ?? 0) + ENEMIES[e.kind].height + (ENEMIES[e.kind].hover ?? 0) || self.y + 1.7 < (e.y ?? 0)))
       )
         return true;
-    if (self !== w.player && (x - w.player.x) ** 2 + (z - w.player.z) ** 2 < (r + PLAYER.radius) ** 2) return true;
+    if (self !== w.player) {
+      const d = (x - w.player.x) ** 2 + (z - w.player.z) ** 2;
+      if (d < (r + PLAYER.radius) ** 2 && d <= (self.x - w.player.x) ** 2 + (self.z - w.player.z) ** 2) return true;
+    }
   }
   return false;
 }

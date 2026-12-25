@@ -1,11 +1,12 @@
 // LOOK POLISH 10: where a blow came from. The sim's `hurt` event carries the source (fx, fz) for a blow that has one; the view's HitMarkers
-// (src/render/hitdir.js) turn it into a glow on the edge of the picture on
-// that side, scaled by the hit, merged with other blows from the same side, fading in about a second; post.js draws it only in a band along the edge.
+// (src/render/hitdir.js) turn it into a brush stroke on the edge of the picture on that side, scaled by the hit, merged with other blows from the same side,
+// the last one brightest, fading over three seconds; post.js draws it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { bearing, HitMarkers, HITDIR } from '../src/render/hitdir.js';
+import { bearing, HIT_GLSL, HIT_REACH, HitMarkers, HITDIR } from '../src/render/hitdir.js';
+import { POST_FRAG } from '../src/render/post.js';
 import { HurtFlash, flashFor } from '../src/render/hurtflash.js';
 import { loadMapFile, loadRouteFile, runRoute } from '../src/engine/harness.js';
 import { ROOT } from './helpers.js';
@@ -51,13 +52,10 @@ test('a blow makes one marker scaled by its size; blows from the same side merge
   m.hit(-10, 0, 8, 0, 0, 0);
   m.hit(0, 10, 8, 0, 0, 0);
   assert.equal(m.list.length, 4, 'right, left and behind are three more');
-  m.hit(7, 7, 30, 0, 0, 0);
+  const last = m.hit(7, 7, 3, 0, 0, 0);
   assert.equal(m.list.length, HITDIR.max, 'never more than four');
-  assert.ok(
-    m.list.some((q) => q.k === flashFor(30)),
-    'the biggest is kept',
-  );
-  assert.equal(m.hit(0, -10, 0, 0, 0, 0), null, 'a blow the armour took whole shows nothing');
+  assert.equal(m.list[0], last, 'the newest is always one of them, however small');
+  assert.equal(m.hit(0, -10, 0, 0, 0, 0), null, 'no blow, no mark');
 });
 
 test('the marker follows the attacker as the viewer turns, fades over its life, and the uniform is empty when nothing hit', () => {
@@ -87,12 +85,35 @@ test('a blow with a direction flushes the edges less than one without (a toxic f
   assert.ok(near(b.value, a.value * 0.45));
 });
 
-test('the post pass draws the glow only in a band along the edge, red, capped, and the view feeds it every frame', () => {
+test('the last blow is the brightest, the ones before it dim and fade over seconds; armour makes a mark paler, never smaller', () => {
+  const m = new HitMarkers(),
+    out = [v4(), v4(), v4(), v4()],
+    now = () => m.write(0, 0, 0, out).map((o) => o.z);
+  m.hit(0, -10, 14, 0, 0, 0); // a big one from ahead
+  m.step(0.4);
+  const alone = now()[0];
+  m.hit(0, 10, 2, 0, 0, 0); // then a nip from behind
+  let [a, b] = now();
+  assert.ok(near(out[0].y, -1, 1e-9) && a > b * 1.3, `the nip ${a} over the old one ${b}`);
+  assert.ok(b < alone * 0.6);
+  assert.ok(a > 0.6, 'the smallest bite on Easy is plain to see (it was 0.33 and gone in half a second)');
+  m.step(1.4);
+  [a, b] = now();
+  assert.ok(a > 0.2 && b > 0, `still there after a second and a half: ${a}`);
+  m.step(1.7);
+  assert.ok(now().every((s) => s === 0));
+  const bare = new HitMarkers().hit(5, 0, 8, 0, 0, 0),
+    kit = new HitMarkers().hit(5, 0, 4, 0, 0, 0, 4);
+  assert.ok(bare.k === kit.k && kit.pale && !bare.pale);
+});
+
+test('the stroke stays on the edge of the picture, and the view feeds it every frame', () => {
   const post = fs.readFileSync(path.join(ROOT, 'src/render/post.js'), 'utf8'),
     view = fs.readFileSync(path.join(ROOT, 'src/render/view.js'), 'utf8');
-  assert.match(post, /uniform vec4 uHit\[4\]/);
-  assert.match(post, /band = 1\.0 - smoothstep\(0\.0, 0\.11, edgeD\)/);
-  assert.match(post, /clamp\(hitA \* band, 0\.0, 0\.85\)/);
+  assert.ok(POST_FRAG.includes(HIT_GLSL) && HIT_REACH <= 0.12, 'an eighth of the height at most: the middle is what you shoot at');
+  assert.match(post, /hitMark\(q, uRes\.x \/ uRes\.y\)/);
+  const most = (0.056 + 0.024) * (0.72 + 0.42 + 0.16) + 0.01;
+  assert.ok(most < HIT_REACH + 0.001, `the thickest stroke (${most}) is not cut off`);
   assert.match(view, /this\.hitMarks\.write\(/);
   assert.match(view, /this\.hurtFlash\.hit\(e\.amount, dir \? 0\.45 : 1\)/);
 });

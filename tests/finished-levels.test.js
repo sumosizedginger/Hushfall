@@ -98,6 +98,8 @@ test('NOTHING HANGS FOR NOBODY: whatever can be dropped, somebody stands or hang
   for (const id of FINISHED) assert.deepEqual(idle(parseMap(shippedSrc(id))), [], id);
 });
 
+// (Rows of racking stand in the middle of their own fight, where a robot shoots at whoever hides behind one; that a shot MEANT for a creature never pushes one is
+// in topple.test.js. Here: they still stand when the bell rings for the fight they are for)
 test('IT FALLS WHEN YOU SAY SO: a robot that never aims at them leaves them hanging in most of its runs', () => {
   for (const id of FINISHED) {
     const map = parseMap(shippedSrc(id)),
@@ -105,9 +107,17 @@ test('IT FALLS WHEN YOU SAY SO: a robot that never aims at them leaves them hang
       fell = {},
       runs = 6;
     for (let seed = 1; seed <= runs; seed++) {
-      const { world: w } = runRoute(map, route, { seed, difficulty: 'easy' });
+      let keys = 0;
+      const { world: w } = runRoute(map, route, {
+        seed,
+        difficulty: 'easy',
+        onTick: (v) => {
+          if (v.player.keys.length === keys) return;
+          keys = v.player.keys.length;
+          if (v.player.keys.at(-1) === 'iron') for (const r of rowsOf(map)) if (rowState(v, r.id)) fell['row:' + r.id] = (fell['row:' + r.id] ?? 0) + 1;
+        },
+      });
       for (const h of hungOf(map)) if (HEAVY.includes(h.kind) && fallOf(w, h.key)?.at != null) fell[h.key] = (fell[h.key] ?? 0) + 1;
-      for (const r of rowsOf(map)) if (rowState(w, r.id)) fell['row:' + r.id] = (fell['row:' + r.id] ?? 0) + 1;
     }
     for (const [k, n] of Object.entries(fell)) assert.ok(n <= runs / 2, `${id}: ${k} came down by accident in ${n} of ${runs} runs`);
   }

@@ -24,7 +24,7 @@ import { StatsService } from '../src/game/stats/service.js';
 import { rundown, runCard, story } from '../src/game/stats/report.js';
 import { sendPlays } from '../src/game/playbox.js';
 import { checkBug } from '../src/game/bugreport.js';
-import { statsHtml, runCardHtml, deathLine } from '../src/game/stats/page.js';
+import { statsHtml, resultRows, rowsHtml, deathLine } from '../src/game/stats/page.js';
 
 const SQL = await initSqlJs();
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'CAMPAIGN_MANIFEST.json'), 'utf8'));
@@ -405,9 +405,22 @@ test('THE PAGES show every table the recorder fills (weapons, hurt, deaths, kill
     'the death at (10, 20) m is a dot at cell (5, 10)',
   );
   assert.ok(!html.includes('<svg'), 'with no maps given, no plan');
-  const card = runCardHtml(runCard(db, 1, pt));
-  assert.match(card, /THIS LEVEL, FROM YOUR STATS/);
-  assert.match(card, /Attempts at this level/);
+  // the page after the level: one list, nothing in it twice (the owner, F9, 2026-12-24)
+  const card = runCard(db, 1, pt),
+    end = { kills: 31, secrets: 1, time: 298.4, damageTaken: 40.2, items: 7, drops: 3, total: { enemies: 33, secrets: 2, items: 13 } },
+    page = {
+      stats: end,
+      card: { ...card, hurt: { name: 'Bellhand', damage: 12 }, attempts: 4, deaths: 2, lowest: 84 },
+      par: 300,
+      difficulty: 'easy',
+      line: { n: 5 },
+    },
+    rows = resultRows(page, 0.5);
+  assert.equal(new Set(rows.map((r) => r[0])).size, rows.length, 'a row is there twice');
+  const text = rows.map((r) => r.join(' ')).join(' | ');
+  for (const fact of ['4:58', '2:30', '5:00', '31 / 33', '84', 'Bellhand', card.gun.name, '4, 2 deaths', '7 of 13'])
+    assert.equal(text.split(fact).length - 1, 1, `${fact} once in: ${text}`);
+  assert.ok(!/undefined|NaN|null/.test(rowsHtml(resultRows({ ...page, card: null, line: null }, 0.5))), 'the stats are off');
   assert.match(statsHtml(rundown(fresh(), null), [], { lifetime: true }), /Nothing recorded yet/);
 });
 
