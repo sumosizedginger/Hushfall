@@ -1,4 +1,4 @@
-// THE LIGHT BAKE (2026-12-23): node tools/bake-light.mjs <MAPID> [--quick] [--jobs=8]
+// THE LIGHT BAKE (2026-12-23): node tools/bake-light.mjs <MAPID> [--quick] [--jobs=8] [--pack: only write the picture there is again, smaller]
 // Works out how light travels round a level and writes assets/baked/light_<ID>.png (the layout and what reads it: src/render/lightfield.js). No browser and
 // no graphics card: rays in node, at idle priority. The light comes from the sky, the sun (its bounces only: its own shadow is live), every lamp, the
 // windows (quayworks.js) and whatever glows; it bounces PASSES times. The same map gives the same picture. `assets/baked/light.json` records the
@@ -22,6 +22,8 @@ import { buildTree, gather, nodeTextures, tracer } from './dev/raytrace.mjs';
 const PASSES = process.argv.includes('--quick') ? 2 : 3;
 /** raise this when the way the light is worked out changes (the rays, the bounces, the layout of the picture): every level is then baked again */
 const METHOD = 1;
+/** a point of the picture darker than this (of 255; a seventh of the least light the game draws, AIR.least) keeps no direction */
+const SEEN = 10;
 /**
  * the fingerprint of a map's light: of what the rays really meet, every triangle and its colour, every lamp and window, the sky and the sun, to the millimetre.
  * (It was made of the text of the files the set pieces come from: a new level made the light of every old one stale, and a wall moved in levelmesh.js none.)
@@ -91,6 +93,13 @@ async function main() {
     jobs = Number(process.argv.find((a) => a.startsWith('--jobs='))?.slice(7) ?? 8),
     t0 = Date.now();
   if (!WORKS[id]) throw new Error('no set pieces (and so no windows) for ' + id);
+  if (process.argv.includes('--pack')) {
+    // the picture there is, written again: nothing is worked out
+    const f = `assets/baked/light_${id}.png`,
+      was = fs.statSync(f).size;
+    fs.writeFileSync(f, pack(PNG.sync.read(fs.readFileSync(f)), fieldLayout(loadMapFile(`maps/${id}.json`))));
+    return console.log(`${f} ${(was / 1024).toFixed(0)} -> ${(fs.statSync(f).size / 1024).toFixed(0)} KB`);
+  }
   try {
     os.setPriority(19);
   } catch {
@@ -288,6 +297,16 @@ function write({ L, out, floor, grid, S, w }, read) {
         }
       put(x, L.vol * 2 + z, n ? c.map((v) => enc(v / n)) : [0, 0, 0]);
     }
+  return pack(img, L);
+}
+
+/**
+ * the picture as a file. Where next to no light arrives (SEEN) nobody can see from which side
+ * it comes, and what the rays found there is noise: it goes, and a tenth of the file with it
+ */
+export function pack(img, L) {
+  for (let i = 0; i < L.vol * L.width * 4; i += 4)
+    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < SEEN) img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
   return PNG.sync.write(img, { colorType: 2, deflateLevel: 9, filterType: 4, deflateStrategy: 1 }); // (the same picture a tenth smaller than with the usual settings)
 }
 

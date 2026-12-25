@@ -1,10 +1,14 @@
 {
   "C1E1M01": {
-    "hash": "94d550d1958007f7",
+    "hash": "5d668e27a6f87479",
     "quick": false
   },
   "C1E1M02": {
-    "hash": "352c4aeb567b96c6",
+    "hash": "c3f5c3bc5edb83b7",
+    "quick": false
+  },
+  "C1E1M03": {
+    "hash": "f6131b7fd775a997",
     "quick": false
   }
 }
