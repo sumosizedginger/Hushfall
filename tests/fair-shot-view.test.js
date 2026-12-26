@@ -57,6 +57,7 @@ test('the crane and its load are drawn where the simulation has them, and the wr
     run(200);
     for (const l of view.falls.loads) {
       const at = whereHung(w, l.h);
+      if (l.h.s.kind === 'davit') continue; // (an iron arm bolted to a wall: nothing of it moves; tests/cracks.test.js drops its load)
       assert.ok(l.arm, `${m.id} ${l.h.key} has a part that moves`);
       assert.ok(Math.hypot(l.group.position.x - at.x, l.group.position.z - at.z) < 0.01, l.h.key);
       // the tip of the jib, or the trolley, is over the cable
@@ -97,8 +98,10 @@ test('the boxes that count people break, and their wheels go with them', () => {
   assert.equal(m.elements[0], 0, 'gone');
   white.getMatrixAt(3 * 3, m);
   assert.notEqual(m.elements[0] + m.elements[2], 0, 'the next one still counts');
+  // (the ticket machine by the hut is the same brass and breaks the same way: the one meant here hangs where the numbers are)
   const M = game(quay),
-    [c] = [...M.view.decor.items.values()].filter((q) => q.kind === 'counter');
+    far = (q) => q.box.getCenter(new THREE.Vector3()).distanceTo(M.view.lvl.counter.group.position),
+    [c] = [...M.view.decor.items.values()].filter((q) => q.kind === 'counter').sort((a, b) => far(a) - far(b));
   M.view.decor.hurt(c, 27, c.box.getCenter(new THREE.Vector3()).toArray(), [0, 0, 1], 'shot');
   M.run(1);
   assert.equal(M.view.lvl.counter.group.visible, false);

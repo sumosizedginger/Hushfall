@@ -169,7 +169,7 @@ export const CUSTOMS = {
     { kind: 'sign', at: [68, 5.55, 41.4], n: [1, 0], w: 2.7, lamp: 14, text: 'READING ROOM' },
     { kind: 'sign', at: [74, 5.55, 37.6], n: [-1, 0], w: 2.4, lamp: 14, text: 'COLLECTORS' },
     { kind: 'sign', at: [73, 3.05, 98], n: [0, -1], w: 3.1, lamp: 18, text: 'DEAD LETTERS' },
-    { kind: 'sign', at: [48, 5.5, 41], n: [1, 0], w: 2.1, lamp: 14, text: 'DEAD LETTERS' },
+    { kind: 'sign', at: [48, 5.5, 41], n: [1, 0], w: 1.9, lamp: 14, text: 'DEAD LETTERS' },
     // the reading room's far wall; and what is painted over the desks
     { kind: 'chart', at: [56.6, 6.1, 16], n: [0, 1], w: 7.4, lamp: 34 },
     { kind: 'sign', at: [56, 5.75, 56], n: [0, -1], w: 6.8, lamp: 18, text: 'ALL WILL BE COUNTED' },

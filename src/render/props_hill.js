@@ -326,7 +326,9 @@ export function choke(tex, list) {
         list = made.children;
       const pos = [], nor = [], uv = [], col = []; // prettier-ignore
       for (const m of list)
-        for (const [to, name] of [[pos, 'position'], [nor, 'normal'], [uv, 'uv'], [col, 'color']]) for (const v of m.geometry.attributes[name].array) to.push(v); // prettier-ignore
+        // prettier-ignore
+        for (const [to, name] of [[pos, 'position'], [nor, 'normal'], [uv, 'uv'], [col, 'color']])
+          for (const v of m.geometry.attributes[name].array) to.push(v);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));

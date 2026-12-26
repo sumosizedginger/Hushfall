@@ -39,9 +39,10 @@ for (const id of FINISHED) {
   test(`${id}: a crate, a lamp, a wall, a height or a roof that changes DOES make it stale`, () => {
     const prop = (m, kind) => m.entities.find((e) => e.type === 'prop' && e.kind === kind),
       wall = (m) => {
-        // a wall two cells deep loses its face: no hole to fall through, and a corner more
+        // a wall two cells deep loses its face: no hole to fall through, and a corner more (and not the wall a secret panel is set in)
         const q = parseMap(m),
-          deep = (x, z) => q.kind(x, z) === 'floor' && q.kind(x + 1, z) === 'wall' && q.kind(x + 2, z) === 'wall',
+          panel = (x, z) => m.secrets.some((s) => s.panel && Math.abs(s.panel[0] - x) < 3 && Math.abs(s.panel[1] - z) < 3),
+          deep = (x, z) => q.kind(x, z) === 'floor' && q.kind(x + 1, z) === 'wall' && q.kind(x + 2, z) === 'wall' && !panel(x, z),
           z = m.grid.findIndex((r, i) => [...r].some((_, x) => deep(x, i))),
           x = [...m.grid[z]].findIndex((_, i) => deep(i, z));
         m.grid[z] = m.grid[z].slice(0, x + 1) + m.grid[z][x] + m.grid[z].slice(x + 2);

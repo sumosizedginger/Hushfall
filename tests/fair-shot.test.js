@@ -183,7 +183,8 @@ test('a crane that turns carries its load along, and it falls where it was cut',
 test('on every finished level two things (on a secret one, which is one fight, one thing) can be brought down on somebody who is under them from the start: a load, a wheel of candles, a net, a pile of casks, the weight of a clock', () => {
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
-      loads = hungOf(m).filter((h) => h.kind === 'cargo' || ['wheel', 'weight'].includes(h.look)),
+      // (the rum on the davit of level 1 is not one of its two: it comes down on a wall, and hurts nobody much)
+      loads = hungOf(m).filter((h) => (h.kind === 'cargo' && h.s.kind !== 'davit') || ['wheel', 'weight'].includes(h.look)),
       nets = m.market?.nets ?? [];
     // (the casks of level 5 lie at the top of a street with a crowd in it; the rum of level 2 is a third thing, over and above its two)
     const piles = rowsOf(m).filter((r) => r.kind === 'casks' && m.edges);

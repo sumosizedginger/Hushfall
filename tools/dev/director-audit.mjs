@@ -119,6 +119,7 @@ export function auditMap(src) {
   }
   const row = {
     id: map.id,
+    finished: !!map.smash, // rebuilt by hand (tests/helpers.js FINISHED)
     name: map.name,
     walk: feel.walkable,
     enemies: total,
@@ -297,7 +298,9 @@ export function laws(r, waiting = waitingOf()) {
   const amb = r.id === 'C1E1M01' ? 1 : 2;
   if (r.ambushes < amb) v.push(`at least ${amb} scripted ambush${amb > 1 ? 'es' : ''} (${r.ambushes})`);
   if (!r.setpiece && r.density < 18 && !wait.includes('density')) v.push(`at least 18 creatures per thousand cells (${r.density})`);
-  if (r.secrets < 1 || r.secrets > 3) v.push(`one to three secrets (${r.secrets})`);
+  // (a level that has been rebuilt by hand may have five, each opened in another way: the owner's yes of 2026-12-25, design/SECRETS_1_TO_5.md)
+  const most = r.finished ? 5 : 3;
+  if (r.secrets < 1 || r.secrets > most) v.push(`one to ${most === 5 ? 'five' : 'three'} secrets (${r.secrets})`);
   return v;
 }
 
