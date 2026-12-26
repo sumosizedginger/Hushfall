@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M04",
- "version": 5,
+ "version": 7,
  "name": "The Drowned Chandlery",
  "ceilingHeight": 4,
  "atmosphere": {
@@ -18,25 +18,25 @@
   "##############################WWWWWWWWWWWWWW##################################",
   "##############################WccccccccccccW##################################",
   "##############################WccccccccccccW##################################",
-  "##############################WccccccccccccW##################################",
-  "##############################WccccccccccccW##################################",
-  "##############################WccccccccccccWBBBBBBBBBBBBBBBBBBB###############",
+  "##############################WccccccccccccW##BBBBBB##########################",
+  "##############################WccccccccccccW##BffffB##########################",
+  "##############################WccccccccccccWBBBffffBBBBBBBBBBBB###############",
   "###WWWWWWW####################WccccccccccccfffffffffffffffffffB###############",
   "###W.....W####################WccccccccccccfffffffffffffffffffB#######BBB#####",
-  "###W.....W##############BBBBBBWWWWWWDWWWWWWWBBBBBBBBBBBBBBBBffB#######BfB#####",
-  "###W.....W##############BffffffffffffffffffffffffffB#######BffBBBB####BfB#####",
-  "##WWWWSWWWWWWWWW########BffffffffffffffffffffffffffB#####BBBfffffBBB##BfB#####",
+  "###W.....W##############BBBBBBWWWWWWDWWWWWWWBBBBBBBBBBBBBBffffB#######BfB#####",
+  "###W.....W##############BffffffffffffffffffffffffffB#####BffffBBBB####BfB#####",
+  "##WWWWSWWWWWWWWW########BffffffffffffffffffffffffffB#####BfffffffBBB##BfB#####",
   "##W............W########BffffffffffffffffffffffffffB####BBfffffffffBB#BfB#####",
   "##W............W########BfffBBffffBBfffffBBffffBBffB###BBfffffffffffBBBfB#####",
-  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffffffffffBBfBB####",
-  "##W............W########BffffffffffffffffffffffffffB##BBfffffffffffffBBSBB####",
-  "##W............BBBBBBBBBBffffffffffffffffffffffffffBBBBfffffmmmmmffffffffB####",
-  "##W............fffffffffffffffffffffffffffffffffffffffffffffmmmmmffffffffBBBB#",
-  "##W............fffffffffffffffffffffffffffffffffffffffffffffmmmmmffffffffDffB#",
-  "##W............fffffffffffffffffffffffffffffffffffffffffffffmmmmmffffffffBBBB#",
-  "##W............ffffffffffffffffffffffffffffffffffffBBBBfffffmmmmmffffffffB####",
-  "##W............BBBBBBBBBBffffffffffffffffffffffffffB##BBfffffffffffffBBBBB####",
-  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffffffffffB########",
+  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffmmmfffffBBDBB####",
+  "##W............W########BffffffffffffffffffffffffffB##BBfffmmmmmmmfffBBSBB####",
+  "##W............BBBBBBBBBBfffffffffffmmmmmffffffffffBBBBffffmmmmmmmfffffffB####",
+  "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffBBBB#",
+  "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffDffB#",
+  "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffBBBB#",
+  "##W............fffffffffffffffffffffmmmmmffffffffffBBBBffffmmmmmmmfffffffB####",
+  "##W............BBBBBBBBBBffffffffffffffffffffffffffB##BBfffmmmmmmmfffBBBBB####",
+  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffmmmfffffB########",
   "##W............W########BfffBBffffBBfffffBBffffBBffB###BBfffffffffffBB########",
   "##W............W########BffffffffffffffffffffffffffB####BBfffffffffBB#########",
   "##W............W########BffffffffffffffffffffffffffB#####BBBfffffBBB##########",
@@ -59,16 +59,16 @@
   "...............................777777777777...................................",
   "...............................777777777777...................................",
   "...............................777777777777...................................",
-  "...............................777777777777...................................",
-  "...............................777777777777...................................",
+  "...............................777777777777....bbbb...........................",
+  "...............................777777777777....bbbb...........................",
   "...............................777777777777bbbbbbbbbbbbbbbbbbb................",
   "....ggggg......................777777777777bbbbbbbbbbbbbbbbbbb................",
-  "....ggggg...........................7.......................bb.........6......",
-  "....ggggg................66666666667776666666666666.........bb.........5......",
-  "......g..................66666666666666666666666666.........bbbbb......4......",
+  "....ggggg...........................7.....................bbbb.........6......",
+  "....ggggg................66666666667776666666666666.......bbbb.........5......",
+  "......g..................66666666666666666666666666.......bbbbbbb......4......",
   "...gggggggggggg..........66666666666666666666666666.......bbbbbbbbb....3......",
   "...gggggggggggg..........66666677666666666667766666......bbb33322bbb...2......",
-  "...gggggggggggg..........66666677666666666667766666.....bb443...211bb..1......",
+  "...gggggggggggg..........66666677666666666667766666.....bb443...211bb..2......",
   "...gggggggggggg..........66666666666666666666666666.....bb4.......1bb..1......",
   "...gggggggggggg..........66666666666555556666666666....bb55.......1111111.....",
   "...ggggggggggggfedcba9876666666666665444566666789abbbbbbb5........1111111.....",
@@ -80,7 +80,7 @@
   "...gggggggggggg..........66666677666667766666666666......bbb88899bbb..........",
   "...gggggggggggg..........66666666666666666666666666.......bbbbbbbbb...........",
   "...gggggggggggg..........66666666666666666666666666.........bbbbb.............",
-  ".........................6666666666666666666789abcc.........bbb...............",
+  ".........................666cba9876666666666789abcc.........bbb...............",
   "............................ccccccccccccccccccccccc.........bbb...............",
   "............................cccccccccccccccccccccccbbbbbbbbbbbb...............",
   "............................cccccccccccccccccccccccbbbbbbbbbbbb...............",
@@ -99,12 +99,12 @@
   "...............................iiiiiiiiiiii...................................",
   "...............................iiiiiiiiiiii...................................",
   "...............................iiiiiiiiiiii...................................",
-  "...............................iiiiiiiiiiii...................................",
-  "...............................iiiiiiiiiiii...................................",
+  "...............................iiiiiiiiiiii....iiii...........................",
+  "...............................iiiiiiiiiiii....iiii...........................",
   "...............................iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii................",
   "....mmmmm......................iiiiiiiiiiiiiiiiiiiiiiiiiiiiiii................",
-  "....mmmmm...................................................ii.........e......",
-  "....mmmmm................jjjjjjjjjjjjjjjjjjjjjjjjjj.........ii.........e......",
+  "....mmmmm.................................................iiii.........e......",
+  "....mmmmm................jjjjjjjjjjjjjjjjjjjjjjjjjj.......iiii.........e......",
   ".........................jjjjjjjjjjjjjjjjjjjjjjjjjj.........uuuuu......e......",
   "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.......uuuuuuuuu....e......",
   "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj......uuuuuuuuuuu...e......",
@@ -137,6 +137,10 @@
    "key": "iron"
   },
   {
+   "at": [71, 16],
+   "key": "iron"
+  },
+  {
    "at": [73, 20],
    "key": "iron"
   }
@@ -146,14 +150,13 @@
    "id": "lighthouse",
    "panel": [71, 17],
    "cells": [
-    [71, 16],
     [71, 15],
     [71, 14],
     [71, 13],
     [71, 12],
     [71, 11]
    ],
-   "open": "switch"
+   "open": "shoot"
   },
   {
    "id": "cupboard",
@@ -201,7 +204,10 @@
   },
   {
    "id": "pool",
-   "when": "enter",
+   "when": [
+    "enter",
+    "not:did:plug"
+   ],
    "at": [56, 20],
    "radius": 2,
    "do": [
@@ -263,18 +269,6 @@
      "objective": "The water is going. The gate wants an iron key: the office, up the north walk"
     }
    ]
-  },
-  {
-   "id": "aside",
-   "when": [
-    "did:plug",
-    "key:iron"
-   ],
-   "do": [
-    {
-     "open": [71, 17]
-    }
-   ]
   }
  ],
  "entities": [
@@ -332,12 +326,32 @@
   {
    "type": "prop",
    "kind": "table",
-   "at": [7, 15]
+   "at": [7, 16],
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [8, 15]
+   "at": [7, 17],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [7, 18],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [7, 22],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [7, 23],
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
@@ -454,7 +468,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [30, 27],
+   "at": [31, 26],
    "hatch": "gaunt",
    "n": 2
   },
@@ -583,7 +597,7 @@
   {
    "type": "pickup",
    "kind": "health_large",
-   "at": [50, 12]
+   "at": [60, 13]
   },
   {
    "type": "pickup",
@@ -712,6 +726,43 @@
    "n": 2
   },
   {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [49, 8],
+   "job": "count",
+   "facing": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [47, 7],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [50, 7]
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [47, 8]
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [36, 7],
+   "job": "count",
+   "facing": "west"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [39, 5],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
    "type": "pickup",
    "kind": "key_iron",
    "at": [34, 7]
@@ -822,22 +873,34 @@
    "at": [61, 23],
    "hatch": "gaunt",
    "n": 2,
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [65, 21],
+   "at": [69, 19],
    "hatch": "tollbearer",
    "n": 2,
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [69, 21],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [62, 18],
    "hatch": "bellhand",
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
@@ -1079,7 +1142,7 @@
   },
   {
    "kind": "hoist",
-   "at": [36, 27.5],
+   "at": [36, 20],
    "y": 2.15,
    "yaw": 0,
    "scale": 0.62,
@@ -1142,6 +1205,7 @@
    "id": "cistern",
    "at": [56, 20],
    "radius": 2,
+   "unless": "did:plug",
    "speaker": "INES",
    "text": "Too deep to wade. The gate is at the bottom of it. There's a red hook across the way, and a chain that goes down into the middle."
   },
@@ -1157,7 +1221,7 @@
    "at": [50, 9],
    "radius": 2.4,
    "speaker": "CHANDLER'S LOG",
-   "text": "Office stair fell in. I drop down through the hatch and go out by the iron door, like a cask."
+   "text": "Office stair fell in. Now I drop in off the end of this walk and go out by the iron door, like a cask."
   },
   {
    "id": "dry",
@@ -1165,7 +1229,7 @@
    "radius": 2.2,
    "unless": "not:did:plug",
    "speaker": "INES",
-   "text": "The floor's showing down there. No water, no shortcut: the lamp takes them one at a time now."
+   "text": "The floor's showing down there. All but the middle: one black puddle left. The lamp still likes a puddle."
   },
   {
    "id": "office",
@@ -1180,6 +1244,13 @@
    "radius": 2.4,
    "speaker": "RESIN LOG",
    "text": "Day 9. The root is fourteen metres down and still going. It leans toward the quay bell. We rang a hand bell beside it, and it leaned back."
+  },
+  {
+   "id": "warm",
+   "at": [70, 20],
+   "radius": 1.4,
+   "speaker": "INES",
+   "text": "Warm air on my neck. It comes out of a wall that was under water when I got here."
   },
   {
    "id": "tunnel",
@@ -1200,7 +1271,7 @@
    "at": [6, 11],
    "radius": 1.6,
    "speaker": "INES",
-   "text": "Two crates, no customs stamp, and his apron hung over them. The Customs Hall is forty metres from this wall."
+   "text": "One crate, no customs stamp, and his apron hung over it. The Customs Hall is forty metres from this wall."
   }
  ],
  "decals": [
@@ -1232,6 +1303,17 @@
    12,
    72,
    28
+  ],
+  "keep": [
+   {
+    "rect": [
+     36,
+     18,
+     40,
+     22
+    ],
+    "y": 2.8
+   }
   ],
   "plug": {
    "hook": [
@@ -1269,6 +1351,7 @@
   "skins": 5
  },
  "smash": true,
+ "peak": 0.8,
  "bell": {
   "first": [13, 25]
  },
@@ -1323,6 +1406,7 @@
   }
  ],
  "drops": {
-  "scale": 1
+  "scale": 1,
+  "hard": 1.4
  }
 }

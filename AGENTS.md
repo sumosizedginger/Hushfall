@@ -91,7 +91,7 @@ Every dated entry that used to sit here (PT-013 to PT-087: what each feature is,
 - `npm run verify-map -- <ID>` regenerate `validation/maps/<ID>.json` (routes x 3 difficulties, viability, gate-skip, ammo slack, robustness, source hashes)
 - `npm run build-map -- <ID>` (`tools/mapkit/compile.mjs`) compile `maps-src/<ID>.level.mjs` · `npm run mapview -- <ID>` top-down plan into `review/maps/`
 - `node --test tests/<name>.test.js` one test file · `node --test tests/frame-loop.test.js` the real frame loop headless (run after ANY change to `src/render`, `src/game`, `src/audio`) · `node --test tests/code-health.test.js`
-- `node tools/dev/level-card.mjs <ID> [--all]` how far one level is from `design/LEVEL_REQUIREMENTS.md` (42 rows; the code is `tools/dev/level-laws.mjs`, a level's own facts and excuses `design/level-sheets.json`). Run it before and after any work on a level
+- `node tools/dev/level-card.mjs <ID> [--all]` how far one level is from `design/LEVEL_REQUIREMENTS.md` (44 rows; the code is `tools/dev/level-laws.mjs`, a level's own facts and excuses `design/level-sheets.json`). Run it before and after any work on a level
 - `node tools/dev/fun-gates.mjs <ID...>` one map's node gates + its strict tests · `node tools/dev/map-check.mjs <ID...>` the cheap half of `tests/maps.test.js`
 - `node tools/dev/fp-par.mjs save|check <file.json> --jobs=12` did any route change (save BEFORE, check AFTER; baselines in the scratchpad) · `node tools/dev/route-fingerprint.mjs save|check <file> [ID...]` the same, per map
 - `HITS=1 node tools/dev/dbg-route.mjs maps/<ID>.json routes/<ID>.main.route.json normal 1` who hurt the bot

@@ -377,7 +377,7 @@ test('THE PAGES show every table the recorder fills (weapons, hurt, deaths, kill
     rec = new StatsRecorder(db, { now }),
     pt = rec.newPlaythrough('normal');
   play(rec, 'C1E1M01', { pt });
-  play(rec, 'C1E1M03', { pt });
+  play(rec, 'C1E1M03', { pt, seed: 5 }); // (one that the standing robot finishes)
   rec.startRun({ levelId: 'C1E1M04', difficulty: 'normal', pt });
   rec.events([{ type: 'hurt', amount: 12.5, src: 'enemy:gaunt', hp: 0 }], { time: 4, player: { hp: 0 } });
   rec.endRun('dead', 4, { player: { x: 10, z: 20 } });

@@ -835,7 +835,7 @@ export class UI {
       else if (e.type === 'objective') this.toast('New objective');
       else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
-      else if (e.type === 'door_remote') this.toast('Opened from elsewhere.');
+      else if (e.type === 'door_remote') this.toast(e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : 'Opened from elsewhere.');
       else if (e.type === 'door_breath') this.toast('It opens when the ship breathes in.');
       else if (e.type === 'door_listen') this.toast('The lock is listening. Be quiet.');
       else if (e.type === 'lamp_out') this.toast('The lantern has burned dry.');

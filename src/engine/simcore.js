@@ -103,6 +103,10 @@ function anyPropNear(w, which, x, z, reach, hit) {
 }
 
 /** `self` = the moving entity (player or enemy): living enemies and the player then block it, so nothing walks through anyone. */
+const tall = (b) => (b.kind ? ENEMIES[b.kind].height + (ENEMIES[b.kind].hover ?? 0) : 1.7);
+/** two bodies on different floors do not touch: one is wholly over the other (on the stair of the lighthouse, and you at its foot). Without this a creature
+ *  five metres up was a wall nobody could see */
+const clearOver = (a, b) => (a.y ?? 0) > (b.y ?? 0) + tall(b) || (a.y ?? 0) + tall(a) < (b.y ?? 0);
 export function blockedCircle(w, x, z, r, self = null) {
   const S = w.map.cell,
     fly = !!(self && self.kind && ENEMIES[self.kind]?.flying),
@@ -150,12 +154,12 @@ export function blockedCircle(w, x, z, r, self = null) {
         (x - e.x) ** 2 + (z - e.z) ** 2 < (r + ENEMIES[e.kind].radius) ** 2 &&
         // two bodies already inside one another may always step APART (one spawned where another stood: they jammed there for good, the player as well)
         !((x - e.x) ** 2 + (z - e.z) ** 2 > (self.x - e.x) ** 2 + (self.z - e.z) ** 2) &&
-        !(air && (self.y > (e.y ?? 0) + ENEMIES[e.kind].height + (ENEMIES[e.kind].hover ?? 0) || self.y + 1.7 < (e.y ?? 0)))
+        !clearOver(self, e)
       )
         return true;
     if (self !== w.player) {
       const d = (x - w.player.x) ** 2 + (z - w.player.z) ** 2;
-      if (d < (r + PLAYER.radius) ** 2 && d <= (self.x - w.player.x) ** 2 + (self.z - w.player.z) ** 2) return true;
+      if (d < (r + PLAYER.radius) ** 2 && d <= (self.x - w.player.x) ** 2 + (self.z - w.player.z) ** 2 && !clearOver(self, w.player)) return true;
     }
   }
   return false;

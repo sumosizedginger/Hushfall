@@ -181,7 +181,7 @@ test('no lamp, pod or cocoon hangs from thin air: under a raised roof its rods r
     const meshes = [];
     view.lvl.group.traverse((o) => o.isMesh && meshes.push(o));
     for (const p of map.props.filter((q) => ['lamp', 'pod', 'cradle'].includes(q.kind))) {
-      if (p.kind === 'pod' && p.hatch && (podFrom(map, p).open || podFrom(map, p).look === 'sacs')) continue; // on a stalk of its own, or on the floor
+      if (p.kind === 'pod' && p.hatch && (podFrom(map, p).open || podFrom(map, p).stands)) continue; // on a stalk of its own, or on the floor
       const cy = map.ceilingAt(Math.floor(p.x / 2), Math.floor(p.z / 2)),
         reach = p.kind === 'lamp' ? [[0, 0]] : p.kind === 'pod' ? [p.hatch || p.torn ? [0.09, 0.05] : [0.18, 0.1]] : [[0.14, 0]];
       for (const [dx, dz] of reach) {

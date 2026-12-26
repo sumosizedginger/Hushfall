@@ -287,8 +287,10 @@ export class MarketView {
     ball.add('plain', new THREE.TorusGeometry(0.47, 0.05, 6, 20), 0xf0dcb0, [wx, wy, wz], [Math.PI / 2, 0, 0]);
     ball.add('plain', new THREE.TorusGeometry(0.13, 0.04, 6, 12), 0x2a2622, [wx, wy + 0.58, wz]);
     ball.bar('plain', [wx, wy + 0.65, wz], [wx, wy + 3.8, wz], 0.05, 0x2a2622);
-    for (let i = 0; i < 7; i++) board.box('plain', 0.62, 0.42, 0.08, i % 2 ? 0xf0e4c8 : 0xc83020, [S.x[0] - 1.35, 0.4 + i * 0.42, z + 0.5]);
-    board.add('plain', new THREE.ConeGeometry(0.4, 0.5, 4), 0xf0e4c8, [S.x[0] - 1.35, 3.6, z + 0.5], [0, Math.PI / 4, 0], [1, 1, 0.3]);
+    // (the board that says it is full rises out of the gutter beside the weight, flat on the side of the bank)
+    const [bx, bz] = [wx - 0.16, wz + 1.5];
+    for (let i = 0; i < 7; i++) board.box('plain', 0.08, 0.42, 0.62, i % 2 ? 0xf0e4c8 : 0xc83020, [bx, 0.4 + i * 0.42, bz]);
+    board.add('plain', new THREE.ConeGeometry(0.4, 0.5, 4), 0xf0e4c8, [bx, 3.6, bz], [0, Math.PI / 4, 0], [0.3, 1, 1]);
     [this.gate, this.weight, this.board] = [gate, ball, board].map((k) => {
       const g = k.group();
       mergeStatic(g);

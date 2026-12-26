@@ -22,9 +22,13 @@ export const DECOR = Object.freeze({
   whale: { hp: 27, family: 'stone' },
   wheel: { hp: 27, family: 'metal' }, // two hundred candles on a hoop of iron
   clock: { hp: 22, family: 'metal' },
+  weight: { hp: 27, family: 'metal' }, // of the lighthouse's clock
+  lens: { hp: 20, family: 'glass' }, // and its lamp's glass (the flame in it burns on: greatlamp.js)
   lamp: { hp: 1, family: 'glass' },
   pane: { hp: 1, family: 'glass' }, // one of the twelve in a window: every pellet takes one
   sash: { hp: 26, family: 'wood' }, // and the bars between them
+  casement: { hp: 1, family: 'glass' }, // a cottage's window: its glass, and then its bars (street.js)
+  shutter: { hp: 22, family: 'wood' },
   picture: { hp: 26, family: 'wood' },
   mural: { hp: 27, family: 'wood' }, // one as wide as a cart
   panel: { hp: 27, family: 'wood' }, // the oak a room is lined with
@@ -172,10 +176,10 @@ export class Decor {
           if (q.d < FLAG.hit && (!best || q.t < best.t)) best = { it, t: q.t };
         }
       // (a lamp that falls is the simulation's: engine/falls.js; what a boot has pushed along is no longer where the trace would find it)
-      if (it.kind !== 'lamp' && !it.kicked) continue;
+      if (it.kind !== 'lamp' && it.kind !== 'lens' && !it.kicked) continue;
       if (it.swing != null || it.hung || !this.whole(it)) continue;
       const q = near(a, b, this.at(it));
-      if (q.d < r && (!best || q.t < best.t)) best = { it, t: q.t };
+      if (q.d < (it.kind === 'lens' ? 0.9 : r) && (!best || q.t < best.t)) best = { it, t: q.t };
     }
     return best;
   }

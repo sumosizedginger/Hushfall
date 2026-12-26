@@ -598,6 +598,7 @@ const MAP = {
     end: 42,
   },
   ceilingHeight: 4.2,
+  peak: 0.8, // (since a toll opens a pod there is nearly always somebody: the full band waits for more than that)
   par: { time: 600 },
   atmosphere: { fog: '#2a3038', fogDensity: 0.012, sky: 'dusk', look: 'longroom' },
   intro: { title: 'CUSTOMS HALL', lines: ['Every ship that ever came to Port Marrow was counted here.', 'The lamps are lit. Nobody lit them.'] },

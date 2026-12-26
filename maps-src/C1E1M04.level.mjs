@@ -1,6 +1,7 @@
-// C1E1M04 THE DROWNED CHANDLERY (version 4, 2026-12-24, design/LEVEL_4_DESIGN.md): a chandler sells light, and his cellars are flooded. The Charge-arc lamp lies on the
+// C1E1M04 THE DROWNED CHANDLERY (version 5, 2026-12-25, design/LEVEL_4_DESIGN.md): a chandler sells light, and his cellars are flooded. The Charge-arc lamp lies on the
 // last dry step: shock one that stands in water and everybody in that water gets it. The water is your ammunition, and the only way out is to let it go.
 // So the cellar is crossed twice and is two places: flooded on the way in, when every shot of the lamp takes a crowd; dry on the way back, because you spent the water.
+// All but one black puddle in the middle of it, and one more at the bottom of the cistern, between you and the gate: get them to stand in those.
 // Route: the shop -> the stair (lamp) -> across the great cellar -> the cistern's gallery -> the red hook -> the walk over the cellar -> down into the office (iron key) ->
 //        the iron door -> across the dry cellar -> the gallery -> down to the last puddle -> the gate. (Key first and hook after works as well.)
 // Heights in half metres: bottom 0, cellar 6, landings 7, gallery and walk 11, loft 12, shop 16. The water stands at 3.4 m and falls to 0.3 m (`tide`, src/engine/plug.js).
@@ -30,6 +31,7 @@ const LANDINGS = [[31, 15, 32, 16], [44, 15, 45, 16], [31, 24, 32, 25], [38, 24,
 high(7, ...LANDINGS, [35, 12, 37, 12]); // (the last: the office's doorstep)
 high(5, [36, 18, 40, 22]);
 high(4, [37, 19, 39, 21]);
+L.rect([36, 18, 40, 22], 'm'); // the puddle that stays
 // the stair up to the cold light
 L.stairs([46, 19, 50, 21], 'x', 7, 11);
 L.room([51, 19, 55, 21], { floor: 'f', wall: 'B', height: 11 });
@@ -41,6 +43,7 @@ L.rect([25, 29, 27, 29], 'B');
 high(12, [28, 29, 50, 29], one(50, 28));
 L.ceiling([28, 29, 50, 32], 9.5);
 L.stairs([44, 28, 49, 28], 'x', 7, 12);
+L.stairs([28, 28, 33, 28], 'x', 12, 7); // and from this end: up here, along the loft and out by the winch passage is a way of its own
 // and the winch passage from it to the hook
 L.room([51, 30, 62, 31], { floor: 'f', wall: 'B', height: 11 });
 L.ceiling([51, 30, 62, 31], 8.5);
@@ -61,9 +64,9 @@ for (let z = 12; z <= 28; z++)
     const down = 10 - Math.max(0, Math.min(9, Math.floor(((turn(x, z) - 24) / 312) * 10)));
     high(r > 5.7 && !bay ? 11 : r > 4.4 && !bay && x - C[0] < 5.2 ? down : bay ? 1 : 0, one(x, z));
     L.ceiling(one(x, z), 15); // (the dome is drawn under it)
-    if (r <= 2.9) L.rect(one(x, z), 'm'); // under the eye of the dome: the sky, and what hangs in it
+    if (r <= 4.4) L.rect(one(x, z), 'm'); // under the eye of the dome: the sky, and what hangs in it, in the last of the water
   }
-// the bay of the gate; the lighthouse stair behind a door the water held shut
+// the bay of the gate; the lighthouse stair behind a crack in its wall, with the keeper's own iron door behind that (it wants the key of the gate: nobody skips the office)
 L.rect([69, 18, 72, 22], 'f');
 L.rect([66, 18, 72, 22], 'f');
 high(1, [66, 18, 72, 22]);
@@ -75,16 +78,22 @@ L.ceiling([74, 20, 75, 20], 4.5);
 L.secretPanel(71, 17);
 L.rect([71, 11, 71, 16], 'f');
 for (let i = 0; i < 6; i++) high(1 + i, one(71, 16 - i));
+L.door(71, 16, { key: 'iron' });
 L.rect([70, 10, 70, 16], 'B');
 L.rect([72, 10, 72, 16], 'B');
 L.rect([70, 10, 72, 10], 'B');
 L.ceiling([71, 11, 71, 16], 7);
 
 // ---- the walk over the cellar, with windows in its floor-side wall; the drop into the office ----
-L.room([60, 9, 61, 13], { floor: 'f', wall: 'B', height: 11 });
+L.room([58, 9, 61, 13], { floor: 'f', wall: 'B', height: 11 });
 L.room([43, 9, 61, 10], { floor: 'f', wall: 'B', height: 11 });
 L.ceiling([43, 9, 61, 10], 9);
-L.ceiling([60, 11, 61, 12], 9);
+L.ceiling([58, 11, 61, 12], 9);
+// a store cut into its north side: something to stand behind, and what he kept there
+L.rect([46, 6, 51, 8], 'B');
+L.rect([47, 7, 50, 8], 'f');
+high(11, [47, 7, 50, 8]);
+L.ceiling([47, 7, 50, 8], 9);
 L.room([31, 4, 42, 10], { floor: 'c', wall: 'W', height: 7 });
 L.ceiling([31, 4, 42, 10], 9);
 L.door(36, 11, { key: 'iron' });
@@ -106,7 +115,8 @@ man('tollbearer', 10, 18, { job: 'haul', facing: 'east' });
 man('tollbearer', 10, 22, { job: 'scrub', facing: 'east' });
 man('bellhand', 10, 20, { job: 'count', facing: 'east' }); // counting what is over his head
 pod('tollbearer', 13, 25);
-for (const x of [4, 5, 7, 8]) prop('table', x, 15); // the counter
+for (const x of [4, 5]) prop('table', x, 15);
+for (const z of [16, 17, 18, 22, 23]) prop('table', 7, z, { yaw: Math.PI / 2 }); // the counter: you come in behind it, and look over it at their backs
 for (const z of [24, 25, 26]) prop('shelf', 3, z, { yaw: Math.PI / 2 });
 for (const x of [6, 7, 8]) prop('shelf', x, 27);
 prop('crate', 12, 15, { supply: true });
@@ -123,7 +133,7 @@ prop('pump', 28, 20);
 man('tollbearer', 27, 19, { job: 'haul', facing: 'east' });
 man('tollbearer', 27, 21, { job: 'haul', facing: 'east' });
 man('tollbearer', 29, 21, { job: 'haul', facing: 'east' });
-for (const [k, x, z, n] of [['tollbearer', 26, 14], ['tollbearer', 26, 25], ['gaunt', 30, 27, 2], ['gaunt', 33, 13, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
+for (const [k, x, z, n] of [['tollbearer', 26, 14], ['tollbearer', 26, 25], ['gaunt', 31, 26, 2], ['gaunt', 33, 13, 2]]) pod(k, x, z, n ?? 1); // prettier-ignore
 // the great cellar
 for (const [k, x, z, n] of [
   ['tollbearer', 34, 18],
@@ -145,7 +155,9 @@ prop('crate', 37, 19, { supply: true });
 prop('crate', 39, 21, { supply: true });
 pick('armor_vest', 38, 20);
 man('gill', 46, 18); // the first of them, alone, over the way out: what they do is learned here, not from four at once
-pick('health_large', 50, 12);
+pick('health_large', 60, 13); // past the red hook, before the walk over the cellar (it lay in a corner below that nobody came by)
+pick('ammo_cell', 42, 14); // for the lamp, while there is water to use it in
+pick('ammo_cell', 33, 27);
 pick('health_large', 51, 21); // on the lane: before the black water
 // the loft: three who were still stowing, and why you would climb up
 man('bellhand', 34, 31, { job: 'count' });
@@ -166,7 +178,13 @@ pick('health_large', 65, 26);
 man('bellhand', 53, 9, { job: 'count' });
 man('tollbearer', 47, 10, { job: 'scrub' });
 pod('gaunt', 56, 9, 2);
-// the office: one green lamp, the key, two doors' worth of quiet
+man('bellhand', 49, 8, { job: 'count', facing: 'north' });
+prop('crate', 47, 7, { supply: true });
+prop('crate2', 50, 7);
+prop('barrel', 47, 8);
+// the office: one green lamp, the key, and his clerk still at the books, with his back to the hatch you drop in by: what the spike is for
+man('bellhand', 36, 7, { job: 'count', facing: 'west' });
+pod('gaunt', 39, 5, 2);
 pick('key_iron', 34, 7);
 prop('table', 34, 6);
 prop('shelf', 32, 4);
@@ -187,13 +205,14 @@ for (const [k, x, z, n] of [
   ['gaunt', 46, 23, 2],
 ])
   pod(k, x, z, n ?? 1, { waits: 'iron' });
-// and at the bottom of the cistern, where the last of the water lies: from the steps the lamp has them all
+// and at the bottom of the cistern, where the last of the water lies: these guard the gate, and open when you bring the key down to it. From the steps the lamp has them all
 for (const [k, x, z, n] of [
   ['gaunt', 61, 23, 2],
-  ['tollbearer', 65, 21, 2],
+  ['tollbearer', 69, 19, 2], // (these two in the bay of the gate, out of sight from above: they come at you through the puddle)
+  ['gaunt', 69, 21, 2],
   ['bellhand', 62, 18, 1],
 ])
-  pod(k, x, z, n, { waits: 'iron' });
+  pod(k, x, z, n, { waits: 'iron', guards: true });
 // under the black water of the cistern, until the plug is out
 for (const [k, x, z, n] of [
   ['bellhand', 59, 21, 1],
@@ -228,12 +247,12 @@ X.push({ type: 'switch', id: 'plug', at: [58, 26], wall: 'south', once: true, do
 const MAP = {
   id: 'C1E1M04',
   name: 'The Drowned Chandlery',
-  version: 4,
+  version: 6,
   smash: true,
   bell: { first: [13, 25] },
   // the quay bell hangs in the hole of the dome: from the gallery you look up into its mouth, and the water looks up at it too
   targets: [{ id: 'bell', at: [62, 20], y: 16.6, r: 2.9 }],
-  tide: { levels: [[0, 3.4], [11, 0.3]], rect: [24, 12, 72, 28], plug: { hook: [117, 6.9, 53.4], switch: 'plug' } }, // prettier-ignore
+  tide: { levels: [[0, 3.4], [11, 0.3]], rect: [24, 12, 72, 28], keep: [{ rect: [36, 18, 40, 22], y: 2.8 }], plug: { hook: [117, 6.9, 53.4], switch: 'plug' } }, // prettier-ignore
   // two hundred candles on an iron hoop, on one rope
   bones: [{ id: 'wheel', at: [21.4, 13.2, 41], long: 1.6, look: 'wheel' }],
   windows: [
@@ -242,20 +261,24 @@ const MAP = {
     ...[33, 40].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.4, y: [4.6, 6.6], bare: true })),
   ],
   ceilingHeight: 4,
+  peak: 0.8,
   par: { time: 660 },
   atmosphere: { fog: '#101a2a', fogDensity: 0.012, sky: 'night', look: 'cellar', bay: 0x3c5488 },
-  intro: { title: 'THE DROWNED CHANDLERY', lines: ['The ebb has gone out of the harbour. It has not gone out of the cellars.', 'He sold every light on this quay. Tonight somebody has lit them all.'] },
+  intro: {
+    title: 'THE DROWNED CHANDLERY',
+    lines: ['The ebb has gone out of the harbour. It has not gone out of the cellars.', 'He sold every light on this quay. Tonight somebody has lit them all.'],
+  },
   outro: 'Next: Lamplighter Hill. The survivors are signalling by lamp.',
   objective: 'Down through the cellars',
   entryLoadout: { hp: 100, armor: 0, ammo: { flare: 8, shell: 18, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet', 'boathook'] },
   ...L.layers(),
   scenery: [
     { kind: 'tower', at: [62, 20], y: -2.4, great: true, bare: true },
-    // the loft's hoist: a rail over the south aisle, and a net of tallow casks that goes to and fro on it
-    { kind: 'hoist', at: [36, 27.5], y: 2.15, yaw: 0, scale: 0.62, load: true, slide: [2.4, 15.4, 17] },
+    // the loft's hoist: a rail under the vault over the puddle, and a net of tallow casks that goes to and fro on it: on the way back it is what you see from the iron door
+    { kind: 'hoist', at: [36, 20], y: 2.15, yaw: 0, scale: 0.62, load: true, slide: [2.4, 15.4, 17] },
   ],
   secrets: [
-    { id: 'lighthouse', panel: [71, 17], cells: [[71, 16], [71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'switch' }, // prettier-ignore
+    { id: 'lighthouse', panel: [71, 17], cells: [[71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'shoot' }, // prettier-ignore
     { id: 'cupboard', panel: [6, 13], cells: [[4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]], open: 'shoot' }, // prettier-ignore
   ],
   messages: [
@@ -264,26 +287,26 @@ const MAP = {
     { id: 'found-marlinspike', at: [17, 19], radius: 1.5, speaker: "RIGGER'S HOOK", text: 'A marlinspike on the stair hook. Put it into a sleeper from behind and it does not wake: three times the work of a stab from the front.' },
     { id: 'lamp', at: [23, 21], radius: 1.3, speaker: 'SHOP CARD', text: 'CHARGE-ARC LAMP. Hold to charge. The makers accept no claim from anybody who was standing in water. Or near him.' },
     { id: 'under', at: [31, 20], radius: 3, speaker: "CHANDLER'S LOG", text: 'Ebb tide, no ebb. The wall in the east store weeps a green wet. Told the harbourmaster. He laughed, then he stopped laughing.' },
-    { id: 'cistern', at: [56, 20], radius: 2, speaker: 'INES', text: "Too deep to wade. The gate is at the bottom of it. There's a red hook across the way, and a chain that goes down into the middle." },
+    { id: 'cistern', at: [56, 20], radius: 2, unless: 'did:plug', speaker: 'INES', text: "Too deep to wade. The gate is at the bottom of it. There's a red hook across the way, and a chain that goes down into the middle." },
     { id: 'above', at: [58, 14], radius: 2.4, speaker: 'INES', text: "That's our bell up there, from underneath. I've set my watch by it all my life and never once looked up inside." },
-    { id: 'walk', at: [50, 9], radius: 2.4, speaker: "CHANDLER'S LOG", text: 'Office stair fell in. I drop down through the hatch and go out by the iron door, like a cask.' },
-    { id: 'dry', at: [46, 9], radius: 2.2, unless: 'not:did:plug', speaker: 'INES', text: "The floor's showing down there. No water, no shortcut: the lamp takes them one at a time now." },
+    { id: 'walk', at: [50, 9], radius: 2.4, speaker: "CHANDLER'S LOG", text: 'Office stair fell in. Now I drop in off the end of this walk and go out by the iron door, like a cask.' },
+    { id: 'dry', at: [46, 9], radius: 2.2, unless: 'not:did:plug', speaker: 'INES', text: "The floor's showing down there. All but the middle: one black puddle left. The lamp still likes a puddle." },
     { id: 'office', at: [35, 8], radius: 2.4, speaker: 'INES', text: 'Iron key on the desk. The blotter has one line: "Don\'t drain the cistern."' },
     { id: 'bottom', at: [66, 21], radius: 2.4, speaker: 'RESIN LOG', text: 'Day 9. The root is fourteen metres down and still going. It leans toward the quay bell. We rang a hand bell beside it, and it leaned back.' },
+    { id: 'warm', at: [70, 20], radius: 1.4, speaker: 'INES', text: "Warm air on my neck. It comes out of a wall that was under water when I got here." },
     { id: 'tunnel', at: [71, 14], radius: 1.4, speaker: 'LIGHTHOUSE KEEPER', text: 'If you have found this stair, your father was not the only Calder who knew the harbour keeps secrets. I kept this light before him. Come up.' },
     { id: 'gate', at: [74, 20], radius: 1, speaker: 'SIGNAL HOUSE', text: 'The survivors on the hill signal by lamp, Calder. Green is safe. Red is bells.' },
-    { id: 'smugglers-cupboard', at: [6, 11], radius: 1.6, speaker: 'INES', text: "Two crates, no customs stamp, and his apron hung over them. The Customs Hall is forty metres from this wall." },
+    { id: 'smugglers-cupboard', at: [6, 11], radius: 1.6, speaker: 'INES', text: "One crate, no customs stamp, and his apron hung over it. The Customs Hall is forty metres from this wall." },
   ], // prettier-ignore
   triggers: [
     { id: 'start', when: 'start', do: [{ objective: 'Down through the cellars' }] },
     { id: 'cellar', when: 'enter', at: [25, 20], radius: 2, do: [{ objective: 'Cross the cellar: a stair goes up on the far side' }] },
-    { id: 'pool', when: 'enter', at: [56, 20], radius: 2, do: [{ objective: 'The gate is at the bottom. Pull the red hook across the pool' }] },
+    { id: 'pool', when: ['enter', 'not:did:plug'], at: [56, 20], radius: 2, do: [{ objective: 'The gate is at the bottom. Pull the red hook across the pool' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }] },
     { id: 'iron-wet', when: ['key:iron', 'not:did:plug'], do: [{ objective: 'Iron key. Back to the cistern, and pull the red hook' }] },
     { id: 'pulled', when: 'did:plug', do: [{ shake: 0.6 }] },
     { id: 'drained-key', when: ['did:plug', 'key:iron'], do: [{ objective: 'Iron key, and the water is gone. The gate is at the bottom of the cistern' }] },
     { id: 'drained-first', when: ['did:plug', 'not:key:iron'], do: [{ objective: 'The water is going. The gate wants an iron key: the office, up the north walk' }] },
-    { id: 'aside', when: ['did:plug', 'key:iron'], do: [{ open: [71, 17] }] },
   ], // prettier-ignore
   quality: { enemies: [14, 40], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers'], skins: 5 },
 };
@@ -294,6 +317,6 @@ MAP.decals = [
   { kind: 'scrape', at: [36, 9], size: 1.2 },
 ];
 // ammunition comes from the dead (src/engine/drops.js); marked crates always hold some
-MAP.drops = { scale: 1 };
+MAP.drops = { scale: 1, hard: 1.4 };
 
 export default MAP;

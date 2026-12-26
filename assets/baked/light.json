@@ -8,15 +8,19 @@
     "quick": false
   },
   "C1E1M03": {
-    "hash": "b75ca5dee43c11f7",
+    "hash": "50b848fd1325374a",
     "quick": false
   },
   "C1E1M04": {
-    "hash": "e29d0e785e8fcbc2",
+    "hash": "58a7c4e06d024ff7",
     "quick": false
   },
   "C1E1M05": {
-    "hash": "3ff0e2d1ae00ae6a",
+    "hash": "d22cb42208025649",
+    "quick": false
+  },
+  "C1E1S01": {
+    "hash": "889511556cb8335c",
     "quick": false
   }
 }

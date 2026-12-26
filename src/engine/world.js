@@ -249,7 +249,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
       hold: 0,
       secret: true,
       secretId: s.id,
-      ...(s.open === 'shoot' ? { hidden: 'shoot' } : s.open === 'switch' || s.open === 'sea' ? { remote: true } : {}),
+      ...(s.open === 'shoot' ? { hidden: 'shoot' } : s.open === 'switch' ? { remote: true } : s.open === 'sea' ? { remote: true, sea: true } : {}),
     }); // a cracked wall is a wall to Use; a panel a switch opens says "opened elsewhere"
   if (map.emitters.length || map.mirrors.length) w.mirrors = Object.fromEntries(map.mirrors.map((m) => [m.id, m.rot]));
   {

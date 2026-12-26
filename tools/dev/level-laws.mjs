@@ -213,6 +213,40 @@ export function fights(c) {
   return [...all.values()].filter((f) => f.bodies.length >= BIG);
 }
 
+/** what stands in a place and can be walked all the way round (a house, a stack, a pillar, the wall between two doors): [[x, z], ...] each. It is what a crowd
+ *  is shaken off on */
+export function islands(c) {
+  const { map } = c,
+    of = (x, z) => z * map.w + x,
+    full = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell).map((p) => of(...cellOf(map, p)))),
+    walk = (x, z) => x >= 0 && z >= 0 && x < map.w && z < map.h && (map.kind(x, z) === 'door' || !SHUT.includes(map.kind(x, z))) && !full.has(of(x, z)),
+    seen = new Set(),
+    all = [];
+  for (let z = 0; z < map.h; z++)
+    for (let x = 0; x < map.w; x++) {
+      if (seen.has(of(x, z)) || walk(x, z)) continue;
+      const cells = [],
+        todo = [[x, z]];
+      let whole = true; // (a wall that runs to the edge of the map is no island)
+      seen.add(of(x, z));
+      while (todo.length) {
+        const [a, b] = todo.pop();
+        cells.push([a, b]);
+        if (!a || !b || a === map.w - 1 || b === map.h - 1) whole = false;
+        for (let i = a - 1; i <= a + 1; i++)
+          for (let j = b - 1; j <= b + 1; j++) {
+            if (i < 0 || j < 0 || i >= map.w || j >= map.h || seen.has(of(i, j)) || walk(i, j)) continue;
+            seen.add(of(i, j));
+            todo.push([i, j]);
+          }
+      }
+      if (whole) all.push(cells);
+    }
+  return all;
+}
+/** the islands that stand in one room */
+const inside = (c, all, room) => all.filter((q) => q.some(([x, z]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => c.room((x + i + 0.5) * c.map.cell, (z + j + 0.5) * c.map.cell) === room))); // prettier-ignore
+
 // ---------------------------------------------------------------------------------------------------------------------------------- tricks
 /**
  * WHAT A FIGHT IS ABOUT. Two tricks are the same one when they WORK the same way on a crowd, whatever they look like: a net of fish and a chandelier that fall on
@@ -248,7 +282,9 @@ export const TRICKS = {
   lip: { works: 'fall', there: podded((p) => p.out) }, // they hang out over the drop: shot, they fall; left alone, they climb out at the top of the one stair
   raise: {
     works: 'raise',
-    there: (c, room) => c.map.entities.some((e) => e.kind === 'sexton' && inRoom(c, room, (x, z) => cellOf(c.map, { x, z }).join() === e.at.join())),
+    there: (c, room) =>
+      c.map.entities.some((e) => e.kind === 'sexton' && inRoom(c, room, (x, z) => cellOf(c.map, { x, z }).join() === e.at.join())) ||
+      podded((p) => p.hatch === 'sexton')(c, room), // (out in the open, or still in a grave of his own: pods.js `grave`)
   }, // he puts back what you put down, unless it lies where he cannot reach
   nests: {
     works: 'nest',
@@ -283,7 +319,8 @@ const inRoom = (c, room, f) => {
 const works = (q) => TRICKS[q.trick]?.works;
 
 // ---------------------------------------------------------------------------------------------------------------------------------- a robot's run
-const EASY = { breath: 3, burst: 45, low: 8, high: 95 }; // seconds nobody may touch you; health in any three seconds; health in a whole level, robots' average
+const EASY = { breath: 3, burst: 45, low: 8, high: 95 }, // seconds nobody may touch you; health in any three seconds; health in a whole level, robots' average
+  LAST = { seconds: 25, pods: 3 }; // the end of a level: this many pods, on average, open for her in its last seconds
 function oneRun(map, route, seed) {
   const hurts = [],
     says = [],
@@ -291,7 +328,7 @@ function oneRun(map, route, seed) {
   let was = 0,
     said = null,
     had = 0;
-  const { result, world } = runRoute(map, route, {
+  const { result, world, events } = runRoute(map, route, {
     seed,
     difficulty: 'easy',
     weave: 2,
@@ -304,7 +341,8 @@ function oneRun(map, route, seed) {
     },
   });
   const burst = Math.max(0, ...hurts.map((a) => hurts.filter((b) => b.t >= a.t && b.t < a.t + 3).reduce((n, b) => n + b.n, 0)));
-  return { seed, result, time: world.time, damage: was, hurts, burst, says, keys };
+  const last = events.filter((e) => e.type === 'pod_burst' && e.tick * TICK > world.time - LAST.seconds).length;
+  return { seed, result, time: world.time, damage: was, hurts, burst, says, keys, last };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------- words
@@ -364,7 +402,7 @@ export const LAWS = [
   },
   {
     n: 2,
-    title: 'the bell rings for a key or a new gun, and tolls every ten seconds',
+    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pod',
     toy: true,
     whole: ['quay-bell'],
     check: (c) => {
@@ -381,6 +419,7 @@ export const LAWS = [
       }
       const w = createWorld(c.map, { seed: 1, difficulty: 'easy' });
       w.player.hp = 1e6;
+      if (c.src.bell.quiet) w.bell = { last: 0, rang: 0, rings: 1, tolls: 0, dark: null, lean: null }; // (it keeps quiet until something is taken: from then on)
       if (!listen(w, 14).some((q) => q.type === 'bell_beat')) faults.push('no toll in fourteen seconds');
       return { seen: news.length, faults };
     },
@@ -748,6 +787,45 @@ export const LAWS = [
       );
     },
   },
+  {
+    n: 43,
+    title: 'every big fight has something to run round: one thing, and two where ten or more are after you',
+    check: (c) => {
+      const all = fights(c),
+        isles = islands(c);
+      return {
+        seen: all.length,
+        faults: all
+          .map((f) => ({ f, n: inside(c, isles, f.room).length }))
+          .filter(({ f, n }) => n < (f.bodies.length >= 2 * BIG ? 2 : 1))
+          .map(({ f, n }) => `${f.bodies.length} bodies in the room at ${f.at}, and ${n ? 'one thing' : 'nothing'} to run round`),
+      };
+    },
+    spoil: (c) => {
+      // (the churchyard of Lamplighter Hill as it was: a crowd in an empty yard)
+      drop(c.src.entities, (e) => e.type === 'prop' && PROPS[e.kind]?.blocksCell && e.kind !== 'pod');
+      const door = ([x, z]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => ['door', 'secret'].includes(c.map.kind(x + i, z + j))), // prettier-ignore
+        isles = islands(c).filter((q) => !q.some(door));
+      c.src.grid = c.src.grid.map((r, z) => [...r].map((ch, x) => (isles.some((q) => q.some(([a, b]) => a === x && b === z)) ? ':' : ch)).join(''));
+      delete c._map;
+      delete c._room;
+      delete c._bodies;
+    },
+  },
+  {
+    n: 44,
+    title: 'the way out is fought for: three pods or more open for you in the last twenty-five seconds',
+    slow: true,
+    check: (c) => {
+      const mean = c.runs.reduce((n, r) => n + r.last, 0) / c.runs.length;
+      return { seen: c.runs.length, faults: mean >= LAST.pods ? [] : [`${mean.toFixed(1)} pods open in the last ${LAST.seconds} seconds: she walks out`] };
+    },
+    spoil: (c) => {
+      // (the summit of Lamplighter Hill as it was: a ring opened them while she was still down the hill, and the top was empty)
+      for (const e of c.src.entities) delete e.guards;
+    },
+    level: 'C1E1M05',
+  },
 ];
 /** what a check's answer means for a level: { state: pass | fail | excused, why }. Nothing to look at is a failure, unless a toy row is excused in the level's sheet */
 export function verdict(l, c, { seen, faults }) {
@@ -801,7 +879,7 @@ export function crowd(c, w) {
   return seen.length;
 }
 /**
- * A SAFE SPOT: you can hit somebody from there, and in twenty seconds nobody hits you or comes near. Whoever you can see is let out and set on you;
+ * A SAFE SPOT: you can hit somebody from there, and in forty seconds nobody hits you or comes near. Whoever you can see is let out and set on you;
  * you stand still, make the noise of a gun and cannot die. `every` = how many of the places are tried. (`shown` = the seconds that somebody stood where a
  * shot of yours would have reached: one who goes out of your sight to find the way up to you is no target, and no fault)
  */
@@ -825,7 +903,8 @@ export function safeSpots(c, every = 3) {
     seen++;
     let near = 99,
       target = 0;
-    for (let i = 0; i < 20 * 60 && !w.stats.damageTaken; i++) {
+    // (twenty seconds; and twenty more before a place is called safe: since a toll opens the nearest pod, the next one may be on his way)
+    for (let i = 0; i < 40 * 60 && !w.stats.damageTaken && (i < 20 * 60 || near > 2.5); i++) {
       if (i % 60 === 0) {
         noise(w, p.x, p.z, 30);
         if (w.enemies.some((e) => e.state !== 'dead' && hasLOS(w, p.x, p.z, e.x, e.z))) target++;
@@ -836,7 +915,7 @@ export function safeSpots(c, every = 3) {
     }
     if (w.status === 'playing' && !w.stats.damageTaken && near > 2.5 && target > 5)
       faults.push(
-        `${cx},${cz}${dry ? ' (drained)' : ''}: ${plural(shown, 'creature')} in sight, and in twenty seconds none came nearer than ${near.toFixed(0)} m or hit`,
+        `${cx},${cz}${dry ? ' (drained)' : ''}: ${plural(shown, 'creature')} in sight, and in forty seconds none came nearer than ${near.toFixed(0)} m or hit`,
       );
   }
   return { seen, faults };

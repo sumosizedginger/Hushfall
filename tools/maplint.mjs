@@ -3,7 +3,7 @@
 // the open: a bot walks under a floating ceiling slab without noticing. Two rules, both about what the level mesh will DRAW (src/render/levelmesh.js:
 // a cell of kind floor / door / secret gets a ceiling):
 // roofed-has-walls every connected region of roofed cells has more wall edges than open edges. A bridge made of an indoor floor skin is a roofed
-// region with no walls: a slab hanging in the sky.
+// region with no walls: a slab hanging in the sky. A SHED is no slab: a roof with a post (a `post` prop, drawn by the level) in each of its four corners.
 //   hung-props-have-roof  a ceiling-hung prop (lamp, pod, cradle) stands on a roofed cell (a pod that opens excepted). In open air it floats at the ceiling height with its wire.
 // no-trap (PT-024) no cell the player can walk or FALL into leaves no way to an exit (src/engine/traps.js): the Pump Cathedral's catwalk stopped a
 // cell short of the wall and left a trench behind it.
@@ -30,11 +30,13 @@ export function mapLintChecks(map) {
       seen.add(x + ',' + z);
       let walls = 0,
         open = 0,
-        n = 0,
-        first = [x, z];
+        n = 0;
+      const first = [x, z],
+        box = [x, z, x, z];
       while (stack.length) {
         const [cx, cz] = stack.pop();
         n++;
+        [box[0], box[1], box[2], box[3]] = [Math.min(box[0], cx), Math.min(box[1], cz), Math.max(box[2], cx), Math.max(box[3], cz)];
         for (const [dx, dz] of [
           [1, 0],
           [-1, 0],
@@ -53,7 +55,8 @@ export function mapLintChecks(map) {
           else open++;
         }
       }
-      if (open > walls) bad.push({ at: first, cells: n, walls, open });
+      const posted = [[0, 1], [2, 1], [0, 3], [2, 3]].every(([i, j]) => map.props.some((p) => p.kind === 'post' && p.at[0] === box[i] && p.at[1] === box[j])); // prettier-ignore
+      if (open > walls && !posted) bad.push({ at: first, cells: n, walls, open });
     }
   checks.push({
     name: 'placement: every roofed region has walls (a floating ceiling slab over open ground is a map that reads as indoors outside)',

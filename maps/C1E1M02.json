@@ -2071,6 +2071,7 @@
   "skins": 5
  },
  "smash": true,
+ "peak": 0.8,
  "bell": {
   "first": [7, 42],
   "more": {

@@ -8,10 +8,15 @@
 // THE PLUG (the Drowned Chandlery, level 4): with `tide: { levels, plug: { hook: [x, y, z], switch } }` that clock does not start with the level. It starts when the
 // hook is hit (plug.js): w.plug = { at: the tick }. Before that the water stands at the first level. On such a map water deeper than TIDE.deep is no floor for
 // anybody who walks (terrain.js deepAt), and what flies stays over it.
+// And a hollow in the floor may keep its own (`keep: [{ rect: [x0, z0, x1, z1], y }]`): inside it the water never stands lower than `y`. Too shallow to stop anybody.
 import { TICK } from './defs.js';
 
 /** the water level of a world right now */
 export const waterNow = (w) => tideLevel(w.map, w.map.tide?.plug ? drained(w) : w.time);
+/** the hollow that keeps its water at a cell, or undefined */
+export const keptAt = (map, cx, cz) => map.tide?.keep?.find(({ rect: r }) => cx >= r[0] && cx <= r[2] && cz >= r[1] && cz <= r[3]);
+/** the same at one cell: a hollow that keeps its water never stands lower than that */
+export const waterAt = (w, cx, cz) => Math.max(waterNow(w), keptAt(w.map, cx, cz)?.y ?? -Infinity);
 /** seconds since the plug was pulled, 0 before it */
 export const drained = (w) => (w.plug ? (w.tick - w.plug.at) * TICK : 0);
 

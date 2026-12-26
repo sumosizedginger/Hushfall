@@ -262,7 +262,8 @@ export function makeField(F, lamps = 0) {
   };
   /**
    * a baked lamp at p goes out (decor.js): its own straight light is taken out of the picture where no wall stands between, never below a third of what was
-   * there (that is what the rest of the place gives)
+   * there (that is what the rest of the place gives). `userData.gone` = { more, least }: a lamp that was nearly all the light of its place takes what the walls
+   * threw back of it as well (`more` times its own), down to `least` of what was there (greatlamp.js)
    */
   const out = []; // lamps that went out before the light was here (a saved game with broken lamps, on a slow line)
   const dim = (map, p, light) => {
@@ -270,17 +271,20 @@ export function makeField(F, lamps = 0) {
     const reach = light.userData.reach ?? Math.min(12, light.distance || 12),
       power = (light.userData.bake ?? light.userData.base ?? 60) * SWING.power,
       c = [light.color.r, light.color.g, light.color.b],
+      { more, least } = light.userData.gone ?? { more: 1, least: 0.33 },
+      // (a window lets it through, and so its frame goes dark as well)
+      solid = (cx, cz) => map.kind(cx, cz) === 'wall' && !map.panes?.has(cz * map.w + cx),
       sees = (x, z) => {
         const n = Math.ceil(Math.hypot(x - p[0], z - p[2]) / 0.5);
         for (let i = 1; i < n; i++)
-          if (map.kind(Math.floor((p[0] + ((x - p[0]) * i) / n) / map.cell), Math.floor((p[2] + ((z - p[2]) * i) / n) / map.cell)) === 'wall') return false;
+          if (solid(Math.floor((p[0] + ((x - p[0]) * i) / n) / map.cell), Math.floor((p[2] + ((z - p[2]) * i) / n) / map.cell))) return false;
         return true;
       },
       take = (data, i, d2, k) => {
         const f = (power * k * (1 - smooth(reach * 0.6, reach, Math.sqrt(d2)))) / (d2 + 0.5);
         for (let q = 0; q < 3; q++) {
           const e = (data[i + q] / 255) ** 2 * FIELD.max;
-          data[i + q] = Math.round(Math.sqrt(Math.max(e * 0.33, e - f * c[q]) / FIELD.max) * 255);
+          data[i + q] = Math.round(Math.sqrt(Math.max(e * least, e - f * more * c[q]) / FIELD.max) * 255);
         }
       },
       span = (v, size, n) => [Math.max(0, Math.floor(((v - reach) / size) * n)), Math.min(n - 1, Math.ceil(((v + reach) / size) * n))],

@@ -1,6 +1,6 @@
 // THE CLOCK THAT SELLS (Fishmarket Rows). Fish go by a falling clock: the hand drops until somebody shouts. Here it drops for the ten seconds between two tolls of
-// the bell (podbell.js), so the moment every shut pod glows has a face, and you can see it coming. One great dial on the front of the hall, its twin inside.
-//   THE LITTLE BELL under the twin: shot, the hand falls to nothing NOW: the bell tolls and the pods glow. Then it is wound for nine seconds.
+// the bell (podbell.js), so the moment the pods glow and the next one opens has a face, and you can see it coming. One great dial on the front of the hall, its twin inside.
+//   THE LITTLE BELL under the twin: shot, the hand falls to nothing NOW: the bell tolls, the pods glow, the nearest opens. Then it is wound for nine seconds.
 //   ITS TWO CHAINS: shoot both and a tonne of brass comes down, once. After that nobody tells you the time.
 //   Each chain goes over a wheel in the roof and is TIED OFF at eye height at the corner of a pillar (`ties`): stand behind one, and the Marksman cuts it for you.
 //   THE DOOR THAT SAYS SOLD has a lock, and it opens when the hand falls, not before: with its key in your hand you last until then, or ring the little bell

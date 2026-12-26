@@ -2,8 +2,6 @@
  "all": [],
  "hard": [
   { "kind": "gaunt", "at": [27, 60], "facing": 4.712 },
-  { "kind": "tollbearer", "at": [9, 21], "facing": 1.571 },
-  { "kind": "bellhand", "at": [31, 7], "facing": 4.712 },
-  { "kind": "tollbearer", "at": [47, 45], "facing": 4.712 }
+  { "kind": "tollbearer", "at": [9, 21], "facing": 1.571 }
  ]
 }

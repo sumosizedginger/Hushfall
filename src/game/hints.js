@@ -37,7 +37,7 @@ export const HINTS = [
         !!world.map.bell && podsOf(world).some((q) => near(q) && burns(q) && inFront(world, q) && watched(world, q.x, q.z) && !glassBetween(world, q.x, q.z))
       );
     },
-    text: (k) => `The bell makes the pods glow. While one glows it is weak: ${k('fire')} then, and what falls out is hurt and dazed.`,
+    text: (k) => `Each time the bell tolls, the pods glow and the nearest one opens. ${k('fire')} while it glows: what falls out is hurt and dazed.`,
   },
   {
     id: 'ram', // Big Bell Guy (heavy.js)

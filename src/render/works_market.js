@@ -5,9 +5,46 @@ import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
 import { lettering } from './models_quay.js';
 import { bas } from './models.js';
+import { makeStreet } from './street.js';
+
+/** the houses round the market (street.js). In cells of wall; a front whose block has a roof of its own already takes none */
+const TOWN = [
+  // the net bank: the west side of the rows, on both sides of the arch, and the two corners by the smokehouse
+  { at: [11, 12, 11, 19], style: 'house', seed: 3, faces: ['e'] },
+  { at: [10, 20, 10, 22], style: 'house', seed: 12, faces: ['e'] },
+  { at: [10, 28, 10, 32], style: 'house', seed: 19, faces: ['e'] },
+  { at: [11, 33, 12, 34], style: 'store', seed: 5, faces: ['e'] },
+  // the brick house in the middle of it
+  { at: [17, 29, 20, 32], style: 'house', seed: 29, roof: false, eave: 4.72 },
+  // LANDED: what stands round the yard you fall into
+  { at: [5, 20, 9, 20], style: 'house', seed: 37, faces: ['s'] },
+  { at: [5, 30, 9, 30], style: 'store', seed: 41, faces: ['n'] },
+  // behind the gutting deck: the warehouses the fish were for
+  { at: [11, 6, 48, 6], style: 'store', seed: 47, faces: ['s'] },
+  // the ice yard: the stallholder's house (his cupboard is behind the crack), the stores at its south end, the row between it and the quay
+  { at: [38, 29, 42, 33], style: 'house', seed: 53, roof: false, eave: 4.72, bare: [[40, 28]] },
+  { at: [46, 33, 49, 36], style: 'store', seed: 59, faces: ['w'] },
+  { at: [33, 37, 41, 37], style: 'house', seed: 61, faces: ['n'] },
+  { at: [26, 37, 29, 37], style: 'house', seed: 67, faces: ['n'] },
+  // the quay: the same row from behind, and what closes it to the east
+  { at: [33, 37, 41, 37], style: 'house', seed: 71, faces: ['s'], roof: false, eave: 4.6 },
+  { at: [27, 37, 29, 37], style: 'house', seed: 73, faces: ['s'], roof: false, eave: 4.6 },
+  { at: [47, 38, 47, 41], style: 'store', seed: 79, faces: ['w'] },
+  { at: [33, 42, 37, 42], style: 'house', seed: 83, faces: ['n'], roof: false, eave: 4.6 }, // over the drain
+]; // prettier-ignore
 
 const HALL = { w: 1.4, h: 2.3, sill: 1.55, bars: [2, 4], far: 26 };
 export const MARKET = {
+  town: TOWN,
+  // what stands higher than a step is built of something: the deck and the ice house of stone, the two boxes in the hall of boards
+  cliff: {
+    tex: 'tower_stone_a',
+    tint: 0xb0aabc,
+    from: 1.2,
+    walls: {},
+    fronts: { rects: [[64, 15, 66, 18], [64, 30, 66, 33]], tex: 'wall_timber_a', tint: 0xd8b48c }, // prettier-ignore
+  },
+  even: TOWN.map((r) => r.at),
   windows: [
     // the hall's front, over the step: lamplight from in there, moonlight from out here
     ...[17, 20, 28, 31].map((z) => [[50, z], [1, 0], 'west', HALL]),
@@ -21,7 +58,8 @@ export const MARKET = {
   ],
   roofs: [
     { box: [21.7, 73.7, 54.3, 92.3], y: 5.2, loft: true, low: 4.4, rise: 4.2, axis: 'x', chimney: [30, 83], over: 0.4 },
-    { box: [75.7, 57.7, 86.3, 68.3], y: 4.9, loft: true, rise: 2.6, axis: 'z', over: 0.3 }, // the stallholder's cupboard
+    { box: [75.7, 57.7, 86.3, 68.3], y: 4.9, loft: true, rise: 2.6, axis: 'z', chimney: [84, 63], over: 0.4 }, // the stallholder's cupboard
+    { box: [33.7, 57.7, 42.3, 66.3], y: 4.9, low: 4.55, loft: 4.55, above: true, rise: 3, axis: 'x', chimney: [36, 62], over: 0.4 }, // the house on the net bank
     { box: [65.7, 83.7, 76.3, 92.3], y: 4.9, loft: true, rise: 2, axis: 'x', over: 0.3 }, // the drain
     { box: [99.96, 27.7, 136.3, 70.3], y: 11.6, loft: true, low: 11.2, walls: 'nwes', rise: 8.4, axis: 'x', over: 0.4 },
   ],
@@ -88,6 +126,8 @@ export const MARKET = {
     // on the hall's own walls, for the buyers: where it all comes from, and what was done on the last night
     { kind: 'chart', at: [118, 3.6, 30], n: [0, 1], w: 6.4, lamp: 26 },
     { kind: 'storm', at: [118, 3.7, 68], n: [0, -1], w: 4.7, lamp: 26 },
+    // on the face of the ice house, over the whole yard: up there is what you want
+    { kind: 'ghost', at: [107, 3.3, 24], n: [0, 1], w: 7.6, text: 'ICE', lamp: 0, color: 0xe4eef6, seed: 5 },
   ],
   trim: {
     cornice: [[102, 30, 134, 68]],
@@ -100,7 +140,7 @@ export const MARKET = {
   // the five words, and which way each is read
   words: [
     { text: 'LANDED', at: [19.86, 5.1, 51], n: [-1, 0], px: 0.115 },
-    { text: 'GUTTED', at: [26, 6.5, 24.3], n: [0, 1], px: 0.1 },
+    { text: 'GUTTED', at: [26.3, 6.5, 24.3], n: [0, 1], px: 0.086 }, // (clear of the corner of the house beside it)
     { text: 'SMOKED', at: [45, 4.35, 73.8], n: [0, -1], px: 0.09 },
     { text: 'WEIGHED', at: [99.3, 4.55, 47], n: [-1, 0], px: 0.1 },
     { text: 'SOLD', at: [133.86, 4.7, 49], n: [-1, 0], px: 0.13 },
@@ -133,10 +173,11 @@ function wordBoard({ text, at, n, px }, tex) {
 }
 
 /** what only this level has, into `still` */
-export function marketPieces(W, map, still, T) {
+export function marketPieces(W, map, still, T, houses) {
   const tex = { crate_wood_a: T('crate_wood_a') },
     Q = map.market;
   if (!Q) return;
+  still.add(makeStreet(houses, T));
   for (const w of W.words) still.add(wordBoard(w, tex));
   const k = new Kit(tex);
   // LANDED: the arch out of the yard
@@ -151,12 +192,23 @@ export function marketPieces(W, map, still, T) {
   booms(k, Q.nets);
   still.add(k.group());
   hallFront(Q.lot, still);
-  // the chain of the shutter: from its hoist on the side of the ice house, along the front of the hall, in plain sight
+  // the chain of the shutter: along the front of the hall in plain sight, up over a wheel at the corner of the ice house, and to its winch on that roof
   const c = new Kit(tex),
-    at = (v) => [99.2 + 0.2 * v, 5.5 - 0.2 * v - 0.6 * Math.sin(Math.PI * v), 47 - 31.4 * v];
-  for (let i = 0; i < 44; i++) c.bar('plain', at(i / 44), at((i + 1) / 44), i % 2 ? 0.17 : 0.06, i % 2 ? 0x8a6238 : IRON, i % 2 ? 0.05 : 0.17);
-  c.add('wood', new THREE.CylinderGeometry(0.42, 0.42, 1.1, 12), wood(0.7), [99.4, 5.3, 15], [Math.PI / 2, 0, 0]);
-  for (const s of [-1, 1]) c.bar('wood', [99.4, 5.3, 15 + s * 0.62], [100.1, 5.42, 15 + s * 0.62], 0.16, wood(0.5));
+    wheel = [100.6, 8.9, 23.2],
+    drum = [107, 8.6, 8.55],
+    runs = [[[99.3, 5.5, 47], wheel, 1.1, 40], [wheel, drum, 0.3, 24]]; // prettier-ignore
+  for (const [a, b, sag, n] of runs) {
+    const at = (v) => a.map((q, j) => q + (b[j] - q) * v - (j === 1 ? sag * Math.sin(Math.PI * v) : 0));
+    for (let i = 0; i < n; i++) c.bar('plain', at(i / n), at((i + 1) / n), i % 2 ? 0.17 : 0.06, i % 2 ? 0x8a6238 : IRON, i % 2 ? 0.05 : 0.17);
+  }
+  c.add('plain', new THREE.TorusGeometry(0.42, 0.08, 6, 18), IRON, [wheel[0], wheel[1] - 0.3, wheel[2]], [0, Math.PI / 2 - 0.4, 0]);
+  c.box('wood', 0.24, 3.4, 0.24, wood(0.62), [100.25, 7.2, 23.75]);
+  c.bar('wood', [100.25, 8.8, 23.75], [wheel[0], wheel[1] + 0.2, wheel[2]], 0.16, wood(0.55));
+  c.add('wood', new THREE.CylinderGeometry(0.44, 0.44, 1.5, 12), wood(0.7), drum, [0, 0, Math.PI / 2]);
+  for (const s of [-1, 1]) {
+    c.add('plain', new THREE.CylinderGeometry(0.62, 0.62, 0.08, 14), IRON, [drum[0] + s * 0.8, drum[1], drum[2]], [0, 0, Math.PI / 2]);
+    c.bar('wood', [drum[0] + s * 1, drum[1], drum[2] + 0.05], [drum[0] + s * 1, drum[1] - 0.1, 8.02], 0.2, wood(0.5));
+  }
   still.add(c.group());
 }
 /** the rail over the deck, its arms, and the two hatches the fish come out of and go into */
@@ -192,7 +244,17 @@ function sluiceFrame(k, S) {
   }
   k.box('wood', x1 - x0 + 2, 0.5, 0.6, wood(0.62), [(x0 + x1) / 2, 6.5, z]);
   for (const x of [x0 + 1.4, x1 - 1.4]) k.add('plain', new THREE.TorusGeometry(0.4, 0.06, 6, 18), IRON, [x, 6.5, z + 0.36]);
-  k.bar('plain', [x0 - 0.5, 6.85, z], [S.weight[0], 6.85, S.weight[2]], 0.1, DARK);
+  // its wire: along the east bank from post to post, to the one at the crossing whose arm holds the weight over the water
+  const post = [S.weight[0] + 1.1, S.weight[2]],
+    via = [[x1 + 0.5, 6.3, z], [post[0], 6, 37], [post[0], 6.1, post[1]]]; // prettier-ignore
+  for (let i = 0; i < 2; i++)
+    for (let j = 0; j < 6; j++) {
+      const at = (t) => via[i].map((v, a) => v + (via[i + 1][a] - v) * t - (a === 1 ? 0.45 * Math.sin(Math.PI * t) : 0));
+      k.bar('plain', at(j / 6), at((j + 1) / 6), 0.05, DARK);
+    }
+  k.box('wood', 1.7, 0.18, 0.2, wood(0.6), [post[0] - 0.62, 6.42, post[1]]);
+  k.bar('wood', [post[0], 5.4, post[1]], [post[0] - 0.9, 6.36, post[1]], 0.12, wood(0.5));
+  k.add('plain', new THREE.TorusGeometry(0.2, 0.05, 6, 14), IRON, [S.weight[0], 6.34, S.weight[2]]);
   // what the last one left on the stones
   for (let i = 0; i < 8; i++)
     k.box('plain', 0.5 + chance(i, 1), 0.02, 0.12, 0x3c5a50, [x0 + 0.6 + 0.7 * i, 0.02, S.z[0] + 6 + 34 * chance(i, 2)], [0, chance(i, 3) * 2, 0]);

@@ -67,6 +67,9 @@ const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFi
 export function plugRules(src) {
   const P = src.tide?.plug,
     bad = [];
+  for (const k of src.tide?.keep ?? [])
+    if (!nums(k?.rect, 4) || !Number.isFinite(k.y) || !P) bad.push('tide.keep: [{ rect: [x0, z0, x1, z1], y }], on a map with a plug');
+    else if (k.y >= src.tide.levels[0][1]) bad.push('tide.keep: the water that stays is lower than the water that goes');
   if (P === undefined) return bad;
   if (!P || !nums(P.hook, 3) || typeof P.switch !== 'string') return ['tide.plug: { hook: [x, y, z], switch: the id of a switch }'];
   const sw = (src.entities ?? []).find((e) => e.type === 'switch' && e.id === P.switch),

@@ -199,6 +199,7 @@ export function useTarget(w) {
       k = map.kind(cx, cz);
     if (k === 'door' || k === 'secret') {
       const d = doorAtCell(w, cx, cz);
+      if (d?.target === 1 && d.open >= 1) continue; // (it stands open: the hand goes through it to what is behind)
       if (d?.closet || d?.hidden) break;
       return d;
     } // a closet panel is a wall to the player (and so is a cracked wall:)
@@ -721,7 +722,7 @@ export function useAction(w, cmd) {
         emit(w, 'door_breath', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (hit.sealed || hit.remote)
         // opened elsewhere (a switch, or an event)
-        emit(w, 'door_remote', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
+        emit(w, 'door_remote', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell, ...(hit.sea ? { sea: true } : {}) });
       else if (hit.key && !p.keys.includes(hit.key))
         emit(w, 'door_locked', { key: hit.key, cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (notYet(w, hit)) emit(w, 'door_unsold', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });

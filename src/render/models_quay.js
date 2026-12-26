@@ -296,7 +296,14 @@ export function makeTown(tex, opts = {}) {
       floors = Math.floor(b.h / 2.6);
     for (let f = 0; f < floors; f++)
       for (let c = 0; c < cols; c++)
-        put(g, new THREE.BoxGeometry(0.8, 1.15, 0.12), r() < 0.3 && !dark ? lit : pane, b.x + (c - (cols - 1) / 2) * 2, b.y + 1.5 + f * 2.6, b.z + b.d / 2 + 0.02);
+        put(
+          g,
+          new THREE.BoxGeometry(0.8, 1.15, 0.12),
+          r() < 0.3 && !dark ? lit : pane,
+          b.x + (c - (cols - 1) / 2) * 2,
+          b.y + 1.5 + f * 2.6,
+          b.z + b.d / 2 + 0.02,
+        );
   }
   return g;
 }
@@ -332,17 +339,18 @@ export function makeLighthouse(dark = false) {
   halo.userData.keep = true;
   beacon.add(halo);
   g.add(beacon);
-  // a shaft: a flat wedge, bright at the lamp, gone at its far end
+  beacon.add(beamShafts([[1, 0.5, 0.6], [16, 2.2, 0.42], [34, 4.2, 0.2], [52, 6, 0]], 0xffd890)); // prettier-ignore
+  g.userData.beacon = beacon;
+  return g;
+}
+/**
+ * the two shafts of a lighthouse's lamp, along x: flat wedges, bright at the lamp, gone at their far end. `along` = [metres out, half height, brightness on its middle
+ * line], ...; their edges are nothing
+ */
+export function beamShafts(along, color) {
   const v = [],
     col = [],
-    c = new THREE.Color(0xffd890);
-  // [metres out, half height, brightness on its middle line]; its edges and its far end are nothing
-  const along = [
-    [1, 0.5, 0.6],
-    [16, 2.2, 0.42],
-    [34, 4.2, 0.2],
-    [52, 6, 0],
-  ];
+    c = new THREE.Color(color);
   const at = (x, y, k) => {
     v.push(x, y, 0);
     col.push(c.r * k, c.g * k, c.b * k);
@@ -375,9 +383,7 @@ export function makeLighthouse(dark = false) {
   );
   shaft.userData.keep = true;
   shaft.name = 'shaft';
-  beacon.add(shaft);
-  g.userData.beacon = beacon;
-  return g;
+  return shaft;
 }
 
 /**

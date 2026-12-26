@@ -113,7 +113,7 @@ test('a shot at it rings it, at once and never twice in its rest; it only lets t
   assert.ok(rings.every((r) => r.pods <= LAW.shot.normal));
 });
 
-test('it tolls every ten seconds, no matter what: it leans back first, opens nothing, and goes on when every pod is gone', () => {
+test('it tolls every ten seconds, no matter what: it leans back first, and goes on when every pod is gone', () => {
   const w = createWorld(map, { seed: 3 });
   Object.assign(w.player, { x: 21 * S, z: 18 * S });
   const ev = run(w, 125, { peace: true }),
@@ -121,7 +121,6 @@ test('it tolls every ten seconds, no matter what: it leans back first, opens not
   assert.ok(tolls.length >= 11, tolls.length + ' tolls in two minutes');
   tolls.slice(1).forEach((t, i) => assert.ok(Math.abs(t - tolls[i] - 10) < 0.05, t - tolls[i] + ' s'));
   assert.equal(of(ev, 'bell_toll').length, 1, 'the only ring is the one of the arrival');
-  assert.ok(of(ev, 'pod_burst').length <= 2, 'the first pod, and at most the one he stands under');
   // it draws back before each, and that is on the world for the view to draw
   while (w.time < w.bell.last + LAW.toll - LAW.lead / 2) step(w, cmd());
   assert.ok(w.bell.lean > 0 && w.time - w.bell.lean < LAW.lead);
@@ -129,6 +128,57 @@ test('it tolls every ten seconds, no matter what: it leans back first, opens not
   w.pods = Object.fromEntries(podsOf(w).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }]));
   calm(w);
   assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
+});
+
+test('IT PUSHES: each toll opens the nearest pod that can walk to you, one at a time, and that one shakes and glows until it opens', () => {
+  // (the owner, 2026-12-25: "it is too simple to just sit back and shoot them before they open, there's nothing pushing you")
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const w = at(20, 18, { difficulty });
+    w.bell = rung();
+    w.enemies = [];
+    const order = [],
+      dark = [];
+    let next = null;
+    for (let i = 0; i < 60 * 75; i++) {
+      if (w.time >= w.bell.last + LAW.toll - 1.5 / 60) next = nearPods(w, LAW.reach).map((q) => q.key);
+      step(w, cmd());
+      w.enemies = [];
+      w.player.hp = 100;
+      w.bell.felt = w.time; // (nobody wakes because he walks under one)
+      for (const e of drainEvents(w)) {
+        if (e.type === 'bell_beat') order.push({ tolls: e.n, pods: e.pods, next: next.slice(0, LAW.push[difficulty]), stirred: [] });
+        if (e.type === 'pod_stir') order.at(-1).stirred.push(podKey(e.x / S, e.z / S));
+      }
+      for (const q of podsOf(w)) {
+        const s = w.pods?.[q.key];
+        if (s && s.open === null && w.time > s.stir + 0.02 && !(litK(w, q) > 0)) dark.push(q.key);
+        if (s && s.open === null) assert.ok(s.due - s.stir >= LAW.shakes[difficulty] * LAW.beat - 0.02, 'a warning first');
+      }
+    }
+    assert.ok(order.length >= 7);
+    for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
+    assert.ok(order.filter((o) => o.pods).length >= 4, 'several in a minute');
+    assert.deepEqual(dark, [], 'whoever shoots at a shaking one always has the good shot');
+    assert.ok(
+      podsOf(w).every((q) => !q.waits || !w.pods[q.key]),
+      'never one that waits for a key',
+    );
+  }
+});
+
+test('it does not pile on: no toll opens a pod while a crowd is on you, and none that is a long way off', () => {
+  const w = at(20, 18);
+  w.bell = rung();
+  w.enemies = [];
+  for (let i = 0; i < LAW.crowd.normal; i++) spawnEnemy(w, 'tollbearer', w.player.x + 6, w.player.z + i, 0).state = 'chase';
+  for (const e of w.enemies) e.stunT = 99;
+  const ev = [];
+  while (!ev.some((e) => e.type === 'bell_beat')) (step(w, cmd()), ev.push(...drainEvents(w)), (w.player.hp = 100));
+  assert.equal(ev.find((e) => e.type === 'bell_beat').pods, 0);
+  const big = createWorld(shippedMap('C1E1M03'), { seed: 1 }),
+    near = nearPods(big, LAW.reach).length,
+    all = nearPods(big).length;
+  assert.ok(near > 0 && near < all, near + ' of ' + all + ' are near enough to come');
 });
 
 test('a toll makes the pods glow for about three seconds, each when the light has reached it; a ring does the same', () => {

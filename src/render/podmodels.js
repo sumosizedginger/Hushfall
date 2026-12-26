@@ -13,6 +13,7 @@ export const SKIN = {
   sacs: { skin: 0xc2d28a, dark: 0x43482e, emissive: 0x1c3608, glow: 0xc2ff5a, light: 0x9cff4a },
   husk: { skin: 0xffffff, dark: 0x9a7aa0, emissive: 0x2a0f30, glow: 0x35d8c4, light: 0x3fffe0 },
   amber: { skin: 0xffb45a, dark: 0x8a5a34, emissive: 0x4a2203, glow: 0xffb83c, light: 0xffa23a },
+  grave: { skin: 0xe6dcc0, dark: 0x3c2f2a, emissive: 0x1a1420, glow: 0xe48cff, light: 0xc46aff },
   heavy: { skin: 0xc25a44, dark: 0x2b2724, emissive: 0x2e0a05, glow: 0xff6a3c, light: 0xff7440 },
   kept: { skin: 0xd6e2f4, dark: 0x8792a6, emissive: 0x141c2a, glow: 0xffcf86, light: 0xffc070 },
 };
@@ -49,6 +50,20 @@ const HUSK = V2([
     [0.32, 1.3],
     [0.1, 1.5],
   ]);
+
+// a winding sheet with somebody standing in it: narrow at the feet, wide at the folded arms, a hood. From the ground up
+const SHROUD = V2([
+  [0.001, -0.1],
+  [0.3, 0],
+  [0.34, 0.42],
+  [0.5, 1.1],
+  [0.56, 1.42],
+  [0.42, 1.72],
+  [0.29, 1.86],
+  [0.33, 2.06],
+  [0.24, 2.3],
+  [0.02, 2.42],
+]);
 
 /** a petal of torn skin: one slice of the lathe, its free end ragged, hinged at the crown */
 function petal(prof, i, n, mat, top) {
@@ -236,7 +251,7 @@ export class PodHalos {
       const k = v.halo.k;
       if (k > 0) v.halo.updateWorldMatrix(true, false);
       m.setMatrixAt(i, k > 0 ? v.halo.matrixWorld : HALO.none);
-      m.setColorAt(i, HALO.now.setHex(HALO.hex).multiplyScalar(k));
+      m.setColorAt(i, HALO.now.setHex(v.look === 'grave' ? SKIN.grave.glow : HALO.hex).multiplyScalar(k));
     });
     m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
   }
@@ -302,6 +317,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   group.add(hang);
   hang.add(body);
   if (q.look === 'sacs') return sacs(v, S, q, { skin, torn, dark, glow });
+  if (q.look === 'grave') return grave(v, S, { skin, torn, dark, glow });
   const amber = q.look === 'amber',
     bound = q.look === 'heavy',
     prof = amber ? AMBER : bound ? BELL : HUSK,
@@ -436,6 +452,80 @@ function sacs(v, S, q, { skin, torn, dark, glow }) {
       v.hang.add(fuse(c.cup));
     });
     v.pool = puddle(S, 0.03);
+    v.group.add(v.pool);
+  };
+  return v;
+}
+
+/**
+ * a grave that has burst from below (a Sexton's, level 5): the slab split and thrown up, the earth heaped round the hole, his spade standing in it, and he himself upright
+ * in his winding sheet, bound with bell rope, a light where the face is. Nothing else in the level stands up out of the ground: that is how you know it from across a yard
+ */
+function grave(v, S, { skin, torn, dark, glow }) {
+  const stone = lam({ color: 0x8d8894 }),
+    wood = lam({ color: 0x7a5636 }),
+    iron = lam({ color: 0x4a4854 }),
+    rope = lam({ color: 0xa8875a }),
+    put = (to, geo, m, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => {
+      const o = new THREE.Mesh(geo, m);
+      o.position.set(...p);
+      o.rotation.set(...r);
+      o.scale.set(...s);
+      to.add(o);
+    };
+  // clods round the hole, higher behind
+  for (let i = 0; i < 13; i++) {
+    const a = i * 0.483 + 0.2 * Math.sin(i * 3),
+      r = 0.72 + 0.16 * Math.sin(i * 2.7),
+      h = 0.16 + 0.12 * Math.abs(Math.sin(i * 1.9)) + (Math.cos(a) < 0 ? 0.1 : 0);
+    put(v.still, new THREE.DodecahedronGeometry(1, 0), dark, [Math.sin(a) * r, h * 0.45, Math.cos(a) * r], [i, i * 2.1, 0], [0.3, h, 0.26]);
+  }
+  put(v.still, new THREE.CircleGeometry(0.66, 14).rotateX(-Math.PI / 2), bas({ color: 0x0c080c }), [0, 0.035, 0]);
+  // the slab, in two: one half thrown over, the other on its edge; and the stone at the head, leaning back
+  put(v.still, new THREE.BoxGeometry(0.62, 0.1, 0.86), stone, [-0.98, 0.3, 0.2], [0.1, 0.3, 0.72]);
+  put(v.still, new THREE.BoxGeometry(0.56, 0.1, 0.8), stone, [0.98, 0.14, 0.42], [-0.12, -0.4, -0.2]);
+  put(v.still, new THREE.BoxGeometry(0.84, 1.1, 0.16), stone, [0.05, 0.5, -0.98], [-0.3, 0.05, 0.1]);
+  put(
+    v.still,
+    new THREE.CylinderGeometry(0.42, 0.42, 0.16, 14, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2),
+    stone,
+    [-0.0, 1.03, -1.145],
+    [-0.3, 0.05, 0.1],
+  );
+  // the spade he was buried with
+  put(v.still, new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), wood, [0.86, 0.95, -0.3], [0.1, 0, -0.2]);
+  put(v.still, new THREE.BoxGeometry(0.34, 0.06, 0.06), wood, [1.01, 1.69, -0.23], [0.1, 0, -0.2]);
+  put(v.still, new THREE.BoxGeometry(0.28, 0.36, 0.04), iron, [0.7, 0.18, -0.37], [0.1, 0, -0.2]);
+  // he
+  put(v.body, grown(new THREE.LatheGeometry(SHROUD, 12), 0.34, 1.05), skin, [0, 0, 0], [0, 0, 0], [1, 1, 0.8]);
+  // the arms, folded under it
+  for (const s of [-1, 1]) put(v.body, grown(new THREE.CapsuleGeometry(0.085, 0.46, 3, 7), 0.34, 1.05), skin, [s * 0.1, 1.24, 0.4], [0.16, 0, s * 1.02]);
+  for (const [y, r, t] of [
+    [0.3, 0.34, 0.12],
+    [0.78, 0.45, -0.16],
+    [1.5, 0.555, 0.14],
+    [1.86, 0.31, 0],
+  ])
+    put(v.body, new THREE.TorusGeometry(r, 0.036, 5, 14).rotateX(Math.PI / 2), rope, [0, y, 0], [t, 0, t * 0.6], [1, 1, 0.82]);
+  put(v.body, new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5), rope, [0.12, 0.5, 0.42], [0.08, 0, 0.1]); // its end, with the ringer's knot in it
+  put(v.body, new THREE.SphereGeometry(0.075, 7, 6), rope, [0.14, 0.24, 0.44]);
+  // the light: a slit over the face, and one down the breast where the sheet has parted
+  put(v.body, new THREE.SphereGeometry(0.13, 8, 7), glow, [0, 2.06, 0.185], [0, 0, 0], [0.95, 1.05, 0.6]);
+  put(v.body, new THREE.SphereGeometry(0.1, 7, 6), glow, [-0.05, 0.95, 0.3], [0.15, 0, 0.12], [0.5, 3.3, 0.7]);
+  put(v.body, new THREE.SphereGeometry(0.1, 7, 6), glow, [0.02, 1.62, -0.35], [-0.2, 0, -0.1], [0.55, 3.0, 0.5]);
+  fuse(v.body);
+  v.body.add((v.halo = haloOf(0.86, 1.36, 1.2)));
+  v.lightAt = 1.3;
+  // open: the sheet falls away from him to all sides, and the hole glows
+  v.tear = () => {
+    for (let i = 0; i < 5; i++) {
+      const g = petal(SHROUD, i, 5, torn, 0);
+      g.children[0].geometry.translate(0, SHROUD[SHROUD.length - 1].y, 0);
+      g.userData.foot = true; // it hangs on by its feet
+      v.petals.push(g);
+    }
+    v.pool = puddle(S, 0.05);
+    v.hang.add(...v.petals);
     v.group.add(v.pool);
   };
   return v;

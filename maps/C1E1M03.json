@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M03",
- "version": 4,
+ "version": 5,
  "name": "Fishmarket Rows",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -44,25 +44,25 @@
   "###BBBBBBBB::::::BBBB:::::::::mmm:::::BnnnB:::::::TttttttttttttttttT####",
   "##########B::::::BBBB:::::::::mmm:::::BnnnB:::::::TttttttttttttttttT####",
   "##########B::::::BBBB:::::::::mmm:::::BnnnB:::::::TttttttttttttttttT####",
-  "##########BBB:::::::::::::::::mmm:::::BBBBB:::BBBBTTttttttttttttttTT####",
+  "##########BBB:::::::::::::::::mmm:::::BBBBB:::BBBBTTtttttttttttttttT####",
   "##########BBB:::::::::::::::::mmm:::::::::::::BBBBTTTTTTTTTTTTTTTTTT####",
   "##########BBBB::::::::::::::::mmm:::::::::::::BBBB######################",
   "##########BBBB::::::::::::::::mmm:::::::::::::BBBB######################",
-  "##########BWWWWWWWWWWWDWWWBBBBmmmBBBBBBBBBppppBBBB######################",
+  "##########BWWWWDWWWWWWDWWWBBBBmmmBBBBBBBBBppppBBBB######################",
   "###########WWWfffffffffffWBpppmmmppppppppppppppB########################",
   "###########WWfffffffffffffBpppmmmppppppppppppppB########################",
   "###########WffffffffffffffDpppmmmppppppppppppppB########################",
   "###########WffffffffffffffBpppmmmppppppppppppppB########################",
-  "###########WffffffffffffffB~~~mmmBBDBB~~~~~~~~~~~#######################",
+  "###########WffffffffffffffB~~~mmmBBBBB~~~~~~~~~~~#######################",
   "###########WffffffffffffffW~~~mmmSnnnB~~~~~~~~~~~#######################",
   "###########WfffffffffffffWW~~~~~~BBBBB~~~~~~~~~~~#######################",
   "###########WWWWWWWWWWWWWWWW~~~~~~BBBBB~~~~~~~~~~~#######################",
-  "###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
-  "###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
-  "###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
-  "###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
-  "###~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~##",
-  "########################################################################"
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
  "heights": [
   "........................................................................",
@@ -95,19 +95,19 @@
   "...111111111111111111111111111...11111111111112222.1111111111111111.....",
   "...1111111.1111111111111111111...11111111111112222.1111111111111111.....",
   "...1111111.1111111111111111111...11111111111112222.1111111111111111.....",
-  "...........1111111111111111111...11111111111111111.1111111111111111.....",
-  "...........1111111111111111111...11111111111111111.1112222222222111.....",
-  "...........1111111111111111111...11111111111111111.1113333333333111.....",
-  "...........1111111111111111111...11111111111111111.1114444444444111.....",
+  "...........1111111111111111111...11111111111111111.1111111111111188.....",
+  "...........1111111111111111111...11111111111111111.1112222222222188.....",
+  "...........1111111111111111111...11111111111111111.1113333333333188.....",
+  "...........1111111111111111111...11111111111111111.1114444444444567.....",
   "...........1111111111111111111...11111111111111111......................",
   "...........1111111111111111111...11111111111111111......................",
   "...........1111111111111111111...11111111111111111......................",
-  "......................1...................1111..........................",
+  "...............1......1...................1111..........................",
   "............11111111111111.111...11111111111111.........................",
   "............11111111111111.111...11111111111111.........................",
   "............111111111111111111...11111111111111.........................",
   "............11111111111111.111...11111111111111.........................",
-  "............11111111111111.........1....................................",
+  "............11111111111111..............................................",
   "............11111111111111.........11...................................",
   "............11111111111111..............................................",
   "........................................................................",
@@ -240,14 +240,14 @@
    "key": "brass"
   },
   {
+   "at": [15, 37],
+   "remote": true
+  },
+  {
    "at": [22, 37]
   },
   {
    "at": [26, 40]
-  },
-  {
-   "at": [35, 42],
-   "remote": true
   }
  ],
  "secrets": [
@@ -291,11 +291,11 @@
   {
    "id": "rows",
    "when": "enter",
-   "at": [16, 25],
-   "radius": 3,
+   "at": [12, 25],
+   "radius": 2.9,
    "do": [
     {
-     "objective": "Hall shut. Its hoist: up on the deck, east. Its key: the smokehouse, south"
+     "objective": "Hall shut. Hoist: the ice house roof, north-east. Key: the smokehouse, south"
     }
    ]
   },
@@ -329,6 +329,12 @@
    "do": [
     {
      "shake": 1.4
+    },
+    {
+     "open": [15, 37]
+    },
+    {
+     "sound": "gavel"
     }
    ]
   },
@@ -340,7 +346,7 @@
    ],
    "do": [
     {
-     "objective": "Brass key. Now the hoist: up on the deck, east end"
+     "objective": "Brass key. Now the hoist: the roof of the ice house, north-east"
     }
    ]
   },
@@ -375,17 +381,6 @@
     },
     {
      "objective": "SOLD, east wall: it opens when the hand falls. The little bell drops it now"
-    }
-   ]
-  },
-  {
-   "id": "drained",
-   "when": "enter",
-   "at": [35, 43],
-   "radius": 0.8,
-   "do": [
-    {
-     "open": [35, 42]
     }
    ]
   }
@@ -562,16 +557,6 @@
   },
   {
    "type": "prop",
-   "kind": "stall",
-   "at": [16, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "stall",
-   "at": [17, 34]
-  },
-  {
-   "type": "prop",
    "kind": "lamppost",
    "at": [12, 22]
   },
@@ -613,7 +598,12 @@
   {
    "type": "prop",
    "kind": "lamppost",
-   "at": [22, 35]
+   "at": [25, 35]
+  },
+  {
+   "type": "prop",
+   "kind": "lamppost",
+   "at": [55, 5]
   },
   {
    "type": "prop",
@@ -775,7 +765,7 @@
   {
    "type": "prop",
    "kind": "fishbox",
-   "at": [30, 8]
+   "at": [31, 7]
   },
   {
    "type": "prop",
@@ -785,7 +775,7 @@
   {
    "type": "prop",
    "kind": "fishbox",
-   "at": [40, 8]
+   "at": [40, 7]
   },
   {
    "type": "prop",
@@ -805,17 +795,27 @@
   {
    "type": "prop",
    "kind": "mast",
-   "at": [21.3, 34.5]
+   "at": [16.4, 34.5]
   },
   {
    "type": "prop",
    "kind": "mast",
-   "at": [24.9, 34.5]
+   "at": [20, 34.5]
+  },
+  {
+   "type": "prop",
+   "kind": "mast",
+   "at": [33.1, 24]
+  },
+  {
+   "type": "prop",
+   "kind": "mast",
+   "at": [33.1, 18]
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [15, 26],
+   "at": [18, 26],
    "hatch": "tollbearer"
   },
   {
@@ -849,9 +849,9 @@
   {
    "type": "enemy",
    "kind": "gaunt",
-   "at": [18, 26],
+   "at": [20, 27],
    "job": "scrub",
-   "facing": -1.648
+   "facing": -1.703
   },
   {
    "type": "enemy",
@@ -935,7 +935,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [33, 10],
+   "at": [33, 7],
    "hatch": "tollbearer"
   },
   {
@@ -966,6 +966,20 @@
   {
    "type": "enemy",
    "kind": "tollbearer",
+   "at": [30, 27],
+   "job": "scrub",
+   "facing": -1.651
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [32, 29],
+   "job": "scrub",
+   "facing": -1.718
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
    "at": [31, 33],
    "job": "scrub",
    "facing": -1.869
@@ -973,7 +987,7 @@
   {
    "type": "enemy",
    "kind": "marksman",
-   "at": [50, 11],
+   "at": [53, 10],
    "facing": "west",
    "job": "sport"
   },
@@ -987,13 +1001,13 @@
   {
    "type": "prop",
    "kind": "crate",
-   "at": [53, 10],
+   "at": [56, 11],
    "supply": true
   },
   {
    "type": "pickup",
    "kind": "armor_vest",
-   "at": [54, 6]
+   "at": [56, 6]
   },
   {
    "type": "prop",
@@ -1232,13 +1246,47 @@
   },
   {
    "type": "pickup",
-   "kind": "health_small",
-   "at": [20, 35]
+   "kind": "health_large",
+   "at": [15, 35]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [35, 43]
   },
   {
    "type": "pickup",
    "kind": "health_large",
    "at": [48, 26]
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [18, 35],
+   "hatch": "tollbearer",
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 34],
+   "hatch": "tollbearer",
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 33],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [22, 36],
+   "hatch": "bellhand",
+   "waits": "brass"
   },
   {
    "type": "prop",
@@ -1250,43 +1298,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [24, 36],
-   "hatch": "gaunt",
-   "n": 2,
-   "waits": "brass"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [28, 36],
-   "hatch": "bellhand",
-   "waits": "brass"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [18, 36],
-   "hatch": "tollbearer",
-   "waits": "brass"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [29, 39],
-   "hatch": "tollbearer",
-   "waits": "brass"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [34, 40],
-   "hatch": "tollbearer",
-   "waits": "brass"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [38, 40],
+   "at": [28, 30],
    "hatch": "bellhand",
    "waits": "brass"
   },
@@ -1301,15 +1313,23 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [36, 36],
-   "hatch": "bellhand",
+   "at": [35, 23],
+   "hatch": "tollbearer",
    "waits": "brass"
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [28, 32],
-   "hatch": "tollbearer",
+   "at": [36, 26],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [37, 23],
+   "hatch": "bellhand",
    "waits": "brass"
   },
   {
@@ -1325,6 +1345,24 @@
    "at": [36, 39],
    "job": "haul",
    "facing": -1.995
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [39, 40],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [29, 39],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [45, 34],
+   "hatch": "bellhand"
   },
   {
    "type": "prop",
@@ -1381,14 +1419,14 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [65, 20],
+   "at": [60, 15],
    "hatch": "bellhand",
    "waits": "iron"
   },
   {
    "type": "prop",
    "kind": "pod",
-   "at": [65, 28],
+   "at": [65, 31],
    "hatch": "bellhand",
    "waits": "iron"
   },
@@ -1441,6 +1479,12 @@
    "at": [57, 33],
    "job": "count",
    "facing": -1.723
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [66, 30],
+   "supply": true
   },
   {
    "type": "pickup",
@@ -1580,13 +1624,6 @@
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [18, 34],
-   "yaw": -1.5707963267948966,
-   "tint": "warm"
-  },
-  {
-   "type": "prop",
    "kind": "lamp",
    "at": [23, 41],
    "tint": "warm"
@@ -1624,13 +1661,13 @@
   {
    "type": "prop",
    "kind": "crate",
-   "at": [16, 36],
+   "at": [14, 34],
    "supply": true
   },
   {
    "type": "prop",
    "kind": "crate",
-   "at": [45, 35],
+   "at": [45, 36],
    "supply": true
   },
   {
@@ -1664,7 +1701,7 @@
   {
    "type": "switch",
    "id": "north",
-   "at": [48, 7],
+   "at": [53, 4],
    "wall": "north",
    "do": [
     {
@@ -1751,15 +1788,15 @@
   },
   {
    "id": "clock",
-   "at": [13, 25],
-   "radius": 2.2,
+   "at": [9, 25],
+   "radius": 1.6,
    "speaker": "INES",
    "text": "They sell fish by that. The hand drops till somebody shouts. It hits the bottom, and the bell answers."
   },
   {
    "id": "net",
-   "at": [18, 25],
-   "radius": 2,
+   "at": [15, 25],
+   "radius": 2.4,
    "speaker": "NET LOFT",
    "text": "One rope to a net. Do not stand under a net. Do not touch the rope."
   },
@@ -1775,7 +1812,7 @@
    "at": [29, 41],
    "radius": 2.4,
    "speaker": "TIDE BOARD",
-   "text": "What the wash takes, look for in the drain. The flap opens while the water runs, and for no one."
+   "text": "What the wash takes, look for in the drain. Its flap is iron, and no hand opens it. One good sea will."
   },
   {
    "id": "bored",
@@ -1789,7 +1826,7 @@
    "at": [24, 10],
    "radius": 1.5,
    "speaker": "BOAT HOOK",
-   "text": "A gaff, left in a fish box, the point still wet. It reaches further than a fist, and what it hooks comes to you."
+   "text": "A gaff, dropped on the deck, the point still wet. It reaches further than a fist, and what it hooks comes to you."
   },
   {
    "id": "ledger",
@@ -1800,14 +1837,14 @@
   },
   {
    "id": "hoist",
-   "at": [47, 8],
+   "at": [52, 5],
    "radius": 2,
    "speaker": "HOIST LOG",
    "text": "Hall shutter runs off this hoist. Buyers wait at the scales. The inner door is brass, and the smoker has the key."
   },
   {
    "id": "ice",
-   "at": [38, 19],
+   "at": [41, 21],
    "radius": 3,
    "speaker": "ICE TALLY",
    "text": "Blocks 1 to 40, herring. Blocks 41 to 61, do not cut."
@@ -1914,8 +1951,9 @@
   "skins": 6
  },
  "smash": true,
+ "peak": 0.8,
  "bell": {
-  "first": [15, 26]
+  "first": [18, 26]
  },
  "targets": [
   {
@@ -1980,7 +2018,7 @@
     ],
     "half": [4.6, 2.4],
     "rope": [
-     53.2,
+     38.8,
      0.7,
      48
     ]
@@ -1988,13 +2026,13 @@
    {
     "id": "smokehouse",
     "at": [
-     47.2,
+     37.4,
      5.7,
      70
     ],
     "half": [3.4, 2.4],
     "rope": [
-     54,
+     32.2,
      0.7,
      70
     ]
@@ -2012,9 +2050,9 @@
    "x": [60, 66],
    "z": [24.4, 87.6],
    "weight": [
-    67.7,
-    3.2,
-    24.9
+    66.1,
+    2.7,
+    49
    ],
    "flap": [33, 43],
    "out": [71.6, 87]
@@ -2062,6 +2100,7 @@
   }
  },
  "drops": {
-  "scale": 1
+  "scale": 1,
+  "hard": 1.5
  }
 }

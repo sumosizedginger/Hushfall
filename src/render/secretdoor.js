@@ -4,6 +4,7 @@
 // the floor stays, as light coming through the opening. No per-frame work: two draw calls a panel besides the wall itself.
 import * as THREE from 'three';
 import { SECRET_TELL as T } from '../engine/defs.js';
+import { Kit, chance } from './props_quay.js';
 
 const CORNERS = [
   [-1, -1],
@@ -11,6 +12,23 @@ const CORNERS = [
   [1, 1],
   [-1, 1],
 ];
+/** its light is for whoever stands near it: all of it as far as T.near metres, nothing from T.far on (seen from across a yard it was a signpost, not a secret) */
+function faint() {
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vAway;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvAway = length(mvPosition.xyz);');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vAway;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - smoothstep(${T.near.toFixed(1)}, ${T.far.toFixed(1)}, vAway);`,
+      );
+  };
+  m.customProgramCacheKey = () => 'secret-faint';
+  return m;
+}
 /** additive quads in one vertex-coloured mesh; `k` is the strength: one number, or one for each corner (a glow that fades to nothing) */
 function glowBuilder() {
   const pos = [],
@@ -32,10 +50,7 @@ function glowBuilder() {
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       g.setIndex(idx);
-      const m = new THREE.Mesh(
-        g,
-        new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      );
+      const m = new THREE.Mesh(g, faint());
       m.renderOrder = 3;
       m.frustumCulled = false;
       return m;
@@ -102,6 +117,26 @@ function slab(q, S, face, along, out, w, h, fy) {
   rect(-w / 2, w / 2, 0.05, h, 0.014, T.shade, T.slip);
 }
 
+/** the one panel only the sea opens (engine/sluice.js): a riveted iron flap on two hinges, eaten by salt. Anybody can see that no hand will move it */
+function ironFlap(face, out, w, h, fy) {
+  const k = new Kit(),
+    rust = (x, y) => {
+      const r = chance(Math.round(x * 7 + 40), Math.round(y * 5));
+      return r > 0.62 ? [0.36, 0.13, 0.06] : [0.09 + 0.05 * r, 0.085 + 0.04 * r, 0.1 + 0.04 * r];
+    };
+  k.place([face[0], fy, face[2]], [0, Math.atan2(out[0], out[2]), 0]);
+  for (let j = 0; j < 4; j++)
+    for (let i = 0; i < 3; i++) k.box('plain', w / 3 - 0.02, h / 4 - 0.02, 0.07, rust(i, j), [((i - 1) * w) / 3, 0.04 + (h * (j + 0.5)) / 4, 0.05]);
+  for (const y of [0.2, 0.8]) k.box('plain', w + 0.12, 0.15, 0.05, 0x24222a, [0, h * y, 0.1]);
+  for (const s of [-1, 1]) {
+    k.box('plain', 0.12, h * 0.86, 0.05, 0x24222a, [s * w * 0.36, h * 0.5, 0.11]);
+    k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, 0.34, 9), 0x3a3640, [s * w * 0.34, h + 0.06, 0.1], [0, 0, Math.PI / 2]);
+    for (let i = 0; i < 5; i++) k.ball('plain', 0.035, 0x5a5460, [s * w * 0.36, h * (0.14 + 0.18 * i), 0.15], [1, 1, 0.6], 6);
+  }
+  k.add('plain', new THREE.TorusGeometry(0.13, 0.026, 6, 16), 0x5a5460, [0, h * 0.42, 0.13]);
+  return k.group();
+}
+
 /** the light on the floor: strongest at the door's foot, nothing at its other three edges */
 function pool(g, foot, along, out, w) {
   const [reach, side, k] = T.pool,
@@ -159,7 +194,8 @@ export function secretPanel(map, s, S, fy, span, q, material) {
       }
       for (const [i, x, y] of BRANCHES) streak(wall, lit, along, CRACK[i][0], CRACK[i][1] * span, x, y * span, 0.024, 0.5, 0.03, T.glow / 2);
     } else {
-      slab(q, S, face, along, out, w, h, fy);
+      if (s.open === 'sea') holder.add(ironFlap(face, out, w, h, fy));
+      else slab(q, S, face, along, out, w, h, fy);
       const e = w / 2 + T.gap / 2,
         n = 7,
         L = leaks(n, cx, cz, 1 + dx),

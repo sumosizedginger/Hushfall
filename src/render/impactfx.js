@@ -286,6 +286,28 @@ export class ImpactFx {
     }
   }
 
+  /** a bird was here: a puff of white and grey that hangs in the air and rocks down, and a little red */
+  feathers(x, y, z) {
+    const r = this.rnd;
+    this.spray(x, y - 0.2, z, 0x8a1420, 9);
+    for (let i = 0; i < 26; i++)
+      this.put(this.chips, {
+        x: x + (r() - 0.5) * 0.3,
+        y: y + (r() - 0.5) * 0.3,
+        z: z + (r() - 0.5) * 0.3,
+        vx: (r() - 0.5) * 3.4,
+        vy: r() * 1.8,
+        vz: (r() - 0.5) * 3.4,
+        g: 1.1,
+        life: 1.6 + 1.6 * r(),
+        size: 0.8 + 0.9 * r(),
+        color: [0xf2ede6, 0xf2ede6, 0xd8d4d2, 0x8b93a4][Math.floor(r() * 4) % 4],
+        ax: r() * 6,
+        ay: r() * 6,
+        ground: null,
+      });
+  }
+
   /** a spent case thrown out to the right of the view; (rx, rz) is the view's right, (vx, vz) the shooter's own speed */
   casing(kind, x, y, z, rx, rz, vx, vz) {
     const C0 = CASINGS[kind];

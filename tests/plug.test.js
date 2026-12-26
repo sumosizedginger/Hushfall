@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, spawnEnemy, step, drainEvents } from '../src/engine/world.js';
 import { deepAt, fxAt } from '../src/engine/terrain.js';
-import { waterNow } from '../src/engine/tide.js';
+import { waterAt, waterNow } from '../src/engine/tide.js';
 import { hungAt, hurtHung } from '../src/engine/falls.js';
 import { distanceField } from '../src/engine/nav.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 import { ENEMIES, TICK, WEAPONS } from '../src/engine/defs.js';
 import { pullPlug, pumpAt, swingHook } from '../src/engine/plug.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import { BlackWater } from '../src/render/blackwater.js';
 import { noise, wakeEnemy } from '../src/engine/world.js';
 
 const idle = (o = {}) => ({
@@ -210,4 +211,49 @@ test('a Gaunt that has come up the stair round the pool does not run, circle, le
     assert.ok(e.y > top - 1.2, `fell ${(top - e.y).toFixed(1)} m at ${(i * TICK).toFixed(1)} s`);
   }
   assert.ok(w.stats.damageTaken > 0, 'and it gets there');
+});
+
+test('a hollow in the floor keeps its water when all the rest has gone: it wets, it carries the shock, it is drawn, and it never stops anybody', () => {
+  const src = cellar();
+  src.heights = src.heights.map((h, z) => (z === 2 ? h.slice(0, 3) + '44' + h.slice(5) : h)); // two squares a metre lower than the cellar
+  src.tide.keep = [{ rect: [3, 2, 4, 2], y: 2.6 }];
+  assert.deepEqual(validateMap(src).errors ?? [], []);
+  const w = world(src);
+  assert.equal(fxAt(w, 7, 5), 'w');
+  hurtHung(w, hungAt(w, 16, 5.4, 3), 1);
+  run(w, 20);
+  assert.equal(waterAt(w, 3, 2), 2.6);
+  assert.equal(fxAt(w, 7, 5), 'w', 'still wet');
+  assert.equal(fxAt(w, 11, 5), null, 'and nowhere else');
+  assert.equal(deepAt(w, 3, 2), false, 'nobody drowns in a puddle');
+  for (const [keep, re] of [
+    [[{ rect: [3, 2, 4, 2] }], /tide.keep/],
+    [[{ rect: [3, 2, 4, 2], y: 9 }], /lower than the water that goes/],
+  ])
+    assert.ok(validateMap({ ...src, tide: { ...src.tide, keep } }).errors.some((e) => re.test(e)));
+});
+
+test('the Chandlery: one black puddle is left under the hoist, drawn as well as wet, and the lamp still likes it', () => {
+  const w = shipped(),
+    [x, z] = [38, 20],
+    b = new BlackWater(w.map, [124, 40]),
+    see = () => (b.update(w, 1 / 60, 1), b.kept.map((k) => k.m.visible));
+  w.enemies.length = 0;
+  assert.deepEqual(see(), [false], 'under the sea there is only the sea');
+  pullPlug(w);
+  w.tick += Math.ceil(30 / TICK);
+  assert.deepEqual(see(), [true]);
+  assert.equal(b.at(x * 2 + 1, z * 2 + 1), 2.8);
+  assert.equal(fxAt(w, x * 2 + 1, z * 2 + 1), 'w');
+  assert.equal(fxAt(w, 69, 41), null, 'the cellar round it is dry');
+  Object.assign(w.player, { x: 69, z: 41, y: 3, yaw: -Math.PI / 2, weapon: 'arc', switchT: 0 });
+  w.player.weapons = [...w.player.weapons, 'arc'];
+  w.player.ammo.cell = 60;
+  const two = [75, 79].map((q) => Object.assign(spawnEnemy(w, 'tollbearer', q, 41), { hp: 1000, stunT: 1e9 }));
+  for (let i = 0; i < 90; i++) step(w, idle({ fire: true }));
+  step(w, idle());
+  assert.ok(
+    two.every((e) => 1000 - e.hp >= WEAPONS.arc.charge.damage * WEAPONS.arc.water.mult),
+    two.map((e) => e.hp).join(),
+  );
 });

@@ -95,11 +95,11 @@ test('canonical routes: main and secret complete on every difficulty with every 
     for (const difficulty of ['easy', 'normal', 'hard']) {
       const r = runRoute(map, shippedRoute(name), { seed: 1, difficulty });
       assert.equal(r.result, 'complete', `${name} ${difficulty}: ${r.failure}`);
-      // every enemy of the world is dead; only what came out of a pod in the last ring, on the walk to the ferry, may be left behind (podbell.js)
+      // every enemy of the world is dead; only what came out of a pod in the last seconds, on the walk to the ferry, may be left behind (a ring or a toll: podbell.js)
       const left = r.world.enemies.filter((e) => e.state !== 'dead'),
-        last = r.events.filter((e) => e.type === 'bell_toll').at(-1);
+        last = r.events.filter((e) => e.type === 'pod_burst').at(-1);
       assert.ok(left.every((e) => e.group === 'pods') && left.length <= 4, `${name} ${difficulty}: ${left.map((e) => e.kind)}`);
-      if (left.length) assert.ok(r.world.time - last.tick / 60 < 20, `${name} ${difficulty}: the last ring was just before the end`);
+      if (left.length) assert.ok(r.world.time - last.tick / 60 < 20, `${name} ${difficulty}: the last pod opened just before the end`);
       assert.ok(r.world.player.keys.includes('brass'));
     }
 });

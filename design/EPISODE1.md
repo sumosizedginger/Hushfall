@@ -36,7 +36,7 @@ One long night in Port Marrow. The player begins as a harbour pilot on an empty 
 
 **M08 Bell Tower of St. Orrin — the Cantor; sever the ring.** New: the boss. A spiral ascent (stairs, ledges, rising platforms) to a ringing chamber. The Cantor is shielded while any of its bell nodes stand; it sings expanding tone pulses that cover blocks. Sever the ring, kill the Cantor, the exit gate opens. "The Bell is a machine."
 
-**S01 The Lighthouse Cellar (secret) — quiet cache.** Reached from M04; returns to M05. No fighting: a warm cellar, Warden Calder's notes, a real cache. Rest, and hear where Ines comes from.
+**S01 is another level since 2026-12-25: up a lighthouse with its lamp burning and the bell silent, and down again in the dark (`maps-src/C1E1S01.level.mjs`, its header). What stood here before:** **S01 The Lighthouse Cellar (secret) — quiet cache.** Reached from M04; returns to M05. No fighting: a warm cellar, Warden Calder's notes, a real cache. Rest, and hear where Ines comes from.
 
 ## Per-map acceptance (checked by tools, not by me saying so)
 Loads and validates; every pickup/enemy reachable; canonical route completes on all three difficulties; a passive runner cannot get through; the perfect bot takes damage; main route time is within the target band; the map uses at least its thesis's mechanics; distinct skin mix; headroom valid; no body spawns inside a collider; keys/doors are solvable; par is 2x-8x the bot; secret found only by the secret route.
@@ -54,7 +54,7 @@ The maps above are design intent; this section says what shipped, so a reviewer 
 | M06 Ferry Terminal | a concourse, a pillared quay, a winch cabin, a bow-ramp slab that a winch drops, waves off the ferry, the first Warden-Graft, a watchtower with Bellhands | the ramp is a slab that drops to deck level (a wall while raised), not a sloped gangway |
 | M07 Signal House | a dark level that brightens as fuses are found, three fuses (keys with fuse names) spent by a switch that needs them, scarce ammunition, the first Vael transmission, dormitory closets | none of note |
 | M08 Bell Tower of St. Orrin | a counter-clockwise spiral ascent, a Warden among pillars, a Sexton, a sealed open-air chamber with six bell nodes and the Cantor, cover pillars and 1.5 m platforms | **no rising platforms** (the spiral and the chamber platforms are static); the ring is six nodes on a hexagon rather than nodes on the tower's stair |
-| S01 Lighthouse Cellar | a quiet cache reached from M04, returning to M05 | none of note |
+| S01 Lighthouse Cellar | up the tower in peace, take the key, the lamp goes out, down through whoever the bell woke; the double barrel for the scattergun at the top | the great lamp |
 
 Rules learned while building (all enforced by tests or gates now): a level must not be finishable without its gate (gate-skip probe); one exit per cell; every sector needs something that moves it; balance evidence must hold from the arrival inventory (arrival is floored at the authored loadout) and for a weaker player (aim error, 25% less ammunition on pickups).
 

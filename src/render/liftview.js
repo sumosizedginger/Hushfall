@@ -8,7 +8,7 @@ import { LIFT } from '../engine/lift.js';
 import { mergeStatic } from './merge.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
 
-export const SHELL = Object.freeze({ shut: 1.1, own: 2.35, up: 1.8, over: 0.9, wide: 2.3, ride: 2.3, wake: 1.4, heart: -0.5, rib: 0.3 });
+export const SHELL = Object.freeze({ shut: 1.1, high: 1.75, own: 2.35, up: 1.8, over: 0.9, wide: 2.3, ride: 2.3, wake: 1.4, heart: -0.5, rib: 0.3 });
 const UP = 1.95, // from a pod's hook to its middle
   lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
   basic = (c, more) => new THREE.MeshBasicMaterial({ color: c, fog: false, ...more }),
@@ -104,7 +104,8 @@ export class LiftView {
       size = SHELL.shut + (SHELL.own - SHELL.shut) * wake,
       sway = 0.035 * Math.sin(now * (ride ? 0.9 : 0.7)) + 0.05 * near * Math.sin(now * 31);
     // open, its petals grow out of the head; on the way they hang lower, round you
-    this.shell.position.set(at.x, at.y + (SHELL.up + (SHELL.over - SHELL.up) * ease(clamp(t / 0.5))) * wake, at.z);
+    // (shut, it hangs clear of anybody's head: the owner walked into one and saw nothing but green)
+    this.shell.position.set(at.x, at.y + SHELL.high * (1 - wake) + (SHELL.up + (SHELL.over - SHELL.up) * ease(clamp(t / 0.5))) * wake, at.z);
     this.shell.scale.setScalar(size);
     this.shell.rotation.set(sway, 0.5, sway * 0.7);
     this.own.body.visible = wake === 0;

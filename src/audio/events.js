@@ -226,7 +226,7 @@ export function soundsForEvent(e) {
     case 'sluice_full':
       return [{ id: 'sluice_ready', pos: at(e) }];
     case 'flap':
-      return [{ id: 'flap_bang', pos: at(e), gain: e.open ? 1 : 0.7 }];
+      return [{ id: 'flap_bang', pos: at(e) }];
     case 'swept':
       return e.you ? [{ id: 'swept' }] : [{ id: 'swept', pos: at(e), gain: 0.8 }];
     case 'washed_up':
@@ -531,6 +531,8 @@ export function soundsForEvent(e) {
       return [{ id: 'innocent_toll', delay: 0.5 }]; // and the count of the one who was never an enemy
     case 'pod_stir':
       return [{ id: 'pod_stir', pos: at(e) }, ...(e.look === 'amber' ? [{ id: 'pod_hum', pos: at(e) }] : [])];
+    case 'gull_shot':
+      return [{ id: 'gull_shot', pos: at(e) }]; // (and this one too)
     case 'gull_cry':
       return [{ id: 'gull_cry', pos: at(e), gain: 0.7 }]; // (the view's own word, harbourlife.js)
     case 'ferry_adrift':

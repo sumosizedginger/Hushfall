@@ -180,14 +180,14 @@ test('a crane that turns carries its load along, and it falls where it was cut',
   assert.ok(r.ok, r.detail);
   assert.deepEqual(whereHung(r.world, h), whereHung(w, h));
 });
-test('on every finished level two things can be brought down on somebody who stands under them from the start: a load that swings, a wheel of candles, a net, or a pile of casks', () => {
+test('on every finished level two things (on a secret one, which is one fight, one thing) can be brought down on somebody who is under them from the start: a load, a wheel of candles, a net, a pile of casks, the weight of a clock', () => {
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
-      loads = hungOf(m).filter((h) => h.kind === 'cargo' || h.look === 'wheel'),
+      loads = hungOf(m).filter((h) => h.kind === 'cargo' || ['wheel', 'weight'].includes(h.look)),
       nets = m.market?.nets ?? [];
     // (the casks of level 5 lie at the top of a street with a crowd in it; the rum of level 2 is a third thing, over and above its two)
     const piles = rowsOf(m).filter((r) => r.kind === 'casks' && m.edges);
-    assert.equal(loads.length + nets.length + piles.length, 2, m.id);
+    assert.equal(loads.length + nets.length + piles.length, /S\d\d$/.test(m.id) ? 1 : 2, m.id);
     for (const r of piles)
       assert.ok(
         m.props.some((p) => p.hatch && Object.keys(r.ways).some((d) => inStrip(r, +d, 0, r.ways[d].room, p, 4))),
@@ -205,7 +205,8 @@ test('on every finished level two things can be brought down on somebody who sta
       for (w.tick = 0; w.tick < 60 / TICK; w.tick += 15) {
         const at = whereHung(w, h);
         ground &&= !['wall', 'void'].includes(m.kind(Math.floor(at.x / m.cell), Math.floor(at.z / m.cell)));
-        for (const e of w.enemies) best = Math.min(best, Math.hypot(e.x - at.x, e.z - at.z));
+        // (whoever hangs in a pod below it counts, as for the nets: that is where most of them are)
+        for (const e of [...w.enemies, ...m.props.filter((p) => p.hatch)]) best = Math.min(best, Math.hypot(e.x - at.x, e.z - at.z));
       }
       assert.ok(ground, `${m.id} ${h.key}: never over a wall`);
       assert.ok(best < HUNG.cargo.hit, `${m.id} ${h.key}: ${best.toFixed(1)} m from the nearest`);

@@ -254,6 +254,8 @@ export const SECRET_TELL = {
   glow: 0.3,
   soft: 0.3,
   pool: [1.7, 0.7, 0.5],
+  near: 12, // metres: its light is all there from here on, and gone
+  far: 20, // from here on: a thing you find by coming near, not from across a yard
 };
 /**
  * The LOOK of a place (the outside critique: "the rooms are boxes... a player should know which place they are in with the gun down", "the light is

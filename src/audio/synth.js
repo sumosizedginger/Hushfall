@@ -1599,6 +1599,14 @@ export const SFX = {
     noise(c, out, t + 0.22, { dur: 0.4, a: 0.02, gain: 0.3, type: 'lowpass', f0: 900, f1: 200, off: o.r() });
     return 0.7;
   },
+  // a gull shot down: one cry that breaks off, and the soft thump of it
+  gull_shot(c, out, t, o) {
+    const k = 0.95 + 0.15 * o.r();
+    tone(c, out, t, { type: 'sawtooth', f0: 1500 * k, f1: 620 * k, a: 0.004, d: 0.13, gain: 0.16, lp: 3400, vib: 40 });
+    tone(c, out, t, { type: 'triangle', f0: 2300 * k, f1: 900 * k, a: 0.004, d: 0.1, gain: 0.08 });
+    thump(c, out, t + 0.05, 150, 60, 0.12, 0.35);
+    return 0.5;
+  },
   // a gull put up: three falling cries, each shorter
   gull_cry(c, out, t, o) {
     const k = 0.92 + 0.2 * o.r();

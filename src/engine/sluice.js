@@ -1,7 +1,8 @@
 // THE SLUICE (Fishmarket Rows): the great gutter ends at a gate with the sea behind it. Shoot the red weight and the sea comes down the gutter, all of it, and takes
 // everybody who stands in it out into the harbour. Then the gate fills again for forty seconds (a striped board rises beside it: up means ready), so it is there
 // once in a fight. The question: how many do you let in first?
-// What it takes, the sea leaves in the drain at the mouth: an iron flap opens there while the water runs. It takes the player there too, alive, with a bruise.
+// What it takes, the sea leaves in the drain at the mouth, behind an iron flap no hand can move. The first wave tears it open, and open it stays (it used to shut
+// again after three seconds, and the owner stood before a hole they had seen and could not get into). The water takes the player there too, alive, with a bruise.
 // A map says where: `market.sluice`: { x: [from, to], z: [head, mouth], weight: [x, y, z], flap: [cx, cz] (a secret's panel), out: [x, z] } in metres.
 // Plain data: w.market.sluice = { at: the tick it was opened, n: how many it has taken, you?: the tick it took the player }. The front is a pure function of it.
 import { ENEMIES, TICK } from './defs.js';
@@ -14,7 +15,7 @@ export const SLUICE = Object.freeze({
   speed: 11, // metres a second: nobody outruns it down the gutter
   ahead: 0.7, // metres before the crest that are already lost
   tail: 8, // and behind it: whoever steps in there is taken along as well
-  after: 2.6, // seconds the flap stays open once the crest has passed it
+  after: 2.6, // seconds the water runs on past the mouth
   deep: 1, // metres over the bed of the gutter that it reaches
   r: 0.6, // the weight
   you: 20,
@@ -64,14 +65,9 @@ export function updateSluice(w, by) {
     mouth = (S.flap[1] + 0.5) * C;
   if (w.tick === s.at + Math.round(SLUICE.fill / TICK)) emit(w, 'sluice_full', { x: S.weight[0], y: S.weight[1], z: S.weight[2] });
   if (door) {
-    const runs = z0 !== null && z0 > mouth - 7 && z0 < mouth + SLUICE.speed * SLUICE.after,
-      inIt = Math.abs(w.player.x - (door.cx + 0.5) * C) < C * 0.75 && Math.abs(w.player.z - mouth) < C * 0.75;
-    if (runs && door.target !== 1) {
+    if (z0 !== null && z0 > mouth - 7 && door.target !== 1) {
       door.target = 1;
-      emit(w, 'flap', { x: (door.cx + 0.5) * C, z: mouth, open: true });
-    } else if (!runs && door.target === 1 && !inIt && s.you == null) {
-      door.target = 0;
-      emit(w, 'flap', { x: (door.cx + 0.5) * C, z: mouth, open: false });
+      emit(w, 'flap', { x: (door.cx + 0.5) * C, z: mouth });
     }
   }
   if (z0 !== null)

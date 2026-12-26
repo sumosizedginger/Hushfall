@@ -33,7 +33,7 @@ So: no lessons. One game at a time, this one first, and room to try wild things 
 
 ## What the two levels taught, as a switch
 
-**The whole standard is `design/LEVEL_REQUIREMENTS.md` since 2026-12-24: 42 rows, each with the owner's words behind it and what checks it.** `node tools/dev/level-card.mjs <ID> --all` tells any level how far it is from it.
+**The whole standard is `design/LEVEL_REQUIREMENTS.md` since 2026-12-24: 44 rows, each with the owner's words behind it and what checks it.** `node tools/dev/level-card.mjs <ID> --all` tells any level how far it is from it.
 
 A level says `smash: true` when it is rebuilt to this standard. From then on `FINISHED` in `tests/helpers.js` lists it, and every law asks it: something to bring down in each big fight, nothing that hangs for nobody, nothing that falls by accident, keys with pods of their own, most of them in pods, windows that are holes, no shader made in the middle of a fight, one fair shot, roofs and walls without gaps, light that is up to date. With `FULL_AUDIT=1` also the measure: Normal about one and a half times Easy, Hard about twice.
 

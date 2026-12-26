@@ -172,20 +172,33 @@ test('THE SLUICE takes everybody in the gutter out into the harbour, once, and t
   run(w, SLUICE.fill - 2);
   assert.equal(fullK(w), 1);
 });
-test('it does not kill YOU: it takes you through the flap, which opens for nothing else', () => {
+test('it does not kill YOU: it takes you through the flap, which no hand opens; and what the sea has torn open stays open', () => {
   const w = world(),
     door = w.doors.find((d) => d.secretId === 'wave');
   at(w, 21, 23);
   w.player.yaw = -Math.PI / 2; // facing it
-  run(w, 0.5, [], null, { move: [0, 0], use: true });
+  const tried = run(w, 0.5, [], null, { move: [0, 0], use: true });
+  assert.ok(
+    tried.some((e) => e.type === 'door_remote' && e.sea),
+    'and it says why',
+  );
   assert.equal(door.target, 0, 'a hand does not open it');
   at(w, 20, 8);
   shoot(w, MARKET.sluice.weight);
   const seen = run(w, 5);
   assert.ok(types(seen).includes('washed_up') && types(seen).includes('secret'), types([...new Set(seen)]).join());
   assert.ok(Math.abs(w.player.x - 25) < 0.6 && w.player.hp >= 85 && w.player.hp < 100, `${w.player.x} ${w.player.hp}`);
-  run(w, 3);
-  assert.equal(door.target, 0, 'and it is shut again');
+  run(w, 6);
+  assert.equal(door.target, 1, 'torn open, for good');
+  // whoever let the sea in and was not in it walks in afterwards (the owner, 2026-12-25, could not)
+  const dry = world(),
+    hole = dry.doors.find((d) => d.secretId === 'wave');
+  at(dry, 4, 22.5);
+  shoot(dry, MARKET.sluice.weight);
+  run(dry, 8, [], (w) => (w.enemies = []));
+  at(dry, 21, 23);
+  dry.player.yaw = -Math.PI / 2;
+  assert.ok(hole.target === 1 && types(run(dry, 2, [], null, { move: [0, 1] })).includes('secret'));
 });
 
 test('THE CLOCK: its hand falls with the toll; the little bell brings the toll NOW, and then it is wound for a while', () => {

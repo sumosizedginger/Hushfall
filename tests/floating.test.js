@@ -1,10 +1,12 @@
 // NOTHING FLOATS AND NOTHING FLICKERS (tools/dev/level-laws.mjs, 20). float-hunt.mjs builds a level, joins every piece to what it touches, and looks from every place
 // a player can stand for what hangs on nothing, and for two paints on one spot that fight for it. Each level gets one of each hung up in it first, before the
-// player's eyes: the hunt has to find those two AND NOTHING ELSE. Slow (half a minute a level): FULL_AUDIT=1, or the level's card (tools/dev/level-card.mjs).
+// player's eyes: the hunt has to find those two AND NOTHING ELSE. Every level that is rebuilt is asked, always, each in a process of its own and all at once: when only
+// the long audit asked (FULL_AUDIT), level 5 went to the owner with three things hanging in the air, and nobody had been told that the question was skipped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import * as THREE from 'three';
-import { FINISHED } from './helpers.js';
+import { FINISHED, ROOT } from './helpers.js';
 import { flaws, hunt } from '../tools/dev/float-hunt.mjs';
 
 const mat = (name) => Object.assign(new THREE.MeshLambertMaterial(), { name });
@@ -27,7 +29,7 @@ test('what counts, and what does not: a gap a player can see, not a finger, not 
   assert.deepEqual(flaws({ floating, fights }), ['a hangs 35 cm from anything at 1.0,1.0,1.0', 'b / c flicker at 5,1,1']);
 });
 
-if (process.env.FULL_AUDIT || process.env.LAW_LEVEL)
+if (process.env.LAW_LEVEL)
   for (const id of FINISHED)
     test(`${id}: the box and the sign I hung up are found, and nothing else floats or flickers`, () => {
       const got = flaws(hunt(id, 200, hang)),
@@ -35,3 +37,26 @@ if (process.env.FULL_AUDIT || process.env.LAW_LEVEL)
       assert.ok(mine.some((s) => /hangs/.test(s)) && mine.some((s) => /flicker/.test(s)), 'the hunt sees: ' + mine);
       assert.deepEqual(got.filter((s) => !s.includes('PLANTED')), []); // prettier-ignore
     });
+else {
+  /** this file again, for one level: [did it pass, what it said] */
+  const ask = (id) =>
+    new Promise((done) => {
+      const env = { ...process.env, LAW_LEVEL: id };
+      delete env.NODE_TEST_CONTEXT; // (or the child would report to this run and not to us)
+      const p = spawn(process.execPath, ['tests/floating.test.js'], { cwd: ROOT, env });
+      let said = '';
+      for (const o of [p.stdout, p.stderr]) o.on('data', (d) => (said += d));
+      p.on('close', (code) => done([code === 0 && said.includes(id + ': the box and the sign'), said]));
+    });
+  test('every rebuilt level, all at once', { concurrency: true }, async (t) => {
+    assert.ok(FINISHED.length >= 6, 'the levels are found: ' + FINISHED);
+    await Promise.all(
+      FINISHED.map((id) =>
+        t.test(id, async () => {
+          const [ok, said] = await ask(id);
+          assert.ok(ok, said.slice(0, 3000));
+        }),
+      ),
+    );
+  });
+}

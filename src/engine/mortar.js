@@ -29,12 +29,13 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
     step = 0.25,
     n = Math.ceil(D.maxRange / step);
   let prev = e,
-    what = 'range';
+    what = 'range',
+    over = false;
   for (let i = 1; i <= n; i++) {
     const x = e[0] + f[0] * i * step,
       y = e[1] + f[1] * i * step,
       z = e[2] + f[2] * i * step;
-    const over = overRoofs(w.map, y);
+    over = overRoofs(w.map, { x, y, z }, { x: prev[0], y: prev[1], z: prev[2] }, over);
     if (!over && stopsShot(w, x, y, z)) {
       what = 'wall';
       break;

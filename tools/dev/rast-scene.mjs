@@ -25,6 +25,7 @@ import { Sinking } from '../../src/render/sinking.js';
 import { FallsView } from '../../src/render/fallsview.js';
 import { MarketView } from '../../src/render/marketview.js';
 import { HillView } from '../../src/render/hillview.js';
+import { GreatLamp } from '../../src/render/greatlamp.js';
 import { makeDawn } from '../../src/render/works_hill.js';
 import { WORKS } from '../../src/render/quayworks.js';
 import { updateMarket } from '../../src/engine/market.js';
@@ -164,8 +165,17 @@ const hush = { burst() {}, spray() {} };
 if (map.hill && WORKS[id]?.beacon) {
   const v = new HillView(scene, map, WORKS[id], lvl, { tex, impacts: hush, rnd: () => 0.5 }),
     lit = (flag.lit ?? '').split(',').filter(Boolean);
-  v.update({ tick: 900, sectors: map.sectors.map((s) => ({ h: s.start === 'high' ? s.high : s.low })), hill: { lit: Object.fromEntries(lit.map((i) => [i, 0])), ...(flag.beacon ? { beacon: 0 } : {}) } });
+  v.update({
+    tick: 900,
+    sectors: map.sectors.map((s) => ({ h: s.start === 'high' ? s.high : s.low })),
+    hill: { lit: Object.fromEntries(lit.map((i) => [i, 0])), ...(flag.beacon ? { beacon: 0 } : {}) },
+  });
   for (const l of lvl.lights) if (l.userData.live) l.intensity = l.userData.base;
+}
+// the lighthouse's lamp: --turn=<radians> how far round it is, --dark=1 after it has gone out
+if (WORKS[id]?.great) {
+  const v = new GreatLamp(scene, lvl, map, WORKS[id].great);
+  v.update(flag.dark ? { bell: { taken: true } } : {}, +(flag.turn ?? 0.6) / 0.35);
 }
 if (WORKS[id]?.dawn) {
   const d = makeDawn(WORKS[id].dawn);
@@ -183,7 +193,11 @@ if (map.market) {
   for (const g of (flag.gear ?? '').split(';').filter(Boolean)) {
     const [what, which] = g.split(':');
     if (what === 'weight') openSluice(w);
-    else if (what === 'net') cutNet(w, M.nets.find((n) => n.id === which));
+    else if (what === 'net')
+      cutNet(
+        w,
+        M.nets.find((n) => n.id === which),
+      );
     else if (what === 'side') hurtSide(w, { gear: 'side', i: +which }, 99, true);
     else hurtLot(w, { part: what, c: +which }, () => {});
   }
@@ -438,7 +452,7 @@ scene.traverse((o) => {
       const c = new THREE.Mesh(o.geometry, o.instanceColor ? o.material.clone() : o.material);
       o.getMatrixAt(i, c.matrixWorld);
       if (o.instanceColor) o.getColorAt(i, c.material.color);
-      solids.push(c);
+      (c.material.transparent ? clears : solids).push(c);
     }
     return;
   }

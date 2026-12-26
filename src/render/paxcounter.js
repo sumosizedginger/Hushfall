@@ -10,8 +10,8 @@ import { lam } from './models.js';
 /** where one hangs: the wall's face in cells, the way off it, the height, what it reads, and the trigger that turns it on by one */
 export const COUNTERS = Object.freeze({
   C1E1M01: { at: [40.5, 28], n: [0, -1], y: 1.62, reads: 212, by: 'counted' },
-  // and by the scales of the fish market: this time you see who turns it
-  C1E1M03: { at: [53, 24.72], n: [-1, 0], y: 2.1, reads: 212, by: 'weighed' },
+  // and by the scales of the fish market: this time you see who turns it. The same number, and what it counts is lots
+  C1E1M03: { at: [53, 24.72], n: [-1, 0], y: 2.1, reads: 212, by: 'weighed', word: 'LOTS' },
   C2M23: { at: [60.5, 30], n: [0, -1], y: 1.62, reads: 213 },
 });
 const WHEEL = 0.215,
@@ -112,7 +112,7 @@ export function hangCounter(map, decor = null) {
   v.group.rotation.y = Math.atan2(-C.n[0], -C.n[1]);
   v.group.scale.setScalar(1.3);
   v.group.updateMatrixWorld(true);
-  const box = counterCase('PASSENGERS'),
+  const box = counterCase(C.word ?? 'PASSENGERS'),
     still = new THREE.Group();
   box.position.copy(v.group.position);
   box.rotation.copy(v.group.rotation);

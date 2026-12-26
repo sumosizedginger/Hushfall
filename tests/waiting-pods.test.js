@@ -7,6 +7,7 @@ import { createWorld, step } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { mapPods } from '../src/engine/pods.js';
 import { nearPods, ringBell, shootPod } from '../src/engine/podbell.js';
+import { pullPlug } from '../src/engine/plug.js';
 
 const map = loadMapFile('maps/C1E1M02.json'),
   idle = { move: [0, 0], yaw: 0, pitch: 0 },
@@ -70,6 +71,37 @@ test('those of the last hall hang on one line: shoot one and the next ones shake
   assert.ok(n >= 2 && n <= 4, `${n}`);
   run(w, 6);
   assert.equal(opened(w, mine), n);
+});
+// "The ending can be run past" (AGY, 2026-12-25): the whole crowd of a key came to where the key had lain, and nobody was at the door
+test('whoever guards a door sleeps through the ring of its key, under water or not, and opens when the player brings the key there', () => {
+  const m = loadMapFile('maps/C1E1M04.json'),
+    guards = mapPods(m).filter((q) => q.guards),
+    others = mapPods(m).filter((q) => q.waits === 'iron' && !q.guards),
+    gate = [...m.doors.values()].find((d) => d.key === 'iron' && d.cx === 73);
+  assert.ok(guards.length >= 4 && others.length >= 6);
+  for (const drained of [false, true]) {
+    const w = createWorld(m, { seed: 4, difficulty: 'easy' });
+    w.enemies.length = 0;
+    w.player.hp = 1e6;
+    if (drained) pullPlug(w);
+    run(w, 20);
+    take(w, 'key_iron');
+    run(w, 30);
+    assert.equal(opened(w, others), others.length, 'the ones that wait for it come');
+    assert.equal(opened(w, guards), 0, 'the guards do not');
+    if (!drained) pullPlug(w);
+    w.enemies.length = 0;
+    run(w, 20);
+    Object.assign(w.player, { x: 123, z: 41, y: 0 });
+    run(w, 1);
+    assert.equal(opened(w, guards), 0, 'first they shake');
+    run(w, 6);
+    assert.equal(opened(w, guards), 2, 'then the two at the foot of the steps');
+    Object.assign(w.player, { x: 131, z: 41, y: 0 });
+    run(w, 6);
+    assert.equal(opened(w, guards), guards.length, 'and as she goes on, the two in the bay: between her and the door');
+    assert.ok(w.enemies.every((e) => e.x < gate.cx * m.cell));
+  }
 });
 test('the hall can be left: its shutter asks for the key, and the key is there', () => {
   const door = [...map.doors.values()].find((d) => d.key === 'bell');

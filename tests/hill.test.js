@@ -1,5 +1,5 @@
 // THE HILL (level 5): lamps that a flare lights (src/engine/hill.js), the pod that carries you (lift.js), casks that roll down a street (topple.js), and walls that stay
-// walls however high up they stand (bells.js `sky`).
+// walls however high up they stand (bells.js `hill`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Level } from '../tools/mapkit/builder.mjs';
@@ -246,9 +246,9 @@ test('casks let go at the top of a street take whoever stands in it, at the top 
   assert.deepEqual(men.map((e) => e.state), ['dead', 'dead', 'dead', 'dead']); // prettier-ignore
 });
 
-test('ten metres up a wall still stops a flare, on a map that says how high its sky is', () => {
-  const past = (sky) => {
-    const w = world(made({ targets: [{ id: 'bell', at: [38, 60], y: 20, r: 2, ...(sky ? { sky } : {}) }] }));
+test('ten metres up a wall still stops a flare, on a map that says it is a hill', () => {
+  const past = (hill) => {
+    const w = world(made({ targets: [{ id: 'bell', at: [38, 60], y: 20, r: 2, ...(hill ? { hill } : {}) }] }));
     Object.assign(w.player, { x: 5, z: 26, y: 10 });
     flare(w, [9, 11.5, 7], [15, 11.5, 7], 20);
     let far = 0;
@@ -258,6 +258,6 @@ test('ten metres up a wall still stops a flare, on a map that says how high its 
     });
     return far;
   };
-  assert.ok(past(40) < 12.3, 'a wall is a wall');
-  assert.ok(past(0) > 14, 'and without `sky` it is what it was: over the roofs');
+  assert.ok(past(true) < 12.3, 'a wall is a wall');
+  assert.ok(past(false) > 14, 'and without `hill` it is what it was: over the roofs');
 });

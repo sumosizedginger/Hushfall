@@ -17,6 +17,7 @@ export const CAPTIONS = {
   enemy_call: T((e) => `${name(e.kind)} rings for help`, { where: true }),
   pod_stir: T('A pod is moving', { danger: true, where: true }),
   gull_cry: T('Gulls take off', { where: true }),
+  gull_shot: T('A gull comes down', { where: true }),
   ferry_adrift: T('The mooring lines part: the ferry is adrift', { danger: true }),
   freight_up: T('A pod shuts round you', { danger: true }),
   line_freed: T('A pod of the line splits: somebody is loose', { where: true }),
@@ -42,7 +43,7 @@ export const CAPTIONS = {
   spike_strike: T('Spikes strike', { where: true }),
   bell_toll: T((e) => (e.pods ? 'The great bell rings: pods stir' : 'The great bell rings'), { danger: true }),
   bell_clank: T('Your shot clanks off the great bell'),
-  bell_beat: T((e) => (e.n <= 3 ? 'The bell tolls far off: pods glow, and are weak while they do' : null)), // (three times, then the player knows)
+  bell_beat: T((e) => (e.n <= 3 ? 'The bell tolls far off: the pods glow, and the nearest one shakes' : null)), // (three times, then the player knows)
   kept_rise: T('Your own body steps out of a pod', { danger: true, where: true }),
   lamp_lit: T('A street lamp catches fire. Far off, a window lights'),
   beacon_lit: T('The beacon burns'),

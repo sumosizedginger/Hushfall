@@ -1,4 +1,4 @@
-// PT-083 L0: every main map meets the floors or carries a written reason. The floors that need a route replayed (the first fight, the longest quiet walk) run only under FULL_AUDIT (the whole sweep takes minutes);
+// PT-083 L0: every main map meets the floors or carries a written reason. The floors that need a route replayed (the first fight, the longest quiet walk) are asked of every rebuilt level, and of the old ones only under FULL_AUDIT (the whole sweep takes minutes);
 // the rest are read from the maps every time. A reason is a sentence, and a reason may not be kept for a floor the map now meets.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { auditAll, routeStats } from '../tools/dev/director-audit.mjs';
 import { failing, readFloorDoc, FLOORS } from '../tools/dev/floors.mjs';
-import { ROOT } from './helpers.js';
+import { FINISHED, ROOT } from './helpers.js';
 
 const rows = auditAll().filter((r) => /M/.test(r.id.slice(2))),
   doc = readFloorDoc(),
@@ -31,10 +31,10 @@ test('every excuse names a floor and gives a reason in words', () => {
   }
 });
 
-test(`every main map meets the floors or has a written reason${full ? '' : ' (the floors read from the map; FULL_AUDIT replays the routes)'}`, () => {
+test(`every main map meets the floors or has a written reason${full ? '' : ' (FULL_AUDIT replays the routes of the old levels as well)'}`, () => {
   const bad = [];
   for (const r of rows) {
-    const f = failing(r, full ? routeStats(r.id) : null, mapOf(r.id), doc);
+    const f = failing(r, full || FINISHED.includes(r.id) ? routeStats(r.id) : null, mapOf(r.id), doc);
     if (Object.keys(f).length) bad.push(`${r.id}: ${Object.values(f).join('; ')}`);
   }
   assert.deepEqual(bad, []);

@@ -9,12 +9,12 @@ import { analyseReach } from '../src/engine/reach.js';
 import { MOD_ORDER, PICKUPS } from '../src/engine/defs.js';
 
 const MODS_AT = {
-  mod_spinup: 'C1E3M06',
-  mod_longchain: 'C1E4M05',
-  mod_doublebarrel: 'C2M01',
-  mod_barbed: 'C2M09',
-  mod_phosphor: 'C2M13',
-  mod_airburst: 'C2M21',
+  mod_spinup: ['C1E3M06'],
+  mod_longchain: ['C1E4M05'],
+  mod_doublebarrel: ['C1E1S01', 'C2M01'], // at the top of the lighthouse; and on the road much later, for whoever never found the way in
+  mod_barbed: ['C2M09'],
+  mod_phosphor: ['C2M13'],
+  mod_airburst: ['C2M21'],
 };
 const LOADS_AT = {
   C1E2M04: ['ld_slag_scattergun', 'ld_slag_rivet'],
@@ -27,7 +27,7 @@ const kindsOn = (id) =>
     .entities.filter((e) => e.type === 'pickup')
     .map((e) => e.kind);
 
-test('every mod lies on exactly one map, once, and no other map has one', () => {
+test('every mod lies on the maps named here, once on each, and no other map has one', () => {
   assert.deepEqual(Object.keys(MODS_AT).sort(), MOD_ORDER.map((m) => 'mod_' + m).sort());
   const all = fs
     .readdirSync(path.join(ROOT, 'maps'))
@@ -38,14 +38,15 @@ test('every mod lies on exactly one map, once, and no other map has one', () => 
     assert.deepEqual(
       mods,
       Object.entries(MODS_AT)
-        .filter(([, m]) => m === id)
+        .filter(([, m]) => m.includes(id))
         .map(([k]) => k),
       `${id}: its mods`,
     );
   }
 });
 test("a mod is off the road: its cell is not in the traffic of any route of its map (the lane file, in the map source's frame; none of these maps is squeezed)", () => {
-  for (const [kind, id] of Object.entries(MODS_AT)) {
+  for (const [kind, id] of Object.entries(MODS_AT).flatMap(([k, ids]) => ids.map((q) => [k, q]))) {
+    if (shippedSrc(id).smash) continue; // a rebuilt level puts its reward where its own drawing wants it (the lighthouse: at the top, on the way to the key)
     const e = shippedSrc(id).entities.find((q) => q.type === 'pickup' && q.kind === kind),
       lane = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'maps-src/lanes', id + '.json'), 'utf8')));
     assert.ok(e, kind);
@@ -57,7 +58,7 @@ test('the load caches are where the plan puts them, and every pickup on these ma
     const have = kindsOn(id).filter((k) => PICKUPS[k]?.type === 'load');
     assert.deepEqual(have.sort(), [...kinds].sort(), `${id}: its loads`);
   }
-  for (const id of [...Object.values(MODS_AT), ...Object.keys(LOADS_AT)]) {
+  for (const id of [...Object.values(MODS_AT).flat(), ...Object.keys(LOADS_AT)]) {
     const r = analyseReach(shippedMap(id));
     assert.deepEqual(r.unreachable, [], `${id}: nothing unreachable`);
   }

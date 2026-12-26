@@ -202,6 +202,7 @@ export class MapData {
     // the water level of the whole map on a clock (tide.js)
     this.tide = src.tide ? { levels: src.tide.levels.map((q) => [q[0], q[1]]), loop: src.tide.loop ?? null, rect: src.tide.rect ?? null } : null;
     if (src.tide?.plug) this.tide.plug = src.tide.plug;
+    if (src.tide?.keep) this.tide.keep = src.tide.keep;
     // regions of vacuum while their seal doors are open (airlock.js)
     this.vacuum = (src.vacuum || []).map((v) => ({ rect: v.rect, seals: v.seals, and: v.and ?? [] }));
     this.pulses = (src.pulses || []).map((p) => ({

@@ -4,7 +4,7 @@
 // A weak machine (the quality governor) gets the mirror at a quarter of the size, or none. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
-import { waterNow } from '../engine/tide.js';
+import { keptAt, waterNow } from '../engine/tide.js';
 import { drainTime } from '../engine/plug.js';
 import { sameWater, shockReach } from '../engine/weapons.js';
 
@@ -121,9 +121,8 @@ void main() {
 }`;
 
 /** the squares it lies on, as one sheet: finer in the round of the plug, where it turns */
-function sheet(map, high, plug) {
+function sheet(map, high, plug, R = map.tide.rect ?? [0, 0, map.w - 1, map.h - 1]) {
   const S = map.cell,
-    R = map.tide.rect ?? [0, 0, map.w - 1, map.h - 1],
     pos = [],
     deep = [];
   for (let z = R[1]; z <= R[3]; z++)
@@ -181,6 +180,18 @@ export class BlackWater {
     this.sea.userData.dressing = true;
     this.group = new THREE.Group();
     this.group.add(this.sea);
+    // the hollows that keep theirs (tide.js `keep`): the same water, each with a mirror of its own, seen once the sea has gone down past them
+    this.kept = (map.tide.keep ?? []).map(({ rect, y }) => {
+      const u = { ...this.uniforms, uMirror: { value: new THREE.Matrix4() }, uHas: { value: 0 }, uWhirl: { value: V4(0, 0, 0, 0) } },
+        m = new THREE.Mesh(sheet(map, y, plug, rect), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, transparent: true }));
+      m.material.name = 'blackwater';
+      m.position.y = y;
+      m.renderOrder = 2;
+      m.visible = false;
+      m.userData.dressing = true;
+      this.group.add(m);
+      return { m, u, y, x: ((rect[0] + rect[2] + 1) / 2) * map.cell, z: ((rect[1] + rect[3] + 1) / 2) * map.cell };
+    });
     this.cam = new THREE.PerspectiveCamera();
     this.cam.matrixAutoUpdate = false;
     this.nth = 0;
@@ -202,10 +213,14 @@ export class BlackWater {
     this.uniforms.uShock.value.set(x, z, 0, 1);
     return cells;
   }
+  /** how high it stands at a place */
+  at(x, z) {
+    return Math.max(this.level, keptAt(this.map, Math.floor(x / this.map.cell), Math.floor(z / this.map.cell))?.y ?? -Infinity);
+  }
   isWet(x, z) {
     const c = [Math.floor(x / this.map.cell), Math.floor(z / this.map.cell)],
       k = this.map.kind(...c);
-    return (k === 'floor' || k === 'outdoor') && this.map.floor(...c) < this.level - 0.03 && this.inside(...c);
+    return (k === 'floor' || k === 'outdoor') && this.map.floor(...c) < this.at(x, z) - 0.03 && this.inside(...c);
   }
   inside(x, z) {
     const R = this.map.tide.rect;
@@ -216,6 +231,7 @@ export class BlackWater {
     const U = this.uniforms,
       L = (this.level = waterNow(w));
     this.sea.position.y = L;
+    for (const k of this.kept) k.m.visible = L < k.y - 0.01;
     U.uTime.value = time;
     for (const R of U.uRing.value) if (R.w > 0 && (R.z += dt) > 3) R.w = 0;
     const s = U.uShock.value;
@@ -223,7 +239,7 @@ export class BlackWater {
     if (calm) s.w = Math.min(s.w, 0.45);
     // whoever wades leaves rings
     for (const o of [w.player, ...w.enemies]) {
-      if (o.state === 'dead' || (o.y ?? 0) > L + 0.05 || !this.isWet(o.x, o.z)) continue;
+      if (o.state === 'dead' || (o.y ?? 0) > this.at(o.x, o.z) + 0.05 || !this.isWet(o.x, o.z)) continue;
       const id = o === w.player ? 'you' : o.id,
         was = this.last.get(id);
       if (was && Math.hypot(o.x - was[0], o.z - was[1]) < WATER.step) continue;
@@ -247,14 +263,20 @@ export class BlackWater {
   }
   /** draw the room as the water sees it. `size` = [w, h] of the picture, null for no mirror */
   reflect(renderer, scene, cam, size, fog) {
-    const U = this.uniforms;
+    const all = this.uniforms;
     if (fog) {
-      U.uFog.value.copy(fog.color);
-      U.uFogK.value = fog.density ?? 0.012;
+      all.uFog.value.copy(fog.color);
+      all.uFogK.value = fog.density ?? 0.012;
     }
-    U.uHas.value = 0;
+    all.uHas.value = 0;
+    for (const k of this.kept) k.u.uHas.value = 0;
     if (!size) return false;
-    const L = this.sea.position.y,
+    // one mirror a picture: of the hollow, when that is the water you stand nearest to
+    const p = cam.position,
+      far = (x, z) => Math.hypot(p.x - x, p.z - z),
+      own = this.kept.find((k) => k.m.visible && p.y > k.y + 0.05 && far(k.x, k.z) < far(...this.plug)),
+      U = own?.u ?? all,
+      L = own?.y ?? this.sea.position.y,
       C = this.cam;
     if (cam.position.y <= L + 0.05) return false;
     if (!this.rt) this.rt = new THREE.WebGLRenderTarget(size[0], size[1], { type: THREE.HalfFloatType, depthBuffer: true });
@@ -294,13 +316,17 @@ export class BlackWater {
     renderer.setRenderTarget(target);
     renderer.shadowMap.autoUpdate = auto;
     this.group.visible = was;
-    U.uRoom.value = this.rt.texture;
+    all.uRoom.value = this.rt.texture;
     U.uHas.value = 1;
     return true;
   }
   dispose() {
     this.sea.geometry.dispose();
     this.mat.dispose();
+    for (const { m } of this.kept) {
+      m.geometry.dispose();
+      m.material.dispose();
+    }
     this.wet.dispose();
     this.rt?.dispose();
   }

@@ -294,15 +294,15 @@ export class PlugView {
       const run = this.water.shock(w, e);
       if (run) {
         this.drift.spark(run, ...e.wet[0]);
-        for (const [x, z] of e.wet) this.impacts.burst('spark', x, this.water.level + 0.1, z, 7);
+        for (const [x, z] of e.wet) this.impacts.burst('spark', x, this.water.at(x, z) + 0.1, z, 7);
         return true;
       }
     } else if (e.type === 'explode') {
       this.drift.blow(e.x, e.y, e.z, e.r ?? 3.4);
-      if (this.water.isWet(e.x, e.z) && e.y < this.water.level + 1.6) this.water.ring(e.x, e.z, 2.2);
+      if (this.water.isWet(e.x, e.z) && e.y < this.water.at(e.x, e.z) + 1.6) this.water.ring(e.x, e.z, 2.2);
     } else if (e.type === 'impact') {
       this.drift.blow(e.x, e.y, e.z, 0.24);
-      if (Math.abs(e.y - this.water.level) < 0.3 && this.water.isWet(e.x, e.z)) this.water.ring(e.x, e.z, 0.7);
+      if (Math.abs(e.y - this.water.at(e.x, e.z)) < 0.3 && this.water.isWet(e.x, e.z)) this.water.ring(e.x, e.z, 0.7);
     } else if (e.type === 'plug_pull') {
       this.impacts.burst('metal', e.x, e.y, e.z - 0.2, 10);
       this.water.ring(this.Q.end[0], this.Q.end[2], 2.4);
