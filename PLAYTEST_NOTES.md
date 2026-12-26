@@ -10,7 +10,7 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 On the first drawing of the new secrets: "Lol, modern players need a true tease Claude, I would never get that". Read as: a bare peg, a string of bubbles or half a second beside a moving cage is not a tease.
 Their own runs say the same: 42 of 50 secrets found in 25 finished runs, and the first plays of the rebuilt levels 3, 4 and 5 found five of six.
-REDRAWN, NOT BUILT: `design/SECRETS_1_TO_5.md`. Show the prize, hide the way in; the results page teases what was missed.
+REDRAWN; levels 1 and 2 BUILT the same night at their word ("yes, build the secrets, start with levels 1 and 2 get them where your ego is satisfied"), PT-121, FIXED-IN-CODE (awaiting the owner): `design/SECRETS_1_TO_5.md`. Show the prize, hide the way in; the results page teases what was missed.
 Then: "Check everything and make sure it's something I would notice". Measured on the levels (`tools/dev/notice.mjs`) and read out of their F9 saves: nine of the twelve new or changed ones had to move or change again. The secret they missed on level 3 WAS the wave: they stood at its flap ("No way to open this door?"), so they saw it and could not tell how it works. What they do unasked: shoot every hanging load, cut the rum casks, try a flare on a wall. What they never did on that play: light a street lamp, pick up the boat hook, find the ledge on level 5.
 
 ## Standing rules learned from these reports

@@ -120,6 +120,7 @@ export const CAPTIONS = {
   door_cycling: T('The lock is cycling'),
   door_listen: T('The door is listening: stay quiet', { where: true }),
   door_remote: T('Something opens somewhere'),
+  form: T((e) => (e.have < e.of ? `A stamp thumps: form ${e.have} of ${e.of}` : 'A stamp thumps. Far off, a heavy bolt draws back')),
   door_open: T((e) => (e.breath ? 'A breathing gate opens' : 'A door opens'), { where: true }),
   door_close: T((e) => (e.breath ? 'A breathing gate shuts' : 'A door shuts'), { where: true }),
   exit_unlock: T('The exit is open'),

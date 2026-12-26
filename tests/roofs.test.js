@@ -5,6 +5,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import * as THREE from 'three';
 import { holes, skyFrom } from '../tools/dev/hole-hunt.mjs';
 import { buildWorks, gable, WORKS } from '../src/render/quayworks.js';
+import { hutAt } from '../src/engine/huts.js';
 import { FINISHED } from './helpers.js';
 
 // a level that is all under the town has no outside to look at it from: there the question is whether any ceiling is missing over your head
@@ -26,7 +27,7 @@ for (const id of FINISHED.filter((q) => !WORKS[q].under))
       bare = [];
     for (let z = 0; z < map.h; z++)
       for (let x = 0; x < map.w; x++) {
-        if (!['floor', 'door', 'secret'].includes(map.kind(x, z))) continue;
+        if (!['floor', 'door', 'secret'].includes(map.kind(x, z)) || hutAt(map, x, z)) continue; // (a hut has its own: tests/hut-look.test.js)
         const px = (x + 0.5) * map.cell,
           pz = (z + 0.5) * map.cell;
         if (!roofs.some((R) => !R.open && px > R.box[0] && px < R.box[2] && pz > R.box[1] && pz < R.box[3] && R.y + 1e-6 >= map.ceilingAt(x, z)))

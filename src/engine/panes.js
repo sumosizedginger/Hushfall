@@ -6,6 +6,7 @@
 // cut away on the room's side, as the walls of forts are: at the outer face the hole is a hand deep and holds the glass, and from there it opens to the sides, up
 // and a little down, into the wall cells beside it. `gapAt` is the one place that knows that shape: shots and eyes ask it, and levelmesh.js draws it.
 import { cellSolid } from './simcore.js';
+import { hutAt, hutStops } from './huts.js';
 
 export const LIP = 0.26; // metres from the wall's outer face to the glass; the rest of the wall is cut away
 /** what is cut: the frame's width round the glass, how far to each side at the room's face (`shut` = the next cell has a window or no free face), down, up, under the ceiling */
@@ -60,7 +61,7 @@ export function baysOf(map) {
       n = q.n,
       t = [-n[1], n[0]],
       floor = map.floor(cx + n[0], cz + n[1]),
-      roof = map.kind(cx + n[0], cz + n[1]) === 'floor' ? map.ceilingAt(cx + n[0], cz + n[1]) : Infinity,
+      roof = map.kind(cx + n[0], cz + n[1]) === 'floor' || hutAt(map, cx, cz) ? map.ceilingAt(cx + n[0], cz + n[1]) : Infinity,
       cells = [cz * map.w + cx],
       side = [-1, 1].map((s) => {
         const [x, z] = [cx + t[0] * s, cz + t[1] * s],
@@ -86,8 +87,11 @@ export function baysOf(map) {
   }
   return at;
 }
-/** does a wall stop a shot at (x, y, z) */
-export const stopsShot = (w, x, y, z) => cellSolid(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell)) && !inPane(w.map, x, y, z);
+/** does a wall stop a shot at (x, y, z) (or the roof of a hut) */
+export function stopsShot(w, x, y, z) {
+  const solid = cellSolid(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell));
+  return ((w.map.huts && hutStops(w, x, y, z, solid)) ?? solid) && !inPane(w.map, x, y, z);
+}
 
 export const panesOf = (src) => (src.windows?.length ? new Map(src.windows.map((q) => [q.at[1] * src.grid[0].length + q.at[0], q])) : null);
 

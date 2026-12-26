@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M02",
- "version": 10,
+ "version": 11,
  "name": "Customs Hall",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -34,17 +34,17 @@
   "#######################WcccccccccWcccccccccccccWCgggggggggggCggI",
   "#######################WcccccccccWcccccccccccccWCgggggggggggCIII",
   "#######################WcccccccccccccWcccccccccWCgggggggggggC###",
-  "#######################ccccccccccccccWcccccccccWCCCCCCCCCCCCC###",
-  "#######################ccccccccccWcccWcccccccccPP###############",
-  "#######################ccccccccccWcccWcccccccccfPP##############",
-  "#######################WcccccccccWcccWcccccccccffP##############",
+  "#######################ccccccccccccccWcccccccccWCCCCCCSCCCCCC###",
+  "#######################ccccccccccWcccWcccccccccPP###IgggI#######",
+  "#######################ccccccccccWcccWcccccccccfPP##IgggI#######",
+  "#######################WcccccccccWcccWcccccccccffP##IIIII#######",
   "###WWWWWWWWWWWW########WcccccccccWcccWcccccccccPfPP#############",
   "###WWtttttttttW########WWWWWWWWWWWWcWWWWWWWWWWWPffP#############",
-  "###WtfffffffftW#######PPPPPfffPPPPWDWPPPPfffPPPPPDP#############",
-  "###tffffffffftW#######PfffftttffffffffffftttffffffP#############",
-  "###tffffffffftW#######PfttttttttttttttttttttttttfPP#############",
-  "###tffffffffftW#WWWWWWPftttttttttttttttttttttttttf##tt##########",
-  "###WtfffffffftW#WfffffPfttttttttttttttttttttttttttfStt##########",
+  "~~#WtfffffffftW#######PPPPPfffPPPPWDWPPPPfffPPPPPDP#############",
+  "~s#tffffffffftW#######PfffftttffffffffffftttffffffP#############",
+  "~sStffffffffftW#######PfttttttttttttttttttttttttfPP#############",
+  "~s#tffffffffftW#WWWWWWPftttttttttttttttttttttttttf##tt##########",
+  "~~#WtfffffffftW#WfffffPfttttttttttttttttttttttttttfStt##########",
   "###WtfffffffftW#WfffffPfttttttttttttttttttttttttff##tt##########",
   "###WttttftttttW#WfffffPftttttttttttttttttttttttfP###############",
   "###WWWWWtWWWWWW#WfffffPftttttttttttttttttttttttfP###############",
@@ -60,9 +60,11 @@
   "~~:ssssssssssss:PffftfPfttttttttttttttttttttttttff##############",
   "~~C:sssssssssss:PPPPffPftttttttttttttttttttttttfP###############",
   "#CCC:sss::sss:::C##PPfPftfffffffffffffffffffffffP###############",
-  "#CCCC:s:CC:s:CCCC###PfPPDPPPPPPPPPPPPPPPPPPPPPPPP###############",
-  "#####:::##:::#######PffffP######################################",
-  "####################PPPPPP######################################"
+  "#CCCC:s:CC:s:CCCC###PfPPDPPPPPPPPPPPSPPPPPPPPPPPP###############",
+  "#####:::##:::#######PffffP########W...W#########################",
+  "####################PPPPPP########W...W#########################",
+  "##################################WWWWW#########################",
+  "################################################################"
  ],
  "heights": [
   "................................................................",
@@ -88,16 +90,16 @@
   "........................76666666666666666666666..66.............",
   "........................66666666666666666666666..66.............",
   "........................66666666666666666666666..6654321........",
-  ".......................666666666666666666666666.................",
-  ".......................666666666666666666666666.................",
-  ".......................6666666666666666666666666................",
+  ".......................666666666666666666666666.......2.........",
+  ".......................666666666666666666666666......222........",
+  ".......................6666666666666666666666666.....222........",
   "........................6666666666666666666666666...............",
   "........................66666666666666666666666.6...............",
   ".....222222222.....................6............66..............",
   "....2222222222.............666.....6.....666.....6..............",
-  "...22222222222.........666666666666666666666666666..............",
-  "...22222222222.........66666666666666666666666666...............",
-  "...22222222222.........6666666666666666666666666................",
+  ".2.22222222222.........666666666666666666666666666..............",
+  ".2222222222222.........66666666666666666666666666...............",
+  ".2.22222222222.........6666666666666666666666666................",
   "....2222222222..........123456...........654321.................",
   "....2222222222..........123456...........654321.................",
   "....2222222222..................................................",
@@ -111,6 +113,8 @@
   "........44......................................................",
   "........42......................................................",
   "........2.......................................................",
+  "................................................................",
+  "................................................................",
   "................................................................",
   "................................................................",
   "................................................................",
@@ -170,6 +174,8 @@
   ".......................iiiiiiiiiiiiiiiiiiiiiiiii................",
   "................................................................",
   "................................................................",
+  "................................................................",
+  "................................................................",
   "................................................................"
  ],
  "doors": [
@@ -209,7 +215,8 @@
    "cells": [
     [19, 38],
     [19, 37]
-   ]
+   ],
+   "tease": "Nobody has collected the lost property."
   },
   {
    "id": "seized-goods",
@@ -218,7 +225,43 @@
     [52, 33],
     [53, 33]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "Customs bricked something up."
+  },
+  {
+   "id": "excise-quay",
+   "panel": [2, 31],
+   "cells": [
+    [1, 31],
+    [1, 30],
+    [1, 32]
+   ],
+   "open": "shoot",
+   "by": "casks",
+   "look": "window",
+   "tease": "The excise man left his vest outside."
+  },
+  {
+   "id": "dead-letters",
+   "panel": [36, 49],
+   "cells": [
+    [36, 50],
+    [36, 51]
+   ],
+   "open": "switch",
+   "look": "grille",
+   "tease": "The dead letters are still waiting."
+  },
+  {
+   "id": "seven-forms",
+   "panel": [54, 23],
+   "cells": [
+    [54, 24],
+    [54, 25]
+   ],
+   "open": "switch",
+   "look": "forms",
+   "tease": "The steel door is still short of forms."
   }
  ],
  "triggers": [
@@ -296,6 +339,23 @@
    "do": [
     {
      "sound": "counter_click"
+    }
+   ]
+  },
+  {
+   "id": "all-seven",
+   "when": [
+    "msg:bond",
+    "msg:heavy",
+    "msg:notice",
+    "msg:gallery",
+    "msg:stacks",
+    "msg:ironkey",
+    "msg:arrival"
+   ],
+   "do": [
+    {
+     "open": [54, 23]
     }
    ]
   },
@@ -786,14 +846,14 @@
    "type": "prop",
    "kind": "table",
    "at": [7, 32],
-   "yaw": 3.141592653589793
+   "yaw": 1.5707963267948966
   },
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [9, 31],
+   "at": [4, 32],
    "job": "count",
-   "facing": -0.432
+   "facing": -1.89
   },
   {
    "type": "prop",
@@ -1315,7 +1375,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [6, 31],
+   "at": [10, 31],
    "hatch": "gaunt",
    "n": 2
   },
@@ -1833,6 +1893,90 @@
    "hatch": "tollbearer"
   },
   {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [1, 31],
+   "hung": 1.02
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_rivet",
+   "at": [1, 30]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_shell",
+   "at": [35, 50]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_shell",
+   "at": [37, 50]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_shell",
+   "at": [37, 51]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [35, 51]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [36, 51]
+  },
+  {
+   "type": "switch",
+   "id": "letters-lever",
+   "at": [24, 20],
+   "wall": "west",
+   "once": true,
+   "do": [
+    {
+     "open": [36, 49]
+    },
+    {
+     "sound": "shutter_up"
+    },
+    {
+     "message": "letters-up"
+    }
+   ]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [53, 25]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [55, 25]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_rivet",
+   "at": [53, 24]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_rivet",
+   "at": [55, 24]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_shell",
+   "at": [54, 25]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [54, 25]
+  },
+  {
    "type": "enemy",
    "kind": "tollbearer",
    "at": [28, 33],
@@ -1863,7 +2007,8 @@
   {
    "kind": "ferry",
    "at": [1.35, 43.5],
-   "yaw": -1.5707963267948966
+   "yaw": -1.5707963267948966,
+   "clear": [-30, -20.5]
   },
   {
    "kind": "crane",
@@ -1934,7 +2079,7 @@
    "at": [8, 33],
    "radius": 3,
    "speaker": "BOND STORE LOG",
-   "text": "Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear."
+   "text": "Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. Two ropes hold the rum. Cut either and all of it rolls: stand clear."
   },
   {
    "id": "heavy",
@@ -1982,8 +2127,8 @@
    "id": "dispatch",
    "at": [50, 17],
    "radius": 2.2,
-   "speaker": "DISPATCH BOOK",
-   "text": "Outward, by the evening line: ten, checked and hung. To release, take the key. Mind the bell."
+   "speaker": "INES",
+   "text": "Ten of them, checked and hung for the evening line. The key of the shutter is in the middle. Of course it is."
   },
   {
    "id": "stacks",
@@ -1998,6 +2143,41 @@
    "radius": 2,
    "speaker": "COUNTER-BOOK",
    "text": "Final entry: 'Tone verified.' Then the ink stops, mid-word."
+  },
+  {
+   "id": "arrival",
+   "at": [38, 26.6],
+   "radius": 1.9,
+   "speaker": "ARRIVAL FORM",
+   "text": "No. 213. Name: Calder, Ines. Trade: Tide-Warden. Came by: the last ferry. Processed: tonight. The ink hasn't dried."
+  },
+  {
+   "id": "vest",
+   "at": [1, 31],
+   "radius": 1.4,
+   "speaker": "INES",
+   "text": "His own bit of quay. A chair, a bottle, and a vest he took off to be comfortable."
+  },
+  {
+   "id": "letters-up",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "Something rolled up, down in the Long Room."
+  },
+  {
+   "id": "letters",
+   "at": [36, 50.4],
+   "radius": 1.6,
+   "speaker": "DEAD LETTERS",
+   "text": "To Warden Calder, the Light, Port Marrow. Seven letters, one a year, all in the same hand. All stamped: 'Not known here.'"
+  },
+  {
+   "id": "forms-in",
+   "at": [54, 24.4],
+   "radius": 1.6,
+   "speaker": "INES",
+   "text": "A hook for every number up to mine. The others are empty. My tag is still on it."
   },
   {
    "id": "seized-goods",
@@ -2086,6 +2266,104 @@
    "r": 2.9
   }
  ],
+ "windows": [
+  {
+   "at": [2, 30],
+   "n": [1, 0],
+   "w": 1.36,
+   "y": [2.12, 3.92]
+  },
+  {
+   "at": [2, 31],
+   "n": [1, 0],
+   "w": 1.36,
+   "y": [2.12, 3.92],
+   "bare": true
+  },
+  {
+   "at": [2, 32],
+   "n": [1, 0],
+   "w": 1.36,
+   "y": [2.12, 3.92]
+  }
+ ],
+ "forms": {
+  "secret": "seven-forms",
+  "of": [
+   {
+    "id": "notice",
+    "room": "VESTIBULE",
+    "at": [
+     44,
+     1.55,
+     84.75
+    ],
+    "n": [-1, 0]
+   },
+   {
+    "id": "bond",
+    "room": "BOND STORE",
+    "at": [
+     15.36,
+     1.92,
+     65
+    ],
+    "n": [1, 0],
+    "on": "desk"
+   },
+   {
+    "id": "heavy",
+    "room": "LONG ROOM",
+    "at": [
+     69.2,
+     1,
+     78.5
+    ],
+    "n": [0, -1],
+    "on": "stand"
+   },
+   {
+    "id": "gallery",
+    "room": "GALLERY",
+    "at": [
+     62.4,
+     4.55,
+     60
+    ],
+    "n": [0, 1]
+   },
+   {
+    "id": "stacks",
+    "room": "READING ROOM",
+    "at": [
+     66,
+     4.55,
+     40.4
+    ],
+    "n": [-1, 0]
+   },
+   {
+    "id": "ironkey",
+    "room": "THE KEY",
+    "at": [
+     48,
+     4.55,
+     43.2
+    ],
+    "n": [1, 0]
+   },
+   {
+    "id": "arrival",
+    "room": "COLLECTORS",
+    "at": [
+     76,
+     4.55,
+     54.5
+    ],
+    "n": [1, 0]
+   }
+  ]
+ },
  "rollers": [
   {
    "id": "received",

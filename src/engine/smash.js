@@ -4,7 +4,7 @@
 // Plain data in the world, made by the first hit: w.smash { hp: { index: left }, gone: [index] }, the index being the prop's place in map.props.
 // What was in it: nothing, unless it is one of the few painted ones (`supply: true` in the map): drops.js `openSupply`. The moored boats: hulks.js.
 import { ENEMIES, PROPS, SMASH, eyeY } from './defs.js';
-import { cellSolid, emit, forwardVec, hasLOS, hidden } from './simcore.js';
+import { cellSolid, emit, forwardVec, hasLOS, hidden, inBox } from './simcore.js';
 import { floorAt } from './terrain.js';
 import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
@@ -39,8 +39,7 @@ export function inProp(w, pr, x, y, z) {
     dz = Math.abs(z - pr.z);
   if (!(r > 0)) return false;
   if (P.box) {
-    const turned = Math.abs(Math.round((pr.yaw ?? 0) / (Math.PI / 2))) % 2 === 1;
-    if ((turned ? dz : dx) > P.box[0] || (turned ? dx : dz) > P.box[1]) return false;
+    if (!inBox(pr, x, z)) return false;
   } else if (dx >= r || dz >= r || Math.hypot(dx, dz) >= r) return false;
   return y < floorAt(w, pr.x, pr.z) + (P.tall ?? 1.3);
 }

@@ -15,8 +15,12 @@ import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
+import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from './deadletters.js';
+import { formPapers, steelDoor } from './formdoor.js';
 import { thickTops } from './thickwalls.js';
-import { hungOf } from '../engine/falls.js';
+import { makeDavit, makeHut } from './quayhut.js';
+import { hutAt } from '../engine/huts.js';
+import { armOf, hungOf } from '../engine/falls.js';
 import { LIP, baysOf, gapAt } from '../engine/panes.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
@@ -233,6 +237,20 @@ function holesIn(map, cx, cz, dx, dz) {
   }
   return out.sort((m, n) => m[0] - n[0]);
 }
+/** the wall round a door that anybody can see (deadletters.js): both its faces with the opening in them, and the opening's own sides and top */
+function openWall(q, S, s, { w, h }, y0, y1, sh) {
+  const [cx, cz] = s.panel,
+    n = frontOf(s),
+    t = [-n[1], n[0]],
+    m = w / 2,
+    at = (u, y, d) => [(cx + 0.5) * S + t[0] * u + n[0] * d, y0 + y, (cz + 0.5) * S + t[1] * u + n[1] * d],
+    side = (p, look) =>
+      q.add(p, look, p.map((r) => [(r[0] + r[2]) / S, Math.abs(look[1]) ? (r[2] - r[0]) / S : r[1] / S]), Array(4).fill([0.6, 0.6, 0.6])); // prettier-ignore
+  for (const k of [1, -1]) faceOpen(q, S, cx, cz, n[0] * k, n[1] * k, y0, y1, y0, sh, y1 - y0, [[-m, m, y0, y0 + h]]);
+  side([at(-m, 0, -S / 2), at(-m, 0, S / 2), at(-m, h, S / 2), at(-m, h, -S / 2)], [t[0], 0, t[1]]);
+  side([at(m, 0, S / 2), at(m, 0, -S / 2), at(m, h, -S / 2), at(m, h, S / 2)], [-t[0], 0, -t[1]]);
+  side([at(-m, h, -S / 2), at(-m, h, S / 2), at(m, h, S / 2), at(m, h, -S / 2)], [0, -1, 0]);
+}
 /** the masonry of a cut-away window: the hand-deep edge that holds the glass, and from there the four slopes into the room. What stops a shot there is what is drawn */
 function embrasure(q, b) {
   const p = (u, y, d) => [b.x + b.t[0] * u + b.n[0] * d, y, b.z + b.t[1] * u + b.n[1] * d],
@@ -256,6 +274,15 @@ function embrasure(q, b) {
       side(p(g[0], g[3], d0), p(h[0], h[3], d1), p(h[1], h[3], d1), p(g[1], g[3], d0), [0, -1, 0], k);
     };
   ring(0, LIP, gapAt(b, 0), gapAt(b, 0), 0.62);
+  if (b.q.bare) {
+    // no frame stands there to hide the step between the hand's breadth and the slopes
+    const [g, h] = [gapAt(b, 0), gapAt(b, LIP)],
+      flat = (u0, u1, y0, y1) => side(p(u0, y0, LIP), p(u1, y0, LIP), p(u1, y1, LIP), p(u0, y1, LIP), [b.n[0], 0, b.n[1]], 0.8);
+    flat(h[0], g[0], h[2], h[3]);
+    flat(g[1], h[1], h[2], h[3]);
+    flat(g[0], g[1], h[2], g[2]);
+    flat(g[0], g[1], g[3], h[3]);
+  }
   ring(LIP, b.deep, gapAt(b, LIP), gapAt(b, b.deep), 1);
 }
 /**
@@ -439,6 +466,8 @@ export function* levelSteps(map, tex, opts = {}) {
   };
   /** how high the solid block at a wall cell rises: to the ceiling of an interior neighbour, or floor + H beside open air */
   const wallTop = (cx, cz) => {
+    const hut = hutAt(map, cx, cz);
+    if (hut) return hut.eave; // (its roof is quayhut.js's)
     let t = -Infinity;
     for (const [dx, dz] of DIRS) {
       const nx = cx + dx,
@@ -554,15 +583,19 @@ export function* levelSteps(map, tex, opts = {}) {
           true,
           shaded ? floorShade(3) : undefined,
         );
-      if (hasCeil(k)) {
+      if (hasCeil(k) && !hutAt(map, cx, cz)) {
         if (!inBay.has(cx + ',' + cz))
           flatQuad(bucket(ceils, ceilFams.get(cx + ',' + cz) ?? 'timber'), S, cx, cz, ce(cx, cz), false, shaded ? floorShade(11) : undefined);
         for (const [dx, dz] of DIRS) {
           const nk = map.kind(cx + dx, cz + dz);
           if (!hasCeil(nk) || ce(cx + dx, cz + dz) >= ce(cx, cz) - 1e-6) continue;
           // (boards, over a lower room; but `over`: the wall over an arch at the foot of a tower is the tower's own)
-          const skin = ce(cx, cz) - ce(cx + dx, cz + dz) > 8 && WORKS[map.id]?.over;
-          face(skin ? bucket(walls, skin) : ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
+          const skin = nk !== 'secret' && ce(cx, cz) - ce(cx + dx, cz + dz) > 8 && WORKS[map.id]?.over;
+          // (over a secret panel the wall goes on as it is: a strip of boards there was a signpost)
+          if (nk === 'secret') {
+            const [c, vb] = [wallSkinNear(cx + dx, cz + dz), fl(cx, cz)];
+            face(bucket(walls, WALL_SKINS[c] ? c : '#'), S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz), vb, ce(cx, cz) - vb);
+          } else face(skin ? bucket(walls, skin) : ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
           // and its outside: over the roof of a porch one looked into the hall behind it
           if (thick.sky) face(bucket(walls, wallSkinNear(cx + dx, cz + dz)), S, cx, cz, dx, dz, ce(cx + dx, cz + dz), ce(cx, cz), ce(cx + dx, cz + dz), 0);
         }
@@ -658,8 +691,10 @@ export function* levelSteps(map, tex, opts = {}) {
     sinkers = [], // the boats that can go down (sinking.js)
     loads = [], // what hangs from a crane and can be shot down (fallsview.js)
     crumbles = [], // the walls that come down (crumble.js)
+    hatches = [], // what stands round the doors one sees (deadletters.js)
     glows = []; // the light round the secret doors: it flares as the bell's ring goes by (bellring.js)
   const lit = []; // the still surfaces of the level, for the lamp bake at the end (lampbake.js)
+  const papers = map.forms ? formPapers(map, tex) : null; // the seven papers of the steel door (formdoor.js)
   const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall', wet = null) => {
     if (q.empty) return null;
     const mesh = new THREE.Mesh(q.geometry(), patchSurface(new THREE.MeshLambertMaterial({ map: m, color, emissive, vertexColors: true }), surf, S, { wet }));
@@ -855,8 +890,8 @@ export function* levelSteps(map, tex, opts = {}) {
     skinNear: wallSkinNear,
   });
   yield;
-  for (const m of trims.meshes) {
-    group.add(m);
+  for (const m of [...trims.meshes, ...trims.own.values()]) {
+    group.add(m); // (a cracked wall's own skirting moves on to its panel, below)
     if (m.material.isMeshLambertMaterial) {
       m.material.vertexColors = !baked; // (bakeMeshes gives the geometry its colours)
       lit.push({ geometry: m.geometry, surf: 'trim' });
@@ -893,16 +928,35 @@ export function* levelSteps(map, tex, opts = {}) {
   }
   yield;
   for (const s of map.secrets) {
+    if (!s.panel) continue; // (only a place)
+    yield;
     // the wall it pretends to be, shaded like its neighbours, and the door in it (secretdoor.js)
     const [cx, cz] = s.panel,
       fy = fl(cx, cz),
       span = ce(cx, cz) - fy,
       q = new Quads();
+    if (HATCH[s.look]) {
+      const r = s.look === 'forms' ? steelDoor(map, s, tex) : rollingGrille(map, s, tex);
+      openWall(q, S, s, HATCH[s.look], fy, fy + span, shaded ? sh : null);
+      mk(q, T(WALL_SKINS[wallSkinNear(cx, cz)]));
+      if (papers && r.slots) papers.slots = r.slots;
+      r.moving.userData = { base: 0, span: r.up };
+      group.add(r.moving);
+      if (r.live) group.add(r.live);
+      hatches.push(r.still, s.look === 'grille' ? letterRoom(map, s, tex) : hookRoom(map, s, tex, customsShelf));
+      doorViews.set(s.panel.join(','), r.moving);
+      continue;
+    }
+    const pane = map.panes?.get(cz * map.w + cx); // a wall with a window in it, that comes down
     for (const [dx, dz] of DIRS)
-      if (shaded) faceShaded(q, S, cx, cz, dx, dz, fy, fy + span, fy, sh.foot, sh.patch, 5, span);
+      if (pane) faceOpen(q, S, cx, cz, dx, dz, fy - 0.05, fy + span, fy, shaded ? sh : null, span, holesIn(map, cx, cz, dx, dz));
+      else if (shaded) faceShaded(q, S, cx, cz, dx, dz, fy, fy + span, fy, sh.foot, sh.patch, 5, span);
       else face(q, S, cx, cz, dx, dz, fy, fy + span, fy, span);
+    if (pane) for (const b of baysOf(map).get(cz * map.w + cx)) if (b.q === pane) embrasure(q, b);
     const skin = patchSurface(new THREE.MeshLambertMaterial({ map: T(WALL_SKINS[wallSkinNear(cx, cz)]), vertexColors: true }), 'wall', S),
-      r = secretPanel(map, s, S, fy, span, q, skin);
+      r = secretPanel(map, s, S, fy, span, q, skin),
+      foot = trims.own.get(s.panel.join(','));
+    if (foot) r.holder.add(foot);
     group.add(r.holder, ...r.still);
     if (works)
       for (const o of [r.holder, ...r.still])
@@ -911,9 +965,11 @@ export function* levelSteps(map, tex, opts = {}) {
         });
     doorViews.set(s.panel.join(','), r.holder);
     if (map.smash && s.open === 'shoot') {
-      const stones = crumbleWall(map, s.panel, fy, span, skin);
+      const stones = crumbleWall(map, s.panel, fy, span, skin),
+        [rx, rz] = s.cells[0],
+        side = s.by === 'load' ? 1 : -1; // (from under what fell on the room, or on into it with what rolled up)
       group.add(stones);
-      crumbles.push({ cx, cz, stones, holder: r.holder });
+      crumbles.push({ cx, cz, stones, holder: r.holder, ...(s.by ? { way: [side * (cx - rx), side * (cz - rz)] } : {}) });
     }
   }
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
@@ -939,6 +995,7 @@ export function* levelSteps(map, tex, opts = {}) {
 
   const dressing = new THREE.Group();
   group.add(dressing); // all static props + scenery; merged into a few meshes at the end
+  for (const h of hatches) dressing.add(h);
   let seed = 7;
   const rnd = () => {
     seed = (seed * 16807) % 2147483647;
@@ -1231,11 +1288,29 @@ export function* levelSteps(map, tex, opts = {}) {
         }
       }
     decor?.collect(works.still);
+    if (papers) {
+      decor?.collect(papers.still);
+      for (const q of papers.list) q.board.traverse((o) => (q.id ??= o.userData.prop ?? null));
+      dressing.add(papers.still);
+      group.add(papers.live);
+    }
+    const quay = map.secrets.find((s) => s.look === 'window');
+    if (quay) {
+      const [cx, cz] = quay.cells[0],
+        g = exciseQuay(tex, { x: cx * S, y: Math.min(...quay.cells.map((c) => fl(...c))), z: (cz + 0.5) * S });
+      decor?.collect(g);
+      dressing.add(g);
+    }
     dressing.add(works.still);
     group.add(works.live);
   }
   yield;
   if (standing.length && !baked) group.add(standingShadows(standing));
+  for (const h of map.huts ?? []) {
+    const m = makeHut(map, h, tex);
+    mergeStatic(m, { cull: true });
+    group.add(m);
+  }
   // scenery: non-colliding landmarks, possibly far outside the playable grid
   let boats = 0,
     towerGlow = null,
@@ -1265,11 +1340,14 @@ export function* levelSteps(map, tex, opts = {}) {
       const two = works && sc.turn ? quayCrane(tex, false, true) : null;
       m = two?.tower ?? (works ? quayCrane(tex, !sc.load) : makeCrane());
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group, two?.jib));
+    } else if (sc.kind === 'davit') {
+      m = makeDavit(tex);
+      if (sc.load) loads.push(hangLoad(tex, map, sc, group));
     } else if (sc.kind === 'hoist') {
       const two = works && sc.slide ? makeHoist(true) : null;
       m = two?.rail ?? makeHoist();
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group, two?.trolley));
-    } else if (sc.kind === 'ferry') m = ship = makeFerry(tex);
+    } else if (sc.kind === 'ferry') m = ship = makeFerry(tex, sc.clear);
     else if (sc.kind === 'sign')
       m = makeSign({ text: sc.text, back: sc.back, ceil: (map.ceilingHeight ?? 3.6) + (works ? roofUp(sc.x, sc.z) : 0), arm: signArm(map, sc) });
     else if (sc.kind === 'town') m = makeTown(tex, sc);
@@ -1518,6 +1596,7 @@ export function* levelSteps(map, tex, opts = {}) {
     loads,
     counter,
     tally,
+    papers,
     ship: map.castoff ? ship : null,
   };
 }
@@ -1528,7 +1607,8 @@ export function* levelSteps(map, tex, opts = {}) {
 function hangLoad(tex, map, sc, into, arm = null) {
   const i = map.scenery.indexOf(sc),
     h = hungOf(map).find((q) => q.key === 'cargo:' + i),
-    group = quayLoad(tex),
+    { top, y } = armOf(sc),
+    group = quayLoad(tex, false, sc.kind === 'davit' ? top - y - 0.2 : undefined),
     heap = quayLoad(tex, true),
     yaw = sc.yaw ?? 0;
   mergeStatic(group);

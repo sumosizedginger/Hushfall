@@ -253,6 +253,8 @@ export function resultRows(d, gold) {
     ...(c && c.attempts > 1 ? [['Attempts', `${c.attempts}${c.deaths ? ` (${c.deaths} ${c.deaths === 1 ? 'death' : 'deaths'})` : ''}`]] : []),
   ]; // (the difficulty stands at the head of the form)
 }
+/** the field at the foot of the form: what was left behind at this post, one line of handwriting for each secret not found yet */
+export const missedHtml = (lines) => (lines?.length ? `<small>Left behind at this post</small>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}` : '');
 export const rowsHtml = (rows) => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
 export function deathLine(c) {
   if (!c) return '';

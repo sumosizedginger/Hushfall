@@ -6,6 +6,7 @@ import { sporeOnAt } from './breath.js';
 import { waterAt, waterNow } from './tide.js';
 import { carDeckY } from './cars.js';
 import { deckY } from './ferry.js';
+import { hutAt } from './huts.js';
 
 const isFlat = (m) => m.flat && m.sectors.length === 0;
 
@@ -79,6 +80,7 @@ export function ceilingAt(w, x, z) {
     cx = Math.floor(x / m.cell),
     cz = Math.floor(z / m.cell),
     k = m.kind(cx, cz);
+  if (m.huts && hutAt(m, cx, cz)) return Infinity; // (its roof is where it is: huts.js)
   return k === 'floor' || k === 'door' || k === 'secret' ? m.ceilingAt(cx, cz) : Infinity;
 }
 /** the floor-effect char under a point ('w' | 'x' | null) */

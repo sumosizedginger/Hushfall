@@ -9,6 +9,8 @@ import { gateRemaining, sporeState } from './breath.js';
 import { platformReady } from './platforms.js';
 import { lockBusy } from './airlock.js'; // a lock's second door waits for the air: the bot stands and waits, as it does at a sound-lock
 import { loadState, loadAtCell } from './loads.js';
+import { hungOf } from './falls.js'; // the cut op: what hangs, and what is piled, beside a wall it opens
+import { rowsOf } from './topple.js';
 // the bot reads the pairing table of the ammunition loads (only once it carries one)
 import { activeLoad, loadCount, loadCost } from './ammoloads.js';
 import { conditionMet } from './script.js'; // the waitfor op asks the same question a trigger does
@@ -1125,6 +1127,35 @@ export class Bot {
     }
     return this.shootPoint(w.map.hill.lamps[op.lamp]);
   }
+  /** take the first of these guns that has something in it; false while it is being drawn */
+  loadedGun(list) {
+    const { w } = this,
+      p = w.player,
+      gun = list.find((id) => p.weapons.includes(id) && (p.ammo[WEAPONS[id].ammo] || 0) > 0);
+    if (!gun || p.weapon === gun) return !!gun;
+    if (!this.pendingRelease && w.tick - (this.lastSwitch ?? -99) > 30) {
+      this.pendingRelease = { flare: 'weapon1', scattergun: 'weapon2', rivet: 'weapon3', harpoon: 'weapon4' }[gun];
+      this.in.press(this.pendingRelease);
+      this.lastSwitch = w.tick;
+    }
+    return false;
+  }
+  /** a wall only one thing breaks (`at` = its panel, cracks.js): stand at `from` and shoot that thing loose; true when the wall is down */
+  cutDown(op) {
+    const w = this.w,
+      S = w.map.cell,
+      s = w.map.secrets.find((q) => q.panel?.join() === op.at.join()),
+      d = w.doors.find((q) => q.cx === op.at[0] && q.cz === op.at[1]);
+    if (!s?.by || !d) return ((this.failed = 'nothing breaks the wall at ' + op.at), false);
+    if (d.target === 1) return (this.setHeld('fire', false), true);
+    if (!this.follow(op.from, 0.6) || !this.loadedGun(['scattergun', 'rivet', 'flare'])) return false;
+    const near = (list) =>
+        list.sort(
+          (a, b) => Math.hypot(a.x - (op.at[0] + 0.5) * S, a.z - (op.at[1] + 0.5) * S) - Math.hypot(b.x - (op.at[0] + 0.5) * S, b.z - (op.at[1] + 0.5) * S),
+        )[0],
+      t = s.by === 'load' ? near(hungOf(w.map).filter((h) => h.kind === 'cargo')) : near(rowsOf(w.map).filter((r) => r.kind === s.by));
+    return this.shootPoint([t.x, s.by === 'load' ? t.y : t.y + 0.7, t.z]);
+  }
   shootPoint([x, y, z]) {
     const p = this.w.player,
       up = DM.atan2(y - p.y - PLAYER.eye, Math.hypot(x - p.x, z - p.z)) - p.pitch;
@@ -1287,20 +1318,14 @@ export class Bot {
         this.setHeld('fire', false);
         done = true;
       } else if (this.follow(op.from ?? op.at, 0.6, op.from ? null : 3.2)) {
-        const has = (id) => p.weapons.includes(id) && (p.ammo[WEAPONS[id].ammo] || 0) > 0,
-          gun = ['scattergun', 'rivet', 'harpoon', 'flare'].find(has); // a loaded gun (the scattergun first: no splash at arm's length)
-        if (gun && p.weapon !== gun && !this.pendingRelease && w.tick - (this.lastSwitch ?? -99) > 30) {
-          const key = { flare: 'weapon1', scattergun: 'weapon2', rivet: 'weapon3', harpoon: 'weapon4' }[gun];
-          this.in.press(key);
-          this.pendingRelease = key;
-          this.lastSwitch = w.tick;
-        }
+        this.loadedGun(['scattergun', 'rivet', 'harpoon', 'flare']); // (the scattergun first: no splash at arm's length)
         const tx = (op.at[0] + 0.5) * m.cell,
           tz = (op.at[1] + 0.5) * m.cell;
         this.aimAt(tx, tz);
         this.setHeld('fire', Math.abs(norm(DM.atan2(-(tx - p.x), -(tz - p.z)) - p.yaw)) < 0.06);
       }
-    } else if (op.op === 'sluice' || op.op === 'light') done = op.op === 'light' ? this.lightLamp(op) : this.shootSluice(op);
+    } else if (op.op === 'cut') done = this.cutDown(op);
+    else if (op.op === 'sluice' || op.op === 'light') done = op.op === 'light' ? this.lightLamp(op) : this.shootSluice(op);
     else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;

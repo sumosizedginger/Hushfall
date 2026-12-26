@@ -7,7 +7,7 @@ import { floorBorder } from '../tools/mapkit/accents.mjs';
 import { Shape, laneOf } from '../tools/mapkit/shape.mjs';
 import { Encounters } from '../tools/mapkit/encounters.mjs';
 
-const L = new Level(64, 52);
+const L = new Level(64, 54);
 
 // ---- rooms -------------------------------------------------------------------------------------------------------------
 L.room([2, 38, 15, 48], { floor: 's', wall: 'C' }); // landing yard (open air)
@@ -350,8 +350,9 @@ for (const x of [10, 11, 12]) {
 prop('crate2', 4, 33);
 prop('crate', 5, 34, { supply: true });
 prop('barrel', 5, 29);
-prop('table', 7, 32, { yaw: N_ });
-man('tollbearer', 9, 31, { job: 'count' });
+prop('table', 7, 32, { yaw: E_ }); // (the clerk sat with his face to the windows: whoever reads what lies on his desk looks out of them)
+// he stands at the hole where the glass was, his back to the room, and counts the man outside, who is a vest and a cap on a post. He is also in the rum's way
+man('tollbearer', 4, 32, { job: 'count', facing: -1.89 });
 // the vestibule: a desk each side of the way in
 off([
   [18, 41],
@@ -460,7 +461,7 @@ pod('tollbearer', 7, 42, 1, { stalk: 'w' });
 pod('gaunt', 13, 46, 2);
 pod('bellhand', 5, 46, 1, { stalk: 's' });
 // the bond store: the riveter lies between them
-pod('gaunt', 6, 31, 2);
+pod('gaunt', 10, 31, 2); // (in the rum's lane, behind the back of whoever reads at the desk: out of the line to the windows)
 pod('tollbearer', 9, 34);
 pod('tollbearer', 9, 29);
 // the vestibule
@@ -565,6 +566,23 @@ pod('tollbearer', 11, 35);
 pod('tollbearer', 6, 35);
 // ---- end VERSION 8 ----
 
+// ---- VERSION 11 (2026-12-25, the owner: "modern players need a true tease": show the prize, hide the way in; design/SECRETS_1_TO_5.md) ----
+// OUT OF THE WINDOW. The middle window of the bond store never had its glass back; behind it lies the excise man's own strip of quay. The wall under it is where the
+// rum ends up when its rope is cut
+L.rect([0, 29, 1, 33], '~');
+L.rect([1, 30, 1, 32], 's');
+L.height([1, 30, 1, 32], 2);
+L.secretPanel(2, 31);
+// DEAD LETTERS. The post room behind the south wall of the Long Room, shut by a rolling grille anybody can see through; its lever is upstairs, beside the iron key
+L.room([35, 50, 37, 51], { floor: '.', wall: 'W' });
+L.wall([34, 49, 38, 49], 'P');
+L.secretPanel(36, 49);
+// SEVEN FORMS. A steel door on the south stair of Dispatch, with a slot for each of the building's seven papers
+L.room([53, 24, 55, 25], { floor: 'g', wall: 'I', height: 2 });
+L.wall([52, 23, 56, 23], 'C');
+L.secretPanel(54, 23);
+// ---- end VERSION 11 (what lies in them: at the end of the file, so that no older thing changes its number) ----
+
 const layers = L.layers();
 
 const MAP = {
@@ -608,7 +626,7 @@ const MAP = {
   ...layers,
   scenery: [
     { kind: 'tower', at: [-8, 40], great: true },
-    { kind: 'ferry', at: [1.35, 43.5], yaw: -Math.PI / 2 },
+    { kind: 'ferry', at: [1.35, 43.5], yaw: -Math.PI / 2, clear: [-30, -20.5] },
     // both loads travel, and pass over somebody's head: when to shoot is the skill (falls.js)
     { kind: 'crane', at: [13.5, 49.3], scale: 1.3, load: true, turn: [1.5, 2.75, 18] },
     { kind: 'hoist', at: [31.53, 41], yaw: 0, scale: 0.78, load: true, slide: [2.2, 15.8, 15] },
@@ -616,6 +634,21 @@ const MAP = {
     { kind: 'lighthouse', at: [-38, 66] },
     { kind: 'sign', at: [14.4, 42.5], y: 0, yaw: -Math.PI / 2, text: 'CUSTOMS HALL >', back: '< FERRY' },
   ],
+  // the windows of the bond store look out on the excise man's strip of quay: a shot goes through them, both ways (panes.js)
+  windows: [30, 31, 32].map((z) => ({ at: [2, z], n: [1, 0], w: 1.36, y: [2.12, 3.92], ...(z === 31 ? { bare: true } : {}) })),
+  // the papers the steel door in Dispatch asks for (forms.js): where each hangs or stands, and the room its empty slot names
+  forms: {
+    secret: 'seven-forms',
+    of: [
+      { id: 'notice', room: 'VESTIBULE', at: [44, 1.55, 84.75], n: [-1, 0] },
+      { id: 'bond', room: 'BOND STORE', at: [15.36, 1.92, 65], n: [1, 0], on: 'desk' },
+      { id: 'heavy', room: 'LONG ROOM', at: [69.2, 1, 78.5], n: [0, -1], on: 'stand' },
+      { id: 'gallery', room: 'GALLERY', at: [62.4, 4.55, 60], n: [0, 1] },
+      { id: 'stacks', room: 'READING ROOM', at: [66, 4.55, 40.4], n: [-1, 0] },
+      { id: 'ironkey', room: 'THE KEY', at: [48, 4.55, 43.2], n: [1, 0] },
+      { id: 'arrival', room: 'COLLECTORS', at: [76, 4.55, 54.5], n: [1, 0] },
+    ],
+  },
   secrets: [
     {
       id: 'lost-property',
@@ -624,6 +657,7 @@ const MAP = {
         [19, 38],
         [19, 37],
       ],
+      tease: 'Nobody has collected the lost property.',
     },
   ],
   messages: [
@@ -639,7 +673,7 @@ const MAP = {
       at: [8, 33],
       radius: 3,
       speaker: 'BOND STORE LOG',
-      text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. The rum is on one rope: stand clear.',
+      text: 'Riveters for the dock crews, sealed until the Tide Board signs. Nobody signed. Two ropes hold the rum. Cut either and all of it rolls: stand clear.',
     },
     {
       id: 'heavy',
@@ -665,15 +699,27 @@ const MAP = {
     { id: 'gallery', at: [31, 31], radius: 3, speaker: 'REGISTER', text: 'Last page. 212 received, 424 processed. The second count is the Graft.' },
     { id: 'again', at: [35, 31], radius: 1.6, speaker: 'INES', text: 'One of me came in. That board says different, and it is still going up.' },
     { id: 'registry', at: [35, 19], radius: 4, speaker: 'INES', text: 'They take people. Then they file them.' },
-    {
-      id: 'dispatch',
-      at: [50, 17],
-      radius: 2.2,
-      speaker: 'DISPATCH BOOK',
-      text: 'Outward, by the evening line: ten, checked and hung. To release, take the key. Mind the bell.',
-    },
+    // (hers, and no paper: the seven papers of the house are the seven the steel door asks for)
+    { id: 'dispatch', at: [50, 17], radius: 2.2, speaker: 'INES', text: 'Ten of them, checked and hung for the evening line. The key of the shutter is in the middle. Of course it is.' },
     { id: 'stacks', at: [32, 20], radius: 2.4, speaker: 'REGISTRY NOTICE', text: 'The stacks are not bolted down. Do not lean on the files.' },
     { id: 'ironkey', at: [24, 20], radius: 2, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
+    {
+      id: 'arrival',
+      at: [38, 26.6],
+      radius: 1.9,
+      speaker: 'ARRIVAL FORM',
+      text: "No. 213. Name: Calder, Ines. Trade: Tide-Warden. Came by: the last ferry. Processed: tonight. The ink hasn't dried.",
+    },
+    { id: 'vest', at: [1, 31], radius: 1.4, speaker: 'INES', text: 'His own bit of quay. A chair, a bottle, and a vest he took off to be comfortable.' },
+    { id: 'letters-up', at: [0, 0], radius: 0.1, speaker: 'INES', text: 'Something rolled up, down in the Long Room.' },
+    {
+      id: 'letters',
+      at: [36, 50.4],
+      radius: 1.6,
+      speaker: 'DEAD LETTERS',
+      text: "To Warden Calder, the Light, Port Marrow. Seven letters, one a year, all in the same hand. All stamped: 'Not known here.'",
+    },
+    { id: 'forms-in', at: [54, 24.4], radius: 1.6, speaker: 'INES', text: 'A hook for every number up to mine. The others are empty. My tag is still on it.' },
   ],
   triggers: [
     // every doorway counts her again (src/render/tally.js reads these; the number on the wall is 213 and one for each)
@@ -686,6 +732,7 @@ const MAP = {
       ['office', 44, 12, 3],
       ['stair', 49, 17, 1.6],
     ].map(([id, x, z, radius]) => ({ id: 'count-' + id, when: 'enter', at: [x, z], radius, do: [{ sound: 'counter_click' }] })),
+    { id: 'all-seven', when: ['bond', 'heavy', 'notice', 'gallery', 'stacks', 'ironkey', 'arrival'].map((q) => 'msg:' + q), do: [{ open: [54, 23] }] },
     { id: 'start', when: 'start', do: [{ objective: 'Into the Customs House: the brass key is on the rostrum in the Long Room' }] },
     { id: 'bond-rivets', when: 'enter', at: [8, 29], radius: 1.6, do: [{ objective: 'Rivets in hand: into the vestibule and the hall' }] },
     {
@@ -727,5 +774,39 @@ MAP.decals = [
 MAP.drops = { scale: 1 }; // PT-081: the gallery's ambush costs shells; on Hard the slack fell under 1.5
 
 E.apply(MAP); // PT-081: the cracked-wall secret joins the map
+
+// ---- VERSION 11: what is in the three new secrets. After every older thing: no number shifts ----
+MAP.secrets.find((s) => s.id === 'seized-goods').tease = 'Customs bricked something up.';
+MAP.secrets.push(
+  { id: 'excise-quay', panel: [2, 31], cells: [[1, 31], [1, 30], [1, 32]], open: 'shoot', by: 'casks', look: 'window', tease: 'The excise man left his vest outside.' }, // prettier-ignore
+  { id: 'dead-letters', panel: [36, 49], cells: [[36, 50], [36, 51]], open: 'switch', look: 'grille', tease: 'The dead letters are still waiting.' }, // prettier-ignore
+  { id: 'seven-forms', panel: [54, 23], cells: [[54, 24], [54, 25]], open: 'switch', look: 'forms', tease: 'The steel door is still short of forms.' }, // prettier-ignore
+);
+const put = (type, kind, x, z, more = {}) => MAP.entities.push({ type, kind, at: [x, z], ...more });
+put('pickup', 'armor_vest', 1, 31, { hung: 1.02 }); // (on a nail in a post, dead behind the window, his cap on top of it: from the store somebody seems to stand there)
+put('pickup', 'ammo_rivet', 1, 30);
+// the post room
+put('pickup', 'ammo_shell', 35, 50);
+put('pickup', 'ammo_shell', 37, 50);
+put('pickup', 'ammo_shell', 37, 51);
+put('pickup', 'health_large', 35, 51);
+put('prop', 'lantern', 36, 51);
+MAP.entities.push({
+  type: 'switch',
+  id: 'letters-lever',
+  at: [24, 20], // (behind the key: nobody takes the one without seeing the other)
+  wall: 'west',
+  once: true,
+  do: [{ open: [36, 49] }, { sound: 'shutter_up' }, { message: 'letters-up' }],
+});
+// the best shelf in the house
+put('pickup', 'armor_vest', 53, 25);
+put('pickup', 'health_large', 55, 25);
+put('pickup', 'ammo_rivet', 53, 24);
+put('pickup', 'ammo_rivet', 55, 24);
+put('pickup', 'ammo_shell', 54, 25);
+put('prop', 'lantern', 54, 25);
+MAP.version = (MAP.version ?? 0) + 1;
+// ---- end VERSION 11 ----
 
 export default MAP;

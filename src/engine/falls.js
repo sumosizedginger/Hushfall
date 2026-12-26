@@ -21,6 +21,7 @@ import { floorAt } from './terrain.js';
 import { hurtProp, standing } from './smash.js';
 import { openSupply } from './drops.js';
 import { tearPods } from './podbell.js';
+import { breakBy } from './cracks.js';
 import { blastGear, gearAt, hurtGear, marketRules } from './market.js';
 import { hookAt, plugRules, pullPlug } from './plug.js';
 import { hillRules } from './hill.js';
@@ -35,7 +36,8 @@ export const HUNG = Object.freeze({
   lantern: { r: 0.3, up: 2.27, hit: 0.95, dmg: 45, you: 8, burn: { r: 1.2, t: 2.6, dps: 10, max: 8 } }, // (`up` = metres over the floor)
   lamppost: { r: 0.42, up: 3.4, hit: 0.95, dmg: 45, you: 8, burn: { r: 1.2, t: 2.6, dps: 10, max: 8 } },
   // the netted cases on a crane (props_quay.js quayCrane), in the crane's own space: x along the jib, the middle of the cases, the top of the cable
-  cargo: { hp: 24, x: 8.9, y: 5.4, top: 11.2, r: 1.15, foot: 1.0, hit: 2.9, dmg: 320, you: 45 },
+  cargo: { hp: 24, x: 8.9, y: 5.4, top: 11.2, r: 1.15, foot: 1.0, hit: 2.9, blast: 99, dmg: 320, you: 45 },
+  davit: { x: 5.6, y: 5.5, top: 8.3, hit: 2.3, blast: 1.2 }, // the small iron davit beside a hut (render/quayhut.js): the same cases on a shorter arm and rope
   drums: { hp: 27, r: 2.6 },
   bones: { hp: 24, blast: 1.3, r: 0.8, up: 0.5, low: 0.95, foot: 0.7, hit: 1.45, dmg: 320, you: 36 }, // (`hit` = metres to each side of its back; a burst further off than `blast` leaves it up: when it falls is for the player to say)
   reach: 1.3, // metres of an enemy's height above the landing that still count as under it
@@ -50,7 +52,7 @@ export const TAR = Object.freeze({
 });
 
 const THE_HOOK = Object.freeze({ kind: 'hook', key: 'hook' }); // of the cistern's plug (plug.js)
-const CRANES = ['crane', 'gantry', 'hoist'],
+const CRANES = ['crane', 'gantry', 'hoist', 'davit'],
   FLAMES = ['lamp', 'lantern', 'lamppost'];
 const lists = new WeakMap();
 /**
@@ -72,8 +74,8 @@ export function hungOf(map) {
     map.scenery.forEach((s, i) => {
       if (!CRANES.includes(s.kind) || !s.load) return;
       const k = s.scale ?? 1,
-        C = HUNG.cargo;
-      l.push({ key: 'cargo:' + i, kind: 'cargo', i, s, ...swungTo(s, 0), y: (s.y ?? 0) + C.y * k, cable: (s.y ?? 0) + C.top * k });
+        C = armOf(s);
+      l.push({ key: 'cargo:' + i, kind: 'cargo', i, s, ...swungTo(s, 0), y: (s.y ?? 0) + C.y * k, cable: (s.y ?? 0) + C.top * k, hit: C.hit, blast: C.blast });
     });
     l.push(...rollersOf(map));
     for (const q of map.bones ?? []) l.push({ key: 'bones:' + q.id, kind: 'bones', id: q.id, look: q.look, x: q.at[0], y: q.at[1], z: q.at[2], long: q.long });
@@ -85,13 +87,15 @@ export function hungOf(map) {
 const apart = (h, at, x, z) => Math.hypot(Math.max(0, Math.abs(at.x - x) - (h.long ?? 0) / 2), at.z - z);
 export const fallOf = (w, key) => w.smash?.falls?.[key];
 const hangs = (w, h) => fallOf(w, h.key)?.at == null;
+/** the arm of a crane of this kind: how far out, how high the cases hang and where the rope ends */
+export const armOf = (s) => (s.kind === 'davit' ? HUNG.davit : HUNG.cargo);
 /** 0..1..0 over `sec` seconds, slow at both ends */
 const thereAndBack = (t, sec) => 0.5 - 0.5 * DM.cos((t / sec) * Math.PI * 2);
 /** where a crane holds its load `t` seconds after the level began: { x, z, yaw (of the jib), along (the rail) } */
 export function swungTo(s, t) {
   const k = s.scale ?? 1,
     yaw = s.turn ? s.turn[0] + (s.turn[1] - s.turn[0]) * thereAndBack(t, s.turn[2]) : (s.yaw ?? 0),
-    along = s.slide ? s.slide[0] + (s.slide[1] - s.slide[0]) * thereAndBack(t, s.slide[2]) : HUNG.cargo.x;
+    along = s.slide ? s.slide[0] + (s.slide[1] - s.slide[0]) * thereAndBack(t, s.slide[2]) : armOf(s).x;
   return { x: s.x + DM.cos(yaw) * along * k, z: s.z - DM.sin(yaw) * along * k, yaw, along };
 }
 /** where it hangs now, or where it was cut; `ahead` = so many ticks (or a part of one) later, for the picture between two of them */
@@ -150,7 +154,7 @@ export function blastHung(w, x, y, z, def) {
   for (const h of hungOf(w.map)) {
     const at = whereHung(w, h),
       d = Math.hypot(apart(h, at, x, z), h.y - y) - HUNG[h.kind].r;
-    if (d < Math.min(def.splash, HUNG[h.kind].blast ?? 99) && hangs(w, h))
+    if (d < Math.min(def.splash, h.blast ?? HUNG[h.kind].blast ?? 99) && hangs(w, h))
       hurtHung(w, { h, cut: !HUNG[h.kind].hp }, def.splashDamage * (1 - Math.max(0, d) / def.splash) + def.direct);
   }
 }
@@ -164,6 +168,7 @@ function crush(w, h, e, dmg) {
 }
 function land(w, h, at, ignite) {
   const H = HUNG[h.kind],
+    wide = h.hit ?? H.hit,
     { x, z } = whereHung(w, h),
     y = floorAt(w, x, z);
   at.down = w.tick;
@@ -171,20 +176,23 @@ function land(w, h, at, ignite) {
   for (const e of w.enemies) {
     if (e.state === 'dead') continue;
     const E = ENEMIES[e.kind];
-    if (E.node || apart(h, { x, z }, e.x, e.z) > H.hit + E.radius * 0.5 || Math.abs((e.y ?? 0) - y) > HUNG.reach) continue;
+    if (E.node || apart(h, { x, z }, e.x, e.z) > wide + E.radius * 0.5 || Math.abs((e.y ?? 0) - y) > HUNG.reach) continue;
     crush(w, h, e, H.dmg);
   }
   const heavy = h.kind === 'cargo' || h.kind === 'bones';
   noise(w, x, z, heavy ? NOISE.explosion : NOISE.arc);
   const p = w.player,
     d = apart(h, { x, z }, p.x, p.z);
-  if (d < H.hit && Math.abs(p.y - y) < HUNG.reach)
-    hurtPlayer(w, Math.round(H.you * OURS[w.difficulty] * (1 - 0.5 * (d / H.hit))), { x, z }, heavy ? 'hazard:load' : 'hazard:lamp');
+  if (d < wide && Math.abs(p.y - y) < HUNG.reach)
+    hurtPlayer(w, Math.round(H.you * OURS[w.difficulty] * (1 - 0.5 * (d / wide))), { x, z }, heavy ? 'hazard:load' : 'hazard:lamp');
   if (H.burn) ignite(w, x, y + 0.1, z, H.burn);
   if (!heavy) return;
-  tearPods(w, (q) => apart(h, { x, z }, q.x, q.z) < H.hit && Math.abs(q.floor - y) < HUNG.reach);
-  for (const q of [...standing(w)]) if (apart(h, { x, z }, q.x, q.z) < H.hit - 0.3 + PROPS[q.kind].radius) hurtProp(w, q, 999, 'blast', q.x - x, q.z - z);
-  if (h.kind === 'cargo') openSupply(w, x, z); // the cases were somebody's stores
+  tearPods(w, (q) => apart(h, { x, z }, q.x, q.z) < wide && Math.abs(q.floor - y) < HUNG.reach);
+  for (const q of [...standing(w)]) if (apart(h, { x, z }, q.x, q.z) < wide - 0.3 + PROPS[q.kind].radius) hurtProp(w, q, 999, 'blast', q.x - x, q.z - z);
+  if (h.kind !== 'cargo') return;
+  for (const q of hungOf(w.map)) if (q.kind === 'lantern' && apart(h, { x, z }, q.x, q.z) < wide) hurtHung(w, { h: q, cut: true }, 1); // off its hook
+  openSupply(w, x, z); // the cases were somebody's stores
+  breakBy(w, 'load', x, z);
 }
 /** one tick of the wheels on their way down the hall: each creature they reach is hit once, and so is the player */
 function roll(w, h, f) {
@@ -234,6 +242,7 @@ const byRow = (w) => ({
   land(r, x, z) {
     emit(w, 'hung_land', { key: 'row:' + r.id, kind: r.kind, x, y: r.kind === 'casks' ? groundOf(w.map, x, z) : r.y, z });
     noise(w, x, z, NOISE.explosion);
+    if (r.kind === 'casks') breakBy(w, 'casks', x, z);
   },
 });
 

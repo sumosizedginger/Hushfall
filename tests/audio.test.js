@@ -38,6 +38,20 @@ test('every event type the sim can emit has a sound (or is explicitly listed as 
   }
 });
 
+test("every sound a map's own action calls exists as a synth recipe (three of them were silent until 2026-12-25)", () => {
+  const missing = [],
+    walk = (o, file) => {
+      if (!o || typeof o !== 'object') return;
+      for (const [k, v] of Object.entries(o)) {
+        if (k === 'sound' && typeof v === 'string' && !(v in SFX)) missing.push(`${file}: ${v}`);
+        else walk(v, file);
+      }
+    };
+  for (const f of fs.readdirSync('maps')) walk(JSON.parse(fs.readFileSync('maps/' + f, 'utf8')), f);
+  assert.deepEqual(missing, []);
+  walk({ sound: 'no_such_sound' }, 'a known failure');
+  assert.equal(missing.length, 1, 'and it would notice');
+});
 test('every sound id the mapping can produce exists as a synth recipe', () => {
   const events = [
     ...emitted().map((type) => ({ type, kind: 'tollbearer', weapon: 'flare', x: 1, z: 2 })),

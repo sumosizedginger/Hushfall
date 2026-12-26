@@ -57,6 +57,8 @@ function glowBuilder() {
     },
   };
 }
+/** the slot at the foot of a panel that says `look: 'slot'`, metres */
+const SLOT = { wide: 1.24, high: 0.085 };
 /** a number from 0 to 1 that is always the same for the same place */
 const hash = (a, b, c) => {
   const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
@@ -179,7 +181,7 @@ export function secretPanel(map, s, S, fy, span, q, material) {
     [1, 0],
   ]) {
     const nk = map.kind(cx + dx, cz + dz);
-    if (nk !== 'floor' && nk !== 'outdoor') continue;
+    if ((nk !== 'floor' && nk !== 'outdoor') || s.by) continue; // (what only one thing brings down does not say so: engine/cracks.js)
     open++;
     const along = [dz, 0, -dx],
       out = [dx, 0, dz],
@@ -194,6 +196,28 @@ export function secretPanel(map, s, S, fy, span, q, material) {
       }
       for (const [i, x, y] of BRANCHES) streak(wall, lit, along, CRACK[i][0], CRACK[i][1] * span, x, y * span, 0.024, 0.5, 0.03, T.glow / 2);
     } else {
+      if (s.look === 'slot') {
+        // the wall itself, whole, but it does not quite come down to the floor: a slot as high as a hand, and somebody left a lamp on behind it
+        const p = (x, y) => [face[0] + along[0] * x + dx * 0.008, fy + y, face[2] + along[2] * x + dz * 0.008],
+          m = SLOT.wide / 2;
+        q.add([p(-m, 0), p(m, 0), p(m, SLOT.high), p(-m, SLOT.high)], out, [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], Array(4).fill([0.06, 0.05, 0.05])); // prettier-ignore
+        const k = leaks(6, cx, cz, 3);
+        for (let i = 0; i < 6; i++)
+          streak(
+            wall,
+            lit,
+            along,
+            -m + (i * SLOT.wide) / 6,
+            0.03,
+            -m + ((i + 1) * SLOT.wide) / 6,
+            0.03,
+            SLOT.high * 0.7,
+            0.55 + 0.45 * k[i],
+            0.55 + 0.45 * k[i + 1],
+          );
+        pool(floor, [face[0], fy + 0.045, face[2]], along, out, SLOT.wide);
+        continue;
+      }
       if (s.open === 'sea') holder.add(ironFlap(face, out, w, h, fy));
       else slab(q, S, face, along, out, w, h, fy);
       const e = w / 2 + T.gap / 2,

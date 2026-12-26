@@ -944,11 +944,14 @@ export function quayCrane(tex, loaded = true, parts = false) {
   if (loaded) craneLoad(k, tip[0] + 0.3, 5.6, tip[1]);
   return parts ? { tower: still.group(), jib: k.group() } : k.group();
 }
-/** the load alone, hung from (0, 0, 0): what comes down when the cable is shot (engine/falls.js). `loose` = only the cases, standing on the ground, for the wreck */
-export function quayLoad(tex, loose = false) {
+/**
+ * the load alone, hung from (0, 0, 0) on `drop` metres of cable: what comes down when it is shot (engine/falls.js). `loose` = only the cases, standing on the
+ * ground, for the wreck
+ */
+export function quayLoad(tex, loose = false, drop = 5.6) {
   const k = new Kit(tex);
   if (loose) craneCases(k, 0, 0.95);
-  else craneLoad(k, 0, 5.6 - 11.2, 0);
+  else craneLoad(k, 0, -drop, 0);
   return k.group();
 }
 function craneCases(k, lx, ly) {

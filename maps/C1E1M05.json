@@ -254,7 +254,8 @@
     [6, 34],
     [7, 34]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "Boards, at the end of the yard in Rope Street."
   },
   {
    "id": "locker",
@@ -266,7 +267,8 @@
     [43, 29],
     [42, 30],
     [43, 30]
-   ]
+   ],
+   "tease": "The lamplighter left something in the wall."
   }
  ],
  "sectors": [

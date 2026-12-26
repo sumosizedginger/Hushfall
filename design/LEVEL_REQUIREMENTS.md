@@ -70,6 +70,15 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | | **Added on 2026-12-25, from going over levels 3, 4 and 5 before the owner played them again** ("We need loops and all that other shit") | | |
 | 43 | Every big fight has something to run round: one thing, and two where ten or more are after you | six came for you in the churchyard, and it was an empty yard | the map itself |
 | 44 | The way out is fought for: three pods or more open for you in the last twenty-five seconds | you took the last key and walked out; on level 5 the final fight could be skipped in three seconds | the map itself |
+| | **Added on 2026-12-25, from drawing and building the new secrets** ("modern players need a true tease", "make sure it's something I would notice") | | |
+| 45 | Every secret says what you missed, holds something, and nobody walks into it by accident | a results page that said "2 of 4" and nothing else; a counter that pays for walking past | the map itself |
+
+## A secret: show the prize, hide the way in
+Row 45 asks what a map can say about itself. The rest is work for whoever draws a secret:
+- **Two questions, both measured before the owner sees it.** Would they notice it: `node tools/dev/notice.mjs <targets.json> <ID>`, at least 1.5 seconds on a robot's screen. Would they get it: somebody who does not know the answer gets the pictures and the texts a player gets, and nothing else, and says what they would try.
+- **What stands beside the road is not seen; what stands behind something you must look at is.** The open window of the Customs Hall was on screen for 0.7 seconds. Now the clerk's desk faces it, so whoever reads the paper looks out of it, and a Tollbearer stands in front of it with his back to you.
+- **It opens with something the player already does** (shoot what hangs, press, pull, read), never with a new button. Whatever does not open it knocks, so they know there is something behind.
+- **A place can count without a door, by four rules:** it is off the road; you chose to do something odd; something worth having lies there; and you LANDED on it. Flying over it is nothing.
 
 ## What this page cannot do
 Passing every row makes a level sound. It does not make it good. The rows marked **eyes** and the owner's own play decide that, and the robot's numbers in row 9 are a robot's: the owner's run on Easy has the last word.

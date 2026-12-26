@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 23,
+ "version": 24,
  "name": "Marrow Quay",
  "objective": "Reach the ferry: her gate is in the terminal, east side of the yard",
  "smash": true,
@@ -15,8 +15,8 @@
  "grid": [
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~BBBBB~~~~~",
-  "~~~~~~~~~~~~~~~~~############~~~~~~~~~B...B~~~~~",
-  "~~~~~~~~~~~~~~BBB#..........#BBB~~~~~~B...B~~~~~",
+  "~~~~~~~~~~~~~~~~~############~~~~~~~~~B...BBB~~~",
+  "~~~~~~~~~~~~~~BBB#..........#BBB~~~~~~B...S.B~~~",
   "~~~~~~~~~~~~~~BB..............BB~~~BBBB...BBB~~~",
   "~~~~~~~~~~~~~~B................B~~~BB.BBSBBBB~~~",
   "~~~~~~~~~~~~~~BB..............BB~~~B...B...BB~~~",
@@ -38,8 +38,8 @@
   "~B..S......B~~~::::::::::::::::::BB...........B~",
   "~B..B......B~~~::::::::::::::::::B............B~",
   "~BBBB......B~~~::::::::::::::::::B............B~",
-  "~~~~BBBBBBBB~~~::::::::::::::::::B............B~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~B............B~",
+  "~~~~BBBBBBBB~~~::::::::BBSB::::::B............B~",
+  "~~~~~~~~~~~~~~~~~~~~~~~BppB~~~~~~B............B~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~B............B~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~BBBBBBDBBBBBBB~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ppppppppp~~~~",
@@ -94,7 +94,8 @@
      2,
      22
     ]
-   ]
+   ],
+   "tease": "The loft wall sounded hollow."
   },
   {
    "id": "rope-store",
@@ -112,7 +113,43 @@
      3
     ]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "That crack in the terminal was not from damp."
+  },
+  {
+   "id": "crane-hut",
+   "panel": [
+    25,
+    25
+   ],
+   "cells": [
+    [
+     25,
+     26
+    ],
+    [
+     24,
+     26
+    ]
+   ],
+   "open": "shoot",
+   "by": "load",
+   "tease": "Dunn left the load over the hut."
+  },
+  {
+   "id": "ticket-drawer",
+   "panel": [
+    42,
+    3
+   ],
+   "cells": [
+    [
+     43,
+     3
+    ]
+   ],
+   "look": "slot",
+   "tease": "The tickets went under the wall."
   }
  ],
  "entities": [
@@ -1199,6 +1236,47 @@
     32,
     14
    ]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [
+    24,
+    26
+   ],
+   "supply": true
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [
+    25,
+    26
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [
+    25,
+    26
+   ]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_scrap",
+   "at": [
+    43,
+    3
+   ]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [
+    43,
+    3
+   ]
   }
  ],
  "scenery": [
@@ -1250,8 +1328,8 @@
    "scale": 1.12,
    "turn": [
     1.12,
-    2.7,
-    19
+    2.3,
+    15
    ]
   },
   {
@@ -1311,6 +1389,15 @@
    "yaw": 0,
    "text": "FERRY",
    "back": "FERRY"
+  },
+  {
+   "kind": "davit",
+   "at": [
+    22,
+    25.675
+   ],
+   "load": true,
+   "yaw": 0.152
   }
  ],
  "par": {
@@ -1445,6 +1532,36 @@
    "radius": 0.1,
    "speaker": "INES",
    "text": "It rang when I took that. It's been watching what I pick up."
+  },
+  {
+   "id": "hut-notice",
+   "at": [
+    26,
+    24
+   ],
+   "radius": 1.8,
+   "speaker": "NOTICE",
+   "text": "Do NOT leave the load over the hut. This means you, Dunn."
+  },
+  {
+   "id": "crane-hut",
+   "at": [
+    25,
+    26
+   ],
+   "radius": 1.2,
+   "speaker": "INES",
+   "text": "Two mugs poured, neither one touched. They went out to see who was ringing."
+  },
+  {
+   "id": "ticket-drawer",
+   "at": [
+    43,
+    3
+   ],
+   "radius": 1,
+   "speaker": "TICKET ROLL",
+   "text": "212 torn off. The next one is already clipped."
   }
  ],
  "decals": [
@@ -1746,6 +1863,23 @@
     1.12,
     2.92
    ]
+  },
+  {
+   "at": [
+    24,
+    25
+   ],
+   "n": [
+    0,
+    1
+   ],
+   "w": 1.4,
+   "y": [
+    0.72,
+    2.05
+   ],
+   "bare": true,
+   "bars": true
   }
  ],
  "bell": {
@@ -1886,7 +2020,7 @@
    {
     "t": 13,
     "at": [
-     24,
+     28,
      24
     ],
     "hatch": "tollbearer"
@@ -2006,8 +2140,8 @@
    {
     "t": 32,
     "at": [
-     25,
-     24
+     20,
+     22
     ],
     "hatch": "bellhand"
    },
@@ -2102,5 +2236,18 @@
     "last": true
    }
   ]
- }
+ },
+ "huts": [
+  {
+   "rect": [
+    23,
+    25,
+    26,
+    26
+   ],
+   "eave": 2.7,
+   "ridge": 3.9,
+   "secret": "crane-hut"
+  }
+ ]
 }

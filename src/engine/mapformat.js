@@ -6,6 +6,9 @@ import { rideErrors } from './castoff.js';
 import { freightErrors } from './freight.js';
 import { afterRules, targetRules } from './bells.js';
 import { paneErrors, panesOf } from './panes.js';
+import { crackErrors } from './cracks.js';
+import { formErrors } from './forms.js';
+import { hutAt, hutErrors } from './huts.js';
 import {
   TICK,
   LOWG,
@@ -160,7 +163,16 @@ export class MapData {
     }));
     this.groups = [...new Set((src.entities || []).filter((e) => e.group).map((e) => e.group))];
     // how a panel opens: Use (the default), a SHOT (a cracked wall) or a SWITCH elsewhere
-    this.secrets = (src.secrets || []).map((s) => ({ id: s.id, panel: s.panel, cells: s.cells, ...(s.open && s.open !== 'use' ? { open: s.open } : {}) }));
+    // (`by`: the one thing that breaks it, cracks.js; `tease`: what the results page says while it is not found; no panel: a place to land on)
+    this.secrets = (src.secrets || []).map((s) => ({
+      id: s.id,
+      panel: s.panel,
+      cells: s.cells,
+      ...(s.open && s.open !== 'use' ? { open: s.open } : {}),
+      ...(s.by ? { by: s.by } : {}),
+      ...(s.tease ? { tease: s.tease } : {}),
+      ...(s.look ? { look: s.look } : {}), // (how its panel is drawn: secretdoor.js)
+    }));
     this.hasCracks = this.secrets.some((s) => s.open === 'shoot');
     this.entities = (src.entities || []).map((e) => ({ ...e, x: (e.at[0] + 0.5) * this.cell, z: (e.at[1] + 0.5) * this.cell }));
     this.spawn = (() => {
@@ -240,6 +252,8 @@ export class MapData {
     this.scenery = (src.scenery || []).map((s) => ({ ...s, x: (s.at[0] + 0.5) * this.cell, z: (s.at[1] + 0.5) * this.cell }));
     // landmarks every gun can hit (bells.js)
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
+    this.huts = src.huts?.length ? src.huts : null; // low houses a shot flies over (huts.js)
+    this.forms = src.forms ?? null; // the documents a steel door asks for (forms.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
     // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.bell = src.bell ?? null;
@@ -285,7 +299,9 @@ export class MapData {
   }
   /** ceiling height above sea level of an interior cell: an explicit `ceilings` char, else floor + ceilingHeight */
   ceilingAt(cx, cz) {
-    const c = this.ceilingRows?.[cz]?.[cx];
+    const c = this.ceilingRows?.[cz]?.[cx],
+      hut = this.huts && hutAt(this, cx, cz);
+    if (hut) return hut.eave;
     return c != null && c !== '.' ? hval(c) * HEIGHT_UNIT : this.floor(cx, cz) + this.ceiling;
   }
   /** the floor effect char at a cell ('w' | 'x' | null) */
@@ -339,7 +355,7 @@ export function validateMap(src) {
   try {
     const r = validateMapChecks(src),
       bad = (src.entities ?? []).findIndex((e) => badSupply(e, src)),
-      toys = [...toyErrors(src), ...rideErrors(src), ...freightErrors(src), ...paneErrors(src)];
+      toys = [...toyErrors(src), ...rideErrors(src), ...freightErrors(src), ...paneErrors(src), ...crackErrors(src), ...hutErrors(src), ...formErrors(src)];
     if (toys.length) return { ...r, ok: false, errors: [...r.errors, ...toys] };
     return bad < 0 ? r : { ...r, ok: false, errors: [...r.errors, `entity ${bad}: supply: true is for a prop that breaks, on a map with smash`] };
   } catch (e) {
@@ -462,7 +478,10 @@ function validateMapChecks(src) {
   const secretCells = new Set();
   for (const s of src.secrets || []) {
     if (!s.id) err('secret without id');
-    if (!s.panel || tile(...s.panel) !== 'S') err(`secret '${s.id}' panel must be on an 'S' tile`);
+    // (a place that counts has no panel, and says so: it is off the way, and one has to land on it, place.js)
+    if (s.place ? s.panel || s.open || s.place !== true : !s.panel || tile(...s.panel) !== 'S')
+      err(`secret '${s.id}' panel must be on an 'S' tile (or place: true, and no panel)`);
+    if (s.tease !== undefined && (typeof s.tease !== 'string' || !/^\S.{8,58}[.!?]$/.test(s.tease))) err(`secret '${s.id}': tease is one line of 10 to 60 letters`);
     if (!Array.isArray(s.cells) || !s.cells.length) err(`secret '${s.id}' has no cells`);
     if (s.open !== undefined && !['use', 'shoot', 'switch', 'sea'].includes(s.open)) err(`secret '${s.id}' open must be use, shoot, switch or sea`);
     if (
@@ -478,7 +497,7 @@ function validateMapChecks(src) {
   }
   for (let cz = 0; cz < h; cz++)
     for (let cx = 0; cx < w; cx++)
-      if (tile(cx, cz) === 'S' && !(src.secrets || []).some((s) => s.panel[0] === cx && s.panel[1] === cz))
+      if (tile(cx, cz) === 'S' && !(src.secrets || []).some((s) => s.panel?.[0] === cx && s.panel[1] === cz))
         err(`'S' tile at ${cx},${cz} is not the panel of any secret`);
   const ents = src.entities || [];
   const players = ents.filter((e) => e.type === 'player');
@@ -507,6 +526,7 @@ function validateMapChecks(src) {
     else if (e.type === 'pickup') {
       if (!PICKUPS[e.kind]) err(`${tag}: unknown pickup kind`);
       else if (PICKUPS[e.kind].key) keyPickups.add(PICKUPS[e.kind].key);
+      if (e.hung !== undefined && !(e.hung > 0 && e.hung <= 1.3)) err(`${tag}: hung is metres over its floor, up to 1.3 (a hand's reach)`);
     } else if (e.type === 'prop' && !PROPS[e.kind]) err(`${tag}: unknown prop kind`);
     else if (!['player', 'enemy', 'pickup', 'prop', 'exit', 'switch'].includes(e.type)) err(`${tag}: unknown entity type`);
     if (e.type === 'prop' && (e.kind === 'mirror' || e.kind === 'emitter' || e.kind === 'receiver')) {
@@ -977,7 +997,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
     ...(src.triggers || []).map((t) => ({ tag: `trigger '${t.id}'`, do: t.do })),
   ];
   for (const o of owners) for (const a of actionsOf(o.do)) if (a?.spawn?.group) groups.add(a.spawn.group);
-  const doorCells = new Set([...(src.doors || []).map((d) => d.at.join(',')), ...closetCells, ...(src.secrets || []).map((s) => s.panel.join(','))]),
+  const doorCells = new Set([...(src.doors || []).map((d) => d.at.join(',')), ...closetCells, ...(src.secrets || []).filter((s) => s.panel).map((s) => s.panel.join(','))]),
     opened = new Set();
   const drivenSectors = new Set();
   targetRules(src, err);

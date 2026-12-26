@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
-import { hungOf } from '../src/engine/falls.js';
+import { hungOf, swungTo } from '../src/engine/falls.js';
 import { STEP } from '../src/engine/defs.js';
 import * as THREE from 'three';
 import { COUNTERS } from '../src/render/paxcounter.js';
@@ -75,8 +75,16 @@ test('both counters hang on a wall, facing a floor', () => {
 
 test('the crane hangs its load over open ground, and no tar barrel stands beside what must be taken', () => {
   const load = hungOf(map).filter((h) => h.kind === 'cargo');
-  assert.equal(load.length, 2, 'both cranes: what looks the same works the same');
-  for (const l of load) assert.equal(map.kind(Math.floor(l.x / S), Math.floor(l.z / S)), 'outdoor');
+  assert.equal(load.length, 3, 'both cranes and the davit: what looks the same works the same');
+  for (const l of load) assert.equal(map.kind(Math.floor(l.x / S), Math.floor(l.z / S)), l.s.kind === 'davit' ? 'secret' : 'outdoor');
+  // the big crane swings its load past the hut, and never over it: that is Dunn's (its whole way, a tenth of a second at a time)
+  const [x0, z0, x1, z1] = map.huts[0].rect.map((v, i) => (v + (i > 1)) * S);
+  for (const l of load.filter((q) => q.s.turn))
+    for (let t = 0; t < l.s.turn[2]; t += 0.1) {
+      const q = swungTo(l.s, t),
+        d = Math.hypot(Math.max(x0 - q.x, 0, q.x - x1), Math.max(z0 - q.z, 0, q.z - z1));
+      assert.ok(d > 1.15, `${l.key} ${d.toFixed(2)} m from the hut after ${t.toFixed(1)} s`);
+    }
   const tar = map.props.filter((p) => p.volatile);
   assert.ok(tar.length >= 4 && tar.length <= 6);
   for (const p of tar)

@@ -260,8 +260,14 @@ export function makeSwitchPanel() {
   g.add(box(0.5, 0.7, 0.14, iron, 0, 0, 0));
   const slot = box(0.1, 0.4, 0.05, new THREE.MeshLambertMaterial({ color: 0x0a0c0e }), 0, -0.02, 0.08);
   g.add(slot);
-  const lever = box(0.06, 0.32, 0.06, brass, 0, 0.03, 0.12);
-  lever.rotation.x = 0.4;
+  // the arm sticks out of the wall and ends in a red knob: nothing else in the game looks like that, and it is to be pulled down
+  const lever = new THREE.Group();
+  lever.add(box(0.055, 0.055, 0.3, brass, 0, 0, 0.13));
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 8), new THREE.MeshLambertMaterial({ color: 0xc02a1c, emissive: 0x4a0c06 }));
+  knob.position.z = 0.3;
+  lever.add(knob);
+  lever.position.set(0, -0.02, 0.06);
+  lever.rotation.x = -0.62;
   g.add(lever);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff4a3a }));
   lamp.position.set(0, 0.26, 0.09);

@@ -259,7 +259,8 @@
     [35, 43],
     [36, 43]
    ],
-   "open": "sea"
+   "open": "sea",
+   "tease": "The sea leaves things behind the iron flap."
   },
   {
    "id": "cupboard",
@@ -275,7 +276,8 @@
     [40, 32],
     [41, 32]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "The brick house on the ice yard had a crack in it."
   }
  ],
  "triggers": [

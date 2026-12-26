@@ -1,6 +1,6 @@
 # Secrets, levels 1 to 5
 
-**A DRAWING, NOT BUILT. The owner looks it over first** (2026-12-25: "yes, draw up the new secrets"). 10 secrets now, 21 after. Places are cells of the map; each was checked: a way on one side, free ground on the other.
+**LEVELS 1 AND 2 ARE BUILT (2026-12-25), LEVELS 3 TO 5 ARE A DRAWING WITH THE OWNER'S YES** ("yes, build the secrets, start with levels 1 and 2 get them where your ego is satisfied"). 10 secrets before, 21 after; 15 stand now. Places are cells of the map; each was checked: a way on one side, free ground on the other.
 
 **Show the prize, hide the way in** (the owner, 2026-12-25: "modern players need a true tease"). Everybody sees that there is something, from the way they walk anyway; how to get in is the puzzle. Nothing needs timing. It opens with something the player already knows, and holds what was shown. Every level has an easy one and a nasty one, and no two new ones of a level open alike.
 
@@ -26,8 +26,28 @@ The biggest building gets the most. This place counts and files people, so two o
 | 1 | **Lost property** (easy, there now) | [19,39] | A panel in the passage beside the hall. | Press it. | Rivets, armour, a medkit. | You found both old secrets of this level in 5 of 8 finished runs. | Nobody has collected the lost property. |
 | 2 | **Seized goods** (fair, there now) | [51,33] | Bricked up at the east end of the hall, with a crack in it. | One good shot. | What Customs kept for itself. | As above. | Customs bricked something up. |
 | 3 | **Out of the window** (easy, new) | [2,31] | One window at the end of the bond store has lost its glass. Right outside stand a chair, a bottle, and a vest on a nail. You can put a shot through that window, but not yourself. | Cut the rope on the rum casks. They roll the length of the room, over everybody in it, and take the window with them. *(new rule 1)* | The excise man’s own strip of quay, and the vest you were looking at. | You cut this rope 33 to 39 seconds in, in all three runs I have saves for since the rope is there. You will be looking straight at that window when it goes. | The excise man left his vest outside. |
-| 4 | **Dead letters** (fair, new) | [36,49] | A wide hatch with DEAD LETTERS over it and two lamps beside it. Through the slats you see sacks of post and boxes of shells. No handle on this side. | Upstairs, a red lever with the same two words is on the wall beside the iron key. Pull it and you hear the hatch roll up below you. | Shells, and the letters nobody could deliver. One is for Warden Calder, sent back: “Not known here.” | Moved. My first place for it was 27 metres from where anybody walks. Now it is on screen for 7.8 seconds, and the lever for 4.1, next to a key you have to fetch. | The dead letters are still waiting. |
+| 4 | **Dead letters** (fair, new) | [36,49] | A wide hatch with DEAD LETTERS over it. Through the slats you see sacks of post and boxes of shells. No handle on this side. | Upstairs, a red lever with the same two words is on the wall beside the iron key. Pull it and you hear the hatch roll up below you. | Shells, and the letters nobody could deliver. One is for Warden Calder, sent back: “Not known here.” | Moved. My first place for it was 27 metres from where anybody walks. Now it is on screen for 7.8 seconds, and the lever for 4.1, next to a key you have to fetch. | The dead letters are still waiting. |
 | 5 | **Seven forms** (nasty, new) | [54,23] | It starts with the first paper you read: a stamp thumps, and it says FORM 1 OF 7. Nothing tells you what for. In the last room is a steel door with seven slots. Yours are already filled, and each empty one names the room its paper is in. | Read all seven. It is the only door in the building that opens with paperwork. | The best shelf in the level. The menu counts the same seven documents. | You read six of the seven in one run and all seven in the next, without trying. The door is on screen for 2.1 seconds, now on the better wall. | The steel door is still short of forms. |
+
+**BUILT, and not quite as drawn:**
+- **The window.** On screen for 0.7 seconds of a robot's run: it lies beside the road. So the clerk's desk faces it now (whoever reads Form 2 looks out of it), and a Tollbearer stands at it with his back to you and counts the man outside, who is the vest on a post with a cap on top. He is also in the rum's way. A pod moved from [6,31] to [10,31]: out of the line of sight, and still in the rum's lane (law 4 objected to the first new place, [6,28]: the trap had nobody left in it). The room costs a robot on Easy what it did (9.3 damage for 10.9), on Normal 12.4 for 8.7.
+- **Seven forms.** Six papers are the ones drawn. The seventh was the dispatch book, which lies on the road: the owner's own old runs would have opened the door without trying. It is a new one now, Ines's own arrival form, in the Collectors' room beside the road. Each paper hangs, lies or stands in the room its slot names, with its number on it, and is read by walking up to it.
+- **Behind the steel door** hangs a board with a hook for every number from 190 to 213. Only 213, Ines's own, still has its tag.
+- **The dead letters' room** has one letter for Warden Calder a year, seven of them, all in the same hand.
+
+**SHOWN BLIND, THEN DRAWN AGAIN (the same night).** AGY got the pictures, the texts a player has read by then, and one question: what would you try? It was not told that anything is hidden. It would have walked past two of the five new ones of level 2 and misread two more:
+
+| Place | The first time | What changed | The second time |
+|---|---|---|---|
+| The strip of tickets | "a rope or a fuse", 65% would try the wall | wide cards with a red edge and three figures, the torn end in front: FERRY 213 | the trail leads into the wall; 95% press it |
+| The open window | never saw the man outside; "one rope", but two are drawn | an oilskin with sleeves and a cap: from the store it is a man. The text says two ropes, and that either lets all of it go | sees him; 95% shoot a rope |
+| The grille | "a padlock: I need a key" | no padlock; a plate: OPENED FROM READING ROOM | goes up to the reading room |
+| The lever | "an empty hook for the key" | an arm out of the wall with a red ball on it, on every level | pulls it, 100% |
+| The steel door | "a checklist on the wall, I would walk on" | a leaf with a barred window (one sees what is behind), seven bolts, a rod to each from its slot on a board beside the door: DOOR OPENS ON ALL 7 FORMS | reads it as a hunt, names the rooms still missing |
+
+Then looked at IN THE GAME (`tools/dev/shoot-spots.mjs`), which showed two things no offline picture had: the staggered links of the grille read as a brick wall from close by (upright bars now, a bigger plate), and the notice on the hut fell to bits at ten metres (NO LOADS OVER HUT / THIS MEANS YOU DUNN, in letters half as big again).
+
+On the robot's screen now: the window 1.5 s (0.7 before), the grille 6.4, the lever 3.1, the steel door 1.7; the hut 5.1 and its load 6.8.
 
 ## 3. Fishmarket Rows: 2 now, 4 after
 The market already carries its fish through a hole in the wall. Nobody could ever go and look.
@@ -59,14 +79,14 @@ You played this whole hill without lighting a lamp. So the first new secret show
 | 4 | **The crate over the edge** (easy, there, now counted) | [36,30] | On the last stair a small hoist holds a crate out over the drop, with a lantern on its arm. | Shoot it down, as you do with everything that hangs. It breaks open on a ledge you did not know was there. Step down after it. *(new rule 2)* | What fell out, the medkit that already lies there, and a drop into the ravine. The cage brings you back up. | You never knew about this ledge: its crate and its medkit were untouched when you finished. The hoist stands against the sky, in sight for 16 seconds and on screen for 2. | Something was hanging over the edge. |
 | 5 | **The man behind the curtain** (nasty, new) | [46,56] | A lit window with a man’s shadow walking up and down behind the curtain. On the door are nine chalk strokes. Every street lamp you light crosses one out. | Light all nine. With the ninth, the bolt is drawn from the inside. | Nobody. The kettle is warm and the back window stands open. | On screen for 4.1 seconds, 5 metres from where you walk. The lit room beside the cage is gone: you rode that cage, and it would have been on your screen for a fifth of a second. | Somebody was waiting for the last lamp. |
 
-## Three small additions (asked for, not decided)
+## Three small additions (BUILT with levels 1 and 2)
 1. **Picky walls.** A sealed wall can name the one thing that opens it: a falling load, rolling casks or fire. Anything else only makes it knock, so you know something is behind it.
-2. **A place can be a secret.** Today the game only counts rooms behind a panel. A ledge should count too, just for getting there.
+2. **A place can be a secret,** by four rules: off the road; you chose to do something odd; something worth having lies there; and you landed on it (flying over it is nothing). Only two use it: the crate over the edge on level 5, and the hole the fish come from on level 3, which has to earn it with somebody in there who shoots.
 3. **The results page teases.** For each secret you missed it says one line, such as “One hatch was still pouring.” It tells you what you walked past, never how to get in.
 
 ## What stays as it is
 - **The pay.** All the secrets of a level together pay four salvage, the same as now. Without that, twice the secrets would hand out twice the upgrades.
-- **The fights.** Not one creature moves. Rooms hold small supplies and a piece of story. No gun, and no ammunition for a gun you do not have yet.
+- **The fights.** One creature and one pod of Customs Hall moved, measured before and after; nothing else. Rooms hold small supplies and a piece of story. No gun, and no ammunition for a gun you do not have yet.
 - **The menus.** They read the levels, so “2 / 2” turns into “4 / 4” by itself. An old “Every secret” mark is lifted until the new ones are found.
 
 ## Where this could be wrong
@@ -75,6 +95,7 @@ You played this whole hill without lighting a lamp. So the first new secret show
 - **Seven forms.** It could still feel like an errand. If it does, the door will take five.
 
 ## For whoever builds it
+- Where it lives: `src/engine/cracks.js` (what breaks which wall; what a secret needs), `huts.js` (a hut whose roof a load goes through), `forms.js` (papers and the door that counts them); drawn by `src/render/quayhut.js`, `deadletters.js`, `formdoor.js`; tests `cracks`, `hut-look`, `customs-secrets`.
 - Works today: a panel a switch or a trigger opens (`open: 'switch'`), `lamps:9`, `msg:<id>` for each document, a panel to press, a hook you shoot that works a switch (`plug.js`: the half-shut shop). Rule 1 = a `by` on a secret, read where `openCrack` is called (`weapons.js`) and by `falls.js` and `topple.js`; rule 2 = a secret without `panel` (`mapformat.js`, `place.js`). New and small: a trigger for ONE lamp (today `lamps:N` counts); one of the nine moves to the door in Rope Street, so nine stay nine.
 - Pay: `salvageFor` gives 2 for each secret today; it becomes 4 for the level, shared out by how many were found. `RANK` itself does not change (a quarter of the rank is the share of secrets found).
 - Level 1: the hut has its own hoist and load, the two crane loads stay as they are. The ferry passes at z 59.5 m: check `castoff` before the hut is drawn. Level 5: the crate on the hoist lands on the ledge [36,30], 5.5 m down, where a crate stands today.

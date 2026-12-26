@@ -10,7 +10,8 @@ export const CUSTOMS = {
     // the Long Room's west wall, over the roofs of the vestibule: the last sun lies across the floor to the rostrum
     ...[31, 33, 35, 37, 39, 41, 45, 47].map((z) => [[22, z], [1, 0], 'west', TALL]),
     // the bond store's bay, the registry's reading nooks
-    ...[30, 31, 32].map((z) => [[2, z], [1, 0], 'yard']),
+    // (the one between them has no glass, and the wall under it is not what it was: deadletters.js exciseQuay)
+    ...[30, 32].map((z) => [[2, z], [1, 0], 'yard']),
     ...[11, 12, 13, 17, 18, 19, 23, 24, 25].map((z) => [[22, z], [1, 0], 'yard']),
   ],
   sun: { color: [1, 0.55, 0.24], power: 8.5, sky: [0.62, 0.5, 0.62], glow: 2.4 },
@@ -26,13 +27,16 @@ export const CUSTOMS = {
     { box: [97.6, 23.6, 120.4, 46.4], y: 8.4, loft: true, low: 7.9, walls: 'nwes', rise: 3.8, axis: 'x' },
     { box: [120.3, 29, 126.4, 42.4], y: 7.5, rise: 1.6, axis: 'z', walls: 'nes' },
     { box: [97.6, 46.5, 102.4, 60.4], y: 7.5, rise: 1.4, axis: 'z', walls: 'es' },
-    { box: [6, 53, 32, 75.9], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
+    { box: [3.9, 53, 32, 75.9], y: 5.35, rise: 3.6, axis: 'x', chimney: [27, 60] },
     { box: [32.4, 64, 43.9, 94.6], y: 4.6, rise: 2.6, axis: 'z' },
     { box: [44.2, 57.6, 102.4, 98.8], y: 14.7, walls: 'nes', rise: 5.8, axis: 'x', chimney: [60, 66] },
     // the seized goods, the servants' passage
     { box: [100.1, 62.1, 108.4, 70.4], y: 4.3, rise: 2, axis: 'z', over: 0.05, walls: 'es' },
     { box: [39.6, 93.9, 44.1, 102.4], y: 4.25, rise: 1.2, axis: 'z', over: 0.2 },
     { box: [44, 98.1, 50.2, 102.4], y: 4.25, rise: 1.2, axis: 'x', over: 0.2 },
+    // the room behind the seven forms; the dead letters
+    { box: [105.6, 46.7, 112.4, 52.5], y: 5.25, rise: 1.2, axis: 'x', over: 0.2, walls: 'sew' },
+    { box: [69.4, 98.6, 76.6, 104.5], y: 4.25, rise: 1.4, axis: 'x', over: 0.2, walls: 'sew' },
   ],
   front: {
     x: 44,
@@ -144,7 +148,10 @@ export const CUSTOMS = {
       // down either stair of Dispatch
       ...[[46, -1], [24, 1]].flatMap(([z, s]) => [
         [[98.2, 4.1, z], [101.4, 4.1, z], [0, s]],
-        [[101.4, 4.1, z], [113, 1.2, z], [0, s]],
+        // (the steel door is in the south wall, halfway down, and its board beside it: no rail across them)
+        ...(z === 46
+          ? [[[101.4, 4.1, z], [107.9, 2.475, z], [0, s]]]
+          : [[[101.4, 4.1, z], [113, 1.2, z], [0, s]]]),
       ]),
     ].map(([a, b, n]) => [a, b].map((p) => [p[0], p[1], p[2] + n[1] * 0.12]).concat([n])), // prettier-ignore
   },
@@ -158,6 +165,11 @@ export const CUSTOMS = {
     { kind: 'home', at: [107, 3.85, 24], n: [0, 1], w: 1.15, lamp: 15 },
     { kind: 'sign', at: [120, 4.7, 35], n: [-1, 0], w: 5.2, lamp: 20, text: 'THE EVENING LINE' },
     { kind: 'sign', at: [39, 3.1, 66], n: [0, 1], w: 5.2, lamp: 14, text: 'LOST PROPERTY' },
+    // where two of the seven papers are; where the dead letters are, and what opens them
+    { kind: 'sign', at: [68, 5.55, 41.4], n: [1, 0], w: 2.7, lamp: 14, text: 'READING ROOM' },
+    { kind: 'sign', at: [74, 5.55, 37.6], n: [-1, 0], w: 2.4, lamp: 14, text: 'COLLECTORS' },
+    { kind: 'sign', at: [73, 3.05, 98], n: [0, -1], w: 3.1, lamp: 18, text: 'DEAD LETTERS' },
+    { kind: 'sign', at: [48, 5.5, 41], n: [1, 0], w: 2.1, lamp: 14, text: 'DEAD LETTERS' },
     // the reading room's far wall; and what is painted over the desks
     { kind: 'chart', at: [56.6, 6.1, 16], n: [0, 1], w: 7.4, lamp: 34 },
     { kind: 'sign', at: [56, 5.75, 56], n: [0, -1], w: 6.8, lamp: 18, text: 'ALL WILL BE COUNTED' },
@@ -171,9 +183,9 @@ export const CUSTOMS = {
     { kind: 'ghost', at: [11, 2.75, 76], n: [0, 1], w: 8.6, text: 'BONDED', lamp: 0, color: 0x7a3a30, seed: 3 },
     { kind: 'ghost', at: [23.4, 2.75, 76], n: [0, 1], w: 8.6, text: 'STORES', lamp: 0, color: 0x7a3a30, seed: 5 },
     // the south stair of Dispatch: the Collectors, going down. Each wore his bell a little lower
-    ...[99, 101, 103, 105, 107, 109, 111].map((x, i) => ({
+    ...[98.8, 100.1, 101.4, 103, 105, 107, 113.2].map((x, i) => ({
       kind: 'portrait',
-      at: [x, [5, 5, 4.5, 4, 3.5, 3, 2.5][i], 46],
+      at: [x, [5, 5, 5, 4.5, 4, 3.5, 2.15][i], 46],
       n: [0, -1],
       w: 0.92,
       lamp: 13,
@@ -202,7 +214,8 @@ export const CUSTOMS = {
     ],
   ],
   // the wall cells the counting board and the boxes at the doors hang on: no shelf, no pipe there
-  taken: [...Array.from({ length: 13 }, (_, i) => [29 + i, 29]), [22, 42], [16, 42], [9, 36], [34, 28], [37, 19], [48, 15]],
+  taken: [...Array.from({ length: 13 }, (_, i) => [29 + i, 29]), [22, 42], [16, 42], [9, 36], [34, 28], [37, 19], [48, 15],
+    [23, 20], [23, 21], [33, 20], [37, 27], [35, 49], [36, 49], [37, 49], [53, 23], [54, 23], [55, 23]], // prettier-ignore
 };
 
 /** what only this level has, into `still` */

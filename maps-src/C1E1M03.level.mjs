@@ -280,8 +280,8 @@ const MAP = {
     { kind: 'lighthouse', at: [20, 78] },
   ],
   secrets: [
-    { id: 'wave', panel: [33, 43], cells: [[34, 43], [35, 43], [36, 43]], open: 'sea' }, // prettier-ignore
-    { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot' }, // prettier-ignore
+    { id: 'wave', panel: [33, 43], cells: [[34, 43], [35, 43], [36, 43]], open: 'sea', tease: 'The sea leaves things behind the iron flap.' }, // prettier-ignore
+    { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot', tease: 'The brick house on the ice yard had a crack in it.' }, // prettier-ignore
   ],
   messages: [
     { id: 'landed', at: [5, 25], radius: 3, speaker: 'SIGNAL HOUSE', text: "Calder? It dropped you in the fish market. Stock comes in by your door and goes out by one other. It's under the clock." },

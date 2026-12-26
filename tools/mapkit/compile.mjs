@@ -168,6 +168,7 @@ function build(lv) {
     ...(lv.bell ? { bell: lv.bell } : {}), // the law of the bell (podbell.js), the bell itself, the windows a shot goes through, the way out
     ...(lv.targets ? { targets: lv.targets } : {}),
     ...(lv.windows ? { windows: lv.windows } : {}),
+    ...(lv.forms ? { forms: lv.forms } : {}), // the papers a steel door asks for (forms.js)
     ...(lv.rollers ? { rollers: lv.rollers } : {}),
     ...(lv.bones ? { bones: lv.bones } : {}), // what hangs on one rope until it is shot down (falls.js)
     ...(lv.freight ? { freight: lv.freight } : {}),

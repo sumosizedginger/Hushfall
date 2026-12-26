@@ -7,6 +7,7 @@ import { LIP, baysOf } from '../engine/panes.js';
 import { drain } from './steps.js';
 import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { picture, pictureCells } from './pictures.js';
+import { ticketStrip } from './tickets.js';
 import { pierCells, trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
 import { MARKET, marketPieces } from './works_market.js';
@@ -48,6 +49,7 @@ export const WORKS = Object.freeze({
       { box: [34, 4, 58, 18], y: 4, loft: true, rise: 3, axis: 'x', chimney: [38, 8] },
       { box: [76, 2, 86, 13.9], y: 4, loft: true, rise: 2.4, axis: 'z' }, // the rope store and the bay in front of it
       // its two wings, the rooms each side of the rope store, the net loft
+      { box: [85.7, 3.7, 90.3, 9.8], y: 3.95, loft: true, rise: 1.5, axis: 'z', over: 0.25 }, // the ticket drawer behind the rope store
       { box: [57.6, 5.7, 64.3, 16.3], y: 3.95, loft: true, rise: 2.2, axis: 'x', over: 0.35 },
       { box: [27.7, 5.7, 34.4, 16.3], y: 3.95, loft: true, rise: 2.2, axis: 'x', over: 0.35 },
       { box: [67.7, 7.7, 76.3, 15], y: 3.95, loft: true, rise: 1.9, axis: 'x', over: 0.3 },
@@ -67,7 +69,7 @@ export const WORKS = Object.freeze({
         [50, 7.05, 11],
         [51.2, 7.05, 11],
         [36.4, 0.04, 51.4],
-        [46.6, 0.04, 51.4],
+        [46.7, 3.1, 50.6],
         [57.8, 0.04, 51.4],
         [30.9, 0.04, 23.4],
         [80, 8.65, 30],
@@ -95,10 +97,31 @@ export const WORKS = Object.freeze({
       [[78, 2.2, 6.1], [1, 0], 0.78],
       [[78, 1.95, 8.9], [1, 0], 0.55],
       [[84, 2.15, 5.3], [-1, 0], 0.8],
-      [[84, 2.0, 6.5], [-1, 0], 0.6],
-      [[84, 2.2, 7.6], [-1, 0], 0.72],
+      [[84, 2.0, 8.5], [-1, 0], 0.6], // (not on the wall between them: it opens)
+      [[84, 2.2, 9.4], [-1, 0], 0.72],
       [[79.1, 2.2, 4], [0, 1], 0.7],
       [[83.1, 2.1, 4], [0, 1], 0.62],
+    ],
+    // the strip of tickets from the box behind the rope store's back wall, under that wall, over the floor, to whoever just came in by the crack
+    tickets: [
+      {
+        box: { at: [87.87, 1.32, 7], n: [-1, 0] },
+        path: [
+          [87.86, 1.3, 7],
+          [87.84, 0.7, 7],
+          [87.8, 0.12, 7],
+          [87.3, 0.01, 7.02],
+          [86.2, 0.01, 6.9],
+          [84.6, 0.01, 7.06],
+          [83.5, 0.01, 6.95],
+          [82.5, 0.01, 7.25],
+          [81.75, 0.01, 7.95],
+          [81.5, 0.01, 8.8],
+          [81.05, 0.01, 9.6],
+          [80.8, 0.01, 10.5],
+          [81.05, 0.01, 11.3],
+        ],
+      },
     ],
     // on the stones of the yard, in metres (props_quay.js quayGround)
     ground: {
@@ -119,7 +142,8 @@ export const WORKS = Object.freeze({
       kerbs: [
         [30.28, 18.2, 30.28, 30],
         [30.28, 38, 30.28, 51.8],
-        [30.6, 51.75, 65.8, 51.75],
+        [30.6, 51.75, 46, 51.75],
+        [54, 51.75, 65.8, 51.75],
       ],
       bays: [
         [34.4, 43.6, 40.6, 48.4, 5],
@@ -155,11 +179,26 @@ export const WORKS = Object.freeze({
       { kind: 'home', at: [75, 1.5, 28], n: [0, 1], w: 1.1, lamp: 16 },
       { kind: 'chart', at: [83, 1.62, 28], n: [0, 1], w: 3.8, lamp: 24 },
       { kind: 'sailings', at: [76.4, 2.0, 42], n: [0, -1], w: 4.2, lamp: 22 },
+      // on the crane gang's hut (quayhut.js), and everybody but Dunn can read it
+      {
+        kind: 'notice',
+        at: [53, 1.6, 50],
+        n: [0, -1],
+        w: 1.9,
+        lamp: 0,
+        // (short lines, big letters: it is read from the other side of the yard)
+        lines: [
+          ['NO LOADS', 0.665],
+          ['OVER HUT', 0.49],
+          ['THIS MEANS', 0.3],
+          ['YOU DUNN', 0.135, 0xa83226],
+        ],
+      },
       // the name of the place on its iron shed, either side of the door, to be read from a boat; nobody has painted it since
       { kind: 'ghost', at: [39.4, 1.95, 18], n: [0, 1], w: 8.4, text: 'MARROW', lamp: 0 },
       { kind: 'ghost', at: [51.0, 1.95, 18], n: [0, 1], w: 5.7, text: 'QUAY', lamp: 0, seed: 7 },
     ],
-    trim: { piles: [[38, 58.5, 5], [47.5, 56.2, 4], [28.4, 60.5, 3], [22, 57, 4], [56, 58, 3]] }, // prettier-ignore
+    trim: { piles: [[38, 58.5, 5], [41, 57.4, 4], [28.4, 60.5, 3], [22, 57, 4], [56, 58, 3]] }, // prettier-ignore
     bunting: [
       [
         [49, 3.32, 35],
@@ -846,6 +885,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     ropes.push({ o, n });
     still.add(o);
   }
+  for (const t of W.tickets ?? []) still.add(ticketStrip(t));
   // bunting: a cord that sags and small flags that blow in the wind
   const flags = [],
     waves = [];
@@ -925,6 +965,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       ...windows.map((w) => w.cell.join()),
       ...[...baysOf(map).keys()].map((c) => [c % map.w, Math.floor(c / map.w)].join()),
       ...(W.taken ?? []).map((c) => c.join()),
+      ...(map.huts ?? []).flatMap(({ rect: [a, b, c, d] }) => [b, d].flatMap((z) => Array.from({ length: c - a + 1 }, (_, i) => a + i + ',' + z))),
       ...pictureCells(W.pictures, map.cell),
       ...pierCells(W.trim, W.pictures, map.cell),
       // and the wall behind the shelves of lost things: no other shelf inside them

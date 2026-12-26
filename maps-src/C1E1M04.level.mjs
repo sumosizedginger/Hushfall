@@ -278,8 +278,8 @@ const MAP = {
     { kind: 'hoist', at: [36, 20], y: 2.15, yaw: 0, scale: 0.62, load: true, slide: [2.4, 15.4, 17] },
   ],
   secrets: [
-    { id: 'lighthouse', panel: [71, 17], cells: [[71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'shoot' }, // prettier-ignore
-    { id: 'cupboard', panel: [6, 13], cells: [[4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]], open: 'shoot' }, // prettier-ignore
+    { id: 'lighthouse', panel: [71, 17], cells: [[71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'shoot', tease: 'Warm air, out of a wall that was under water.' }, // prettier-ignore
+    { id: 'cupboard', panel: [6, 13], cells: [[4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]], open: 'shoot', tease: 'One crate never got its customs stamp.' }, // prettier-ignore
   ],
   messages: [
     { id: 'shop', at: [6, 20], radius: 2.6, speaker: 'SIGNAL HOUSE', text: "The cellars run under half the quay, Calder. Somewhere down there is the drain gate; it needs the chandler's iron key." },

@@ -212,4 +212,43 @@ export const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
     noise(c, out, t + 0.95, { dur: 0.05, gain: 0.25, type: 'bandpass', f0: 800, q: 1.2, off: o.r() });
     return 1.3;
   },
+  // ---- what a map's own `{ sound: name }` calls ----
+  /** the gavel, once: wood on wood, and the bench under it */
+  gavel(c, out, t, o) {
+    thump(c, out, t, 260, 118, 0.1, 0.8);
+    tone(c, out, t, { type: 'triangle', f0: 415, f1: 330, d: 0.06, gain: 0.28, lp: 1700 });
+    noise(c, out, t, { dur: 0.03, gain: 0.42, type: 'bandpass', f0: 1200, q: 1, off: o.r() });
+    noise(c, out, t + 0.03, { dur: 0.2, gain: 0.08, type: 'lowpass', f0: 500, f1: 160, off: o.r() });
+    return 0.4;
+  },
+  /** a hoist runs: the motor takes the strain, the chain goes over its wheel link by link, and it stops against the beam */
+  hoist(c, out, t, o) {
+    tone(c, out, t, { type: 'sawtooth', f0: 52, f1: 74, a: 0.12, d: 1.15, gain: 0.16, lp: 260 });
+    noise(c, out, t, { dur: 1.2, a: 0.15, gain: 0.12, type: 'lowpass', f0: 420, f1: 240, q: 1, off: o.r() });
+    for (let i = 0; i < 9; i++) noise(c, out, t + 0.1 + i * 0.12, { dur: 0.02, gain: 0.16 + 0.05 * o.r(), type: 'bandpass', f0: 1100 + 260 * o.r(), q: 2, off: o.r() });
+    thump(c, out, t + 1.22, 120, 52, 0.18, 0.6);
+    return 1.5;
+  },
+  /** a rolling shutter goes up, somewhere below: slat after slat over the drum, faster and faster, and the last one hits the box */
+  shutter_up(c, out, t, o) {
+    let at = 0.1;
+    thump(c, out, t, 150, 70, 0.1, 0.5);
+    for (let i = 0; i < 17; i++) {
+      noise(c, out, t + at, { dur: 0.035, gain: 0.2 + 0.012 * i, type: 'bandpass', f0: 620 + 42 * i, q: 1.3, off: o.r() });
+      if (i % 2) thump(c, out, t + at, 190 + 5 * i, 110, 0.04, 0.16);
+      at += 0.115 - 0.0045 * i;
+    }
+    noise(c, out, t + 0.1, { dur: at, a: 0.2, gain: 0.09, type: 'lowpass', f0: 500, f1: 900, q: 0.8, off: o.r() });
+    thump(c, out, t + at + 0.03, 105, 44, 0.24, 0.8);
+    noise(c, out, t + at + 0.03, { dur: 0.22, gain: 0.26, type: 'bandpass', f0: 760, f1: 420, q: 1, off: o.r() });
+    return at + 0.6;
+  },
+  /** a toll heard through a wall: the great bell without its edge */
+  toll(c, out, t, o) {
+    tone(c, out, t, { f0: 58.3, a: 0.04, d: 3.2, gain: 0.26 });
+    tone(c, out, t, { f0: 116.5, a: 0.03, d: 2.4, gain: 0.13, lp: 500 });
+    tone(c, out, t, { f0: 139, a: 0.04, d: 1.8, gain: 0.05, lp: 500 });
+    noise(c, out, t, { dur: 0.22, a: 0.02, gain: 0.05, type: 'lowpass', f0: 320, f1: 120, off: o.r() });
+    return 3.8;
+  },
 });

@@ -4,6 +4,7 @@
 import { gateOpen } from './breath.js';
 import { makeTargets } from './bells.js';
 import { makeChimes } from './chimes.js';
+import { panelsOf } from './cracks.js';
 import { ALL_WEAPONS, DIFFICULTY, ENEMIES, LANTERN, MELEE_ORDER, PLAYER, TICK, inSkill } from './defs.js';
 import { updateCreatures } from './enemies.js';
 import { spawnPhys } from './gravity.js';
@@ -216,7 +217,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
       if (e.summons) en.summons = e.summons.map(([cx, cz]) => [(cx + 0.5) * map.cell, (cz + 0.5) * map.cell]);
       if (e.hold) holdTarget(en, e);
       else if (e.sight > 0) en.sightR = e.sight;
-    } else if (e.type === 'pickup') w.pickups.push({ id: w.nextId++, kind: e.kind, x: e.x, z: e.z, y: floorAt(w, e.x, e.z) });
+    } else if (e.type === 'pickup') w.pickups.push({ id: w.nextId++, kind: e.kind, x: e.x, z: e.z, y: floorAt(w, e.x, e.z) + (e.hung ?? 0), ...(e.hung ? { hung: e.hung } : {}) });
   }
   w.player.y = groundAt(w, w.player.x, w.player.z, PLAYER.radius);
   if (carry?.fall && underSky(map)) dropIn(w.player);
@@ -239,18 +240,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
       ...(d.interlock ? { interlock: d.interlock, closedAt: -99 } : {}),
     });
   }
-  for (const s of map.secrets)
-    w.doors.push({
-      cx: s.panel[0],
-      cz: s.panel[1],
-      key: null,
-      open: 0,
-      target: 0,
-      hold: 0,
-      secret: true,
-      secretId: s.id,
-      ...(s.open === 'shoot' ? { hidden: 'shoot' } : s.open === 'switch' ? { remote: true } : s.open === 'sea' ? { remote: true, sea: true } : {}),
-    }); // a cracked wall is a wall to Use; a panel a switch opens says "opened elsewhere"
+  w.doors.push(...panelsOf(map)); // the secrets' (cracks.js)
   if (map.emitters.length || map.mirrors.length) w.mirrors = Object.fromEntries(map.mirrors.map((m) => [m.id, m.rot]));
   {
     const ch = makeChimes(map);

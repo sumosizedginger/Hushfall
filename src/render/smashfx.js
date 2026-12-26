@@ -19,6 +19,7 @@ export const WRECK = Object.freeze({
   rope: 0,
   wall: 16,
   cargo: 14,
+  roof: 12,
   pane: 1,
   picture: 3,
   mural: 4,
@@ -151,7 +152,7 @@ export class SmashFx {
     this.onFall = null; // (the view's dust)
     this.rest = []; // what lies on the ground and gives way to a boot: { list (its pieces), c, r, it (decor.js) }
   }
-  /** a cracked wall whose panel the simulation has opened comes down, away from whoever shot it */
+  /** a cracked wall whose panel the simulation has opened comes down, away from whoever shot it (or `way`: from what fell on it) */
   wall(w, c, quiet) {
     c.down = true;
     c.holder.visible = false;
@@ -161,8 +162,9 @@ export class SmashFx {
       x = (c.cx + 0.5) * S,
       z = (c.cz + 0.5) * S,
       p = w.player,
-      d = Math.hypot(x - p.x, z - p.z) || 1;
-    this.throw(w, { i: crumbleId(c.cx, c.cz), kind: 'wall', x, y: 1.6, z, dx: (0.8 * (x - p.x)) / d, dz: (0.8 * (z - p.z)) / d, how: 'shot' }, 1);
+      [dx, dz] = c.way ?? [x - p.x, z - p.z],
+      d = Math.hypot(dx, dz) || 1;
+    this.throw(w, { i: crumbleId(c.cx, c.cz), kind: 'wall', x, y: 1.6, z, dx: (0.8 * dx) / d, dz: (0.8 * dz) / d, how: 'shot' }, 1);
     if (!quiet) this.onFall?.(x, z, c);
   }
   walled(w, quiet) {

@@ -386,6 +386,8 @@ export function soundsForEvent(e) {
         { id: 'lift_thunk', gain: 0.9 },
         { id: 'gate_unlock', delay: 0.15 },
       ];
+    case 'form':
+      return [{ id: 'ui_stamp', gain: 0.9 }, ...(e.have === e.of ? [{ id: 'gate_unlock', delay: 0.5 }] : [])]; // (read, stamped, filed: forms.js)
     case 'door_remote':
       return [{ id: 'door_locked', pos: at(e), gain: 0.7 }];
     case 'sector_start':

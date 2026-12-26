@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { doorAtCell } from '../engine/simcore.js';
 import { ENEMIES } from '../engine/defs.js';
 import { baysOf } from '../engine/panes.js';
+import { hutAt } from '../engine/huts.js';
 import { windowsOf } from './quayworks.js';
 
 export const SIGHT = Object.freeze({
@@ -31,6 +32,7 @@ export class Sight {
     this.all = true;
     // windows: a wall you see through
     this.glass = new Set([...baysOf(map).keys(), ...windowsOf(map).map((q) => q.cell[1] * map.w + q.cell[0])]);
+    for (const s of map.secrets ?? []) if (s.look === 'grille' || s.look === 'forms') this.glass.add(s.panel[1] * map.w + s.panel[0]); // (bars)
     const roofed = (k) => k === 'floor' || k === 'door' || k === 'secret';
     this.sky = new Uint8Array(map.w * map.h);
     this.pass = new Int8Array(map.w * map.h); // in one look: 0 not asked yet, 1 open, -1 shut
@@ -53,6 +55,8 @@ export class Sight {
           }
         else if (roofed(k)) this.top[i] = map.ceilingAt(x, z);
         else this.sky[i] = 1;
+        const h = hutAt(map, x, z);
+        if (h && !this.sky[i]) this.top[i] = h.eave; // (one looks over a hut, once its roof is gone)
       }
   }
   /** can a line go on along the ground through this square? */
@@ -62,7 +66,7 @@ export class Sight {
     if (k === 'wall') return this.top[i] < ey + SIGHT.under || this.glass.has(i) || (this.map.hasVoid && this.foot[i] > this.low + 1);
     if (k === 'door' || k === 'secret') {
       const d = doorAtCell(w, x, z);
-      return !d || d.open > 0;
+      return !d || d.open > 0 || this.glass.has(i);
     }
     return true;
   }

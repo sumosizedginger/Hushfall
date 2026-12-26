@@ -80,7 +80,7 @@ function propGrid(map) {
     if (PROPS[p.kind].blocksSight) {
       if (!sight.has(k)) sight.set(k, []);
       sight.get(k).push(p);
-      maxSight = Math.max(maxSight, pr);
+      maxSight = Math.max(maxSight, pr, ...(PROPS[p.kind].box ?? []));
     }
   }
   hidden(map, '_propGrid', { solid, sight, maxSolid, maxSight });
@@ -309,6 +309,14 @@ export function flowPush(w, o, r, dt) {
   tryMove(w, o, f[0] * FLOW.push * dt, f[1] * FLOW.push * dt, r);
 }
 
+/** does (x, z) lie inside the box of prop `p` on the plan? A shelf stands along x or along z, by its `yaw` (a bullet asks the same: smash.js inProp) */
+export function inBox(p, x, z) {
+  const [long, deep] = PROPS[p.kind].box,
+    turned = Math.abs(Math.round((p.yaw ?? 0) / (Math.PI / 2))) % 2 === 1,
+    dx = Math.abs(x - p.x),
+    dz = Math.abs(z - p.z);
+  return (turned ? dz : dx) <= long && (turned ? dx : dz) <= deep;
+}
 export function hasLOS(w, x0, z0, x1, z1) {
   const S = w.map.cell,
     d = Math.hypot(x1 - x0, z1 - z0),
@@ -325,8 +333,10 @@ export function hasLOS(w, x0, z0, x1, z1) {
       continue; // through a window
     }
     if (!flat && floorAt(w, x, z) > ya + (yb - ya) * t - 0.1) return false;
-    // pillars and stacked crates hide what is behind them
-    if (anyPropNear(w, 'sight', x, z, 0, (p) => (x - p.x) ** 2 + (z - p.z) ** 2 < PROPS[p.kind].radius ** 2)) return false;
+    // pillars and stacked crates hide what is behind them; what has a box hides with all of it (as a circle, a row of shelves had a gap at every joint: a
+    // Tollbearer looked and swung through it, and the shots that answered went into the books)
+    if (anyPropNear(w, 'sight', x, z, 0, (p) => (PROPS[p.kind].box ? inBox(p, x, z) : (x - p.x) ** 2 + (z - p.z) ** 2 < PROPS[p.kind].radius ** 2)))
+      return false;
   }
   return true;
 }

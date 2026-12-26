@@ -26,6 +26,7 @@ const TALL = {
   tally: 0.46,
   pattern: 0.74,
   ghost: 0.2,
+  notice: 0.78,
 };
 export const tallOf = (p) => p.w * TALL[p.kind];
 
@@ -531,6 +532,39 @@ const DRAW = {
       ['FIT BEFORE RINGING', 0.055, 0.003, 0xe08a60, 0.3],
     ];
   },
+  /** a board somebody lettered with what paint there was: `lines` = [words, how high (0..1 of the board's width), a colour]; the last word of a red one is underlined, twice */
+  notice(p, P) {
+    p.rect(-0.5, 0, 0.5, 0.78, 0x5a4632).rect(-0.492, 0.008, 0.492, 0.772, 0xcdbb92);
+    p.same(() => {
+      for (const y of [0.262, 0.52]) p.rect(-0.492, y, 0.492, y + 0.006, 0x8a7654); // (three planks)
+      for (let i = 0; i < 14; i++)
+        p.disc(
+          -0.47 + 0.94 * chance(i, 6),
+          (i % 3) * 0.262 + 0.03 + 0.2 * chance(i, 2),
+          0.006 + 0.016 * chance(i, 7),
+          0.004 + 0.006 * chance(i, 3),
+          0xa8946c,
+          0,
+          TAU,
+          'plain',
+          6,
+        );
+    });
+    p.same(() => {
+      for (const [x, y] of [[-0.46, 0.74], [0.46, 0.74], [-0.46, 0.04], [0.46, 0.04]]) p.disc(x, y, 0.011, 0.011, 0x5a3424, 0, TAU, 'plain', 7); // prettier-ignore
+    });
+    return P.lines.map(([text, y, c = INK]) => {
+      const px = Math.min(0.0155, 0.93 / (text.length * 5.9));
+      if (c !== INK) {
+        const last = text.split(' ').pop().length * 5.9 * px,
+          x1 = (text.length * 5.9 * px) / 2;
+        p.same(() => {
+          for (const d of [px * 4.7, px * 5.7]) p.rect(x1 - last, y - d, x1 + 0.004, y - d + 0.006, c);
+        });
+      }
+      return [text, y, px, c];
+    });
+  },
   /** the company's name in enamel, over the hall it built */
   sign(p, P) {
     p.rect(-0.5, 0, 0.5, 0.13, 0x14363e).rect(-0.494, 0.006, 0.494, 0.124, CREAM).rect(-0.491, 0.009, 0.491, 0.121, 0x14363e);
@@ -543,6 +577,7 @@ export const FRAMES = {
   portrait: [0xb08a3c, 0.09, 0.07],
   chart: [0x4a3020, 0.016, 0.06],
   sign: [0x2a2a2e, 0.004, 0.04],
+  notice: [0x4a3626, 0.012, 0.02],
   sailings: [0x3a2a20, 0.014, 0.07],
   storm: [0xb08a3c, 0.034, 0.1],
   loud: [0x7a5a34, 0.03, 0.05],

@@ -156,7 +156,8 @@
     [71, 12],
     [71, 11]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "Warm air, out of a wall that was under water."
   },
   {
    "id": "cupboard",
@@ -178,7 +179,8 @@
     [7, 12],
     [8, 12]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "tease": "One crate never got its customs stamp."
   }
  ],
  "triggers": [

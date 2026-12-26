@@ -6,8 +6,7 @@
 /* global process, console */
 import fs from 'node:fs';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
-import { cellSolid } from '../../src/engine/simcore.js';
-import { inPane } from '../../src/engine/panes.js';
+import { stopsShot } from '../../src/engine/panes.js';
 import { VIEW } from '../../src/engine/defs.js';
 import { buildLevel } from '../../src/render/levelmesh.js';
 import { buildTree, nodeTextures, tracer } from './raytrace.mjs';
@@ -50,7 +49,7 @@ export function notice(map, route, targets, { seed = 1, difficulty = 'easy' } = 
     const n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.3);
     for (let i = 1; i < n; i++) {
       const p = [0, 1, 2].map((k) => a[k] + ((b[k] - a[k]) * i) / n);
-      if (cellSolid(w, Math.floor(p[0] / S), Math.floor(p[2] / S)) && !inPane(map, ...p)) return true;
+      if (stopsShot(w, ...p)) return true; // (a wall, a shut door; not over the roof of a hut)
     }
     return false;
   };
@@ -71,7 +70,7 @@ export function notice(map, route, targets, { seed = 1, difficulty = 'easy' } = 
         const dt = EVERY / 60;
         r.clear += dt;
         r.first ??= Math.round(tick / 60);
-        const px = ((r.h ?? 1) / (2 * d * Math.tan((VIEW.fov / 2) / rad))) * 1080,
+        const px = ((r.h ?? 1) / (2 * d * Math.tan(VIEW.fov / 2 / rad))) * 1080,
           side = Math.atan2(-dx, -dz) - p.yaw,
           h = Math.abs(Math.atan2(Math.sin(side), Math.cos(side))) * rad,
           v = Math.abs(Math.atan2(dy, flat) - p.pitch) * rad;

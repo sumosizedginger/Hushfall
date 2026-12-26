@@ -2,12 +2,13 @@
 // question of when to shoot, so what is held here is what the player has to be able to trust: which way it goes, that there is time to get out, whom it takes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld, spawnEnemy, step } from '../src/engine/world.js';
+import { createWorld, drainEvents, hasLOS, spawnEnemy, step, wakeEnemy } from '../src/engine/world.js';
 import { PROPS, SMASH, TICK, WEAPONS } from '../src/engine/defs.js';
 import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { CASKS, TOPPLE, leanOf, rowOf, rowState, rowsOf } from '../src/engine/topple.js';
 import { hurtProp, inProp, isGone } from '../src/engine/smash.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
+import { FINISHED, shippedMap } from './helpers.js';
 
 const E = Math.PI / 2,
   stack = (row, x, z0, n = 3) => Array.from({ length: n }, (_, i) => ({ type: 'prop', kind: 'stack', at: [x, z0 + i], yaw: E, row })),
@@ -212,4 +213,50 @@ test('the map says which stand together: one kind, one line, no gap, and only wh
   assert.match(bad(stack('a', 5, 3), { smash: false }), /row/);
   assert.equal(rowsOf(new MapData(level([]))).length, 0);
   for (const k of ['stack', 'casks']) assert.ok(PROPS[k].blocksCell && SMASH[k].hp <= 3 * WEAPONS.scattergun.damage, k + ': one fair shot');
+});
+
+// ---- what hides a creature stops its arm (2026-12-25: a Tollbearer beat a robot to death through a bookcase: for the eyes a shelf was a circle, for a
+// bullet a box, and at every joint of a row one looked through and the other did not)
+test('a row of shelves hides what is behind it along its whole length, joints and all', () => {
+  let joints = 0;
+  for (const id of FINISHED) {
+    const map = shippedMap(id),
+      w = createWorld(map, { seed: 1 }),
+      kinds = map.props.filter((p) => PROPS[p.kind].box && PROPS[p.kind].tall > 3);
+    for (const a of kinds)
+      for (const b of kinds) {
+        const turned = Math.abs(Math.round((a.yaw ?? 0) / (Math.PI / 2))) % 2 === 1,
+          along = turned ? b.z - a.z : b.x - a.x,
+          aside = turned ? b.x - a.x : b.z - a.z;
+        if (a.row == null || a.row !== b.row || Math.abs(along - 2) > 0.01 || Math.abs(aside) > 0.01) continue; // (its next neighbour in the row)
+        const [x, z] = [(a.x + b.x) / 2, (a.z + b.z) / 2],
+          [dx, dz] = turned ? [0.9, 0] : [0, 0.9];
+        assert.ok(!hasLOS(w, x - dx, z - dz, x + dx, z + dz), `${id}: seen through the joint at ${x / 2},${z / 2}`);
+        joints++;
+      }
+  }
+  assert.ok(joints > 20, `only ${joints} joints were looked at`);
+});
+test('a blow does not go through a shelf, and does land when the shelf is not there', () => {
+  const map = shippedMap('C1E1M02'),
+    hurt = (standing) => {
+      const w = createWorld(map, { seed: 3, difficulty: 'easy' }),
+        e = w.enemies.find((q) => q.kind === 'tollbearer');
+      w.enemies.length = 0;
+      w.enemies.push(e);
+      if (!standing) w.smash = { hp: {}, gone: map.props.flatMap((p, i) => (p.kind === 'stack' ? [i] : [])) };
+      Object.assign(w.player, { x: 50.3, z: 44, y: map.floor(25, 22), vx: 0, vz: 0 }); // (either side of the joint between two shelves of row E)
+      wakeEnemy(w, e, false, true);
+      Object.assign(e, { x: 51.75, z: 44, y: map.floor(25, 22), yaw: -Math.PI / 2, attackT: 0, struck: false });
+      let n = 0;
+      for (let i = 0; i < 90; i++) {
+        step(w, { move: [0, 0], yaw: 0, pitch: 0 });
+        n += drainEvents(w).filter((q) => q.type === 'hurt').length;
+        if (e.struck) break;
+      }
+      assert.ok(e.struck, 'it did swing');
+      return n;
+    };
+  assert.equal(hurt(true), 0, 'the shelf took the blow');
+  assert.equal(hurt(false), 1, '(without the shelf the same blow lands: this can fail)');
 });

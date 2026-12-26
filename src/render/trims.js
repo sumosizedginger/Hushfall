@@ -13,6 +13,7 @@
 // light of its own, nothing the light budget counts).
 // Pure in its inputs (a MapData and the textures), deterministic, and cheap: a few merged meshes per map. `TRIMS` holds every size.
 import * as THREE from 'three';
+import { hutAt } from '../engine/huts.js';
 import { SECRET_TELL, WALL_SKINS, KEYS } from '../engine/defs.js';
 import { buildDressing } from './dressing.js';
 import { wallRaise } from './walltops.js';
@@ -226,15 +227,19 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
     ce = (x, z) => map.ceilingAt(x, z);
   const roofed = (k) => k === 'floor' || k === 'door' || k === 'secret';
   const sector = (x, z) => map.sectorAt(x, z) >= 0;
-  const panels = new Set([...map.secrets.map((s) => s.panel.join(',')), ...[...map.doors.values()].filter((d) => d.closet).map((d) => d.cx + ',' + d.cz)]);
+  const walled = map.secrets.filter((s) => s.panel), // (one that is only a place has no panel)
+    panels = new Set([...walled.map((s) => s.panel.join(',')), ...[...map.doors.values()].filter((d) => d.closet).map((d) => d.cx + ',' + d.cz)]);
   const isWallLike = (x, z) => kind(x, z) === 'wall' || panels.has(x + ',' + z);
   /** a panel wears the wall beside it, so its skirting must too (it used to be iron in a brick wall) */
   const skinOf = (x, z) => {
     const c = panels.has(x + ',' + z) ? skinNear(x, z) : map.skin(x, z);
     return WALL_SKINS[c] ? c : '#';
   };
-  // a secret DOOR reaches the floor: the skirting stops at each side of it (secretdoor.js). A cracked wall has no door and keeps its skirting.
-  const secretDoors = new Set(map.secrets.filter((s) => s.open !== 'shoot').map((s) => s.panel.join(',')));
+  // a secret DOOR reaches the floor: the skirting stops at each side of it (secretdoor.js). A cracked wall has no door and keeps its skirting,
+  // in a piece of its own: it goes down with the wall (it used to lie across the hole like a doorstep).
+  const cracked = new Set(walled.filter((s) => s.open === 'shoot').map((s) => s.panel.join(','))),
+    own = new Map(); // the panel -> { skin, q }
+  const secretDoors = new Set(walled.filter((s) => s.open !== 'shoot').map((s) => s.panel.join(',')));
   const footOf = (cells) => {
     const out = [];
     let from = 0;
@@ -248,7 +253,7 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   };
   const near = [];
   for (const d of map.doors.values()) near.push([(d.cx + 0.5) * S, (d.cz + 0.5) * S]);
-  for (const s of map.secrets) near.push([(s.panel[0] + 0.5) * S, (s.panel[1] + 0.5) * S]);
+  for (const s of walled) near.push([(s.panel[0] + 0.5) * S, (s.panel[1] + 0.5) * S]);
   for (const sw of map.switches) near.push([sw.px, sw.pz]);
   for (const e of map.exits) {
     const g = gateAt(map, e); // (the gate stands on the wall, metres from the spot that counts as the way out)
@@ -278,17 +283,18 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
    * open, the skirting reads as a sill)
    */
   const bandOf = (cx, cz, dx, dz) => {
-    if (!isWallLike(cx, cz)) return null;
+    if (!isWallLike(cx, cz) || hutAt(map, cx, cz)) return null;
     const nx = cx + dx,
       nz = cz + dz,
       nk = kind(nx, nz);
     if (isWallLike(nx, nz) || sector(nx, nz)) return null;
     const f = fl(nx, nz),
-      skin = skinOf(cx, cz);
-    if (roofed(nk)) return { cat: 'in', f, top: ce(nx, nz), skin };
+      skin = skinOf(cx, cz),
+      mine = cracked.has(cx + ',' + cz) ? cx + ',' + cz : null;
+    if (roofed(nk)) return { cat: 'in', f, top: ce(nx, nz), skin, mine };
     if (nk === 'outdoor') {
       const wt = wallTop(cx, cz);
-      return { cat: 'out', f, top: Math.abs(wt - (f + H)) < 1e-6 ? wt : null, skin };
+      return { cat: 'out', f, top: Math.abs(wt - (f + H)) < 1e-6 ? wt : null, skin, mine };
     }
     return null;
   };
@@ -296,6 +302,7 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
     a &&
     b &&
     a.cat === b.cat &&
+    a.mine === b.mine &&
     a.skin === b.skin &&
     Math.abs(a.f - b.f) < 1e-6 &&
     (a.top === b.top || (a.top != null && b.top != null && Math.abs(a.top - b.top) < 1e-6));
@@ -317,7 +324,7 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
           const c0x = alongX ? start : L,
             c0z = alongX ? L : start,
             { o, t, n } = faceFrame(S, c0x, c0z, dx, dz),
-            q = bucket(band, cur.skin + '|lo'),
+            q = cur.mine ? (own.get(cur.mine) ?? own.set(cur.mine, { skin: cur.skin, q: new Q() }).get(cur.mine)).q : bucket(band, cur.skin + '|lo'),
             qh = bucket(band, cur.skin + '|hi'),
             u1 = (i - start) * S,
             foot = footOf(Array.from({ length: i - start }, (_, j) => (alongX ? start + j + ',' + L : L + ',' + (start + j))));
@@ -459,6 +466,11 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
     patch?.(m, kindName);
     return m;
   };
+  const skirtOf = ({ skin, q }) => {
+    const m = new THREE.Mesh(q.geometry(), mat(wallTex(skin), TRIMS.skirt.tint, 'trim'));
+    m.userData.trim = 'band';
+    return m;
+  };
   for (const [key, q] of band) {
     if (q.empty) continue;
     const skin = key.slice(0, -3), // (not a split: '|' is itself the letter of a wall)
@@ -489,5 +501,5 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
     out.push(...d.meshes);
     stats.dressing = d.count;
   } // what people put on their walls (dressing.js)
-  return { meshes: out, stats };
+  return { meshes: out, own: new Map([...own].filter(([, o]) => !o.q.empty).map(([at, o]) => [at, skirtOf(o)])), stats };
 }

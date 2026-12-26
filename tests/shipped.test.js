@@ -17,7 +17,7 @@ test('Marrow Quay is valid, and structurally what the design says it is', () => 
   assert.deepEqual(validateMap(shippedSrc()), { ok: true, errors: [] });
   assert.equal(map.name, 'Marrow Quay');
   assert.equal(map.id, 'C1E1M01');
-  assert.deepEqual(map.counts().secrets, 2); // PT-081: the net loft, and a cracked wall (the rope store: tools/dev/fun-m01.mjs)
+  assert.deepEqual(map.counts().secrets, 4); // the net loft, the cracked wall of the rope store, the drawer behind it, the crane gang's hut
   assert.ok(
     map.scenery.some((s) => s.kind === 'tower'),
     'the bell tower is visible landmark scenery',
@@ -35,6 +35,8 @@ test('reachability: exit, key, every pickup and enemy, and the secret are all re
   assert.deepEqual(r.secretsReachable, [
     { id: 'net-loft', reachable: true },
     { id: 'rope-store', reachable: true },
+    { id: 'crane-hut', reachable: true },
+    { id: 'ticket-drawer', reachable: true },
   ]);
 });
 
@@ -137,11 +139,11 @@ test('par time is plausible against the bot: between 2x and 8x the required rout
   assert.ok(ratio >= 2 && ratio <= 8, `par ${map.par.time}s is ${ratio.toFixed(1)}x the bot's ${t.toFixed(0)}s`);
 });
 
-test('canonical routes: only the secret route finds the secret, and both stay within par', () => {
+test('canonical routes: only the secret route finds the secrets, all of them, and both stay within par', () => {
   const main = runRoute(map, shippedRoute('C1E1M01.main'), { seed: 1 }),
     sec = runRoute(map, shippedRoute('C1E1M01.secret'), { seed: 1 });
   assert.equal(main.world.stats.secrets, 0);
-  assert.equal(sec.world.stats.secrets, 2);
+  assert.equal(sec.world.stats.secrets, map.secrets.length);
   assert.ok(sec.world.stats.items > main.world.stats.items, 'the secret adds items');
   for (const r of [main, sec]) {
     assert.ok(r.world.endStats.time > 30, 'not trivially short');

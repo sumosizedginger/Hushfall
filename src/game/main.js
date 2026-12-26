@@ -11,7 +11,7 @@ import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { bodyOf, hangBody, podCount } from '../engine/podbell.js';
-import { holds, inPlay } from './totals.js';
+import { holds, inPlay, leftBehind } from './totals.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
 import { PEELS } from '../render/xray.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
@@ -1227,6 +1227,7 @@ function completeData() {
     card: statsCard(),
     pods,
     docs: { found: findsOf(g.world).docs.length, total: holds(levels.files[g.mapId] ?? m).docs },
+    missed: leftBehind(levels.files[g.mapId] ?? m, g.profile.maps[g.mapId]),
     best: g.bestBefore,
     marks: Object.keys(challengesOf(g.world.endStats, m.par?.time, pods.left))
       .filter((k) => k !== 'lean') // (that one has a stamp of its own)

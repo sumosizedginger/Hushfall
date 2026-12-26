@@ -158,7 +158,7 @@ const bellPose = (e, yaw) => {
     s = Math.sin(yaw);
   return { tiltX: (c * dx - s * dz) * phi, tiltZ: (s * dx + c * dz) * phi, last: rb.last ? 1 : 0 };
 };
-const pickupMaker = (kind) =>
+export const pickupMaker = (kind) =>
   kind === 'oil'
     ? () => makePickupOil()
     : kind === 'ammo_crate'
@@ -1373,6 +1373,7 @@ export class GameView {
         this.lvl.counter.update(c?.fired ? (c.at == null ? 99 : w.time + alpha * TICK - c.at) : null);
       }
       this.lvl.tally?.update(w, dt, alpha);
+      this.lvl.papers?.update(w.messagesSeen, (q) => q.id != null && !!this.marks.gone?.has(q.id));
       this.hill?.update(w, alpha);
       this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
@@ -1694,6 +1695,11 @@ export class GameView {
       }
       v.position.set(it.x, (it.y ?? 0) + 0.18 + Math.sin(this.time * 2.2 + it.id) * 0.05 + (it.kind.startsWith('key') ? 0.25 : 0), it.z);
       v.rotation.y = this.time * 0.9 + it.id;
+      if (it.hung) {
+        // (on its nail: it stirs in the wind and no more)
+        v.position.y = it.y;
+        v.rotation.y = Math.PI / 2 + 0.12 * Math.sin(this.time * 1.3);
+      }
     }
     for (const [id, v] of this.pickupViews)
       if (!seen.has(id)) {
@@ -2082,7 +2088,7 @@ export class GameView {
       const used = w.switchState?.[sw.id]?.used;
       r.lamp.material.color.setHex(used ? 0x4aff7a : 0xff4a3a);
       if (r.light) r.light.color.setHex(used ? 0x4aff7a : 0xff4a3a);
-      r.lever.rotation.x = used ? -0.5 : 0.4;
+      r.lever.rotation.x = used ? 0.62 : -0.62;
       r.group.position.y = floorAt(w, sw.x, sw.z) + 1.35;
     } // a panel on a moving floor rides with it
     // a sealed gate glows dull red

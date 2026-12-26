@@ -24,6 +24,9 @@ export function foundOf(file, row, isDoc = isDocument) {
   };
 }
 
+/** a line about each secret of a level nobody of this profile has found yet, in the level's own order: it says what was left behind, never where (`tease` in the map) */
+export const leftBehind = (file, row) => (file?.secrets ?? []).filter((s) => s.tease && !(row?.secrets ?? []).includes(s.id)).map((s) => s.tease);
+
 /** the levels a sum runs over: those that are out, and a secret level only once it is found (what it holds would give it away) */
 export const inPlay = (manifest, out, found) => (manifest.maps ?? []).filter((m) => out(m.id) && (m.kind !== 'secret' || found(m.id)));
 

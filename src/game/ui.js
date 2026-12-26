@@ -4,7 +4,7 @@ import { CHALLENGES } from './profile.js';
 import { ofText } from './totals.js';
 import { pauseInfoHtml, pauseWhereHtml } from './pauseinfo.js';
 import { SAVED_LINE, notSavedLine, savedPageHtml, savedWhereHtml } from './savepoint.js';
-import { resultRows, rowsHtml } from './stats/page.js';
+import { missedHtml, resultRows, rowsHtml } from './stats/page.js';
 import { weaponIcon } from './wheel.js';
 import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
@@ -52,6 +52,11 @@ import { crosshairCss } from './crosshair.js';
 
 const $ = (id) => document.getElementById(id);
 const fmtLong = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** what the steel door is short of: its empty slots, by the rooms their papers are in */
+export const formsLeft = ({ missing }) =>
+  missing.length > 3
+    ? `It wants ${missing.length} more forms. Each slot names its room.`
+    : `It wants ${missing.length === 1 ? 'one more form' : missing.length + ' more forms'}: ${missing.join(', ').toLowerCase()}.`;
 const TOASTS = {
   pickup: (e) => pickupToast(e.kind), // amounts come from PICKUPS (toasts.js)
   door_locked: (e) => `Locked. Needs the ${KEYS[e.key]?.name.toLowerCase() || 'key'}.`,
@@ -577,6 +582,7 @@ export class UI {
       letter($('complete-title'), data.mapName + ', cleared');
       $('complete-watch').textContent = DIFFS[data.difficulty]?.name ?? '';
       $('complete-outro').textContent = data.outro || '';
+      $('complete-missed').innerHTML = missedHtml(data.missed);
       $('complete-end').textContent = data.campaignEnd && !data.hasNext ? 'That is the end of the game.' : '';
       $('complete-soon').classList.toggle('hidden', !data.soon);
       $('complete-soon').innerHTML = data.soon ? soonHtml(data.soon.name, data.soon.kept) : '';
@@ -866,7 +872,9 @@ export class UI {
       else if (e.type === 'objective') this.toast('New objective');
       else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
-      else if (e.type === 'door_remote') this.toast(e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : 'Opened from elsewhere.');
+      else if (e.type === 'door_remote')
+        this.toast(e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : e.forms ? formsLeft(e.forms) : 'Opened from elsewhere.');
+      else if (e.type === 'form') this.toast(e.have < e.of ? `${e.have} of ${e.of} forms filed` : `All ${e.of} forms filed. In Dispatch, a steel door opens.`);
       else if (e.type === 'door_breath') this.toast('It opens when the ship breathes in.');
       else if (e.type === 'door_listen') this.toast('The lock is listening. Be quiet.');
       else if (e.type === 'lamp_out') this.toast('The lantern has burned dry.');

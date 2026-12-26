@@ -1794,6 +1794,7 @@ export const SCENERY = {
   sign: {}, // a painted board hung from the ceiling: { text, back } (over head height: nothing to bump into)
   crane: {},
   gantry: {},
+  davit: {}, // the small iron arm beside a hut (falls.js)
   hoist: {}, // a rail under a high ceiling with a load on it (Customs Hall)
   arch: {},
   spire: {},

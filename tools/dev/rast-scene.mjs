@@ -4,6 +4,7 @@
 /* global process, console */
 // node tools/dev/rast-scene.mjs <out.png> <MAPID> --at=x,z --look=x,z [--w=960] [--eye=1.6] [--fire=x,z,r;...] [--time=1.3] [--body=kind,x,z[,degrees[,job]];...]
 // [--toll=s since the bell rang] [--count=s since the passenger counter turned] [--kept=x,z the pod with your body] [--pods=open]
+// [--pickups=1 what lies there] [--read=all the seven papers filed] [--opened="x,z;..." doors that stand open]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
 import * as THREE from 'three';
 import fs from 'node:fs';
@@ -126,6 +127,18 @@ if (flag.kept) {
   for (let i = 0; i < 200; i++) watch(v, cam.position, 1 / 60);
   scene.add(v.group);
 }
+// what lies there to be taken (--pickups=1), the papers she has read (--read=all, or their names), the doors that stand open (--opened="x,z;x,z")
+if (flag.pickups) {
+  const { pickupMaker } = await import('../../src/render/view.js');
+  for (const it of createWorld(map, { seed: 1, difficulty: 'easy' }).pickups) {
+    const v = pickupMaker(it.kind)(it.kind, tex.props_atlas, tex.flarecannon_atlas, tex.guns_atlas);
+    v.position.set(it.x, (it.y ?? 0) + (it.hung ? 0 : 0.2), it.z);
+    v.rotation.y = it.hung ? Math.PI / 2 : 0.7 + it.id;
+    scene.add(v);
+  }
+}
+if (flag.read) lvl.papers?.update(flag.read === 'all' ? map.forms.of.map((f) => f.id) : flag.read.split(','));
+for (const d of (flag.opened ?? '').split(';').filter(Boolean)) lvl.doorViews.get(d).visible = false;
 const bodies = new Map(),
   folk = (flag.body ?? '')
     .split(';')

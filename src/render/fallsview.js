@@ -5,6 +5,8 @@ import { TICK } from '../engine/defs.js';
 import { HUNG, TAR, fallOf, fallen, hungOf, whereHung } from '../engine/falls.js';
 import { laneOf } from '../engine/rollers.js';
 import { floorAt } from '../engine/terrain.js';
+import { hutAt, roofOf } from '../engine/huts.js';
+import { roofId } from './quayhut.js';
 import { makeFire } from './fire.js';
 
 /** a soft round shade on the ground */
@@ -67,7 +69,9 @@ export class FallsView {
       const under = shade();
       under.position.set(h.x, map.floor(Math.floor(h.x / map.cell), Math.floor(h.z / map.cell)) + 0.035, h.z);
       scene.add(under);
-      this.loads.push({ h, ...L, home: L.group.position.clone(), under, jolt: 0, down: false });
+      const hut = hutAt(map, Math.floor(h.x / map.cell), Math.floor(h.z / map.cell)); // (the roof it hangs over)
+      if (hut) under.visible = false;
+      this.loads.push({ h, ...L, hut, home: L.group.position.clone(), under, jolt: 0, down: false });
     }
     this.fires = new Map();
     this.first = true;
@@ -145,6 +149,16 @@ export class FallsView {
         g.rotation.set(a * Math.sin(time * 1.15), l.yaw + 0.1 * Math.sin(time * 0.31), a * 0.8 * Math.cos(time * 1.02));
         l.under.scale.setScalar(4.2);
         continue;
+      }
+      if (l.hut && (f.down != null || l.h.y - fallen(t) - HUNG.cargo.foot < roofOf(this.map, l.hut, at.z))) {
+        // straight through the slates
+        const i = roofId(l.hut),
+          y = l.hut.eave + 0.6;
+        this.decor.marks.gone.add(i);
+        this.decor.marks.holes.drop((o) => o.prop === i);
+        this.smash.throw(w, { i, kind: 'roof', x: at.x, y, z: at.z, dx: 0, dz: 0, how: 'shot' }, 1);
+        l.hut = null;
+        if (!quiet) for (const s of [-1, 0, 1]) this.impacts?.burst('wood', at.x + s, y, at.z, 5);
       }
       if (f.down == null) {
         const y = fallen(t),
@@ -226,9 +240,10 @@ export class FallsView {
   /** the one who was hauling the load in when the bell rang still has the rope (jobs.js): from the cases to its hands, until it lets go */
   haul(w, views) {
     for (const l of this.loads) {
-      const e = l.down
-          ? null
-          : w.enemies.find((q) => q.job === 'haul' && q.state === 'idle' && Math.hypot(q.x - l.group.position.x, q.z - l.group.position.z) < 14),
+      const e =
+          l.down || l.h.s.kind === 'davit'
+            ? null
+            : w.enemies.find((q) => q.job === 'haul' && q.state === 'idle' && Math.hypot(q.x - l.group.position.x, q.z - l.group.position.z) < 14),
         J = e && fallOf(w, l.h.key)?.at == null ? views.get(e.id)?.J : null;
       if (!J?.armAM) {
         if (l.rope) l.rope.visible = false;

@@ -113,7 +113,8 @@ export function lettering(g, text, mat, y, z, px) {
 /** what the ferry is, in metres: her side is the plane z = 0, she lies toward +z, her bow at -x, her boarding door at x = 0 */
 export const FERRY = Object.freeze({ bow: -29, stern: 12.5, beam: 9, name: 'ORRIN', paddle: { x: -14.5, r: 3.5, out: 1.3 }, roll: -0.035, trim: 0.018 });
 
-export function makeFerry(tex) {
+export function makeFerry(tex, clear = null) {
+  // (`clear`: [from, to] metres along her where a quay lies against her side: what grips her there grips her deck and not the quay)
   const g = new THREE.Group(),
     F = FERRY,
     hull = lam({ map: tex.boat_hull_a, color: 0x8a8f9c }),
@@ -220,7 +221,7 @@ export function makeFerry(tex) {
   const r = seeded(77);
   for (let i = 0; i < 7; i++) {
     const x = -27 + i * 1.9 + r(),
-      z = x < -19 ? 1.6 - (x + 19) * -0.18 : 0,
+      z = (x < -19 ? 1.6 - (x + 19) * -0.18 : 0) + (clear && x > clear[0] && x < clear[1] ? 1.9 : 0),
       top = 1.3 + r() * 2.6;
     const c = new THREE.CatmullRomCurve3([
       new THREE.Vector3(x, -1.2, z - 0.35),

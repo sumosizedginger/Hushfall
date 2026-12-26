@@ -19,7 +19,8 @@ export const RANK = {
     ['B', 0.55],
   ], // anything below B is a C
   salvage: { S: 3, A: 2, B: 1, C: 0 },
-  secretSalvage: 2,
+  secretSalvage: 2, // the most one secret pays
+  secretPot: 4, // and all of a level's together: a level with five of them pays what a level with two did
 };
 export const RANK_ORDER = ['C', 'B', 'A', 'S'];
 
@@ -95,7 +96,10 @@ export function rankAdvice(result) {
     ].sort((a, b) => Number(b[0]) - Number(a[0]))[0];
   return Number(lost[0]) > 0 ? String(lost[1]) : '';
 }
-export const salvageFor = (rank, secretsFound) => (RANK.salvage[rank] ?? 0) + RANK.secretSalvage * Math.max(0, secretsFound | 0);
+/** what a level pays for its secrets: the pot is shared by how many of them were found, and one alone is never worth more than `secretSalvage` */
+export const secretPay = (found, total) =>
+  total > 0 ? Math.min(RANK.secretSalvage * found, Math.round((RANK.secretPot * Math.min(found, total)) / total)) : 0;
+export const salvageFor = (rank, found, total = found) => (RANK.salvage[rank] ?? 0) + secretPay(Math.max(0, found | 0), Math.max(0, total | 0));
 
 export const newProgress = () => ({ salvage: 0, upgrades: { ammo: 0, armor: 0 }, records: {} });
 /** a progress object read from a save or a dev field: anything malformed becomes safe zeros (a damaged save must not take the shell down) */
@@ -206,7 +210,7 @@ export function earn(progress, mapId, end, par) {
     // a finish without real numbers pays nothing and records nothing (Grok G-01, G-04)
     return { progress, gain: 0, record: progress.records?.[mapId] ?? null, result: { rank: 'C', score: 0, parts: { kills: 0, time: 0, secrets: null } } };
   const res = rankFor(end, par),
-    value = salvageFor(res.rank, end.secrets),
+    value = salvageFor(res.rank, end.secrets, end.total.secrets),
     prev = progress.records[mapId];
   const paid = Math.max(prev?.paid ?? 0, value),
     gain = paid - (prev?.paid ?? 0);

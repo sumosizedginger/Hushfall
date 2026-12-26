@@ -3,6 +3,7 @@
 // like teeth. Here the stones are laid; they are drawn only from the moment the wall falls, until then the panel looks as it always did (secretdoor.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { baysOf, gapAt } from '../engine/panes.js';
 import { chance } from './props_quay.js';
 
 export const STONE = Object.freeze({ long: 0.5, high: 0.3, deep: 0.26 });
@@ -10,9 +11,17 @@ export const STONE = Object.freeze({ long: 0.5, high: 0.3, deep: 0.26 });
 /** what the stones of a panel are called among the breakable things */
 export const crumbleId = (cx, cz) => 'wall:' + cx + ',' + cz;
 
+/** is the middle of this stone in the opening of the window */
+function inHole(b, g) {
+  g.computeBoundingBox();
+  const c = g.boundingBox.getCenter(new THREE.Vector3()),
+    u = (c.x - b.x) * b.t[0] + (c.z - b.z) * b.t[1],
+    [u0, u1, lo, hi] = gapAt(b, (c.x - b.x) * b.n[0] + (c.z - b.z) * b.n[1]);
+  return u > u0 && u < u1 && c.y > lo && c.y < hi;
+}
 /**
  * the stones of the panel at [cx, cz], `span` metres high from `fy`: one mesh in world space (hidden), its loose stones listed in `userData.parts`.
- * Two faces of stones and a core between them; `material` is the wall's own.
+ * Two faces of stones and a core between them; `material` is the wall's own. Where the wall has a window there are none.
  */
 export function crumbleWall(map, [cx, cz], fy, span, material) {
   const S = map.cell,
@@ -20,6 +29,7 @@ export function crumbleWall(map, [cx, cz], fy, span, material) {
     rows = Math.round(span / STONE.high),
     h = span / rows,
     n = Math.round(S / STONE.long),
+    pane = (map.panes && baysOf(map).get(cz * map.w + cx)?.find((b) => b.cells[0] === cz * map.w + cx)) || null,
     loose = [],
     fast = [];
   for (let r = 0; r < rows; r++)
@@ -55,6 +65,7 @@ export function crumbleWall(map, [cx, cz], fy, span, material) {
         g.translate((u0 + u1) / 2 - S / 2, (r + 0.5) * h, side * (S / 2 - STONE.deep / 2 - 0.01));
         if (!alongX) g.rotateY(Math.PI / 2);
         g.translate((cx + 0.5) * S, fy, (cz + 0.5) * S);
+        if (pane && inHole(pane, g)) continue;
         (tooth || lintel ? fast : loose).push(g);
       }
     }

@@ -350,7 +350,7 @@ const MAP = {
   ...L.layers(),
   sectors: [{ id: 'cage', cells: [[33, 24], [34, 24], [33, 25], [34, 25]], low: 0, high: 16, speed: 5, start: 'high' }], // prettier-ignore
   windows: [[42, 7, 1, 0], [42, 11, 1, 0], [44, 13, 0, -1]].map(([x, z, a, b]) => ({ at: [x, z], n: [a, b], w: 1.5, y: [16.9, 18.7] })), // prettier-ignore
-  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [42, 29], [43, 29], [42, 30], [43, 30]] }], // prettier-ignore
+  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot', tease: 'Boards, at the end of the yard in Rope Street.' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [42, 29], [43, 29], [42, 30], [43, 30]], tease: 'The lamplighter left something in the wall.' }], // prettier-ignore
   scenery: [
     { kind: 'tower', at: [3.5, 110.5], great: true },
     { kind: 'town', at: [40, 109.5], yaw: Math.PI, w: 124, rows: 4, seed: 11, rise: 5.5, dark: true },

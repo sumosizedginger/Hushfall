@@ -27,6 +27,11 @@ function wallTops(map) {
   for (let z = 0; z < map.h; z++)
     for (let x = 0; x < map.w; x++)
       T[z * map.w + x] = map.kind(x, z) === 'wall' ? Math.max(roof(x + 1, z), roof(x - 1, z), roof(x, z + 1), roof(x, z - 1)) : roof(x, z);
+  for (const {
+    rect: [a, b, c, d],
+    ridge,
+  } of map.huts ?? [])
+    for (let z = b; z <= d; z++) T.fill(ridge, z * map.w + a, z * map.w + c + 1);
   tops.set(map, T);
   return T;
 }

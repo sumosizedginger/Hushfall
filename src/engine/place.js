@@ -10,6 +10,7 @@ import { updateChimes } from './chimes.js';
 import { takeCrate } from './crate.js';
 import { ALL_WEAPONS, AMMO_LOADS, DIFFICULTY, DOOR, ENEMIES, LOADS, LOCK, PICKUPS, PLAYER, WEAPONS } from './defs.js';
 import { trackFired, updateDrops } from './drops.js';
+import { fileForm } from './forms.js';
 import { rangePhys } from './gravity.js';
 import { inLoad, loadIndex, loadState } from './loads.js';
 import { addMod } from './mods.js';
@@ -203,7 +204,7 @@ export function takePickups(w, diff) {
   for (let i = w.pickups.length - 1; i >= 0; i--) {
     const it = w.pickups[i],
       def = PICKUPS[it.kind];
-    if (Math.hypot(p.x - it.x, p.z - it.z) > 0.9 || Math.abs((it.y ?? 0) - p.y) > 1.0) continue;
+    if (Math.hypot(p.x - it.x, p.z - it.z) > 0.9 || Math.abs((it.y ?? 0) - (it.hung ?? 0) - p.y) > 1.0) continue;
     let took = false;
     const aCap = def.type === 'armor' ? armorCap(w.upgrades) : 0,
       mCap = def.ammo ? ammoCap(def.ammo, w.upgrades) : 0; // the caps rise with the persistent upgrades (progress.js)
@@ -280,14 +281,19 @@ export function noticePlace(w) {
       if (!w.messagesSeen.includes(m.id) && Math.hypot(p.x - m.x, p.z - m.z) <= m.r && (!m.choice || choiceHolds(w, m.choice)) && !messageHeld(w, m)) {
         w.messagesSeen.push(m.id);
         emit(w, 'message', { id: m.id, speaker: m.speaker || '', text: m.text });
+        fileForm(w, m.id);
       }
   } // automap: remember what has been seen
 
-  // secrets: found when the player stands in one of the secret's cells
+  // secrets: found when the player stands in one of the secret's cells. A place without a panel has to be stood on: whoever jumps over it has not been there
   const pcx = Math.floor(p.x / map.cell),
     pcz = Math.floor(p.z / map.cell);
   for (const s of map.secrets)
-    if (!w.secretsFound.includes(s.id) && s.cells.some(([cx, cz]) => cx === pcx && cz === pcz)) {
+    if (
+      !w.secretsFound.includes(s.id) &&
+      s.cells.some(([cx, cz]) => cx === pcx && cz === pcz) &&
+      (s.panel || (!p.air && !p.slide && p.y - floorAt(w, p.x, p.z) < 0.05))
+    ) {
       w.secretsFound.push(s.id);
       w.stats.secrets++;
       emit(w, 'secret', { id: s.id });

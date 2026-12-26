@@ -32,6 +32,7 @@ function pick(w, e, def) {
     round = distanceField(w, Math.floor(p.x / S), Math.floor(p.z / S))[Math.floor(e.z / S) * m.w + Math.floor(e.x / S)];
   let best = null;
   for (const [key, q] of m.panes) {
+    if (q.bars) continue; // (iron across it: a shot goes through, and nobody does)
     const cx = (q.at[0] + 0.5) * S,
       cz = (q.at[1] + 0.5) * S,
       side = (o) => (o.x - cx) * q.n[0] + (o.z - cz) * q.n[1];

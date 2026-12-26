@@ -301,6 +301,9 @@ const runCtx = (w, e, def, dt) => ({
   moveAt: (a, k) => moveAlong(w, e, def, dt, a, k),
 });
 
+/** you stepped behind a shelf or a corner while it drew back: the blow lands there and not on you (the rebuilt levels) */
+const covered = (w, e, p) => !!w.map.smash && !hasLOS(w, e.x, e.z, p.x, p.z);
+
 /** Warden-Graft: windup -> straight-line charge -> (hit the player | crash into geometry and stagger | give way to another body) */
 function chargeStep(w, e, def, diff, dt, sees, dist, dyv) {
   const C = e.chargeC ?? def.charge,
@@ -1328,7 +1331,7 @@ function updateEnemy(w, e, diff, dt) {
       if (R && dist >= R.minRange)
         fireEnemyShot(w, e, def, diff); // ranged: toll a shot
       else {
-        if (arm < def.attack.reach && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.cos)) {
+        if (arm < def.attack.reach && dyv < 1.6 && inFront(e, p, ENEMY_STRIKE.cos) && !covered(w, e, p)) {
           const res = strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage), !!def.boss || def.attack.damage >= 28 || !!def.attack.heavy);
           if (def.attack.knock && (res === 'hit' || res === 'broken'))
             tryMove(w, p, DM.sin(e.yaw) * def.attack.knock, DM.cos(e.yaw) * def.attack.knock, PLAYER.radius);

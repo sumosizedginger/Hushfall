@@ -2,6 +2,7 @@
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { atGlass, stopsShot } from './panes.js';
 import { blastPanes, breakPane, meets } from './glass.js';
+import { blastCracks, crackCell } from './cracks.js';
 import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
 import { overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
@@ -319,27 +320,11 @@ export function updateBurns(w, dt) {
   }
 }
 
-/* * a cracked wall (a secret whose panel opens to a SHOT) gives way to a pellet, a bolt or a blast that reaches it */
-function crackCell(w, cx, cz) {
-  const d = doorAtCell(w, cx, cz);
-  if (d?.hidden === 'shoot' && d.target === 0) openCrack(w, d);
-}
-
-function openCrack(w, d) {
-  const c = w.map.cell;
-  d.target = 1;
-  d.hold = 0;
-  emit(w, 'door_open', { cx: d.cx, cz: d.cz, secret: true, cracked: true, x: (d.cx + 0.5) * c, z: (d.cz + 0.5) * c });
-}
-
 function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
   emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer, ...(by?.dir ? { d: by.dir } : {}) }); // (`d` the way it was flying: the hole it cuts)
   noise(w, x, z, NOISE.explosion);
   if (w.map.panes) blastPanes(w, x, z, def.splash);
-  if (w.map.hasCracks)
-    for (const d of w.doors)
-      if (d.hidden === 'shoot' && d.target === 0 && Math.hypot((d.cx + 0.5) * w.map.cell - x, (d.cz + 0.5) * w.map.cell - z) < def.splash + w.map.cell * 0.5)
-        openCrack(w, d);
+  if (w.map.hasCracks) blastCracks(w, x, z, def.splash);
   if (def.burn) ignite(w, x, y, z, def.burn);
   for (const e of w.enemies) {
     if (e.state === 'dead') continue;
@@ -405,7 +390,7 @@ function knock(w, x, y, z, prop = null) {
   if (w.map.smash && !prop) {
     const cx = Math.floor(x / w.map.cell),
       cz = Math.floor(z / w.map.cell);
-    if (w.map.secrets.some((s) => s.panel[0] === cx && s.panel[1] === cz) && !(doorAtCell(w, cx, cz)?.open > 0.5)) return 'hollow';
+    if (w.map.secrets.some((s) => s.panel?.[0] === cx && s.panel[1] === cz) && !(doorAtCell(w, cx, cz)?.open > 0.5)) return 'hollow';
   }
   return surfaceAt(w.map, x, y, z, prop);
 }

@@ -28,6 +28,7 @@ import {
   WEAPONS,
 } from './defs.js';
 import { patchAt } from './enemies.js';
+import { formsAt } from './forms.js';
 import { notYet } from './lotclock.js';
 import { turnMirror } from './place.js';
 import { activateSwitch, updateSectors } from './script.js';
@@ -475,7 +476,7 @@ export function advanceClocks(w, cmd, dt) {
   updateSectors(w, dt);
   // moving floors carry whoever stands on them (a body in the air keeps its own height); a hop's perch on a low prop stays
   if (!p.air) p.y = Math.max(groundAt(w, p.x, p.z, PLAYER.radius), perchTop(w, p.x, p.z, p.y, PLAYER.radius));
-  if (w.sectors.length) for (const it of w.pickups) it.y = floorAt(w, it.x, it.z); // ...and whatever lies on them (audit A22)
+  if (w.sectors.length) for (const it of w.pickups) it.y = floorAt(w, it.x, it.z) + (it.hung ?? 0); // ...and whatever lies on them (audit A22)
 }
 
 /*
@@ -722,7 +723,14 @@ export function useAction(w, cmd) {
         emit(w, 'door_breath', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (hit.sealed || hit.remote)
         // opened elsewhere (a switch, or an event)
-        emit(w, 'door_remote', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell, ...(hit.sea ? { sea: true } : {}) });
+        emit(w, 'door_remote', {
+          cx: hit.cx,
+          cz: hit.cz,
+          x: (hit.cx + 0.5) * map.cell,
+          z: (hit.cz + 0.5) * map.cell,
+          ...(hit.sea ? { sea: true } : {}),
+          ...formsAt(w, hit),
+        });
       else if (hit.key && !p.keys.includes(hit.key))
         emit(w, 'door_locked', { key: hit.key, cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
       else if (notYet(w, hit)) emit(w, 'door_unsold', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });

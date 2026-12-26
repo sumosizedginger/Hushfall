@@ -342,7 +342,7 @@ function oneRun(map, route, seed) {
   });
   const burst = Math.max(0, ...hurts.map((a) => hurts.filter((b) => b.t >= a.t && b.t < a.t + 3).reduce((n, b) => n + b.n, 0)));
   const last = events.filter((e) => e.type === 'pod_burst' && e.tick * TICK > world.time - LAST.seconds).length;
-  return { seed, result, time: world.time, damage: was, hurts, burst, says, keys, last };
+  return { seed, result, time: world.time, damage: was, hurts, burst, says, keys, last, secrets: [...world.secretsFound] };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------- words
@@ -610,7 +610,7 @@ export const LAWS = [
     title: 'a window is a hole, for eyes, shots and Gaunts, both ways',
     toy: true,
     check: (c) => ({ seen: windowsOf(c.map).length, faults: blind(c.map).map((q) => `the window at ${q} is only painted on`) }),
-    spoil: (c) => c.src.windows.pop(),
+    spoil: (c) => c.src.windows.shift(), // (one that is painted on a wall; the last is the hut's, which has bars and no painting)
     level: 'C1E1M01',
   },
   { n: 19, title: 'every roof is whole, and nothing is drawn across an open way', files: ['roofs', 'bare-walls'] },
@@ -826,6 +826,30 @@ export const LAWS = [
     },
     level: 'C1E1M05',
   },
+  {
+    n: 45,
+    title: 'every secret says what you missed, holds something, and nobody walks into it by accident',
+    slow: true,
+    check: (c) => {
+      const all = c.src.secrets ?? [],
+        faults = [];
+      for (const s of all) {
+        // (behind a door the whole room counts, its `cells` are only the middle of it; a place without a door is just what it says)
+        const mine = s.place ? [] : s.cells.map((q) => roomAt(c, q)),
+          inside = (e) => s.cells.some(([x, z]) => Math.floor(e.at[0]) === x && Math.floor(e.at[1]) === z) || mine.includes(roomAt(c, e.at));
+        if (!s.tease) faults.push(`${s.id}: the results page has no line for whoever missed it`);
+        if (!c.src.entities.some((e) => (e.type === 'pickup' || e.type === 'exit' || e.supply) && inside(e))) faults.push(`${s.id}: there is nothing in it`);
+        const by = c.runs.filter((r) => r.secrets.includes(s.id)).length;
+        if (by) faults.push(`${s.id}: ${by} of ${c.runs.length} robots found it on the straight way, looking for nothing`);
+      }
+      // (a secret level may do without: whoever stands in it has found the secret)
+      return { seen: all.length || (/S\d\d$/.test(c.id) ? 1 : 0), faults };
+    },
+    spoil: (c) => {
+      // (a place that lies on the road, with no line and nothing on it: "you found a secret" for walking)
+      c.src.secrets.push({ id: 'x', place: true, cells: [c.route.filter((o) => o.op === 'goto')[3].at] });
+    },
+  },
 ];
 /** what a check's answer means for a level: { state: pass | fail | excused, why }. Nothing to look at is a failure, unless a toy row is excused in the level's sheet */
 export function verdict(l, c, { seen, faults }) {
@@ -897,7 +921,8 @@ export function safeSpots(c, every = 3) {
     if (!dry && deepAt(w, cx, cz)) continue;
     if (dry) Object.assign(w, { plug: { at: 0 }, tick: Math.ceil(drainTime(map) / TICK) + 1 }); // whoever stands here has let the water out
     Object.assign(p, { x: (cx + 0.5) * S, z: (cz + 0.5) * S, y: map.floor(cx, cz), hp: 1e6 });
-    for (const d of w.doors) if (!d.secret) Object.assign(d, { key: null, open: 1, target: 1, hold: -1e6 }); // whoever stands here has opened them
+    const mine = (map.secrets ?? []).filter((s) => s.panel && s.cells.some(([x, z]) => x === cx && z === cz)).map((s) => s.panel.join()); // (and the wall of the secret he stands in)
+    for (const d of w.doors) if (!d.secret || mine.includes(d.cx + ',' + d.cz)) Object.assign(d, { key: null, open: 1, target: 1, hold: -1e6 }); // whoever stands here has opened them
     const shown = crowd(c, w);
     if (!shown) continue;
     seen++;
