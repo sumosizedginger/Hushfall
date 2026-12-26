@@ -25,7 +25,7 @@ const MAPS = fs
     return w;
   };
 
-test('every cracked wall of every rebuilt level opens to a flare, a scattergun and a rivet gun, near and far; one that waits for one thing opens to that and to nothing else', () => {
+test('every cracked wall of every rebuilt level opens to a flare, a scattergun and a rivet gun, near and far; one that waits for one thing opens to that and to nothing else, unless a hand may open it too', () => {
   let walls = 0,
     waits = 0;
   for (const m of MAPS)
@@ -35,7 +35,7 @@ test('every cracked wall of every rebuilt level opens to a flare, a scattergun a
         S = m.cell,
         side = SIDES.find(([a, b]) => ['floor', 'outdoor'].includes(m.kind(cx + a, cz + b)) && !inside.has([cx + a, cz + b].join()));
       assert.ok(side, `${m.id} ${s.id}: nobody can stand before it`);
-      s.by ? waits++ : walls++;
+      s.by && !s.hand ? waits++ : walls++;
       for (const gun of ['flare', 'scattergun', 'rivet'])
         for (const [far, pitch] of [
           [2.5, 0],
@@ -46,8 +46,8 @@ test('every cracked wall of every rebuilt level opens to a flare, a scattergun a
           const w = gunner(m, (cx + 0.5) * S + side[0] * far, (cz + 0.5) * S + side[1] * far, Math.atan2(side[0], side[1]), pitch, gun),
             door = w.doors.find((d) => d.cx === cx && d.cz === cz);
           for (let i = 0; i < 90 && !door.target; i++) (step(w, cmd(i > 5 && i < 12)), drainEvents(w));
-          // (sealed with wax: fire is the one thing it waits for, so a flare opens it and lead does not)
-          assert.equal(door.target, !s.by || (s.by === 'fire' && gun === 'flare') ? 1 : 0, `${m.id} ${s.id}: ${gun} from ${far} m, pitch ${pitch}`);
+          // (what a hand opens, any gun opens: the owner, 2026-12-26, "findable by me fairly easily")
+          assert.equal(door.target, !s.by || s.hand || (s.by === 'fire' && gun === 'flare') ? 1 : 0, `${m.id} ${s.id}: ${gun} from ${far} m, pitch ${pitch}`);
         }
     }
   assert.ok(walls >= 4 && waits >= 1, `${walls} walls, ${waits} that wait`);

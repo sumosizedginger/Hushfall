@@ -299,7 +299,7 @@ const MAP = {
   secrets: [
     { id: 'lighthouse', panel: [71, 17], cells: [[71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'shoot', tease: 'Warm air, out of a wall that was under water.' }, // prettier-ignore
     { id: 'pour', panel: [73, 22], cells: [[74, 22], [75, 22], [76, 22], [74, 23], [75, 23], [76, 23], [74, 24], [75, 24], [76, 24]], look: 'pour', tease: 'One hatch was still pouring.' }, // prettier-ignore
-    { id: 'cupboard', panel: [6, 13], cells: [[6, 12], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [7, 12], [8, 12]], open: 'shoot', by: 'fire', look: 'wax', says: 'Sealed with wax, a finger thick. By the candles it is soft.', tease: 'The cupboard in the first room is sealed with wax.' }, // prettier-ignore
+    { id: 'cupboard', panel: [6, 13], cells: [[6, 12], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [7, 12], [8, 12]], open: 'shoot', by: 'fire', look: 'wax', hand: 'break the wax', tease: 'The cupboard in the first room is sealed with wax.' }, // prettier-ignore
   ],
   messages: [
     { id: 'shop', at: [6, 20], radius: 2.6, speaker: 'SIGNAL HOUSE', text: "The cellars run under half the quay, Calder. Somewhere down there is the drain gate; it needs the chandler's iron key." },

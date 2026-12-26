@@ -1,6 +1,12 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, noon: **THE SECRETS OF LEVELS 1 TO 5 OPEN TO WHOEVER TRIES (PT-123),** after the owner's Easy play of all five. LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays level 5 again (0 of 5 there), then looks for the four they missed on 1, 3 and 4.
+  - SAID: "Your secrets are hard to find, I told you they need to be findable by me fairly easily." Found: 3/4, 5/5, 3/4, 2/3, 0/5. What changed: top of `design/SECRETS_1_TO_5.md`. Held by `tests/secrets-open.test.js`: every secret, five weapons and the hand.
+  - THE TESTS HAD LOCKED THE FAULT IN. "Guns and hands do nothing to its shutter" was a passing test. Four such tests are turned round, because the owner changed what is right; one of them never fired its riveter at all (no ammunition in its hand).
+  - "NOT ONE BELL RING CIRCLE OF LIGHT" on level 5 was true: that bell hangs 100 to 180 m off and its light died after 140 (`ringLife`, bellring.js).
+  - The thin frame that hung in the air behind every window of the warehouse on level 1 is gone (`quayworks.js`).
+  - LESSON: seconds on a robot's screen and another AI's reading of a picture said these secrets were fine. The owner's saves said otherwise in one play: read `secretsFound` and `doors` of their F9 saves first.
 - 2026-12-26, night: **LEVELS 3, 4 AND 5 HAVE THEIR SECRETS AND THEIR WEAK SPOTS MENDED (PT-122).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays levels 1 to 5 on Easy and looks for secrets. Level 6 is still a no-go.
   - ASKED: "if you wanna work on levels 3-5 while I sleep tonight, include secrets on those levels", then "Yes, start tonight". No level was redrawn: level 3 has 4 secrets (2 before), level 4 has 3 (2), level 5 has 5 (2). What changed besides: the last chapter of each level's design document.
   - A SEALED DOOR ANSWERS (`says`). Shown pictures only, AGY pressed E at nearly everything before it shot at anything: a door that says nothing teaches "this is a wall".

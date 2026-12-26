@@ -3,6 +3,8 @@
 import { inVacuum, lockBusy } from './airlock.js';
 import { cycleLoad } from './ammoloads.js';
 import { carCovers, carDeckY, carState } from './cars.js';
+import { giveWay, handAt } from './cracks.js';
+import { kindle, lampInReach } from './hill.js';
 import { chimeTarget, playTree, strikeChime } from './chimes.js';
 import { trimCorpses } from './corpses.js';
 import {
@@ -81,7 +83,13 @@ export function hurtPlayer(w, dmg, from = null, src = null) {
   p.hp -= real;
   p.hurt = 1;
   w.stats.damageTaken += real;
-  emit(w, 'hurt', from ? { amount: real, soak: absorbed, fx: from.x, fz: from.z, src: src ?? srcOf(from), hp: p.hp } : { amount: real, src: src ?? 'other:unknown', hp: p.hp });
+  emit(
+    w,
+    'hurt',
+    from
+      ? { amount: real, soak: absorbed, fx: from.x, fz: from.z, src: src ?? srcOf(from), hp: p.hp }
+      : { amount: real, src: src ?? 'other:unknown', hp: p.hp },
+  );
 }
 
 /*
@@ -201,7 +209,7 @@ export function useTarget(w) {
     if (k === 'door' || k === 'secret') {
       const d = doorAtCell(w, cx, cz);
       if (d?.target === 1 && d.open >= 1) continue; // (it stands open: the hand goes through it to what is behind)
-      if (d?.closet || (d?.hidden && !d.says)) break;
+      if (d?.closet || (d?.hidden && !d.says && !handAt(w, d))) break;
       return d;
     } // a closet panel is a wall to the player (and so is a cracked wall:)
     if (k === 'wall') break;
@@ -210,6 +218,10 @@ export function useTarget(w) {
     const ch = chimeTarget(w);
     if (ch) return { chimeProp: ch, secret: false, target: 0, open: 0, key: null, remote: false, sealed: false };
   } // a chime or the tree
+  {
+    const lamp = lampInReach(w, fx, fz);
+    if (lamp >= 0) return { lamp, secret: false, target: 0, open: 0, key: null, remote: false, sealed: false };
+  }
   // mirrors: the nearest one within reach that the player is facing
   if (map.mirrors.length) {
     let bm = null,
@@ -641,7 +653,8 @@ export function movePlayer(w, cmd, diff, dt) {
   }
   if (landed) unstickFromProps(w, p);
   // landing from a hop with the crouch key and the sprint held: straight into a slide (a dive)
-  if (landed && p.hp > 0 && cmd.crouch && cmd.sprint && sf >= PLAYER.sprintMinForward && !(p.slideCd > 0) && Math.hypot(p.vx, p.vz) >= MOVE.slide.minSpeed) startSlide(w, p);
+  if (landed && p.hp > 0 && cmd.crouch && cmd.sprint && sf >= PLAYER.sprintMinForward && !(p.slideCd > 0) && Math.hypot(p.vx, p.vz) >= MOVE.slide.minSpeed)
+    startSlide(w, p);
   if (fxc !== p.fx) {
     if (fxc) emit(w, 'wade', { kind: fxc });
     p.fx = fxc;
@@ -704,7 +717,9 @@ export function useAction(w, cmd) {
     if (hit?.chimeProp) {
       if (hit.chimeProp.kind === 'chime') strikeChime(w, hit.chimeProp, emit);
       else playTree(w, hit.chimeProp, emit);
-    } else if (hit?.mirrorId) turnMirror(w, hit.mirrorId);
+    } else if (hit?.lamp !== undefined) kindle(w, ...map.hill.lamps[hit.lamp]);
+    else if (handAt(w, hit)) giveWay(w, hit);
+    else if (hit?.mirrorId) turnMirror(w, hit.mirrorId);
     else if (hit?.switchId)
       activateSwitch(
         w,

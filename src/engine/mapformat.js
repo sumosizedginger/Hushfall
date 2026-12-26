@@ -172,9 +172,11 @@ export class MapData {
       ...(s.by ? { by: s.by } : {}),
       ...(s.tease ? { tease: s.tease } : {}),
       ...(s.says ? { says: s.says } : {}), // (what Use finds out while it is shut)
+      ...(s.hand ? { hand: s.hand } : {}), // (what Use does to it, in words: cracks.js)
+      ...(s.strokes ? { strokes: s.strokes } : {}), // (how many lamps it counts: hillrooms.js)
       ...(s.look ? { look: s.look } : {}), // (how its panel is drawn: secretdoor.js)
     }));
-    this.hasCracks = this.secrets.some((s) => s.open === 'shoot');
+    this.hasCracks = this.secrets.some((s) => s.panel && (s.open === 'shoot' || s.hand || (src.smash && !s.open)));
     this.entities = (src.entities || []).map((e) => ({ ...e, x: (e.at[0] + 0.5) * this.cell, z: (e.at[1] + 0.5) * this.cell }));
     this.spawn = (() => {
       const e = this.entities.find((x) => x.type === 'player');

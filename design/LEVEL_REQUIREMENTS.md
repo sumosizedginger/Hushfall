@@ -74,6 +74,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | 45 | Every secret says what you missed, holds something, and nobody walks into it by accident | a results page that said "2 of 4" and nothing else; a counter that pays for walking past | the map itself |
 
 ## A secret: show the prize, hide the way in
+**First of all (the owner, 2026-12-26, after finding 0 of 5 on level 5): "findable by me fairly easily".** Whoever stands before it and does the plain thing gets in: Use and a shot of any gun both open it, and what looks like a door says on the screen what Use does (`hand`). At most one or two a level may wait for something elsewhere, and then the spot says what. A new level goes into `tests/secrets-open.test.js`.
 Row 45 asks what a map can say about itself. The rest is work for whoever draws a secret:
 - **Two questions, both measured before the owner sees it.** Would they notice it: `node tools/dev/notice.mjs <targets.json> <ID>`, at least 1.5 seconds on a robot's screen. Would they get it: somebody who does not know the answer gets the pictures and the texts a player gets, and nothing else, and says what they would try.
 - **What stands beside the road is not seen; what stands behind something you must look at is.** The open window of the Customs Hall was on screen for 0.7 seconds. Now the clerk's desk faces it, so whoever reads the paper looks out of it, and a Tollbearer stands in front of it with his back to you.

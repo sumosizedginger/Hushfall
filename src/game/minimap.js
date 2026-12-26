@@ -45,6 +45,7 @@ const PAL = {
   outdoor: '#4a68a6',
   wall: '#323a40', // stone, not black: the shell of every room seen (engine/automap.js) is drawn in it
   edge: '#d4e4df',
+  found: '#ffb45a', // the way into a secret that stands open: one that came down behind your back is not lost
   hint: 'rgba(212,228,223,0.3)',
   dots: 'rgba(150,185,180,0.16)',
   brass: '#c9a44c',
@@ -144,7 +145,7 @@ export function drawMinimap(canvas, model, mode = 'small') {
   const X = (dx) => (dx + r) * s,
     walkable = (k) => k === 'floor' || k === 'outdoor' || k === 'door' || k === 'secret-revealed';
   for (const c of v.cells) {
-    ctx.fillStyle = c.kind === 'wall' ? PAL.wall : c.kind === 'outdoor' ? PAL.outdoor : PAL.floor;
+    ctx.fillStyle = c.kind === 'secret-revealed' ? PAL.found : c.kind === 'wall' ? PAL.wall : c.kind === 'outdoor' ? PAL.outdoor : PAL.floor;
     ctx.fillRect(X(c.dx), X(c.dz), s, s);
   }
   ctx.strokeStyle = PAL.edge;

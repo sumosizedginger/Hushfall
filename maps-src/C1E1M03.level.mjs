@@ -309,7 +309,7 @@ const MAP = {
   secrets: [
     { id: 'wave', panel: [33, 43], cells: [[34, 43], [35, 43], [36, 43]], open: 'sea', tease: 'The sea leaves things behind the iron flap.' }, // prettier-ignore
     { id: 'gutters', place: true, cells: [[7, 7], [8, 7], [9, 7], [7, 8], [8, 8], [7, 10], [8, 10], [7, 11], [8, 11]], tease: 'The fish come from somewhere.' }, // prettier-ignore
-    { id: 'shop', panel: [38, 6], cells: [[38, 5], [37, 5], [39, 5], [37, 4], [38, 4], [39, 4]], open: 'sea', look: 'shop', says: 'Stuck halfway. The chain beside it holds it down.', tease: 'One shop was only half shut.' }, // prettier-ignore
+    { id: 'shop', panel: [38, 6], cells: [[38, 5], [37, 5], [39, 5], [37, 4], [38, 4], [39, 4]], open: 'sea', look: 'shop', hand: 'pull the shutter up', tease: 'One shop was only half shut.' }, // prettier-ignore
     { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot', tease: 'The brick house on the ice yard had a crack in it.' }, // prettier-ignore
   ],
   messages: [

@@ -124,7 +124,7 @@ test('the load goes through the slates before it is down, nothing is left hangin
   assert.equal(roofNow(t.lvl).high, 0, 'after loading');
 });
 
-test('the wall that waits says nothing; the wall of the ticket drawer says it at its foot only', () => {
+test('the wall that waits says nothing; the wall of the ticket drawer has light all round its door, and tickets at its foot', () => {
   const glow = (s) => {
     let top = 0,
       n = 0;
@@ -140,6 +140,6 @@ test('the wall that waits says nothing; the wall of the ticket drawer says it at
   };
   const by = (id) => glow(map.secrets.find((s) => s.id === id));
   assert.equal(by('crane-hut').n, 0);
-  assert.ok(by('ticket-drawer').n > 0 && by('ticket-drawer').top < 0.5, `as high as ${by('ticket-drawer').top}`);
+  assert.ok(by('ticket-drawer').top > 2, `as high as ${by('ticket-drawer').top}`); // (a slot at the foot: the owner stood in the room and left, 2026-12-26)
   assert.ok(by('rope-store').top > 2, 'a crack goes up the wall');
 });

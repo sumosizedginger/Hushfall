@@ -66,7 +66,7 @@ import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
 import { markEntity, setHostile, RIM } from './entityflag.js';
 import { buildLevel, WATER_Y } from './levelmesh.js';
-import { RING, answer, ringAt } from './bellring.js';
+import { RING, answer, ringAt, ringLife } from './bellring.js';
 import { mergeStatic } from './merge.js';
 import { debrisFloor, spawnGround } from './debris.js';
 import { PostPass, SEP_ON } from './post.js';
@@ -93,7 +93,7 @@ import { BRAIN } from '../engine/brain.js';
 import { decalsForEvent, decalsAtLoad, stainSpecs } from './decalplace.js';
 import { floorMarks, FLOORMARKS } from './floorscatter.js';
 import { gunFactor, gunTint, desaturateHex } from './gunlight.js';
-import { PLAYER, ENEMIES, WEAPONS, PHYS, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS } from '../engine/defs.js';
+import { PLAYER, ENEMIES, WEAPONS, PHYS, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS, SECRET_TELL } from '../engine/defs.js';
 import { floorAt } from '../engine/terrain.js';
 import { sporeState } from '../engine/breath.js';
 import { makeVentView, updateVentView, makeLoadView, updateLoadView } from './airfx.js';
@@ -1356,7 +1356,8 @@ export class GameView {
     if (bell && !bell.soft) this.rangAt = bell.toll; // (only a RING shakes the level; a toll is a sign and no more)
     const since = lit < 99 ? w.time + alpha * TICK - (this.rangAt ?? -99) : 99;
     {
-      const R = ringAt(lit, this.calm, bell?.soft),
+      const R = ringAt(lit, this.calm, bell?.soft, hung ? (this.ringLife ??= ringLife(hung, this.map)) : undefined),
+        breath = this.calm?.reducedMotion ? 1 : 1 + SECRET_TELL.breath[0] * Math.sin(this.time * SECRET_TELL.breath[1]),
         u = this.post.uniforms;
       if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
       u.uRingK.value.set(R.k, R.shake);
@@ -1378,7 +1379,7 @@ export class GameView {
       this.hill?.update(w, alpha);
       this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
-        g.m.color.setScalar(1 + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
+        g.m.color.setScalar(breath + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
     }
     // the Bell breathes

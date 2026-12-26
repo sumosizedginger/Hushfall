@@ -12,7 +12,7 @@ const CORNERS = [
   [1, 1],
   [-1, 1],
 ];
-/** its light is for whoever stands near it: all of it as far as T.near metres, nothing from T.far on (seen from across a yard it was a signpost, not a secret) */
+/** its light is for whoever stands near it: all of it as far as T.near metres, nothing from T.far on (numbers and why: defs.js) */
 function faint() {
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {

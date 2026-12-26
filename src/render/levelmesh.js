@@ -1355,7 +1355,7 @@ export function* levelSteps(map, tex, opts = {}) {
       m = two?.tower ?? (works ? quayCrane(tex, !sc.load) : makeCrane());
       if (works && sc.load) loads.push(hangLoad(tex, map, sc, group, two?.jib));
     } else if (sc.kind === 'davit') {
-      m = makeDavit(tex);
+      m = makeDavit(tex, sc.lantern);
       if (sc.load) loads.push(hangLoad(tex, map, sc, group));
     } else if (sc.kind === 'hoist') {
       const two = works && sc.slide ? makeHoist(true) : null;

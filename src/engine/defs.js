@@ -249,13 +249,14 @@ export const SECRET_TELL = {
   gap: 0.07,
   slip: [0.19, 0.085],
   shade: 0.8,
-  line: 0.045,
+  line: 0.07,
   leak: [0.08, 1],
-  glow: 0.3,
-  soft: 0.3,
+  glow: 0.46,
+  soft: 0.46,
   pool: [1.7, 0.7, 0.5],
-  near: 12, // metres: its light is all there from here on, and gone
-  far: 20, // from here on: a thing you find by coming near, not from across a yard
+  near: 22, // metres: its light is all there from here on, and gone
+  far: 36, // from here on. (It was 12 and 20, so as not to be a signpost: the owner ran past five of them, 2026-12-26. It is a signpost.)
+  breath: [0.45, 1.9], // and it breathes: how much, how fast. What moves is seen from the corner of the eye
 };
 /**
  * The LOOK of a place (the outside critique: "the rooms are boxes... a player should know which place they are in with the gun down", "the light is

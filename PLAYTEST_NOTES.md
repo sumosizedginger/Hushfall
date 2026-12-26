@@ -6,7 +6,14 @@ The owner plays as we go. Everything in `validation/` and `review/gate-*` was pr
 
 Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) · status (OPEN / DIAGNOSED / FIXED-IN-CODE (awaiting the owner) / CLOSED (the owner confirmed)).
 
-## Levels 3 to 5, the night of 2026-12-26 (nothing of it is played)
+## Levels 1 to 5 on Easy, 2026-12-26 (PT-123)
+All FIXED-IN-CODE (awaiting the owner):
+- "Your secrets are hard to find", "really buried", "There are secrets on this level?" (level 5, MAJOR): 13 of 21 found. Guard: `tests/secrets-open.test.js`.
+- "Cocktease! Makes you think you can get in, but you can't" (level 3, the half-shut shop, MAJOR): only its red weight opened it. Now Use and any shot do.
+- "So many enemies fought, not one bell ring circle of light" (level 5, MAJOR): its light died before it reached anybody. Guard: the same file.
+- "Windows issue. All of them have it" (level 1, the warehouse, MINOR): a second frame hung in the air behind each window.
+
+## Levels 3 to 5, the night of 2026-12-26 (played the next day: see above)
 
 "if you wanna work on levels 3-5 while I sleep tonight, include secrets on those levels." BUILT, PT-122, FIXED-IN-CODE (awaiting the owner). To watch on Easy: do they find the half-shut shop, the hole the fish come from, the wax cupboard, the pouring hatch, the lamp door, the crate over the edge, the man behind the curtain; do they press the sealed doors, and does the answer help.
 

@@ -872,6 +872,7 @@ export class UI {
       else if (e.type === 'objective') this.toast('New objective');
       else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
+      else if (e.type === 'door_open' && e.cracked && !e.hand) this.toast('That wall was hiding something. Look inside.');
       else if (e.type === 'door_remote')
         this.toast(e.says ?? (e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : e.forms ? formsLeft(e.forms) : 'Opened from elsewhere.'));
       else if (e.type === 'form') this.toast(e.have < e.of ? `${e.have} of ${e.of} forms filed` : `All ${e.of} forms filed. In Dispatch, a steel door opens.`);

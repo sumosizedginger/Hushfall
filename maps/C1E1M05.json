@@ -279,7 +279,7 @@
    ],
    "open": "switch",
    "look": "lamplit",
-   "says": "Bolted from the inside. They are waiting for the lamp.",
+   "hand": "light the lamp over the door",
    "tease": "One lamp hung right over a door."
   },
   {
@@ -308,8 +308,9 @@
    ],
    "open": "switch",
    "look": "strokes",
-   "says": "Bolted. Nine strokes in chalk, one for every lamp.",
-   "tease": "Somebody was waiting for the last lamp."
+   "strokes": 3,
+   "says": "Bolted. Three strokes in chalk: light three street lamps.",
+   "tease": "Somebody was waiting for three street lamps."
   }
  ],
  "sectors": [
@@ -445,6 +446,15 @@
    ]
   },
   {
+   "id": "lamp-3",
+   "when": "lamps:3",
+   "do": [
+    {
+     "open": [46, 56]
+    }
+   ]
+  },
+  {
    "id": "lamp-5",
    "when": "lamps:5",
    "do": [
@@ -457,9 +467,6 @@
    "id": "lamp-9",
    "when": "lamps:9",
    "do": [
-    {
-     "open": [46, 56]
-    },
     {
      "message": "all-lamps"
     }
@@ -1354,6 +1361,13 @@
    "tint": "warm"
   },
   {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [36, 31.3],
+   "yaw": 3.141592653589793,
+   "tint": "warm"
+  },
+  {
    "type": "pickup",
    "kind": "ammo_shell",
    "at": [43, 28]
@@ -1729,7 +1743,8 @@
    "y": 20.5,
    "yaw": 1.873,
    "scale": 0.75,
-   "load": true
+   "load": true,
+   "lantern": true
   },
   {
    "kind": "boat",
@@ -1879,7 +1894,7 @@
    "at": [48, 56],
    "radius": 1.4,
    "speaker": "INES",
-   "text": "Kettle's hot. One cup poured, the window open over the drop. Nine burnt matches in a row. He counted them in."
+   "text": "Kettle's hot. One cup poured, the window open over the drop. Three burnt matches in a row. He counted them in."
   },
   {
    "id": "green",

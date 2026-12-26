@@ -790,8 +790,11 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     if (map.kind(w.cell[0] - w.n[0], w.cell[1] - w.n[2]) === 'outdoor') {
       const o = new THREE.Group();
       for (const c of g.children) if (c.material === M.timber) o.add(c.clone());
-      for (const c of [...o.children, ...g.children]) if (c.material === M.timber) outward(c, true);
-      const deep = map.panes?.has(w.cell[1] * map.w + w.cell[0]) ? LIP : S;
+      // (where the wall between is not drawn, the edges of the outer frame hung in the air behind the inner one: the owner, 2026-12-26)
+      const cut = !!map.panes?.has(w.cell[1] * map.w + w.cell[0]),
+        deep = cut ? LIP : S;
+      for (const c of o.children) outward(c, cut);
+      for (const c of g.children) if (c.material === M.timber) outward(c, true);
       o.position.set(w.p[0] - w.n[0] * deep, w.p[1], w.p[2] - w.n[2] * deep);
       o.rotation.y = g.rotation.y + Math.PI;
       glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;

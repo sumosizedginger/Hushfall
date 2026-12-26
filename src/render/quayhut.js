@@ -209,7 +209,7 @@ export function makeHut(map, h, tex) {
 }
 
 /** the davit alone, in its own space: its foot on a pile at (0, 0), its arm along +x; the load hangs from the end of it (falls.js HUNG.davit has the numbers) */
-export function makeDavit(tex) {
+export function makeDavit(tex, lantern = false) {
   const k = new Kit(tex),
     worn = (i) => (chance(i, 5) < 0.3 ? RUST : LEAD);
   k.tube('wood', [[0.03, -2.6, 0], [0, -1, 0], [0, 0.34, 0]], () => 0.24, 0xb0a494, 3, 9); // prettier-ignore
@@ -225,6 +225,13 @@ export function makeDavit(tex) {
     8,
   );
   for (const [y, r] of [[1.9, 0.185], [3.9, 0.18], [5.4, 0.172]]) k.add('plain', new THREE.CylinderGeometry(r, r, 0.12, 9), IRON, [0, y, 0]); // prettier-ignore
+  // two lanterns somebody left burning, one over the load and one by the winch: from the road it is the lit thing against the sky
+  if (lantern)
+    for (const [x, y, z] of [[4.75, 7.75, 0], [0.42, 2.9, 0]]) {
+      k.box('glow', 0.34, 0.46, 0.34, [1.5, 0.85, 0.32], [x, y, z]);
+      for (const u of [-1, 1]) k.box('plain', 0.46, 0.08, 0.46, IRON, [x, y + u * 0.27, z]);
+      k.bar('plain', [x, y + 0.3, z], [x - 0.3, y + 0.75, z], 0.03, IRON);
+    } // prettier-ignore
   k.bar('plain', [0.1, 5.4, 0], [2.75, 8.46, 0], 0.045, worn(1)); // its stay
   k.bar('plain', [0.08, 3.9, 0], [4.3, 8.5, 0], 0.03, IRON);
   // the wheel at the tip, the rope over it and back down to the winch

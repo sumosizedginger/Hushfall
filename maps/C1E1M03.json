@@ -291,7 +291,7 @@
    ],
    "open": "sea",
    "look": "shop",
-   "says": "Stuck halfway. The chain beside it holds it down.",
+   "hand": "pull the shutter up",
    "tease": "One shop was only half shut."
   },
   {

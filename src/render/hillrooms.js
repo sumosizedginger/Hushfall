@@ -71,10 +71,14 @@ export function lampDoor(map, s, tex) {
     still = new THREE.Group();
   litWindow(F, 1.92);
   F.box('wood', 2.04, 0.9, 0.12, wood(0.44), [0, 3.95, -0.06]); // (a beam from the room's own ceiling up to the eaves of the house)
-  F.box('wood', 2.36, 0.84, 0.06, wood(0.36), [0, W.h + 0.7, 0.12]);
-  F.box('plain', 2.26, 0.74, 0.02, 0x141a24, [0, W.h + 0.7, 0.16]);
-  sign(still, base, 'OPEN WHEN', 0xf4dca4, 0, W.h + 0.86, 0.176, 0.0225, true);
-  sign(still, base, 'THE LAMP IS LIT', 0xf4dca4, 0, W.h + 0.54, 0.176, 0.0225, true);
+  F.box('wood', 2.86, 1.16, 0.06, wood(0.36), [0, W.h + 0.86, 0.12]);
+  F.box('plain', 2.74, 1.04, 0.02, 0x141a24, [0, W.h + 0.86, 0.16]);
+  // (six short words in two lines were a row of dots from across the square: three words, as large as the board)
+  // (each drawn four times, a little apart: strokes as thin as the font's lose half their pixels at thirty metres)
+  for (const [u, v, z] of [[-1, -1, 0.176], [1, -1, 0.186], [-1, 1, 0.196], [1, 1, 0.206]]) {
+    sign(still, base, 'LIGHT', 0xffe2a0, u * 0.014, W.h + 1.1 + v * 0.014, z, 0.047, true);
+    sign(still, base, 'THE LAMP', 0xffe2a0, u * 0.014, W.h + 0.62 + v * 0.014, z, 0.047, true);
+  } // prettier-ignore
   still.add(...F.group().children);
   return { still, moving: r.moving, leaves: r.leaves };
 }
@@ -99,14 +103,14 @@ export function lampRoom(map, s, tex) {
   return dressed(k);
 }
 
-/** the door with the nine strokes. What crosses them out hangs on the leaf, hidden, each with its number in `userData.stroke` (Watch shows them) */
+/** the door with a stroke for every lamp it waits for (`strokes` of the secret). What crosses them out hangs on the leaf, hidden, each with its number in `userData.stroke` (Watch shows them) */
 export function strokeDoor(map, s, tex) {
   const W = HATCH.strokes,
-    N = map.hill.lamps.length,
+    N = s.strokes ?? map.hill.lamps.length,
     x = (i) => 0.2 + (i * (W.w - 0.4)) / (N - 1),
     y = 1.42,
     r = boardDoor(map, s, tex, W, [0.75, 0.62, 0.9], (k, w) => {
-      for (let i = 0; i < N; i++) k.box('plain', 0.042, 0.44 - 0.05 * chance(i, 2), 0.008, CHALK, [x(i), y, 0.036], [0, 0, 0.16 * (chance(i, 3) - 0.5)]);
+      for (let i = 0; i < N; i++) k.box('plain', 0.06, 0.44 - 0.05 * chance(i, 2), 0.008, CHALK, [x(i), y, 0.036], [0, 0, 0.16 * (chance(i, 3) - 0.5)]);
       // over them, in the same chalk, what is being counted: a street lamp
       const c = (a, b) => k.bar('plain', [w / 2 + a[0], a[1], 0.036], [w / 2 + b[0], b[1], 0.036], 0.034, CHALK);
       c([0, 1.7], [0, 1.88]);
@@ -149,11 +153,11 @@ export function watchRoom(map, s, tex) {
   k.add('plain', new THREE.CylinderGeometry(0.07, 0.07, 2.3, 8), 0x26242c, [2.5, 1.95, far + 0.5]);
   k.ball('plain', 0.17, 0x9a5a34, [2.32, 0.95, far + 0.7], [1, 0.8, 1], 10);
   k.bar('plain', [2.18, 0.95, far + 0.76], [2.02, 1.06, far + 0.82], 0.035, 0x9a5a34);
-  // his table under the curtained window, one cup, nine burnt matches in a row
+  // his table under the curtained window, one cup, a burnt match for every lamp
   k.box('wood', 1.2, 0.06, 0.7, wood(0.9), [-2.2, 0.76, far + 1.2]);
   for (const a of [-1, 1]) for (const b of [-1, 1]) k.box('wood', 0.07, 0.74, 0.07, wood(0.6), [-2.2 + a * 0.52, 0.37, far + 1.2 + b * 0.28]);
   k.add('plain', new THREE.CylinderGeometry(0.05, 0.04, 0.1, 9), 0xd8d0c0, [-1.95, 0.84, far + 1.1]);
-  for (let i = 0; i < 9; i++)
+  for (let i = 0; i < (s.strokes ?? 9); i++)
     k.box('plain', 0.012, 0.01, 0.09, i % 4 ? 0x2a2420 : 0x8a7a5c, [-2.6 + i * 0.05, 0.795, far + 1.3], [0, 0.2 * (chance(i, 4) - 0.5), 0]);
   return dressed(k);
 }

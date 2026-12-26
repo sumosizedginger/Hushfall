@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { createWorld, drainEvents, step } from '../src/engine/world.js';
+import { createWorld, drainEvents, step, useTarget } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { validateMap } from '../src/engine/mapformat.js';
 import fs from 'node:fs';
@@ -32,12 +32,18 @@ const map = loadMapFile('maps/C1E1M05.json'),
     return out;
   };
 
-test('the door under the lamp: not for a hand, a gun or any other lamp, but for the one that hangs beside it', () => {
+test('the door under the lamp opens for that lamp, for a hand and for a shot, and then the lamp burns; no other lamp opens it', () => {
+  for (const cmd of [{ use: true }, { fire: true }]) {
+    const v = empty();
+    stand(v, 14, 42);
+    Object.assign(v.player, { weapon: 'scattergun', weapons: ['scattergun'], ammo: { shell: 40 } });
+    run(v, 1, (i) => (i < 4 ? cmd : {}));
+    assert.equal(door(v, 'lamplit').target, 1, JSON.stringify(cmd));
+    assert.ok(v.hill.lit[1] !== undefined, 'so one sees what the dead lamps are for');
+  }
   const w = empty();
   stand(w, 14, 42);
   Object.assign(w.player, { weapon: 'scattergun', weapons: ['scattergun'], ammo: { shell: 40 } });
-  run(w, 3, (i) => ({ use: i % 40 === 0, fire: i % 40 > 20 }));
-  assert.equal(door(w, 'lamplit').target, 0);
   map.hill.lamps.forEach((p, i) => i !== 1 && kindle(w, ...p));
   run(w, 0.2);
   assert.equal(door(w, 'lamplit').target, 0, 'eight others burn');
@@ -48,10 +54,14 @@ test('the door under the lamp: not for a hand, a gun or any other lamp, but for 
     [cx, cz] = of('lamplit').panel;
   assert.ok(Math.hypot(lx - (cx + 0.5) * 2, lz - (cz + 1) * 2) < 2.6, 'the lamp the board means is the one beside the board');
 });
-test('the ninth lamp, whichever it is, opens the other door, and eight do not', () => {
-  for (const last of [0, 4, 8]) {
+test('the third lamp, whichever it is, opens the other door, and two do not', () => {
+  for (const [a, b, last] of [
+    [1, 2, 0],
+    [0, 8, 4],
+    [6, 7, 8],
+  ]) {
     const w = empty();
-    map.hill.lamps.forEach((p, i) => i !== last && kindle(w, ...p));
+    for (const i of [a, b]) kindle(w, ...map.hill.lamps[i]);
     run(w, 0.2);
     assert.equal(door(w, 'watch').target, 0);
     kindle(w, ...map.hill.lamps[last]);
@@ -92,19 +102,28 @@ test('both rooms lead nowhere but in', () => {
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) assert.ok(own.has([x + dx, z + dz].join()) || map.kind(x + dx, z + dz) === 'wall', `${id} ${x},${z}`); // prettier-ignore
   }
 });
-test('nine strokes, one crossed out for every lamp that burns; somebody walks behind the curtain until the ninth, and stays inside the window', () => {
+test('a hand lights a lamp one stands at, once', () => {
+  const w = empty(),
+    [x, , z] = map.hill.lamps[1];
+  stand(w, Math.floor(x / 2), Math.floor(z / 2) + 1);
+  assert.equal(useTarget(w).lamp, 1);
+  run(w, 0.1, (i) => ({ use: i === 0 }));
+  assert.ok(w.hill.lit[1] !== undefined);
+  assert.notEqual(useTarget(w)?.lamp, 1);
+});
+test('three strokes, one crossed out for every lamp that burns; somebody walks behind the curtain until the third, and stays inside the window', () => {
   const s = of('watch'),
     d = strokeDoor(map, s, {}),
     v = new Watch(new THREE.Group(), map, { doorViews: new Map([[s.panel.join(','), d.moving]]) });
-  assert.equal(v.crossed.length, 9);
+  assert.equal(v.crossed.length, 3);
   for (let n = 0; n <= 9; n++) {
     v.update(n, 3);
-    assert.equal(v.crossed.filter((m) => m.visible).length, n);
-    assert.equal(v.who.visible, n < 9);
+    assert.equal(v.crossed.filter((m) => m.visible).length, Math.min(3, n));
+    assert.equal(v.who.visible, n < 3);
   }
   const x = [];
   for (let t = 0; t < 6; t += 0.05) {
-    v.update(4, t);
+    v.update(1, t);
     x.push(v.who.position.z);
   }
   assert.ok(Math.max(...x) - Math.min(...x) > 0.5, 'he walks');

@@ -31,6 +31,15 @@ export function wickAhead(w, eye, aim, max = 60) {
   if (w.hill?.beacon === undefined) on(H.beacon, WICK.basket);
   return best;
 }
+/** the dead lamp whose post is within reach of the player's hand, in front: its place in the list, or -1 */
+export function lampInReach(w, fx, fz) {
+  const p = w.player;
+  return (w.map.hill?.lamps ?? []).findIndex((q, i) => {
+    const [dx, dz] = [q[0] - p.x, q[2] - p.z],
+      d = Math.hypot(dx, dz);
+    return dark(w, i) && d < 2.4 && Math.abs(q[1] - p.y - 3.3) < 1.6 && (dx * fx + dz * fz) / (d || 1) > 0.5;
+  });
+}
 /** a flare bursts: what is near enough takes the fire */
 export function kindle(w, x, y, z) {
   const H = w.map.hill;

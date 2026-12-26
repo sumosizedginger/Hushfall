@@ -93,18 +93,28 @@ test('so in the smokehouse a Gaunt gets to you sooner with the fish going by tha
   assert.ok(a < b * 0.9, `with fish ${(a / 8).toFixed(2)} s, without ${(b / 8).toFixed(2)} s`);
 });
 
-test('THE HALF-SHUT SHOP: guns and hands do nothing to its shutter, its red weight pulls it up, and up it stays', () => {
+test('THE HALF-SHUT SHOP: its red weight, a hand at the shutter or a shot into it pulls it up, and up it stays', () => {
   const s = map.secrets.find((q) => q.look === 'shop'),
     [wx, wy, wz] = M.shops[0].weight,
     w = empty();
   stand(w, 77, 17);
   Object.assign(w.player, { weapons: ['flare', 'scattergun', 'rivet'], weapon: 'scattergun' });
   w.player.ammo.shell = 40;
-  for (let i = 0; i < 240; i++) {
-    step(w, { ...idle, fire: true, use: i % 30 === 0 });
-    drainEvents(w);
+  for (const cmd of [{ use: true }, { fire: true }]) {
+    const v = empty(),
+      heard = [];
+    stand(v, 77, 15.2);
+    v.player.yaw = 0;
+    Object.assign(v.player, { weapons: ['scattergun'], weapon: 'scattergun' });
+    v.player.ammo.shell = 40;
+    for (let i = 0; i < 90; i++) {
+      step(v, { ...idle, ...(i < 3 ? cmd : {}) });
+      heard.push(...drainEvents(v));
+    }
+    assert.equal(heard.filter((e) => e.type === 'shop_open').length, 1, JSON.stringify(cmd));
+    assert.ok(!cellSolid(v, ...s.panel));
   }
-  assert.ok(cellSolid(w, ...s.panel), 'shot and pressed, it stays where it is');
+  assert.ok(cellSolid(w, ...s.panel), 'left alone, it stays where it is');
   const hung = hungAt(w, wx, wy, wz);
   assert.ok(hung, 'the weight is there to be hit');
   hurtHung(w, hung, 9);

@@ -23,7 +23,7 @@ const map = loadMapFile('maps/C1E1M04.json'),
   stand = (w, cx, cz, yaw = 0, pitch = 0) =>
     Object.assign(w.player, { x: (cx + 0.5) * 2, z: (cz + 0.5) * 2, y: map.floor(Math.floor(cx), Math.floor(cz)), yaw, pitch, vx: 0, vz: 0 }),
   arm = (w, weapon) =>
-    Object.assign(w.player, { weapon, weapons: [weapon], cooldown: 0, switchT: 0, ammo: { flare: 9, shell: 40, round: 90, bolt: 9, cell: 40 } }),
+    Object.assign(w.player, { weapon, weapons: [weapon], cooldown: 0, switchT: 0, ammo: { flare: 9, shell: 40, rivet: 90, round: 90, bolt: 9, cell: 40 } }),
   run = (w, secs, cmd = idle) => {
     const out = [];
     for (let i = 0; i < secs * 60; i++) {
@@ -33,14 +33,18 @@ const map = loadMapFile('maps/C1E1M04.json'),
     return out;
   };
 
-test('THE WAX: shot, spiked or pressed, its doors stay shut', () => {
+test('THE WAX: whatever is in your hand breaks it, and so does the hand', () => {
   for (const gun of ['scattergun', 'rivet', 'boathook', 'marlinspike', 'arc']) {
     const w = empty();
     stand(w, 6, 14.1);
     arm(w, gun);
-    run(w, 5, (i) => ({ fire: i % 24 < 12, use: i % 40 === 0 }));
-    assert.equal(door(w, 'cupboard').target, 0, gun);
+    run(w, 5, (i) => ({ fire: i % 24 < 12 }));
+    assert.equal(door(w, 'cupboard').target, 1, gun);
   }
+  const w = empty();
+  stand(w, 6, 14.1);
+  run(w, 0.2, (i) => ({ use: i === 0 }));
+  assert.equal(door(w, 'cupboard').target, 1, 'the hand');
 });
 test('a flare into it opens it, and so does the burning lamp that hangs over it; a lamp that falls elsewhere does not', () => {
   const w = empty();
@@ -87,9 +91,6 @@ test('THE HATCH THAT POURS: under water nobody sees it; dry, the water falls in 
   run(w, drainTime(map) + 1);
   assert.equal(Pour.runs(w), 1);
   stand(w, cx - 1, cz, -Math.PI / 2);
-  arm(w, 'scattergun');
-  run(w, 2, (i) => ({ fire: i % 30 < 4 }));
-  assert.equal(door(w, 'pour').target, 0, 'shot, it stays shut');
   const seen = run(w, 1.5, (i) => ({ use: i === 3 }));
   assert.equal(door(w, 'pour').target, 1);
   assert.ok(seen.some((e) => e.type === 'door_open'));

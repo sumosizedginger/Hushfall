@@ -6,7 +6,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld, step } from '../src/engine/world.js';
 import { useTarget } from '../src/engine/player.js';
 
-const DOORS = { C1E1M03: ['shop'], C1E1M04: ['cupboard'], C1E1M05: ['lamplit', 'watch'] };
+const DOORS = { C1E1M05: ['watch'] }; // (the others open to the hand since the owner's play of 2026-12-26: secrets-open.test.js)
 /** stand on the outer side of a panel, look at it and press Use: the events */
 function tryIt(map, id, opened = false) {
   const s = map.secrets.find((q) => q.id === id),

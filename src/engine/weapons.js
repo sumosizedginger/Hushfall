@@ -672,8 +672,7 @@ export function rayClear(w, x0, y0, z0, x1, y1, z1, skipPhys = false) {
       y = y0 + dy * t,
       z = z0 + dz * t;
     if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / map.cell), Math.floor(z / map.cell))) return false;
-    for (const pr of standing(w))
-      if (inProp(w, pr, x, y, z)) return false;
+    for (const pr of standing(w)) if (inProp(w, pr, x, y, z)) return false;
     if (!skipPhys && w.phys && physAt(w, x, y, z)) return false;
   }
   return true;
@@ -696,7 +695,8 @@ export function bulletStop(w, x0, y0, z0, x1, y1, z1, dmg) {
     if (over) return { x, y, z, harm: () => hurtHung(w, over, dmg) };
     const pr = standing(w).find((q) => inProp(w, q, x, y, z));
     if (pr) return { x, y, z, harm: () => hurtProp(w, pr, dmg, 'shot', dx, dz) };
-    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell))) return { x, y, z, harm() {} };
+    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z) || cellSolid(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell)))
+      return { x, y, z, harm() {} };
   }
   return null;
 }
@@ -715,7 +715,12 @@ export function sameWater(w, x, z, r) {
     seen = new Set([key(cell(x), cell(z))]),
     todo = [[cell(x), cell(z)]];
   for (const [cx, cz] of todo)
-    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
       const nx = (cx + dx + 0.5) * S,
         nz = (cz + dz + 0.5) * S,
         k = key(cx + dx, cz + dz);
@@ -727,6 +732,15 @@ export function sameWater(w, x, z, r) {
 }
 /** how far a shot of the lamp runs through water, by its charge 0..1 */
 export const shockReach = (f) => lerp(WEAPONS.arc.water.r, WEAPONS.arc.water.charged.r, f);
+/** nobody to jump to: the arc goes into the wall it is held at, and opens there what any other shot opens */
+function arcWall(w, at, dir, range) {
+  const S = w.map.cell;
+  for (let d = 0.25; d <= range; d += 0.25) {
+    const [x, y, z] = at.map((v, i) => v + dir[i] * d);
+    if (y < floorAt(w, x, z) + 0.02 || y > ceilingAt(w, x, z)) return;
+    if (cellSolid(w, Math.floor(x / S), Math.floor(z / S))) return crackCell(w, Math.floor(x / S), Math.floor(z / S));
+  }
+}
 /**
  * The charge-arc lamp: lock onto the best body inside a cone around the view ray (the sights narrow it), then jump the arc from body to body. `f`
  * (0..1) is how far it was charged: 0 is the short tap arc;
@@ -783,6 +797,7 @@ function fireArc(w, def, f = 0) {
     });
     if (second) starts.push(second);
   }
+  if (!starts.length && w.map.hasCracks) arcWall(w, [ex, ey, ez], dir, range);
   const paths = [],
     hit = new Set(starts.map((s) => s.e)),
     struck = [];
@@ -1158,7 +1173,13 @@ function towardCrosshair(w, def, f, pos) {
     eye = [p.x, eyeY(p), p.z],
     aim = forwardVec(p),
     bell = w.map.targets.length ? targetOnRay(w, eye[0], eye[1], eye[2], aim) : null,
-    a = bell ? { what: 'bell', far: bell.dist } : w.freight ? lineAhead(w, eye, aim) : def.steady ? lampOr(w, eye, aim, aimPoint(w, p, { maxRange: 60 }, aim)) : null,
+    a = bell
+      ? { what: 'bell', far: bell.dist }
+      : w.freight
+        ? lineAhead(w, eye, aim)
+        : def.steady
+          ? lampOr(w, eye, aim, aimPoint(w, p, { maxRange: 60 }, aim))
+          : null,
     k = p.ads > 0.85 ? 1 : (def.steady ?? 1);
   if (!a || a.far < 1.5) return { v: f.map((q) => q * def.speed), at: a?.far ?? 0 };
   const at = a.what === 'bell' ? a.far : a.far * (1 - 0.5 * Math.min(1, Math.max(0, (a.far - CLOSE[0]) / (CLOSE[1] - CLOSE[0])))),
@@ -1243,8 +1264,7 @@ export function updateProjectiles(w, dt) {
           strikeTarget(w, bell);
         }
       }
-      for (const pr of standing(w))
-        if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
+      for (const pr of standing(w)) if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
       if (map.hill && (q.weapon ?? 'flare') === 'flare' && wickAt(w, q.x, q.y, q.z)) hit = true; // (a lamp that wants lighting, hill.js)
       if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)

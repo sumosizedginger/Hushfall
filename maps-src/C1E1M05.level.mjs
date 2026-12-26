@@ -113,7 +113,7 @@ ground(44, '7', [46, 50, 48, 52]); // room to go round him: the gate yard is no 
 // ---- two houses on the terrace, and the drum of the beacon ----
 L.wall([7, 46, 10, 49], 'P');
 L.wall([13, 39, 16, 41], 'B');
-// ---- two doors the lamps open (hillrooms.js): under one lamp, and beside the last steps for all nine ----
+// ---- two doors the lamps open (hillrooms.js): under one lamp, and beside the last steps for three ----
 ground(12, 'f', [14, 40, 15, 40]);
 L.secretPanel(14, 41);
 L.height(one(14, 41), 12);
@@ -281,6 +281,7 @@ prop('crate', 36, 30, { supply: true });
 prop('lamp', 43, 29);
 prop('lamp', 15, 40, { tint: 'warm' }); // the two rooms the street lamps open: somebody left them lit
 prop('lamp', 48, 56, { tint: 'warm' });
+prop('lantern', 36, 31.3, { yaw: Math.PI, tint: 'warm' }); // the ledge under the small hoist: from the stair it is a lit place with a crate on it, and no black hole
 pick('ammo_shell', 43, 28);
 pick('ammo_flare', 42, 28); // his oil
 pick('ammo_bolt', 42, 30);
@@ -296,7 +297,7 @@ X.push({ type: 'switch', id: 'cage-up', at: [34, 25], wall: 'south', once: false
 X.push({ type: 'switch', id: 'cage-down', at: [32, 23], wall: 'south', once: false, do: [{ sector: { id: 'cage', to: 'toggle' } }] }); // (down, and if it went without you, up again)
 X.push({ type: 'switch', id: 'cage-call', at: [32, 27], wall: 'north', once: false, do: [{ sector: { id: 'cage', to: 'low' } }] });
 
-// behind the lamplighters' door, and in the room of whoever waited for the ninth
+// behind the lamplighters' door, and in the room of whoever waited for the third
 pick('ammo_flare', 14, 40);
 pick('health_large', 15, 40);
 prop('crate', 47, 57, { supply: true });
@@ -371,14 +372,14 @@ const MAP = {
   ...L.layers(),
   sectors: [{ id: 'cage', cells: [[33, 24], [34, 24], [33, 25], [34, 25]], low: 0, high: 16, speed: 5, start: 'high' }], // prettier-ignore
   windows: [[42, 7, 1, 0], [42, 11, 1, 0], [44, 13, 0, -1]].map(([x, z, a, b]) => ({ at: [x, z], n: [a, b], w: 1.5, y: [16.9, 18.7] })), // prettier-ignore
-  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot', tease: 'Boards, at the end of the yard in Rope Street.' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [42, 29], [43, 29], [42, 30], [43, 30]], tease: 'The lamplighter left something in the wall.' }, { id: 'lamplit', panel: [14, 41], cells: [[14, 40], [15, 40]], open: 'switch', look: 'lamplit', says: 'Bolted from the inside. They are waiting for the lamp.', tease: 'One lamp hung right over a door.' }, { id: 'ledge', place: true, cells: [[36, 29], [36, 30], [36, 31]], tease: 'Something was hanging over the edge.' }, { id: 'watch', panel: [46, 56], cells: [[47, 56], [48, 56], [49, 56], [47, 55], [48, 55], [49, 55], [47, 57], [48, 57], [49, 57]], open: 'switch', look: 'strokes', says: 'Bolted. Nine strokes in chalk, one for every lamp.', tease: 'Somebody was waiting for the last lamp.' }], // prettier-ignore
+  secrets: [{ id: 'oil-store', panel: [8, 32], cells: [[5, 31], [6, 31], [7, 31], [5, 32], [6, 32], [7, 32], [5, 33], [6, 33], [7, 33], [5, 34], [6, 34], [7, 34]], open: 'shoot', tease: 'Boards, at the end of the yard in Rope Street.' }, { id: 'locker', panel: [41, 29], cells: [[42, 28], [43, 28], [42, 29], [43, 29], [42, 30], [43, 30]], tease: 'The lamplighter left something in the wall.' }, { id: 'lamplit', panel: [14, 41], cells: [[14, 40], [15, 40]], open: 'switch', look: 'lamplit', hand: 'light the lamp over the door', tease: 'One lamp hung right over a door.' }, { id: 'ledge', place: true, cells: [[36, 29], [36, 30], [36, 31]], tease: 'Something was hanging over the edge.' }, { id: 'watch', panel: [46, 56], cells: [[47, 56], [48, 56], [49, 56], [47, 55], [48, 55], [49, 55], [47, 57], [48, 57], [49, 57]], open: 'switch', look: 'strokes', strokes: 3, says: 'Bolted. Three strokes in chalk: light three street lamps.', tease: 'Somebody was waiting for three street lamps.' }], // prettier-ignore
   scenery: [
     { kind: 'tower', at: [3.5, 110.5], great: true },
     { kind: 'town', at: [40, 109.5], yaw: Math.PI, w: 124, rows: 4, seed: 11, rise: 5.5, dark: true },
     { kind: 'town', at: [-15, 110], yaw: Math.PI, w: 54, rows: 3, seed: 23, rise: 5, dark: true },
     { kind: 'lighthouse', at: [62, 101], dark: true },
     { kind: 'hoist', at: [37.95, 43], y: 22.3, yaw: 0, scale: 0.62, load: true, slide: [7.4, 13.6, 14] }, // over the upper street
-    { kind: 'davit', at: [36.675, 32], y: 20.5, yaw: 1.873, scale: 0.75, load: true }, // over the ledge beside the last stair
+    { kind: 'davit', at: [36.675, 32], y: 20.5, yaw: 1.873, scale: 0.75, load: true, lantern: true }, // over the ledge beside the last stair
     { kind: 'boat', at: [13, 67.4], yaw: 0.05 },
     { kind: 'boat', at: [27, 67.6], yaw: 3.2 },
   ],
@@ -400,7 +401,7 @@ const MAP = {
     { id: 'lift-wait', at: [2, 2], radius: 0.1, speaker: 'INES', text: "Still shut. Not while there's one of them left standing in this yard." },
     { id: 'lift-shut', at: [38, 20], radius: 1.2, unless: 'key:iron', speaker: 'INES', text: "Shut tight, and humming. The others opened for a key. Gate key's on a hook, out by the edge." },
     { id: 'lamplit', at: [15, 40], radius: 1.2, speaker: 'ON THE WALL', text: 'A chalk drawing of the hill with nine red crosses on it. Under it, in pencil: "Light mine and I will know it is you. J."' },
-    { id: 'watch', at: [48, 56], radius: 1.4, speaker: 'INES', text: "Kettle's hot. One cup poured, the window open over the drop. Nine burnt matches in a row. He counted them in." },
+    { id: 'watch', at: [48, 56], radius: 1.4, speaker: 'INES', text: "Kettle's hot. One cup poured, the window open over the drop. Three burnt matches in a row. He counted them in." },
     { id: 'green', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "I can see the beacon from here, Calder. It's burning green." },
     { id: 'oil-store', at: [6, 33], radius: 1.4, speaker: 'INES', text: 'The old oil store, walled up after the second fire. They kept the good oil in here.' },
     { id: 'locker', at: [43, 29], radius: 1.1, speaker: 'INES', text: "A lamplighter's locker. Oil cans, a coat on the hook, and the lamp's still lit. Whoever he is, he meant to come back." },
@@ -428,8 +429,9 @@ const MAP = {
     { id: 'summit', when: 'enter', at: [43, 60], radius: 3, do: [{ objective: 'Light the beacon: a flare into the basket, or the lever behind it' }] },
     { id: 'lamplit', when: 'burns:1', do: [{ open: [14, 41] }] },
     { id: 'lamp-1', when: 'lamps:1', do: [{ message: 'first-lamp' }] },
+    { id: 'lamp-3', when: 'lamps:3', do: [{ open: [46, 56] }] },
     { id: 'lamp-5', when: 'lamps:5', do: [{ message: 'five-lamps' }] },
-    { id: 'lamp-9', when: 'lamps:9', do: [{ open: [46, 56] }, { message: 'all-lamps' }] },
+    { id: 'lamp-9', when: 'lamps:9', do: [{ message: 'all-lamps' }] },
   ],
   quality: { enemies: [20, 80], botSeconds: [90, 520], mechanics: ['heights', 'switches', 'sectors', 'triggers'], skins: 5 },
 };

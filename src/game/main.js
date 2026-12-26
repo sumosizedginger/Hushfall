@@ -10,6 +10,7 @@ import { levelSteps } from '../render/levelmesh.js';
 import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
+import { handAt } from '../engine/cracks.js';
 import { bodyOf, hangBody, podCount } from '../engine/podbell.js';
 import { holds, inPlay, leftBehind } from './totals.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
@@ -2674,11 +2675,13 @@ function rangePanel() {
   rangeEl.textContent = rangeMeter.lines(w).join('\n') + `\nTIME ${Math.round((g.devScale ?? 1) * 100)}%   (F8: 100 / 50 / 25 / 10)`;
 }
 /**
- * what pressing Use would do right now, as text ('' = nothing): a closed door says how to open it, a locked one says what it needs. Secret panels
- * never advertise themselves.
+ * what pressing Use would do right now, as text ('' = nothing): a closed door says how to open it, a locked one says what it needs. A secret one can
+ * see (`hand`, cracks.js) says what the hand does; a panel in a wall never advertises itself.
  */
 function doorPrompt(w) {
   const t = useTarget(w);
+  if (t?.lamp !== undefined) return `[${useName()}] light the lamp`;
+  if (handAt(w, t)) return `[${useName()}] ${handAt(w, t)}`;
   if (t?.mirrorId) return `[${useName()}] turn the mirror`;
   if (t?.chimeProp)
     // a chime or the tree
