@@ -1,5 +1,5 @@
 // HUSHFALL runtime: state machine (title / playing / paused / dying / ending) around the headless engine + Three.js view.
-import { loadProfile, saveProfile, recordFinish, keepForAgain, againCarry } from './profile.js';
+import { loadProfile, saveProfile, recordFinish, keepFinds, finishedBefore, challengesOf, markName, keepForAgain, againCarry } from './profile.js';
 import { earnsCheckpoint, safeToSave } from './checkpoints.js';
 import { nextHint, keyNamer } from './hints.js';
 import trainingSrc from '../../maps-dev/TRAINING.json';
@@ -10,7 +10,8 @@ import { levelSteps } from '../render/levelmesh.js';
 import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
-import { bodyOf, hangBody } from '../engine/podbell.js';
+import { bodyOf, hangBody, podCount } from '../engine/podbell.js';
+import { holds, inPlay } from './totals.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
 import { PEELS } from '../render/xray.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
@@ -268,6 +269,8 @@ const ui = new UI({
           profile: g.profile,
           progress: g.progress,
           unread: g.unread,
+          files: levels.files,
+          out: isOut,
         })
       : null,
   pauseJournal: () => openJournal(true),
@@ -294,7 +297,7 @@ const ui = new UI({
   },
   replayMap: (id, difficulty) => {
     if (!isOut(id)) return;
-    if (id === FIRST_MAP && !g.profile.maps[id] && !canContinue()) return ui.h.newGame(difficulty); // (the first level for the first time is the game)
+    if (id === FIRST_MAP && !finishedBefore(g.profile, id) && !canContinue()) return ui.h.newGame(difficulty); // (the first level for the first time is the game)
     g.progress = newProgress();
     g.replay = true; // on its own: no Continue, no checkpoint, no next map
     begin(
@@ -528,8 +531,22 @@ function applyComfort() {
   if (document.body?.dataset) document.body.dataset.capsize = settings.captionSize ?? 'normal';
 }
 
+/** the secrets and the documents of this attempt, by name */
+const findsOf = (w) => ({
+  secrets: [...w.secretsFound],
+  docs: w.map.messages.filter((m) => w.messagesSeen.includes(m.id) && isDocument(m.speaker || '')).map((m) => m.id),
+});
+/** an attempt is over, however it ended: what was found in it stays found */
+function keepFound() {
+  if (!g.world || !CAMPAIGN.maps.some((m) => m.id === g.mapId)) return;
+  const p = keepFinds(g.profile, g.mapId, findsOf(g.world));
+  if (p === g.profile) return;
+  g.profile = p;
+  saveProfile(storage, p);
+}
 /* * one finished attempt at a map goes into the play log, if the player turned the log on (never twice for one attempt) */
 function logAttempt(outcome) {
+  keepFound();
   shareAttempt(outcome);
   if (!settings.playLog || !g.world || g.attemptLogged) return;
   g.attemptLogged = true;
@@ -767,12 +784,14 @@ const titleProgress = () => {
     .sort((a, b) => (b.save.savedAt ?? 0) - (a.save.savedAt ?? 0));
   return slots.length ? sanitizeProgress(slots[0].save.progress) : g.progress;
 };
+/** how many documents there are to find today: on every level that is out, and on a secret one once something was heard there */
+const tallyDocs = (view) => inPlay(CAMPAIGN, isOut, (id) => view.some((v) => v.mapId === id)).reduce((n, m) => n + holds(levels.files[m.id]).docs, 0);
 function openRecord(from) {
   g.recordFrom = from === 'title' ? 'title' : 'pause';
   const view = recordView(CAMPAIGN, levels.files, g.recordFrom === 'title' ? titleProgress() : g.progress);
   ui.show('record', {
     view,
-    counts: recordCounts(view),
+    counts: { ...recordCounts(view), docsTotal: tallyDocs(view) },
     current: g.recordFrom === 'pause' ? g.mapId : null,
     scenes:
       g.recordFrom === 'title'
@@ -1182,11 +1201,13 @@ function bankLevel() {
   g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
   g.progress = g.lastEarn.progress;
   g.lockerNote = '';
+  g.bestBefore = g.profile.maps[g.mapId]?.byDiff[g.difficulty]?.time ?? 0;
   g.profile = recordFinish(g.profile, g.mapId, g.difficulty, {
     end: g.world.endStats,
     rank: g.lastEarn.result.rank,
     par: MAPS[g.mapId].par?.time,
-    docs: g.world.map.messages.filter((m) => g.world.messagesSeen.includes(m.id) && isDocument(m.speaker || '')).map((m) => m.id),
+    podsLeft: podCount(g.world).left,
+    ...findsOf(g.world),
   });
   saveProfile(storage, g.profile);
   if (!g.replay) commitProgress();
@@ -1200,9 +1221,16 @@ function comingNext() {
 /** the intermission screen's data: the stats, the rank this run earned, the salvage it paid, the Locker */
 function completeData() {
   const m = MAPS[g.mapId],
-    e = g.lastEarn;
+    e = g.lastEarn,
+    pods = podCount(g.world);
   return {
     card: statsCard(),
+    pods,
+    docs: { found: findsOf(g.world).docs.length, total: holds(levels.files[g.mapId] ?? m).docs },
+    best: g.bestBefore,
+    marks: Object.keys(challengesOf(g.world.endStats, m.par?.time, pods.left))
+      .filter((k) => k !== 'lean') // (that one has a stamp of its own)
+      .map(markName),
     nextName: g.nextId ? mapName(CAMPAIGN, g.nextId) : null,
     stats: g.world.endStats,
     ride: g.world.ride ? { sent: g.world.ride.sent, sky: g.world.ride.sky } : null,
@@ -1246,7 +1274,17 @@ function openSavePoint() {
   if (g.mode !== 'complete' || !g.nextId || !isOut(g.nextId)) return;
   const failed = commitProgress();
   statsSave();
-  const result = failed ? { ok: false, why: failed } : readSavePoint({ store, nextId: g.nextId, maps: MAPS, manifest: CAMPAIGN, profile: g.profile });
+  const result = failed
+    ? { ok: false, why: failed }
+    : readSavePoint({
+        store,
+        nextId: g.nextId,
+        maps: MAPS,
+        manifest: CAMPAIGN,
+        profile: g.profile,
+        files: levels.files,
+        out: isOut,
+      });
   ui.show('saved', { result, nextName: mapName(CAMPAIGN, g.nextId) });
 }
 function closeSavePoint() {
@@ -1332,7 +1370,11 @@ function syncEpilogue() {
   if (v.tally) {
     if (!e.tallied) {
       e.tallied = true;
-      ui.endingTally(tally(CAMPAIGN, g.progress, e.def.campaign), e.def, statsTry((S) => S.story(S.rundown(g.progress.statsPt ?? null))) ?? []);
+      ui.endingTally(
+        tally(CAMPAIGN, g.progress, e.def.campaign, { out: isOut, files: levels.files }),
+        e.def,
+        statsTry((S) => S.story(S.rundown(g.progress.statsPt ?? null))) ?? [],
+      );
     }
   } else ui.endingView(v); // the playthrough told from the stats
 }

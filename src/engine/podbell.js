@@ -84,6 +84,11 @@ export function podsOf(w) {
 }
 const shut = (w, q) => (w.pods?.[q.key]?.open ?? null) === null;
 export const isShut = shut;
+/** how many pods a level hangs, and how many of them are still shut (those under the cistern's water too: it only ever drains). Read by the menus */
+export function podCount(w) {
+  const all = w.map.bell ? podsOf(w) : [];
+  return { of: all.length, left: all.filter((q) => shut(w, q)).length };
+}
 const still = (w, q) => !w.pods?.[q.key];
 
 /** the shut pods a creature could walk to the player from, `within` metres on foot, the nearest first (not those that wait for a key) */

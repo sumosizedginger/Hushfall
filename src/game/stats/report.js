@@ -156,7 +156,7 @@ export function story(m) {
     lines = [];
   if (!o.attempts) return ['Nothing recorded yet.'];
   lines.push(
-    `You finished ${plural(o.finished, 'level')} in ${plural(o.attempts, 'attempt')}, and died ${o.deaths === 0 ? 'not once' : o.deaths === 1 ? 'once' : o.deaths + ' times'}.`,
+    `You finished ${plural(o.finished, 'level')} in ${plural(o.attempts, 'attempt')}, and ${o.deaths === 0 ? 'never died' : o.deaths === 1 ? 'died once' : `died ${o.deaths} times`}.`,
   );
   if (m.hurt[0]) lines.push(`${subject(m.hurt[0].name, m.hurt[0].type)} hurt you more than anything else: ${Math.round(m.hurt[0].damage)} damage.`);
   if (m.deathsByLevel[0] && m.deathsByLevel[0].deaths >= 2) lines.push(`${m.deathsByLevel[0].name} claimed you ${m.deathsByLevel[0].deaths} times.`);
@@ -167,6 +167,6 @@ export function story(m) {
   if (m.records.closest) lines.push(`Your closest call: ${m.records.closest.hp} health left on ${m.records.closest.level}, and you still finished it.`);
   if (m.records.streak >= 2) lines.push(`Your longest stretch without dying: ${m.records.streak} levels.`);
   if (o.innocents > 0) lines.push(`${plural(o.innocents, 'of the quiet folk', 'of the quiet folk')} died by your hand.`);
-  if (o.finished > 0) lines.push(o.deaths > 0 ? 'Every time you fell, you got back up.' : 'And you never fell once.');
+  if (o.finished > 0 && o.deaths > 0) lines.push('Every time you fell, you got back up.');
   return lines;
 }

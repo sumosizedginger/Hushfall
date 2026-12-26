@@ -96,7 +96,14 @@ body.harbour #screen-title{background:none}body.harbour #title-art{opacity:0}
 .set-defaults{width:auto;margin:14px 0 4px;padding:6px 14px 5px;font-size:18px;background:var(--plate) 0 0/100% 100% no-repeat}
 #screen-licences .credits{flex:1;min-height:0;max-width:none;max-height:none;overflow-y:auto;font-size:15px;line-height:1.55;color:#d9d2bf}#screen-licences pre{font-size:13px;color:#a89f8c}
 #maps-list{flex:1;min-height:0;overflow-y:auto;margin:4px 0}#maps-list .m{padding:9px 0;border-top:1px solid #2b2521}#maps-list .m>b{font:400 22px/1.15 var(--paint);color:var(--lead)}
-#maps-list .m small{display:block;font-size:14px;color:#b3ab99}#maps-list .soon{opacity:.6}#maps-list .badge{font-size:14px;color:var(--ochre)}#maps-list .row button{width:auto;margin:6px 0 0;padding:6px 18px 5px;font-size:19px}
+#maps-list .m small{display:block;font-size:14px;color:#b3ab99}#maps-list .soon{opacity:.6}#maps-list .m .par{display:inline;margin-left:6px}#maps-list .row button{width:auto;min-width:118px;margin:8px 0 0;padding:6px 16px 6px;font-size:19px}#maps-list .m .row small{margin-top:2px;font:400 13px/1.2 var(--ui);color:inherit;opacity:.85}
+/* what there is to find, and the marks: an empty box is something left to do, a painted tick is done */
+.holds{display:flex;flex-wrap:wrap;gap:2px 24px;margin:4px 0 0;font-size:15px;color:#b3ab99}.holds b{font-weight:600;color:var(--lead)}.holds .all b{color:var(--ochre)}.holds.sum{margin:0 0 10px;font-size:16px}
+.asks{margin:-4px 0 10px;font-size:14px;line-height:1.4;color:#a39b8a}.asks b{font-weight:600;color:#cfc6b2}
+@media (max-width:480px){#maps-list .m .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#maps-list .m .row button{min-width:0;padding:6px 4px}}
+.marks{display:flex;flex-wrap:wrap;gap:3px 20px;margin:6px 0 0;font-size:14px;color:#a39b8a}
+.mark{position:relative;padding-left:20px;text-decoration:none;font-style:normal}.mark::before{content:"";position:absolute;left:0;top:.2em;width:11px;height:11px;border:1px solid #8a7a5c}.marks .mark.on{color:var(--lead)}
+.mark.on::after{content:"";position:absolute;left:1px;top:-.12em;width:17px;height:17px;background:var(--ochre);clip-path:polygon(8% 52%,24% 44%,40% 68%,84% 4%,100% 12%,46% 100%,34% 98%)}
 
 /* ---- the results: the warden's return, the form a tide-warden hands in at the end of a watch. Printed by the board, filled in by hand, stamped at the desk */
 #screen-complete .panel{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:0 34px;align-content:start;width:min(1180px,96vw);max-height:98vh;padding:24px 38px 20px;overflow:hidden auto;color:var(--inked);border:0;
@@ -115,6 +122,7 @@ body.harbour #screen-title{background:none}body.harbour #title-art{opacity:0}
 #stat-rows{grid-column:1;grid-row:4/span 2;margin:2px 0 0;align-self:start}
 #rank-line{grid-column:2;grid-row:4;display:flex;align-items:center;gap:18px;min-height:176px;margin:0;color:var(--inked)}
 #rank-line .said{font-size:15px;line-height:1.45}#rank-line .said b{display:block;font:400 27px/1.15 var(--pen);color:var(--quill)}
+.won{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:7px;font-style:normal}.won .mark::before{border-color:#5d4c35}.won .mark.on::after{background:var(--quill)}
 .rank{flex:none;display:block;width:212px;height:212px;margin:-18px 0 -10px -20px;transform:rotate(-13deg);mix-blend-mode:multiply}
 .rank svg{display:block;width:100%;height:100%;overflow:visible}.rank text{font-family:var(--print);fill:currentColor}.rank .l{font-family:var(--paint)}
 .rank.r-S{color:#b01f14}.rank.r-A{color:#1f3f8c}.rank.r-B{color:#4a2f66}.rank.r-C{color:#5b5348}

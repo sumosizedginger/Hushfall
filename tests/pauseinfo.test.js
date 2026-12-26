@@ -22,9 +22,9 @@ test('every map in the campaign can say where it is', () => {
   for (const slot of manifest.maps) {
     const p = placeInCampaign(manifest, slot.id);
     assert.match(p.campaign, /^Campaign \d: /, slot.id);
-    if (slot.kind === 'secret') assert.equal(p.place, 'Secret map', slot.id);
+    if (slot.kind === 'secret') assert.equal(p.place, 'Secret level', slot.id);
     else {
-      assert.match(p.place, /^Map \d+ of \d+$/, slot.id);
+      assert.match(p.place, /^Level \d+ of \d+$/, slot.id);
       assert.ok(p.part, slot.id + ' names its episode or act');
     }
   }
@@ -34,10 +34,10 @@ test('the second level says it is the second level', () => {
   const i = info('C1E1M02');
   assert.equal(i.name, 'Customs Hall');
   assert.equal(i.part, 'Episode 1: Port Marrow');
-  assert.equal(i.place, 'Map 2 of 8');
+  assert.equal(i.place, 'Level 2 of 8');
   assert.equal(i.difficulty.name, 'Easy');
   assert.match(pauseWhereHtml(i), /Customs Hall/);
-  assert.match(pauseWhereHtml(i), /Map 2 of 8/);
+  assert.match(pauseWhereHtml(i), /Level 2 of 8/);
   assert.equal(placeInCampaign(manifest, 'C2M05').part, 'Act A: Threshold');
 });
 

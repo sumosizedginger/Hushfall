@@ -81,7 +81,7 @@ test('the Journal screen: entries are drawn, new ones marked, hostile text is es
       'escaped: ' + html.slice(0, 160),
     );
     assert.ok(html.includes('rec doc new') && html.includes('class="rec"'), 'new and document classes');
-    assert.ok(html.includes('3 more from earlier maps'), 'earlier count');
+    assert.ok(html.includes('3 more from earlier levels'), 'earlier count');
     assert.equal(el('journal-title').textContent, 'Marrow Quay');
     assert.equal(el('journal-new').textContent, '(1 new)');
     assert.equal(el('journal-log').classes.has('hidden'), false, 'the Log tab shows the list');

@@ -67,7 +67,7 @@ export function statsHtml(m, story, { where = () => '', lifetime = false, mapOf 
     ['Deaths', n(o.deaths)],
     ['Kills', n(o.kills)],
     ['Damage taken', n(o.damage_taken)],
-    ...(o.innocents > 0 ? [['Quiet folk killed', n(o.innocents)]] : []),
+    ...(o.innocents > 0 ? [['Innocents harmed', n(o.innocents)]] : []),
     ...(lifetime ? [['Playthroughs', n(o.playthroughs)]] : []),
   ];
   const out = [
@@ -228,7 +228,7 @@ export function statsHtml(m, story, { where = () => '', lifetime = false, mapOf 
 
 /**
  * the rows of the page after a level: ONE list, every fact in it once (the owner, F9, 2026-12-24: "Some of the information on the end screen is repeated").
- * `d` = main.js completeData; `d.card` = report.js runCard, or null while the stats are off; `gold` = the gold time's share of par
+ * `d` = main.js completeData (`d.best` = the best time here before this run, `d.pods` = podbell.js podCount, `d.docs` = the documents read in this run); `d.card` = report.js runCard, or null while the stats are off; `gold` = the gold time's share of par
  */
 /** 'Your own blast' in the middle of a line is 'your own blast'; a creature's name is a name */
 const midSentence = (s) => (/^(Your|A|An|The) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
@@ -238,10 +238,12 @@ export function resultRows(d, gold) {
     c = d.card,
     took = Math.round(s.damageTaken);
   return [
-    ['Kills', `${s.kills} / ${t.enemies}`],
-    ['Secrets', `${s.secrets} / ${t.secrets}`],
+    ['Kills', `${s.kills} / ${t.enemies}${d.pods?.left ? ` · ${d.pods.left} ${d.pods.left === 1 ? 'pod' : 'pods'} left shut` : ''}`],
+    ...(t.secrets ? [['Secrets', `${s.secrets} / ${t.secrets}`]] : []),
+    ...(d.docs?.total ? [['Documents', `${d.docs.found} / ${d.docs.total}`]] : []),
     ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),
     ['Time', `${clockOf(s.time)}${d.par ? `  (gold ${clockOf(d.par * gold)} · par ${clockOf(d.par)})` : ''}`],
+    ...(d.best > 0 ? [['Your best time', s.time < d.best ? `this one, by ${clockOf(d.best - s.time)}` : clockOf(d.best)]] : []),
     ['Damage taken', took && c?.hurt ? `${took}, mostly ${midSentence(c.hurt.name)}` : String(took)],
     ...(took && c?.lowest != null ? [['Lowest health', n(c.lowest)]] : []),
     ...(c?.gun ? [['Most used', `${c.gun.name}${c.gun.accuracy != null ? `, ${c.gun.accuracy}% on target` : ''}`]] : []),

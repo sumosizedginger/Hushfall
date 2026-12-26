@@ -4,6 +4,7 @@
 // (typing, holding, advancing, skipping) as a function of time. The shell (main.js) drives it with the wall clock and ui.js draws it; nothing here
 // touches the simulation.
 import { RANK_ORDER } from '../engine/progress.js';
+import { holds, inPlay, sumOf } from './totals.js';
 
 /** the campaign number in a map id ("C1E4M08" -> 1, "C2M07" -> 2) */
 export const campaignOf = (id) => {
@@ -94,9 +95,10 @@ export function endingFor(manifest, id, dest) {
 /**
  * The campaign tally from the player's records (progress.records: the BEST of each map, so replaying never lowers it). One row per episode, one disc
  * per main map (its rank, or null if never
- * finished), and the totals. `time` is the sum of each map's best time, not one sitting: the screen says so.
+ * finished), and the totals. `time` is the sum of each map's best time, not one sitting: the screen says so. `out(id)` = may this level be entered (release.js):
+ * the totals count only what a player can reach today. `files` = the levels' files, for how many secrets and documents there are
  */
-export function tally(manifest, progress, campaign) {
+export function tally(manifest, progress, campaign, { out = () => true, files = {} } = {}) {
   const rec = progress?.records ?? {},
     all = manifest.maps.filter((m) => m.campaign === campaign);
   const eps = (manifest.campaigns.find((c) => c.id === campaign)?.episodes ?? []).map((e) => {
@@ -108,14 +110,17 @@ export function tally(manifest, progress, campaign) {
     return { episode: e.episode, title: e.title, maps, secretMaps: secrets.length, secretMapsFound: secrets.filter((m) => rec[m.id]).length };
   });
   const mains = all.filter((m) => m.kind === 'main'),
-    secretMaps = all.filter((m) => m.kind === 'secret');
+    secretMaps = all.filter((m) => m.kind === 'secret' && out(m.id)),
+    here = inPlay({ maps: all }, out, (id) => !!rec[id]).map((m) => ({ id: m.id, has: holds(files[m.id]) }));
   const sum = (key) => all.reduce((n, m) => n + (rec[m.id]?.[key] ?? 0), 0);
   const ranks = Object.fromEntries(RANK_ORDER.map((r) => [r, mains.filter((m) => rec[m.id]?.rank === r).length]));
   return {
     episodes: eps,
     ranks,
     cleared: mains.filter((m) => rec[m.id]).length,
-    total: mains.length,
+    total: mains.filter((m) => out(m.id)).length,
+    secretsOf: sumOf(here.map(({ id, has }) => ({ found: Math.min(has.secrets, rec[id]?.secrets ?? 0), total: has.secrets }))),
+    docsOf: sumOf(here.map(({ id, has }) => ({ found: has.docIds.filter((d) => progress?.record?.[id]?.includes(d)).length, total: has.docs }))),
     secretMaps: secretMaps.length,
     secretMapsFound: secretMaps.filter((m) => rec[m.id]).length,
     kills: sum('kills'),

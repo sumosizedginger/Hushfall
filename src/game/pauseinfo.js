@@ -5,7 +5,9 @@ import { AMMO_LOADS, DIFFICULTY, MODS, PLAYER } from '../engine/defs.js';
 import { rankFor } from '../engine/progress.js';
 import { tally } from './ending.js';
 import { clock, itemsPage, journalLog } from './journal.js';
-import { CHALLENGES, DIFFS } from './profile.js';
+import { podCount } from '../engine/podbell.js';
+import { CHALLENGES, DIFFS, marksOf } from './profile.js';
+import { foundOf, holds, ofText } from './totals.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const RECENT = 3;
@@ -16,7 +18,7 @@ export function placeInCampaign(manifest, mapId) {
     camp = slot && manifest.campaigns?.find((c) => c.id === slot.campaign);
   if (!slot || !camp) return { campaign: 'Not part of the campaign', part: '', place: '' };
   const mains = manifest.maps.filter((m) => m.campaign === slot.campaign && m.kind === 'main' && m.episode === slot.episode);
-  const place = slot.kind === 'secret' ? 'Secret map' : `Map ${slot.order} of ${mains.length}`;
+  const place = slot.kind === 'secret' ? 'Secret level' : `Level ${slot.order} of ${mains.length}`;
   const episode = camp.episodes?.find((e) => e.episode === slot.episode);
   if (episode) return { campaign: `Campaign ${camp.id}: ${camp.name}`, part: `Episode ${episode.episode}: ${episode.title}`, place };
   // Campaign Two's acts are named by the range of maps they hold: "A: Threshold (1-8)". A secret map has no number of its own: its act is left unsaid
@@ -26,8 +28,8 @@ export function placeInCampaign(manifest, mapId) {
   return { campaign: `Campaign ${camp.id}: ${camp.name}`, part: act ? `Act ${act[1]}: ${act[2]}` : '', place };
 }
 
-/** everything the pause screen says. `world` is read, never written */
-export function pauseInfo({ world: w, map, manifest, mapId, profile = null, progress = null, unread = null, upgrades = null }) {
+/** everything the pause screen says. `world` is read, never written; `files` and `out` as in ending.js tally */
+export function pauseInfo({ world: w, map, manifest, mapId, profile = null, progress = null, unread = null, upgrades = null, files = {}, out = undefined }) {
   const p = w.player,
     s = w.stats,
     t = s.total ?? {},
@@ -36,10 +38,12 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
   const items = itemsPage({ player: p, upgrades: upgrades ?? w.upgrades ?? progress?.upgrades, found: progress?.found?.[mapId] ?? [], map });
   const end = { kills: s.kills, secrets: s.secrets, time: w.time, total: t, innocents: s.innocents ?? 0 };
   const slot = manifest?.maps?.find((m) => m.id === mapId);
-  const camp = slot && manifest ? tally(manifest, progress, slot.campaign) : null;
+  const camp = slot && manifest ? tally(manifest, progress, slot.campaign, { files, out }) : null;
   const log = journalLog({ maps: { [mapId]: map }, progress, mapId, unread: unread ?? new Set(), seen: w.messagesSeen ?? [] });
   const mine = profile?.maps?.[mapId];
-  const best = mine?.byDiff?.[w.difficulty] ?? null;
+  const best = mine?.byDiff?.[w.difficulty] ?? null,
+    has = holds(map),
+    earned = marksOf(best, has.secrets);
   const loads = [];
   for (const [gun, held] of Object.entries(p.loads ?? {}))
     for (const [id, n] of Object.entries(held ?? {})) if (n > 0) loads.push({ gun, name: AMMO_LOADS[id]?.name ?? id, n: Math.floor(n) });
@@ -59,7 +63,9 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
       underPar: par ? w.time <= par : false,
       kills: { have: s.kills, of: t.enemies ?? 0 },
       items: { have: s.items, of: t.items ?? 0 },
+      pods: podCount(w),
       secrets: { have: s.secrets, of: t.secrets ?? 0 },
+      docs: { have: has.docIds.filter((d) => w.messagesSeen?.includes(d)).length, of: has.docs },
       damage: Math.round(s.damageTaken ?? 0),
       shots: s.shots ?? 0,
       innocents: s.innocents ?? 0,
@@ -69,7 +75,8 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
       finished: !!best,
       rank: best?.rank ?? null,
       time: best ? clock(best.time) : null,
-      challenges: Object.entries(CHALLENGES).map(([k, label]) => ({ label, done: !!best?.done?.[k] })),
+      challenges: Object.entries(CHALLENGES).map(([k, label]) => ({ label, done: earned.includes(k) })),
+      ever: foundOf(map, mine),
       others: DIFFS.filter((d) => d !== w.difficulty && mine?.byDiff?.[d]).map((d) => ({ name: DIFFICULTY[d].name, rank: mine.byDiff[d].rank })),
     },
     you: {
@@ -93,7 +100,8 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
           secretMapsFound: camp.secretMapsFound,
           secretMaps: camp.secretMaps,
           kills: camp.kills,
-          secrets: camp.secrets,
+          secrets: camp.secretsOf,
+          docs: camp.docsOf,
           time: clock(camp.time),
           salvage: camp.salvage,
         }
@@ -111,7 +119,7 @@ export function pauseWhereHtml(i) {
   return (
     `<div class="pw-name">${esc(i.name)}</div>` +
     `<div class="pw-line">${[i.part, i.place].filter(Boolean).map(esc).join(' &middot; ') || esc(i.campaign)}</div>` +
-    `<div class="pw-line">${esc(i.difficulty.name)} &middot; ${esc(i.run.time)} on this map &middot; ${esc(count(i.run.kills))} creatures</div>`
+    `<div class="pw-line">${esc(i.difficulty.name)} &middot; ${esc(i.run.time)} on this level &middot; ${esc(count(i.run.kills))} kills</div>`
   );
 }
 
@@ -154,11 +162,12 @@ export function campaignHtml(i) {
     ? section(
         'The campaign so far',
         `<div class="rows">` +
-          row('Maps cleared', `${esc(c.cleared)} / ${esc(c.total)}${bar(c.cleared, c.total)}`) +
-          row('Secret maps found', `${esc(c.secretMapsFound)} / ${esc(c.secretMaps)}`) +
-          row('Creatures killed', esc(c.kills)) +
-          row('Secrets found', esc(c.secrets)) +
-          row('Time played', esc(c.time)) +
+          row('Levels finished', `${esc(c.cleared)} / ${esc(c.total)}${bar(c.cleared, c.total)}`) +
+          (c.secretMaps ? row('Secret levels found', `${esc(c.secretMapsFound)} / ${esc(c.secretMaps)}`) : '') +
+          (c.secrets.total ? row('Secrets found', esc(ofText(c.secrets)) + bar(c.secrets.found, c.secrets.total)) : '') +
+          (c.docs.total ? row('Documents found', esc(ofText(c.docs)) + bar(c.docs.found, c.docs.total)) : '') +
+          row('Kills', esc(c.kills)) +
+          row('Best times, added up', esc(c.time)) +
           row('Salvage', esc(c.salvage)) +
           `</div>`,
       )
@@ -180,9 +189,11 @@ export function pauseInfoHtml(i) {
     'This run',
     `<div class="rows">` +
       row('Time', `${esc(r.time)}${r.par ? ` <em>par ${esc(r.par)}</em>` : ''}`) +
-      row('Creatures', `${esc(count(r.kills))}${bar(r.kills.have, r.kills.of)}`) +
-      row('Items', `${esc(count(r.items))}${bar(r.items.have, r.items.of)}`) +
-      row('Secrets', `${esc(count(r.secrets))}${bar(r.secrets.have, r.secrets.of)}`) +
+      row('Kills', `${esc(count(r.kills))}${bar(r.kills.have, r.kills.of)}`) +
+      (r.pods.of ? row('Pods opened', `${esc(r.pods.of - r.pods.left)} / ${esc(r.pods.of)}${bar(r.pods.of - r.pods.left, r.pods.of)}`) : '') +
+      (r.secrets.of ? row('Secrets', `${esc(count(r.secrets))}${bar(r.secrets.have, r.secrets.of)}`) : '') +
+      (r.docs.of ? row('Documents', `${esc(count(r.docs))}${bar(r.docs.have, r.docs.of)}`) : '') +
+      row('Supplies taken', `${esc(count(r.items))}${bar(r.items.have, r.items.of)}`) +
       row('Damage taken', esc(r.damage)) +
       row('Shots fired', esc(r.shots)) +
       (r.innocents ? row('Innocents harmed', esc(r.innocents)) : '') +
@@ -194,6 +205,8 @@ export function pauseInfoHtml(i) {
     `<div class="rows">` +
       (i.best.finished ? row('Rank', `<strong>${esc(i.best.rank)}</strong>`) + row('Time', esc(i.best.time)) : row('Not finished yet', '&mdash;')) +
       i.best.others.map((o) => row(`On ${o.name}`, esc(o.rank))).join('') +
+      (i.best.ever.secrets.total ? row('Secrets, all your runs', esc(ofText(i.best.ever.secrets))) : '') +
+      (i.best.ever.docs.total ? row('Documents, all your runs', esc(ofText(i.best.ever.docs))) : '') +
       `</div><ul class="pi-checks">${i.best.challenges.map((c) => `<li class="${c.done ? 'done' : ''}">${esc(c.label)}</li>`).join('')}</ul>`,
   );
   const heard = section(

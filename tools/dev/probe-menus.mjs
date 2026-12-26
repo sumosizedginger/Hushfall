@@ -2,6 +2,7 @@
 // opened from; nothing moves under a pointer; the level starts from the view that stood behind the title, with the player's own eyes; and what the living title costs.
 // Prints PASS / FAIL lines, exits 1 on a FAIL. ONE headless-Chrome job (AGENTS.md "Machine load"); the pointer lock is refused and counted (must be 0).
 //   GPU=1 powershell -File tools/dev/low.ps1 <log> tools/dev/probe-menus.mjs
+import fs from 'node:fs';
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import path from 'node:path';
@@ -20,6 +21,7 @@ const browser = await puppeteer.launch({
   page = await browser.newPage(),
   errors = [];
 let bad = 0;
+if (process.argv[2]) fs.mkdirSync(process.argv[2], { recursive: true });
 const check = (what, ok, saw = '') => {
   if (!ok) bad++;
   console.log(ok ? 'PASS' : 'FAIL', what, ok ? '' : saw);

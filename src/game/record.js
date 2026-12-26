@@ -30,7 +30,14 @@ export function recordView(manifest, maps, progress) {
     if (!seen?.length) continue;
     const msgs = maps[m.id]?.messages ?? [];
     const entries = msgs.filter((x) => seen.includes(x.id)).map((x) => ({ id: x.id, speaker: x.speaker || '', text: x.text, document: isDocument(x.speaker) }));
-    if (entries.length) out.push({ mapId: m.id, name: m.name, campaign: m.campaign, entries });
+    if (entries.length)
+      out.push({
+        mapId: m.id,
+        name: m.name,
+        campaign: m.campaign,
+        docs: { found: entries.filter((e) => e.document).length, total: msgs.filter((x) => isDocument(x.speaker)).length },
+        entries,
+      });
   }
   return out;
 }

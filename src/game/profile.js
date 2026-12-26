@@ -1,15 +1,24 @@
 // What this player has done, across every campaign run: the best on each map at each difficulty, the challenges met, the documents found. It is kept
 // apart from the saves: a new game does not forget it.
-// Pure: the shell reads and writes the storage. It drives the map select.
+// Pure: the shell reads and writes the storage. It drives the levels page.
+import { RANK, leanRun } from '../engine/progress.js';
+import { foundOf } from './totals.js';
+
 const KEY = 'hushfall.profile';
 export const PROFILE_VERSION = 1;
 export const DIFFS = ['easy', 'normal', 'hard'];
+/** the marks a run can earn on a level: the name, and after the colon what it asks */
 export const CHALLENGES = {
-  noDamage: 'Untouched: no damage taken',
-  allSecrets: 'Every secret',
-  allKills: 'Every creature',
+  allSecrets: 'Every secret: in one run',
+  allKills: 'Every creature: and no pod left shut',
   underPar: 'Under par',
+  gold: 'Gold time: half of par',
+  noDamage: 'Untouched: no damage taken',
+  lean: 'Lean: a third of the supplies, or less',
 };
+export const markName = (k) => CHALLENGES[k].split(':')[0];
+/** the gold time of a level, in seconds */
+export const goldOf = (par) => par * RANK.time[0][0];
 const RANKS = ['C', 'B', 'A', 'S'];
 export const defaultProfile = () => ({ version: PROFILE_VERSION, maps: {} });
 const num = (x) => (Number.isFinite(x) && x >= 0 ? x : 0);
@@ -25,7 +34,8 @@ export function sanitizeProfile(raw) {
     };
   for (const [id, m] of Object.entries(raw.maps)) {
     if (!m || typeof m !== 'object' || typeof m.byDiff !== 'object' || !m.byDiff) continue;
-    const row = { byDiff: {}, docs: Array.isArray(m.docs) ? m.docs.filter((d) => typeof d === 'string') : [] };
+    const names = (l) => (Array.isArray(l) ? l.filter((d) => typeof d === 'string') : []),
+      row = { byDiff: {}, docs: names(m.docs), ...(names(m.secrets).length ? { secrets: names(m.secrets) } : {}) };
     for (const d of DIFFS) {
       const b = m.byDiff[d];
       if (!b || typeof b !== 'object') continue;
@@ -80,19 +90,34 @@ export const againCarry = (profile) =>
       }
     : null;
 
-/** the challenges a finished run met */
-export function challengesOf(end, par) {
+/** the marks a finished run earned (`podsLeft`: whoever still hangs in a pod was not killed, though nobody has counted him yet) */
+export function challengesOf(end, par, podsLeft = 0) {
   const t = end.total ?? {};
   return {
-    ...(end.damageTaken === 0 ? { noDamage: true } : {}),
     ...(t.secrets > 0 && end.secrets >= t.secrets ? { allSecrets: true } : {}),
-    ...(t.enemies > 0 && end.kills >= t.enemies ? { allKills: true } : {}),
+    ...(t.enemies > 0 && end.kills >= t.enemies && !podsLeft ? { allKills: true } : {}),
     ...(par > 0 && end.time <= par ? { underPar: true } : {}),
+    ...(par > 0 && end.time <= goldOf(par) ? { gold: true } : {}),
+    ...(end.damageTaken === 0 ? { noDamage: true } : {}),
+    ...(leanRun(end) ? { lean: true } : {}),
   };
 }
 
-/** a map finished: the profile with the best of this run kept, nothing ever made worse */
-export function recordFinish(profile, mapId, difficulty, { end, rank, par, docs = [] }) {
+/** has this level ever been finished? (a row may hold only what was found on the way to dying there) */
+export const finishedBefore = (profile, mapId) => Object.keys(profile.maps[mapId]?.byDiff ?? {}).length > 0;
+
+/** what was found stays found, whatever became of the run: the names of its secrets and documents. The same profile when there is nothing new */
+export function keepFinds(profile, mapId, { secrets = [], docs = [] }) {
+  const m = profile.maps[mapId] ?? { byDiff: {}, docs: [] },
+    s = [...new Set([...(m.secrets ?? []), ...secrets])],
+    d = [...new Set([...m.docs, ...docs])];
+  if (s.length === (m.secrets ?? []).length && d.length === m.docs.length) return profile;
+  return { ...profile, maps: { ...profile.maps, [mapId]: { ...m, docs: d, ...(s.length ? { secrets: s } : {}) } } };
+}
+
+/** a level finished: the profile with the best of this run kept, nothing ever made worse */
+export function recordFinish(profile, mapId, difficulty, { end, rank, par, docs = [], secrets = [], podsLeft = 0 }) {
+  profile = keepFinds(profile, mapId, { secrets, docs });
   const m = profile.maps[mapId] ?? { byDiff: {}, docs: [] },
     was = m.byDiff[difficulty],
     best = {
@@ -100,11 +125,11 @@ export function recordFinish(profile, mapId, difficulty, { end, rank, par, docs 
       time: was ? Math.min(was.time, num(end.time)) : num(end.time),
       kills: Math.max(was?.kills ?? 0, num(end.kills)),
       secrets: Math.max(was?.secrets ?? 0, num(end.secrets)),
-      done: { ...(was?.done ?? {}), ...challengesOf(end, par) },
+      done: { ...(was?.done ?? {}), ...challengesOf(end, par, podsLeft) },
     };
   return {
     ...profile,
-    maps: { ...profile.maps, [mapId]: { byDiff: { ...m.byDiff, [difficulty]: best }, docs: [...new Set([...m.docs, ...docs])] } },
+    maps: { ...profile.maps, [mapId]: { ...m, byDiff: { ...m.byDiff, [difficulty]: best } } },
   };
 }
 
@@ -113,21 +138,31 @@ const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart
 /**
  * the map select: every map this player has finished, by campaign and episode, in the order of the campaign. `manifest` = CAMPAIGN, `maps` = id ->
  * parsed map, `isDocument` = (speaker) -> bool.
- * -> [{ title, rows: [{ id, name, par, secretsTotal, docs: { found, total }, diffs: { easy: { rank, time, secrets, done: [labels] } | null, ... } }]
- * }]
+ * -> [{ title, rows: [mapRow, ...] }]
  */
-/** one level on a list: its par, what it hides, and the best you did on each difficulty (`m` = its place in the profile, or nothing) */
+/** the marks that still hold: 'every secret' was every secret the level had THEN, and a level may have been given more */
+export const marksOf = (best, secrets) => Object.keys(CHALLENGES).filter((k) => best?.done?.[k] && (k !== 'allSecrets' || best.secrets >= secrets));
+/**
+ * one level on a list (`m` = its place in the profile, or nothing) -> { id, name, par, gold, secrets, docs: { found, total }, marks: [{ key, name, on }] (`on`: the
+ * hardest difficulty it was earned on, or null), diffs: { easy: { rank, time, secrets, done: [labels] } | null, ... } }
+ */
 export function mapRow(slot, map, m, isDocument) {
+  const par = map.par?.time,
+    all = (map.secrets ?? []).length,
+    can = (k) => (k === 'allSecrets' ? all > 0 : k === 'underPar' || k === 'gold' ? !!par : true);
   return {
     id: slot.id,
     name: map.name,
-    par: map.par?.time ? mmss(map.par.time) : null,
-    secretsTotal: (map.secrets ?? []).length,
-    docs: { found: m?.docs.length ?? 0, total: (map.messages ?? []).filter((x) => isDocument(x.speaker || '')).length },
+    par: par ? mmss(par) : null,
+    gold: par ? mmss(goldOf(par)) : null,
+    ...foundOf(map, m, isDocument),
+    marks: Object.keys(CHALLENGES)
+      .filter(can)
+      .map((key) => ({ key, name: markName(key), on: DIFFS.findLast((d) => marksOf(m?.byDiff[d], all).includes(key)) ?? null })),
     diffs: Object.fromEntries(
       DIFFS.map((d) => {
         const b = m?.byDiff[d];
-        return [d, b ? { rank: b.rank, time: mmss(b.time), secrets: b.secrets, done: Object.keys(b.done).map((k) => CHALLENGES[k]) } : null];
+        return [d, b ? { rank: b.rank, time: mmss(b.time), secrets: b.secrets, done: marksOf(b, all).map((k) => CHALLENGES[k]) } : null];
       }),
     ),
   };

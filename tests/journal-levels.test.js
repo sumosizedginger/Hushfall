@@ -289,7 +289,7 @@ test('the screen: the Log shows this level then the earlier ones as folds, every
     assert.ok(!it.includes('Lantern'), 'no lantern on a map without one');
     ui.show('journal', { log: { entries: [], newCount: 0, earlier: 3 }, mapName: 'X', tab: 'log' });
     assert.ok(
-      el('journal-list').innerHTML.includes('Nothing said on this level yet') && el('journal-list').innerHTML.includes('3 more from earlier maps'),
+      el('journal-list').innerHTML.includes('Nothing said on this level yet') && el('journal-list').innerHTML.includes('3 more from earlier levels'),
       'an old-style log still draws',
     );
   } finally {

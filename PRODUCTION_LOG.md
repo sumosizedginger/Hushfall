@@ -1,7 +1,15 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
-- 2026-12-25, night: **THE MENUS LOOK LIKE PORT MARROW NOW (PT-119), on branch `menus` in `D:\Doom_work`.** NOT MERGED, LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner looks at the pictures; on their yes, merge into `quay-bell`. Their Easy play of levels 3, 4 and 5 is still the task before level 6.
+- 2026-12-25, night: **THE MENUS COUNT WHAT PEOPLE CHASE, AND THE NUMBERS ARE THE LEVELS' OWN (PT-120).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner looks over `design/SECRETS_1_TO_5.md`; nothing of it is built before their word. Their Easy play of levels 3, 4 and 5 is still wanted too.
+  - ASKED: "make sure the menus match the numbers and count things people will want to track before you merge".
+  - ONE PLACE FOR EVERY "1 OF 2": `src/game/totals.js` reads the level's file. No total is typed anywhere, so a level that gets a third secret says so on every page (`tests/totals.test.js` adds one and looks).
+  - WAS WRONG: "Every creature" could be earned with pods still shut (level 4: 72 of 72, two pods hanging) · secrets were remembered only as the most found in ONE run · the Lean stamp and the gold time were given and forgotten · what you found in a run that ended in death was lost · "Time played" was the sum of best times · one thing had two names on two pages (map / level, creatures / kills, items / supplies) · the Record showed the code C1E1M02 to the player.
+  - NEW TO TRACK: six marks per level (every secret, every creature, under par, gold time, untouched, lean), each with the hardest difficulty it was earned on; documents; pods opened; your best time against this one. Totals count only levels that are out; a secret level is hinted at, never named.
+  - NOT CHANGED: the rank, the salvage, the fights. A pod left shut costs the mark, not the rank.
+  - LESSON: the new test caught its own author. Eight pods of level 4 hang under water at the start and had been written off as lost; the water drains, so they count.
+  - PROOF: the whole suite once (2,300 tests and the six rebuilt levels, 30 each). Three reds: two tests quoted an old label or an old shape of the tally (repaired), and the endless-fight test, which reads a stopwatch, failed on a full PC and passed alone. The robot with real keys walked the menus to the end: 24 of 24.
+- 2026-12-25, night: **THE MENUS LOOK LIKE PORT MARROW NOW (PT-119).** Merged into `quay-bell` with PT-120 at the owner's word, LOCAL ONLY ("No push").
   - ASKED: "Do a search on ai game slop ui and we need to do everything we can do to avoid that shit", then "yes, build the lettering, title and results, show me pictures, make it fit with the theme of the game". Rules and reasons: `ART_BIBLE.md` "The menus and the lettering", held by `tests/menus.test.js`.
   - LETTERING: four typefaces of our own, grown from the strokes of MARROW QUAY on the shed (`tools/type/marrow.mjs`). No font was downloaded.
   - TITLE: the place your first button leads to, live (`src/game/titleview.js`): the harbour for somebody new, the level you stopped in when you come back (levels 1 to 5 have a shot). It is the view the game was already preparing behind the painting, so it costs no loading; the painting stays until it stands. Play asks for the difficulty; the bell answers lower for Hard.

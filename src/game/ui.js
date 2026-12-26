@@ -1,5 +1,7 @@
 // DOM UI: HUD, toasts and modal screens (title, pause, death, intermission). Pure presentation; game logic lives in main.js/engine.
 import { SOON, linksHtml, soonHtml } from './release.js';
+import { CHALLENGES } from './profile.js';
+import { ofText } from './totals.js';
 import { pauseInfoHtml, pauseWhereHtml } from './pauseinfo.js';
 import { SAVED_LINE, notSavedLine, savedPageHtml, savedWhereHtml } from './savepoint.js';
 import { resultRows, rowsHtml } from './stats/page.js';
@@ -315,7 +317,7 @@ export class UI {
             )
             .join('')
         : log.earlier
-          ? `<div id="journal-empty">${log.earlier} more from earlier maps are in the Record.</div>`
+          ? `<div id="journal-empty">${log.earlier} more from earlier levels are in the Record.</div>`
           : '');
     $('journal-objectives').innerHTML =
       `<h3>Now</h3>${objectives.current ? `<div class="goal">${esc(objectives.current)}</div>` : '<div class="gap">No objective yet.</div>'}` +
@@ -569,7 +571,7 @@ export class UI {
       $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
         stampHtml(data.rank) +
-        `<span class="said"><b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}</span>` +
+        `<span class="said"><b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
       this.locker(data.progress, data.lockerNote ?? '', data.mods ?? []);
       letter($('complete-title'), data.mapName + ', cleared');
@@ -650,7 +652,7 @@ export class UI {
   recordOpen(view, counts, current, scenes = []) {
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     $('record-sub').textContent = counts.all
-      ? `${counts.all} messages received, ${counts.docs} of them found documents. Each is kept the first time it reaches you.`
+      ? `${counts.all} messages received. Documents found: ${counts.docs} of ${counts.docsTotal}. Each is kept the first time it reaches you.`
       : '';
     const sceneRows = scenes.length
       ? `<h3>Story scenes<small>watch again</small></h3>` +
@@ -662,7 +664,7 @@ export class UI {
         ? view
             .map(
               (gr) =>
-                `<h3 data-map="${gr.mapId}"${gr.mapId === current ? ' class="cur"' : ''}>${esc(gr.name)}<small>${esc(gr.mapId)}</small></h3>` +
+                `<h3 data-map="${gr.mapId}"${gr.mapId === current ? ' class="cur"' : ''}>${esc(gr.name)}${gr.docs.total ? `<small>documents ${ofText(gr.docs)}</small>` : ''}</h3>` +
                 gr.entries.map((e) => `<div class="rec${e.document ? ' doc' : ''}"><b>${esc(e.speaker || 'unsigned')}</b><p>${esc(e.text)}</p></div>`).join(''),
             )
             .join('')
@@ -735,7 +737,7 @@ export class UI {
     $('ending-tally').classList.remove('hidden');
     this.shownAt = performance.now(); // (a held key cannot skip it)
     $('tally-title').textContent = `${e.kicker.replace(/^End of /, '')} · ${e.name}`;
-    $('tally-sub').textContent = `${t.cleared} of ${t.total} maps finished`;
+    $('tally-sub').textContent = `${t.cleared} of ${t.total} levels finished`;
     $('tally-eps').innerHTML = t.episodes
       .map(
         (ep) =>
@@ -746,14 +748,15 @@ export class UI {
     $('tally-totals').innerHTML = [
       ['Ranks', ranks],
       ['Kills', String(t.kills)],
-      ['Secrets found', String(t.secrets)],
-      ['Secret maps', `${t.secretMapsFound} / ${t.secretMaps}`],
+      ['Secrets found', ofText(t.secretsOf)],
+      ['Documents found', ofText(t.docsOf)],
+      ...(t.secretMaps ? [['Secret levels', `${t.secretMapsFound} / ${t.secretMaps}`]] : []),
       ['Time', fmtLong(t.time)],
       ['Salvage in hand', String(t.salvage)],
     ]
       .map(([k, v]) => `<div><b>${escHtml(k)}</b><span>${escHtml(v)}</span></div>`)
       .join('');
-    $('tally-note').textContent = "The best you have done on each map. The time is the sum of each map's fastest finish, not one sitting.";
+    $('tally-note').textContent = "The best you have done on each level. The time is the sum of each level's fastest finish, not one sitting.";
     // report.js story, every line a fact from the stats database
     $('tally-story').innerHTML = story.length ? `<small>YOUR PLAYTHROUGH, FROM YOUR STATS</small>${story.map((l) => `<p>${escHtml(l)}</p>`).join('')}` : '';
     $('tally-next').innerHTML = `<small>${escHtml(e.next.kicker)}</small><strong>${escHtml(e.next.name)}</strong><em>${escHtml(e.next.line)}</em>`;
@@ -994,21 +997,35 @@ export class UI {
         ['normal', 'Normal'],
         ['hard', 'Hard'],
       ],
-      best = (m) => (b) => (b ? `${b.rank}, ${b.time}${m.secretsTotal ? `, secrets ${b.secrets}/${m.secretsTotal}` : ''}` : 'not yet');
+      NAME = Object.fromEntries(DIFF),
+      best = (b) => (b ? `${b.rank}, ${b.time}` : 'not yet'),
+      found = (what, c) => (c.total ? `<span${c.found >= c.total ? ' class="all"' : ''}>${what} <b>${ofText(c)}</b></span>` : '');
     const row = (m) => {
       const head = `<b>${m.n}. ${esc(m.name)}</b>`;
       if (m.soon) return `<div class="m soon">${head}<small>${SOON}</small></div>`;
-      const done = [...new Set(DIFF.flatMap(([d]) => m.diffs[d]?.done ?? []))];
       return (
-        `<div class="m">${head}${m.par ? ` <small style="display:inline">par ${m.par}</small>` : ''}` +
-        `<small>${DIFF.map(([d, name]) => `${name}: ${best(m)(m.diffs[d])}`).join(' · ')}</small>` +
-        (m.docs.total ? `<small>Documents found: ${m.docs.found} of ${m.docs.total}</small>` : '') +
-        (done.length ? `<div class="badge">${done.map(esc).join(' · ')}</div>` : '') +
-        `<div class="row">${DIFF.map(([d, name]) => `<button data-replay="${m.id}" data-diff="${d}">${name}</button>`).join('')}</div></div>`
+        `<div class="m">${head}${m.par ? ` <small class="par">par ${m.par} · gold ${m.gold}</small>` : ''}` +
+        `<div class="holds">${found('Secrets', m.secrets)}${found('Documents', m.docs)}</div>` +
+        `<div class="marks">${m.marks.map((k) => `<u class="mark${k.on ? ' on' : ''}" title="${esc(CHALLENGES[k.key])}">${esc(k.name)}${k.on ? `, ${NAME[k.on]}` : ''}</u>`).join('')}</div>` +
+        `<div class="row">${DIFF.map(([d, name]) => `<button data-replay="${m.id}" data-diff="${d}">${name}<small>${best(m.diffs[d])}</small></button>`).join('')}</div></div>`
       );
     };
+    const sum = (g) =>
+      `<div class="holds sum">${found('Levels finished', g.sum.levels)}${found('Secrets', g.sum.secrets)}${found('Documents', g.sum.docs)}${found('Marks', g.sum.marks)}` +
+      `${g.hidden ? `<span>${g.hidden === 1 ? 'One secret level' : g.hidden + ' secret levels'} not found yet</span>` : ''}</div>`;
+    // what each mark asks, in words: a phone has no mouse to hover with
+    const asks = Object.values(CHALLENGES)
+      .filter((c) => c.includes(': '))
+      .map((c) => c.replace(/^(.*?): /, '<b>$1</b>: '))
+      .join('. ');
     $('maps-list').innerHTML = groups
-      .map((g) => `<h3>${esc(g.title)}</h3>` + (g.open ? g.rows.map(row).join('') : `<div class="m soon"><b>${g.count} levels</b><small>${SOON}</small></div>`))
+      .map(
+        (g) =>
+          `<h3>${esc(g.title)}</h3>` +
+          (g.open
+            ? sum(g) + `<div class="asks">${asks}.</div>` + g.rows.map(row).join('')
+            : `<div class="m soon"><b>${g.count} levels</b><small>${SOON}</small></div>`),
+      )
       .join('');
     for (const b of $('maps-list').querySelectorAll('button[data-replay]')) b.onclick = () => this.h.replayMap(b.dataset.replay, b.dataset.diff);
   }

@@ -25,7 +25,7 @@ export function difficultyCopy(key) {
       : [
           `Creatures hit ${against(d.enemyDamage, e.enemyDamage, 'harder', 'softer')} than on Easy, take ${against(d.enemyHp, e.enemyHp)} to kill and wait ${against(d.reaction, e.reaction, 'longer', 'less')} between attacks.`,
           `Ammunition boxes hold ${against(d.ammoPickup, e.ammoPickup)} than on Easy.`,
-          ...(key === 'hard' ? ['More creatures stand in most maps.'] : []),
+          ...(key === 'hard' ? ['More creatures stand in most levels.'] : []),
         ];
   facts.push(`A box is certain after ${d.drop.pity} kills without one.`);
   return { key, name: d.name, line: LINE[key] ?? '', facts };

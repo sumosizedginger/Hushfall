@@ -31,6 +31,25 @@ await page.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriv
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 300)));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)));
 await page.setViewport({ width, height, hasTouch: phone, isMobile: phone });
+// PLAYED=1: somebody who has been here before (made-up runs on the levels that are out)
+if (process.env.PLAYED)
+  await page.evaluateOnNewDocument(() => {
+    const run = (rank, time, secrets, ...done) => ({ rank, time, kills: 31, secrets, done: Object.fromEntries(done.map((k) => [k, true])) });
+    localStorage.setItem(
+      'hushfall.profile',
+      JSON.stringify({
+        version: 1,
+        maps: {
+          C1E1M01: {
+            byDiff: { easy: run('S', 148, 2, 'allSecrets', 'allKills', 'underPar', 'gold'), hard: run('B', 271, 1, 'underPar') },
+            docs: ['hut-log', 'net-loft'],
+            secrets: ['net-loft', 'rope-store'],
+          },
+          C1E1M02: { byDiff: { easy: run('A', 324, 1, 'underPar') }, docs: ['bond', 'heavy', 'notice'], secrets: ['lost-property'] },
+        },
+      }),
+    );
+  });
 const t0 = Date.now();
 const from = process.env.FROM,
   ready = () => page.waitForFunction('window.__GAME_TEST__ && window.__GAME_TEST__.ready', { timeout: 180000 });
@@ -42,14 +61,18 @@ if (from) {
   await ready();
 }
 await page.addStyleTag({ content: '#dev-levels{display:none!important}' });
-const total = { enemies: 85, secrets: 2, items: 41 },
+const total = { enemies: 31, secrets: 2, items: 14 },
   form = (more = {}) => ({
     mapName: 'Marrow Quay',
     difficulty: 'easy',
-    stats: { kills: 85, secrets: 1, time: 566, damageTaken: 104, items: 29, drops: 11, total },
+    stats: { kills: 31, secrets: 1, time: 266, damageTaken: 41, items: 9, drops: 11, total },
+    pods: { of: 16, left: 0 },
+    docs: { found: 2, total: 3 },
+    best: 291,
+    marks: ['Every creature', 'Under par'],
     card: { hurt: { name: 'Bellhand' }, lowest: 72, gun: { name: 'Scattergun', accuracy: 61 }, attempts: 2, deaths: 1 },
     ride: { sent: 14, sky: 3 },
-    par: 700,
+    par: 300,
     rank: 'A',
     score: 0.79,
     gain: 6,
@@ -99,6 +122,12 @@ const SHOTS = {
       'complete',
       form({
         mapName: 'Customs Hall',
+        stats: { kills: 73, secrets: 2, time: 292, damageTaken: 46, items: 6, drops: 3, total: { enemies: 73, secrets: 2, items: 25 } },
+        par: 600,
+        pods: { of: 57, left: 3 },
+        docs: { found: 7, total: 7 },
+        best: 0,
+        marks: ['Every secret', 'Under par', 'Gold time'],
         rank: 'S',
         advice: '',
         gain: 12,

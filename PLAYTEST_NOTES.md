@@ -811,7 +811,12 @@ The run: complete, 409 s, 31 of 31 kills, 2 of 2 secrets, 34 damage, lowest heal
 **What to look at:** pop a barrel and look where it stood; drop the ferry-side crane; jump on the stone dock; shoot out a warehouse window from both sides; does the higher jump feel right on other levels?
 **Correction (the owner, 2026-12-23):** do not trust the "271 seconds with nothing dying". They were walking about, looking and testing. Monster spacing is fine and stays.
 
-## PT-119 · The menus: our own lettering, the living title, the results as a form · BUILT 2026-12-25 on branch `menus`, awaiting the owner's yes to the pictures
+## PT-120 · The menus count what people want to track · BUILT 2026-12-25
+**Asked:** "yes, draw up the new secrets, and make sure the menus match the numbers and count things people will want to track before you merge".
+**What to try:** 1. Levels, from the title: secrets, documents and six marks for each level; an empty box is something left to do. 2. Find one secret, die, come back, find the other: the page says 2 / 2. 3. Finish Marrow Quay twice: the form says whether this was your best time. 4. Leave a pod shut and kill everything else: the form says so, and "Every creature" is not given.
+**Guards:** `tests/totals.test.js` (9): every number on every page against the level's own file.
+
+## PT-119 · The menus: our own lettering, the living title, the results as a form · BUILT 2026-12-25, merged into `quay-bell` at the owner's word, not played
 **Asked:** "Yo, Claude, are you happy with the menus and everything? Do a search on ai game slop ui and we need to do everything we can do to avoid that shit", then "yes, build the lettering, title and results, show me pictures, make it fit with the theme of the game".
 **What to try:** 1. Open the game and do nothing for fifteen seconds: the painting becomes the harbour. 2. Play, then run the mouse over Easy, Normal, Hard: the bell moves. Pick one: it answers, lower for Hard. Annoying or good? 3. Finish a level: does the stamp land with a *thunk* you want to hear again? 4. Settings from the pause menu, then Esc: you should be back in the pause menu. 5. Come back the next day: the title shows the level you stopped in.
 **Not touched:** the HUD, the journal, the right half of the pause page, the Locker.

@@ -40,6 +40,8 @@ test('the arrival card, the tally and the pickup card write hostile text as text
       ranks: { S: 1, A: 0, B: 0, C: 0 },
       kills: 3,
       secrets: 1,
+      secretsOf: { found: 1, total: 4 },
+      docsOf: { found: 2, total: 10 },
       secretMapsFound: 0,
       secretMaps: 1,
       time: 61,

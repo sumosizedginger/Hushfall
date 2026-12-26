@@ -11,17 +11,17 @@ import { armsHtml, campaignHtml, esc, pauseInfo, row, section, youHtml } from '.
 export const SAVE_POINT_SLOT = 'auto';
 
 /** the save as Continue would find it: { ok: true, info, savedAt } or { ok: false, why } */
-export function readSavePoint({ store, nextId, maps, manifest, profile = null }) {
+export function readSavePoint({ store, nextId, maps, manifest, profile = null, files = {}, out = undefined }) {
   const r = store.read(SAVE_POINT_SLOT);
   if (!r.ok) return { ok: false, why: `${r.reason} ${r.detail}`.trim() };
   const held = r.save.campaign?.mapId;
-  if (held !== nextId) return { ok: false, why: `the save holds ${held ?? 'no map'}, not ${nextId}` };
+  if (held !== nextId) return { ok: false, why: `the save holds ${held ?? 'no level'}, not ${nextId}` };
   const loaded = loadWorld(r.save, (id) => maps[id]);
   if (!loaded.ok) return { ok: false, why: `${loaded.reason} ${loaded.detail}`.trim() };
   return {
     ok: true,
     savedAt: r.save.savedAt ?? 0,
-    info: pauseInfo({ world: loaded.world, map: maps[nextId], manifest, mapId: nextId, profile, progress: sanitizeProgress(r.save.progress) }),
+    info: pauseInfo({ world: loaded.world, map: maps[nextId], manifest, mapId: nextId, profile, progress: sanitizeProgress(r.save.progress), files, out }),
   };
 }
 
@@ -32,7 +32,7 @@ export function continueLabel(save, manifest) {
   return `Continue: ${mapName(manifest, c.mapId)}, ${DIFFICULTY[c.difficulty]?.name ?? c.difficulty}`;
 }
 
-export const SAVED_LINE = 'You can stop here. Continue on the title screen starts this map, with everything listed here.';
+export const SAVED_LINE = 'You can stop here. Continue on the title screen starts this level, with everything listed here.';
 export const notSavedLine = (why) => `The browser would not keep this save (${why}). If you stop now, you go back to your last save.`;
 
 /** the heading in the menu itself: it stays on screen at every window size */
