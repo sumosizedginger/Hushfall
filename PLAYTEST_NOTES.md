@@ -9,7 +9,7 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 ## The secrets need a true tease (the owner, 2026-12-25)
 
 On the first drawing of the new secrets: "Lol, modern players need a true tease Claude, I would never get that". Read as: a bare peg, a string of bubbles or half a second beside a moving cage is not a tease.
-Their own runs say the same: 42 of 50 secrets found in 25 finished runs, and the likely miss on level 3 is the one that showed nothing before it opened.
+Their own runs say the same: 42 of 50 secrets found in 25 finished runs, and the likely miss on level 3 (the record does not name it) is the flap that rattles but never shows what is behind it.
 REDRAWN, NOT BUILT: `design/SECRETS_1_TO_5.md`. Show the prize, hide the way in; the cage stops instead of asking for reflexes; the results page teases what was missed.
 
 ## Standing rules learned from these reports

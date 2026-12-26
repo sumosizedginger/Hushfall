@@ -4,7 +4,7 @@
 
 **Show the prize, hide the way in** (the owner, 2026-12-25: "modern players need a true tease"). Everybody sees that there is something, from the way they walk anyway; how to get in is the puzzle. Only the crane needs any timing. It opens with something the player already knows, and holds what was shown. Every level has an easy one and a nasty one, and no two new ones of a level open alike.
 
-MEASURED on the owner's own saved runs up to 2026-12-25: 25 finished, 42 of 50 secrets found; on the first plays of the rebuilt levels 3, 4 and 5, five of six. The record does not say which one was missed on level 3; the wave is the likely one, and it was the one that showed nothing.
+MEASURED on the owner's own saved runs up to 2026-12-25: 25 finished, 42 of 50 secrets found; on the first plays of the rebuilt levels 3, 4 and 5, five of six. The record does not say which one was missed on level 3; the wave is the likely one: its flap rattles, but nothing shows what is behind it.
 
 ## 1. Marrow Quay: 2 now, 4 after
 The easy one stays the first one anybody finds. The hut is the first time a toy opens a door.
