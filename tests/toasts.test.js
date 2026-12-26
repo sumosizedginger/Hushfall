@@ -69,7 +69,7 @@ test('the page: the column is top right, the arrival card has a scrim, the title
     'top right, not centred: ' + rule.slice(0, 120),
   );
   assert.ok(/#card::before\{[^}]*linear-gradient/.test(html), 'a dark band behind the two lines of the arrival card');
-  assert.ok(html.includes('Port Marrow · the first night</div>') && !/Episode 1 preview/.test(html), 'the title subtitle');
+  assert.ok(html.includes('Port Marrow, the first night</div>') && !/Episode 1 preview/.test(html), 'the title subtitle');
   assert.ok(!/weapon_switch:/.test(ui), 'the weapon name is no longer toasted at every switch (the gun in hand and the HUD say it)');
 });
 test('the controls line lists a key for EVERY weapon slot of defs.js, in order, with the melee slot marked', () => {

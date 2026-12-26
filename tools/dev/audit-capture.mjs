@@ -284,8 +284,7 @@ async function runUi() {
   await sleep(500);
   await shot('pause');
   await page.evaluate(() => {
-    const b = document.getElementById('settings-box');
-    if (b) b.scrollIntoView({ block: 'start' });
+    document.getElementById('btn-settings').click();
   });
   await sleep(250);
   await shot('pause_settings');

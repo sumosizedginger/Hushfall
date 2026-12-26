@@ -69,7 +69,7 @@ await page.evaluate(() => {
   window.dispatchEvent(new Event('gamepadconnected'));
 });
 await sleep(400);
-R.legendTitle = await page.$eval('#legend-title', (e) => e.textContent);
+R.legend = await page.$eval('#legend-pause', (e) => e.textContent);
 await tap(13);
 await tap(13);
 R.focusAfterDpad = await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName);

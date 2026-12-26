@@ -178,9 +178,9 @@ test('the shell: the log is off by default, only an exact true turns it on, and 
     'survey',
     'survey-rows',
     'survey-note',
-    'testers-box',
   ])
     assert.ok(html.includes(`id="${id}"`), id);
+  assert.ok(!html.includes('testers-box'), 'the title talks to players: the log is a setting, not a note to testers');
   for (const o of ['complete', 'dead', 'quit', 'restart']) assert.ok(main.includes(`logAttempt('${o}')`), 'an attempt that ends as ' + o + ' is logged');
   assert.ok(main.includes('if (!settings.playLog') && main.includes('g.attemptLogged'), 'nothing is kept when the log is off; an attempt is kept once');
   assert.ok(ui.includes('buildSurvey()') && ui.includes('playlogNote(t)'));

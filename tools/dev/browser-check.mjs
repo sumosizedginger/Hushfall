@@ -71,19 +71,23 @@ try {
   // ---- 0. REAL input path: DOM click -> live rAF loop -> fixed-step sim (no test-hook stepping) -------------------------
   const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
   check('audio is locked until the player makes a gesture (no context at startup)', (await T('t.state().audio.state')) === 'locked');
+  await page.click('#btn-play');
+  await sleep(100);
+  // pointing at a difficulty tells you about it and moves nothing under the pointer
+  const backTop = () => page.$eval('#tm-play .back', (e) => e.getBoundingClientRect().top),
+    r0 = await backTop();
+  for (const d of ['easy', 'normal', 'hard']) {
+    await page.hover('#btn-' + d);
+    await sleep(100);
+    const r1 = await backTop();
+    check('pointing at a difficulty moves nothing on the menu: ' + d, Math.abs(r1 - r0) < 0.5, `${r0} -> ${r1}`);
+  }
   await page.click('#btn-normal');
   await sleep(700);
   const audioState = await T('t.state().audio.state');
   check('a real click unlocks audio (context running)', audioState === 'running', audioState);
   // PT-083 U1: the first new game offers the training yard, once; "Straight in" goes on as before
   check('the first new game offers the training yard', await page.$eval('#training-offer', (e) => !e.classList.contains('hidden')));
-  await page.mouse.move(4, 4);
-  await sleep(100);
-  const r0 = await page.$eval('#btn-offer-skip', (e) => e.getBoundingClientRect().top);
-  await page.hover('#btn-hard');
-  await sleep(100);
-  const r1 = await page.$eval('#btn-offer-skip', (e) => e.getBoundingClientRect().top);
-  check('pointing at a difficulty moves nothing on the menu', Math.abs(r1 - r0) < 0.5, `${r0} -> ${r1}`);
   await page.click('#btn-offer-skip');
   await sleep(300);
   // PT-063 (R13): a fresh profile sees the COLD OPEN before the first level (the epilogue's machinery: cards typed over the title picture, the last
@@ -318,8 +322,8 @@ try {
   await page.keyboard.press('Escape');
   await sleep(300);
   check('Escape opens the pause menu (live)', (await T('t.state().mode')) === 'paused');
-  // the keys are in the Settings box, on its Controls tab (PT-083 U4)
-  await page.click('#settings-box summary');
+  // the keys are on the Settings page, on its Controls tab
+  await page.click('#btn-settings');
   await sleep(150);
   await page.click('#controls-box summary');
   await sleep(150);
@@ -347,7 +351,7 @@ try {
   await page.click(useSlot);
   await page.keyboard.press('Escape');
   await sleep(150);
-  check('Escape cancels capture without leaving the pause menu', (await text('bind-note')) === 'Cancelled.' && (await T('t.state().mode')) === 'paused');
+  check('Escape cancels capture without leaving the page', (await text('bind-note')) === 'Cancelled.' && (await visible('screen-settings')) && (await T('t.state().mode')) === 'paused');
   await page.click(useSlot);
   await page.keyboard.press('KeyG');
   await sleep(150);
@@ -358,8 +362,8 @@ try {
   await T("t.newGame('normal', 1, { realtime: true })");
   await sleep(200);
   await T('t.pause()');
-  // the keys are in the Settings box, on its Controls tab (PT-083 U4)
-  await page.click('#settings-box summary');
+  // the keys are on the Settings page, on its Controls tab
+  await page.click('#btn-settings');
   await sleep(150);
   await page.click('#controls-box summary');
   await sleep(150);
@@ -1353,10 +1357,7 @@ try {
   await T('t.setup_clearEnemies(); t.clearOverlays()');
   await T('t.pause()');
   await sleep(150);
-  await page.evaluate(() => {
-    document.getElementById('controls-box').open = true;
-    document.getElementById('settings-box').open = true;
-  });
+  await page.evaluate(() => (document.getElementById('controls-box').open = true));
   for (const [w, h] of [
     [1280, 720],
     [1280, 600],
@@ -1387,6 +1388,8 @@ try {
     );
     // the control list used to sit in its own 34vh scroller: rows were clipped against the Reset button (a half row at the edge, 350+ px hidden). One
     // scroll region, every row visible, a gap above the button.
+    await page.evaluate(() => document.getElementById('btn-settings').click());
+    await sleep(100);
     const lay = await page.evaluate(() => {
       const c = document.getElementById('controls'),
         btn = document.getElementById('btn-reset-keys'),
@@ -1408,6 +1411,7 @@ try {
         }),
       };
     });
+    await page.evaluate(() => document.getElementById('btn-settings-back').click());
     check(
       `pause menu ${w}x${h}: every control row is visible (no nested scroller), none touches the Reset button, and there is a gap above it`,
       lay.rows >= 15 && lay.hiddenInList <= 1 && lay.rowsOverlappingButton === 0 && lay.gapToButton >= 6 && !lay.partialRow,

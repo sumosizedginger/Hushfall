@@ -13,7 +13,7 @@ import { ROOT, flatSource } from './helpers.js';
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
 test('U4: every control of the panel sits in a tab, every tab has its Defaults button, and every key a tab resets is a setting', () => {
-  const box = html.slice(html.indexOf('<details id="settings-box">'), html.indexOf('</details>', html.indexOf('<div class="set-tab" data-tab="gameplay">')));
+  const box = html.slice(html.indexOf('<div id="settings-box">'), html.indexOf('id="btn-settings-back"'));
   const inPanel = [...box.matchAll(/id="(set-[a-z-]+)"/g)].map((m) => m[1]);
   assert.ok(inPanel.length >= 40, 'the panel: ' + inPanel.length);
   for (const id of [...html.matchAll(/id="(set-[a-z-]+)"/g)].map((m) => m[1]))

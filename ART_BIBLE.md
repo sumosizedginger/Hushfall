@@ -112,5 +112,15 @@ The outside critique (PT-021) was right that the surfaces were "one recipe in di
 | ui_title_art (4401) | redone: the harbour at dusk, a bell tower with one lit window, the sun's road, a lamp on the quay, rings of teal sound |
 `BAKE_PREVIEW=<dir> node tools/bake.mjs <ids>` writes the PNGs to a folder and touches neither `assets/baked` nor the manifest (recipe iteration). Floors and the brick, stone and wood props are NOT redone (the floors are still the earlier recipes).
 
+## The menus and the lettering (2026-12-25; held by `tests/menus.test.js`)
+Everything read in a menu was made by one of two people of Port Marrow, and that decides how it looks.
+- **The signwriter** painted MARROW QUAY on the shed. `Marrow Worn` (weathered capitals: the wordmark, a level's name, YOU DIED) and `Marrow Paint` (titles, buttons). Every capital has two drawings, dealt out in turn (`src/game/hand.js`), because a hand never makes the same letter twice.
+- **The clerk of the harbour board.** `Marrow Print` is what is printed on a form, `Marrow Pen` what is filled in by hand. The results are a form: the Warden's Return, No. 213, with the rank stamped on it; what comes next is a ferry ticket clipped to it.
+- All four are grown from the strokes of the painted wall (`LETTERS` in `models_quay.js`) by `tools/type/marrow.mjs`. Change a letter there, never in the files. Sentences keep a plain reading face: a story in brush letters cannot be read.
+- **Colour has a side.** Lamp ochre belongs to people: one stroke of it lies behind whatever is chosen, and nothing else on a page is that loud. The teal glow belongs to the Hush; no menu wears it.
+- **Never again:** a bar down the left of a line, capitals set wide apart, text under 13 px, glowing words, glass, rounded cards, a stock typeface, three sizes of grey. That is the look every generated page has.
+- **The title is the place** (`src/game/titleview.js`): the level the first button leads to, live. A level that comes out gets a shot in `TITLE_SHOTS`: the words stand on the left third, what is worth looking at on the right.
+Still in the old look: the HUD, the journal, the pause page's right half.
+
 ## Not yet done
-Texel-density rules, per-episode palettes, UI/HUD rules, sprite direction sets (8-way vs billboard), animation frame counts, runtime Three.js material verification.
+Texel-density rules, per-episode palettes, HUD rules, sprite direction sets (8-way vs billboard), animation frame counts, runtime Three.js material verification.

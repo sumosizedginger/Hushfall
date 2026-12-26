@@ -22,8 +22,7 @@ html,body{margin:0;height:100%;background:#07080c;overflow:hidden;color:var(--pa
 canvas{display:block;width:100vw;height:100vh}
 #automap{position:fixed;inset:0;pointer-events:none;z-index:4}
 .hidden{display:none!important}
-#screen-terms .panel{max-width:min(760px,92vw)}#terms-headline{font:700 20px/1.2 var(--serif);letter-spacing:.14em;color:var(--teal);margin:14px 0 4px}#screen-terms .cols{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}#screen-terms .cols>div{flex:1 1 260px}#screen-terms h3{margin:10px 0 4px;font:400 12px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}#screen-terms ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}
-#screen-title #small-print{max-width:430px;margin:0 0 12px;font-size:12px;line-height:1.5;color:#cfdcd8;text-shadow:0 1px 3px #000,0 0 8px #000}#screen-title #btn-terms{display:inline;width:auto;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:0;text-transform:none;text-decoration:underline;color:var(--paper)}#screen-title #btn-terms:is(:hover,:focus-visible){color:var(--teal)}
+#screen-terms .panel{max-width:min(760px,92vw)}#screen-terms .cols{display:flex;gap:28px;flex-wrap:wrap;margin:12px 0}#screen-terms .cols>div{flex:1 1 260px}#screen-terms ul{margin:0 0 8px;padding-left:18px;font-size:14px;line-height:1.45}
 
 /* a cross of four ticks round a centre dot, near white with a dark outline, so it reads on bright and dark ground alike. src/game/crosshair.js sets data-style and the variables --xc (colour), --xk (size factor) and --xo (opacity) from the player's settings; sizes are in vh, so it does not shrink on a big screen. The states below keep their meanings on the new shape. */
 #cross{--c:var(--xc,#f4f1e8);--k:var(--xk,1);--th:max(2px,calc(.28vh*var(--k)));--tick:max(6px,calc(.9vh*var(--k)));--sp0:max(3px,calc(.42vh*var(--k)));--sp:var(--sp0);--dot:var(--th);--glow:0 0 0 transparent;position:fixed;left:50%;top:50%;box-sizing:border-box;width:calc(2*(var(--sp) + var(--tick)));height:calc(2*(var(--sp) + var(--tick)));transform:translate(-50%,-50%);pointer-events:none;opacity:var(--xo,.95);background:linear-gradient(var(--c),var(--c)) 50% 0/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 50% 100%/var(--th) var(--tick) no-repeat,linear-gradient(var(--c),var(--c)) 0 50%/var(--tick) var(--th) no-repeat,linear-gradient(var(--c),var(--c)) 100% 50%/var(--tick) var(--th) no-repeat,radial-gradient(circle closest-side,var(--c) 92%,transparent 100%) 50% 50%/var(--dot) var(--dot) no-repeat;filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000) drop-shadow(var(--glow))}
@@ -52,13 +51,6 @@ body[data-stance=guard] #cross{--c:var(--bronze);--tick:0px;--sp:15px;border:2px
 #hitmark.kill{--mk:#ff3a24;--ms:max(66px,7.8vh);--mw:max(7px,.8vh);--gap:30%}#hitmark.kill.on{animation:hitk .34s ease-out}
 body.no-hitmarks #hitmark{display:none}
 body[data-capsize=large]{--cap-k:1.25}body[data-capsize=larger]{--cap-k:1.5}body[data-capsize=large] #cine-sub{font-size:1.25em}body[data-capsize=larger] #cine-sub{font-size:1.5em}body.cap-plate #cine-sub{background:#000c;padding:4px 10px}
-#complete-soon:not(.hidden){display:grid;grid-template-columns:1fr minmax(260px,340px);column-gap:28px;align-items:center;border:1px solid var(--bronze);padding:12px 18px;margin:10px 0 16px;text-align:left}#complete-soon .follow,#complete-soon .links{grid-column:2}#complete-soon .follow{grid-row:1/span 3}#complete-soon .links{grid-row:4;margin:6px 0 0}#complete-soon p{grid-row:3/span 2}
-#complete-soon>small{color:var(--bronze);letter-spacing:.2em}#complete-soon>b{display:block;font-size:22px}#complete-soon p{margin:4px 0 10px}#complete-soon .follow{display:block;background:var(--bronze);color:#14100a;text-decoration:none;font-weight:700;font-size:19px;text-align:center;padding:12px}#complete-soon .follow i{display:block;font-style:normal;font-weight:400;font-size:13px}#complete-soon .follow:hover,#complete-soon .follow:focus-visible{filter:brightness(1.2);outline:2px solid #fff}
-#maps-list .soon{opacity:.62}#maps-list .soon small{font-style:italic}#btn-continue:disabled{opacity:.8;font-size:13px;cursor:default}
-.links{max-width:none!important;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:10px 0 2px;font-size:13px}@media (min-width:861px) and (min-height:521px){#screen-title .links{position:fixed;right:28px;bottom:18px;margin:0;font-size:15px;background:rgba(8,10,16,.72);padding:8px 16px}}.links span{color:var(--bronze)}.links a{color:inherit;text-underline-offset:3px;padding:3px 0}.links a:hover,.links a:focus-visible{color:var(--bronze)}
-#screen-maps .panel{width:min(820px,94vw);max-height:88vh;display:flex;flex-direction:column}#maps-list{overflow-y:auto;flex:1;margin:8px 0}#maps-list h3{color:var(--bronze);letter-spacing:.12em;margin:14px 0 4px}#maps-list .m{padding:6px 0;border-top:1px solid #26333a}#maps-list .m>b{color:var(--paper)}#maps-list .m small{color:#9fb4b0;display:block}#maps-list .row button{width:auto;padding:3px 10px;font-size:.88em;margin-right:6px}#maps-list .badge{color:#ffd45a;font-size:.86em}
-.set-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.set-tab-btn{flex:1 1 auto;width:auto;padding:5px 10px;font-size:.92em}.set-tab-btn.on{border-color:var(--teal);color:var(--teal)}.set-tab{display:none}.set-tab.on{display:block}.set-defaults{margin-top:10px;width:auto;font-size:.88em;opacity:.85}
-#training-offer{max-width:520px;margin:8px auto 14px;padding:12px 16px;border:1px solid var(--bronze);background:#0009;line-height:1.5}#training-offer p{margin:0 0 10px}
 @keyframes hitm{0%{opacity:1;transform:scale(1.25)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.92)}}@keyframes hitk{0%{opacity:1;transform:scale(1.5)}30%{opacity:1;transform:scale(1)}65%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
 #cross-note{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);pointer-events:none;letter-spacing:.3em;font-size:13px;color:var(--teal);text-shadow:1px 1px 0 #000,0 0 6px #000;opacity:0;z-index:2}
 #cross-note.on{animation:cnote .8s ease-out}
@@ -80,7 +72,6 @@ body.wheel-open::after{content:"";position:fixed;inset:0;background:radial-gradi
 #wheel .wnote{position:absolute;left:0;right:0;bottom:-26px;text-align:center;color:var(--teal);letter-spacing:.3em;font-size:11px;text-shadow:1px 1px 0 #000}
 body.wheel-open #cross,body.wheel-open #use-hint{opacity:0}
 #legend-title,#legend-pause{white-space:pre-line}
-button:focus,summary:focus,input:focus,select:focus{outline:none;border-color:var(--teal);color:var(--teal)}
 #charge.on{opacity:1}#charge.fist i{background:var(--bronze)}#charge.full i{background:#fff4c0;box-shadow:0 0 8px #fff4c0}
 #hud{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;padding:10px 18px;pointer-events:none;background:linear-gradient(0deg,#07080ccc,transparent)}          /* FREEZE F2: with everything on (lantern, noise tell, a load, ten guns, three keys, the log badge) the HUD ran off the right edge of a 1280 or 1366 wide window; it wraps now (tools/dev/probe-hud.mjs) */
 #hud .stat{display:flex;flex-direction:column;align-items:flex-start;min-width:76px;background:#0b0d12c8;border-left:3px solid var(--bronze);padding:5px 12px 4px 10px}          /* look polish 8: each reading on its own dark plate, readable over any ground */
@@ -108,17 +99,17 @@ button:focus,summary:focus,input:focus,select:focus{outline:none;border-color:va
 #screen-journal{flex-direction:column;justify-content:flex-start;align-items:stretch;background:none;pointer-events:none}      /* the Map tab shows the full-screen automap behind a thin bar, the Log tab a text panel */
 #screen-journal:not(.map){background:radial-gradient(ellipse at 50% 42%,#07080ccc,#07080cf5);pointer-events:auto}
 #journal-bar{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#07080ce6;border-bottom:1px solid var(--brass)}#journal-bar button{margin:0;min-width:0;padding:6px 16px}#journal-bar button.on{background:var(--brass);color:var(--ink)}
-#journal-title{flex:1;text-align:center;letter-spacing:.3em;text-transform:uppercase;color:var(--bronze);font-size:0.93em}#journal-new{color:var(--teal)}
+#journal-title{flex:1;text-align:center;text-transform:uppercase;color:var(--bronze);font-size:0.93em}#journal-new{color:var(--teal)}
 .jpage{pointer-events:auto;width:min(980px,94vw);margin:18px auto;max-height:calc(100vh - 110px);overflow-y:auto;background:#0c0f14f0;border:1px solid var(--brass);padding:14px 22px;text-align:left}
-#journal-log .rec{margin:12px 0;padding-left:10px;border-left:3px solid #26333a}#journal-log .rec b{display:block;color:var(--bronze);letter-spacing:.12em;font-size:0.86em}#journal-log .rec p{margin:4px 0 0;color:#c4d4d0;line-height:1.45}#journal-log .rec.doc p{font-style:italic}
-#journal-log .rec.new{border-left-color:var(--teal)}#journal-log .rec.new b::after{content:" \00b7 NEW";color:var(--teal);letter-spacing:.15em;font-size:0.71em}#journal-empty{color:#7f9490;margin:18px 0}
-.jpage h3{margin:14px 0 8px;color:var(--bronze);letter-spacing:.2em;font-size:0.86em;text-transform:uppercase}.jpage h3:first-child{margin-top:0}.jpage .row{display:flex;gap:12px;align-items:baseline;margin:6px 0;color:#c4d4d0}.jpage .row b{min-width:2ch;color:var(--teal)}.jpage .row small,.jpage .beast small{color:#7f9490}.jpage .row span{flex:1}.jpage .goal{margin:8px 0;padding-left:10px;border-left:3px solid var(--teal);color:#e0ece8;line-height:1.45}.jpage .goal.done{border-left-color:#26333a;color:#8da09c}.jpage .swatch{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:8px}.jpage .beast{margin:12px 0;padding-left:10px;border-left:3px solid #26333a}.jpage .beast b{display:block;color:var(--bronze);letter-spacing:.1em;font-size:0.86em}.jpage .beast p{margin:4px 0 0;color:#c4d4d0;line-height:1.45}.jpage .gap{margin:14px 0 4px;color:#7f9490}
+#journal-log .rec{margin:12px 0;padding-left:10px;border-left:3px solid #26333a}#journal-log .rec b{display:block;color:var(--bronze);font-size:0.86em}#journal-log .rec p{margin:4px 0 0;color:#c4d4d0;line-height:1.45}#journal-log .rec.doc p{font-style:italic}
+#journal-log .rec.new{border-left-color:var(--teal)}#journal-log .rec.new b::after{content:" \00b7 NEW";color:var(--teal);font-size:0.71em}#journal-empty{color:#7f9490;margin:18px 0}
+.jpage h3{margin:14px 0 8px;color:var(--bronze);font-size:0.86em;text-transform:uppercase}.jpage h3:first-child{margin-top:0}.jpage .row{display:flex;gap:12px;align-items:baseline;margin:6px 0;color:#c4d4d0}.jpage .row b{min-width:2ch;color:var(--teal)}.jpage .row small,.jpage .beast small{color:#7f9490}.jpage .row span{flex:1}.jpage .goal{margin:8px 0;padding-left:10px;border-left:3px solid var(--teal);color:#e0ece8;line-height:1.45}.jpage .goal.done{border-left-color:#26333a;color:#8da09c}.jpage .swatch{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:8px}.jpage .beast{margin:12px 0;padding-left:10px;border-left:3px solid #26333a}.jpage .beast b{display:block;color:var(--bronze);font-size:0.86em}.jpage .beast p{margin:4px 0 0;color:#c4d4d0;line-height:1.45}.jpage .gap{margin:14px 0 4px;color:#7f9490}
 /* the Log by level (a heading for this level, a fold for each earlier one, the time and place of every line, the number that is also its pin on the Map page) and the Items page (what each thing is for, when and where it was picked up) */
-#journal-log h3.lvl{font-size:0.93em;color:var(--teal)}#journal-log h3.lvl small{color:#7f9490;letter-spacing:.12em;margin-left:8px}#journal-log .rec b .pin{display:inline-block;min-width:1.6em;margin-right:8px;padding:0 4px;text-align:center;font-style:normal;color:var(--teal);border:1px solid var(--teal);border-radius:9px;letter-spacing:0}
-#journal-log .rec .meta{display:block;margin-top:2px;color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-log details.lvlbox{margin:14px 0;border-top:1px solid #26333a;padding-top:8px}#journal-log details.lvlbox>summary{cursor:pointer;color:var(--bronze);letter-spacing:.14em;font-size:0.86em;text-transform:uppercase;padding:4px 0}#journal-log details.lvlbox>summary small{color:#7f9490;margin-left:8px}
-#journal-items .item{margin:8px 0 12px}#journal-items .item p,#journal-items p.help{margin:2px 0 0 calc(2ch + 12px);color:#b7c8c4;line-height:1.4;font-size:0.93em}#journal-items .item .meta{display:block;margin:2px 0 0 calc(2ch + 12px);color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-items .role{color:var(--bronze);letter-spacing:.1em;font-size:0.79em;text-transform:uppercase;margin-left:6px}#journal-items .item.minor{margin:3px 0}#journal-items .item.minor .row{margin:2px 0}
+#journal-log h3.lvl{font-size:0.93em;color:var(--teal)}#journal-log h3.lvl small{color:#7f9490;margin-left:8px}#journal-log .rec b .pin{display:inline-block;min-width:1.6em;margin-right:8px;padding:0 4px;text-align:center;font-style:normal;color:var(--teal);border:1px solid var(--teal);border-radius:9px;letter-spacing:0}
+#journal-log .rec .meta{display:block;margin-top:2px;color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-log details.lvlbox{margin:14px 0;border-top:1px solid #26333a;padding-top:8px}#journal-log details.lvlbox>summary{cursor:pointer;color:var(--bronze);font-size:0.86em;text-transform:uppercase;padding:4px 0}#journal-log details.lvlbox>summary small{color:#7f9490;margin-left:8px}
+#journal-items .item{margin:8px 0 12px}#journal-items .item p,#journal-items p.help{margin:2px 0 0 calc(2ch + 12px);color:#b7c8c4;line-height:1.4;font-size:0.93em}#journal-items .item .meta{display:block;margin:2px 0 0 calc(2ch + 12px);color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-items .role{color:var(--bronze);font-size:0.79em;text-transform:uppercase;margin-left:6px}#journal-items .item.minor{margin:3px 0}#journal-items .item.minor .row{margin:2px 0}
 #hud .stat.logn b{color:var(--teal)}
-#card h1{font-size:46px;margin:0 0 10px;letter-spacing:.4em;padding:6px .2em 4px .6em;background:#07080ce6;color:#f1e8d4;text-shadow:3px 3px 0 #000}#card div{color:var(--paper);font-size:16px;letter-spacing:.06em;margin:3px 0}
+#card h1{font-size:46px;margin:0 0 10px;padding:6px .2em 4px .6em;background:#07080ce6;color:#f1e8d4;text-shadow:3px 3px 0 #000}#card div{color:var(--paper);font-size:16px;letter-spacing:.06em;margin:3px 0}
 @keyframes cardfade{0%{opacity:0}14%{opacity:1}58%{opacity:1}100%{opacity:0;visibility:hidden}}
 #objective{position:fixed;left:16px;top:12px;max-width:min(560px,46vw);font-size:clamp(15px,1.75vh,20px);font-weight:600;color:#d4e0dc;background:#0b0d12d0;border-left:3px solid var(--bronze);padding:4px 10px;pointer-events:none;text-shadow:1px 1px 0 #000}
 #objective:empty{display:none}
@@ -136,44 +127,18 @@ button:focus,summary:focus,input:focus,select:focus{outline:none;border-color:va
 .legend{color:#8fa4a0;font-size:12px;line-height:1.55;margin:14px 0 4px;max-width:520px}
 details{margin:12px 0;border-top:1px solid #26333a;padding-top:8px}
 .credits{font-size:12px;line-height:1.5;color:#9fb4b0;max-width:62ch;max-height:40vh;overflow:auto}.credits pre{white-space:pre-wrap;font:11px/1.45 var(--mono,monospace);color:#7f9490;margin:6px 0 0}
-summary{cursor:pointer;color:var(--bronze);letter-spacing:.22em;font-size:12px;text-transform:uppercase;list-style:none;padding:3px 0}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"+";display:inline-block;width:1.4em;color:var(--teal)}
-details[open]>summary::before{content:"\2212"}
-h1{margin:0;font:400 38px/1 var(--serif);letter-spacing:.18em;color:var(--paper);text-shadow:3px 3px 0 var(--ink)}
-h2{margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--brass);font:400 22px/1.2 var(--serif);letter-spacing:.34em;text-transform:uppercase;color:var(--paper)}
 .sub{color:#9fb4b0;margin-bottom:16px}.fine{color:#9fb4b0;font-size:.9em}input.num{width:64px;margin-left:8px}
-button{display:block;width:100%;margin:4px 0;padding:11px 16px 11px 20px;background:transparent;color:var(--paper);border:0;border-left:3px solid #3a4a4e;font:400 15px/1.2 var(--serif);letter-spacing:.26em;text-transform:uppercase;text-align:left;cursor:pointer;transition:background .12s,border-color .12s,padding-left .12s,color .12s}
-button:hover,button:focus-visible{background:linear-gradient(90deg,#3fffe024,transparent 85%);border-left-color:var(--teal);color:var(--teal);padding-left:27px;outline:none}
-button:active{background:#3fffe03a}
-.row{display:flex;gap:8px}
-.row button{margin:6px 0;padding:11px 8px;text-align:center;border:1px solid #3a4a4e;letter-spacing:.2em;font-size:14px}
-.row button:hover,.row button:focus-visible{border-color:var(--teal);padding-left:8px;background:#3fffe018}
 label{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:8px 0;color:#c4d0cc;font-size:13px}
 input[type=range]{accent-color:var(--teal);width:170px}input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
 select,input[type=number]{background:#10161a;color:var(--paper);border:1px solid #3a4a4e;font:inherit;padding:3px 6px}
 .rows div{display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid #1d272b;padding:5px 0}
 .rows b{color:var(--bronze);font-weight:400;letter-spacing:.06em}
-#screen-title{justify-content:flex-start;background:#07080c;padding-left:min(9vw,150px)}
-#title-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.95;image-rendering:pixelated;filter:saturate(1.08) contrast(1.06)}#title-art.hires,#ending-art.hires{image-rendering:auto}
-#screen-title::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#07080ce6 0,#07080cc4 26%,#07080c4a 44%,transparent 60%)}
 #screen-loading{flex-direction:column;background:#07080c}
-#screen-loading h2{position:relative;margin:0;font-size:clamp(26px,3.6vw,52px);letter-spacing:.16em;text-transform:uppercase;min-height:1.2em}
-#screen-loading .sub{position:relative;margin-top:14px;font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--bronze)}
 #screen-loading .toll{position:absolute;left:50%;top:50%;width:0;height:0}
 #screen-loading .toll i{position:absolute;left:-60vmin;top:-60vmin;width:120vmin;height:120vmin;border-radius:50%;box-shadow:inset 0 0 0 2px #3fffe07a,inset 0 0 60px #3fffe01c;opacity:0;animation:toll 3s cubic-bezier(.1,.6,.4,1) infinite;will-change:transform,opacity}
 #screen-loading .toll i:nth-child(2){animation-delay:1s}#screen-loading .toll i:nth-child(3){animation-delay:2s}
 @keyframes toll{0%{transform:scale(.04);opacity:.9}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#screen-loading .toll i{animation:none;opacity:.16;transform:scale(.5)}}
-#screen-title .rings{position:absolute;right:-12vh;bottom:-24vh;width:92vh;height:92vh;border-radius:50%;z-index:0;pointer-events:none;background:repeating-radial-gradient(circle,transparent 0 26px,#3fffe026 26px 27px);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 66%);mask-image:radial-gradient(circle,#000 8%,transparent 66%)}
-#screen-title .panel{z-index:2;background:none;border:0;box-shadow:none;min-width:0;width:auto;max-width:94vw;padding:0;max-height:100vh;overflow:visible}
-#screen-title button,#screen-title .row,#screen-title .legend,#screen-title #dev-levels,#screen-title .note{max-width:430px}
-#screen-title h1{font-size:clamp(46px,6.8vw,100px);line-height:.95;letter-spacing:.14em;margin:0 0 4px -4px;text-shadow:5px 5px 0 #000b,0 0 70px #3fffe02a}
-#screen-title h1::after{content:"";display:block;height:3px;margin-top:16px;background:repeating-linear-gradient(90deg,var(--teal) 0 2px,transparent 2px 8px);opacity:.75}
-#screen-title .sub{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--bronze);margin:12px 0 34px}
-#screen-title #difficulty-note{max-width:540px;min-height:8.8em;font-size:13px;line-height:1.45;letter-spacing:.06em;text-transform:none;margin:10px 0 12px}
-#screen-title .legend{color:#9fb4b0;margin-top:26px;background:#07080cc8;padding:8px 12px;border-left:2px solid var(--brass)}
-#screen-title #dev-levels{border-top:1px solid #26333a;padding-top:10px}
 button.bind{display:inline-block;width:auto;min-width:72px;margin:0 0 0 6px;padding:2px 8px;font:11px ui-monospace,Consolas,monospace;letter-spacing:.04em;text-transform:none;text-align:center;border:1px solid #3a4a4e}
 button.bind:hover,button.bind:focus-visible{padding-left:8px;border-color:var(--teal)}
 button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2a2a}
@@ -187,7 +152,7 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 .pw-line{font-size:calc(12px * var(--ui-scale));color:#9fb4b0;letter-spacing:.04em;margin-top:3px}
 :is(#pause-info,#saved-info){flex:1 1 0;min-width:0;height:100vh;overflow-y:auto;box-sizing:border-box;padding:34px 44px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px 40px;align-content:start;text-align:left;color:var(--paper);font-size:calc(clamp(13px,1.45vh,18px) * var(--ui-scale))}
 :is(#pause-info,#saved-info) section{min-width:0}
-:is(#pause-info,#saved-info) h3{font:400 13px/1.2 var(--serif);letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);border-bottom:1px solid var(--brass);padding-bottom:6px;margin:0 0 8px}
+:is(#pause-info,#saved-info) h3{font:400 13px/1.2 var(--serif);text-transform:uppercase;color:var(--bronze);border-bottom:1px solid var(--brass);padding-bottom:6px;margin:0 0 8px}
 :is(#pause-info,#saved-info) .rows div{padding:4px 0;gap:14px}
 :is(#pause-info,#saved-info) .rows b{flex:none}
 :is(#pause-info,#saved-info) .rows span{text-align:right;font-variant-numeric:tabular-nums;min-width:0}
@@ -211,74 +176,53 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 @media (max-width:1000px){#saved-info{display:none}}
 #screen-dead{background:radial-gradient(ellipse at 50% 56%,#3a0c0acc,#07080cf5)}
 #screen-dead .panel{background:none;border:0;box-shadow:none;text-align:center;min-width:360px}
-#screen-dead h2{font-size:clamp(38px,6vw,66px);letter-spacing:.3em;color:#d8483a;border:0;text-shadow:3px 3px 0 #000;padding:0;margin-bottom:6px}
-#screen-dead .sub{font:italic 17px var(--serif);letter-spacing:.06em;color:#b09a90;margin-bottom:26px}
-#screen-dead button{text-align:center;border-left:0;border-bottom:1px solid #4a2a26;padding-left:16px}
-#screen-dead button:hover,#screen-dead button:focus-visible{border-bottom-color:var(--teal);padding-left:16px}
-#screen-complete .panel{display:grid;grid-template-columns:minmax(250px,330px) 1fr;column-gap:36px;align-content:start;width:min(980px,95vw);padding:26px 36px 22px}
-#screen-complete h2{grid-column:1/-1}#complete-soon{grid-column:1/-1;grid-row:2}#complete-side{grid-column:2;grid-row:3/span 3}#screen-complete br{display:none}
-#rank-line{grid-column:1;grid-row:3}#screen-complete #stat-rows{grid-column:1;grid-row:4}#screen-complete #locker-box{margin-top:6px}
-#rank-line{display:flex;align-items:center;gap:20px;margin:8px 0 14px;color:#9fb4b0}
-.rank{display:inline-grid;place-items:center;width:88px;height:88px;border:3px double currentColor;border-radius:50%;font:400 48px/1 var(--serif);transform:rotate(-6deg);text-shadow:none;flex:none}
-.lean{display:inline-grid;justify-items:center;padding:7px 14px 8px;border:3px double #e0a85a;color:#e0a85a;font-size:12px;transform:rotate(4deg);flex:none}.lean b{font:400 26px/1.05 var(--serif);letter-spacing:.12em}#rank-line .lean{position:absolute;top:12px;right:30px;background:#0c0f14}
-.rank.r-S{color:#ffd45a}.rank.r-A{color:var(--teal)}.rank.r-B{color:var(--paper)}.rank.r-C{color:#9fb4b0}
-#screen-complete #stat-rows{max-width:420px}
-#locker-box{margin-top:18px;padding-top:12px;border-top:1px solid var(--brass)}#locker-box h3{margin:0 0 8px;font:400 15px var(--serif);letter-spacing:.3em;color:var(--bronze)}#locker-box h3 small{color:var(--teal);letter-spacing:.1em;margin-left:10px;font:12px ui-monospace,Consolas,monospace}
-#locker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#locker div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;border:1px solid #2b3a3f;background:#10161a;padding:9px 12px}
-#locker b{font:400 14px var(--serif);letter-spacing:.1em;color:var(--paper)}#locker .what{color:#9fb4b0;font-size:12px;flex:1 1 100%;margin-top:2px}
-button.buy{display:inline-block;width:auto;margin:0 0 0 8px;padding:3px 14px;font:12px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-align:center;border:1px solid var(--bronze);color:var(--bronze)}
-button.buy:hover,button.buy:focus-visible{padding-left:14px;border-color:var(--teal)}
-button.buy:disabled{opacity:.4;cursor:default;border-color:var(--slate);color:var(--paper);background:none}
-@media (max-width:860px){#complete-soon:not(.hidden){display:block}#screen-complete .panel{grid-template-columns:1fr}#rank-line,#screen-complete #stat-rows,#complete-side{grid-column:1;grid-row:auto}}
-@media (max-width:760px){#locker{grid-template-columns:1fr}#screen-title{padding-left:6vw}}
+#screen-dead .sub{font:italic 17px var(--serif);color:#b09a90;margin-bottom:26px}
 /* ---- the end of a campaign "we need a real ending beat"). The Gate's picture, one line of the epilogue at a time typed over it, then the tally of the whole campaign. */
 #screen-ending{background:#05060a;align-items:flex-end;overflow:hidden;cursor:pointer}
-#ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:saturate(1.06) contrast(1.05) brightness(.92);animation:endingdrift 90s ease-out forwards}
+#ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:saturate(1.06) contrast(1.05) brightness(.92);animation:endingdrift 90s ease-out forwards}#title-art.hires,#ending-art.hires{image-rendering:auto}
 @keyframes endingdrift{from{transform:scale(1)}to{transform:scale(1.1)}}
 #screen-ending::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#05060af7 0,#05060acc 24%,#05060a40 50%,transparent 70%),radial-gradient(ellipse at 50% 42%,transparent 38%,#05060ab0 100%)}
 #screen-ending.is-tally::before{background:radial-gradient(ellipse at 50% 50%,#05060ad8,#05060af4)}
 #screen-ending.is-tally #ending-card,#screen-ending.is-tally #ending-head,#screen-ending.is-tally #ending-hint{display:none}
 #ending-head{position:absolute;z-index:2;top:8vh;left:0;right:0;text-align:center;text-shadow:3px 3px 0 #000b,0 0 60px #ffd45a30;animation:endingin 3.2s ease both}
-#ending-head small{display:block;letter-spacing:.55em;font-size:12px;text-transform:uppercase;color:var(--bronze);margin-bottom:12px}
-#ending-head h1{font-size:clamp(40px,7vw,104px);letter-spacing:.34em;margin-right:-.34em}
+#ending-head small{display:block;font-size:12px;text-transform:uppercase;color:var(--bronze);margin-bottom:12px}
+#ending-head h1{font-size:clamp(40px,7vw,104px);}
 @keyframes endingin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #ending-card{position:relative;z-index:2;width:min(880px,90vw);margin:0 auto 12vh;text-align:center;min-height:9.5em;text-shadow:2px 2px 0 #000}
 #ending-card.in{animation:endingin .6s ease both}
-#ending-who{display:block;font:12px ui-monospace,Consolas,monospace;letter-spacing:.42em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;min-height:1.2em}
+#ending-who{display:block;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;color:var(--teal);margin-bottom:14px;min-height:1.2em}
 #ending-card[data-who="INES"] #ending-who{color:var(--bronze)}
 #ending-text{margin:0;font:400 clamp(20px,2.5vw,31px)/1.5 var(--serif);letter-spacing:.03em;color:var(--paper)}
 #ending-card[data-who="narrator"] #ending-text{font-style:italic;color:#d8d2c0}
 #ending-card.typing #ending-text::after{content:"\258C";margin-left:3px;color:var(--teal);animation:endingcaret .8s steps(2) infinite}
 @keyframes endingcaret{50%{opacity:0}}
-#ending-hint{position:absolute;z-index:2;right:22px;bottom:14px;font:11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:#7f9490;text-transform:uppercase;pointer-events:none}
+#ending-hint{position:absolute;z-index:2;right:22px;bottom:14px;font:11px ui-monospace,Consolas,monospace;color:#7f9490;text-transform:uppercase;pointer-events:none}
 #ending-tally{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw;cursor:default;animation:endingin 1.2s ease both}
 #ending-tally.hidden{display:none}
-#ending-tally h2{border:0;text-align:center;font-size:clamp(20px,2.4vw,30px);letter-spacing:.38em;margin:0 0 4px}
-#ending-tally .sub{text-align:center;letter-spacing:.12em;margin-bottom:18px}
+#ending-tally h2{border:0;text-align:center;font-size:clamp(20px,2.4vw,30px);margin:0 0 4px}
+#ending-tally .sub{text-align:center;margin-bottom:18px}
 #tally-eps{display:grid;gap:7px;width:min(780px,92vw)}
 #tally-eps .ep{display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(60px,auto);align-items:center;gap:14px;border-bottom:1px solid #1d272b;padding:6px 2px}
-#tally-eps .ep b{font:400 15px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--bronze)}
+#tally-eps .ep b{font:400 15px var(--serif);text-transform:uppercase;color:var(--bronze)}
 #tally-eps .discs{display:flex;gap:7px}
 #tally-eps .disc{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:50%;font:400 15px/1 var(--serif);color:#3a4a4e}
 #tally-eps .disc.r-S{color:#ffd45a}#tally-eps .disc.r-A{color:var(--teal)}#tally-eps .disc.r-B{color:var(--paper)}#tally-eps .disc.r-C{color:#9fb4b0}
-#tally-eps .sec{font:11px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:#8fa4a0;text-align:right;text-transform:uppercase}#tally-eps .sec.found{color:var(--teal)}
+#tally-eps .sec{font:11px ui-monospace,Consolas,monospace;color:#8fa4a0;text-align:right;text-transform:uppercase}#tally-eps .sec.found{color:var(--teal)}
 #tally-totals{width:min(780px,92vw);margin-top:16px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
-#tally-note{color:#7f9490;font-size:11px;letter-spacing:.08em;margin:6px 0 0;width:min(780px,92vw)}
-#tally-story{width:min(780px,92vw);margin:14px 0 0;border-left:3px solid var(--teal);padding-left:12px}#tally-story:empty{display:none}#tally-story small{display:block;letter-spacing:.3em;font-size:10px;color:var(--teal);margin-bottom:4px}#tally-story p{margin:3px 0;font:15px/1.4 var(--serif);color:#e4dfcd}
-#tally-next{margin:22px 0 6px;text-align:center}#tally-next small{display:block;letter-spacing:.5em;font-size:11px;text-transform:uppercase;color:var(--teal)}
-#tally-next strong{display:block;font:400 clamp(22px,2.8vw,34px) var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--paper);margin:6px 0 2px}#tally-next em{color:#c4d0cc;font:italic 15px var(--serif)}
-#ending-tally button{width:auto;min-width:260px;text-align:center;border:1px solid var(--brass);margin-top:10px}
+#tally-note{color:#7f9490;font-size:11px;margin:6px 0 0;width:min(780px,92vw)}
+#tally-story{width:min(780px,92vw);margin:14px 0 0}#tally-story:empty{display:none}#tally-story small{display:block;font-size:10px;color:var(--teal);margin-bottom:4px}#tally-story p{margin:3px 0;font:15px/1.4 var(--serif);color:#e4dfcd}
+#tally-next{margin:22px 0 6px;text-align:center}#tally-next small{display:block;font-size:11px;text-transform:uppercase;color:var(--teal)}
+#tally-next strong{display:block;font:400 clamp(22px,2.8vw,34px) var(--serif);text-transform:uppercase;color:var(--paper);margin:6px 0 2px}#tally-next em{color:#c4d0cc;font:italic 15px var(--serif)}
 @media (max-width:700px){#tally-totals{grid-template-columns:1fr}#tally-eps .ep{grid-template-columns:1fr auto}#tally-eps .sec{display:none}}
 /* ---- the Record players want the lore): every message received, replayed by map, in the order of the campaign. */
 #screen-record .panel{width:min(780px,94vw);height:min(88vh,860px);display:flex;flex-direction:column;overflow:hidden}
-#record-sub{color:#8fa4a0;font-size:0.86em;letter-spacing:.08em;margin:-6px 0 12px}
+#record-sub{color:#8fa4a0;font-size:0.86em;margin:-6px 0 12px}
 #record-list{flex:1;overflow-y:auto;padding-right:10px;margin-bottom:8px}
-#record-list h3{margin:22px 0 6px;font:400 15px var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--bronze);border-bottom:1px solid #26333a;padding-bottom:4px}
-#record-list h3 small{color:#7f9490;letter-spacing:.2em;font-size:0.71em;margin-left:10px}
+#record-list h3{margin:22px 0 6px;font:400 15px var(--serif);text-transform:uppercase;color:var(--bronze);border-bottom:1px solid #26333a;padding-bottom:4px}
+#record-list h3 small{color:#7f9490;font-size:0.71em;margin-left:10px}
 #record-list h3:first-child{margin-top:4px}
 .rec{margin:10px 0;padding-left:12px;border-left:2px solid #2b3a3f}
-.rec b{display:block;font-weight:400;font-size:0.71em;letter-spacing:.26em;color:var(--teal);text-transform:uppercase}
+.rec b{display:block;font-weight:400;font-size:0.71em;color:var(--teal);text-transform:uppercase}
 .rec p{margin:2px 0 0;font:16px/1.45 var(--serif);color:#e4dfcd}
 .rec.doc{border-left-color:var(--bronze)}.rec.doc b{color:var(--bronze)}.rec.doc p{font-style:italic;color:#d6cfba}
 #record-list h3.cur{color:var(--teal)}
@@ -288,11 +232,11 @@ button.buy:disabled{opacity:.4;cursor:default;border-color:var(--slate);color:va
 #screen-stats .panel{width:min(880px,94vw);height:min(90vh,920px);display:flex;flex-direction:column;overflow:hidden}
 #stats-bar{display:flex;gap:8px;margin:-4px 0 10px}#stats-bar button{width:auto;flex:none;margin:0;padding:6px 14px}#stats-bar button.on{background:var(--brass);color:#07080c}
 #stats-body{flex:1;overflow-y:auto;padding-right:10px;min-height:0}
-.st-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0 0 14px}.st-tiles div{border:1px solid #2b3a3f;background:#10161a;padding:8px 10px}.st-tiles b{display:block;font:400 24px/1.1 var(--serif);color:var(--paper);font-variant-numeric:tabular-nums}.st-tiles small{color:#8fa4a0;font-size:0.79em;letter-spacing:.08em}
+.st-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0 0 14px}.st-tiles div{border:1px solid #2b3a3f;background:#10161a;padding:8px 10px}.st-tiles b{display:block;font:400 24px/1.1 var(--serif);color:var(--paper);font-variant-numeric:tabular-nums}.st-tiles small{color:#8fa4a0;font-size:0.79em;}
 .st-story{border-left:3px solid var(--teal);padding:2px 0 2px 12px;margin:0 0 8px}.st-story p{margin:4px 0;font:16px/1.45 var(--serif);color:#e4dfcd}
-.st-sec h3{margin:20px 0 6px;font:400 15px var(--serif);letter-spacing:.3em;text-transform:uppercase;color:var(--bronze);border-bottom:1px solid #26333a;padding-bottom:4px}.st-sec h4{margin:12px 0 4px;font-weight:400;font-size:0.79em;letter-spacing:.2em;text-transform:uppercase;color:var(--teal)}
+.st-sec h3{margin:20px 0 6px;font:400 15px var(--serif);text-transform:uppercase;color:var(--bronze);border-bottom:1px solid #26333a;padding-bottom:4px}.st-sec h4{margin:12px 0 4px;font-weight:400;font-size:0.79em;text-transform:uppercase;color:var(--teal)}
 .st-help{color:#8fa4a0;font-size:0.86em;line-height:1.45;margin:0 0 6px}.st-none{color:#8fa4a0;font:italic 15px var(--serif);margin:8px 0}
-.st-wrap{overflow-x:auto}table.st{border-collapse:collapse;width:100%;font-size:0.93em;color:#c4d4d0}table.st th{text-align:left;font-weight:400;color:#7f9490;font-size:0.79em;letter-spacing:.1em;border-bottom:1px solid #26333a;padding:4px 8px 4px 0}table.st td{border-bottom:1px solid #1d272b;padding:4px 8px 4px 0}table.st .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-wrap{overflow-x:auto}table.st{border-collapse:collapse;width:100%;font-size:0.93em;color:#c4d4d0}table.st th{text-align:left;font-weight:400;color:#7f9490;font-size:0.79em;border-bottom:1px solid #26333a;padding:4px 8px 4px 0}table.st td{border-bottom:1px solid #1d272b;padding:4px 8px 4px 0}table.st .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #stats-status{font-size:0.86em;margin:8px 0 0}#screen-stats .row button{margin:6px 0 0}#screen-stats #btn-stats-close{margin-top:6px}
 .st-maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:6px 0 4px}.st-maps figure{margin:0}.st-map{display:block;width:100%;aspect-ratio:1;background:#0b0d12;border:1px solid #26333a}.st-maps figcaption{font-size:.79em;color:#8fa4a0;margin-top:3px}          /* the death maps */
 
@@ -302,13 +246,13 @@ button.buy:disabled{opacity:.4;cursor:default;border-color:var(--slate);color:va
 #cine-top,#cine-bottom{position:absolute;left:0;right:0;height:10.5vh;background:#000}
 #cine-top{top:0}#cine-bottom{bottom:0}
 #cine-sub{position:absolute;left:0;right:0;bottom:14vh;margin:0 auto;width:min(860px,88vw);text-align:center;text-shadow:2px 2px 0 #000,0 0 18px #000;font-size:clamp(18px,2.3vw,30px);line-height:1.35;min-height:2.7em}
-#cine-who{display:block;font:12px ui-monospace,Consolas,monospace;letter-spacing:.42em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;min-height:1.2em}
+#cine-who{display:block;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;color:var(--teal);margin-bottom:8px;min-height:1.2em}
 #cine-sub[data-who="INES"] #cine-who{color:var(--bronze)}
 #photo-help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:92vw;padding:6px 14px;background:rgba(12,10,18,.72);color:#e9dfc8;font-size:13px;text-align:center;pointer-events:none;z-index:6}
 #photo-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5;transition:opacity .35s}
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2}
 #cine-fade{position:absolute;inset:0;background:#000;opacity:0}
-#cine-hint{position:absolute;right:2vw;bottom:3vh;font:12px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.5}
+#cine-hint{position:absolute;right:2vw;bottom:3vh;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;opacity:.5}
 body.in-cine #dim,body.in-cine #hud,body.in-cine #toasts,body.in-cine #minimap,body.in-cine #pickup-card,body.in-cine #cross,body.in-cine #hitmark,body.in-cine #comms,body.in-cine #cross-note,body.in-cine #objective,body.in-cine #captions,body.in-cine #tips,body.in-cine #controls-card,body.in-cine #boss,body.in-cine #hint,body.in-cine #use-hint,body.in-cine #charge,body.in-cine #touch-ui{display:none!important}          /* round 1: a scene owns the picture; the objective box used to show its bronze edge and last line under the letterbox (the retaken C2M24 frame) */
 /* text size, captions, the first-run line, key letters */
 /* (design/ART_ASSESSMENT.md item 9): the reading screens (the Journal's pages, Your stats, the Record) take their text size from the window's height (their sizes are in em of this), and the player's text size on top */
@@ -325,24 +269,21 @@ body[data-minimap=off]{--cap-r:calc(min(380px,44%) + 28px)}
 #boss:not(.hidden)~#captions{top:76px}
 #captions div{padding:2px 12px;font-size:calc(clamp(14px,1.6vh,18px) * var(--cap-k,1));color:#e8efed;text-align:center;text-shadow:1px 1px 0 #000,0 0 5px #000}#captions div.danger{color:#ffd9a0}
 body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}body.cap-plate #captions div.danger{border-color:#e8a23a}
-#survey{margin-top:12px;text-align:left}#survey h3{margin:0 0 6px}#survey .q{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;font-size:13px;color:#c4d4d0}#survey .q span{flex:1}#survey .q button{padding:2px 9px;font-size:12px;margin:0 0 0 4px}#survey .q button.on{background:var(--brass);color:#07080c}#survey-note{width:100%;margin-top:6px;box-sizing:border-box;background:#0d0f14;color:#c4d4d0;border:1px solid var(--slate);padding:5px 8px;font:inherit;font-size:12px}#testers-box{max-width:430px;margin-top:8px;font-size:12px;color:#9fb4b0}#testers-box p{margin:6px 0}
-#screen-credits{background:#05060a;overflow:hidden;cursor:pointer}#credits-roll{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;will-change:transform}#credits-roll div{overflow:hidden;white-space:nowrap}#credits-roll .c-title{font-size:48px;letter-spacing:.24em;color:var(--brass);font-weight:700}#credits-roll .c-role{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}#credits-roll .c-name{font-size:19px;color:#e6efec}#credits-roll .c-text{font-size:15px;color:#c4d4d0}#credits-roll .c-small{font-size:13px;color:#8fa6a2;white-space:normal}#credits-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#5c716d}
+#survey{margin-top:12px;text-align:left}#survey h3{margin:0 0 6px}#survey .q{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;font-size:13px;color:#c4d4d0}#survey .q span{flex:1}#survey .q button{padding:2px 9px;font-size:12px;margin:0 0 0 4px}#survey .q button.on{background:var(--brass);color:#07080c}#survey-note{width:100%;margin-top:6px;box-sizing:border-box;background:#0d0f14;color:#c4d4d0;border:1px solid var(--slate);padding:5px 8px;font:inherit;font-size:12px}
+#screen-credits{background:#05060a;overflow:hidden;cursor:pointer}#credits-roll{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;will-change:transform}#credits-roll div{overflow:hidden;white-space:nowrap}#credits-roll .c-title{font-size:48px;color:var(--brass);font-weight:700}#credits-roll .c-role{font-size:13px;text-transform:uppercase;color:var(--brass)}#credits-roll .c-name{font-size:19px;color:#e6efec}#credits-roll .c-text{font-size:15px;color:#c4d4d0}#credits-roll .c-small{font-size:13px;color:#8fa6a2;white-space:normal}#credits-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#5c716d}
 #saved-line{margin:0 0 14px;line-height:1.45}
 /* PHONES AND TABLETS (design/MOBILE_PLAN.md). Generic on purpose: any new full-screen panel (a consent or terms screen, say) that uses .screen/.panel picks all of this up. */
 :root{--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
 html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-action:manipulation;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-#btn-fullscreen{margin-top:8px}
 #a2hs-hint{max-width:430px;margin:10px 0;padding:10px 14px;border:1px solid var(--bronze);background:#0009;line-height:1.45;font-size:13px}#a2hs-hint button{width:auto;padding:3px 12px;margin:8px 0 0;font-size:.88em}
 #touch-ui{position:fixed;inset:0;z-index:3;pointer-events:none;touch-action:none}
 #touch-ui.on{pointer-events:auto}
 /* the game picture never zooms or pans under a finger (Chrome's "force enable zoom" ignores user-scalable=no; touch-action still holds) */
 #c,#touch-ui,#hud,#minimap{touch-action:none}
 /* a phone held sideways is ~350 px tall: the title column scrolls instead of running off the bottom edge (2026-12-06, the owner's S24) */
-@media (pointer:coarse),(max-height:520px){#screen-title{align-items:flex-start}#screen-title .panel{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-self:stretch;padding:10px 0 calc(16px + var(--sa-b))}}
 /* desktop-only text is hidden while the touch controls are up: the key legend and the pointer-lock line */
 body.touch-ui #controls-card,body.touch-ui #hint{display:none!important}
-@media (pointer:coarse) and (hover:none){#screen-title .legend{display:none}}
 /* the consent screen on a phone held sideways: the three answers in one tight row, so the terms above get most of the height */
 body.touch-ui #minimap{width:clamp(80px,26vh,140px);top:calc(52px + var(--sa-t))}
 #touch-ui .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d0aa;background:#0d0f14;color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 clamp(9px,1.7vh,14px)/1 var(--ui);letter-spacing:.08em;text-shadow:1px 1px 0 #000;transform:translate(-50%,-50%);opacity:var(--tk-op,.6);pointer-events:none}
@@ -360,10 +301,11 @@ body.touch-ui #hud .stat small{font-size:clamp(8px,2vh,11px)}
 body.touch-ui #hud #hud-weapons,body.touch-ui #hud .side{display:none}
 body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 @media (pointer:coarse){button,.set-tab-btn,select,input[type=checkbox]{min-height:44px}input[type=checkbox]{min-width:44px}input[type=range]{min-height:32px}.panel label{padding:4px 0}}
-@media (max-height:520px){.panel{padding-top:10px;padding-bottom:10px}h1,h2{margin-top:2px;margin-bottom:4px}.screen .sub{margin-bottom:8px}#screen-title h1{font-size:clamp(34px,11vh,70px)}#screen-title .sub{margin:6px 0 12px}#screen-title #difficulty-note{min-height:0}#screen-title .legend{margin-top:10px}}
-@media (max-width:760px){.panel{max-width:96vw}#screen-title{padding-left:calc(4vw + var(--sa-l));padding-right:calc(4vw + var(--sa-r))}.set-tabs{gap:3px}.set-tab-btn{padding:6px 6px;font-size:.84em}}
+@media (max-height:520px){.panel{padding-top:10px;padding-bottom:10px}h1,h2{margin-top:2px;margin-bottom:4px}.screen .sub{margin-bottom:8px}}
+@media (max-width:760px){.panel{max-width:96vw}}
 .screen{padding-left:var(--sa-l);padding-right:var(--sa-r);padding-top:var(--sa-t);padding-bottom:var(--sa-b)}
-</style></head>
+</style>
+<link rel="stylesheet" href="/src/game/menus.css"></head>
 <body data-screen="">
 <noscript><main style="padding:40px;max-width:720px"><h1>HUSHFALL</h1><p>HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.</p><p>Alien invaders graft captured people into a silent zombie army; fight through two campaigns to end it. Keyboard and mouse or a gamepad. HUSHFALL needs JavaScript and WebGL to run.</p><p><a href="https://github.com/sumosizedginger/Hushfall" style="color:#3fffe0">Source code and screenshots on GitHub</a></p></main></noscript>
 <canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="charge"><i></i></div>
@@ -377,7 +319,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 <div id="touch-ui"></div>
 <div id="hud" class="hidden">
   <div class="stat"><b id="hud-hp">100</b><small>HEALTH</small></div>
-  <div class="stat"><b id="hud-armor">0</b><small>ARMOR</small></div>
+  <div class="stat"><b id="hud-armor">0</b><small>ARMOUR</small></div>
   <div class="stat"><b id="hud-ammo">8</b><small id="hud-ammo-label">FLARES</small></div>
   <div class="stat load hidden" id="hud-load"><b id="hud-load-n">0</b><small id="hud-load-label">LOAD</small></div>
   <div class="stat hidden" id="hud-lamp"><b id="hud-oil">0</b><small id="hud-oil-label">OIL</small></div>
@@ -410,125 +352,43 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
   </div>
 </div>
 <div id="screen-title" class="screen hidden">
-  <img id="title-art" alt=""><div class="rings"></div>
+  <img id="title-art" alt="">
   <div class="panel">
-    <h1>HUSHFALL</h1><div class="sub">Port Marrow · the first night</div>
-    <button id="btn-continue">Continue</button>
-    <div class="row"><button id="btn-easy">Easy</button><button id="btn-normal">Normal</button><button id="btn-hard">Hard</button></div>
-    <div id="difficulty-note" class="sub" aria-live="polite"></div>
-    <p id="small-print"><span id="small-print-text"></span> <button id="btn-terms">Terms</button></p>
-    <button id="btn-record-title">The Record</button>
-    <button id="btn-stats-title">Your stats</button>
-    <div id="training-offer" class="hidden"><p>New here? The training yard is ten rooms and about ten minutes: moving, the sights, the guard, the lamp, loads and the wheel, each by doing it. You cannot die in it, and you can leave whenever you like.</p><div class="row"><button id="btn-offer-train">Training yard first</button><button id="btn-offer-skip">Straight in</button></div></div>
-    <button id="btn-again">Again, on Hard, with the guns you finished with</button>
-    <button id="btn-maps">Levels</button>
-    <button id="btn-training">Training yard</button>
-    <button id="btn-fullscreen" class="hidden">Play fullscreen</button>
-    <div id="a2hs-hint" class="hidden"><span id="a2hs-text"></span><br><button id="btn-a2hs-ok">Got it</button></div>
-    <button id="btn-credits-title">Credits</button>
-    <nav class="links" aria-label="Links"></nav>
-    <details id="testers-box"><summary>For testers</summary><p>This is a release candidate, and nobody outside its maker has played it end to end: the numbers are first guesses and you are the first real test of them. Play a few maps on a difficulty you are comfortable with; why you stopped is the most useful thing you can tell us.</p><p>Settings has an opt-in <b>play log</b> kept on this device only (which maps, how each ended, how long, damage taken, how smoothly it ran, and five optional answers after each map). Nothing is sent: when you are done press <b>Export play log</b> and send the file to whoever gave you this link. A crash shows a Copy button: paste what it copies.</p></details>
-    <details id="credits-box"><summary>Credits and licences</summary><div class="credits"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesized, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
-
-Copyright © 2010-2026 three.js authors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.</pre><p>It keeps your stats with sql.js (SQLite, which is in the public domain, compiled for the browser):</p><pre>MIT license
-===========
-
-Copyright (c) 2017 sql.js authors (see AUTHORS)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></div></details>
-    <div class="legend" id="legend-title"></div>
+    <h1 aria-label="HUSHFALL">HUShFAlL</h1><div class="place">Port Marrow, the first night</div>
+    <div id="tm-main" class="signs">
+      <button id="btn-continue"><span class="hand">Continue</span><small id="continue-where"></small></button>
+      <button id="btn-play" class="hand">New game</button>
+      <button id="btn-maps" class="hand">Levels</button>
+      <button id="btn-settings-title" class="hand">Settings</button>
+      <button id="btn-extras" class="hand">Extras</button>
+    </div>
+    <div id="tm-play" class="signs hidden">
+      <button id="btn-easy" class="hand">Easy</button><button id="btn-normal" class="hand">Normal</button><button id="btn-hard" class="hand">Hard</button>
+      <button class="back">Back</button>
+      <div id="difficulty-note" aria-live="polite"></div>
+    </div>
+    <div id="training-offer" class="signs hidden"><p>New here? The training yard is ten rooms and about ten minutes: moving, the sights, the guard, the lamp, loads and the wheel, each by doing it. You cannot die in it, and you can leave whenever you like.</p><button id="btn-offer-train">Training yard first</button><button id="btn-offer-skip">Straight in</button><button class="back">Back</button></div>
     <div class="note" id="title-note"></div>
-    <div id="dev-levels" class="hidden" style="margin-top:12px;font-size:12px;opacity:.85">DEV level picker (not in the shipped game): <select id="dev-map"></select> <select id="dev-diff"><option>easy</option><option selected>normal</option><option>hard</option></select> salvage <input id="dev-salvage" type="number" min="0" max="999" value="0" style="width:56px"> <button id="dev-go" style="width:auto;min-width:72px">Play</button></div>
+    <p id="small-print"><span id="small-print-text"></span> <button id="btn-terms">Terms</button></p>
+    <div id="tm-extras" class="signs hidden">
+      <button id="btn-training">Training yard</button>
+      <button id="btn-again">Again, on Hard<small>From the first level, with the guns you finished with</small></button>
+      <button id="btn-record-title">The Record<small>Every message and document you have found</small></button>
+      <button id="btn-stats-title">Your stats</button>
+      <button id="btn-credits-title">Credits</button>
+      <button id="btn-licences-title">Licences</button>
+      <button id="btn-fullscreen" class="hidden">Play fullscreen</button>
+      <button class="back">Back</button>
+    </div>
+    <div id="a2hs-hint" class="hidden"><span id="a2hs-text"></span><br><button id="btn-a2hs-ok">Got it</button></div>
+    <nav class="links" aria-label="Links"></nav>
+    <div id="dev-levels" class="hidden" style="margin-top:12px;font-size:13px;opacity:.85">DEV level picker (not in the shipped game): <select id="dev-map"></select> <select id="dev-diff"><option>easy</option><option selected>normal</option><option>hard</option></select> salvage <input id="dev-salvage" type="number" min="0" max="999" value="0" style="width:56px"> <button id="dev-go" style="width:auto;min-width:72px;font-size:16px">Play</button></div>
   </div>
 </div>
-
-<div id="screen-pause" class="screen hidden">
+<div id="screen-settings" class="screen hidden">
   <div class="panel">
-    <h2>PAUSED</h2>
-    <div id="pause-where"></div>
-    <button id="btn-resume">Resume</button>
-    <button id="btn-pause-journal">Journal: map, objectives, log, items, creatures</button>
-    <div class="row"><button id="btn-save">Quick save</button><button id="btn-load">Quick load</button></div>
-    <button id="btn-photo">Photo mode</button>
-    <button id="btn-record">The Record</button>
-    <button id="btn-stats">Your stats</button>
-    <details id="credits-box-pause"><summary>Credits and licences</summary><div class="credits"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesized, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
-
-Copyright © 2010-2026 three.js authors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.</pre><p>It keeps your stats with sql.js (SQLite, which is in the public domain, compiled for the browser):</p><pre>MIT license
-===========
-
-Copyright (c) 2017 sql.js authors (see AUTHORS)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></div></details>
-    <details id="settings-box"><summary>Settings</summary>
+    <h2>Settings</h2>
+    <div id="settings-box">
     <div class="set-tabs"><button class="set-tab-btn on" data-tab="controls">Controls</button><button class="set-tab-btn" data-tab="mouse">Mouse and pad</button><button class="set-tab-btn" data-tab="video">Video</button><button class="set-tab-btn" data-tab="audio">Audio</button><button class="set-tab-btn" data-tab="access">Accessibility</button><button class="set-tab-btn" data-tab="gameplay">Gameplay</button></div>
     <div class="set-tab on" data-tab="controls">
       <label>Aim: toggle instead of hold <input id="set-aimtoggle" type="checkbox"></label>
@@ -606,7 +466,70 @@ SOFTWARE.</pre></div></details>
       <label>Keep a checkpoint at a gate, a key or a silenced bell (death goes back to it) <input id="set-checkpoints" type="checkbox"></label>
       <button class="set-defaults" data-tab="gameplay">Defaults for Gameplay</button>
     </div>
-    </details>
+    </div>
+    <button id="btn-settings-back" class="back">Back</button>
+  </div>
+</div>
+<div id="screen-licences" class="screen hidden">
+  <div class="panel">
+    <h2>Licences</h2>
+    <div id="credits-box" style="display:contents"><div class="credits" tabindex="0"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesized, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre><p>It keeps your stats with sql.js (SQLite, which is in the public domain, compiled for the browser):</p><pre>MIT license
+===========
+
+Copyright (c) 2017 sql.js authors (see AUTHORS)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></div></div>
+    <button id="btn-licences-back" class="back">Back</button>
+  </div>
+</div>
+<div id="screen-pause" class="screen hidden">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <div id="pause-where"></div>
+    <button id="btn-resume">Resume</button>
+    <button id="btn-pause-journal">Journal: map, objectives, log, items, creatures</button>
+    <div class="row"><button id="btn-save">Quick save</button><button id="btn-load">Quick load</button></div>
+    <button id="btn-photo">Photo mode</button>
+    <button id="btn-record">The Record</button>
+    <button id="btn-stats">Your stats</button>
+    <button id="btn-licences">Licences</button>
+    <button id="btn-settings">Settings</button>
     <div class="legend" id="legend-pause"></div>
     
     
@@ -643,7 +566,18 @@ SOFTWARE.</pre></div></details>
 </div>
 
 <div id="screen-complete" class="screen hidden">
-  <div class="panel"><h2 id="complete-title"></h2><div id="rank-line"></div><div id="complete-soon" class="hidden"></div><div id="stat-rows" class="rows"></div><div id="complete-side"><div id="locker-box"><h3>THE LOCKER <small id="locker-salvage"></small></h3><div id="locker" class="rows"></div><div class="note" id="locker-note"></div></div><div class="sub" id="complete-outro" style="margin-top:12px"></div><div class="sub" id="complete-end"></div><div id="survey" class="hidden"><h3>FIVE QUICK QUESTIONS (optional)</h3><div id="survey-rows"></div><input id="survey-note" maxlength="200" placeholder="Anything else about this map? (optional)"></div><br><button id="btn-next">Back to title</button><button id="btn-savepoint">Save game</button></div></div>
+  <div class="panel">
+    <div class="form-head"><div><small>Port Marrow Harbour Board</small><strong>Warden's Return</strong></div><div class="form-no"><small>One for each watch kept</small><b>No. 213</b></div></div>
+    <div class="form-post"><div><small>Post</small><h2 id="complete-title"></h2></div><div><small>Difficulty</small><span id="complete-watch"></span></div><div><small>Tide-Warden</small><span>I. Calder</span></div></div>
+    <div id="complete-soon" class="hidden"></div>
+    <div id="stat-rows" class="rows"></div>
+    <div id="rank-line"></div>
+    <div id="complete-side"><div id="locker-box"><h3>The Locker <span id="locker-salvage"></span></h3><div id="locker"></div><div class="note" id="locker-note"></div></div></div>
+    <div id="complete-outro"></div>
+    <div id="complete-end"></div>
+    <div id="survey" class="hidden"><h3>Five quick questions, if you like</h3><div id="survey-rows"></div><input id="survey-note" maxlength="200" placeholder="Anything else about this map? (optional)"></div>
+    <div class="form-foot"><button id="btn-next">Back to title</button><button id="btn-savepoint">Save game</button></div>
+  </div>
 </div>
 
 <div id="screen-saved" class="screen hidden">

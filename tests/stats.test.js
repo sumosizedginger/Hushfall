@@ -418,7 +418,7 @@ test('THE PAGES show every table the recorder fills (weapons, hurt, deaths, kill
     rows = resultRows(page, 0.5);
   assert.equal(new Set(rows.map((r) => r[0])).size, rows.length, 'a row is there twice');
   const text = rows.map((r) => r.join(' ')).join(' | ');
-  for (const fact of ['4:58', '2:30', '5:00', '31 / 33', '84', 'Bellhand', card.gun.name, '4, 2 deaths', '7 of 13'])
+  for (const fact of ['4:58', '2:30', '5:00', '31 / 33', '84', 'Bellhand', card.gun.name, '4 (2 deaths)', '7 of 13'])
     assert.equal(text.split(fact).length - 1, 1, `${fact} once in: ${text}`);
   assert.ok(!/undefined|NaN|null/.test(rowsHtml(resultRows({ ...page, card: null, line: null }, 0.5))), 'the stats are off');
   assert.match(statsHtml(rundown(fresh(), null), [], { lifetime: true }), /Nothing recorded yet/);

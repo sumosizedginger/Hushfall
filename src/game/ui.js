@@ -31,6 +31,8 @@ export const UNREAD_SHOW_MS = 8000;
 import { describeNext, RANK, TRACKS, modRows, ammoCap } from '../engine/progress.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
 import { copy as obsCopy, smallPrint } from './observatory.js';
+import { letter } from './hand.js';
+import { stampHtml, STAMP_AT } from './stamp.js';
 import { ACTION_LABELS, SLOTS, prettyCode, legendText } from './bindings.js';
 import { PAD_ACTIONS, padGlyph } from './gamepad.js';
 import { ACTIONS } from '../engine/input.js';
@@ -76,18 +78,33 @@ export class UI {
     $('btn-hard').onclick = () => this.h.newGame('hard');
     {
       const note = $('difficulty-note');
-      const say = (k) => {
-        note.innerHTML = difficultyNote(k);
-      };
+      // every answer lies in the same place, one of them seen: the place is as tall as the longest, so nothing under it moves while a hand goes over the words
+      const KEYS = [null, 'easy', 'normal', 'hard'];
+      note.innerHTML = KEYS.map((k) => `<p>${difficultyNote(k)}</p>`).join('');
+      const say = (k) => [...(note.children ?? [])].forEach((p, i) => p.classList.toggle('on', KEYS[i] === k));
       say(null); // what a difficulty changes, in the game's own numbers
       for (const k of ['easy', 'normal', 'hard']) {
-        const b = $('btn-' + k);
-        b.onmouseenter = () => say(k);
-        b.onfocus = () => say(k);
+        const b = $('btn-' + k),
+          on = () => (say(k), this.h.bellSway?.()); // (and the bell in the harbour behind it moves on its beam)
+        b.onmouseenter = on;
+        b.onfocus = on;
         b.onmouseleave = () => say(null);
         b.onblur = () => say(null);
       }
     }
+    for (const el of document.querySelectorAll('.hand')) letter(el, el.textContent);
+    this.menu = 'main';
+    $('btn-play').onclick = () => this.titleMenu('play');
+    $('btn-extras').onclick = () => this.titleMenu('extras');
+    for (const b of document.querySelectorAll('#screen-title .back')) b.onclick = () => this.titleMenu('main');
+    for (const [id, name] of [
+      ['btn-settings-title', 'settings'],
+      ['btn-settings', 'settings'],
+      ['btn-licences-title', 'licences'],
+      ['btn-licences', 'licences'],
+    ])
+      $(id).onclick = () => this.h.openPage(name);
+    for (const name of ['settings', 'licences']) $(`btn-${name}-back`).onclick = () => this.h.closePage();
     $('btn-continue').onclick = () => this.h.continueGame();
     $('btn-crash-title').onclick = () => this.h.crashToTitle();
     $('btn-crash-copy').onclick = () => this.copyCrash();
@@ -155,11 +172,9 @@ export class UI {
       };
     for (const b of document.querySelectorAll('.set-defaults')) b.onclick = () => this.h.resetTab(b.dataset.tab);
     $('btn-offer-train').onclick = () => {
-      $('training-offer').classList.add('hidden');
       this.h.training(this._offerFor);
     };
     $('btn-offer-skip').onclick = () => {
-      $('training-offer').classList.add('hidden');
       this.h.newGame(this._offerFor, { skipOffer: true });
     };
     $('set-hints').onchange = (e) => this.h.setSetting('hints', e.target.checked);
@@ -483,7 +498,7 @@ export class UI {
   /** the controls reminder under the title and the pause menu: the keyboard line, and the pad's line (in its own glyphs) while a pad is connected */
   legends(pad = this.padLegendText ?? '') {
     this.padLegendText = pad;
-    $('legend-title').textContent = $('legend-pause').textContent = pad ? this.kbLegend + '\n' + pad : this.kbLegend;
+    $('legend-pause').textContent = pad ? this.kbLegend + '\n' + pad : this.kbLegend;
   }
   /** the controller's button list: one row per action, the pad's glyph on a button; `capturing` = the action waiting for a press */
   syncPadBindings(b, capturing = null, family = 'xbox', note = '') {
@@ -519,6 +534,7 @@ export class UI {
     this.screen = name;
     document.body.dataset.screen = name || '';
     this.shownAt = performance.now();
+    if (!name || name === 'loading' || name === 'ending') this.menu = 'main'; // (whoever comes back to the title starts at its first list)
     if (!name) return;
     $('screen-' + name).classList.remove('hidden');
     if (name === 'terms') $('btn-terms-back').focus();
@@ -529,8 +545,9 @@ export class UI {
     if (name === 'title') {
       $('btn-continue').style.display = data.canContinue ? '' : 'none';
       const soon = data.canContinue ? this.h.continueSoon?.() : null;
-      $('btn-continue').textContent = soon || (data.canContinue && this.h.continueLabel?.()) || 'Continue';
+      $('continue-where').textContent = soon || (data.canContinue && this.h.continueLabel?.()?.replace(/^Continue(: )?/, '')) || '';
       $('btn-continue').disabled = !!soon;
+      this.titleMenu(this.menu, false);
       $('title-note').textContent = data.note || '';
       $('btn-again').style.display = this.h.canAgain?.() ? '' : 'none';
     }
@@ -547,13 +564,16 @@ export class UI {
       if ('deathLine' in data) $('dead-stats').textContent = data.deathLine ?? '';
     }
     if (name === 'complete') {
+      this.strike(data);
       this.survey(!!data.survey, data.survey?.answers, data.survey?.note);
       $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
-        `<span class="rank r-${data.rank}">${data.rank}</span><span>score ${data.score.toFixed(2)} · ${data.gain > 0 ? '+' + data.gain + ' salvage' : 'no new salvage'}${data.record && data.record.rank !== data.rank ? ' · best ' + data.record.rank : ''}${data.advice ? '<div>' + escHtml(data.advice) + '</div>' : ''}</span>` +
+        stampHtml(data.rank) +
+        `<span class="said"><b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
       this.locker(data.progress, data.lockerNote ?? '', data.mods ?? []);
-      $('complete-title').textContent = data.mapName + ' cleared';
+      letter($('complete-title'), data.mapName + ', cleared');
+      $('complete-watch').textContent = DIFFS[data.difficulty]?.name ?? '';
       $('complete-outro').textContent = data.outro || '';
       $('complete-end').textContent = data.campaignEnd && !data.hasNext ? 'That is the end of the game.' : '';
       $('complete-soon').classList.toggle('hidden', !data.soon);
@@ -567,6 +587,14 @@ export class UI {
     if (name === 'journal') this.journalOpen(data);
     if (name === 'credits') this.creditsOpen();
     if (name === 'stats') this.statsOpen(data);
+  }
+  /** the desk stamps the form as it is handed in: once for each watch kept, not again when something is bought or a save is come back from */
+  strike(data) {
+    const first = this._stamped !== data.stats;
+    this._stamped = data.stats;
+    $('screen-complete').classList.toggle('struck', first);
+    if (!first) return;
+    STAMP_AT.slice(0, data.lean ? 2 : 1).forEach((s) => setTimeout(() => this.screen === 'complete' && this.h.sound?.('ui_stamp'), s * 1000));
   }
   /* * the save screen between levels: `result` is what savepoint.js found when it read the save back */
   savedOpen({ result, nextName }) {
@@ -735,18 +763,18 @@ export class UI {
    * shell's job (h.buyUpgrade).
    */
   locker(p, note = '', mods = []) {
-    $('locker-salvage').textContent = `salvage ${p.salvage}`;
+    $('locker-salvage').textContent = `${p.salvage} salvage`;
     $('locker').innerHTML =
       Object.keys(TRACKS)
         .map((t) => {
           const d = describeNext(p, t);
-          return `<div><b>${d.name} · tier ${d.tier}/${TRACKS[t].costs.length}</b><span>${d.cost == null ? 'maxed' : `${d.cost} salvage<button class="buy" data-track="${t}"${p.salvage < d.cost ? ' disabled' : ''}>Buy</button>`}</span><span class="what">${d.text}</span></div>`;
+          return `<div><b>${d.name} · tier ${d.tier}/${TRACKS[t].costs.length}</b><span class="cost">${d.cost == null ? 'maxed' : `${d.cost} salvage<button class="buy" data-track="${t}"${p.salvage < d.cost ? ' disabled' : ''}>Buy</button>`}</span><span class="what">${d.text}</span></div>`;
         })
         .join('') +
       modRows(p, mods)
         .map(
           (m) =>
-            `<div><b>${m.name} · tier ${m.tier}/2</b><span>${m.cost == null ? 'bought' : `${m.cost} salvage<button class="buy" data-mod="${m.id}"${p.salvage < m.cost ? ' disabled' : ''}>Buy</button>`}</span><span class="what">${m.text}</span></div>`,
+            `<div><b>${m.name} · tier ${m.tier}/2</b><span class="cost">${m.cost == null ? 'bought' : `${m.cost} salvage<button class="buy" data-mod="${m.id}"${p.salvage < m.cost ? ' disabled' : ''}>Buy</button>`}</span><span class="what">${m.text}</span></div>`,
         )
         .join(''); // tier two of every mod you own
     $('locker-note').textContent = note;
@@ -986,7 +1014,15 @@ export class UI {
   }
   offerTraining(difficulty) {
     this._offerFor = difficulty;
-    $('training-offer').classList.remove('hidden');
+    this.titleMenu('offer');
+  }
+  /** the title's list of words: 'main', 'play' (the difficulties), 'offer' (the training yard, once) or 'extras' */
+  titleMenu(which, focus = true) {
+    this.menu = which;
+    const lists = { main: 'tm-main', play: 'tm-play', offer: 'training-offer', extras: 'tm-extras' };
+    for (const [k, id] of Object.entries(lists)) $(id).classList.toggle('hidden', k !== which);
+    if (which !== 'main') $('title-note').textContent = '';
+    if (focus) [...($(lists[which]).querySelectorAll?.('button') ?? [])].find((b) => !b.disabled && b.offsetParent)?.focus?.();
   }
   tipFree() {
     return !(this._tipUntil > performance.now());

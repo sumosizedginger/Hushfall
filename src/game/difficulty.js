@@ -11,7 +11,7 @@ const LINE = {
 /** "25% more" / "33% less" of something, against Easy */
 export const against = (value, easy, more = 'more', less = 'less') => {
   const k = Math.round((value / easy - 1) * 100);
-  return k === 0 ? 'as much as' : `${Math.abs(k)}% ${k > 0 ? more : less} than`;
+  return k === 0 ? 'as much' : `${Math.abs(k)}% ${k > 0 ? more : less}`;
 };
 
 /** -> { key, name, line, facts: [string] } for 'easy' | 'normal' | 'hard' (null for anything else) */
@@ -23,9 +23,8 @@ export function difficultyCopy(key) {
     key === 'easy'
       ? ['Every creature stands where it was placed.', 'Ammunition is generous, and creatures give you time between attacks.']
       : [
-          `Creatures do ${against(d.enemyDamage, e.enemyDamage)} on Easy with each hit and take ${against(d.enemyHp, e.enemyHp)} on Easy to kill.`,
-          `They wait ${against(d.reaction, e.reaction, 'longer', 'less')} on Easy between attacks.`,
-          `Ammunition boxes hold ${against(d.ammoPickup, e.ammoPickup)} on Easy, and the dead leave them less often.`,
+          `Creatures hit ${against(d.enemyDamage, e.enemyDamage, 'harder', 'softer')} than on Easy, take ${against(d.enemyHp, e.enemyHp)} to kill and wait ${against(d.reaction, e.reaction, 'longer', 'less')} between attacks.`,
+          `Ammunition boxes hold ${against(d.ammoPickup, e.ammoPickup)} than on Easy.`,
           ...(key === 'hard' ? ['More creatures stand in most maps.'] : []),
         ];
   facts.push(`A box is certain after ${d.drop.pity} kills without one.`);

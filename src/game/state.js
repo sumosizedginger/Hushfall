@@ -80,6 +80,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     journalPins: undefined,
     objectives: [],
     recordFrom: undefined,
+    pageFrom: undefined, // 'title' | 'pause': where the settings or the licences were opened from, and go back to
     miniN: 0,
     miniModel: null,
     captions: new CaptionFeed(),

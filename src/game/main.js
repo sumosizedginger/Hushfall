@@ -40,6 +40,7 @@ import { RADIO_SOUND } from '../audio/events.js';
 import { PadDevice, snapshotOf, padGlyph, padLegend, assistScale, rumbleFor, applyPadRebind, defaultPadBindings } from './gamepad.js';
 import { Wheel, WHEEL_SLOTS, easeScale, timeScaleFor, wheelModel, wheelSvg } from './wheel.js';
 import { pickNext, navDir, NavRepeat } from './padmenu.js';
+import { TitleView } from './titleview.js';
 import { RangeMeter } from './rangemeter.js';
 import { ENDINGS, COLD_OPEN, endingFor, tally, startSequence, stepSequence, pressSequence, skipSequence, viewSequence } from './ending.js';
 import { recordAdd, recordAtAdd, foundAdd, attemptReset, recordView, recordCounts, recordScenes, isDocument } from './record.js';
@@ -105,6 +106,12 @@ const audio = new AudioEngine(settings);
 for (const evt of ['pointerdown', 'keydown']) addEventListener(evt, () => audio.unlock(), { capture: true });
 document.addEventListener('click', (e) => {
   if (e.target.closest?.('button')) audio.play('ui_click');
+});
+// one thing is chosen at a time: what the mouse points at takes the focus from what the keys or the pad had chosen
+document.addEventListener('mouseover', (e) => {
+  const b = e.target?.closest?.('.screen button'),
+    had = document.activeElement;
+  if (b && had !== b && had?.matches?.('.screen :is(button, summary, a)')) b.focus({ preventScroll: true });
 });
 
 /** a failure the player must be told about (instead of a title screen whose buttons do nothing) */
@@ -234,6 +241,7 @@ const ui = new UI({
       return;
     }
     g.progress = newProgress();
+    audio.play('title_' + d, { gain: 0.8 }); // the bell in the harbour answers, once
     const go = begin(
       () => startLevel({ difficulty: d, seed: 1 + Math.floor(Math.random() * 1e6) }),
       () => FIRST_MAP,
@@ -315,6 +323,10 @@ const ui = new UI({
     await observatory.share(yes);
     ui.syncSettings(settings);
   },
+  bellSway: () => g.mode === 'title' && g.spare && behind.sway(g.spare),
+  sound: (id) => audio.play(id),
+  openPage: (name) => openPage(name),
+  closePage: () => closePage(),
   openTerms: () => g.mode === 'title' && ui.show('terms'),
   closeTerms: () => ui.screen === 'terms' && ui.show('title', { canContinue: canContinue() }),
   continueGame: begin(
@@ -473,9 +485,11 @@ const ui = new UI({
         k === 'gore' ||
         k === 'palette' ||
         k === 'reduceFlashes') &&
-      g.view
-    )
-      g.view.setLook(settings);
+      (g.view ?? g.spare)
+    ) {
+      (g.view ?? g.spare).setLook(settings);
+      behind.redraw = true;
+    }
   },
 });
 g.input.setToggle('aim', settings.aimToggle);
@@ -785,6 +799,31 @@ function stepCredits(dt) {
   ui.creditsFrame(st.offset);
   if (st.done) closeCredits();
 }
+/** a page over the title or the pause menu (the settings, the licences): it goes back to where it was opened from */
+const PAGES = ['settings', 'licences'];
+function openPage(name) {
+  g.pageFrom = g.mode === 'paused' ? 'pause' : 'title';
+  ui.show(name);
+  document.querySelector(`#screen-${name} button`)?.focus?.();
+}
+function closePage() {
+  const was = ui.screen;
+  if (!PAGES.includes(was)) return;
+  if (g.capture) captureCode('Escape');
+  if (g.capturePad) cancelPadCapture('');
+  if (g.pageFrom === 'title') ui.show('title', { canContinue: canContinue() });
+  else ui.show('pause', { canLoad: hasQuick() });
+  document.getElementById(`btn-${was}${g.pageFrom === 'title' ? '-title' : ''}`)?.focus?.();
+}
+/** Esc, or B on a pad, in a menu that has something behind it. True when there was */
+function menuBack() {
+  if (PAGES.includes(ui.screen)) closePage();
+  else if (ui.screen === 'terms') ui.h.closeTerms();
+  else if (ui.screen === 'maps') ui.h.closeMaps();
+  else if (ui.screen === 'title' && ui.menu !== 'main') ui.titleMenu('main');
+  else return false;
+  return true;
+}
 function closeRecord() {
   if (ui.screen !== 'record') return;
   if (g.recordFrom === 'title') ui.show('title', { canContinue: canContinue() });
@@ -872,7 +911,10 @@ function applySave(save, slot) {
 const renderWidth = () => (settings.autoQuality !== false ? g.governor.width : settings.internalWidth);
 function resize() {
   if (g.view) g.view.setSize(innerWidth, innerHeight, renderWidth());
-  else renderer.setSize(innerWidth, innerHeight, false);
+  else if (g.spare && behind.live) {
+    g.spare.setSize(innerWidth, innerHeight, renderWidth());
+    behind.redraw = true;
+  } else renderer.setSize(innerWidth, innerHeight, false);
 }
 addEventListener('resize', () => {
   resize();
@@ -967,6 +1009,14 @@ function drawAhead() {
   renderer.setRenderTarget(null);
   renderer.clear();
 }
+/** the harbour behind the title (titleview.js): the level its buttons lead to, once it has been drawn, in place of the painting */
+const behind = new TitleView((live) => document.body.classList.toggle('harbour', live));
+function stepTitle(raw) {
+  if (g.mode !== 'title' || !g.spare?.drawn) return;
+  const { redraw } = behind;
+  behind.redraw = false;
+  behind.step(g.spare, raw, { aspect: innerWidth / innerHeight, still: !!settings.reducedMotion, redraw });
+}
 /** the whole view of the level the title's buttons lead to: made from the mesh above, and the card starts on its shaders while the player reads the menu */
 function warmUp(id = likelyMap()) {
   if (g.view || g.spare) return;
@@ -1044,6 +1094,8 @@ function startLevel({
   if (!noStats) statsBegin(!atStart); // (before the auto-save below, so the save carries the playthrough's number)
   const { spare } = g;
   g.spare = null;
+  spare?.setCinematic(null);
+  behind.reset();
   if (spare?.map === map) {
     g.view = spare;
     spare.take(g.world);
@@ -1431,6 +1483,7 @@ function quitToTitle() {
   document.exitPointerLock?.();
   renderer.setRenderTarget(null);
   renderer.clear();
+  behind.redraw = true;
   audio.newLevel();
   ui.show('title', { canContinue: canContinue() });
 }
@@ -1961,6 +2014,11 @@ addEventListener('keydown', (e) => {
     }
     return;
   } // the stats screen, like the Record
+  if (e.code === 'Escape' || (PAGES.includes(ui.screen) && (g.input.bindings.pause || []).includes(e.code) && !typing(e)))
+    if (menuBack()) return void e.preventDefault();
+  if (PAGES.includes(ui.screen) || ['title', 'maps', 'pause', 'dead', 'complete', 'saved'].includes(ui.screen))
+    if (ARROWS[e.code] && !typing(e)) return (e.preventDefault(), moveFocus(ARROWS[e.code])); // (at once: it only looks, it presses nothing)
+  if (PAGES.includes(ui.screen)) return;
   if (ui.screen === 'record') {
     if (e.code === 'Escape' || (g.mode === 'paused' && (g.input.bindings.pause || []).includes(e.code))) {
       e.preventDefault();
@@ -2132,6 +2190,28 @@ const menuItems = () => {
   const scr = document.querySelector('.screen:not(.hidden)');
   return scr ? [...scr.querySelectorAll('button, input, select, summary, a[href]')].filter((el) => !el.disabled && el.offsetParent !== null) : [];
 };
+const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+/** a box that wants the arrows and letters for itself */
+const typing = (e) => !!e.target?.closest?.('input, select, textarea');
+/** the focus goes to what lies that way (the arrow keys, the D-pad, the stick) */
+function moveFocus(d, items = menuItems()) {
+  if (!items.length) return;
+  const cur = items.indexOf(document.activeElement),
+    n =
+      cur < 0
+        ? 0
+        : pickNext(
+            items.map((e, i) => {
+              const r = e.getBoundingClientRect();
+              return { id: i, x: r.x, y: r.y, w: r.width, h: r.height };
+            }),
+            cur,
+            d,
+          );
+  if (n === cur) return;
+  items[n].focus({ focusVisible: true });
+  items[n].scrollIntoView?.({ block: 'nearest' });
+}
 /**
  * the pad in a menu: D-pad or left stick moves the focus, A / Cross confirms (fixed, so the menus always work whatever is rebound), B / Circle or the
  * pause button backs out of the pause menu
@@ -2185,6 +2265,7 @@ function padMenu(out, dt) {
   } // the bumpers turn the Journal's pages
   const d = navRepeat.update(navDir(g.pad.down, out.move), dt),
     items = menuItems();
+  if (out.pressed.includes('Pad1') && menuBack()) return;
   if (!items.length) return;
   const cur = items.indexOf(document.activeElement);
   if (cur < 0) {
@@ -2198,22 +2279,10 @@ function padMenu(out, dt) {
         v = Number(el.value) + (d === 'right' ? step : -step);
       el.value = Math.min(Number(el.max), Math.max(Number(el.min), v));
       el.dispatchEvent(new Event('input', { bubbles: true }));
-    } else {
-      const n = pickNext(
-        items.map((e, i) => {
-          const r = e.getBoundingClientRect();
-          return { id: i, x: r.x, y: r.y, w: r.width, h: r.height };
-        }),
-        cur,
-        d,
-      );
-      if (n !== cur) {
-        items[n].focus();
-        items[n].scrollIntoView?.({ block: 'nearest' });
-      }
-    }
+    } else moveFocus(d, items);
   }
   if (out.pressed.includes('Pad0')) items[cur].click();
+
   if (ui.screen === 'saved' && out.pressed.includes('Pad1')) closeSavePoint();
   if (g.mode === 'paused' && (out.pressed.includes('Pad1') || (settings.padBindings.pause || []).some((c) => out.pressed.includes(c)))) resume();
 }
@@ -2439,6 +2508,7 @@ function frameBody(now) {
   g.last = now;
   if (curtain(now)) return;
   lookAhead();
+  stepTitle(raw);
   // dt is clamped for the simulation's sake; the RECORDED frame time is not (a hitch must be visible in the stats)
   g.frameTimes.push(raw * 1000);
   if (g.frameTimes.length > 900) g.frameTimes.shift();

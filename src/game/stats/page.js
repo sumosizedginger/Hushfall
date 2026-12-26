@@ -2,7 +2,6 @@
 // out, every text escaped; ui.js puts it in the page.
 // Every table here is one query of report.js, and every thing the recorder writes appears on one of them (design/STATS_DATABASE.md "what the screen
 // shows"): so a player who starts a new game can check each number.
-import { DIFFICULTY } from '../../engine/defs.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const clockOf = (s) => {
@@ -231,6 +230,8 @@ export function statsHtml(m, story, { where = () => '', lifetime = false, mapOf 
  * the rows of the page after a level: ONE list, every fact in it once (the owner, F9, 2026-12-24: "Some of the information on the end screen is repeated").
  * `d` = main.js completeData; `d.card` = report.js runCard, or null while the stats are off; `gold` = the gold time's share of par
  */
+/** 'Your own blast' in the middle of a line is 'your own blast'; a creature's name is a name */
+const midSentence = (s) => (/^(Your|A|An|The) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 export function resultRows(d, gold) {
   const s = d.stats,
     t = s.total,
@@ -241,15 +242,14 @@ export function resultRows(d, gold) {
     ['Secrets', `${s.secrets} / ${t.secrets}`],
     ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),
     ['Time', `${clockOf(s.time)}${d.par ? `  (gold ${clockOf(d.par * gold)} · par ${clockOf(d.par)})` : ''}`],
-    ['Damage taken', took && c?.hurt ? `${took}, most of it: ${c.hurt.name}` : String(took)],
+    ['Damage taken', took && c?.hurt ? `${took}, mostly ${midSentence(c.hurt.name)}` : String(took)],
     ...(took && c?.lowest != null ? [['Lowest health', n(c.lowest)]] : []),
     ...(c?.gun ? [['Most used', `${c.gun.name}${c.gun.accuracy != null ? `, ${c.gun.accuracy}% on target` : ''}`]] : []),
     ['Supplies taken', (t.items ? `${s.items} of ${t.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
     ...(d.ride ? [['The ferry', `${d.ride.sent} sent back · ${d.ride.sky} shot out of the sky`]] : []),
     ...(d.line ? [['The line', `${d.line.n} cut loose`]] : []),
-    ...(c && c.attempts > 1 ? [['Attempts', `${c.attempts}${c.deaths ? `, ${c.deaths} ${c.deaths === 1 ? 'death' : 'deaths'}` : ''}`]] : []),
-    ['Difficulty', DIFFICULTY[d.difficulty].name],
-  ];
+    ...(c && c.attempts > 1 ? [['Attempts', `${c.attempts}${c.deaths ? ` (${c.deaths} ${c.deaths === 1 ? 'death' : 'deaths'})` : ''}`]] : []),
+  ]; // (the difficulty stands at the head of the form)
 }
 export const rowsHtml = (rows) => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
 export function deathLine(c) {

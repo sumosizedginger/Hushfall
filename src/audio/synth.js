@@ -120,6 +120,17 @@ function drive(ctx, out, k) {
   return w;
 }
 
+/** Marrow Quay's bell from over the water, once: a round strike and the hum after it, no edge. `k` = how high it speaks */
+function titleToll(c, out, t, o, k) {
+  tone(c, out, t, { f0: 116.5 * k, a: 0.008, d: 4.2, gain: 0.2, lp: 620 });
+  tone(c, out, t, { f0: 139 * k, a: 0.012, d: 3, gain: 0.1, lp: 620 });
+  tone(c, out, t, { f0: 58.3 * k, a: 0.02, d: 5, gain: 0.32 });
+  tone(c, out, t + 0.05, { f0: 43.7 * k, a: 0.5, d: 4.6, gain: 0.2 });
+  tone(c, out, t + 0.05, { f0: 44.5 * k, a: 0.7, d: 4.6, gain: 0.16 });
+  noise(c, out, t, { dur: 0.2, a: 0.004, gain: 0.07, type: 'lowpass', f0: 520 * k, f1: 160, off: o.r() });
+  return 5.5;
+}
+
 // ------------------------------------------------------------------ recipes
 export const SFX = {
   // --- weapons ---
@@ -688,6 +699,10 @@ export const SFX = {
     tone(c, out, t + 0.1, { f0: 44.6, a: 1.1, d: 5, gain: 0.24 });
     return 7;
   },
+  // a difficulty is chosen on the title, and the bell answers once from over the water: higher for Easy, deep for Hard
+  title_easy: (c, out, t, o) => titleToll(c, out, t, o, 1.26),
+  title_normal: (c, out, t, o) => titleToll(c, out, t, o, 1),
+  title_hard: (c, out, t, o) => titleToll(c, out, t, o, 0.75),
   // the same bell as it tolls every ten seconds: heard across water, no strike and no edge, only the hum of it and one round note on top
   far_toll(c, out, t, o) {
     tone(c, out, t, { f0: 58.3, a: 0.05, d: 3.6, gain: 0.2 });
@@ -1697,6 +1712,14 @@ export const SFX = {
     tone(c, out, t, { type: 'square', f0: 920, d: 0.03, gain: 0.09 });
     tone(c, out, t + 0.02, { f0: 1380, d: 0.06, gain: 0.09 });
     return 0.12;
+  },
+  // the rank's rubber stamp: the arm comes down on paper with a desk under it, and lets go
+  ui_stamp(c, out, t, o) {
+    thump(c, out, t, 170, 46, 0.16, 0.8);
+    noise(c, out, t, { dur: 0.045, gain: 0.5, type: 'bandpass', f0: 900, f1: 380, q: 0.9, off: o.r() });
+    noise(c, out, t + 0.002, { dur: 0.16, gain: 0.16, type: 'lowpass', f0: 420, f1: 120, off: o.r() });
+    noise(c, out, t + 0.17, { dur: 0.05, a: 0.01, gain: 0.05, type: 'highpass', f0: 2600, off: o.r() });
+    return 0.4;
   },
   level_complete(c, out, t) {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(c, out, t + i * 0.16, f, { decay: 1.8, gain: 0.2, ratio: 2, index: 0.8 }));

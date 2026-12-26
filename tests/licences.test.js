@@ -35,7 +35,7 @@ test('the audit does fail when it should: an unknown licence, a missing notice a
   assert.ok(productionPackages(ROOT).length >= 1);
 });
 
-test("the credits box on the title and the pause screen carries three.js's and sql.js's MIT notices word for word (the licences ask for the notice to travel with the game)", async () => {
+test("the licences page, one press from the title's extras and from the pause menu, carries three.js's and sql.js's MIT notices word for word (the licences ask for the notice to travel with the game)", async () => {
   const fs = await import('node:fs'),
     path = await import('node:path'),
     lf = (t) => t.replace(/\r\n/g, '\n'); // a Windows checkout turns line endings into CRLF: the words are what is compared
@@ -43,8 +43,9 @@ test("the credits box on the title and the pause screen carries three.js's and s
     notices = lf(fs.readFileSync(path.join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8'));
   const mit = notices.slice(notices.indexOf('The MIT License')).trim(),
     esc = mit.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  for (const id of ['credits-box', 'credits-box-pause']) assert.ok(html.includes(`id="${id}"`), id);
-  assert.equal(html.split(esc).length - 1, 2, 'the whole notice, once in each box');
+  const page = html.slice(html.indexOf('id="screen-licences"'), html.indexOf('id="btn-licences-back"'));
+  for (const id of ['btn-licences-title', 'btn-licences']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.equal(page.split(esc).length - 1, 1, 'the whole notice is on it');
   assert.match(html, /Two pieces of outside software are inside it\. It draws its 3D with three\.js/);
   const sq = notices
     .slice(notices.indexOf('## sql.js') + '## sql.js'.length, notices.indexOf('sql.js contains SQLite'))
@@ -52,5 +53,5 @@ test("the credits box on the title and the pause screen carries three.js's and s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;');
   assert.ok(sq.startsWith('MIT license'));
-  assert.equal(html.split(sq).length - 1, 2, "sql.js's notice, once in each box (PT-077)");
+  assert.equal(page.split(sq).length - 1, 1, "and sql.js's (PT-077)");
 });
