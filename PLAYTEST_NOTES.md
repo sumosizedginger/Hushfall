@@ -6,6 +6,12 @@ The owner plays as we go. Everything in `validation/` and `review/gate-*` was pr
 
 Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) · status (OPEN / DIAGNOSED / FIXED-IN-CODE (awaiting the owner) / CLOSED (the owner confirmed)).
 
+## The secrets need a true tease (the owner, 2026-12-25)
+
+On the first drawing of the new secrets: "Lol, modern players need a true tease Claude, I would never get that". Read as: a bare peg, a string of bubbles or half a second beside a moving cage is not a tease.
+Their own runs say the same: 42 of 50 secrets found in 25 finished runs, and the likely miss on level 3 is the one that showed nothing before it opened.
+REDRAWN, NOT BUILT: `design/SECRETS_1_TO_5.md`. Show the prize, hide the way in; the cage stops instead of asking for reflexes; the results page teases what was missed.
+
 ## Standing rules learned from these reports
 1. The audits (two, independent) and 244 tests never looked at where an enemy MESH is drawn relative to the floor. The sim and the renderer are separate code paths; every number I produced was about the sim. The gate now has BOTH: SIM TRUTH (deterministic sim, hashes, bots) and RENDER TRUTH (`tools/dev/render-census.mjs`: what is drawn, in world space, against the sim's ground). Never again verify one without the other.
 2. My screenshots were taken from a handful of hand-picked vantage points with enemies asleep and far away. Enemies up close, awake, dead, on raised floors and in water were never framed. When an enemy state is new or a floor is raised, take that shot (the census now takes them: `review/render-ground/`).
