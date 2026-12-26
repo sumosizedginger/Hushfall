@@ -3,6 +3,9 @@
   "C1E1M01": {
    "loop": "the first map: a pier and a town front with one way along it; it teaches walking before it asks for anything"
   },
+  "C1E1M04": {
+   "secrets": "both are walls to shoot, and they do not feel alike: one is cracked in plain sight of the shop, the other breathes warm air and leads to the lighthouse; the owner asked for that way in to be hidden better (PT-117)"
+  },
   "C1E1M06": {
    "loop": "the way round the wall at cells 12-18, 21-22: a real loop, smaller than the 20 cells the audit counts"
   },

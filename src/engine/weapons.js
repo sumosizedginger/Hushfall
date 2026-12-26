@@ -4,7 +4,7 @@ import { atGlass, stopsShot } from './panes.js';
 import { blastPanes, breakPane, meets } from './glass.js';
 import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
-import { TARGET, overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
+import { overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
 import { blastPods, keptFell, podAt, shootPod, swingPod } from './podbell.js';
 import { activeLoad, applyLoadHit, loadedDef, spendLoad } from './ammoloads.js';
 import { strikeChime } from './chimes.js';
@@ -29,7 +29,7 @@ import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
-import { waterNow } from './tide.js';
+import { waterAt } from './tide.js';
 import * as DM from './dmath.js';
 
 /** apply damage to an enemy; returns true if this killed it (and emits the death). Callers emit enemy_hit for survivors. */
@@ -383,8 +383,19 @@ function ringRay(w, f) {
     y0 = eyeY(p),
     hit = targetOnRay(w, p.x, y0, p.z, f);
   if (!hit) return false;
-  const low = f[1] > 0.01 ? Math.min(hit.dist, (TARGET.sky - y0) / f[1]) : hit.dist; // the part of the way that is still among the houses
-  if (!rayClear(w, p.x, y0, p.z, p.x + f[0] * low, y0 + f[1] * low, p.z + f[2] * low)) return false;
+  // the way there, a quarter of a metre at a time: among the houses everything stops it, over the roofs nothing does (a high room is not over the roofs: bells.js)
+  let from = { x: p.x, y: y0, z: p.z },
+    over = false;
+  for (let s = 0.25; s < hit.dist; s += 0.25) {
+    const to = { x: p.x + f[0] * s, y: y0 + f[1] * s, z: p.z + f[2] * s };
+    over = overRoofs(w.map, to, from, over);
+    if (!over) {
+      if (to.y < floorAt(w, to.x, to.z) + 0.02 || to.y > ceilingAt(w, to.x, to.z) || meets(w, to.x, to.y, to.z)) return false;
+      if (w.phys && physAt(w, to.x, to.y, to.z)) return false;
+      for (const pr of standing(w)) if (inProp(w, pr, to.x, to.y, to.z)) return false;
+    }
+    from = to;
+  }
   strikeTarget(w, hit.t);
   return true;
 }
@@ -871,7 +882,8 @@ function fireArc(w, def, f = 0) {
     }
     end = [x, y, z];
     // the water itself, with nobody in the way: it goes to whoever stands in it (what they get is drawn by the water, not by the beam)
-    if (y < p.y + 0.4 && inWater(w, x, z) && y < Math.max(floorAt(w, x, z) + 0.45, w.map.tide ? waterNow(w) : -99)) conduct(x, z, null);
+    const top = w.map.tide ? waterAt(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell)) : -99;
+    if (y < p.y + 0.4 && inWater(w, x, z) && y < Math.max(floorAt(w, x, z) + 0.45, top)) conduct(x, z, null);
   } // a miss still crackles, out to the wall or the end of its reach
   emit(w, 'arc', { x0: ex, y0: ey, z0: ez, pts: paths[0] ?? [], paths, end, charge: f, ...(wetHit.length ? { wet: wetHit } : {}) });
   for (const [e, dmg0] of struck) {
@@ -1231,10 +1243,13 @@ export function updateProjectiles(w, dt) {
     let hit = q.life <= 0,
       struck = null;
     for (let k = 0; k < n && !hit; k++) {
+      const from = { x: q.x, y: q.y, z: q.z };
       q.x += (q.vx * dt) / n;
       q.y += (q.vy * dt) / n;
       q.z += (q.vz * dt) / n;
-      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!overRoofs(map, q.y) && (q.y > ceilingAt(w, q.x, q.z) || meets(w, q.x, q.y, q.z)))) hit = true;
+      const over = overRoofs(map, q, from, q.over);
+      if (map.targets.length) q.over = over;
+      if (q.y < floorAt(w, q.x, q.z) + 0.05 || (!over && (q.y > ceilingAt(w, q.x, q.z) || meets(w, q.x, q.y, q.z)))) hit = true;
       if (map.targets.length) {
         const bell = targetAt(w, q.x, q.y, q.z);
         if (bell) {

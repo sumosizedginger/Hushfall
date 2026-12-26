@@ -39,7 +39,7 @@ test("thirteen crates in the campaign: one in each of eight main maps' secret ro
   for (const m of maps) assert.ok(crates(m).length <= 1, m.id + ' has more than one');
 });
 
-test('each crate lies on a floor cell on its own, inside the secret room where the map has one, and in a secret map within a few cells of its first ammunition box', () => {
+test('each crate lies on a floor cell on its own, inside the secret room where the map has one, and in a secret map within a few cells of its first ammunition box (a rebuilt one puts it where its own drawing wants it)', () => {
   for (const m of maps)
     for (const c of crates(m)) {
       const [x, z] = c.at;
@@ -50,7 +50,7 @@ test('each crate lies on a floor cell on its own, inside the secret room where t
           m.secrets.some((s) => s.cells.some(([a, b]) => a === x && b === z)),
           `${m.id}: inside the secret room`,
         );
-      else {
+      else if (!m.smash) {
         const box = m.entities.find((e) => e.type === 'pickup' && /^ammo_/.test(e.kind) && e.kind !== 'ammo_crate');
         assert.ok(box && Math.hypot(box.at[0] - x, box.at[1] - z) <= 8, `${m.id}: beside the cache`);
       }

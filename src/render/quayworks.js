@@ -12,6 +12,8 @@ import { CUSTOMS, customsPieces } from './works_customs.js';
 import { MARKET, marketPieces } from './works_market.js';
 import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
 import { HILL, hillPieces } from './works_hill.js';
+import { roofsOf, streetPlan } from './street.js';
+import { CELLAR, cellarPieces } from './works_cellar.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
 const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.42, -0.66] };
@@ -20,6 +22,7 @@ export const WORKS = Object.freeze({
   C1E1M03: MARKET, // (works_market.js)
   C1E1M04: CHANDLERY, // (works_chandlery.js)
   C1E1M05: HILL, // (works_hill.js)
+  C1E1S01: CELLAR, // (works_cellar.js)
   C1E1M01: {
     // [the wall's cell, the way into the room, which light]
     windows: [
@@ -324,7 +327,9 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
     }
   // (two fingers proud of the bricks: on the very same plane the two fought for every pixel, a strip of noise along the whole terminal)
   if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);
-  if (loft < R.y - 0.05) for (const [a, b] of parts) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], alongX, M.dark);
+  if (loft < R.y - 0.05)
+    for (const [a, b] of parts)
+      for (const turn of R.above ? [alongX, !alongX] : [alongX]) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], turn, M.dark);
   if (R.open && loft < R.y - 0.05)
     // where the slates are gone the loft's boards are half gone too
     for (let l = R.open[0] - (alongX ? x0 : z0), i = 0; l < R.open[1] - (alongX ? x0 : z0); l += 0.42, i++) {
@@ -361,6 +366,7 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
     const q = [P(l, -half, R.y), P(l, half, R.y), P(l, 0, R.y + R.rise)];
     if (f > 0 !== alongX) q.reverse(); // (its drawn side outward)
     g.add(tri(q, M.brick));
+    if (R.above) g.add(tri([...q].reverse(), M.brick)); // (a shed without walls: its gable is seen from inside too)
     // and boards from there down to the wall
     if (low < R.y - 0.05) quad([P(l, -half, low - 0.06), P(l, half, low - 0.06), P(l, half, R.y), P(l, -half, R.y)], f > 0 !== alongX, M.timber);
   }
@@ -778,12 +784,13 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     const [cx, cz] = [Math.floor(x / map.cell), Math.floor(z / map.cell)];
     return map.kind(cx, cz) === 'wall' ? 0 : map.ceilingAt(cx, cz);
   };
-  for (const R of W.roofs) {
+  const fronts = W.town ? streetPlan(map, W.town) : []; // the houses along its lanes (street.js)
+  for (const R of [...W.roofs, ...roofsOf(fronts)]) {
     yield;
     const [x0, z0, x1, z1] = R.box.map((v) => Math.floor(v / map.cell));
     const under = [];
     if (R.loft) for (let z = z0; z < z1; z++) for (let x = x0; x < x1; x++) if (map.kind(x, z) === 'floor') under.push(map.ceilingAt(x, z));
-    still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), Math.min(R.y, Math.max(0, ...under) || R.y), way));
+    still.add(gable(R, M, R.low ?? Math.min(R.y, ...under), typeof R.loft === 'number' ? R.loft : Math.min(R.y, Math.max(0, ...under) || R.y), way));
   }
   yield;
   if (W.ground)
@@ -826,9 +833,10 @@ export function* worksSteps(map, T, { fade = true } = {}) {
   }
   if (W.trim) yield* trimSteps(W.trim, map, still, W.pictures);
   if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
-  if (W === MARKET) marketPieces(W, map, still, T);
+  if (W === MARKET) marketPieces(W, map, still, T, fronts);
   if (W === CHANDLERY) chandleryPieces(W, map, still, T);
-  if (W === HILL) hillPieces(W, map, still, T);
+  if (W === HILL) hillPieces(W, map, still, T, fronts);
+  if (W === CELLAR) cellarPieces(W, map, still, T);
   yield;
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {

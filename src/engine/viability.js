@@ -146,12 +146,15 @@ export function evaluateViability(map, mainRoute, { seed = 1 } = {}) {
   out.threats = threatCount(map);
   out.gate = gateSkip(map);
   // robustness: a COMPETENT player (strafes shooters) who is worse than the bot in the two ways humans are: he misses more (aim error) and he wastes
-  // ammunition (pickups worth 25% less)
+  // ammunition (pickups worth 25% less). One play is one throw of the dice: the Chandlery passed while a third of such players died in it. A finished
+  // level is played six times, and five must live (the three levels this was measured on had four and fewer, until their healing lay where one runs)
   if (out.threats > 0)
     out.robust = Object.fromEntries(
       Object.entries({ 'aim error of 0.03 rad': { tremor: 0.03 }, 'ammo pickups worth 25% less': { ammoScale: 0.75 } }).map(([name, o]) => {
-        const r = runRoute(map, mainRoute, { seed, difficulty: 'normal', weave: true, ...o });
-        return [name, { result: r.result, damage: r.world.stats.damageTaken, failure: r.failure }];
+        const runs = (map.smash ? [0, 1, 2, 3, 4, 5] : [0]).map((i) => runRoute(map, mainRoute, { seed: seed + i, difficulty: 'normal', weave: true, ...o })),
+          lost = runs.filter((r) => r.result !== 'complete'),
+          r = lost.length > runs.length / 6 || runs.length === 1 ? (lost[0] ?? runs[0]) : runs.find((q) => q.result === 'complete');
+        return [name, { result: r.result, damage: r.world.stats.damageTaken, failure: r.failure, of: runs.length, lost: lost.length }];
       }),
     );
   return out;
@@ -210,7 +213,7 @@ export function viabilityChecks(v, par, { safe = false } = {}) {
   }
   for (const [name, r] of Object.entries(v.robust ?? {}))
     c.push({
-      name: `robustness (normal, strafing fighter): completes with ${name} (${r.result}, ${r.damage} damage)`,
+      name: `robustness (normal, strafing fighter): completes with ${name} (${r.result}, ${r.damage} damage${r.of > 1 ? `, ${r.of - r.lost} of ${r.of}` : ''})`,
       ok: r.result === 'complete',
       detail: r.failure || r.result,
     });

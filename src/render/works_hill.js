@@ -3,9 +3,69 @@
 // the morning over the sea. What moves and burns is hillview.js. In metres.
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
-import { gallows, IRON, PALE, STONE, beaconHead, cliffs, crypt, edgesOf, hut, deadTree, thorn, winch, winchFrame } from './props_hill.js';
+import {
+  gallows,
+  hoistway,
+  IRON,
+  keepersFront,
+  PALE,
+  STONE,
+  beaconHead,
+  buttress,
+  cliffs,
+  crypt,
+  edgesOf,
+  hut,
+  deadTree,
+  thorn,
+  vigil,
+  winch,
+  winchFrame,
+} from './props_hill.js';
+import { makeStreet } from './street.js';
 
+/** the walls that are houses: which way of building, and the cells whose wall is left alone (a panel to shoot in, a lever, a window). street.js */
+const TOWN = [
+  { at: [0, 36, 4, 56], style: 'house', seed: 3 }, // the terrace
+  { at: [5, 35, 10, 35], style: 'house', seed: 5 },
+  { at: [7, 46, 10, 49], style: 'house', seed: 7, roof: false, eave: 9.7 }, // the two that stand free on it
+  { at: [13, 39, 16, 41], style: 'house', seed: 8, roof: false, eave: 9.7 },
+  { at: [9, 24, 10, 34], style: 'house', seed: 11, bare: [[9, 32], [9, 33]] }, // Rope Street, and the court behind it
+  { at: [5, 24, 8, 30], style: 'house', seed: 13 },
+  { at: [15, 28, 15, 33], style: 'house', seed: 21, faces: ['w'] },
+  { at: [15, 28, 15, 33], style: 'house', seed: 23, faces: ['e'], roof: false },
+  { at: [0, 6, 4, 23], style: 'yard', seed: 31 }, // the churchyard
+  { at: [5, 0, 19, 7], style: 'yard', seed: 33 },
+  { at: [20, 0, 27, 7], style: 'house', seed: 35 },
+  { at: [28, 0, 46, 5], style: 'store', seed: 41 }, // the winch yard
+  { at: [47, 6, 53, 23], style: 'store', seed: 43 },
+  { at: [41, 24, 44, 32], style: 'house', seed: 51, bare: [[40, 29]] }, // the last stair and the back stair
+  { at: [47, 24, 53, 35], style: 'house', seed: 53 },
+  { at: [51, 36, 53, 48], style: 'house', seed: 61 }, // the upper street
+  { at: [49, 50, 51, 52], style: 'store', seed: 71, faces: ['w'] }, // the yard behind the gate: the keeper's own store and wash-house
+  { at: [46, 53, 48, 54], style: 'house', seed: 73, faces: ['n'], roof: false, eave: 25.9 },
+]; // prettier-ignore
+
+/** walls that keep a level top because something stands on them: the houses with roofs of their own, the winch house, the crypts, the gate, the drum */
+const LEVEL = [
+  [7, 46, 10, 49],
+  [13, 39, 16, 41],
+  [42, 6, 46, 13],
+  [32, 24, 36, 26],
+  [11, 14, 13, 15],
+  [22, 15, 24, 16],
+  [13, 11, 15, 12],
+  [11, 19, 13, 20],
+  [39, 61, 40, 62],
+  [46, 55, 51, 58],
+  [46, 61, 46, 62],
+  [35, 19, 35, 23],
+];
 export const HILL = {
+  town: TOWN,
+  // the wall under the summit, over the road you came by; and the drum of the beacon, with what was put down round it
+  buttress: { x: 72, n: -1, z0: 118, z1: 132, low: 0, high: 26 },
+  vigil: [[82, 124, 1, 0, 4], [80, 122, 0, -1, 4], [78, 124, -1, 0, 3]], // prettier-ignore
   pictures: [], // (nothing hangs on a hillside)
   far: 340, // how far the eye reaches: the town is on the other side of the harbour, and it has to answer from there
   skyline: [], // (its own: the town, the lighthouse, the ridge)
@@ -30,25 +90,27 @@ export const HILL = {
       rects: [
         [41, 33, 44, 36],
         [37, 42, 39, 44],
-        [47, 39, 50, 42],
+        [46, 39, 49, 42],
       ],
       tex: 'wall_plaster_a',
       tint: 0xb8a49c,
     },
   },
   // the blocks of wall something stands on: their tops stay level (walltops.js)
-  even: [[7, 46, 10, 49], [13, 39, 16, 41], [42, 6, 46, 13], [32, 24, 36, 26], [11, 14, 13, 15], [22, 15, 24, 16], [39, 61, 40, 62]], // prettier-ignore
+  even: [...LEVEL, ...TOWN.map((r) => r.at)],
   // the red over the sea: where it is, and how wide
   dawn: { dir: [1, 0.18], wide: 1.05, high: 62 },
   roofs: [
-    { box: [13.7, 91.7, 22.3, 100.3], y: 10, rise: 2.7, axis: 'x', chimney: [16, 96], over: 0.4, above: true },
-    { box: [25.7, 77.7, 34.3, 84.3], y: 10, rise: 2.3, axis: 'x', chimney: [31, 81], over: 0.4, above: true },
+    { box: [13.7, 91.7, 22.3, 100.3], y: 10.1, low: 9.78, loft: 9.78, rise: 2.7, axis: 'x', chimney: [16, 96], over: 0.4, above: true },
+    { box: [25.7, 77.7, 34.3, 84.3], y: 10.1, low: 9.78, loft: 9.78, rise: 2.3, axis: 'x', chimney: [31, 81], over: 0.4, above: true },
     { box: [83.7, 11.7, 94.3, 28.3], y: 20, rise: 3.4, axis: 'z', chimney: [91, 16], over: 0.4, above: true }, // the engine house
-    { box: [63.7, 47.7, 73.7, 53.8], y: 20, rise: 2, axis: 'x', over: 0.2, above: true }, // over the cage
+    { box: [63.8, 23.8, 78.2, 32.2], y: 20.6, rise: 2.4, axis: 'x', over: 0.5, above: true }, // the goods shed
+    { box: [63.7, 47.7, 73.7, 54.15], y: 20.05, rise: 2, axis: 'x', over: 0.2, above: true }, // over the cage
+    { box: [91.7, 109.7, 104.3, 118.3], y: 30.1, low: 29.78, loft: 29.78, rise: 3.1, axis: 'x', chimney: [101.6, 112.6], over: 0.5, above: true }, // the keeper's, by the beacon
     // the two rooms in the rock, the oil store and the locker: their roofs lie between the walls
     { box: [10.4, 62.2, 17.6, 69.8], y: 11.1, rise: 0.7, axis: 'z', over: 0 },
     { box: [82.4, 56.2, 89.8, 61.8], y: 22.1, rise: 0.7, axis: 'z', over: 0 },
-    { box: [85.7, 97.7, 88.3, 100.3], y: 26.1, rise: 0.9, axis: 'x', over: 0.5, above: true }, // over the gate in the wall of the upper street
+    { box: [85.7, 97.7, 88.3, 100.3], y: 26.1, low: 25.78, loft: 25.78, rise: 0.9, axis: 'x', over: 0.5, above: true }, // over the gate in the wall of the upper street
   ],
   life: {
     perches: [
@@ -89,12 +151,23 @@ export const HILL = {
     ],
   },
   hut: [18, 0, 115.22, 0],
+  keeper: { x: [92, 104], y: 26, z: 118, top: 30, door: 99 }, // the way out goes down through it
+  hoistway: { x: [66, 68], y: [4, 20], z: 52.17 },
   crypts: [
     [25, 30, 6, 4, 12, 4],
     [47, 32, 6, 4, 12, 4],
+    [29, 24, 6, 4, 12, 4],
+    [25, 40, 6, 4, 12, 4],
   ],
   wheel: { at: [69, 23.6, 51], r: 1.7, foot: 20 },
   winch: [90.9, 16, 20], // the drum its rope is wound on, in the house
+  keyPost: [57.4, 16, 45], // by the key, at the edge of the yard
+  built: [
+    [17, 25, 21, 35],
+    [41, 33, 44, 36],
+    [37, 42, 39, 44],
+    [46, 39, 49, 42],
+  ], // the chapel, and the houses with roofs to stand on
   gallows: { x: [77.8, 79.6, 87], z: 87, roof: 24.5, foot: 22, top: 29.1 }, // the oil hoist over the upper street
   beacon: { at: [80, 38.6, 124], foot: 30 },
   // it came up out of the harbour, and went for the light (hillview.js: it dies when the light comes back)
@@ -170,6 +243,7 @@ function fronts(k, edges, rects) {
       h = e.y - e.low;
     k.place([e.x, e.low, e.z], [0, Math.atan2(e.n[0], e.n[1]), 0]);
     k.box('wood', 2, 0.2, 0.12, wood(0.7), [0, h - 0.34, 0.06]);
+    if (h < 2.5) continue; // (a stair goes up along it: no door opens there)
     k.box('wood', 0.16, h - 0.4, 0.1, wood(0.6), [-0.96, (h - 0.4) / 2, 0.05]);
     if (chance(id, 1) < 0.34) {
       k.box('wood', 0.94, 1.95, 0.07, wood(0.42 + 0.2 * chance(id, 2)), [0.1, 0.98, 0.04]);
@@ -201,7 +275,7 @@ function ridge(still) {
   for (let i = 0; i + 1 < at.length; i++) {
     const [ax, az, ah] = at[i],
       [bx, bz, bh] = at[i + 1],
-      foot = (x, z, k) => [54 + (x - 54) * k, 0, 62 + (z - 62) * k];
+      foot = (x, z, k) => [54 + (x - 54) * k, -0.8, 62 + (z - 62) * k];
     const A = foot(ax, az, 0.8),
       B = foot(bx, bz, 0.8),
       m = [(ax + bx) / 2, Math.min(ah, bh) * 0.55, (az + bz) / 2].map((v, k) => (k === 1 ? v : (k ? 62 : 54) + (v - (k ? 62 : 54)) * 0.91));
@@ -263,35 +337,67 @@ export function makeDawn(D) {
 }
 
 /** what only this level has, into `still` */
-export function hillPieces(W, map, still, T) {
+/** the post by the edge the gate key hangs from, on an iron arm toward you, and the winch man's slate on it */
+function keyPost(k, [x, y, z]) {
+  k.box('wood', 0.2, 2.9, 0.2, wood(0.62), [x, y + 1.45, z]);
+  k.box('plain', 0.42, 0.24, 0.42, tint(STONE, 0.8), [x, y + 0.12, z]);
+  k.box('wood', 0.3, 0.1, 0.3, wood(0.5), [x, y + 2.92, z]);
+  // (over the head of whoever stands under it)
+  k.bar('plain', [x + 0.08, y + 2.62, z], [x + 1.5, y + 2.62, z], 0.05, 0x3c4046);
+  k.bar('plain', [x + 0.08, y + 2.24, z], [x + 0.6, y + 2.6, z], 0.04, 0x3c4046);
+  k.bar('plain', [x + 1.46, y + 2.62, z], [x + 1.46, y + 2.28, z], 0.03, 0x3c4046);
+  k.bar('plain', [x + 1.46, y + 2.28, z], [x + 1.58, y + 2.36, z], 0.03, 0x3c4046);
+  k.box('wood', 0.72, 0.56, 0.05, wood(0.8), [x, y + 1.55, z - 0.12]);
+  k.box('plain', 0.62, 0.46, 0.02, 0x2c3238, [x, y + 1.55, z - 0.152]);
+  for (const [i, w] of [0.46, 0.5, 0.34, 0.44].entries()) k.box('plain', w, 0.025, 0.008, 0xd8d4c8, [x + (0.5 - w) / 2, y + 1.7 - i * 0.1, z - 0.165]);
+}
+
+export function hillPieces(W, map, still, T, houses) {
   const tex = { crate_wood_a: T('crate_wood_a'), pod_organic_a: T('pod_organic_a') },
     all = edgesOf(map, 1.2),
     { rects } = W.cliff.fronts,
     ours = (e) => rects.some(([x0, z0, x1, z1]) => e.cell[0] >= x0 && e.cell[0] <= x1 && e.cell[1] >= z0 && e.cell[1] <= z1),
     k = new Kit(tex);
-  cliffs(k, all);
+  still.add(makeStreet(houses, T));
+  cliffs(k, all, W.built);
   fronts(k, all.filter(ours), rects);
   for (const [i, [x, z, w, d, y, h]] of W.crypts.entries()) crypt(k, x, z, w, d, y, h, i * 9);
   winchFrame(k, W.wheel.at, W.wheel.r, W.wheel.foot);
   winch(k, W.winch);
   gallows(k, W.gallows);
   beaconHead(k, W.beacon.at, W.beacon.foot);
+  buttress(k, W.buttress);
+  vigil(k, 26, W.vigil);
   const [hx, hy, hz, turn] = W.hut;
   k.place([hx, hy, hz], [0, turn, 0]);
   hut(k, tex);
   k.place();
+  keepersFront(k, W.keeper);
+  keyPost(k, W.keyPost);
+  hoistway(k, W.hoistway);
   // chimneys on the roofs you can stand on, and nothing straight that grows
   for (const [x, z] of [
     [83, 67],
     [95, 79],
   ])
     (k.box('plain', 0.7, 1.7, 0.7, tint(0x8a5a4c, 0.8), [x, 25.3, z]), k.box('plain', 0.86, 0.14, 0.86, PALE, [x, 26.2, z]));
+  // the posts under the roof of the goods shed, and their braces
+  for (const x of [65, 71, 77])
+    for (const z of [25, 31]) {
+      k.box('wood', 0.34, 3.1, 0.34, wood(0.5), [x, 19.05, z]);
+      k.box('plain', 0.5, 0.3, 0.5, tint(STONE, 0.8), [x, 17.65, z]);
+      for (const s of [-1, 1]) if (x + s * 6 > 64 && x + s * 6 < 78) k.bar('wood', [x, 19.5, z], [x + s * 0.95, 20.5, z], 0.075, wood(0.42));
+      k.bar('wood', [x, 19.5, z], [x, 20.5, z + (z < 28 ? 0.95 : -0.95)], 0.075, wood(0.42));
+    }
+  for (const z of [25, 31]) k.box('wood', 14.34, 0.26, 0.3, wood(0.44), [71, 20.56, z]);
+  for (const x of [65, 71, 77]) k.box('wood', 0.26, 0.3, 8.34, wood(0.4), [x, 20.53, 28]);
   // two dead trees behind the churchyard wall, over it: the first thing you see against the red from the lane
   deadTree(k, [8.6, 12.5, 21], 17, 3, [0.8, 0.5]);
   deadTree(k, [33, 12.5, 14.4], 14, 8, [0.9, 0.3]);
-  thorn(k, [105.6, 25.9, 119.4], 1.2, 5, -1);
+  deadTree(k, [35, 11.9, 35], 9.5, 21, [0.3, -0.5]); // and one that was there before the graves
+  k.add('plain', new THREE.DodecahedronGeometry(1.1, 0), tint(STONE, 0.6), [33, 15.9, 15], [0.4, 0.7, 0], [1.3, 0.5, 0.9]); // (what it split coming up)
   thorn(k, [9.4, 15.4, 24], 1.5, 11, 1);
-  thorn(k, [9.2, 15.6, 40], 1.2, 17, 1);
+  thorn(k, [9.75, 15.9, 40], 1.2, 17, 1);
   // a rail where the last stair hangs over nothing, half of it gone
   for (let i = 0; i < 6; i++) if (i !== 3) k.bar('plain', [73.9, 16.6 + i * 1.0, 50 + i * 4], [73.9, 17.7 + i * 1.0, 50 + i * 4], 0.06, IRON);
   still.add(k.group());

@@ -72,7 +72,7 @@ test("the chainsaw also hangs on the main road of Slurry Undercroft, for the pla
   assert.ok(!main.world.player.weapons.includes('chainsaw'), "the Rail Yard's main road does not: its copy is in the secret locker");
 });
 
-test('the guns arrive in a ladder: carbine at the Ferry Terminal, line-thrower at the Signal House; no map before holds their ammunition boxes except the secret cache (PT-025: from there on the dead feed them, to a player who fires them)', () => {
+test('the guns arrive in a ladder: carbine at the Ferry Terminal, line-thrower at the Signal House; no map before holds their ammunition boxes, a secret one least of all (PT-025: from there on the dead feed them, to a player who fires them)', () => {
   const idx = (id) => CAMPAIGN.indexOf(id);
   for (const id of CAMPAIGN) {
     const k = kinds(id),
@@ -83,7 +83,8 @@ test('the guns arrive in a ladder: carbine at the Ferry Terminal, line-thrower a
   }
   for (const id of SECRETS) {
     const k = kinds(id);
-    assert.ok(k.includes('ammo_round') && k.includes('ammo_rocket'), `${id}'s cache holds some of each: it is carried to the maps that have the guns`);
+    const cache = k.includes('ammo_round') && k.includes('ammo_rocket');
+    assert.equal(cache, id !== 'C1E1S01', `${id}: a cache of rounds and rockets only after the road has given the guns (the owner, 2026-12-25)`);
   }
 });
 
@@ -179,9 +180,11 @@ test('every weapon placed has its note: short, unique, delivered by a route', ()
   );
 });
 
-test("the carried stock is capped like any ammunition: a secret cache's rounds and rockets wait in the inventory for the gun", () => {
-  const r = play('C1E1S01');
-  assert.ok((r.world.player.ammo.round ?? 0) > 0 && (r.world.player.ammo.rocket ?? 0) > 0, 'the cache gave rounds and rockets');
-  assert.ok(!r.world.player.weapons.includes('carbine'), 'without the carbine, so they are only stock');
+test('the lighthouse gives nothing for a gun you do not have yet, and a secret cache after the guns gives some of each', () => {
+  const early = play('C1E1S01').world.player,
+    late = play('C1E2S01').world.player;
+  assert.equal((early.ammo.round ?? 0) + (early.ammo.rocket ?? 0), 0, 'no rounds, no rockets');
+  assert.ok(!early.weapons.includes('carbine'), 'and no carbine: that is the Ferry Terminal');
+  assert.ok((late.ammo.round ?? 0) > 0 && (late.ammo.rocket ?? 0) > 0, 'the cache gave rounds and rockets');
   assert.ok(WEAPONS.carbine.ammo === 'round' && WEAPONS.linethrower.ammo === 'rocket' && ENEMIES.tollbearer.hp > 0);
 });

@@ -47,53 +47,53 @@
  ],
  "floor": {
   "C1E1M01": {
-   "density": 22,
+   "density": 43,
    "rangedShare": 19,
-   "ambushes": 1,
+   "ambushes": 5,
    "kinds": 3,
    "loops": 0,
-   "topShare": 50,
+   "topShare": 45,
    "symmetry": 0.6,
    "walk": 719
   },
   "C1E1M02": {
-   "density": 29,
+   "density": 66,
    "rangedShare": 15,
    "ambushes": 5,
-   "kinds": 3,
+   "kinds": 4,
    "loops": 1,
-   "topShare": 51,
-   "symmetry": 0.42,
+   "topShare": 47,
+   "symmetry": 0.39,
    "walk": 1419
   },
   "C1E1M03": {
-   "density": 24,
-   "rangedShare": 20,
+   "density": 53,
+   "rangedShare": 21,
    "ambushes": 4,
-   "kinds": 3,
+   "kinds": 4,
    "loops": 0,
-   "topShare": 44,
-   "symmetry": 0.82,
-   "walk": 1789
+   "topShare": 43,
+   "symmetry": 0.69,
+   "walk": 1724
   },
   "C1E1M04": {
-   "density": 60,
-   "rangedShare": 26,
+   "density": 68,
+   "rangedShare": 27,
    "ambushes": 5,
    "kinds": 4,
    "loops": 2,
-   "topShare": 39,
-   "symmetry": 0.59,
+   "topShare": 37,
+   "symmetry": 0.58,
    "walk": 1095
   },
   "C1E1M05": {
-   "density": 40,
-   "rangedShare": 20,
+   "density": 42,
+   "rangedShare": 22,
    "ambushes": 4,
    "kinds": 5,
-   "loops": 0,
-   "topShare": 39,
-   "symmetry": 0.8,
+   "loops": 1,
+   "topShare": 37,
+   "symmetry": 0.79,
    "walk": 2348
   },
   "C1E1M06": {
@@ -142,7 +142,7 @@
    "ambushes": 2,
    "kinds": 5,
    "loops": 2,
-   "topShare": 44,
+   "topShare": 39,
    "symmetry": 0.94,
    "walk": 2619
   },
@@ -182,7 +182,7 @@
    "ambushes": 4,
    "kinds": 5,
    "loops": 3,
-   "topShare": 45,
+   "topShare": 43,
    "symmetry": 0.77,
    "walk": 1634
   },
@@ -192,7 +192,7 @@
    "ambushes": 3,
    "kinds": 6,
    "loops": 4,
-   "topShare": 32,
+   "topShare": 29,
    "symmetry": 0.51,
    "walk": 809
   },
@@ -202,7 +202,7 @@
    "ambushes": 1,
    "kinds": 5,
    "loops": 5,
-   "topShare": 40,
+   "topShare": 35,
    "symmetry": 0.75,
    "walk": 1479
   },
@@ -498,7 +498,7 @@
   },
   "C2M14": {
    "density": 17,
-   "rangedShare": 31,
+   "rangedShare": 34,
    "ambushes": 3,
    "kinds": 7,
    "loops": 0,
@@ -542,7 +542,7 @@
    "ambushes": 2,
    "kinds": 10,
    "loops": 25,
-   "topShare": 22,
+   "topShare": 20,
    "symmetry": 0.95,
    "walk": 3543
   },
@@ -592,7 +592,7 @@
    "ambushes": 2,
    "kinds": 10,
    "loops": 13,
-   "topShare": 32,
+   "topShare": 30,
    "symmetry": 0.12,
    "walk": 2896
   },
@@ -618,7 +618,7 @@
   },
   "C2M26": {
    "density": 10,
-   "rangedShare": 25,
+   "rangedShare": 28,
    "ambushes": 2,
    "kinds": 9,
    "loops": 12,
@@ -645,6 +645,16 @@
    "topShare": 44,
    "symmetry": 0.29,
    "walk": 786
+  },
+  "C1E1S01": {
+   "density": 115,
+   "rangedShare": 25,
+   "ambushes": 2,
+   "kinds": 3,
+   "loops": 0,
+   "topShare": 46,
+   "symmetry": 0.56,
+   "walk": 208
   }
  },
  "routes": {
@@ -1009,7 +1019,7 @@
    "longestWalkM": 60
   }
  },
- "updated": "2026-11-18",
+ "updated": "2026-12-25",
  "waiting": {
   "C1E4M06": {
    "skip": [

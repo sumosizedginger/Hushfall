@@ -6,10 +6,12 @@ import { DEFAULT_CEILING, ENEMIES } from './defs.js';
 export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
 
 /** what a creature grows in, told apart by SHAPE first (a green room eats a colour): small sacs on the floor, a man-sized husk, a long amber one */
-export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber', bulwark: 'heavy' }; // (the last: heavy.js)
+/** (`heavy`: heavy.js; `grave`: whoever digs the dead up comes out of the ground himself, 2026-12-25). A creature that changes a fight has a pod you know from across a yard */
+export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber', bulwark: 'heavy', sexton: 'grave' };
 /** the height of the middle over the floor (a hanging one: under what it hangs from), the radius a shot has to find, and how tall it is against that */
 const VOLUME = {
   sacs: { up: 0.5, r: 0.8, tall: 1 },
+  grave: { up: 1.15, r: 0.72, tall: 1.6 }, // (it stands in a hole of its own)
   husk: { down: 1.9, r: 0.62, tall: 1.6 },
   amber: { down: 1.75, r: 0.5, tall: 2.3 },
   kept: { down: 1.9, r: 0.62, tall: 1.6 },
@@ -54,11 +56,13 @@ export function podFrom(map, p) {
     open,
     look,
     y: v.up != null ? floor + v.up : top - v.down,
+    stands: v.up != null, // on the ground: it hangs from nothing
     r: v.r,
     tall: v.tall,
     hatch: p.hatch,
     n: p.n ?? 1,
     waits: p.waits ?? null, // the key whose ring opens it, and no other ring
+    guards: !!p.guards, // it hangs by the door of that key, and opens when the player brings it there
     sealed: look === 'heavy', // bound in iron: nothing but its key opens it
     strung: !!p.strung, // it hangs on one line with its neighbours: a shot shakes them open too
     kept: p.kept ?? null,
@@ -79,8 +83,9 @@ export function podRules(src, err) {
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
     if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
       err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
+    if (p.guards && p.waits == null) err(`${tag}: it guards the door of a key: say which (waits)`);
     if (POD_LOOK[p.hatch] === 'heavy' && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
-    if (p.out != null && (!OUT[p.out]?.length || !src.edges || POD_LOOK[p.hatch] === 'sacs' || POD_LOOK[p.hatch] === 'heavy'))
+    if (p.out != null && (!OUT[p.out]?.length || !src.edges || ['sacs', 'heavy', 'grave'].includes(POD_LOOK[p.hatch])))
       err(`${tag}: out must be n, s, e or w, on a map with edges, for a pod that hangs`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));
@@ -90,7 +95,8 @@ export function podRules(src, err) {
   if (src.bell == null) return;
   const f = src.bell?.first;
   // (nothing here may change what a blow is worth: a creature hits the same on every level, tests/finished-levels.test.js)
-  for (const k of Object.keys(src.bell)) if (k !== 'first' && k !== 'more') err(`bell: '${k}' is not one of first, more`);
+  for (const k of Object.keys(src.bell)) if (!['first', 'more', 'quiet'].includes(k)) err(`bell: '${k}' is not one of first, more, quiet`);
+  if (src.bell.quiet && f === undefined) return; // it keeps quiet until something is taken: nobody opens as you arrive
   if (typeof src.bell !== 'object' || !Array.isArray(f) || !pods.some((p) => p.hatch && podKey(...p.at) === podKey(...f)))
     err('bell: needs first: [cx, cz], the pod that opens in plain sight as the player arrives');
 }
@@ -104,7 +110,7 @@ export function podErrors(snap) {
   const b = snap.bell,
     k = snap.kept;
   // (a save from before the ten-second toll has fewer fields: podbell.js fills them in)
-  if (b != null && ![b.last, b.rang, b.rings, b.tolls, b.dark, b.lean, b.felt].every((v) => v == null || num(v))) bad.push('the bell has a bad value');
+  if (b != null && ![b.last, b.rang, b.rings, b.tolls, b.dark, b.lean, b.felt, b.met].every((v) => v == null || num(v))) bad.push('the bell has a bad value');
   if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
   return bad;
 }

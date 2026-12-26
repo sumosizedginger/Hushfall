@@ -22,6 +22,7 @@ const TALL = {
   sign: 0.13,
   sailings: 0.5,
   storm: 0.56,
+  loud: 1.28,
   tally: 0.46,
   pattern: 0.74,
   ghost: 0.2,
@@ -395,6 +396,45 @@ const DRAW = {
     return [];
   },
   /** the reckoning, in chalk: what came in by the gate, and what went out by it. The second column does not fit its half of the board */
+  /** a child's drawing in crayon: a tower with a bell in it, ringed in red, twice round, because once was not enough */
+  loud(p) {
+    const [RED, BLUE, BROWN] = [0xc8301e, 0x3a6a9a, 0x6a4a2c],
+      line = (pts, color, t) => {
+        for (const [i, [x, y]] of pts.slice(0, -1).entries()) {
+          const [a, b] = pts[i + 1],
+            l = Math.hypot(a - x, b - y) || 1,
+            [u, v] = [((y - b) / l) * t, ((a - x) / l) * t];
+          p.poly([[x - u, y - v], [a - u, b - v], [a + u, b + v], [x + u, y + v]], color); // prettier-ignore
+        }
+      },
+      ring = (rx, ry, seed) =>
+        Array.from({ length: 15 }, (_, i) => [
+          0.02 + Math.cos((i / 14) * TAU + 0.6) * rx * (0.94 + 0.12 * chance(seed, i)),
+          0.84 + Math.sin((i / 14) * TAU + 0.6) * ry * (0.94 + 0.12 * chance(seed + 1, i)),
+        ]);
+    p.rect(-0.5, 0, 0.5, 1.28, 0xe8dcc0);
+    p.same(() => {
+      for (let i = 0; i < 4; i++)
+        line(
+          Array.from({ length: 9 }, (_, j) => [-0.44 + j * 0.11, 0.1 + i * 0.035 + (j % 2) * 0.025]),
+          BLUE,
+          0.007,
+        );
+    });
+    line([[-0.13, 0.24], [-0.1, 0.72], [-0.12, 1.0], [0.02, 1.16], [0.15, 0.99], [0.13, 0.7], [0.16, 0.23]], BROWN, 0.012); // prettier-ignore
+    line([[-0.11, 0.7], [0.14, 0.71]], BROWN, 0.01); // prettier-ignore
+    line([[-0.07, 0.77], [-0.04, 0.9], [0.05, 0.91], [0.09, 0.76], [-0.08, 0.77]], INK, 0.012); // prettier-ignore
+    p.disc(0.01, 0.75, 0.018, 0.018, INK);
+    line(ring(0.3, 0.27, 5), RED, 0.013);
+    line(ring(0.34, 0.31, 9), RED, 0.01);
+    // herself, small, with her hands over her ears
+    p.disc(-0.33, 0.42, 0.045, 0.05, BROWN);
+    line([[-0.33, 0.37], [-0.33, 0.24], [-0.37, 0.16]], INK, 0.008); // prettier-ignore
+    line([[-0.33, 0.24], [-0.29, 0.16]], INK, 0.008); // prettier-ignore
+    line([[-0.33, 0.33], [-0.41, 0.36], [-0.38, 0.43]], INK, 0.008); // prettier-ignore
+    line([[-0.33, 0.33], [-0.25, 0.36], [-0.28, 0.43]], INK, 0.008); // prettier-ignore
+    return [['THE LOUD ONE', 0.045, 0.009, RED]];
+  },
   tally(p) {
     p.rect(-0.5, 0, 0.5, 0.46, 0x1a2324);
     p.same(() => {
@@ -505,6 +545,7 @@ export const FRAMES = {
   sign: [0x2a2a2e, 0.004, 0.04],
   sailings: [0x3a2a20, 0.014, 0.07],
   storm: [0xb08a3c, 0.034, 0.1],
+  loud: [0x7a5a34, 0.03, 0.05],
   tally: [0x5a3a24, 0.018, 0.06],
   pattern: [0x3a2a20, 0.02, 0.05],
 };

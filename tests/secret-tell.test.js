@@ -1,5 +1,5 @@
 // Every secret of the Drowned Chandlery can be found by somebody who looks (PT-015: the old one went unseen, "no sign of a secret"). The cupboard behind the counter has
-// soot over its boards and candles burning on both sides of them; the lighthouse stair opens by itself, with a lamp burning in it, on the way to the gate.
+// soot over its boards and candles burning on both sides of them; the lighthouse stair is behind a crack by the gate, with a lamp burning in it and an iron door in front of that.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
@@ -41,26 +41,32 @@ test('the cupboard behind the counter: soot on its boards, and something burns o
   assert.deepEqual([...sides].sort(), [-1, 1]);
 });
 
-test('the lighthouse stair stands open once the water is gone AND the iron key is taken, in either order; not for one of them: that would be a way past the key', () => {
+test('the lighthouse stair: a crack that one shot opens, and behind it a door that wants the iron key: whoever finds it early has not found a way past the office', () => {
   const m = shippedMap('C1E1M04'),
-    { panel } = m.secrets.find((s) => s.id === 'lighthouse'),
-    door = (w) => Object.values(w.doors).find((d) => d.secretId === 'lighthouse'),
-    take = (w) => w.player.keys.push('iron');
+    { panel, open } = m.secrets.find((s) => s.id === 'lighthouse'),
+    door = (w) => w.doors.find((d) => d.cx === panel[0] && d.cz === panel[1] - 1),
+    at = (w, z) =>
+      Object.assign(w.player, { x: (panel[0] + 0.5) * m.cell, z: (panel[1] + z) * m.cell, y: m.floor(panel[0], panel[1] + 1), yaw: 0, pitch: 0, vx: 0, vz: 0 });
+  assert.equal(open, 'shoot');
   assert.ok(
     m.props.some((p) => p.kind === 'lamp' && Math.floor(p.x / m.cell) === panel[0] && p.z / m.cell < panel[1]),
     'a lamp burns in it',
   );
-  for (const order of [
-    [pullPlug, take],
-    [take, pullPlug],
-  ]) {
+  for (const key of [false, true]) {
     const w = quiet(m);
     w.pickups.length = 0;
-    order[0](w);
+    pullPlug(w);
     run(w, 20);
-    assert.ok(door(w).open < 0.01, 'half of it opens nothing');
-    order[1](w);
-    run(w, 20);
-    assert.ok(door(w).open > 0.99, 'open');
+    if (key) w.player.keys.push('iron');
+    at(w, 1.6);
+    const wall = w.doors.find((d) => d.secretId === 'lighthouse');
+    assert.ok(wall.open < 0.01, 'shut until somebody shoots it');
+    for (let i = 0; i < 90; i++) step(w, { ...idle(), yaw: 0, fire: i % 40 < 6 });
+    run(w, 2);
+    assert.ok(wall.open > 0.99, 'a shot opens it');
+    assert.ok(door(w), 'there is a door behind it');
+    at(w, 0.6);
+    for (let i = 0; i < 90; i++) step(w, { ...idle(), use: i === 10 });
+    assert.equal(door(w).open > 0.5, key, key ? 'the key opens it' : 'and without the key it stays shut');
   }
 });

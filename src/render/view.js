@@ -13,6 +13,7 @@ import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
 import { PLUG_EVENTS, PlugView } from './plugview.js';
 import { HillView } from './hillview.js';
+import { GreatLamp } from './greatlamp.js';
 import { LiftView } from './liftview.js';
 import { makeDawn } from './works_hill.js';
 import {
@@ -39,7 +40,7 @@ import { updatePods, burstPod } from './podview.js';
 import { heavyEvent, heavyPose, heavyTrail } from './heavyview.js';
 import { Castaway } from './castaway.js';
 import { Lineway } from './freightview.js';
-import { HarbourLife } from './harbourlife.js';
+import { gullEvent, gullFrame, makeLife } from './harbourlife.js';
 import { WORKS } from './quayworks.js';
 import { dressKept } from './keptview.js';
 import { cellSolid } from '../engine/simcore.js';
@@ -375,6 +376,7 @@ export class GameView {
     // the plug of a cistern, its water that is a mirror, what floats on it (engine/plug.js)
     this.plug = WORKS[map.id]?.plug ? new PlugView(scene, map, WORKS[map.id].plug, tex, { impacts: this.impacts, rnd: () => this.rnd() }) : null;
     this.hill = map.hill && WORKS[map.id]?.beacon ? new HillView(scene, map, WORKS[map.id], lvl, { tex, impacts: this.impacts, rnd: () => this.rnd() }) : null; // (engine/hill.js)
+    this.great = WORKS[map.id]?.great ? new GreatLamp(scene, lvl, map, WORKS[map.id].great) : null; // the lighthouse's own lamp
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
       ? new Sinking(
@@ -389,7 +391,7 @@ export class GameView {
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
-    this.life = WORKS[map.id]?.life && this.smash ? new HarbourLife(scene, WORKS[map.id].life, () => this.rnd()) : null; // gulls, smoke
+    this.life = WORKS[map.id]?.life && this.smash ? makeLife(scene, WORKS[map.id].life, () => this.rnd(), this.marks.grid) : null; // gulls, smoke
     this.casingQ = [];
     this.gore = 'full';
     this.popGeo = new THREE.IcosahedronGeometry(POLISH_LIGHT.pop.r, 1);
@@ -615,6 +617,7 @@ export class GameView {
     this.world = world;
     this.seed = SEED; // (what is broken already lies where it would have fallen)
     this.smash?.sync(world);
+    if (this.great) this.great.seen = false; // (and a lamp that is out in the save does not go out once more)
     for (const v of [this.topple, this.falls]) if (v) v.first = true; // (what fell before the save lies there: it does not fall again)
     this.seed = SEED;
     for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
@@ -655,7 +658,7 @@ export class GameView {
     const [x, z] = e.wet[0];
     this.boomT = 0;
     this.boomK = this.calm?.reduceFlashes ? 0.5 : 1.5;
-    this.boomLight.position.set(x, this.plug.water.level + 1.1, z);
+    this.boomLight.position.set(x, this.plug.water.at(x, z) + 1.1, z);
     this.boomLight.color.setHex(0x8fe6ff);
   }
   /** how large a picture the black water makes of the room: half, a quarter for a weak machine, none without a card or when nobody could see it */
@@ -792,8 +795,7 @@ export class GameView {
     };
     for (const e of events) {
       if (this.plug && PLUG_EVENTS.has(e.type) && this.plug.event(this.world, e)) this.blueLight(e);
-      if (this.life && (e.type === 'fire' || e.type === 'explode' || e.type === 'bell_toll'))
-        this.life.bang(e.x ?? this.cam.position.x, e.z ?? this.cam.position.z);
+      if (this.life) gullEvent(this, e);
       if (e.type === 'dmg') this.wound(e);
       if (e.type === 'dmg' && !e.killed) this.flinch(e);
       else if (e.type === 'enemy_died') this.killed(e);
@@ -1372,6 +1374,7 @@ export class GameView {
       }
       this.lvl.tally?.update(w, dt, alpha);
       this.hill?.update(w, alpha);
+      this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
         g.m.color.setScalar(1 + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
       if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
@@ -2119,11 +2122,7 @@ export class GameView {
     this.away?.update(w, alpha, dt);
     this.line?.update(w, alpha, dt);
     this.lift?.update(w, alpha);
-    this.life?.update(w.player, this.time, dt, this.calm?.reducedMotion);
-    if (this.life?.cry) {
-      this.decor?.said.push({ type: 'gull_cry', ...this.life.cry });
-      this.life.cry = null;
-    }
+    if (this.life) gullFrame(this, w, dt);
     this.marks.holes.update(dt);
     for (let i = this.casingQ.length - 1; i >= 0; i--) {
       const c = this.casingQ[i];

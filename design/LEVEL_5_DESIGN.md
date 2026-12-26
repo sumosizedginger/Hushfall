@@ -35,7 +35,7 @@ The road runs along the sea at the bottom (0 m). The way goes up the west side, 
 | The churchyard | Two sextons behind two crypts put back whatever you put down. The mallet lies at the entrance | **Go in after them, or send the dead over the edge, where they cannot reach?** |
 | The winch yard | The iron key lies at the edge and lets the Big Bell Guy out | **He runs where you stand, and the yard ends in a cliff: how near to the edge dare you wait?** |
 | The upper street | Bellhands on the roofs, his friends behind you | **Up there with them, hook them down, or keep to the walls?** |
-| The summit | A second Big Bell Guy comes down the steps when the gate opens. Lit, the beacon stills every pod that still hangs | **The fire first, or him?** |
+| The summit | A second Big Bell Guy and five more pods guard the light: they open one after the other as you come up. The lever is behind the tower, and the beacon, once lit, stills every pod still shut | **Round the tower to the fire, or stand and meet them?** |
 
 ## The weapons, each with a job here
 | Weapon | Its moment |
@@ -83,3 +83,24 @@ Damage to a robot that dodges, 24 runs each: **Easy 57, Normal 82, Hard 113**, t
 1. **Knocking them over the edge may win everything.** A robot cannot aim a mallet; only a play answers it.
 2. **Being shot from above is the oldest annoyance there is.** Most of the robot's damage is Bellhands.
 3. **Lighting lamps may feel like an errand.** No robot can tell me that.
+
+## Version 6, 2026-12-25: after the owner's play and AGY's review
+- **A town, not walls with roofs on them:** houses with doors, steps, windows with glass, shutters and boards, chimneys (`src/render/street.js`; the rows are `TOWN` in `works_hill.js`). **Light a street lamp and windows near it light up too**, not only across the water.
+- **Circles:** lanes between the rows, so that the steps, Rope Street and the churchyard can be gone round.
+- **The Sextons lie in graves** (`grave` in `podmodels.js`, `POD_LOOK` in `pods.js`): a slab split from below, earth heaped round it, his spade in it, violet light where everything else is green. You know him from across the yard. The rule from here on: a creature that changes how you fight gets a pod of its own on the level that brings it forward; the walking crowd shares.
+- **The yard under the gate** was one square deep, and Big Bell Guy pinned you in its corner. It is wide enough to run round him now, with the beacon's tower in the middle.
+- **Cracks and panels glow and then fade** (`secretdoor.js`), so a secret is a find and not a lamp.
+- **Hard ran out of ammunition**, which is what made it 3.2 times Easy; the dead leave more there (`drops: { hard }`), and there is armour beside the mallet and beside the iron key, because both wake ten.
+Robot that dodges, 40 runs each: **58 / 71 / 125**, one of 120 lost (on Hard).
+
+### Version 7, the same day: after AGY's second look
+- **The last fight could be skipped in three seconds:** the beacon's lever stood beside the steps. It is behind the tower now, and the whole summit, like the back half of the churchyard, waits for you (`guards`, see level 4) instead of for a ring you hear at the bottom of the hill.
+- **A roof you could see and not climb** has a stair. The chapel's roof has armour on it.
+- **Dead street lamps looked lit:** the pool of light was painted under them before you ever fired. Out means dark now, and lighting one is worth something.
+- **The road up:** lift, cage and gate each say what they want; the cage's lever works both ways.
+- **The gate key hangs on a hook** by the edge, as the slate says it does; the slate hangs there too. Before, the text spoke of a hook nobody could find.
+- **Two more crypts** in the churchyard: there is something to run round in every corner of it.
+- **The vest in the winch yard lies where you turn round with the key.** It used to lie two metres to the side: robots ran past it, met the Bulwark without armour, and two of 42 died on Easy (up to 55 health gone in three seconds; now 28 at worst). Moving the two riflemen by the far wall changed nothing, so they stay.
+- **One more man in the upper street**, counting what came down it.
+Robot that dodges, 40 runs each: **50 / 64 / 97**, nobody lost. Normal is a little soft here (1.3 times Easy): the owner's play decides.
+**Weakest part now:** the churchyard takes a lot out of whoever stands still: a robot that does not dodge dies there or just after it one time in four on Easy. Whether that is the robot or the yard, only a play can say.

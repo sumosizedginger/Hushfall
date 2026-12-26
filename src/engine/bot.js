@@ -127,7 +127,7 @@ export class Bot {
         [-1, -1],
       ]) {
         const c = [start[0] + dx, start[1] + dz];
-        if (!this.passable(c[0], c[1], null)) continue;
+        if (!this.passable(c[0], c[1], null) || cellFloor(this.w, c[0], c[1]) - p.y > STEP + 1e-6) continue; // (not up a ledge he has just dropped off)
         const d = Math.hypot((c[0] + 0.5) * m.cell - p.x, (c[1] + 0.5) * m.cell - p.z);
         if (d < bd) {
           bd = d;

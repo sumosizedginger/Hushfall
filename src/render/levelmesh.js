@@ -394,7 +394,7 @@ export const buildLevel = (map, tex, opts) => drain(levelSteps(map, tex, opts));
 /** the same, a slice at a time (steps.js): the title and the ferry's ride build the level ahead while the picture goes on moving */
 export function* levelSteps(map, tex, opts = {}) {
   const S = map.cell,
-    H = map.ceiling,
+    H = map.ceiling, // (how high a wall in the open is; bells.js wallTops goes by the same)
     group = new THREE.Group(),
     look = lookOf(map.atmosphere),
     sh = look.shade,
@@ -560,7 +560,9 @@ export function* levelSteps(map, tex, opts = {}) {
         for (const [dx, dz] of DIRS) {
           const nk = map.kind(cx + dx, cz + dz);
           if (!hasCeil(nk) || ce(cx + dx, cz + dz) >= ce(cx, cz) - 1e-6) continue;
-          face(ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
+          // (boards, over a lower room; but `over`: the wall over an arch at the foot of a tower is the tower's own)
+          const skin = ce(cx, cz) - ce(cx + dx, cz + dz) > 8 && WORKS[map.id]?.over;
+          face(skin ? bucket(walls, skin) : ceilSteps, S, cx + dx, cz + dz, -dx, -dz, ce(cx + dx, cz + dz), ce(cx, cz));
           // and its outside: over the roof of a porch one looked into the hall behind it
           if (thick.sky) face(bucket(walls, wallSkinNear(cx + dx, cz + dz)), S, cx, cz, dx, dz, ce(cx + dx, cz + dz), ce(cx, cz), ce(cx + dx, cz + dz), 0);
         }
@@ -1019,7 +1021,7 @@ export function* levelSteps(map, tex, opts = {}) {
             shared: true,
           });
         v.torn = !!p.torn;
-        v.group.position.set(q.x, q.look === 'sacs' ? q.floor : q.top, q.z);
+        v.group.position.set(q.x, q.stands ? q.floor : q.top, q.z);
         podViews.set(podKey(p.x / S, p.z / S), v);
         group.add(v.group);
         v.still.position.copy(v.group.position);
@@ -1367,6 +1369,16 @@ export function* levelSteps(map, tex, opts = {}) {
     group.add(l);
     lights.push(l);
   }
+  // the great lamp of the lighthouse (greatlamp.js): its light stands a little under its glass, which would throw a shadow on everything
+  let great = null;
+  if (WORKS[map.id]?.great) {
+    const G = WORKS[map.id].great;
+    great = new THREE.PointLight(0xffd890, 200, 26, 2);
+    great.position.set(G.x, G.y - 2.1, G.z);
+    Object.assign(great.userData, { base: 200, bake: 2600, reach: 30, flicker: 'lamp', gone: { more: 6, least: 0.1 } });
+    group.add(great);
+    lights.push(great);
+  }
   // (accents.js is generated: a lamp whose spill outshone the way on is softened HERE, by hand. Outside review 2026-11-27, the Unrung Gate: its blue
   // post lit the bare brick brighter than the door ahead; k scales its power, reach its range in metres)
   const ACCENT_DIM = { C2M30: { k: 0.4, reach: 9 } };
@@ -1478,6 +1490,7 @@ export function* levelSteps(map, tex, opts = {}) {
   return {
     group,
     lights,
+    great,
     doorViews,
     podViews,
     podHeads,

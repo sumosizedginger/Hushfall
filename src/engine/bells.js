@@ -15,8 +15,42 @@ export const TARGET = {
 /** the state a world starts with: when it was last struck and last rang */
 export const makeTargets = (map) => Object.fromEntries(map.targets.map((t) => [t.id, { at: -9, toll: -9 }]));
 
-/** is this point above the roofs, on a map where that matters? */
-export const overRoofs = (map, y) => map.targets.length > 0 && y > (map.targets[0].sky ?? TARGET.sky); // (`sky`: a hill's streets are higher than a quay's roofs)
+const tops = new WeakMap();
+/** how high each square stands, as levelmesh.js draws it: a room to its ceiling, a street to the top of a wall beside it, and a wall to the highest of the squares it touches */
+function wallTops(map) {
+  if (tops.has(map)) return tops.get(map);
+  const T = new Float32Array(map.w * map.h),
+    roof = (x, z) => {
+      const k = map.kind(x, z);
+      return k === 'wall' ? 0 : k === 'floor' || k === 'door' || k === 'secret' ? map.ceilingAt(x, z) : map.floor(x, z) + map.ceiling;
+    };
+  for (let z = 0; z < map.h; z++)
+    for (let x = 0; x < map.w; x++)
+      T[z * map.w + x] = map.kind(x, z) === 'wall' ? Math.max(roof(x + 1, z), roof(x - 1, z), roof(x, z + 1), roof(x, z - 1)) : roof(x, z);
+  tops.set(map, T);
+  return T;
+}
+
+/** a place with a roof over it, or in a wall: not under the open sky */
+const covered = (map, x, z) => map.kind(Math.floor(x / map.cell), Math.floor(z / map.cell)) !== 'outdoor';
+/**
+ * is the point `at` above the roofs, on a map where that matters? `from`, the point the shot was at just before; both { x, y, z }. A shot in a ROOM is under its ceiling, however
+ * high up the room is: the shop of the chandlery stands on the eighth metre, and every flare fired in there went through the walls (the owner, 2026-12-25). `was` = it was over the roofs
+ * already: then a wall under it is only a roof's edge; else a wall is a wall, and whoever fires with the muzzle against one hits it. Where a target says `hill`, the
+ * streets climb higher than the roofs further down, and every wall counts at its own height (wallTops)
+ */
+export function overRoofs(map, at, from = null, was = false) {
+  if (!map.targets.length) return false;
+  if (map.targets[0].hill) {
+    const T = wallTops(map),
+      top = (q) => T[Math.floor(q.z / map.cell) * map.w + Math.floor(q.x / map.cell)] ?? 0;
+    return at.y > top(at) && (was || !from || !covered(map, from.x, from.z) || from.y > top(from)); // (out of a room only over its own ceiling)
+  }
+  if (at.y <= TARGET.sky) return false;
+  if (!from || !covered(map, from.x, from.z)) return true;
+  const c = [Math.floor(from.x / map.cell), Math.floor(from.z / map.cell)];
+  return map.kind(...c) === 'wall' ? was : from.y > map.ceilingAt(...c); // (over a roof it is out there already)
+}
 
 /** the target a point is inside of, or null */
 export const targetAt = (w, x, y, z) => w.map.targets.find((t) => (x - t.x) ** 2 + (y - t.y) ** 2 + (z - t.z) ** 2 <= t.r * t.r) ?? null;

@@ -26,6 +26,19 @@ Never: a grab from behind, a grab with no way out, a last stand, waves. One per 
 | Later episodes | The mark grows up the arm where you can see it; a bell's ring reaches you a little as it reaches them; a lamp burns it back | the story told on your own hands |
 | Campaign 2's end | The Root Bell takes you whole, and you get out the same way as on the first night | the first lesson is the last answer |
 
+## Whose pod is whose (the owner, 2026-12-25: "should we be putting Sextons and all other mobs inside of their own pod types as we go?")
+Yes, for whoever changes how you fight: you should know from across a yard what is about to come out. The crowd shares.
+| Creature | Pod | Since |
+|---|---|---|
+| Tollbearer | the husk on its stalk | level 1 |
+| Gaunt | the green egg clusters on the floor | level 1 |
+| Bellhand | the amber lantern | level 1 |
+| Big Bell Guy | the sealed one, opened by its key alone | level 2 |
+| Sexton | the grave: out of the ground, violet | level 5 |
+| Marksman, Zealot, Mender and the rest | their own, on the level that brings them forward | to come |
+
+**A pod may stand guard** (`guards: true`, only on one that `waits`): no ring opens it. It opens when you come within thirteen metres, in its sight, with what it waits for. For the last door of a level, and for a fight that would otherwise walk off to meet you somewhere else. It is still the same definition a player learned on level 1: the key opens its own pods.
+
 ## The mark: rules before anybody builds it
 - It is seen on the hands, never as a meter. It comes only from a flower that shut on you: always your own doing, never bad luck.
 - It must not make the game harder for somebody who already struggles. First version: looks and sound only. Any effect on play waits for the owner's verdict on that.

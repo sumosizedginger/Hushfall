@@ -55,7 +55,7 @@ It exists, it flies, it spits, and episode 1 has never had one. It does not care
 As thick as a man, out of one wall of the cistern and into the other, toward the quay of level 1. When the bell tolls it flinches. Nobody says a word about it. He wrote "don't drain the cistern" because he had seen what drinks there (`design/THE_LAST_BELL.md`).
 
 ## The two secrets
-- **The lighthouse stair** (the way to the secret level): a door in the cistern's wall that the weight of the water held shut. When the water goes it swings a hand's width open by itself, and warm light falls out.
+- **The lighthouse stair** (the way to the secret level). Since the owner played it (2026-12-25: "the door to it needs to be hidden a little bit better"): a stretch of the cistern's wall with a crack in it. Warm air comes out, Ines says so, and it has to be shot down. Behind it stands the keeper's own iron door, which wants the iron key.
 - **The smuggler's cupboard**: a cracked wall behind the chandler's counter, as it always was.
 
 ## Who is there
@@ -81,7 +81,7 @@ Blue-black and gold. Dark is not black: the water carries a cold glimmer everywh
 | The root crosses the floor | It comes down through the dome and into the floor. Through the hole it came by you look up **into the quay bell from underneath**: nine petals, a pale light, and the clapper hanging in front of it like a pupil. It looks at you wherever you stand (`design/THE_LAST_BELL.md`). She says one line about it: she has set her watch by it all her life and never looked up inside |
 | A hoist loft | And a load on the hoist to drop on them, as on level 1 |
 | The dipping wheel | Two hundred candles on one rope over the shop |
-| The lighthouse stair opens when the water goes | Only with the iron key in your pocket as well. Without that you could leave by it and miss half the level |
+| The lighthouse stair opens when the water goes | It never opens by itself now: a cracked wall to shoot, and an iron door behind it. Without the iron key you could leave by it and miss half the level |
 | About 55 creatures | About 55, 66 on Hard |
 
 **Whose shoes are those?** On the steps down into the pool stand pairs of shoes, side by side, and candles float on bits of board. Somebody came down here to be taken, and took their shoes off first. Nobody says a word about it.
@@ -91,3 +91,22 @@ Blue-black and gold. Dark is not black: the water carries a cold glimmer everywh
 **What the level taught the engine** (true on every finished level now): a creature that stands as high as you does not run, circle, leap or hop back over an edge. A Gaunt climbed the whole stair round the pool, saw you across it, ran straight at you and fell in again, for ever. And lamps on wires of different length hang from their own wire.
 
 **Its weakest part:** the shop is the plainest room of the four. The wheel is its only idea.
+
+## Version 5, 2026-12-25: after the owner's play and AGY's review
+| Was | Is | Why |
+|---|---|---|
+| after the plug the cellar was all dry: 14 creatures and no toy | **one black puddle stays in the middle**, and the loft's load runs to and fro above it, in line with the iron door | you open the door and see all of it at once: them, the last water, something heavy over it |
+| the loft: up at the east end, and down again | a second stair at the west end: cellar, loft, winch passage, gallery and back is a circle | a way round that you see from the foot of the stair |
+| half a minute of empty walk to the office | a store cut into the north walk with somebody counting in it; the chandler's clerk at the books with his back to the hatch, and a pod in the corner | the marlinspike has a job, and the key has a guard |
+| the last fight was one Bellhand | two pods in the bay of the gate, out of sight from the gallery; they come at you through the last puddle | the lamp's last word |
+| you began in front of the shop's counter | behind it | the first look is over the counter, at their backs |
+| no cells in the water | two, where the water is | the lamp is the level |
+**Looked at and left:** the way in through the hatch and out by the iron door (the owner found it; it is meant). "Something heavy falls with nobody near": those are ceiling lamps that stray shots bring down. "Walls missing on the north walk": the review's camera stood inside a wall.
+Robot that dodges, 40 runs each: **48 / 77 / 117**, nobody lost.
+
+### Version 6, the same day: a second look by AGY found that the last water was not there
+- **The puddle was a lie.** It was designed, written down and praised, and when the plug came out it ran dry like the rest: one water level for the whole cellar. A hollow keeps its own water now (`tide.keep` in the map, `keptAt` in `src/engine/tide.js`): drawn, wet, and it carries the lamp's current. `tests/plug.test.js` drains the real cellar and asks.
+- **The gate was not guarded.** The key's ring opened the last pods while you were still in the office, and they wandered off or stood under deep water. `guards: true` on a pod: no ring opens it; it opens when you bring what it waits for within thirteen metres, in its sight, one every 1.4 seconds (`podbell.js`). In this level nobody is left behind any more.
+- **A medkit lies past the red hook**, before the walk over the cellar. It had lain in a corner below that nobody came by.
+Robot that dodges, 40 runs each: **65 / 95 / 125** (Easy / Normal / Hard), nobody lost.
+**Weakest part now:** the office. You take the key in a small room, and what it wakes is outside; for a few seconds the level holds its breath a little too long.

@@ -439,7 +439,7 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   }
   for (const p of map.props) {
     const pool = TRIMS.pool[p.kind];
-    if (!pool) continue;
+    if (!pool || p.out === true) continue; // (a dead street lamp lights nothing)
     const pcx = Math.floor(p.at[0]),
       pcz = Math.floor(p.at[1]);
     if (kind(pcx, pcz) === 'water' || kind(pcx, pcz) === 'void') continue;

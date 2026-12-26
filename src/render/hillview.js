@@ -7,9 +7,10 @@ import { makeFire } from './fire.js';
 import { haloMaterial } from './glowfx.js';
 import { townPlan } from './models_quay.js';
 import { choke, wheel } from './props_hill.js';
+import { answeredBy, frameOf, streetPlan } from './street.js';
 
 /** seconds: from the lamp to the window over there; from the ninth to the lighthouse; how long the beacon takes to go up */
-export const ANSWER = Object.freeze({ window: 1.7, tower: 3.4, up: 2.6 });
+export const ANSWER = Object.freeze({ near: 0.6, stagger: 0.55, window: 1.7, tower: 3.4, up: 2.6 });
 const GREEN = [0x0a5a38, 0x18b070, 0x7affb8, 0xf0fff4],
   ALIVE = new THREE.Color(0xffffff),
   ASH = new THREE.Color(0x4a4a50),
@@ -52,6 +53,91 @@ const ball = (r, color) => {
   return m;
 };
 
+/** somebody at a window: a head and shoulders against the light, drawn once for all of them */
+function sitter() {
+  const s = new THREE.Shape();
+  s.moveTo(-0.24, -0.4);
+  s.quadraticCurveTo(-0.25, -0.12, -0.08, -0.08);
+  s.absarc(0, 0.06, 0.12, Math.PI * 1.25, -Math.PI * 0.25, true);
+  s.quadraticCurveTo(0.25, -0.12, 0.24, -0.4);
+  return new THREE.ShapeGeometry(s, 5);
+}
+/** the houses beside a lamp that burns: their windows come alight, one after the other, and in some of them stands somebody. Three draws for all of them */
+class Neighbours {
+  constructor(g, map, W) {
+    const plan = W.town ? streetPlan(map, W.town) : [],
+      o = new THREE.Object3D(),
+      add = new THREE.Color();
+    this.rows = answeredBy(plan, map.hill.lamps).flatMap((list, lamp) =>
+      list.map(({ h, q }, i) => {
+        const [at, turn] = frameOf(h),
+          place = (y, z, sx, sy) => {
+            o.position.set(q.x, y, z + (q.up ? 0.38 : 0));
+            o.scale.set(sx, sy, 1);
+            o.updateMatrix();
+            return new THREE.Matrix4().makeRotationY(turn[1]).setPosition(...at).multiply(o.matrix); // prettier-ignore
+          },
+          who = (h.seed + i * 5) % 3 === 0;
+        return {
+          lamp,
+          late: ANSWER.near + i * ANSWER.stagger,
+          k: -1,
+          pane: place(q.y, 0.084, q.w, q.h),
+          halo: place(q.y, 0.3, q.w * 1.5, q.h * 1.3),
+          who: who && place(q.y - 0.12, 0.088, 1, 1),
+        };
+      }),
+    );
+    if (!this.rows.length) return;
+    const many = (geo, mat) => {
+      const m = new THREE.InstancedMesh(geo, mat, this.rows.length);
+      m.frustumCulled = m.visible = false;
+      m.userData.keep = true;
+      g.add(m);
+      return m;
+    };
+    this.color = add;
+    this.pane = many(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    this.who = many(sitter(), new THREE.MeshBasicMaterial({ color: 0x241018 }));
+    this.halo = many(bloom(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  }
+  /** `since(lamp)` = seconds since that lamp caught, or less than nothing */
+  update(since) {
+    if (!this.pane) return;
+    let any = false,
+      moved = false;
+    this.rows.forEach((r, i) => {
+      const u = since(r.lamp) - r.late,
+        k = u <= 0 ? 0 : smooth(u / 0.35) * (1 + 0.5 * Math.exp(-u * 3));
+      any ||= k > 0;
+      if (Math.abs(k - r.k) < 0.002) return;
+      r.k = k;
+      moved = true;
+      this.pane.setMatrixAt(i, k > 0 ? r.pane : NOWHERE);
+      this.pane.setColorAt(i, this.color.setRGB(1.25 * k, 0.66 * k, 0.24 * k));
+      this.who.setMatrixAt(i, k > 0.5 && r.who ? r.who : NOWHERE);
+      this.halo.setMatrixAt(i, k > 0 ? r.halo : NOWHERE);
+      this.halo.setColorAt(i, this.color.setRGB(0.5 * k, 0.24 * k, 0.07 * k));
+    });
+    for (const m of [this.pane, this.who, this.halo]) {
+      m.visible = any;
+      if (!moved) continue;
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  }
+}
+const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0),
+  /** light in the air before a window: full in the middle, nothing at the rim */
+  bloom = () => {
+    const g = new THREE.RingGeometry(0, 1, 18, 5),
+      p = g.attributes.position,
+      c = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) c.fill(Math.max(0, 1 - Math.hypot(p.getX(i), p.getY(i))) ** 1.7, i * 3, i * 3 + 3);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    return g;
+  };
+
 export class HillView {
   constructor(scene, map, W, lvl, { tex = {}, impacts, rnd = Math.random } = {}) {
     Object.assign(this, { map, W, lvl, impacts });
@@ -91,6 +177,7 @@ export class HillView {
       g.add(m, halo);
       return { m, halo };
     });
+    this.near = new Neighbours(g, map, W);
     this.fire = makeFire({ r: 1.15, pal: GREEN, rnd });
     this.fire.group.position.set(H.beacon[0], H.beacon[1] - 0.9, H.beacon[2]);
     this.fire.group.scale.set(1.15, 2.5, 1.15);
@@ -141,6 +228,7 @@ export class HillView {
       W.m.scale.setScalar(Math.max(0.01, v));
       W.halo.scale.setScalar(Math.max(0.01, v * (0.9 + 0.1 * Math.sin(t * 2.1 + i))));
     });
+    this.near.update((i) => since(s.lit?.[i]));
     const all = lit === this.lamps.length && since(last) > ANSWER.tower;
     if (this.lvl.beacon) this.lvl.beacon.visible = all || since(s.beacon) > ANSWER.up + 2;
     const b = since(s.beacon),

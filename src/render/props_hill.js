@@ -79,8 +79,9 @@ export function edgesOf(map, least, sea = -0.55) {
   return out;
 }
 
+/** `built` = the cells [x0, z0, x1, z1] that are houses: no hill shows through a house */
 /** the faces: a pale lip that says "over this you fall", courses, piers, rocks where the hill shows through, what grows and what drips */
-export function cliffs(k, edges, S = 2) {
+export function cliffs(k, edges, built = [], S = 2) {
   for (const e of edges) {
     const { x, z, y, low, near, n } = e,
       [cx, cz] = e.cell,
@@ -107,7 +108,7 @@ export function cliffs(k, edges, S = 2) {
       k.box('plain', 0.7, top - foot, 0.46, worn(STONE, 0.78, id), [0, (top + foot) / 2, 0.23]);
       k.box('plain', 0.86, 0.22, 0.62, worn(PALE, 0.8, id), [0, top, 0.27]);
       if (drop > 9) k.add('plain', new THREE.ConeGeometry(0.42, 1.1, 4), worn(STONE, 0.6, id), [0, foot - 0.4, 0.2], [Math.PI, Math.PI / 4, 0], [1, 1, 0.6]);
-    } else if (r(1) < 0.42 && drop > 4) {
+    } else if (r(1) < 0.42 && drop > 4 && !built.some((q) => cx >= q[0] && cx <= q[2] && cz >= q[1] && cz <= q[3])) {
       // the hill itself, where the masonry has come away
       const m = 2 + Math.floor(r(2) * 3);
       for (let i = 0; i < m; i++) {
@@ -130,7 +131,7 @@ export function cliffs(k, edges, S = 2) {
         const a = (r(i + 40) - 0.5) * 1.7,
           d = 0.15 + 0.28 * i * r(i + 50);
         if (y - d < near + 2.6) continue;
-        k.ball('plain', 0.16 + 0.12 * r(i + 60), tint(0x46603a, 0.7 + 0.5 * r(i + 70)), [a, y - d, 0.2 + 0.06 * r(i)], [1.2, 1, 0.6], 5);
+        k.ball('plain', 0.16 + 0.12 * r(i + 60), tint(0x46603a, 0.7 + 0.5 * r(i + 70)), [a, y - d, 0.09 + 0.05 * r(i)], [1.2, 1, 0.6], 5);
       }
     // a drain, and what has run down from it
     if (r(9) < 0.12 && drop > 5) {
@@ -139,6 +140,78 @@ export function cliffs(k, edges, S = 2) {
       k.box('plain', 0.34, Math.min(5, h - low - 0.3), 0.012, 0x24302c, [0.3, h - Math.min(5, h - low - 0.3) / 2, 0.012]);
     }
   }
+  k.place();
+}
+
+/**
+ * the great wall under a summit: blind arches (built into a face and never open), three storeys of stone holding a hilltop up. `x` = the plane of the face, `n` = which
+ * way it looks along x, from `z0` to `z1`, from `low` to `high`. Everything over a man's head stands out; nothing under it does
+ */
+export function buttress(k, { x, n, z0, z1, low, high, of = 3 }) {
+  const w = (z1 - z0) / of,
+    half = w / 2 - 0.75;
+  k.place([x, 0, (z0 + z1) / 2], [0, (n * Math.PI) / 2, 0]);
+  for (let i = 0; i < of; i++) {
+    const u = (i - (of - 1) / 2) * w,
+      foot = low + 3.4,
+      spring = high - 5.2 - half;
+    k.box('plain', half * 2, spring - foot, 0.05, (a, y) => tint(0x3a3446, 0.8 + 0.02 * y), [u, (spring + foot) / 2, 0.03]);
+    k.add('plain', new THREE.CircleGeometry(half, 18, 0, Math.PI), tint(0x3a3446, 1.1), [u, spring, 0.055]);
+    k.add('plain', new THREE.TorusGeometry(half + 0.16, 0.26, 5, 16, Math.PI), worn(PALE, 0.86, i), [u, spring, 0.12], [0, 0, 0], [1, 1, 1.3]);
+    k.box('plain', 0.6, 0.95, 0.72, worn(PALE, 0.95, i), [u, spring + half + 0.22, 0.24]);
+    for (const s of [-1, 1]) k.box('plain', 0.7, 0.3, 0.6, worn(PALE, 0.88, i), [u + s * (half + 0.2), spring - 0.05, 0.2]);
+    k.box('plain', half * 2 + 0.3, 0.26, 0.5, worn(STONE, 0.9, i), [u, foot, 0.2]);
+    // a slit in the back of it, and what has run out of that for a hundred years
+    k.box('plain', 0.26, 1.7, 0.03, 0x0c0a14, [u, foot + (spring - foot) * 0.62, 0.075]);
+    k.box('plain', 0.2, 3.4, 0.012, 0x1e2628, [u + 0.02, foot + (spring - foot) * 0.62 - 2.5, 0.07]);
+  }
+  for (let i = 0; i <= of; i++) {
+    const u = (i - of / 2) * w,
+      top = high - 2.6;
+    k.box('plain', 1.1, top - low - 2.6, 0.5, (a, y) => tint(STONE, 0.72 + 0.012 * y), [u, (top + low + 2.6) / 2, 0.24]);
+    k.box('plain', 0.8, 5, 0.8, (a, y) => tint(STONE, 0.66 + 0.03 * y), [u, low + 5.2, 0.4]);
+    k.add('plain', new THREE.ConeGeometry(0.62, 1.1, 4), worn(STONE, 0.8, i), [u, low + 8.2, 0.4], [0, Math.PI / 4, 0]);
+    k.add('plain', new THREE.ConeGeometry(0.6, 0.9, 4), worn(STONE, 0.6, i), [u, low + 2.85, 0.34], [Math.PI, Math.PI / 4, 0], [1, 1, 0.8]);
+    k.box('plain', 1.3, 0.3, 0.74, worn(PALE, 0.8, i), [u, top, 0.3]);
+  }
+  k.box('plain', z1 - z0 + 1, 0.4, 0.46, worn(PALE, 0.84), [0, high - 2.3, 0.2]);
+  k.place();
+}
+
+/** a coat's cloth: lighter to its shoulders, in folds; its collar paler */
+const cloth = (c, h) => (a, b) => tint(c, (h < 0.2 ? 1.5 : 1) * (0.8 + 0.5 * (b + 0.4) + 0.25 * Math.sin(a * 40)));
+/**
+ * the drum of the beacon: a blind arch in each of its sides, and on the ledge under it what eleven people put down there: a lantern each, burnt dry, and a coat for
+ * whoever had the next hour. `sides`: [[x, z, nx, nz, lanterns], …] = the middle of each face
+ */
+export function vigil(k, y, sides) {
+  sides.forEach(([x, z, nx, nz, n], s) => {
+    k.place([x, y, z], [0, Math.atan2(nx, nz), 0]);
+    k.box('plain', 2.3, 1.5, 0.04, 0x241f2e, [0, 1.85, 0.03]);
+    k.add('plain', new THREE.CircleGeometry(1.15, 14, 0, Math.PI), 0x241f2e, [0, 2.6, 0.05]);
+    k.add('plain', new THREE.TorusGeometry(1.24, 0.14, 5, 14, Math.PI), worn(PALE, 0.8, s), [0, 2.6, 0.09]);
+    for (const q of [-1, 1]) {
+      k.box('plain', 0.28, 1.6, 0.2, worn(PALE, 0.76, s), [q * 1.24, 1.82, 0.1]);
+      k.box('plain', 0.42, 3.9, 0.22, worn(STONE, 0.78, s), [q * 1.78, 1.95, 0.1]);
+    }
+    k.box('plain', 3.1, 0.18, 0.24, worn(PALE, 0.9, s), [0, 1.02, 0.12]);
+    for (let i = 0; i < n; i++) {
+      const u = (i - (n - 1) / 2) * 0.46 + 0.1 * (chance(s, i) - 0.5),
+        lean = (chance(i, s + 3) - 0.5) * 0.24;
+      k.add('plain', new THREE.CylinderGeometry(0.1, 0.11, 0.05, 7), IRON, [u, 1.14, 0.13]);
+      k.add('plain', new THREE.CylinderGeometry(0.075, 0.075, 0.24, 7), 0x6a7488, [u, 1.28, 0.13], [0, 0, lean]);
+      k.add('plain', new THREE.ConeGeometry(0.11, 0.1, 7), IRON, [u - lean * 0.12, 1.45, 0.13], [0, 0, lean]);
+      k.add('plain', new THREE.TorusGeometry(0.06, 0.012, 4, 10), 0xb99a58, [u - lean * 0.2, 1.53, 0.13], [0, chance(i, 4), 0]);
+    }
+    const c = [0x2c3850, 0x50302c, 0x3a3a2c, 0x40364e][s % 4];
+    for (const [u, w, h, d] of [
+      [0, 0.44, 0.96, 0.1],
+      [-0.27, 0.13, 0.74, 0.08],
+      [0.27, 0.13, 0.74, 0.08],
+      [0, 0.26, 0.12, 0.13],
+    ])
+      k.box('wood', w, h, d, cloth(c, h), [u + 0.3, 2.62 - h / 2 + (h < 0.2 ? 0.02 : 0), 0.12], [0, 0, u * 0.3]);
+  });
   k.place();
 }
 
@@ -212,7 +285,7 @@ export function winch(k, [x, y, z]) {
   k.add('plain', new THREE.CylinderGeometry(0.5, 0.5, 0.9, 14), 0x3a2e2a, [0, 1.1, 0], [0, 0, Math.PI / 2]);
   for (let i = 0; i < 6; i++) k.add('plain', new THREE.TorusGeometry(0.53, 0.07, 5, 16), 0x8a7452, [-0.36 + i * 0.145, 1.1, 0], [0, Math.PI / 2, 0]);
   k.add('plain', new THREE.CylinderGeometry(0.72, 0.72, 0.1, 18), IRON, [0.5, 1.1, 0], [0, 0, Math.PI / 2]);
-  k.bar('plain', [-0.86, 0.4, -0.9], [-0.86, 1.9, -1.3], 0.08, IRON);
+  k.bar('plain', [-0.72, 0.25, -0.86], [-0.86, 1.9, -1.3], 0.08, IRON);
   k.ball('plain', 0.09, 0xb24a34, [-0.86, 1.95, -1.31], [1, 1, 1], 7);
   k.place();
 }
@@ -266,6 +339,19 @@ export function choke(tex, list) {
   return { group: g, skin: one(k), eyes: one(beads) };
 }
 
+/** a stove, its door open, its pipe up to `top`; its back to -z */
+export function stove(k, top = 3.36) {
+  k.add('plain', new THREE.CylinderGeometry(0.34, 0.4, 0.9, 12), 0x24222a, [-1.05, 0.55, -0.55]);
+  k.add('plain', new THREE.CylinderGeometry(0.44, 0.44, 0.08, 12), 0x34323c, [-1.05, 1.02, -0.55]);
+  k.box('glow', 0.3, 0.26, 0.03, 0xffa040, [-1.05, 0.5, -0.17]);
+  k.box('plain', 0.05, 0.3, 0.34, 0x24222a, [-0.86, 0.5, -0.02], [0, 0.5, 0]);
+  k.add('plain', new THREE.CylinderGeometry(0.09, 0.09, top - 1.06, 8), 0x24222a, [-1.05, (top + 1.04) / 2, -0.6]);
+}
+/** a bunk, a blanket thrown back */
+export function bunk(k) {
+  k.box('wood', 1.7, 0.1, 0.72, wood(0.5), [0.75, 0.52, -0.75]);
+  k.box('plain', 0.9, 0.12, 0.7, 0x6a3a34, [1.1, 0.62, -0.72], [0, 0.1, 0.04]);
+}
 /** the lamplighter's hut by the road: a stove that is still warm, a bunk, and nobody */
 export function hut(k, tex) {
   void tex;
@@ -280,21 +366,67 @@ export function hut(k, tex) {
   k.box('wood', W + 0.7, 0.1, D + 1, wood(0.42), [0, H + 0.26, 0.16], [0.13, 0, 0]);
   k.box('wood', W + 0.7, 0.05, 0.5, wood(0.6), [0, H + 0.13, D / 2 + 0.44], [0.13, 0, 0]);
   k.box('wood', W, 0.08, D, wood(0.3), [0, 0.03, 0]);
-  // the stove, its door open, its pipe
-  k.add('plain', new THREE.CylinderGeometry(0.34, 0.4, 0.9, 12), 0x24222a, [-1.05, 0.55, -0.55]);
-  k.add('plain', new THREE.CylinderGeometry(0.44, 0.44, 0.08, 12), 0x34323c, [-1.05, 1.02, -0.55]);
-  k.box('glow', 0.3, 0.26, 0.03, 0xffa040, [-1.05, 0.5, -0.17]);
-  k.box('plain', 0.05, 0.3, 0.34, 0x24222a, [-0.86, 0.5, -0.02], [0, 0.5, 0]);
-  k.add('plain', new THREE.CylinderGeometry(0.09, 0.09, 2.3, 8), 0x24222a, [-1.05, 2.2, -0.6]);
+  stove(k);
   k.add('plain', new THREE.ConeGeometry(0.2, 0.16, 8), 0x24222a, [-1.05, 3.44, -0.6]);
-  // a bunk, a blanket thrown back; the long pole he lit them with, nine hooks and nine empty cans
-  k.box('wood', 1.7, 0.1, 0.72, wood(0.5), [0.75, 0.52, -0.75]);
-  k.box('plain', 0.9, 0.12, 0.7, 0x6a3a34, [1.1, 0.62, -0.72], [0, 0.1, 0.04]);
+  bunk(k);
+  // the long pole he lit them with, nine hooks and nine empty cans
   for (let i = 0; i < 9; i++) {
     k.box('plain', 0.03, 0.12, 0.06, IRON, [-0.5 + i * 0.24, 1.95, -D / 2 + 0.09]);
     if (i % 3) k.add('plain', new THREE.CylinderGeometry(0.07, 0.07, 0.18, 7), 0x7a6a48, [-0.5 + i * 0.24, 1.78, -D / 2 + 0.13]);
   }
   k.bar('wood', [1.62, 0.1, 1.1], [1.5, 3.3, 1.02], 0.05, wood(0.9));
+}
+
+/**
+ * the front of the house of whoever kept the beacon: H = { x: [from, to], y (its floor), z (the face of the wall), top (the eaves), door (the middle of its way in, which is
+ * the gate of the level: passage.js) }. Timber and shutters on a real wall, under a real roof (HILL.roofs)
+ */
+export function keepersFront(k, H) {
+  const [a, b] = H.x,
+    h = H.top - H.y;
+  k.box('plain', b - a + 0.1, 0.34, 0.14, worn(STONE, 0.8), [(a + b) / 2, H.y + 0.17, H.z + 0.057]);
+  k.box('wood', b - a + 0.2, 0.24, 0.2, wood(0.5), [(a + b) / 2, H.top - 0.32, H.z + 0.07]);
+  for (const x of [a + 0.12, b - 0.12, H.door - 1.95, H.door + 1.95]) k.box('wood', 0.24, h - 0.4, 0.14, wood(0.46), [x, H.y + (h - 0.4) / 2, H.z + 0.05]);
+  // a storm porch: two brackets and a lean-to of boards over the step
+  for (const s of [-1, 1]) {
+    k.bar('wood', [H.door + s * 1.78, H.y + 2.55, H.z + 0.08], [H.door + s * 1.78, H.y + 3.22, H.z + 1.0], 0.07, wood(0.5));
+    k.box('wood', 0.14, 0.14, 1.15, wood(0.44), [H.door + s * 1.78, H.y + 3.22, H.z + 0.55]);
+  }
+  for (let i = 0; i < 9; i++) k.box('wood', 0.43, 0.06, 1.5, wood(0.36 + 0.16 * chance(i, 4)), [H.door - 1.76 + i * 0.44, H.y + 3.4, H.z + 0.68], [0.16, 0, 0]);
+  // shutters to every window, one leaf hanging by its lower hinge
+  const at = [];
+  for (let x = a + 1.75; x < b - 1; x += 2.45) if (Math.abs(x - H.door) > 2.9) at.push(x);
+  at.forEach((x, n) => {
+    k.box('plain', 1.36, 1.5, 0.06, 0x14121a, [x, H.y + 1.8, H.z + 0.02]);
+    for (const s of [-1, 1]) {
+      const off = n === 0 && s === 1;
+      k.box(
+        'wood',
+        0.64,
+        1.42,
+        0.07,
+        wood(0.5 + 0.16 * chance(n, s + 6)),
+        [x + s * (off ? 0.44 : 0.33), H.y + (off ? 1.68 : 1.8), H.z + 0.09],
+        [0, 0, off ? -0.24 : 0],
+      );
+      if (!off) for (const y of [1.32, 2.28]) k.box('wood', 0.62, 0.08, 0.04, wood(0.3), [x + s * 0.33, H.y + y, H.z + 0.14]);
+    }
+    k.box('wood', 1.7, 0.1, 0.24, wood(0.62), [x, H.y + 1.0, H.z + 0.1]);
+    k.box('wood', 1.6, 0.12, 0.14, wood(0.56), [x, H.y + 2.62, H.z + 0.06]);
+  });
+  // what a keeper leaves by his door: the long pole, a can, a coil on its peg
+  k.bar('wood', [H.door + 2.3, H.y + 0.05, H.z + 0.5], [H.door + 2.22, H.y + 3.1, H.z + 0.13], 0.045, wood(0.85));
+  k.add('plain', new THREE.CylinderGeometry(0.15, 0.17, 0.4, 9), 0x7a6a48, [H.door + 2.62, H.y + 0.2, H.z + 0.4]);
+  k.add('plain', new THREE.TorusGeometry(0.26, 0.05, 6, 16), 0x9a8462, [H.door - 2.35, H.y + 1.75, H.z + 0.13]);
+}
+
+/** the hoist-way over the cage's lower door, boarded up: a lane of planks from the lintel to the roof. `x`: [from, to], `y`: [from, to], `z`: the face it stands in */
+export function hoistway(k, { x: [a, b], y: [low, high], z }) {
+  const n = Math.round((b - a) / 0.29),
+    w = (b - a) / n;
+  for (let i = 0; i < n; i++)
+    k.box('wood', w + 0.01, high - low, 0.1, wood(0.3 + 0.16 * chance(i, 9)), [a + (i + 0.5) * w, (low + high) / 2, z - 0.06 - 0.012 * (i % 2)]);
+  for (let y = low + 0.4; y < high; y += 3.7) k.box('plain', b - a, 0.16, 0.08, IRON, [(a + b) / 2, y, z + 0.02]);
 }
 
 /** a stone house for the dead with an iron door, `w` x `d` metres, `h` to its eaves: it stands round a block of wall */

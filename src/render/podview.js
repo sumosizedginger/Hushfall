@@ -55,7 +55,7 @@ export function poseHatchPod(v, s, t, id = 0, lit = 0) {
     v.body.scale.set(1 + q.squeeze, 1 - 0.4 * q.squeeze, 1 + q.squeeze);
     for (const p of v.petals) {
       p.visible = open;
-      p.rotation.x = -p.userData.wide * q.split;
+      p.rotation.x = (p.userData.foot ? 1.7 : -1) * p.userData.wide * q.split;
       p.scale.set(1 - 0.35 * q.wet, 1 - 0.62 * q.wet, 1 - 0.35 * q.wet); // the skin shrivels up to the crown: it must not hang where the player looks
     }
     if (v.strings) {
@@ -145,6 +145,7 @@ export function burstPod(view, e) {
   view.impacts.spray(e.x, y, e.z, c.light, 26);
   view.impacts.spray(e.x, y - 0.3, e.z, 0x8a4aa8, 14);
   const big = v.look === 'heavy';
+  if (v.look === 'grave') for (const d of [0.1, 0.5]) view.impacts.burst('stone', e.x, v.group.position.y + d, e.z, 9); // the ground gives
   if (big) for (const d of [-0.9, 0, 0.9]) view.impacts.burst('metal', e.x, y + d, e.z, 8); // the hoops give
   view.shakeAmp = Math.max(view.shakeT > 0 ? view.shakeAmp : 0, big ? 0.7 : 0.25);
   view.shakeT = Math.max(view.shakeT || 0, big ? 0.6 : 0.25);

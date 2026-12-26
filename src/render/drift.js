@@ -3,6 +3,7 @@
 // out those over it go round with the water and down the hole, the others are set down on the floor and burn on. Drawn only: the simulation has no such thing.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
+import { keptAt } from '../engine/tide.js';
 import { chance } from './props_quay.js';
 import { WAX } from './props_chandlery.js';
 
@@ -140,15 +141,18 @@ export class Drift {
         o.cold = 1;
       }
   }
-  update(w, dt, time, level, calm = false) {
+  update(w, dt, time, sea, calm = false) {
     const cam = w.player,
       t = w.plug ? (w.tick - w.plug.at) * TICK : -1,
       pull = t < 0 || t > 14 ? 0 : Math.min(1, t / 1.5),
-      who = [w.player, ...w.enemies].filter((o) => o.state !== 'dead' && (o.y ?? 0) < level + 0.1);
+      over = (x, z) => Math.max(sea, keptAt(this.map, Math.floor(x / this.map.cell), Math.floor(z / this.map.cell))?.y ?? -Infinity),
+      who = [w.player, ...w.enemies].filter((o) => o.state !== 'dead' && (o.y ?? 0) < over(o.x, o.z) + 0.1);
     dt = Math.min(dt, 0.05);
     for (const [i, o] of this.all.entries()) {
       const S = this.map.cell,
-        floor = this.map.floor(Math.floor(o.x / S), Math.floor(o.z / S)),
+        at = [Math.floor(o.x / S), Math.floor(o.z / S)],
+        floor = this.map.floor(...at),
+        level = over(o.x, o.z),
         afloat = level > floor + 0.05;
       if (o.wait > 0 && (o.wait -= dt) <= 0) o.on = 1;
       o.cold = Math.max(0, o.cold - dt * (o.wait > 0 ? 0 : 0.8));
@@ -220,7 +224,8 @@ export class Drift {
   settle(level) {
     for (const o of this.all) {
       if (Math.hypot(o.x - this.plug[0], o.z - this.plug[1]) < 9 && chance(o.seed, 12) < 0.7) o.gone = true;
-      o.y = Math.max(level, this.map.floor(Math.floor(o.x / this.map.cell), Math.floor(o.z / this.map.cell)) + 0.03);
+      const at = [Math.floor(o.x / this.map.cell), Math.floor(o.z / this.map.cell)];
+      o.y = Math.max(level, keptAt(this.map, ...at)?.y ?? -Infinity, this.map.floor(...at) + 0.03);
     }
   }
   dispose() {

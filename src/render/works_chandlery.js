@@ -494,7 +494,9 @@ function stock(still, k, tex, map) {
   k.add('wood', new THREE.CylinderGeometry(0.3, 0.3, 2.2, 12), wood(0.7), [78, 8.95, 58.6], [0, 0, Math.PI / 2]);
   for (const s of [-1, 1]) k.add('wood', new THREE.CylinderGeometry(0.5, 0.5, 0.12, 14), wood(0.55), [78 + s * 1.15, 8.95, 58.6], [0, 0, Math.PI / 2]);
   for (let i = 0; i < 7; i++) k.add('plain', new THREE.TorusGeometry(0.33, 0.045, 5, 14), 0x9a8458, [77.4 + i * 0.2, 8.95, 58.6], [0, Math.PI / 2, 0]);
-  k.bar('plain', [78, 9.25, 58.6], [77, 9.3, 55.1], 0.04, 0x9a8458); // (to the rail of the hoist, over the aisle)
+  // its rope, over the aisle and through the arch to the rail in the middle
+  k.bar('plain', [78, 9.25, 58.6], [77.4, 9.2, 53.6], 0.04, 0x9a8458);
+  k.bar('plain', [77.4, 9.2, 53.6], [77, 9.16, 41.1], 0.04, 0x9a8458);
 }
 
 /** the jib over the pool: a beam from the wall, its brace, two wheels at the end of it, and the board the red hook is pinned to */

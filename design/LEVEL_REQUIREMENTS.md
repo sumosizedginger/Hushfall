@@ -22,7 +22,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 |---|---|---|---|
 | | **The fights** | | |
 | 1 | Most of its monsters wait in pods, and nobody in a closet | "Most monsters should be in pods" | the map itself |
-| 2 | The bell rings for a key or a new gun, and tolls every ten seconds | "we need a clear definition of what causes the bell to ring"; "we use the bell from the first level" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
+| 2 | The bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pod | "we need a clear definition of what causes the bell to ring"; "we use the bell from the first level"; "it is too simple to just sit back and shoot them before they open, there's nothing 'pushing' you" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
 | 3 | A key opens pods of its own, near enough to matter | the ring you caused should be the fight you get *(toy)* | the map itself, `waiting-pods` (the whole game at once) |
 | 4 | Where five or more come for you, something can be brought down on them | "Give every big fight its own question" | the map itself |
 | 5 | Every big fight has a trick, and the level before had another | level 2 must not be level 1 with other wallpaper | the map itself |
@@ -67,6 +67,9 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | 40 | A breath on arrival: nobody hurts you in the first three seconds | you may not lose health before you have seen the place | the map itself |
 | 41 | No tar barrel beside the start, the exit, a door, a key or a new gun | an explosion in the only doorway | the map itself |
 | 42 | With everything broken and fallen, the keys and the way out can still be reached | you break what you were going to need | the map itself |
+| | **Added on 2026-12-25, from going over levels 3, 4 and 5 before the owner played them again** ("We need loops and all that other shit") | | |
+| 43 | Every big fight has something to run round: one thing, and two where ten or more are after you | six came for you in the churchyard, and it was an empty yard | the map itself |
+| 44 | The way out is fought for: three pods or more open for you in the last twenty-five seconds | you took the last key and walked out; on level 5 the final fight could be skipped in three seconds | the map itself |
 
 ## What this page cannot do
 Passing every row makes a level sound. It does not make it good. The rows marked **eyes** and the owner's own play decide that, and the robot's numbers in row 9 are a robot's: the owner's run on Easy has the last word.

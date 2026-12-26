@@ -99,3 +99,18 @@ It is a real map file (kept outside the game), so the laws of `tools/dev/level-l
 - **The smokehouse was green.** The light of the egg clusters had eaten the embers. A lamp hangs in each aisle now.
 - **Relit on the night of 2026-12-24.** The first look had it too blue outdoors and cold in the hall. Now: lanterns on iron crooks beside the stalls, embers that glow in the smokehouse, nine lamps in the hall, and the back of the big clock is a movement with gears and lit holes. What glows but is no lamp is `WORKS.<ID>.glows`: it is only in the baked picture, and costs the player nothing.
 - **The armour vest lies beside the brass key now, and not after the fight it was for.** Ten pods open for that key and two of them shoot at the door out. A robot that stands still died there 18 times in 24 on Hard; now 11 in 24. Moving the shooters about changed nothing, which was tried first.
+
+## Version 4, 2026-12-25: after the owner's play and AGY's review
+The owner: "go over levels 3 4 and 5 and make sure they are something you would be proud to show ... We need loops and all that other shit". What was wrong: the town had walls and no houses, the smokehouse was a dead end you walked back out of, and the north hoist was a lever beside a wall.
+| Was | Is |
+|---|---|
+| bare walls round the market | houses, stores and warehouses with doors, windows, eaves and roofs, laid out by one function (`src/render/street.js`, rows in `TOWN` of `works_market.js`) |
+| the hoist lever on the deck | **on the roof of the ice house**, where the first Marksman stood: the climb is part of the way now, and the way down is a drop into the ice yard |
+| the smokehouse: in and out by one door | taking the brass key opens **the back door** into the lane. Lane and gutter are two circles that cross at the sluice |
+| one net | a second one over the lane, for whoever follows you out of the back door |
+| the sluice's weight at its head | **at the crossing**, in sight from both circles, with four men scrubbing in the bed below it |
+| no high place left over | the clerk's box in the hall: steps, a crate, and the floor of the auction under you |
+The same evening, after AGY's second look: a fence of blue planks stood across the sea on the south horizon. It was the edge of the map, and I had not seen it in my own pictures. Open water now, with the lighthouse in it. The counter at the scales says what it counts there: LOTS.
+The word GUTTED stood half behind the corner of a house and reads clear now; the locksmith's hanging sign is a candle-maker's (a key on a sign looked like a key to fetch); and somebody hangs under the smokehouse net from the start.
+Robot that dodges, 40 runs each: **62 / 85 / 119** (Easy / Normal / Hard), nobody lost.
+**Weakest part now:** the smokehouse still has no question of its own but the dark.

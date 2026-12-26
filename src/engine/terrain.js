@@ -3,7 +3,7 @@
 // query short-circuits to 0, so Gate 1 maps and frozen test fixtures behave exactly as before.
 import { STEP, FX, LOWG, TIDE, MOVE } from './defs.js';
 import { sporeOnAt } from './breath.js';
-import { waterNow } from './tide.js';
+import { waterAt, waterNow } from './tide.js';
 import { carDeckY } from './cars.js';
 import { deckY } from './ferry.js';
 
@@ -96,7 +96,9 @@ export function tideWet(w, cx, cz) {
   const m = w.map,
     k = m.kind(cx, cz),
     r = m.tide.rect;
-  return (k === 'floor' || k === 'outdoor') && (!r || (cx >= r[0] && cx <= r[2] && cz >= r[1] && cz <= r[3])) && cellFloor(w, cx, cz) < waterNow(w) - TIDE.wet;
+  return (
+    (k === 'floor' || k === 'outdoor') && (!r || (cx >= r[0] && cx <= r[2] && cz >= r[1] && cz <= r[3])) && cellFloor(w, cx, cz) < waterAt(w, cx, cz) - TIDE.wet
+  );
 }
 /** the water level as the feet know it, in steps of a quarter of a metre: a field of nav.js is good for as long as this stands still */
 export const deepStep = (w) => (w.map.tide?.plug ? Math.round(waterNow(w) * 4) : 0);

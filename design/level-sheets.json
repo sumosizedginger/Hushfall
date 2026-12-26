@@ -101,7 +101,7 @@
     ],
     "forward": "marksman",
     "high": {
-      "at": [52, 8]
+      "at": [66, 31]
     },
     "signature": {
       "field": "market",
@@ -183,7 +183,7 @@
       {
         "at": [43, 62],
         "trick": "beacon",
-        "ask": "Lit, the beacon stills every pod on the hill: the fire first, or him who comes down the steps?"
+        "ask": "Lit, the beacon stills every pod on the hill: round the tower to the fire, or stand and meet them as they open?"
       }
     ],
     "forward": "sexton",
@@ -193,6 +193,31 @@
     "signature": {
       "field": "hill",
       "what": "Nine dead street lamps you can light with a flare: far off, somebody answers each with a window, and the beacon at the top stills every pod that still hangs."
+    }
+  },
+  "C1E1S01": {
+    "rooms": [
+      [9, 17, 20, 24],
+      [11, 8, 20, 16],
+      [21, 11, 24, 16],
+      [22, 21, 27, 23]
+    ],
+    "questions": [
+      {
+        "at": [15, 12],
+        "trick": "bones",
+        "ask": "The clock weight hangs over the middle of the shaft: now, for the ones letting it down, or later, for whoever the key brings?"
+      }
+    ],
+    "high": {
+      "at": [24, 16]
+    },
+    "signature": {
+      "field": "bell.quiet",
+      "what": "The lighthouse still burns, and while it burns nothing stirs and the bell keeps quiet. Take the key at the top and the lamp goes out: down again, in the dark."
+    },
+    "excused": {
+      "11": "A secret level: whoever finds it gets a new part for a gun, not a new enemy."
     }
   }
 }

@@ -55,6 +55,9 @@ test('a walled room with a door onto open ground passes; an INDOOR-skin bridge a
   const bad = verdict(mk('g')).roofs;
   assert.equal(bad.ok, false, 'a grate bridge grows a ceiling slab');
   assert.match(bad.detail, /9 roofed cells near 12,3 have 0 wall edges/);
+  const posts = [[12, 3], [14, 3], [12, 5], [14, 5]].map((at) => ({ type: 'prop', kind: 'post', at })); // prettier-ignore
+  assert.equal(verdict(mk('g', posts)).roofs.ok, true, 'the same roof on four posts is a shed');
+  assert.equal(verdict(mk('g', posts.slice(1))).roofs.ok, false, 'on three it is a slab again');
 });
 
 test('a ceiling-hung prop (lamp, pod, cradle) must stand under a roof; a lamppost may stand in the open', () => {

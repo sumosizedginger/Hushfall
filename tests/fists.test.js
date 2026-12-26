@@ -35,7 +35,8 @@ for (const id of FINISHED) {
   });
   test(id + ': the fists open every wall that a shot opens', () => {
     const cracked = map.secrets.filter((s) => s.open === 'shoot');
-    assert.ok(cracked.length >= 1);
+    // (a level that IS the secret owes nobody another one inside it)
+    assert.ok(cracked.length >= 1 || /S\d\d$/.test(id));
     for (const s of cracked) {
       const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
         [cx, cz] = s.panel,

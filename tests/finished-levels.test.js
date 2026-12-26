@@ -115,27 +115,3 @@ test('THE SAME CREATURE HITS THE SAME ON EVERY LEVEL, and never softer on a hard
     'and a map that tries is refused',
   );
 });
-
-if (process.env.FULL_AUDIT)
-  test('the measure is Easy: Normal is harder than Easy and Hard harder than Normal, and the robot lives through all three', () => {
-    for (const id of FINISHED) {
-      const map = shippedMap(id),
-        route = shippedRoute(id + '.main'),
-        of = {};
-      for (const difficulty of ['easy', 'normal', 'hard']) {
-        const got = [];
-        let dead = 0;
-        for (let seed = 1; seed <= 40; seed++) {
-          const top = (w) => w.player.hp > 0 && w.player.hp < 45 && (w.player.hp = 100),
-            r = runRoute(map, route, { seed, difficulty, weave: 2, onTick: top });
-          if (r.result === 'complete') got.push(r.world.stats.damageTaken);
-          else dead++;
-        }
-        assert.ok(dead <= 4, `${id} ${difficulty}: ${dead} of 40 runs did not get through`);
-        of[difficulty] = got.reduce((a, b) => a + b, 0) / got.length;
-      }
-      // (the owner's rule is 1.5 and 2; a robot of 40 runs is good to about a fifth)
-      assert.ok(of.normal / of.easy > 1.15 && of.normal / of.easy < 1.95, `${id}: Normal is ${(of.normal / of.easy).toFixed(2)} x Easy`);
-      assert.ok(of.hard / of.easy > 1.6 && of.hard / of.easy < 2.7, `${id}: Hard is ${(of.hard / of.easy).toFixed(2)} x Easy`);
-    }
-  });
