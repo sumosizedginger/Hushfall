@@ -186,6 +186,7 @@ man('tollbearer', 31, 33, { job: 'scrub' });
 man('marksman', 53, 10, { facing: 'west', job: 'sport' });
 pod('gaunt', 55, 8, 2);
 prop('crate', 56, 11, { supply: true });
+pick('health_large', 46, 9); // at the end of the deck: the first real fight is over, and the next medkit is behind the ice yard
 pick('armor_vest', 56, 6);
 prop('crate', 55, 13, { supply: true }); // (where you land when you drop off his roof)
 // the ice yard

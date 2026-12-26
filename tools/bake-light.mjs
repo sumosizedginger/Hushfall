@@ -24,7 +24,8 @@ const PASSES = process.argv.includes('--quick') ? 2 : 3;
 const METHOD = 1;
 /** a point of the picture darker than this (of 255; a seventh of the least light the game draws, AIR.least) keeps no direction; on a hill, all dim air, one as dark as that least light */
 const SEEN = 20,
-  SEEN_HILL = 28;
+  SEEN_HILL = 28,
+  BIG = 1.5e6;
 /**
  * the fingerprint of a map's light: of what the rays really meet, every triangle and its colour, every lamp and window, the sky and the sun, to the millimetre.
  * (It was made of the text of the files the set pieces come from: a new level made the light of every old one stale, and a wall moved in levelmesh.js none.)
@@ -308,11 +309,17 @@ function write({ L, out, floor, grid, S, w }, read) {
 /**
  * the picture as a file. Where next to no light arrives (SEEN) nobody can see from which side
  * it comes, and what the rays found there is noise: it goes, and a tenth of the file with it
+ * A picture that is still over what a level may cost to download (BIG) gives up a little more of it, never more than the hill does
  */
 export function pack(img, L) {
+  for (let seen = L.up ? SEEN_HILL : SEEN; ; seen += 2) {
+    const file = packed(img, L, seen);
+    if (file.length < BIG || seen >= SEEN_HILL) return file;
+  }
+}
+function packed(img, L, seen) {
   for (let i = 0; i < L.vol * L.width * 4; i += 4)
-    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < (L.up ? SEEN_HILL : SEEN))
-      img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
+    if (Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) < seen) img.data.fill(128, i + L.vol * L.width * 4, i + L.vol * L.width * 4 + 3);
   return PNG.sync.write(img, { colorType: 2, deflateLevel: 9, filterType: 4, deflateStrategy: 1 }); // (the same picture a tenth smaller than with the usual settings)
 }
 

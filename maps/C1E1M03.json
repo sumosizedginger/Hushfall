@@ -1096,6 +1096,11 @@
   },
   {
    "type": "pickup",
+   "kind": "health_large",
+   "at": [46, 9]
+  },
+  {
+   "type": "pickup",
    "kind": "armor_vest",
    "at": [56, 6]
   },
@@ -1828,6 +1833,13 @@
    "type": "enemy",
    "kind": "bellhand",
    "at": [40, 39],
+   "facing": 1.571,
+   "skill": "hard"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [62, 20],
    "facing": 1.571,
    "skill": "hard"
   }
