@@ -138,8 +138,8 @@ export function guttingRoom(k, { x0, x1, z0, z1, y, hole }) {
     k.box('wood', 0.04, 0.15, 0.035, wood(0.45), [x, y + 1.75, z1 - 0.09]);
   }
   // the bench on the north wall, and nine pairs under it, toes out
-  k.box('wood', x1 - x0 - 1.2, 0.07, 0.42, wood(0.8), [mid, y + 0.5, z0 + 0.26]);
-  for (const x of [x0 + 0.8, mid, x1 - 0.8]) k.box('wood', 0.08, 0.48, 0.38, wood(0.6), [x, y + 0.24, z0 + 0.26]);
+  k.box('wood', x1 - x0 - 1.2, 0.07, 0.42, wood(0.8), [mid, y + 0.45, z0 + 0.26]);
+  for (const x of [x0 + 0.8, mid, x1 - 0.8]) k.box('wood', 0.08, 0.42, 0.38, wood(0.6), [x, y + 0.21, z0 + 0.26]);
   for (let i = 0; i < 18; i++) {
     const x = mid + (Math.floor(i / 2) - 4) * 0.48 + (i % 2 ? 0.075 : -0.075),
       c = [0x2a2420, 0x3a2c22, 0x24303a][Math.floor(i / 2) % 3],

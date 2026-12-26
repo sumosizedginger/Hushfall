@@ -105,7 +105,7 @@ export const WORKS = Object.freeze({
     // the strip of tickets from the box behind the rope store's back wall, under that wall, over the floor, to whoever just came in by the crack
     tickets: [
       {
-        box: { at: [87.87, 1.32, 7], n: [-1, 0] },
+        box: { at: [87.94, 1.32, 7], n: [-1, 0] },
         path: [
           [87.86, 1.3, 7],
           [87.84, 0.7, 7],

@@ -129,7 +129,7 @@ test("trims: on every shipped map they build, every piece stands within a hand's
       { meshes, stats } = buildTrims(map, { tex: (n) => tex[n], wallTex: () => tex.w });
     const solid = (cx, cz) => {
       const k = map.kind(cx, cz);
-      return k === 'wall' || k === 'door' || k === 'secret' || map.secrets.some((s) => s.panel[0] === cx && s.panel[1] === cz);
+      return k === 'wall' || k === 'door' || k === 'secret' || map.secrets.some((s) => s.panel?.[0] === cx && s.panel[1] === cz);
     };
     const distSolid = (x, z) => {
       let best = Infinity;

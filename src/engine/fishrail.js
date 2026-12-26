@@ -21,10 +21,10 @@ export const SIDE = Object.freeze({
 export const railsOf = (M) => (M?.rail ? [M.rail, ...(M.rails ?? [])] : []);
 /** does it run north or south? */
 export const northward = (R) => Array.isArray(R.z);
-/** does a rail that runs north or south take up this cell's aisle? */
+/** does a rail that runs north or south take up this cell's aisle? (the cell at the wall it comes out of is where one crosses) */
 export const inLane = (map, cx, cz) =>
   (map.market?.rails ?? []).some(
-    (R) => northward(R) && Math.floor(R.x / map.cell) === cx && (cz + 1) * map.cell > Math.min(...R.z) && cz * map.cell < Math.max(...R.z),
+    (R) => northward(R) && Math.floor(R.x / map.cell) === cx && (cz + 1) * map.cell > Math.min(...R.z) && (cz + 1) * map.cell <= Math.max(...R.z),
   );
 const ends = (R) => (northward(R) ? R.z : R.x);
 const lists = new WeakMap();

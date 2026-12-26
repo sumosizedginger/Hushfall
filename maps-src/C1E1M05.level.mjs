@@ -302,7 +302,7 @@ pick('health_large', 15, 40);
 prop('crate', 47, 57, { supply: true });
 pick('armor_vest', 48, 56);
 pick('health_large', 48, 57);
-pick('ammo_crate', 49, 55);
+pick('ammo_bolt', 49, 55); // (the heavy crate is the oil store's: one in a level)
 prop('solid', 37, 32); // (the foot of the small hoist)
 // the nine lamps, and the churchyard's stones
 const LAMPS = [[22, 65, 0], [13, 42, 12], [10, 36, 12], [18, 23, 24], [27, 22, 24], [36, 23, 32], [45, 38, 44], [42, 48, 44], [37, 64, 52]]; // prettier-ignore

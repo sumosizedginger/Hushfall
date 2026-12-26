@@ -25,7 +25,7 @@ const MAPS = fs
     return w;
   };
 
-test('every cracked wall of every rebuilt level opens to a flare, a scattergun and a rivet gun, near and far; one that waits for another thing opens to none', () => {
+test('every cracked wall of every rebuilt level opens to a flare, a scattergun and a rivet gun, near and far; one that waits for one thing opens to that and to nothing else', () => {
   let walls = 0,
     waits = 0;
   for (const m of MAPS)
@@ -46,7 +46,8 @@ test('every cracked wall of every rebuilt level opens to a flare, a scattergun a
           const w = gunner(m, (cx + 0.5) * S + side[0] * far, (cz + 0.5) * S + side[1] * far, Math.atan2(side[0], side[1]), pitch, gun),
             door = w.doors.find((d) => d.cx === cx && d.cz === cz);
           for (let i = 0; i < 90 && !door.target; i++) (step(w, cmd(i > 5 && i < 12)), drainEvents(w));
-          assert.equal(door.target, s.by ? 0 : 1, `${m.id} ${s.id}: ${gun} from ${far} m, pitch ${pitch}`);
+          // (sealed with wax: fire is the one thing it waits for, so a flare opens it and lead does not)
+          assert.equal(door.target, !s.by || (s.by === 'fire' && gun === 'flare') ? 1 : 0, `${m.id} ${s.id}: ${gun} from ${far} m, pitch ${pitch}`);
         }
     }
   assert.ok(walls >= 4 && waits >= 1, `${walls} walls, ${waits} that wait`);

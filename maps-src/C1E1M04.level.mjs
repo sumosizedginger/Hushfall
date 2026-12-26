@@ -188,7 +188,7 @@ man('bellhand', 49, 8, { job: 'count', facing: 'north' });
 prop('crate', 47, 7, { supply: true });
 prop('crate2', 50, 7);
 prop('barrel', 47, 8);
-pod('gaunt', 41, 10, 1, { waits: 'iron' }); // it hangs at the foot of the drop: you come down past it, and the key opens it behind your back
+pod('bellhand', 41, 10, 1, { waits: 'iron' }); // it hangs at the foot of the drop: you come down past it, and the key opens it behind your back
 // the office: one green lamp, the key, and his clerk still at the books, with his back to the hatch you drop in by: what the spike is for
 man('bellhand', 36, 7, { job: 'count', facing: 'west' });
 pod('gaunt', 39, 5, 2);
@@ -215,7 +215,7 @@ for (const [k, x, z, n] of [
   ['tollbearer', 43, 22, 2],
   ['gaunt', 46, 23, 2],
 ])
-  pod(k, x, z, n ?? 1, { waits: 'iron', guards: true }); // (and these as you cross the cellar, not all at once in the doorway)
+  pod(k, x, z, n ?? 1, { waits: 'iron' }); // (these answer the key: each key wakes somebody)
 // and at the bottom of the cistern, where the last of the water lies: these guard the gate, and open when you bring the key down to it. From the steps the lamp has them all
 for (const [k, x, z, n] of [
   ['gaunt', 61, 23, 2],

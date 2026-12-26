@@ -1462,7 +1462,7 @@
   },
   {
    "type": "pickup",
-   "kind": "ammo_crate",
+   "kind": "ammo_bolt",
    "at": [49, 55]
   },
   {

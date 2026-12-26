@@ -120,4 +120,6 @@ Robot that dodges, 40 runs each: **62 / 85 / 119** (Easy / Normal / Hard), nobod
 - **Four secrets** (two before): the half-shut shop and the hole the fish come out of (`SECRETS_1_TO_5.md`).
 - **The iron key stands on the auctioneer's box**, in sight from the hall door, and you fight your way back down from it. It used to lie on a block at the edge, and AGY gave the ending 6 of 10 for it.
 - AGY scored the level 8 of 10. Its claim that a rope ends in the air was wrong; a test had already drawn that line.
-**Weakest part now:** the brass-key lane. It is where a robot that never dodges dies on Normal, about one run in four, as before this version.
+- **A medkit lies in the brass-key lane** (Normal, a robot that never dodges: 3 lost of 24, 5 before it), and the fish come out of the smokehouse wall, not out of a hatch in the middle of the floor.
+
+**Weakest part now:** the brass-key lane all the same: it is where most health goes.

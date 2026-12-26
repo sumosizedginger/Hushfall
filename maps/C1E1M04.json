@@ -777,7 +777,7 @@
    "type": "prop",
    "kind": "pod",
    "at": [41, 10],
-   "hatch": "gaunt",
+   "hatch": "bellhand",
    "waits": "iron"
   },
   {
@@ -869,16 +869,14 @@
    "kind": "pod",
    "at": [44, 15],
    "hatch": "bellhand",
-   "waits": "iron",
-   "guards": true
+   "waits": "iron"
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [32, 25],
    "hatch": "bellhand",
-   "waits": "iron",
-   "guards": true
+   "waits": "iron"
   },
   {
    "type": "prop",
@@ -886,8 +884,7 @@
    "at": [39, 25],
    "hatch": "gaunt",
    "n": 2,
-   "waits": "iron",
-   "guards": true
+   "waits": "iron"
   },
   {
    "type": "prop",
@@ -895,8 +892,7 @@
    "at": [43, 22],
    "hatch": "tollbearer",
    "n": 2,
-   "waits": "iron",
-   "guards": true
+   "waits": "iron"
   },
   {
    "type": "prop",
@@ -904,8 +900,7 @@
    "at": [46, 23],
    "hatch": "gaunt",
    "n": 2,
-   "waits": "iron",
-   "guards": true
+   "waits": "iron"
   },
   {
    "type": "prop",

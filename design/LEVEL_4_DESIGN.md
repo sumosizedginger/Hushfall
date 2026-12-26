@@ -112,8 +112,8 @@ Robot that dodges, 40 runs each: **65 / 95 / 125** (Easy / Normal / Hard), nobod
 **Weakest part now:** the office. You take the key in a small room, and what it wakes is outside; for a few seconds the level holds its breath a little too long.
 
 ### Version 7, 2026-12-26: three secrets, and the key wakes the room you stand in (not played)
-- **A Gaunt's pod hangs in the office** and opens for the iron key: the second where the level held its breath is gone. (Two Gaunts and a tar barrel took 48 health in three seconds on Easy, so it is one, and no barrel.)
-- **The later pods open as you cross the cellar**, one stretch after the other, not all at once at the office door (AGY's idea).
+- **A Bellhand's pod hangs in the office** and opens for the iron key: the second where the level held its breath is gone. (Two Gaunts and a tar barrel took 48 health in three seconds on Easy; one Gaunt made the level's mix one-sided, and `director-ratchet` said so.)
+- **Tried and taken out:** AGY's idea that the later pods open as you cross the cellar. Then the key woke nobody but the one in the office, and each key wakes somebody (`waiting-pods` said so). Only the three by the office door wait until you are among them.
 - **The level starts turned a little to the left:** the first view is the whole candle room, the sealed cupboard with it, and flares lie in front of the cupboard.
 - **Three secrets** (two before): the wax cupboard, the lighthouse stair, the hatch that keeps pouring.
 AGY scored it 8 of 10. A missing window, a trap and a hole in the ceiling were claimed and are not there.

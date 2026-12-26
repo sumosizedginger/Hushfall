@@ -75,7 +75,8 @@ test('those of the last hall hang on one line: shoot one and the next ones shake
 // "The ending can be run past" (AGY, 2026-12-25): the whole crowd of a key came to where the key had lain, and nobody was at the door
 test('whoever guards a door sleeps through the ring of its key, under water or not, and opens when the player brings the key there', () => {
   const m = loadMapFile('maps/C1E1M04.json'),
-    guards = mapPods(m).filter((q) => q.guards),
+    guards = mapPods(m).filter((q) => q.guards && q.x > 58 * m.cell),
+    landing = mapPods(m).filter((q) => q.guards && q.x <= 58 * m.cell), // (three by the office door: they come when you are among them)
     others = mapPods(m).filter((q) => q.waits === 'iron' && !q.guards),
     gate = [...m.doors.values()].find((d) => d.key === 'iron' && d.cx === 73);
   assert.ok(guards.length >= 4 && others.length >= 6);
@@ -89,6 +90,7 @@ test('whoever guards a door sleeps through the ring of its key, under water or n
     run(w, 30);
     assert.equal(opened(w, others), others.length, 'the ones that wait for it come');
     assert.equal(opened(w, guards), 0, 'the guards do not');
+    if (drained) assert.equal(opened(w, landing), 0, 'nor those by the office door');
     if (!drained) pullPlug(w);
     w.enemies.length = 0;
     run(w, 20);

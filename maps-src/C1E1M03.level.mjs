@@ -38,7 +38,7 @@ L.room([7, 7, 9, 11], { floor: 'f', wall: 'B', height: 5 });
 L.rect([10, 9, 10, 9], 'f');
 high(5, [10, 9]);
 L.ceiling([7, 7, 10, 11], 6.4);
-L.room([37, 4, 39, 5], { floor: 'p', wall: 'B', height: 5 });
+L.room([37, 4, 39, 5], { floor: '.', wall: 'B', height: 5 });
 L.ceiling([37, 4, 39, 5], 5.4);
 L.secretPanel(38, 6);
 L.ceiling([38, 6, 38, 6], 5.4);
@@ -207,6 +207,7 @@ pick('armor_vest', 14, 42); // beside it: ten pods open for that key, and two of
 pick('health_large', 24, 39);
 pick('health_large', 15, 35); // a step outside the back door
 // (out of the drain, where the sea leaves things)
+pick('health_large', 23, 34); // in the lane, where whoever comes out of the back door is hurt the most (a robot with a shaky hand died here on Normal, two runs of six)
 pick('armor_vest', 35, 43);
 pick('health_large', 48, 26); // on the step in front of the hall: the biggest fight of the level is behind that door
 // the brass key's own: five in the lane at the back door, under the net; two up the bank; and four across the gutter, who come to you through it
@@ -263,7 +264,7 @@ const MAP = {
     ],
     rail: { x: [14.6, 97.4], z: 19, y: 5.85, deck: 2.5, n: 9, speed: 3 },
     // up the middle aisle of the smokehouse, toward whoever comes in: what walks behind a fish is out of your sight, and a Gaunt runs when you do not look
-    rails: [{ x: 39, z: [87.5, 76.6], y: 3.85, deck: 0.5, n: 3, speed: 1.8 }],
+    rails: [{ x: 39, z: [89.4, 76.6], y: 3.85, deck: 0.5, n: 3, speed: 1.8 }],
     hole: { x: 21, z: 19, wide: 1.9, top: 6.2, foot: 2.5, room: { x0: 14, x1: 20, z0: 14, z1: 24, y: 2.5 } },
     shops: [{ weight: [78.9, 4.8, 14.62], panel: [38, 6] }],
     sluice: { x: [60, 66], z: [24.4, 87.6], weight: [66.1, 2.7, 49], flap: [33, 43], out: [71.6, 87] },
@@ -326,7 +327,7 @@ const MAP = {
     { id: 'hall', at: [54, 25], radius: 1.6, speaker: "AUCTIONEER'S BOOK", text: 'A lot is sold when the hand falls and not before. For a quick sale, ring the little bell.' },
     { id: 'ties', at: [58, 25], radius: 2.2, speaker: 'PORTER', text: 'The clock hangs by two ropes, one to a pillar, red rag on each. Both go and it comes down. It is a tonne. Stand clear.' },
     { id: 'drain', at: [35, 43], radius: 1.2, speaker: 'INES', text: 'So this is where the sea puts it all.' },
-    { id: 'gutters', at: [8, 8], radius: 1.2, speaker: 'INES', text: 'Nine pairs of boots under the bench. Nobody walks home over ice without his boots.' },
+    { id: 'gutters', at: [8, 8], radius: 1.2, speaker: 'INES', text: 'Nine pairs of boots under the bench. That is nine people who never walked home.' },
     { id: 'shop', at: [38, 4.6], radius: 0.9, speaker: 'INES', text: "The till is full and the lamp is lit. He went out under his own shutter, on his stomach." },
     { id: 'cupboard', at: [40, 31], radius: 1.4, speaker: 'INES', text: "A stallholder's cupboard, shut from the inside. Whoever it was left the good stuff." },
   ], // prettier-ignore
@@ -341,7 +342,7 @@ const MAP = {
     { id: 'sold', when: 'enter', at: [54, 25], radius: 1.4, do: [{ objective: "The iron key is up on the auctioneer's box, by the north steps" }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'SOLD, east wall: it opens when the hand falls. The little bell drops it now' }] },
   ], // prettier-ignore
-  quality: { enemies: [14, 30], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers', 'keys>=2', 'hazards'], skins: 6 },
+  quality: { enemies: [14, 34], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers', 'keys>=2', 'hazards'], skins: 6 },
 };
 MAP.entities = [...(MAP.entities ?? []), ...X];
 MAP.decals = [

@@ -47,7 +47,7 @@ test('a secret panel is a hidden DOOR on each open side: a slab whose courses do
   const col = [...glow(hut)[0].geometry.getAttribute('color').array].filter((_, i) => i % 3 === 0);
   assert.ok(new Set(col.map((v) => v.toFixed(2))).size > 10 && Math.min(...col) === 0);
   const spill = level.group.children.filter((c) => c.isMesh && c.material.blending === THREE.AdditiveBlending && bbox(c).max.y - bbox(c).min.y < 1e-6);
-  assert.equal(spill.length, 2, 'one flat mesh of light on the floor for each secret panel (the net loft and the rope store)');
+  assert.equal(spill.length, 3, 'one flat mesh of light on the floor for each secret panel (the net loft, the rope store and the clerk of tickets)');
   const floorY = bbox(spill[0]).min.y;
   assert.ok(floorY > 0 && floorY < 0.2, 'just above the floor: ' + floorY);
   const door = level.doorViews.get('7,19');
@@ -61,7 +61,8 @@ test('rooms are lit differently: warm oil lamps, cold customs tubes and teal pod
 
 test('static scene budget: the merged level stays small (regression guard; real draw calls are measured in the browser check)', () => {
   const n = countMeshes(level.group);
-  assert.ok(n < 260, `level scene has ${n} meshes`);
+  // (2026-12-26: 259 and then two secret rooms, 18 between them; sight.js leaves a room out of the picture while its walls hide it)
+  assert.ok(n < 280, `level scene has ${n} meshes`);
 });
 
 // ---- Gate 2 terrain: the level mesh builder understands heights, sectors, hazards, switches and closets

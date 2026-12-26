@@ -15,8 +15,8 @@
   "########################################################################",
   "########################################################################",
   "####################################BBBBB#######BBBBBBBBBB##############",
-  "####################################BpppB#######BssssssssB##############",
-  "####################################BpppB#######BssssssssB##############",
+  "####################################B...B#######BssssssssB##############",
+  "####################################B...B#######BssssssssB##############",
   "######BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBSBBBBBBBBBBssssssssB##############",
   "######BfffBppppppppppppppppppppppppppppppppppppppssssssssB##############",
   "######BfffBppppppppppppppppppppppppppppppppppppppssssssssB##############",
@@ -1341,6 +1341,11 @@
   },
   {
    "type": "pickup",
+   "kind": "health_large",
+   "at": [23, 34]
+  },
+  {
+   "type": "pickup",
    "kind": "armor_vest",
    "at": [35, 43]
   },
@@ -1979,7 +1984,7 @@
    "at": [8, 8],
    "radius": 1.2,
    "speaker": "INES",
-   "text": "Nine pairs of boots under the bench. Nobody walks home over ice without his boots."
+   "text": "Nine pairs of boots under the bench. That is nine people who never walked home."
   },
   {
    "id": "shop",
@@ -2043,7 +2048,7 @@
   ]
  },
  "quality": {
-  "enemies": [14, 30],
+  "enemies": [14, 34],
   "botSeconds": [90, 520],
   "mechanics": [
    "switches",
@@ -2153,7 +2158,7 @@
   "rails": [
    {
     "x": 39,
-    "z": [87.5, 76.6],
+    "z": [89.4, 76.6],
     "y": 3.85,
     "deck": 0.5,
     "n": 3,
