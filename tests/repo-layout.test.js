@@ -103,3 +103,10 @@ test('every file an npm script runs exists', () => {
       if (!fs.existsSync(path.join(ROOT, m[1]))) missing.push(`${name}: ${m[1]}`);
   assert.deepEqual(missing, []);
 });
+
+test('what is learned has a home: every document that carries a kind of lesson is there, says so, and points to the rules', () => {
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  assert.match(read('AGENTS.md'), /^## Who carries what/m);
+  for (const f of ['TESTING.md', 'ART_BIBLE.md', 'PLAYTEST_NOTES.md', 'design/HANDOFF.md', 'ARCHITECTURE.md'])
+    assert.match(read(f), /AGENTS\.md`, "Who carries what"/, f);
+});

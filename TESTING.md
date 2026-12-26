@@ -2,6 +2,8 @@
 
 Numbers below were read from the evidence files at the commit named in `validation/browser-check.json` (`commit`). If a number here disagrees with a file in `validation/`, the file wins and this page is stale.
 
+**What this file carries** (`AGENTS.md`, "Who carries what"): the test suite transfers objectively verifiable lessons. A lesson a machine can check becomes a test, and is shown to catch the fault before it is trusted. A test can also lock a fault in (PT-123: four of them insisted that the owner's hidden doors stay shut): when a person and a test disagree, ask first whether the test is right.
+
 ## Commands
 (What the menus count, PT-120, 2026-12-25) `tests/totals.test.js` (9): every "1 of 2" on the levels page, the pause page, the results, the Record and the campaign tally equals the level's own file; each secret and document has a name of its own and can be reached; finds add up across runs; a pod left shut blocks "Every creature".
 (The secrets of levels 3 to 5, PT-122, 2026-12-26) `tests/market-rooms.test.js` (8): the half-shut shop, the hole the fish come out of, the sides of fish that stop bullets. `tests/cellar-rooms.test.js`: the wax takes fire and nothing else, the hatch pours after the plug is pulled. `tests/hill-rooms.test.js` (7): one lamp opens one door, nine open the other, the crate falls on the ledge and nowhere else. `tests/door-says.test.js`: a sealed door answers when it is pressed.

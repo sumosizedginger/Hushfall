@@ -63,6 +63,19 @@ Never kneel. Never take the throne.
 
 Carry the fire.
 
+## Who carries what (the owner's words, 2026-12-26)
+Any model can leave this project and another can pick it up, because what was learned is in the files and not in a chat:
+* AGENTS.md transfers the operating doctrine.
+* The test suite transfers objectively verifiable lessons.
+* The art bible transfers aesthetic direction.
+* The gameplay logs and F9 system collect new evidence.
+* Playtesting challenges assumptions that automated tests cannot.
+* You retain creative authority and resolve competing priorities. ("You" is the owner, Joseph. Asked, they put it so: "I get to say what is great, but you are given freedom when I say you have it, like we have with this game." The freedom is given project by project; do not assume it on another one.)
+
+"That's the foundation of a model-agnostic production system with institutional memory."
+
+So, when something is learned, put it where it will be met again: can a machine check it? a test, shown to fail first. Is it taste? `ART_BIBLE.md`, or `design/LEVEL_REQUIREMENTS.md` for a level. Is it a way of working? this file. Did a person see it? `PLAYTEST_NOTES.md`, in their words, whatever the tests say. A lesson that lives only in a chat, or in one model's private memory, is lost.
+
 ## Non-negotiables
 - Stack: Three.js runtime renderer; Vite; Node scripts. Pin dependency versions, keep `package-lock.json`.
 - World is real 3D (no billboard sprites): code-authored low-poly Three.js meshes wearing p5-baked painted atlases + painterly post pass.

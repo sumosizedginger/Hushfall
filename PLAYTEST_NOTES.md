@@ -6,6 +6,8 @@ The owner plays as we go. Everything in `validation/` and `review/gate-*` was pr
 
 Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) · status (OPEN / DIAGNOSED / FIXED-IN-CODE (awaiting the owner) / CLOSED (the owner confirmed)).
 
+**What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
+
 ## The HUD, 2026-12-26 (PT-124)
 "Do these parts of the UI look professional? And like they fit in our game? Or do they need changes?" MAJOR, FIXED-IN-CODE (awaiting the owner): rebuilt, see `ART_BIBLE.md` "The HUD". To watch: do they miss the goal when it goes, or the guns; is the chart easier to read than the old map.
 
