@@ -6,6 +6,9 @@ The owner plays as we go. Everything in `validation/` and `review/gate-*` was pr
 
 Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) · status (OPEN / DIAGNOSED / FIXED-IN-CODE (awaiting the owner) / CLOSED (the owner confirmed)).
 
+## The HUD, 2026-12-26 (PT-124)
+"Do these parts of the UI look professional? And like they fit in our game? Or do they need changes?" MAJOR, FIXED-IN-CODE (awaiting the owner): rebuilt, see `ART_BIBLE.md` "The HUD". To watch: do they miss the goal when it goes, or the guns; is the chart easier to read than the old map.
+
 ## Levels 1 to 5 on Easy, 2026-12-26 (PT-123)
 All FIXED-IN-CODE (awaiting the owner):
 - "Your secrets are hard to find", "really buried", "There are secrets on this level?" (level 5, MAJOR): 13 of 21 found. Guard: `tests/secrets-open.test.js`.

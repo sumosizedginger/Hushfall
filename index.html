@@ -31,7 +31,7 @@ canvas{display:block;width:100vw;height:100vh}
 #cross[data-style=circle]{--tick:0px;--sp:max(3.5px,calc(.5vh*var(--k)));background:none;border:max(1px,calc(.14vh*var(--k))) solid var(--c);border-radius:50%}
 body:not([data-screen=""]) #cross{display:none}
 /* round 1 (Gemini, Grok, Codex: the Journal and the end-of-map panel showed the live message strip, pickup lines and the last pickup card through their dim): a full-panel screen owns the picture; what was said is in the Journal's Log, what was picked up is in its Items. Pause keeps them (a menu over the game). */
-body:is([data-screen=journal],[data-screen=complete],[data-screen=saved],[data-screen=dead],[data-screen=record],[data-screen=stats],[data-screen=ending],[data-screen=credits]) :is(#toasts,#comms,#pickup-card,#tips,#controls-card,#captions,#cross-note){display:none!important}
+body:is([data-screen=journal],[data-screen=complete],[data-screen=saved],[data-screen=dead],[data-screen=record],[data-screen=stats],[data-screen=ending],[data-screen=credits]) :is(#toasts,#found,#comms,#pickup-card,#tips,#controls-card,#captions,#cross-note){display:none!important}
 body[data-stance=ads] #cross{--tick:max(3px,calc(.45vh*var(--k)));--sp:max(2px,calc(.3vh*var(--k)));--dot:calc(var(--th)*1.3)}
 body[data-stance=sprint] #cross{opacity:0}
 body[data-stance=guard] #cross{--c:var(--bronze);--tick:0px;--sp:15px;border:2px solid var(--bronze);border-radius:3px}
@@ -60,35 +60,11 @@ body[data-capsize=large]{--cap-k:1.25}body[data-capsize=larger]{--cap-k:1.5}body
 #wheel{position:fixed;left:50%;top:50%;width:min(64vh,540px);height:min(64vh,540px);transform:translate(-50%,-50%);pointer-events:none;z-index:6}
 body.wheel-open::after{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#07080c00 16%,#07080caa 78%);pointer-events:none;z-index:5}
 #wheel svg{width:100%;height:100%;filter:drop-shadow(0 4px 14px #000)}
-#wheel .seg path{fill:#0d0f14e6;stroke:var(--slate);stroke-width:2}
-#wheel .seg text{fill:#9fb4b0;font:10px ui-monospace,Consolas,monospace;letter-spacing:.08em}
-#wheel .seg .icon{fill:none;stroke:#9fb4b0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#wheel .seg.cur path{stroke:var(--bronze)}
-#wheel .seg.sel path{fill:#123030cc;stroke:var(--teal);stroke-width:3}
-#wheel .seg.sel .icon{stroke:var(--teal)}#wheel .seg.sel text{fill:var(--teal)}
-#wheel .seg.off{opacity:.35}
-#wheel text.mid{fill:var(--paper);font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.14em}
-#wheel text.role{fill:#9fb4b0;font:9px ui-monospace,Consolas,monospace;letter-spacing:.1em}
-#wheel .wnote{position:absolute;left:0;right:0;bottom:-26px;text-align:center;color:var(--teal);letter-spacing:.3em;font-size:11px;text-shadow:1px 1px 0 #000}
 body.wheel-open #cross,body.wheel-open #use-hint{opacity:0}
 #legend-title,#legend-pause{white-space:pre-line}
 #charge.on{opacity:1}#charge.fist i{background:var(--bronze)}#charge.full i{background:#fff4c0;box-shadow:0 0 8px #fff4c0}
-#hud{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:flex-end;padding:10px 18px;pointer-events:none;background:linear-gradient(0deg,#07080ccc,transparent)}          /* FREEZE F2: with everything on (lantern, noise tell, a load, ten guns, three keys, the log badge) the HUD ran off the right edge of a 1280 or 1366 wide window; it wraps now (tools/dev/probe-hud.mjs) */
-#hud .stat{display:flex;flex-direction:column;align-items:flex-start;min-width:76px;background:#0b0d12c8;border-left:3px solid var(--bronze);padding:5px 12px 4px 10px}          /* look polish 8: each reading on its own dark plate, readable over any ground */
-#hud .stat b{font-size:clamp(30px,3.2vh,40px);line-height:1;color:var(--paper);text-shadow:2px 2px 0 var(--ink)}
-#hud .stat small{letter-spacing:.14em;font-weight:600;font-size:clamp(11px,1.45vh,16px);color:var(--bronze);text-shadow:1px 0 0 var(--ink),-1px 0 0 var(--ink),0 1px 0 var(--ink),0 -1px 0 var(--ink)}          /* the small print grows with the window's height (10 px at 720 p, 13 px at 1080 p) and has a dark outline: the held lantern's bright body sits behind the labels in the dark maps (the HUD probe's 1920 frame) */
-#hud .stat.low b{color:var(--red)}
-#hud .stat.loud b{color:#ff9a5a}#hud #hud-noise b{font-size:20px;letter-spacing:.06em;line-height:1.5}
-#hud .stat.lit b{color:#ffd488;text-shadow:0 0 10px #d98a2a,2px 2px 0 var(--ink)}
-#hud-weapons{display:flex;flex-wrap:wrap;max-width:100%;gap:6px;align-self:flex-end;padding-bottom:4px}#hud-weapons span{border:1px solid var(--slate);padding:3px 8px;font-size:clamp(12px,1.5vh,17px);font-weight:600;letter-spacing:.06em;color:#a9bdb9;background:#0b0d12d8}#hud-weapons span.on{border-color:var(--teal);color:var(--teal)}#hud-weapons span.w{position:relative;display:flex;align-items:center;gap:3px;padding:2px 5px 6px 4px}#hud-weapons span.w i{font-style:normal;font-size:.82em;opacity:.8}#hud-weapons svg{width:clamp(22px,2.9vh,34px);height:clamp(22px,2.9vh,34px);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#hud-weapons u{position:absolute;left:3px;right:auto;bottom:2px;height:3px;background:currentColor;opacity:.75;text-decoration:none}#hud-weapons span.dry{color:#d8583f;border-color:#6a2a22}
-#hud-keys{display:flex;gap:6px}#hud-keys:empty{display:none}#hud-keys span{display:flex;flex-direction:column;align-items:center;background:#0b0d12c8;border-left:3px solid var(--kc);padding:5px 10px 4px}#hud-keys svg{height:clamp(30px,3.2vh,40px);width:auto;display:block;filter:drop-shadow(1px 1px 0 #000)}#hud-keys small{letter-spacing:.14em;font-weight:600;font-size:clamp(11px,1.45vh,16px);text-transform:uppercase;color:var(--kc);text-shadow:1px 1px 0 var(--ink)}
-#hud .grow{flex:1}#hud .side{font-size:clamp(12px,1.4vh,16px);color:#9fb4b0;text-align:right;text-shadow:1px 1px 0 var(--ink)}
 #toasts{position:fixed;right:16px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}        /* top right (it used to sit in the middle of the picture); the minimap of workstream U will go above it */
-#minimap{position:fixed;right:16px;top:14px;width:clamp(147px,16.5vh,240px);height:auto;aspect-ratio:1;z-index:2;pointer-events:none;image-rendering:pixelated}body[data-minimap=large] #minimap{width:clamp(203px,24vh,340px)}body[data-minimap=off] #minimap,body:not([data-screen=""]) #minimap{display:none}body[data-minimap=small] #toasts{top:calc(clamp(147px,16.5vh,240px) + 32px)}body[data-minimap=large] #toasts{top:calc(clamp(203px,24vh,340px) + 36px)}          /* FREEZE F3: the corner map grows with the window's height (it was 148 px in every window) and the toast column keeps clear of it */      /* the corner map; the toast column moves under it */
-#toasts div{background:#0b0d12e8;border:1px solid var(--slate);padding:5px 14px;font-size:clamp(13px,1.55vh,18px);text-shadow:1px 1px 0 #000;max-width:min(380px,44vw)}
-#comms{position:fixed;left:16px;top:calc(var(--obj-b,0px) + 14px);width:min(560px,46vw);background:#0b0d12ee;border:1px solid var(--slate);border-left:3px solid var(--teal);padding:9px 15px;font-size:clamp(15px,1.85vh,21px);line-height:1.4;pointer-events:none;z-index:3;text-shadow:1px 1px 0 #000}          /* look polish 8: top left under the objective, never over the gun, in type you can read at a glance */
-#comms b{display:block;color:var(--teal);letter-spacing:.16em;font-size:clamp(11px,1.3vh,14px);font-weight:700;margin-bottom:3px}#comms span{color:var(--paper)}
-#comms.note{border-left-color:var(--bronze)}#comms.note b{color:var(--bronze)}
+#minimap{position:fixed;right:16px;top:14px;width:clamp(147px,16.5vh,240px);height:auto;aspect-ratio:1;z-index:2;pointer-events:none;image-rendering:pixelated}body[data-minimap=large] #minimap{width:clamp(203px,24vh,340px)}body[data-minimap=off] #minimap,body:not([data-screen=""]) #minimap{display:none}body[data-minimap=small] #toasts{top:calc(clamp(147px,16.5vh,240px) + 56px)}body[data-minimap=large] #toasts{top:calc(clamp(203px,24vh,340px) + 60px)}body[data-minimap=off] #toasts{top:76px}          /* FREEZE F3: the corner map grows with the window's height (it was 148 px in every window) and the toast column keeps clear of it */      /* the corner map; the toast column moves under it */
 #card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:3;animation:cardfade 4.2s ease forwards;text-shadow:2px 2px 0 #000}
 #card::before{content:"";position:absolute;left:0;right:0;top:50%;height:min(30vh,250px);transform:translateY(-50%);z-index:-1;background:linear-gradient(transparent,#000b 30%,#000b 70%,transparent)}      /* a dark band behind the two lines so they read on a bright ground */
 #pickup-card{--card:var(--brass);position:fixed;left:50%;bottom:24%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:min(560px,92vw);padding:10px 20px 10px 12px;background:#0d0f14ee;border:1px solid var(--slate);border-left:4px solid var(--card);pointer-events:none;opacity:0;z-index:3;text-shadow:1px 1px 0 #000}
@@ -108,11 +84,8 @@ body.wheel-open #cross,body.wheel-open #use-hint{opacity:0}
 #journal-log h3.lvl{font-size:0.93em;color:var(--teal)}#journal-log h3.lvl small{color:#7f9490;margin-left:8px}#journal-log .rec b .pin{display:inline-block;min-width:1.6em;margin-right:8px;padding:0 4px;text-align:center;font-style:normal;color:var(--teal);border:1px solid var(--teal);border-radius:9px;letter-spacing:0}
 #journal-log .rec .meta{display:block;margin-top:2px;color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-log details.lvlbox{margin:14px 0;border-top:1px solid #26333a;padding-top:8px}#journal-log details.lvlbox>summary{cursor:pointer;color:var(--bronze);font-size:0.86em;text-transform:uppercase;padding:4px 0}#journal-log details.lvlbox>summary small{color:#7f9490;margin-left:8px}
 #journal-items .item{margin:8px 0 12px}#journal-items .item p,#journal-items p.help{margin:2px 0 0 calc(2ch + 12px);color:#b7c8c4;line-height:1.4;font-size:0.93em}#journal-items .item .meta{display:block;margin:2px 0 0 calc(2ch + 12px);color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-items .role{color:var(--bronze);font-size:0.79em;text-transform:uppercase;margin-left:6px}#journal-items .item.minor{margin:3px 0}#journal-items .item.minor .row{margin:2px 0}
-#hud .stat.logn b{color:var(--teal)}
 #card h1{font-size:46px;margin:0 0 10px;padding:6px .2em 4px .6em;background:#07080ce6;color:#f1e8d4;text-shadow:3px 3px 0 #000}#card div{color:var(--paper);font-size:16px;letter-spacing:.06em;margin:3px 0}
 @keyframes cardfade{0%{opacity:0}14%{opacity:1}58%{opacity:1}100%{opacity:0;visibility:hidden}}
-#objective{position:fixed;left:16px;top:12px;max-width:min(560px,46vw);font-size:clamp(15px,1.75vh,20px);font-weight:600;color:#d4e0dc;background:#0b0d12d0;border-left:3px solid var(--bronze);padding:4px 10px;pointer-events:none;text-shadow:1px 1px 0 #000}
-#objective:empty{display:none}
 #range-hud{position:fixed;left:16px;bottom:150px;max-width:min(460px,46vw);font-size:12px;line-height:1.5;white-space:pre;color:#c4d4d0;background:#0d0f14c8;border-left:3px solid var(--teal);padding:6px 10px;pointer-events:none;text-shadow:1px 1px 0 #000;z-index:2}
 #range-hud.hidden{display:none}
 #boss{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,80vw);pointer-events:none;text-align:center;text-shadow:1px 1px 0 #000}
@@ -253,7 +226,7 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2}
 #cine-fade{position:absolute;inset:0;background:#000;opacity:0}
 #cine-hint{position:absolute;right:2vw;bottom:3vh;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;opacity:.5}
-body.in-cine #dim,body.in-cine #hud,body.in-cine #toasts,body.in-cine #minimap,body.in-cine #pickup-card,body.in-cine #cross,body.in-cine #hitmark,body.in-cine #comms,body.in-cine #cross-note,body.in-cine #objective,body.in-cine #captions,body.in-cine #tips,body.in-cine #controls-card,body.in-cine #boss,body.in-cine #hint,body.in-cine #use-hint,body.in-cine #charge,body.in-cine #touch-ui{display:none!important}          /* round 1: a scene owns the picture; the objective box used to show its bronze edge and last line under the letterbox (the retaken C2M24 frame) */
+body.in-cine #dim,body.in-cine #hud,body.in-cine #toasts,body.in-cine #found,body.in-cine #minimap,body.in-cine #pickup-card,body.in-cine #cross,body.in-cine #hitmark,body.in-cine #comms,body.in-cine #cross-note,body.in-cine #objective,body.in-cine #captions,body.in-cine #tips,body.in-cine #controls-card,body.in-cine #boss,body.in-cine #hint,body.in-cine #use-hint,body.in-cine #charge,body.in-cine #touch-ui{display:none!important}          /* round 1: a scene owns the picture; the objective box used to show its bronze edge and last line under the letterbox (the retaken C2M24 frame) */
 /* text size, captions, the first-run line, key letters */
 /* (design/ART_ASSESSMENT.md item 9): the reading screens (the Journal's pages, Your stats, the Record) take their text size from the window's height (their sizes are in em of this), and the player's text size on top */
 .jpage,#journal-bar,#stats-body,#record-list,#record-sub{font-size:calc(clamp(14px,1.5vh,21px) * var(--ui-scale))}
@@ -295,9 +268,6 @@ body.touch-ui #minimap{width:clamp(80px,26vh,140px);top:calc(52px + var(--sa-t))
 body.touch-ui #cross-note{top:calc(50% + 24px)}
 /* with fingers on both sides of the picture the health, armour and ammunition bar sits in the middle, smaller, between the thumbs */
 body.touch-ui #hud{left:calc(var(--sa-l) + 24%);right:calc(var(--sa-r) + 24%);padding:4px 6px calc(4px + var(--sa-b));gap:4px 8px;justify-content:center}
-body.touch-ui #hud .stat{min-width:0;padding:2px 8px 2px 6px}
-body.touch-ui #hud .stat b{font-size:clamp(18px,4.4vh,28px)}
-body.touch-ui #hud .stat small{font-size:clamp(8px,2vh,11px)}
 body.touch-ui #hud #hud-weapons,body.touch-ui #hud .side{display:none}
 body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 @media (pointer:coarse){button,.set-tab-btn,select,input[type=checkbox]{min-height:44px}input[type=checkbox]{min-width:44px}input[type=range]{min-height:32px}.panel label{padding:4px 0}}
@@ -305,10 +275,10 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 @media (max-width:760px){.panel{max-width:96vw}}
 .screen{padding-left:var(--sa-l);padding-right:var(--sa-r);padding-top:var(--sa-t);padding-bottom:var(--sa-b)}
 </style>
-<link rel="stylesheet" href="/src/game/menus.css"></head>
+<link rel="stylesheet" href="/src/game/menus.css"><link rel="stylesheet" href="/src/game/hud.css"></head>
 <body data-screen="">
 <noscript><main style="padding:40px;max-width:720px"><h1>HUSHFALL</h1><p>HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.</p><p>Alien invaders graft captured people into a silent zombie army; fight through two campaigns to end it. Keyboard and mouse or a gamepad. HUSHFALL needs JavaScript and WebGL to run.</p><p><a href="https://github.com/sumosizedginger/Hushfall" style="color:#3fffe0">Source code and screenshots on GitHub</a></p></main></noscript>
-<canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="charge"><i></i></div>
+<canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="found"><span>Secret</span><small id="found-n"></small></div><div id="charge"><i></i></div>
 <canvas id="minimap"></canvas><div id="toasts"></div><div id="pickup-card"></div><div id="comms" class="hidden"><b id="comms-who"></b><span id="comms-text"></span></div><div id="card" class="hidden"><h1 id="card-title"></h1><div id="card-lines"></div></div><div id="hint"></div><div id="objective"></div><div id="boss" class="hidden"><b id="boss-name"></b><div id="boss-bar"><i id="boss-fill"></i></div><small id="boss-note"></small></div><div id="use-hint" class="hidden"></div><div id="tips" class="hidden"></div><div id="controls-card" class="hidden"></div>
 <div id="range-hud" class="hidden"></div>
 <div id="captions" class="hidden"></div>
@@ -318,16 +288,16 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 <div id="cine" class="hidden"><div id="cine-top"></div><div id="cine-bottom"></div><div id="cine-sub"><b id="cine-who"></b><span id="cine-text"></span></div><div id="cine-fade"></div><div id="cine-hint">Enter or Esc to skip</div></div>
 <div id="touch-ui"></div>
 <div id="hud" class="hidden">
-  <div class="stat"><b id="hud-hp">100</b><small>HEALTH</small></div>
-  <div class="stat"><b id="hud-armor">0</b><small>ARMOUR</small></div>
-  <div class="stat"><b id="hud-ammo">8</b><small id="hud-ammo-label">FLARES</small></div>
-  <div class="stat load hidden" id="hud-load"><b id="hud-load-n">0</b><small id="hud-load-label">LOAD</small></div>
+  <div class="stat big hp"><b id="hud-hp">100</b><small>Health</small><i></i></div>
+  <div class="stat hidden"><b id="hud-armor">0</b><small>Armour</small></div>
+  <div id="hud-keys"></div>
   <div class="stat hidden" id="hud-lamp"><b id="hud-oil">0</b><small id="hud-oil-label">OIL</small></div>
   <div class="stat hidden" id="hud-noise"><b id="hud-noise-v">QUIET</b><small id="hud-noise-label">NOISE</small></div>
-  <div id="hud-weapons"></div>
-  <div class="stat logn hidden" id="hud-log"><b id="hud-log-n">0</b><small>NEW IN LOG (TAB)</small></div>
-  <div id="hud-keys"></div><div class="grow"></div>
-  <div class="side">KILLS <span id="hud-kills"></span><br>SECRETS <span id="hud-secrets"></span><div id="hud-ride"></div></div>
+  <div class="grow"></div><div id="hud-weapons"></div>
+  <div class="stat logn hidden" id="hud-log"><b id="hud-log-n">0</b><small>new in the log (Tab)</small></div>
+  <div class="stat load hidden" id="hud-load"><b id="hud-load-n">0</b><small id="hud-load-label">Load</small></div>
+  <div class="stat big ammo"><b id="hud-ammo">8</b><small id="hud-ammo-label">Flares</small></div>
+  <div class="side"><span id="hud-ride"></span><span><em>Kills</em> <span id="hud-kills"></span></span><span><em>Secrets</em> <span id="hud-secrets"></span></span></div>
 </div>
 
 <div id="screen-loading" class="screen"><div class="toll"><i></i><i></i><i></i></div><h2 id="loading-name">HUSHFALL</h2><div class="sub" id="loading-sub">Loading</div></div>

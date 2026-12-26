@@ -2,7 +2,7 @@
 // when to take the picture. rast-scene.mjs shows what a level is made of; this shows what the player gets, HUD and all. ONE headless-Chrome job (AGENTS.md
 // "Machine load"); the pointer lock is refused and counted (must be 0).
 //   GPU=1 powershell -File tools/dev/low.ps1 <log> tools/dev/shoot-spots.mjs <outDir> <steps.json>        SIZE=1280x720
-// steps.json: [{ map, go: [x, z], look: [x, z], ty: metres over the player's floor, set: { player fields }, press: 'use' | 'fire', hold: ticks, tick: ticks,
+// steps.json: [{ map, go: [x, z], look: [x, z], ty: metres over the player's floor, set: { player fields }, press: 'use' | 'fire', hold: ticks, walk: [[x, z], ...] (been there), js: 'code for the page', tick: ticks,
 //                quiet: true (nobody else on the level), shot: 'name' }, ...]; every field is optional, the steps run in order
 import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
@@ -50,6 +50,8 @@ for (const s of JSON.parse(fs.readFileSync(list, 'utf8'))) {
     const [dx, dz] = [s.look[0] * 2 - x, s.look[1] * 2 - z];
     await T(`t.setup_player({ yaw: ${Math.atan2(-dx, -dz)}, pitch: ${Math.atan2((s.ty ?? EYE) - EYE, Math.hypot(dx, dz))}, vx: 0, vz: 0 });`);
   }
+  if (s.walk) for (const [a, b] of s.walk) await T(`t.setup_teleport(${a * 2}, ${b * 2}, 0); t.tick(8);`); // (a map somebody has walked: the chart is drawn as they go)
+  if (s.js) await page.evaluate(s.js);
   if (s.set) await T(`t.setup_player(${JSON.stringify(s.set)});`);
   if (s.press) await T(`t.press('${s.press}'); t.tick(${s.hold ?? 3}); t.release('${s.press}');`);
   // (a second of the game at a time, drawn as it goes: what falls, falls)

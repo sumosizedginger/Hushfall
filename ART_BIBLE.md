@@ -120,7 +120,16 @@ Everything read in a menu was made by one of two people of Port Marrow, and that
 - **Colour has a side.** Lamp ochre belongs to people: one stroke of it lies behind whatever is chosen, and nothing else on a page is that loud. The teal glow belongs to the Hush; no menu wears it.
 - **Never again:** a bar down the left of a line, capitals set wide apart, text under 13 px, glowing words, glass, rounded cards, a stock typeface, three sizes of grey. That is the look every generated page has.
 - **The title is the place** (`src/game/titleview.js`): the level the first button leads to, live. A level that comes out gets a shot in `TITLE_SHOTS`: the words stand on the left third, what is worth looking at on the right.
-Still in the old look: the HUD, the journal, the pause page's right half.
+Still in the old look: the journal, the Locker, the pause page's right half.
+
+### The HUD (2026-12-26, `src/game/hud.css`)
+The measure: in a quiet moment you see next to nothing but the world, in a fight only what keeps you alive.
+- Health and ammunition are enamel numbers on chipped harbour gauge plates in the two lower corners. At 25 health the plate cracks and goes red. Armour, a load, the oil and the log are not there until there is something to say.
+- The guns are flat tin shapes traced from their own 3D models (`tools/dev/gun-shapes.mjs` writes `src/game/gunshapes.js`; run it again when a gun changes). They come for 2.6 s when you change hands or find one. The wheel wears the same shapes.
+- A voice on the radio is a torn strip of telegraph tape that types itself out. A note is a sheet of paper. Ines writes with a pen and has no box.
+- The goal is a tarred tag: 12 s when it is new, then 7 s in every 100.
+- A secret is a stamp: which one, of how many.
+- The corner map is a chart: walked ground is old paper, walls are ink, and what nobody has drawn is the dark board under it. Creatures red, pods purple, an opened secret ochre.
 
 ## Not yet done
 Texel-density rules, per-episode palettes, HUD rules, sprite direction sets (8-way vs billboard), animation frame counts, runtime Three.js material verification.

@@ -1,0 +1,95 @@
+/* THE HUD: what is on the screen while you play. Its rule (the owner's yes, 2026-12-26): in a quiet moment you see the world and next to nothing else; in a fight you see what
+   keeps you alive. So only health and ammunition are always there and large. A gun shows when it changes, armour when there is some, the goal when it is new.
+   It is made by the same hands as the menus (menus.css), of what hangs on a harbour wall: enamel gauge plates with their corners knocked off, a chart in ink, telegraph
+   tape for the voice in the ear, a pen for Ines, a rubber stamp for what was found. Colour has a side: ochre and enamel are people's; the teal glow is the Hush's and no
+   part of this wears it. Never again: a dark box with a bright bar down its left. Held by tests/hud-look.test.js. */
+:root{--enamel:#1c2a3c;--chip:#7d4326;--cream:#f0e6cc;--tape:#e2d3a8;--stampred:#c8402c;
+  --gauge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath fill='%231c2a3c' stroke='%2308060a' stroke-width='7' vector-effect='non-scaling-stroke' d='M4 3 60 2l74 1 62 1 1 34-1 38-70 1-66-1-56 1-1-36z'/%3E%3Cpath fill='none' stroke='%23f0e6cc' stroke-opacity='.62' stroke-width='1.6' vector-effect='non-scaling-stroke' d='M10 9h180v62H10z'/%3E%3Cpath fill='%237d4326' stroke='%2308060a' stroke-width='1.5' vector-effect='non-scaling-stroke' d='M4 3h22l-5 6-8 2-3 8-6 3zM196 77l-20 1 3-7 9-2 2-9 7-4zM92 2h16l-4 5-7-1zM4 60l4 5-2 6-2 2z'/%3E%3Cpath fill='%23b8743c' d='M5 4h13l-5 4-6 1-2 6zM195 76l-11 1 3-4 6-2 2-6z'/%3E%3C/svg%3E");
+  --gauge-low:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath fill='%237a1f18' stroke='%2308060a' stroke-width='7' vector-effect='non-scaling-stroke' d='M4 3 60 2l74 1 62 1 1 34-1 38-70 1-66-1-56 1-1-36z'/%3E%3Cpath fill='none' stroke='%23f0e6cc' stroke-opacity='.62' stroke-width='1.6' vector-effect='non-scaling-stroke' d='M10 9h180v62H10z'/%3E%3Cpath fill='%233a120c' stroke='%2308060a' stroke-width='1.5' vector-effect='non-scaling-stroke' d='M4 3h40l-9 9-14 3-4 14-13 6zM196 77l-46 1 9-12 17-4 5-18 15-8zM92 2h26l-8 9-9-2z'/%3E%3Cpath fill='none' stroke='%2308060a' stroke-width='2.6' vector-effect='non-scaling-stroke' d='M118 2 104 24l12 12-22 18 6 23M116 36l30 8 12 20M104 24 78 18 60 30M94 54 64 60 50 77'/%3E%3C/svg%3E");
+  --tag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath fill='%231b1512' fill-opacity='.93' stroke='%2308060a' stroke-width='4' vector-effect='non-scaling-stroke' d='M2 3 120 1l140 2 138-1-3 9 4 10-4 9 3 9-3 9 2 9-130 1-128-2-138 1 3-10-4-9 4-9-3-9 3-9z'/%3E%3C/svg%3E");
+  --paper-tag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath fill='%23e2d3a8' stroke='%2308060a' stroke-width='4' vector-effect='non-scaling-stroke' d='M2 3 120 1l140 2 138-1-3 9 4 10-4 9 3 9-3 9 2 9-130 1-128-2-138 1 3-10-4-9 4-9-3-9 3-9z'/%3E%3C/svg%3E")}
+
+/* ---- the gauges */
+#hud{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;padding:12px 18px;pointer-events:none}
+#hud .stat{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(10px,1.5vh,18px) 20px clamp(12px,1.8vh,21px) 18px;background:var(--gauge) 0 0/100% 100% no-repeat}
+#hud .stat b{font:400 clamp(26px,3.6vh,48px)/.95 var(--paint);color:var(--cream);text-shadow:2px 2px 0 #08060a}
+#hud .stat small{margin-top:2px;font:400 clamp(13px,1.6vh,19px)/1 var(--print);color:#d9b46e;white-space:nowrap}
+#hud .stat.big b{font-size:clamp(42px,6.6vh,88px)}
+#hud .stat.big{min-width:clamp(104px,15vh,190px)}
+#hud .stat.low{background-image:var(--gauge-low)}#hud .stat.low small{color:#ffd0a0}
+#hud .stat.lit b{color:#ffd488}#hud .stat.loud b{color:#ff9a5a}
+/* the tide board beside the health: how much there is, read without reading */
+#hud .stat.hp{padding-right:42px}
+#hud .stat.hp i{position:absolute;right:17px;top:16%;bottom:16%;width:11px;border:2px solid #08060a;background:linear-gradient(0deg,var(--stampred) var(--hp,100%),#0b1119 0)}
+#hud .stat.hp i::after{content:"";position:absolute;inset:0 -7px 0 auto;width:5px;background:repeating-linear-gradient(0deg,#f0e6cca0 0 2px,transparent 2px 25%)}
+#hud .stat.ammo{align-items:flex-end;text-align:right}
+body.hit #hud .stat.hp{animation:gaugehit .28s ease-out}
+@keyframes gaugehit{0%{transform:translate(5px,3px) rotate(2.4deg)}40%{transform:translate(-4px,1px) rotate(-1.6deg)}100%{transform:none}}
+#hud-keys{display:flex;gap:4px;align-self:flex-end}#hud-keys:empty{display:none}
+#hud-keys span{display:flex;flex-direction:column;align-items:center;padding:0 4px 2px}
+#hud-keys svg{overflow:visible;height:clamp(52px,7.4vh,96px);width:auto;display:block;transform:rotate(-7deg);filter:drop-shadow(2px 2px 0 #08060a)}
+#hud-keys small{font:400 clamp(13px,1.6vh,19px)/1 var(--print);color:var(--kc);text-shadow:1px 1px 0 #08060a,-1px 0 0 #08060a,0 -1px 0 #08060a}
+#hud .grow{flex:1}
+
+/* ---- the guns, cut out of tin: there when one changes, gone when it is in your hand */
+#hud-weapons{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;position:absolute;left:27%;right:27%;bottom:12px;gap:3px 4px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+/* (out of the row, so that a handful of guns never pushes the ammunition off its corner; in a narrow window it stands over the row) */
+@media (max-width:1100px){#hud-weapons{left:20%;right:20%;bottom:calc(clamp(42px,6.6vh,88px) + 56px)}}
+#hud-weapons.on{opacity:1;transform:none;transition-duration:.09s}
+#hud-weapons span.w{position:relative;display:block;width:clamp(84px,13.4vh,168px);padding:3px 8px 5px;background:var(--tag) 0 0/100% 100% no-repeat}
+#hud-weapons span.w i{position:absolute;left:8px;top:3px;font:400 clamp(13px,1.6vh,18px)/1 var(--paint);color:#d9b46e}
+#hud-weapons svg{display:block;width:100%;height:auto;fill:#d8c9a4}#hud-weapons svg .l{fill:#fff3d2}#hud-weapons svg .b{stroke:#08060a;stroke-width:1.2}
+#hud-weapons span.on{background-image:var(--stroke)}#hud-weapons span.on i{color:var(--pitch)}#hud-weapons span.on svg{fill:var(--pitch)}#hud-weapons span.on svg .b{stroke:none}#hud-weapons span.on svg .l{fill:#e8b45e}
+#hud-weapons span.dry svg{opacity:.38}
+#hud-weapons u{position:absolute;left:8px;bottom:4px;height:3px;background:#d9b46e;text-decoration:none}#hud-weapons span.on u{background:var(--pitch)}
+
+/* ---- the chart */
+#minimap{border:3px solid #08060a;box-sizing:content-box;outline:1px solid #6d5a3a;outline-offset:-4px;margin:-1px}
+#hud .side{position:fixed;right:20px;top:calc(clamp(147px,16.5vh,240px) + 26px);display:flex;gap:12px;font:400 clamp(13px,1.6vh,18px)/1 var(--print);color:var(--cream);text-shadow:1px 1px 0 #08060a,-1px 0 0 #08060a,0 -1px 0 #08060a,1px 0 0 #08060a}
+#hud .side em{font-style:normal;color:#d9b46e}
+body[data-minimap=large] #hud .side{top:calc(clamp(203px,24vh,340px) + 28px)}body[data-minimap=off] #hud .side{top:16px}
+#hud #hud-log{position:fixed;right:calc(clamp(147px,16.5vh,240px) + 34px);top:16px;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:5px 12px 4px;background:var(--paper-tag) 0 0/100% 100% no-repeat}
+#hud #hud-log b{font-size:clamp(17px,2.2vh,26px);color:#8a2a1c;text-shadow:none}#hud #hud-log small{margin:0;color:var(--inked)}
+body[data-minimap=large] #hud #hud-log{right:calc(clamp(203px,24vh,340px) + 36px)}body[data-minimap=off] #hud #hud-log{right:18px;top:40px}
+
+/* ---- the goal: a tag that is hung out when it is new, and taken in again */
+#objective{position:fixed;left:16px;top:12px;max-width:min(560px,46vw);padding:7px 20px 7px 16px;background:var(--tag) 0 0/100% 100% no-repeat;font:600 clamp(15px,1.75vh,20px)/1.3 var(--ui);color:var(--cream);pointer-events:none;transition:transform .45s cubic-bezier(.5,0,.8,.4),opacity .45s}
+#objective::before{content:"To do";margin-right:.7em;font:400 1.06em/1 var(--print);color:#d9b46e}
+#objective:empty{display:none}
+#objective.gone{transform:translateX(-110%);opacity:0}
+
+/* ---- the voice in the ear: telegraph tape, as it comes out of the machine. A thing somebody wrote is a sheet of paper; Ines is a pen and no paper at all */
+#comms{position:fixed;left:16px;top:calc(var(--obj-b,0px) + 14px);width:min(560px,46vw);padding:12px 20px 13px 32px;pointer-events:none;z-index:3;font:600 clamp(16px,1.95vh,23px)/1.36 var(--ui);color:var(--inked);background:radial-gradient(circle at 14px 9px,#08060a 0 3px,transparent 3.6px) 0 0/28px 18px repeat-y,linear-gradient(90deg,#0000 0 27px,#2a211930 27px 28px,#0000 28px),var(--paper-tag) 0 0/100% 100% no-repeat;filter:drop-shadow(3px 4px 0 #08060a80)}
+#comms b{display:block;margin-bottom:3px;font:400 clamp(15px,1.8vh,21px)/1.1 var(--print);color:#8a2a1c}
+#comms s{text-decoration:none;visibility:hidden}
+#comms.note{padding-left:20px;background:var(--paper-tag) 0 0/100% 100% no-repeat}#comms.note b{color:var(--quill)}
+#comms.ines{background:none;padding:6px 8px;font:400 clamp(22px,2.9vh,34px)/1.12 var(--pen);color:#fff3d2;text-shadow:2px 2px 0 #08060a,-1px -1px 0 #08060a,1px -1px 0 #08060a,-1px 1px 0 #08060a,0 0 9px #08060a,0 0 4px #08060a}
+#comms.ines b{display:none}
+
+/* ---- what was found: a stamp comes down */
+#found{position:fixed;left:50%;top:15%;padding:.16em .5em .12em;border:.09em solid var(--stampred);outline:.035em solid var(--stampred);outline-offset:.06em;background:#e2d3a8;color:var(--stampred);font:400 clamp(34px,5.4vh,72px)/1 var(--worn);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;z-index:4;filter:drop-shadow(4px 5px 0 #08060a90)}
+@media (max-width:1100px){#found{left:64%;font-size:30px}}
+#found small{display:block;margin-top:.1em;font:400 .4em/1.1 var(--print);color:var(--inked)}
+#found.on{animation:stampdown 2.9s ease-out forwards}
+@keyframes stampdown{0%{opacity:0;transform:translateX(-50%) rotate(-12deg) scale(2.6)}6%{opacity:1;transform:translateX(-50%) rotate(-4deg) scale(.95)}9%{transform:translateX(-50%) rotate(-5deg) scale(1.03)}12%,86%{opacity:1;transform:translateX(-50%) rotate(-5deg)}100%{opacity:0;transform:translateX(-50%) rotate(-5deg) translateY(-8px)}}
+
+/* ---- the small words: paper scraps on the right, tarred tags in the middle */
+#toasts div{padding:5px 16px 5px;max-width:min(380px,44vw);background:var(--paper-tag) 0 0/100% 100% no-repeat;border:0;font:600 clamp(14px,1.65vh,19px)/1.3 var(--ui);color:var(--inked);text-shadow:none}
+:is(#use-hint,#tips,#controls-card){background:var(--tag) 0 0/100% 100% no-repeat;border:0;color:var(--cream);text-shadow:none}
+#use-hint{padding:5px 20px;font-size:clamp(16px,2vh,23px)}
+#tips{padding:8px 22px}#controls-card{padding:10px 20px}
+#pickup-card{background:var(--tag) 0 0/100% 100% no-repeat;border:0;padding:11px 26px 11px 18px}
+#pickup-card b{font:400 25px/1.1 var(--paint);letter-spacing:0}#pickup-card span{font-size:15px;color:#d9d2bf}
+#boss b{font:400 clamp(20px,2.9vh,34px)/1 var(--worn);letter-spacing:0;color:var(--cream);text-shadow:2px 2px 0 #08060a,-1px 0 0 #08060a,0 -1px 0 #08060a}
+#boss-bar{height:15px;border:3px solid #08060a;background:#1c2a3c}#boss-fill{background:var(--stampred)}#boss.shielded #boss-fill{background:#6d7480}
+#boss small{font:400 clamp(13px,1.6vh,18px)/1.3 var(--print);letter-spacing:0;color:#ffd488;text-shadow:1px 1px 0 #08060a,-1px 0 0 #08060a}
+#charge{height:8px;border:2px solid #08060a;background:#1c2a3c}#charge i{background:var(--ochre)}#charge.full i{box-shadow:none;background:#fff4c0}
+body.touch-ui #hud .side{display:none}body.touch-ui #hud .stat{padding:4px 12px 4px 10px;min-width:0}body.touch-ui #hud .stat.hp{padding-right:30px}body.touch-ui #hud .stat.hp i{right:11px;width:7px}
+body.touch-ui #hud .stat b{font-size:clamp(20px,6vh,34px)}body.touch-ui #hud .stat small{font-size:13px}body.touch-ui #hud #hud-log{right:calc(clamp(80px,26vh,140px) + 24px);top:calc(52px + var(--sa-t))}
+@media (prefers-reduced-motion:reduce){#hud *,#objective,#found{transition:none!important}#found.on{animation-timing-function:step-end}body.hit #hud .stat.hp{animation:none}}
+body.reduced-motion :is(#hud *,#objective){transition:none!important}body.reduced-motion #found.on{animation-timing-function:step-end}body.reduced-motion #hud .stat.hp{animation:none!important}
+#use-hint kbd{display:inline-block;min-width:1.1em;margin:-2px 9px -2px 0;padding:.06em .3em .02em;background:var(--cream);border:2px solid #08060a;font:400 1.12em/1.1 var(--paint);text-align:center;color:var(--pitch)}
+/* the wheel wears the same tin guns */
+#wheel .seg path{fill:#1b1512ee;stroke:#08060a;stroke-width:3}#wheel .hub{fill:#1b1512ee;stroke:#08060a;stroke-width:3}#wheel .seg .icon path{stroke:none;fill:#d8c9a4}#wheel .seg .icon .l{fill:#fff3d2}#wheel .seg.cur>path{stroke:#6d5a3a}#wheel .seg.sel>path{fill:var(--ochre);stroke:#08060a}
+#wheel .seg.sel .icon path{fill:var(--pitch)}#wheel .seg.sel .icon .l{fill:#ffd88a}#wheel .seg text{fill:#d9b46e;font:400 13px var(--print);letter-spacing:0}#wheel .seg.sel text{fill:var(--pitch)}
+#wheel text.mid{fill:var(--lead);font:400 17px var(--paint);letter-spacing:0}#wheel text.role{fill:#d9b46e;font:400 13px var(--print);letter-spacing:0}#wheel .wnote{color:var(--cream);letter-spacing:0;font:400 16px var(--print)}

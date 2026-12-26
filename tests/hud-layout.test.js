@@ -11,42 +11,41 @@ import path from 'node:path';
 import { drawMinimap, MINIMAP } from '../src/game/minimap.js';
 import { ROOT } from './helpers.js';
 
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'),
+  html = read('index.html'),
+  css = read('src/game/hud.css');
 const rule = (sel) => {
-  const i = html.indexOf('\n' + sel + '{');
+  const i = css.indexOf('\n' + sel + '{');
   assert.ok(i >= 0, sel + ' has a rule');
-  return html.slice(i + 1, html.indexOf('}', i) + 1);
+  return css.slice(i + 1, css.indexOf('}', i) + 1);
 };
+/** the least size of a font in a rule, in px */
+const least = (r) => +r.match(/font:[^;]*?(?:clamp\()?(\d+)px/)[1];
 
-test("the HUD wraps instead of running off the window, the weapon strip wraps inside its own width, and the small print grows with the window's height", () => {
+test("the HUD wraps instead of running off the window, the strip of guns wraps inside its own width, and everything grows with the window's height", () => {
   assert.match(rule('#hud'), /flex-wrap:wrap/);
-  assert.match(rule('#hud'), /gap:6px 18px/);
   assert.match(rule('#hud-weapons'), /flex-wrap:wrap/);
   assert.match(rule('#hud-weapons'), /max-width:100%/);
-  assert.match(html, /#hud-weapons span\{[^}]*font-size:clamp\(12px,1\.5vh,17px\)/);
-  assert.match(rule('#hud .stat small'), /font-size:clamp\(11px,1\.45vh,16px\)/);
-  assert.match(rule('#hud .stat small'), /text-shadow:[^}]*var\(--ink\)/, 'a dark outline: the held lantern sits behind the labels');
-  assert.match(rule('#hud .stat b'), /font-size:clamp\(30px,3\.2vh,40px\)/);
-  // look polish 8: one size up at every height, a condensed sans the system already has (no font file ships), each reading on its own dark plate
-  assert.ok(/clamp\(11px,/.test(rule('#hud .stat small')) && /clamp\(12px,/.test(html.match(/#hud-weapons span\{[^}]*\}/)[0]));
+  for (const s of ['#hud .stat b', '#hud .stat small', '#hud-keys small', '#hud .side', '#comms', '#objective']) {
+    assert.match(rule(s), /clamp\(\d+px,[\d.]+vh,\d+px\)/, s + ' grows');
+    assert.ok(least(rule(s)) >= 13, s + ' is never under 13 px');
+  }
+  assert.match(rule('#hud .stat.big b'), /font-size:clamp\(42px,/, 'what keeps you alive is the largest thing there');
+  assert.match(rule('#hud .stat'), /background:var\(--gauge\)/, 'each reading on its own plate: the held lantern sits behind them');
   assert.match(html, /--ui:"Bahnschrift"/);
-  assert.match(rule('#hud .stat'), /background:#0b0d12c8/);
 });
 
 test('the message box sits top left under the objective, never over the gun, and its text grows with the window', () => {
   assert.match(rule('#comms'), /left:16px;top:calc\(var\(--obj-b,0px\) \+ 14px\)/);
   assert.ok(!/bottom:/.test(rule('#comms')), 'not anchored to the bottom of the picture any more');
-  assert.match(rule('#comms'), /font-size:clamp\(15px,1\.85vh,21px\)/);
-  assert.match(rule('#objective'), /font-size:clamp\(15px,1\.75vh,20px\)/);
-  const ui = fs.readFileSync(path.join(ROOT, 'src/game/ui.js'), 'utf8');
-  assert.match(ui, /setProperty\?\.\('--obj-b'/);
+  assert.match(read('src/game/ui.js'), /setProperty\?\.\('--obj-b'/);
 });
 
 test('the corner map grows with the window and the toast column keeps clear of it, in both sizes', () => {
   assert.match(html, /#minimap\{[^}]*width:clamp\(147px,16\.5vh,240px\)/);
   assert.match(html, /body\[data-minimap=large\] #minimap\{width:clamp\(203px,24vh,340px\)\}/);
-  assert.match(html, /body\[data-minimap=small\] #toasts\{top:calc\(clamp\(147px,16\.5vh,240px\) \+ 32px\)\}/);
-  assert.match(html, /body\[data-minimap=large\] #toasts\{top:calc\(clamp\(203px,24vh,340px\) \+ 36px\)\}/);
+  assert.match(html, /body\[data-minimap=small\] #toasts\{top:calc\(clamp\(147px,16\.5vh,240px\) \+ 56px\)\}/);
+  assert.match(html, /body\[data-minimap=large\] #toasts\{top:calc\(clamp\(203px,24vh,340px\) \+ 60px\)\}/);
   assert.equal((2 * MINIMAP.sizes.small.r + 1) * MINIMAP.sizes.small.s, 147, 'the small map is 147 px in its own pixels: the clamp starts at its natural size');
   assert.equal((2 * MINIMAP.sizes.large.r + 1) * MINIMAP.sizes.large.s, 203);
 });
@@ -85,11 +84,11 @@ test('the corner map draws a faint dot grid on unexplored ground, brighter floor
   const { r, s } = MINIMAP.sizes.small,
     side = 2 * r + 1;
   assert.equal(canvas.width, side * s);
-  const dots = calls.filter(([k, a, fs]) => k === 'fillRect' && a[2] === 1 && a[3] === 1 && /rgba\(150,185,180/.test(String(fs)));
+  const dots = calls.filter(([k, a, fs]) => k === 'fillRect' && a[2] === 1 && a[3] === 1 && /rgba\(226,211,168,0\.15/.test(String(fs)));
   assert.ok(dots.length > (side * side) / 9 && dots.length < (side * side) / 3, 'a quarter of the unexplored cells carry a dot: ' + dots.length);
   const explored = new Set(model.cells.map((c) => c.cx - 10 + r + ',' + (c.cz - 10 + r))); // cell offsets from the player's cell (10, 10)
   for (const [, a] of dots) assert.ok(!explored.has(Math.floor(a[0] / s) + ',' + Math.floor(a[1] / s)), 'no dot on an explored cell');
-  const floor = calls.find(([k, , fs]) => k === 'fillRect' && String(fs).toLowerCase() === '#587a82');
-  assert.ok(floor, 'explored floor is drawn in the brighter colour');
+  const floor = calls.find(([k, , fs]) => k === 'fillRect' && String(fs).toLowerCase() === '#cdb988');
+  assert.ok(floor, 'explored floor is drawn as paper');
   assert.equal(drawMinimap(canvas, model, 'off'), false, 'off draws nothing');
 });

@@ -45,7 +45,7 @@ test('a fresh level: nothing explored, yet the walls within the explore radius a
   assert.ok(v.near.length > 0);
   const { ctx, lines } = recorder();
   drawMinimap({ width: 0, height: 0, getContext: () => ctx }, model, 'small');
-  const dim = lines.filter((s) => s.startsWith('rgba(212,228,223')).length;
+  const dim = lines.filter((s) => s.startsWith('rgba(226,211,168,0.34')).length;
   assert.ok(dim > 0, 'dim wall lines drawn: ' + dim);
   // a well-explored window draws no hint
   const full = { ...model, cells: model.near.map((c) => ({ cx: c.cx, cz: c.cz, kind: c.kind })).concat(model.near.map((c) => ({ cx: c.cx + 11, cz: c.cz, kind: c.kind }))) };

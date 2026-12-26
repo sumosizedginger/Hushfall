@@ -45,16 +45,16 @@ export class MapMarks {
 
 export const MARK_COLOR = Object.freeze({ foe: '#ff4636', pod: '#b48cf0', lit: '#7dffe0', ink: '#0d0f14' });
 /** the marks on a canvas; `P(o)` gives the pixel of { x, z } in metres or null when it is off the map; `s` = a cell in pixels */
-export function drawMarks(ctx, marks, P, s) {
+export function drawMarks(ctx, marks, P, s, C = MARK_COLOR) {
   if (!marks) return;
   ctx.lineWidth = 1;
-  ctx.strokeStyle = MARK_COLOR.ink;
+  ctx.strokeStyle = C.ink;
   for (const q of marks.pods) {
     // a drop hanging from its point
     const at = P(q);
     if (!at) continue;
     const h = Math.max(3, s * (q.big ? 0.95 : 0.6));
-    ctx.fillStyle = q.lit > 0.25 ? MARK_COLOR.lit : MARK_COLOR.pod;
+    ctx.fillStyle = q.lit > 0.25 ? C.lit : C.pod;
     ctx.beginPath();
     ctx.moveTo(at[0], at[1] - h * 1.4);
     ctx.lineTo(at[0] + h * 0.8, at[1] + h * 0.2);
@@ -68,7 +68,7 @@ export function drawMarks(ctx, marks, P, s) {
     const at = P(m);
     if (!at) continue;
     ctx.globalAlpha = 0.25 + 0.75 * m.k;
-    ctx.fillStyle = MARK_COLOR.foe;
+    ctx.fillStyle = C.foe;
     ctx.beginPath();
     ctx.arc(at[0], at[1], Math.max(2.5, s * (m.big ? 0.85 : 0.5)), 0, Math.PI * 2);
     ctx.fill();

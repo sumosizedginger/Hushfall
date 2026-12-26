@@ -39,25 +39,26 @@ export function objectiveTarget(model) {
 }
 export const MINIMAP_MODES = Object.freeze(['off', 'small', 'large']);
 export const sanitizeMinimap = (v) => (MINIMAP_MODES.includes(v) ? v : 'small');
+// a chart: what you have walked is old paper, walls are ink on it, and what nobody has drawn yet is the dark board it is pinned to
 const PAL = {
-  bg: 'rgba(9,11,16,0.78)',
-  floor: '#587a82',
-  outdoor: '#4a68a6',
-  wall: '#323a40', // stone, not black: the shell of every room seen (engine/automap.js) is drawn in it
-  edge: '#d4e4df',
-  found: '#ffb45a', // the way into a secret that stands open: one that came down behind your back is not lost
-  hint: 'rgba(212,228,223,0.3)',
-  dots: 'rgba(150,185,180,0.16)',
+  bg: 'rgba(27,21,18,0.92)',
+  floor: '#cdb988',
+  outdoor: '#b3a27c',
+  wall: '#4b3b2c', // stone, not black: the shell of every room seen (engine/automap.js) is drawn in it
+  edge: '#15110e',
+  found: '#f09a2c', // the way into a secret that stands open: one that came down behind your back is not lost
+  hint: 'rgba(226,211,168,0.34)',
+  dots: 'rgba(226,211,168,0.15)',
   brass: '#c9a44c',
-  wood: '#8a6a4a',
-  exit: '#ffc070',
-  exitLocked: '#a84030',
-  lever: '#ff5a44',
-  leverDone: '#58ff8a',
-  me: '#3fffe0',
-  ink: '#0d0f14',
-  frame: '#7d6a3c',
+  wood: '#7d4326',
+  exit: '#e2761b',
+  exitLocked: '#a01f18',
+  lever: '#d8301f',
+  leverDone: '#3f7a3a',
+  me: '#f7eed6',
+  ink: '#15110e',
 };
+const MARKS = Object.freeze({ foe: '#d8301f', pod: '#6b3fb4', lit: '#0f9c86', ink: '#15110e' }); // (darker than on the big map: they stand on paper)
 
 /**
  * the part of the model the minimap shows: the explored cells within `r` cells of the player (offsets from the player's cell), the doors, the exits
@@ -149,7 +150,7 @@ export function drawMinimap(canvas, model, mode = 'small') {
     ctx.fillRect(X(c.dx), X(c.dz), s, s);
   }
   ctx.strokeStyle = PAL.edge;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 2;
   ctx.beginPath(); // an edge where explored floor meets a wall: the room's outline
   for (const c of v.cells) {
     if (!walkable(c.kind)) continue;
@@ -239,13 +240,13 @@ export function drawMinimap(canvas, model, mode = 'small') {
     ctx.fill();
     ctx.stroke();
   }
-  drawMarks(ctx, v.marks, (o) => (Math.abs(o.fx) <= r + 0.3 && Math.abs(o.fz) <= r + 0.3 ? P(o) : null), s);
+  drawMarks(ctx, v.marks, (o) => (Math.abs(o.fx) <= r + 0.3 && Math.abs(o.fz) <= r + 0.3 ? P(o) : null), s, MARKS);
   const fx = -Math.sin(v.yaw),
     fz = -Math.cos(v.yaw),
     a = Math.max(5, s * 1.5);
   ctx.fillStyle = PAL.me;
   ctx.strokeStyle = PAL.ink;
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(px + fx * a, pz + fz * a);
   ctx.lineTo(px - fx * a * 0.6 - fz * a * 0.6, pz - fz * a * 0.6 + fx * a * 0.6);
@@ -253,9 +254,6 @@ export function drawMinimap(canvas, model, mode = 'small') {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = PAL.frame;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, size - 2, size - 2);
   if (v.tick) {
     // G5: a small wedge on the border, pointing out toward the goal
     const [tx, tz] = P(v.tick),

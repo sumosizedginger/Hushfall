@@ -1,6 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, afternoon: **THE HUD BELONGS TO PORT MARROW (PT-124).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays level 5 on Easy (its five secrets) with the new HUD on.
+  - ASKED: "Do these parts of the UI look professional? And like they fit in our game?" They did not: dark boxes with a bright bar down the left, stock letters, everything as loud as the health. Then: "Yes, build it". The rules: `ART_BIBLE.md` "The HUD". Held by `tests/hud-look.test.js` and `tests/hud-layout.test.js`.
+  - Looked at in the real game at 1600x900 and 844x390: bright, dark, just after a change of guns, nearly dead, a secret found, the wheel, a boss bar. Phone size found two faults the big window hid: five guns pushed the ammunition out of its corner, and the stamp lay over the tape.
+  - NOT SEEN: a whole fight in motion, the touch buttons beside it on a real phone.
+  - Still in the old look: the journal, the Locker, the pause page's right half.
 - 2026-12-26, noon: **THE SECRETS OF LEVELS 1 TO 5 OPEN TO WHOEVER TRIES (PT-123),** after the owner's Easy play of all five. LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays level 5 again (0 of 5 there), then looks for the four they missed on 1, 3 and 4.
   - SAID: "Your secrets are hard to find, I told you they need to be findable by me fairly easily." Found: 3/4, 5/5, 3/4, 2/3, 0/5. What changed: top of `design/SECRETS_1_TO_5.md`. Held by `tests/secrets-open.test.js`: every secret, five weapons and the hand.
   - THE TESTS HAD LOCKED THE FAULT IN. "Guns and hands do nothing to its shutter" was a passing test. Four such tests are turned round, because the owner changed what is right; one of them never fired its riveter at all (no ammunition in its hand).

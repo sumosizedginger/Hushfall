@@ -6,7 +6,7 @@ import path from 'node:path';
 import { SETTINGS_TABS, defaultSettings } from '../src/game/settings.js';
 import { earnsCheckpoint, safeToSave, CHECKPOINT } from '../src/game/checkpoints.js';
 import { defaultProfile, recordFinish, challengesOf, sanitizeProfile, mapRows, CHALLENGES } from '../src/game/profile.js';
-import { weaponIcon } from '../src/game/wheel.js';
+import { GUN_SHAPES } from '../src/game/gunshapes.js';
 import { WEAPONS, SLOT_KEYS, MELEE_ORDER } from '../src/engine/defs.js';
 import { ROOT, flatSource } from './helpers.js';
 
@@ -156,9 +156,10 @@ test('a damaged profile falls back to what is sound', () => {
 });
 
 test('U3: every gun and melee weapon has an icon for the HUD, and the small print grows with the window', () => {
-  for (const id of [...SLOT_KEYS.filter((k) => k !== 'melee' && WEAPONS[k]), ...MELEE_ORDER]) assert.ok(weaponIcon(id).length > 10, id);
-  assert.ok(/#objective\{[^}]*font-size:clamp\(15px,1\.75vh,20px\)/.test(html));
-  assert.ok(/#hud-weapons u\{/.test(html), 'an ammunition bar under each');
+  for (const id of [...SLOT_KEYS.filter((k) => k !== 'melee' && WEAPONS[k]), ...MELEE_ORDER]) assert.ok(GUN_SHAPES[id]?.[0].length > 60, id);
+  const hud = fs.readFileSync(path.join(ROOT, 'src/game/hud.css'), 'utf8');
+  assert.ok(/#objective\{[^}]*clamp\(15px,1\.75vh,20px\)/.test(hud));
+  assert.ok(/#hud-weapons u\{/.test(hud), 'an ammunition bar under each');
 });
 
 test('U7: no screen of the game says anything meant for its makers', () => {

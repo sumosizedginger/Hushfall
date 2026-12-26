@@ -120,25 +120,6 @@ export class Wheel {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- drawing (strings)
-const ICONS = {
-  // 40 x 40, stroked in the HUD's colour: simple, bold and quick to read at a glance
-  flare:
-    '<rect x="4" y="19" width="22" height="9" rx="2" transform="rotate(-18 15 23)"/><circle cx="31" cy="11" r="3.6"/><path d="M31 3.5v3M38 11h-3M35.5 5.5l-2 2M26.5 5.5l2 2"/><path d="M8 29l-3 6"/>',
-  scattergun:
-    '<rect x="3" y="15" width="24" height="4.5" rx="1"/><rect x="3" y="21.5" width="24" height="4.5" rx="1"/><path d="M27 17h2M27 24h2"/><circle cx="33" cy="11" r="1.5"/><circle cx="36" cy="20" r="1.5"/><circle cx="33" cy="29" r="1.5"/><circle cx="37" cy="15" r="1.2"/><circle cx="37" cy="25" r="1.2"/>',
-  rivet: '<rect x="5" y="13" width="17" height="13" rx="2"/><path d="M22 19.5h10M26 16v7M9 13v-4h8v4"/><path d="M33 19.5h5"/><path d="M10 26v6h6v-6"/>',
-  harpoon: '<path d="M3 31L33 9"/><path d="M33 9l-9 0.5M33 9l-3.5 8"/><path d="M5 29c-3 1-3 6 1 6"/><path d="M12 26l2.5 3"/>',
-  arc: '<circle cx="20" cy="15" r="8.5"/><path d="M15.5 27h9M16.5 30.5h7M18 34h4"/><path d="M21.5 8l-4.5 7h6l-4.5 7"/>',
-  carbine:
-    '<rect x="3" y="19" width="10" height="5" rx="1"/><rect x="13" y="16" width="11" height="7" rx="1.5"/><path d="M24 18h13M24 21h13"/><path d="M18 23v8h4v-8"/><path d="M15 16v-3h4v3"/>',
-  linethrower:
-    '<rect x="6" y="15" width="24" height="9" rx="2"/><path d="M30 13l6-2.5v17l-6-2.5z"/><path d="M6 15l-3-3v15l3-3"/><circle cx="13" cy="31" r="4"/><path d="M21 24v7h4v-7"/>',
-  fork: '<path d="M13 4v14c0 4 3 7 7 7s7-3 7-7V4"/><path d="M20 25v12"/><circle cx="20" cy="13" r="2.6"/><path d="M9 4h8M23 4h8"/>',
-  mortar:
-    '<rect x="7" y="21" width="18" height="9" rx="2" transform="rotate(-38 16 25)"/><path d="M25 7l8 3.5-2.5 6.5-8.5-1.5z"/><path d="M24 5c7-2 13 3 13 11" stroke-dasharray="2 3"/><circle cx="11" cy="34" r="3"/>',
-  melee:
-    '<path d="M10 31V19c0-2 2-3 3.5-2V12c0-2 3-2.5 4-0.5 1-2 4-2 4.8 0 1-1.5 4.2-1 4.2 1.3V31z"/><path d="M13.5 19v-3M17.5 17v-4M21.5 17.5v-3M10 24h20M12 31v4h16v-4"/>',
-};
 const polar = (cx, cy, r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
 /** a ring segment path from angle a0 to a1 (radians from the top, clockwise), between radii r0 and r1 */
 function wedge(cx, cy, r0, r1, a0, a1) {
@@ -155,7 +136,11 @@ function wedge(cx, cy, r0, r1, a0, a1) {
  * An unowned segment is drawn dim and cannot be picked (the shell ignores it). The centre says what the selection is and what it is for.
  */
 /** a gun's or a melee weapon's icon, as the inside of a 40 x 40 svg */
-export const weaponIcon = (id) => ICONS[id] ?? ICONS.melee ?? '';
+/** a gun as a flat shape traced from its own model, 100 x 40 (gunshapes.js) */
+export const gunShape = (id) => {
+  const [body, light] = GUN_SHAPES[id] ?? GUN_SHAPES.fists;
+  return `<path class="b" fill-rule="evenodd" d="${body}"/><path class="l" d="${light}"/>`;
+};
 
 export function wheelSvg(model) {
   const n = WHEEL_SLOTS.length,
@@ -171,16 +156,16 @@ export function wheelSvg(model) {
       a1 = ((i + 0.5) * 2 * Math.PI) / n - gap,
       mid = (i * 2 * Math.PI) / n;
     const cls = ['seg', it.owned ? '' : 'off', model.selected === i ? 'sel' : '', model.current === slot.id ? 'cur' : ''].filter(Boolean).join(' ');
-    const [ix, iy] = polar(c, c, (r0 + r1) / 2 - 4, mid),
-      [tx, ty] = polar(c, c, r1 - 13, mid);
+    const [ix, iy] = polar(c, c, (r0 + r1) / 2 + 1, mid);
     out.push(
-      `<g class="${cls}" data-slot="${slot.slot}"><path d="${wedge(c, c, r0, r1, a0, a1)}"/><g class="icon" transform="translate(${(ix - 20).toFixed(1)} ${(iy - 22).toFixed(1)})">${ICONS[slot.id]}</g><text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle">${slot.slot + 1}${it.ammoText ? ' · ' + it.ammoText : ''}</text></g>`,
+      `<g class="${cls}" data-slot="${slot.slot}"><path d="${wedge(c, c, r0, r1, a0, a1)}"/><g class="icon" transform="translate(${(ix - 26).toFixed(1)} ${(iy - 19).toFixed(1)}) scale(0.52)">${gunShape(slot.id === 'melee' ? 'fists' : slot.id)}</g><text x="${ix.toFixed(1)}" y="${(iy + 16).toFixed(1)}" text-anchor="middle">${slot.slot + 1}${it.ammoText ? ' · ' + it.ammoText : ''}</text></g>`,
     );
   });
   const sel = model.selected >= 0 ? WHEEL_SLOTS[model.selected] : null,
-    it = sel ? model.items[model.selected] : null;
+    it = sel ? model.items[model.selected] : null,
+    role = (sel ? (it?.owned ? sel.role : 'NOT FOUND YET') : 'push toward one · release to equip').split(' · '); // (a line each: the hub is small)
   out.push(
-    `<text class="mid" x="${c}" y="${c - 4}" text-anchor="middle">${sel ? (it?.label ?? sel.name).toUpperCase() : 'WEAPONS'}</text><text class="role" x="${c}" y="${c + 14}" text-anchor="middle">${sel ? (it?.owned ? sel.role : 'NOT FOUND YET') : 'push toward one · release to equip'}</text>`,
+    `<circle class="hub" cx="${c}" cy="${c}" r="${r0 - 3}"/><text class="mid" x="${c}" y="${c - 8}" text-anchor="middle">${sel ? (it?.label ?? sel.name).toUpperCase() : 'WEAPONS'}</text><text class="role" y="${c + 12}" text-anchor="middle">${role.map((s, i) => `<tspan x="${c}" dy="${i * 16}">${s}</tspan>`).join('')}</text>`,
   );
   return `<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="weapon wheel">${out.join('')}</svg>`;
 }
@@ -198,3 +183,4 @@ export function wheelModel(player, selected, WEAPONS, MELEE_ORDER) {
   const cur = WEAPONS[player.weapon]?.kind === 'melee' ? 'melee' : player.weapon;
   return { selected, current: cur, items };
 }
+import { GUN_SHAPES } from './gunshapes.js';

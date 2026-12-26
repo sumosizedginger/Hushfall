@@ -5,7 +5,7 @@ import { ofText } from './totals.js';
 import { pauseInfoHtml, pauseWhereHtml } from './pauseinfo.js';
 import { SAVED_LINE, notSavedLine, savedPageHtml, savedWhereHtml } from './savepoint.js';
 import { missedHtml, resultRows, rowsHtml } from './stats/page.js';
-import { weaponIcon } from './wheel.js';
+import { gunShape } from './wheel.js';
 import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
 import { KEYS, PLAYER, AMMO_MAX, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
@@ -24,11 +24,15 @@ const PIXEL_LABEL = {
   800: '800: finer still',
   960: '960: sharp pixels (default)',
 };
-const AMMO_LABEL = { flare: 'FLARES', shell: 'SHELLS', rivet: 'RIVETS', bolt: 'BOLTS', cell: 'CELLS', round: 'ROUNDS', rocket: 'ROCKETS' };
+const AMMO_LABEL = { flare: 'Flares', shell: 'Shells', rivet: 'Rivets', bolt: 'Bolts', cell: 'Cells', round: 'Rounds', rocket: 'Rockets' };
 // the pickup's outline beside its count (outside review 2026-11-27): shells stand (three posts), flares lie (one flat bar), so the box you run at matches the HUD
 const AMMO_GLYPH = { shell: '▌▌▌ ', flare: '▬ ' };
 /** how long the HUD names a new line in the Log before it steps aside (the count stays for the Journal) */
 export const UNREAD_SHOW_MS = 8000;
+/** the HUD in a quiet moment (hud.css): how long the guns stay after a change (ms), how long the goal hangs there (s of play), and how often it is hung out again */
+export const QUIET = Object.freeze({ guns: 2600, goal: 12, again: 100, back: 7, letter: 22 });
+/** is the goal on the screen `t` seconds after it was given: when it is new, and for a moment every hundred seconds for whoever has lost the thread */
+export const goalShown = (t) => t < QUIET.goal || (t - QUIET.goal) % QUIET.again > QUIET.again - QUIET.back;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
 import { describeNext, RANK, TRACKS, modRows, ammoCap } from '../engine/progress.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
@@ -62,7 +66,6 @@ const TOASTS = {
   door_locked: (e) => `Locked. Needs the ${KEYS[e.key]?.name.toLowerCase() || 'key'}.`,
   door_unsold: () => 'Not sold yet. The hand must come round.',
   switch_need: (e, ui) => `It needs: ${e.missing.map((k) => (ui.keyLabels[k] ?? KEYS[k].name).toLowerCase()).join(', ')}.`,
-  secret: () => 'A secret!',
   // (the card of toasts.js shows the details; this is only the fallback when the page has no card element)
   weapon_pickup: (e) => pickupCard(e.kind)?.title ?? 'Weapon',
 };
@@ -865,11 +868,11 @@ export class UI {
       else if (e.type === 'guard_break') this.crossNote('GUARD BROKEN', '#e0583a');
       else if (e.type === 'pin') this.crossNote('PINNED', '#7ffff0');
     }
+    if (events.some((e) => e.type === 'secret')) this._found = true; // (the stamp waits for hud(): it says which one of how many)
     if (mark) this.hitMark(mark === 'hit' ? '' : mark);
     for (const e of events) {
       if ((e.type === 'pickup' || e.type === 'weapon_pickup') && this.showPickupCard(e.kind)) continue;
       if (e.type === 'message') this.comms(e);
-      else if (e.type === 'objective') this.toast('New objective');
       else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
       else if (e.type === 'door_open' && e.cracked && !e.hand) this.toast('That wall was hiding something. Look inside.');
@@ -912,8 +915,11 @@ export class UI {
       const e = r.show;
       box.classList.remove('hidden');
       box.classList.toggle('note', /NOTE|LOG|MANIFEST/.test(e.speaker));
+      box.classList.toggle('ines', e.speaker === 'INES'); // (a pen, and no paper)
       $('comms-who').textContent = e.speaker;
-      $('comms-text').textContent = withKeys(e.text, this.h.keyOf ?? ((a) => a));
+      const said = withKeys(e.text, this.h.keyOf ?? ((a) => a));
+      $('comms-text').textContent = said;
+      this._tape = e.speaker === 'INES' || document.body.classList.contains?.('reduced-motion') ? null : { said, at: performance.now(), n: -1 };
       this.h.playRadio?.();
     }
     if (this.comq.current || this.comq.pending)
@@ -942,6 +948,9 @@ export class UI {
     this.comq.clear();
     $('toasts').replaceChildren();
     $('comms').classList.add('hidden');
+    this._tape = null;
+    this._found = false;
+    $('found')?.classList.remove('on');
     $('card').classList.add('hidden');
     $('tips').classList.add('hidden');
     const pc = $('pickup-card');
@@ -956,6 +965,8 @@ export class UI {
     this._useHint = text;
     const el = $('use-hint');
     el.textContent = text;
+    const key = /^\[([^\]]+)\] (.*)$/.exec(text ?? '');
+    if (key) el.innerHTML = `<kbd>${escHtml(key[1])}</kbd>${escHtml(key[2])}`;
     el.classList.toggle('hidden', !text);
   }
   /** a controls reminder that appears after `delay` ms and stays `dur` ms (cancelled by clearOverlays) */
@@ -1099,11 +1110,33 @@ export class UI {
       this._tipT = setTimeout(() => el.classList.add('hidden'), dur);
     }, delay);
   }
+  /** the tape comes out of the machine letter by letter; its whole length is there from the start, so nothing on it moves */
+  runTape() {
+    const T = this._tape;
+    if (!T) return;
+    const n = Math.min(T.said.length, Math.floor((performance.now() - T.at) / QUIET.letter));
+    if (n === T.n) return;
+    T.n = n;
+    $('comms-text').innerHTML = `${escHtml(T.said.slice(0, n))}<s>${escHtml(T.said.slice(n))}</s>`;
+    if (n === T.said.length) this._tape = null;
+  }
+  /** a stamp comes down: which secret, of how many */
+  stampFound(w) {
+    this._found = false;
+    const el = $('found');
+    $('found-n').textContent = `${w.stats.secrets} of ${w.stats.total.secrets} on this level`;
+    el.classList.remove('on');
+    void el.offsetWidth;
+    el.classList.add('on');
+  }
   hud(w, visible) {
     this.keyLabels = w?.map?.keyLabels || {};
     $('hud').classList.toggle('hidden', !visible);
     if (!visible) return;
-    const p = w.player;
+    this.runTape();
+    if (this._found) this.stampFound(w);
+    const p = w.player,
+      now = performance.now();
     document.body.dataset.stance = p.sprinting ? 'sprint' : p.guarding ? 'guard' : p.ads > 0.5 ? 'ads' : 'hip';
     $('cross').classList.toggle('ripo', (p.riposteT || 0) > 0);
     $('cross').classList.toggle('supp', (p.suppT || 0) > 0); // suppressed: the crosshair opens red, as your guns do
@@ -1136,18 +1169,27 @@ export class UI {
       }
     }
     $('hud-hp').textContent = Math.ceil(p.hp);
-    $('hud-hp').parentElement.classList.toggle('low', p.hp <= 25);
+    {
+      const plate = $('hud-hp').parentElement;
+      plate.classList.toggle('low', p.hp <= 25);
+      plate.style?.setProperty?.('--hp', Math.min(100, Math.max(0, p.hp)) + '%');
+      if (p.hp < (this._hp ?? 0) - 0.5) this._hitT = now + 280; // (the plate is knocked when you are)
+      this._hp = p.hp;
+      document.body.classList?.toggle('hit', now < (this._hitT ?? 0));
+    }
+    $('hud-armor').parentElement.classList.toggle('hidden', p.armor < 0.5);
     $('hud-armor').textContent = Math.ceil(p.armor);
     const wd = WEAPONS[p.weapon],
       melee = wd.kind === 'melee',
       noAmmo = melee || wd.kind === 'tool',
       have = noAmmo ? 0 : (p.ammo[wd.ammo] ?? 0),
       stalled = !!wd.saw && (p.saw?.stall ?? 0) > 0;
-    $('hud-ammo').textContent = wd.saw ? (stalled ? 'STALL' : Math.round((p.saw?.heat ?? 0) * 100) + '%') : noAmmo ? '—' : have;
+    $('hud-ammo').parentElement.classList.toggle('hidden', noAmmo && !wd.saw); // (a fist needs none, and says so by saying nothing)
+    $('hud-ammo').textContent = wd.saw ? (stalled ? 'STALL' : Math.round((p.saw?.heat ?? 0) * 100) + '%') : noAmmo ? '' : have;
     $('hud-ammo-label').textContent = wd.saw
-      ? 'ENGINE HEAT'
+      ? 'Engine heat'
       : noAmmo
-        ? 'NO AMMO NEEDED'
+        ? ''
         : (AMMO_GLYPH[wd.ammo] ?? '') +
           (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) +
           (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
@@ -1182,13 +1224,18 @@ export class UI {
       const chip = (id, i, on) => {
         const a = WEAPONS[id].ammo,
           share = a ? Math.min(1, (p.ammo[a] ?? 0) / Math.max(1, ammoCap(a, w.upgrades))) : null;
-        return `<span class="w${on ? ' on' : ''}${share === 0 ? ' dry' : ''}" title="${WEAPONS[id].name}"><i>${(i + 1) % 10}</i><svg viewBox="0 0 40 40">${weaponIcon(id)}</svg>${share != null ? `<u style="width:${Math.round(share * 88)}%"></u>` : ''}</span>`;
+        return `<span class="w${on ? ' on' : ''}${share === 0 ? ' dry' : ''}" title="${WEAPONS[id].name}"><i>${(i + 1) % 10}</i><svg viewBox="0 0 100 40">${gunShape(id)}</svg>${share != null ? `<u style="width:${Math.round(share * 86)}%"></u>` : ''}</span>`;
       };
       const html = SLOT_KEYS.map((id, i) => (id === 'melee' ? chip(mid, i, melee) : p.weapons.includes(id) ? chip(id, i, id === p.weapon) : '')).join('');
       if (html !== this._weaponsHtml) {
         this._weaponsHtml = html;
         $('hud-weapons').innerHTML = html;
       }
+      const held = [p.weapon, mid, ...p.weapons].join(); // a change of hands, or a new gun: the strip is there, and gone again
+      if (held !== this._held || w !== this._heldW) this._gunsT = now + QUIET.guns;
+      this._held = held;
+      this._heldW = w;
+      $('hud-weapons').classList.toggle('on', now < this._gunsT);
     }
     // the keys you hold: a key you can see, and its name
     const keysHtml = p.keys
@@ -1204,17 +1251,19 @@ export class UI {
       this._objAt = w.time;
     }
     const objNow = objectiveShown(w.objective, w.time - (this._objAt ?? 0)); // whole when new, then its first sentence (objectivetext.js)
-    $('objective').textContent = objNow ? 'OBJECTIVE  ' + objNow : '';
+    const hung = goalShown(w.time - (this._objAt ?? 0));
+    $('objective').textContent = objNow;
+    $('objective').classList.toggle('gone', !hung);
     const boss = w.enemies.find((e) => ENEMIES[e.kind].boss && e.state !== 'dead' && e.state !== 'idle' && !e.hold),
       bossEl = $('boss');
     bossEl.classList.toggle('hidden', !boss);
     $('objective').style.top = boss ? '64px' : ''; // the objective panel must not sit on the boss bar (audit A15)
     {
-      const key = objNow + (boss ? '|b' : '') + '|' + (globalThis.innerHeight ?? 0);
+      const key = objNow + hung + (boss ? '|b' : '') + '|' + (globalThis.innerHeight ?? 0);
       if (key !== this._objKey) {
         this._objKey = key;
         const ob = $('objective'),
-          b = ob.textContent ? (ob.offsetTop || 0) + (ob.offsetHeight || 0) : boss ? 52 : 0;
+          b = ob.textContent && hung ? (ob.offsetTop || 0) + (ob.offsetHeight || 0) : boss ? 52 : 0;
         globalThis.document?.documentElement?.style?.setProperty?.('--obj-b', b + 'px');
       }
     } // look polish 8: the message box sits under the objective (CSS --obj-b), measured only when the objective or the window changes
@@ -1244,7 +1293,7 @@ export class UI {
     }
     const kills = killsShown(w);
     $('hud-kills').textContent = `${kills.level}/${w.stats.total.enemies}`;
-    $('hud-ride').textContent = kills.ride == null ? '' : `FERRY ${kills.ride}`;
+    $('hud-ride').textContent = kills.ride == null ? '' : `Ferry ${kills.ride}`;
     $('hud-secrets').textContent = `${w.stats.secrets}/${w.stats.total.secrets}`;
   }
   setPointerHint(text) {
