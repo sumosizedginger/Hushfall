@@ -33,6 +33,17 @@ L.room([11, 7, 48, 11], { floor: 'p', wall: 'B', height: 5 });
 L.stairs([12, 12, 13, 15], 'z', 4, 1);
 L.stairs([38, 12, 39, 15], 'z', 4, 1); // (not at the far end: whoever comes up here still walks the deck, and sees him shoot at the fish)
 
+// ---- behind the deck: where the fish come from (a hole in the wall, and one walks in against them), and a shop whose shutter stopped halfway ----
+L.room([7, 7, 9, 11], { floor: 'f', wall: 'B', height: 5 });
+L.rect([10, 9, 10, 9], 'f');
+high(5, [10, 9]);
+L.ceiling([7, 7, 10, 11], 6.4);
+L.room([37, 4, 39, 5], { floor: 'p', wall: 'B', height: 5 });
+L.ceiling([37, 4, 39, 5], 5.4);
+L.secretPanel(38, 6);
+L.ceiling([38, 6, 38, 6], 5.4);
+high(5, [38, 6]);
+
 // ---- the ice house: the hoist on its landing, the way up behind it, its roof ----
 L.room([49, 4, 56, 11], { floor: 's', wall: 'B', height: 11 });
 L.rect([49, 12, 56, 13], ':');
@@ -154,6 +165,16 @@ for (const [k, x, z, n] of [['tollbearer', 17, 18], ['gaunt', 21, 23, 2], ['toll
 for (const [x, z] of [[25, 8], [31, 10], [38, 8]]) man('bellhand', x, z, { job: 'count' }); // prettier-ignore
 for (const [k, x, z] of [['gaunt', 23, 8], ['tollbearer', 33, 7], ['gaunt', 42, 8]]) pod(k, x, z); // prettier-ignore
 man('tollbearer', 43, 10, { job: 'haul' });
+// (still at the knives where the fish come from: he shoots, and every three seconds a fish goes by between you)
+man('bellhand', 8, 11, { job: 'count' });
+prop('crate', 7, 8, { supply: true });
+pick('armor_vest', 9, 7);
+prop('table', 9, 11);
+prop('lamp', 9, 8, { tint: 'warm' });
+// the shop: seen under its shutter
+for (const [k, x, z] of [['ammo_shell', 37, 5], ['ammo_flare', 39, 5], ['armor_vest', 37, 4]]) pick(k, x, z); // prettier-ignore
+prop('crate', 38.8, 4.1, { supply: true });
+prop('lamp', 38, 5, { tint: 'warm' });
 pick('weapon_boathook', 24, 10);
 // four who went down into the gutter: the red weight takes them out to sea
 man('tollbearer', 31, 20, { job: 'scrub' });
@@ -176,7 +197,7 @@ man('gaunt', 41, 23, { job: 'scrub' });
 man('tollbearer', 38, 26, { job: 'haul' });
 prop('barrel', 38, 18, { volatile: true });
 prop('barrel', 43, 31, { volatile: true });
-prop('barrel', 19, 43, { volatile: true }); // fish oil, between two nests of the smokehouse
+prop('barrel', 17.2, 44.2, { volatile: true }); // fish oil, between two nests of the smokehouse
 // SMOKED: racks from floor to roof make one long bend of it; three nests of Gaunts, and they mind your eyes
 for (const [x, z0, z1] of [[21, 39, 44], [18, 38, 42], [15, 40, 44]]) for (let z = z0; z <= z1; z++) prop('rack', x, z, { yaw: Math.PI / 2 }); // prettier-ignore
 for (const [x, z, n] of [[20, 41, 2], [17, 41, 2], [14, 40, 1]]) pod('gaunt', x, z, n); // prettier-ignore
@@ -202,8 +223,8 @@ man('marksman', 66, 17, { facing: 'west' });
 // (four who have been bidding since before you came: the room is at you as you come in)
 for (const [k, x, z] of [['bellhand', 59, 16], ['tollbearer', 57, 15], ['bellhand', 59, 32], ['tollbearer', 57, 33]]) man(k, x, z, { job: 'count' }); // prettier-ignore
 prop('crate', 66, 30, { supply: true });
-pick('key_iron', 63, 24);
-pick('health_large', 62, 24); // beside it on the block: taking the key opens six more, and there is nowhere to go until the hand falls
+pick('key_iron', 65, 17); // up on the auctioneer's box, where he kept it: up the north steps for it, and down again through whoever it wakes (it lay on the block, two steps from a corner by the door where nobody could get behind you: AGY, 2026-12-26)
+pick('health_large', 62, 24); // on the block: for the way back down
 for (const [x, z] of [[55, 24], [59, 19], [59, 29], [65, 30], [65, 18], [54, 18], [54, 30], [64, 24]]) prop('lamp', x, z, { tint: 'warm', wire: 5 }); // prettier-ignore
 // a night market: a lantern on a crook at the end of a row (the yaw is the way to the stall it leans on: 1 = east, -1 = west)
 for (const [x, z, s] of [[18, 17, 1], [25, 17, -1], [15, 20, -1], [20, 20, 1], [24, 20, 1], [18, 22, 1], [16, 28, -1], [21, 28, 1], [15, 31, 1], [23, 31, 1]])
@@ -212,7 +233,7 @@ prop('lamp', 23, 41, { tint: 'warm' });
 prop('lamp', 13, 41, { tint: 'warm' });
 prop('lamp', 51, 24, { tint: 'warm' }); // the scales
 for (const [x, z] of [
-  [19, 39],
+  [20, 39],
   [16, 43],
 ])
   prop('lamp', x, z, { tint: 'warm' }); // (between the racks: it is a smokehouse, not a hive)
@@ -240,7 +261,11 @@ const MAP = {
       { id: 'gang', at: [46, 5.7, 48], half: [4.6, 2.4], rope: [38.8, 0.7, 48] }, // (on the side you come from)
       { id: 'smokehouse', at: [37.4, 5.7, 70], half: [3.4, 2.4], rope: [32.2, 0.7, 70] }, // over the lane, a step from the back door
     ],
-    rail: { x: [22.6, 97.4], z: 19, y: 5.85, deck: 2.5, n: 8, speed: 3 },
+    rail: { x: [14.6, 97.4], z: 19, y: 5.85, deck: 2.5, n: 9, speed: 3 },
+    // up the middle aisle of the smokehouse, toward whoever comes in: what walks behind a fish is out of your sight, and a Gaunt runs when you do not look
+    rails: [{ x: 39, z: [87.5, 76.6], y: 3.85, deck: 0.5, n: 3, speed: 1.8 }],
+    hole: { x: 21, z: 19, wide: 1.9, top: 6.2, foot: 2.5, room: { x0: 14, x1: 20, z0: 14, z1: 24, y: 2.5 } },
+    shops: [{ weight: [78.9, 4.8, 14.62], panel: [38, 6] }],
     sluice: { x: [60, 66], z: [24.4, 87.6], weight: [66.1, 2.7, 49], flap: [33, 43], out: [71.6, 87] },
     lot: {
       dial: [99.7, 12.6, 49],
@@ -251,7 +276,7 @@ const MAP = {
       chains: [-1.5, 1.5],
       ties: [
         [126.17, 40.17],
-        [116.17, 56.17],
+        [116.17, 56.17], // (the far corner on purpose: from behind it the Marksman has the rope in his line)
       ],
       bell: [119.2, 4.1, 49],
       door: [67, 24],
@@ -281,6 +306,8 @@ const MAP = {
   ],
   secrets: [
     { id: 'wave', panel: [33, 43], cells: [[34, 43], [35, 43], [36, 43]], open: 'sea', tease: 'The sea leaves things behind the iron flap.' }, // prettier-ignore
+    { id: 'gutters', place: true, cells: [[7, 7], [8, 7], [9, 7], [7, 8], [8, 8], [7, 10], [8, 10], [7, 11], [8, 11]], tease: 'The fish come from somewhere.' }, // prettier-ignore
+    { id: 'shop', panel: [38, 6], cells: [[38, 5], [37, 5], [39, 5], [37, 4], [38, 4], [39, 4]], open: 'sea', look: 'shop', says: 'Stuck halfway. The chain beside it holds it down.', tease: 'One shop was only half shut.' }, // prettier-ignore
     { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot', tease: 'The brick house on the ice yard had a crack in it.' }, // prettier-ignore
   ],
   messages: [
@@ -292,13 +319,15 @@ const MAP = {
     { id: 'bored', at: [16, 9], radius: 3, speaker: 'INES', text: "Up on the ice house. He's shooting the fish as they come round. He's bored, and he hasn't seen me." },
     { id: 'found-boathook', at: [24, 10], radius: 1.5, speaker: 'BOAT HOOK', text: 'A gaff, dropped on the deck, the point still wet. It reaches further than a fist, and what it hooks comes to you.' },
     { id: 'ledger', at: [34, 8], radius: 2, speaker: 'LEDGER', text: 'Order from the Vael: keep them in the rows till the tone finds them all. Fish keep. People will too.' },
-    { id: 'hoist', at: [52, 5], radius: 2, speaker: 'HOIST LOG', text: 'Hall shutter runs off this hoist. Buyers wait at the scales. The inner door is brass, and the smoker has the key.' },
+    { id: 'hoist', at: [52, 5], radius: 2, speaker: 'HOIST LOG', text: 'Hall shutter runs off this hoist. The buyers wait inside. The inner door is brass, and the smoker has the key.' },
     { id: 'ice', at: [41, 21], radius: 3, speaker: 'ICE TALLY', text: 'Blocks 1 to 40, herring. Blocks 41 to 61, do not cut.' },
-    { id: 'smoke', at: [23, 39], radius: 2, speaker: 'SMOKEHOUSE BOOK', text: 'Mind the racks. They keep still while you look at them.' },
+    { id: 'smoke', at: [23, 39], radius: 2, speaker: 'SMOKEHOUSE BOOK', text: 'Mind what walks behind the fish. It keeps still while you look at it. Cut the fish down and you can look.' },
     { id: 'scales', at: [52, 24], radius: 1.4, speaker: 'WEIGH BOOK', text: 'Lot 213. One, live. Weight as expected.' },
     { id: 'hall', at: [54, 25], radius: 1.6, speaker: "AUCTIONEER'S BOOK", text: 'A lot is sold when the hand falls and not before. For a quick sale, ring the little bell.' },
     { id: 'ties', at: [58, 25], radius: 2.2, speaker: 'PORTER', text: 'The clock hangs by two ropes, one to a pillar, red rag on each. Both go and it comes down. It is a tonne. Stand clear.' },
     { id: 'drain', at: [35, 43], radius: 1.2, speaker: 'INES', text: 'So this is where the sea puts it all.' },
+    { id: 'gutters', at: [8, 8], radius: 1.2, speaker: 'INES', text: 'Nine pairs of boots under the bench. Nobody walks home over ice without his boots.' },
+    { id: 'shop', at: [38, 4.6], radius: 0.9, speaker: 'INES', text: "The till is full and the lamp is lit. He went out under his own shutter, on his stomach." },
     { id: 'cupboard', at: [40, 31], radius: 1.4, speaker: 'INES', text: "A stallholder's cupboard, shut from the inside. Whoever it was left the good stuff." },
   ], // prettier-ignore
   triggers: [
@@ -309,7 +338,7 @@ const MAP = {
     { id: 'brass', when: 'key:brass', do: [{ shake: 1.4 }, { open: [15, 37] }, { sound: 'gavel' }] },
     { id: 'brass-first', when: ['key:brass', 'not:did:north'], do: [{ objective: 'Brass key. Now the hoist: the roof of the ice house, north-east' }] },
     { id: 'weighed', when: 'enter', at: [52, 24], radius: 1.1, do: [{ sound: 'gavel' }] },
-    { id: 'sold', when: 'enter', at: [54, 25], radius: 1.4, do: [{ objective: 'The iron key is on the block, under the clock' }] },
+    { id: 'sold', when: 'enter', at: [54, 25], radius: 1.4, do: [{ objective: "The iron key is up on the auctioneer's box, by the north steps" }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'SOLD, east wall: it opens when the hand falls. The little bell drops it now' }] },
   ], // prettier-ignore
   quality: { enemies: [14, 30], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers', 'keys>=2', 'hazards'], skins: 6 },
@@ -329,11 +358,11 @@ MAP.drops = { scale: 1, hard: 1.5 };
 const use = (x, z) => ({ op: 'use', at: [x, z] }),
   up = [[9, 25, 0], [13, 25], [17, 25], [13, 17, 0], [12, 11, 0], [15, 9], [24, 10, 0], [27, 9], [37, 9], [47, 8], [49, 5, 0], [50, 4, 0], [53, 6], { op: 'switch', id: 'north' }, [54, 11, 0], [54, 12, 0]],
   ice = [[46, 13], [42, 23]],
-  south = [[43, 28], [43, 35], [43, 38], [36, 39], [28, 40], use(26, 40), [24, 40], [24, 39, 0], [24, 41, 0], [22, 38, 0], [20, 38, 0], [19, 44, 0], [17, 43], [16, 39, 0], [14, 39], [13, 43, 0]],
-  back = [[14, 39, 0], [15, 38, 0], [15, 36], [17, 35], [22, 34], [28, 25], [34, 25], [47, 24], [48, 26, 0], [49, 23, 0], [52, 24, 0], use(53, 25), [55, 25], [60, 24, 0], [63, 24], [66, 24, 0], { op: 'wait', seconds: 11 }, use(67, 24), [69, 24, 0]]; // prettier-ignore
+  south = [[43, 28], [43, 35], [43, 38], [36, 39], [28, 40], use(26, 40), [24, 40], [24, 39, 0], [24, 41, 0], [22, 38, 0], [20, 38, 0], [20, 40, 0], [20, 43, 0], [19, 44, 0], [17, 43], [16, 39, 0], [14, 39], [13, 43, 0]],
+  back = [[14, 39, 0], [15, 38, 0], [15, 36], [17, 35], [22, 34], [28, 25], [34, 25], [47, 24], [48, 26, 0], [49, 23, 0], [52, 24, 0], use(53, 25), [55, 25], [60, 24, 0], [60, 20], [62, 15, 0], [64, 15, 0], [66, 15, 0], [66, 16], [65, 17, 0], [65, 16], [66, 15, 0], [63, 15, 0], [63, 18], [66, 21, 0], [66, 24, 0], { op: 'wait', seconds: 11 }, use(67, 24), [69, 24, 0]]; // prettier-ignore
 export const waypoints = {
   main: [...up, ...ice, ...south, ...back],
-  secret: [...up, ...ice, [40, 27, 0], { op: 'crack', at: [40, 29], from: [40, 27] }, [41, 31, 0], [39, 32, 0], [40, 27, 0], [33, 20], { op: 'sluice', from: [31, 21] }, { op: 'wait', seconds: 7 }, [35, 43, 0], [35, 40], ...south.slice(4), ...back], // prettier-ignore
+  secret: [[9, 25, 0], [13, 25], [17, 25], [13, 17, 0], [12, 11, 0], { op: 'sluice', slip: [9, 10], from: [12, 10] }, [8, 10], [8, 9, 0], [9, 8, 0], [9, 7, 0], { op: 'sluice', slip: [12, 11], from: [9, 8] }, ...up.slice(5, 9), [39, 9, 0], { op: 'sluice', shop: 0, from: [39, 9] }, { op: 'wait', seconds: 2 }, [38, 7, 0], [38, 5, 0], [37, 4, 0], [39, 5, 0], [38, 7, 0], ...up.slice(9), ...ice, [40, 27, 0], { op: 'crack', at: [40, 29], from: [40, 27] }, [41, 31, 0], [39, 32, 0], [40, 27, 0], [33, 20], { op: 'sluice', from: [31, 21] }, { op: 'wait', seconds: 7 }, [35, 43, 0], [35, 40], ...south.slice(4), ...back], // prettier-ignore
 };
 
 export default MAP;

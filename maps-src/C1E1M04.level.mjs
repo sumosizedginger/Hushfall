@@ -105,6 +105,12 @@ high(16, [4, 10, 8, 12]);
 L.ceiling([4, 10, 8, 12], 11);
 for (const r of [[3, 9, 9, 9], [3, 9, 3, 13], [9, 9, 9, 13], [3, 13, 14, 13]]) L.rect(r, 'W'); // prettier-ignore
 L.secretPanel(6, 13);
+// ---- a store at the bottom of the cistern, shut before the water came: the one place where it still comes down ----
+L.room([74, 22, 76, 24], { floor: '.', wall: 'B', height: 1 });
+L.ceiling([74, 22, 76, 24], 4);
+L.secretPanel(73, 22);
+high(1, one(73, 22));
+L.ceiling(one(73, 22), 4);
 
 // ================================================================ things
 L.put(4, 20, '@');
@@ -149,7 +155,8 @@ for (const [k, x, z, n] of [
   pod(k, x, z, n ?? 1);
 man('bellhand', 45, 15, { job: 'count' });
 man('bellhand', 38, 27, { job: 'count' }); // what the hoist lets down
-for (const [x, z] of [[44, 16], [39, 24], [31, 16], [32, 24]]) prop('barrel', x, z); // prettier-ignore
+for (const [x, z] of [[44, 16], [32, 24]]) prop('barrel', x, z); // prettier-ignore
+for (const [x, z] of [[39, 24], [31, 16]]) prop('barrel', x, z, { volatile: true }); // tar, on two of the landings: for the way back
 // under the deeper water: what the plug gives back
 prop('crate', 37, 19, { supply: true });
 prop('crate', 39, 21, { supply: true });
@@ -182,6 +189,7 @@ man('bellhand', 49, 8, { job: 'count', facing: 'north' });
 prop('crate', 47, 7, { supply: true });
 prop('crate2', 50, 7);
 prop('barrel', 47, 8);
+pod('gaunt', 41, 10, 1, { waits: 'iron' }); // it hangs at the foot of the drop: you come down past it, and the key opens it behind your back
 // the office: one green lamp, the key, and his clerk still at the books, with his back to the hatch you drop in by: what the spike is for
 man('bellhand', 36, 7, { job: 'count', facing: 'west' });
 pod('gaunt', 39, 5, 2);
@@ -193,14 +201,18 @@ prop('shelf', 40, 4);
 pick('health_large', 36, 9); // on the way to the iron door
 prop('lamp', 34, 8, { tint: 'teal' });
 prop('lamp', 40, 7, { tint: 'warm', wire: 1 }); // where you drop in
-// the iron key's own: over the landings and round the doorstep
+// the iron key's own: over the landings and round the doorstep. The three by the office door open when you are among them and not when you lift the key: they stood
+// in the doorway and stopped it up (AGY, 2026-12-26)
 for (const [k, x, z, n] of [
   ['tollbearer', 31, 15, 2],
+  ['tollbearer', 35, 18, 2],
+  ['gaunt', 32, 19, 2],
+])
+  pod(k, x, z, n, { waits: 'iron', guards: true });
+for (const [k, x, z, n] of [
   ['bellhand', 44, 15],
   ['bellhand', 32, 25],
   ['gaunt', 39, 25, 2],
-  ['tollbearer', 35, 18, 2],
-  ['gaunt', 32, 19, 2],
   ['tollbearer', 43, 22, 2],
   ['gaunt', 46, 23, 2],
 ])
@@ -224,9 +236,16 @@ for (const [k, x, z, n] of [
 prop('crate', 70, 22, { supply: true });
 pick('health_large', 58, 20);
 // the cupboard
-prop('crate', 5, 10, { supply: true });
+prop('crate', 6.35, 10.1, { supply: true });
+prop('lamp', 6, 14, { tint: 'warm', wire: 1.7 }); // over its doors: it burns, and so does what it falls on
 pick('armor_vest', 7, 11);
 pick('ammo_shell', 8, 12);
+// behind the falling water: dry, and lit
+prop('lantern', 74.3, 23.6, { tint: 'warm' });
+prop('crate', 76, 22, { supply: true });
+pick('health_large', 75, 23);
+pick('ammo_cell', 74, 22);
+pick('armor_vest', 76, 23);
 // lamps
 for (const [x, z] of [[5, 17], [12, 24], [6, 25]]) prop('lamp', x, z, { tint: 'warm', wire: 2 }); // prettier-ignore
 prop('lamp', 20, 22, { tint: 'warm', wire: 3 });
@@ -279,7 +298,8 @@ const MAP = {
   ],
   secrets: [
     { id: 'lighthouse', panel: [71, 17], cells: [[71, 15], [71, 14], [71, 13], [71, 12], [71, 11]], open: 'shoot', tease: 'Warm air, out of a wall that was under water.' }, // prettier-ignore
-    { id: 'cupboard', panel: [6, 13], cells: [[4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]], open: 'shoot', tease: 'One crate never got its customs stamp.' }, // prettier-ignore
+    { id: 'pour', panel: [73, 22], cells: [[74, 22], [75, 22], [76, 22], [74, 23], [75, 23], [76, 23], [74, 24], [75, 24], [76, 24]], look: 'pour', tease: 'One hatch was still pouring.' }, // prettier-ignore
+    { id: 'cupboard', panel: [6, 13], cells: [[6, 12], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [4, 11], [5, 11], [6, 11], [7, 11], [8, 11], [4, 12], [5, 12], [7, 12], [8, 12]], open: 'shoot', by: 'fire', look: 'wax', says: 'Sealed with wax, a finger thick. By the candles it is soft.', tease: 'The cupboard in the first room is sealed with wax.' }, // prettier-ignore
   ],
   messages: [
     { id: 'shop', at: [6, 20], radius: 2.6, speaker: 'SIGNAL HOUSE', text: "The cellars run under half the quay, Calder. Somewhere down there is the drain gate; it needs the chandler's iron key." },
@@ -291,11 +311,12 @@ const MAP = {
     { id: 'above', at: [58, 14], radius: 2.4, speaker: 'INES', text: "That's our bell up there, from underneath. I've set my watch by it all my life and never once looked up inside." },
     { id: 'walk', at: [50, 9], radius: 2.4, speaker: "CHANDLER'S LOG", text: 'Office stair fell in. Now I drop in off the end of this walk and go out by the iron door, like a cask.' },
     { id: 'dry', at: [46, 9], radius: 2.2, unless: 'not:did:plug', speaker: 'INES', text: "The floor's showing down there. All but the middle: one black puddle left. The lamp still likes a puddle." },
-    { id: 'office', at: [35, 8], radius: 2.4, speaker: 'INES', text: 'Iron key on the desk. The blotter has one line: "Don\'t drain the cistern."' },
+    { id: 'office', at: [35, 8], radius: 2.4, speaker: 'INES', text: 'Iron key by the desk. The blotter has one line: "Don\'t drain the cistern."' },
     { id: 'bottom', at: [66, 21], radius: 2.4, speaker: 'RESIN LOG', text: 'Day 9. The root is fourteen metres down and still going. It leans toward the quay bell. We rang a hand bell beside it, and it leaned back.' },
     { id: 'warm', at: [70, 20], radius: 1.4, speaker: 'INES', text: "Warm air on my neck. It comes out of a wall that was under water when I got here." },
     { id: 'tunnel', at: [71, 14], radius: 1.4, speaker: 'LIGHTHOUSE KEEPER', text: 'If you have found this stair, your father was not the only Calder who knew the harbour keeps secrets. I kept this light before him. Come up.' },
     { id: 'gate', at: [74, 20], radius: 1, speaker: 'SIGNAL HOUSE', text: 'The survivors on the hill signal by lamp, Calder. Green is safe. Red is bells.' },
+    { id: 'dry-store', at: [75, 22.6], radius: 1, speaker: 'INES', text: 'Dry. Tar in every seam. Lamp oil for three weeks, one cup, and a sea chest with CALDER burned into the lid. Not my chest.' },
     { id: 'smugglers-cupboard', at: [6, 11], radius: 1.6, speaker: 'INES', text: "One crate, no customs stamp, and his apron hung over it. The Customs Hall is forty metres from this wall." },
   ], // prettier-ignore
   triggers: [
@@ -313,7 +334,6 @@ const MAP = {
 MAP.entities = [...(MAP.entities ?? []), ...X];
 MAP.decals = [
   { kind: 'damp', at: [22, 20], size: 1.6 },
-  { kind: 'soot', at: [6, 14], wall: 'north', y: 1.4, size: 1.8 },
   { kind: 'scrape', at: [36, 9], size: 1.2 },
 ];
 // ammunition comes from the dead (src/engine/drops.js); marked crates always hold some

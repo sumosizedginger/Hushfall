@@ -41,7 +41,7 @@ load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold melee_
 objective open_hit pane_break pane_shot parry phys_break phys_hit phys_respawn pickup pin player_died plug_dry plug_pull pod_burst pod_clank pod_hurl pod_land
 pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick
 saw_restart saw_rev saw_stall saw_start saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks
-shot_reflect shove_impact side_cut side_hit side_land silence sky_pop slide sluice_empty sluice_full sluice_open snipe_shot snipe_tell song_broken
+shop_open shot_reflect shove_impact side_cut side_hit side_land silence sky_pop slide sluice_empty sluice_full sluice_open snipe_shot snipe_tell song_broken
 spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swept swing switch switch_dead switch_need tear_land
 tear_lob tear_windup thaw tremor trigger vacuum_enter vacuum_leave vat_birth vat_swell vent_launch void_fall wade ward_hit warden_crash washed_up
 weapon_pickup weapon_switch

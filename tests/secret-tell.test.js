@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createWorld, step } from '../src/engine/world.js';
 import { pullPlug } from '../src/engine/plug.js';
+import { waxDoors } from '../src/render/cellarrooms.js';
 import { buildWorks } from '../src/render/quayworks.js';
 import { shippedMap } from './helpers.js';
 
@@ -18,12 +19,18 @@ const quiet = (m) => {
   return w;
 };
 
-test('the cupboard behind the counter: soot on its boards, and something burns on the floor on both sides of them', () => {
+test('the cupboard behind the counter: two doors with wax in every seam, a gap one sees through, and something burning on the floor on both sides', () => {
   const m = shippedMap('C1E1M04'),
-    { panel } = m.secrets.find((s) => s.id === 'cupboard');
+    s = m.secrets.find((q) => q.id === 'cupboard'),
+    { panel } = s,
+    d = waxDoors(m, s, {}),
+    ray = new THREE.Raycaster(new THREE.Vector3(13, 9.2, 32), new THREE.Vector3(0, 0, -1)),
+    meets = (x) => (ray.ray.origin.setX(x), ray.intersectObject(d.moving, true).length > 0);
+  d.moving.updateMatrixWorld(true);
+  assert.ok(!meets(13) && meets(13.3) && meets(12.7), 'one sees in between them, and only there');
   assert.ok(
-    m.decals.some((d) => d.kind === 'soot' && Math.abs(d.at[0] - panel[0]) < 0.6 && Math.abs(d.at[1] - panel[1] - 1) < 0.6),
-    'soot at the panel',
+    m.props.some((p) => p.supply && Math.abs(p.x - 13) < 1.2 && p.z < 24 && p.z > 20),
+    'and what one sees is a marked crate',
   );
   const { still } = buildWorks(m, () => new THREE.Texture(), { fade: false }),
     v = new THREE.Vector3(),

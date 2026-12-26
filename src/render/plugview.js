@@ -2,6 +2,7 @@
 // the black water, the hole under it; the water itself (blackwater.js), the candles on it (drift.js), the pump that never gets anywhere, and the root that climbs from the
 // bottom of it all to the bell. What it looks like in a level is that level's `plug` in its WORKS table. Placed from the simulation's own times. Render only.
 import * as THREE from 'three';
+import { Pour } from './cellarrooms.js';
 import { TICK } from '../engine/defs.js';
 import { waterNow } from '../engine/tide.js';
 import { drainTime, pumpAt } from '../engine/plug.js';
@@ -222,6 +223,8 @@ export class PlugView {
       this.pump = { at: [p.x, map.floor(Math.floor(p.x / map.cell), Math.floor(p.z / map.cell)) + 2.26, p.z], k: 1 };
       this.beam = put(pumpBeam({ crate_wood_a: tex.crate_wood_a }), this.pump.at);
     }
+    const pour = map.secrets.find((s) => s.look === 'pour');
+    this.pour = pour ? new Pour(scene, map, pour, { impacts, rnd }) : null;
     this.placed = null;
     this.first = true;
   }
@@ -272,6 +275,7 @@ export class PlugView {
     const r = bell && bell.since < 5 ? RING.start + RING.speed * bell.since : 0;
     this.water.update(w, dt, time, r ? { x: bell.x, z: bell.z, r, k: 0.8 * Math.exp(-bell.since * 0.5) } : null, calm?.reduceFlashes);
     this.drift.update(w, dt, time, L, still);
+    this.pour?.update(w, dt, time, still);
     this.root.uniforms.uTime.value = time;
     this.root.uniforms.uFlinch.value = bell && !still ? Math.min(1, Math.max(0, bell.since) * 9) * Math.exp(-Math.max(0, bell.since) * 1.5) : 0;
     if (t > 0 && t < 5 && (this.wetT = (this.wetT ?? 0) - dt) < 0) {

@@ -4,6 +4,7 @@
 // warning (render/hitdir.js shows the side) and turning round is worth it.
 // Data: `ENEMIES[kind].prowl`; only on finished levels (`smash: true`), so every other world is what it was. Lazy fields: `prowlT`, `prowlS`.
 import { inPicture } from './gaze.js';
+import { fishBetween } from './fishrail.js';
 import { chaseStep } from './simcore.js';
 import * as DM from './dmath.js';
 
@@ -30,7 +31,7 @@ function runner(w, e, def) {
 export function prowlStep(w, e, def, dt, sees, dist, moveAt) {
   const p = w.player,
     nerve = PROWL.nerve[w.difficulty],
-    seen = sees && inPicture(p, e.x, e.z);
+    seen = sees && inPicture(p, e.x, e.z) && !fishBetween(w, p.y, p.x, p.z, e.x, e.z); // (behind a side of fish: you blinked)
   let t = e.prowlT ?? 0; // seconds it has stood your eyes; out of them it calms down slowly (else a crate between you would hold it for ever, half hidden)
   t = t > nerve || seen ? t + dt : Math.max(0, t - dt * 0.3);
   if (t > nerve + PROWL.dash) t = 0;

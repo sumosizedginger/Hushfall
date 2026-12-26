@@ -201,7 +201,7 @@ export function useTarget(w) {
     if (k === 'door' || k === 'secret') {
       const d = doorAtCell(w, cx, cz);
       if (d?.target === 1 && d.open >= 1) continue; // (it stands open: the hand goes through it to what is behind)
-      if (d?.closet || d?.hidden) break;
+      if (d?.closet || (d?.hidden && !d.says)) break;
       return d;
     } // a closet panel is a wall to the player (and so is a cracked wall:)
     if (k === 'wall') break;
@@ -721,7 +721,7 @@ export function useAction(w, cmd) {
       else if (hit.breath)
         // it opens when the ship breathes in, whatever you do
         emit(w, 'door_breath', { cx: hit.cx, cz: hit.cz, x: (hit.cx + 0.5) * map.cell, z: (hit.cz + 0.5) * map.cell });
-      else if (hit.sealed || hit.remote)
+      else if (hit.sealed || hit.remote || (hit.hidden && hit.target === 0))
         // opened elsewhere (a switch, or an event)
         emit(w, 'door_remote', {
           cx: hit.cx,
@@ -729,6 +729,7 @@ export function useAction(w, cmd) {
           x: (hit.cx + 0.5) * map.cell,
           z: (hit.cz + 0.5) * map.cell,
           ...(hit.sea ? { sea: true } : {}),
+          ...(hit.says ? { says: hit.says } : {}),
           ...formsAt(w, hit),
         });
       else if (hit.key && !p.keys.includes(hit.key))

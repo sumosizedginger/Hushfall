@@ -105,6 +105,7 @@ export const CAPTIONS = {
   net_cut: T('A line parts: a net is falling', { where: true, danger: true }),
   net_land: T((e) => (e.you ? 'The net is on you: tear loose' : e.held ? 'The net has them' : 'A net hits the ground'), { where: true }),
   side_cut: T('A side of fish drops off its hook', { where: true }),
+  shop_open: T('A shop shutter runs up', { where: true }),
   sluice_open: T('The sluice gate rises: the sea is coming', { where: true, danger: true }),
   sluice_empty: T('A dull clank: the basin is still filling', { where: true }),
   sluice_full: T('A float knocks: the basin is full again', { where: true }),

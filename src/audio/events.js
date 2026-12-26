@@ -219,6 +219,8 @@ export function soundsForEvent(e) {
       return [{ id: 'side_slap', pos: at(e) }, { id: 'side_off', pos: at(e), delay: 0.03 }]; // prettier-ignore
     case 'side_land':
       return [{ id: 'side_thud', pos: at(e) }];
+    case 'shop_open':
+      return [{ id: 'wire_snap', pos: at(e), gain: 0.4 }, { id: 'shutter_up', pos: at(e), delay: 0.1 }]; // prettier-ignore
     case 'sluice_open':
       return [{ id: 'sluice_roar', pos: at(e), gain: 1.1 }];
     case 'sluice_empty':
@@ -301,6 +303,7 @@ export function soundsForEvent(e) {
       return [{ id: 'pickup_ammo' }, { id: 'pump', delay: 0.15 }];
     case 'door_open':
       // a breathing gate sighs all the time: quieter than a door somebody opened
+      if (e.by === 'fire') return [{ id: 'quench_hiss', pos: at(e), gain: 0.7 }, { id: 'door_open', pos: at(e), delay: 0.3 }]; // prettier-ignore
       if (e.cracked) return [{ id: 'wall_fall', pos: at(e) }];
       return [{ id: e.breath ? 'gate_in' : 'door_open', pos: at(e), ...(e.breath ? { gain: 0.6 } : {}) }];
     case 'door_close':

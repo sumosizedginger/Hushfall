@@ -6,6 +6,7 @@ import { Kit, chance } from './props_quay.js';
 import { lettering } from './models_quay.js';
 import { bas } from './models.js';
 import { makeStreet } from './street.js';
+import { guttingRoom, indoorRail } from './marketrooms.js';
 
 /** the houses round the market (street.js). In cells of wall; a front whose block has a roof of its own already takes none */
 const TOWN = [
@@ -61,6 +62,8 @@ export const MARKET = {
     { box: [75.7, 57.7, 86.3, 68.3], y: 4.9, loft: true, rise: 2.6, axis: 'z', chimney: [84, 63], over: 0.4 }, // the stallholder's cupboard
     { box: [33.7, 57.7, 42.3, 66.3], y: 4.9, low: 4.55, loft: 4.55, above: true, rise: 3, axis: 'x', chimney: [36, 62], over: 0.4 }, // the house on the net bank
     { box: [65.7, 83.7, 76.3, 92.3], y: 4.9, loft: true, rise: 2, axis: 'x', over: 0.3 }, // the drain
+    { box: [13.7, 13.7, 22.3, 24.3], y: 6.9, loft: true, low: 6.4, rise: 2.2, axis: 'z', chimney: [16, 22], over: 0.3 }, // where the fish come from
+    { box: [73.7, 7.7, 80.3, 14.3], y: 5.9, loft: true, low: 5.4, rise: 1.6, axis: 'x', over: 0.3 }, // the shop
     { box: [99.96, 27.7, 136.3, 70.3], y: 11.6, loft: true, low: 11.2, walls: 'nwes', rise: 8.4, axis: 'x', over: 0.4 },
   ],
   lampPower: 2.3,
@@ -68,6 +71,8 @@ export const MARKET = {
   glows: [
     ...[[42.9, 79], [42.9, 83], [42.9, 87], [37, 77], [37, 81], [37, 85], [31, 81], [31, 85], [31, 89]]
       .map(([x, z]) => ({ at: [x, 0.7, z], color: 0xff6a24, power: 60, reach: 9 })),
+    { at: [18.6, 4.7, 18.2], color: 0xffa850, power: 170, reach: 13 }, // the room the fish come out of: it shines out over the boards
+    { at: [76.6, 3.1, 11.4], color: 0xffb060, power: 60, reach: 7 }, // under the shutter
     { at: [122, 6.6, 48], color: 0xffd08a, power: 220, reach: 26 },
   ], // prettier-ignore
   heroes: [],
@@ -188,6 +193,8 @@ export function marketPieces(W, map, still, T, houses) {
   for (const x of [23.8, 28.2]) k.box('wood', 0.26, 6.9, 0.26, wood(0.62), [x, 3.9, 24.1]);
   k.box('wood', 5.2, 0.28, 0.34, wood(0.7), [26, 7.2, 24.1]);
   rail(k, Q.rail);
+  for (const R of Q.rails ?? []) indoorRail(k, R, map.ceilingAt(Math.floor(R.x / map.cell), Math.floor((R.z[0] + R.z[1]) / 2 / map.cell)));
+  if (Q.hole) guttingRoom(k, { ...Q.hole.room, hole: Q.hole });
   sluiceFrame(k, Q.sluice);
   booms(k, Q.nets);
   still.add(k.group());

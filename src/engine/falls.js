@@ -65,7 +65,7 @@ export function hungOf(map) {
   l = [];
   if (map.smash) {
     map.props.forEach((p, i) => {
-      if (!FLAMES.includes(p.kind)) return;
+      if (!FLAMES.includes(p.kind) || p.out) return; // (a dead one has no flame to fall: it waits for a flare, hill.js)
       const cx = Math.floor(p.x / map.cell),
         cz = Math.floor(p.z / map.cell),
         y = p.kind === 'lamp' ? map.ceilingAt(cx, cz) - HUNG.lamp.under - (p.wire ?? 0) : map.floor(cx, cz) + HUNG[p.kind].up;

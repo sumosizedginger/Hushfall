@@ -33,11 +33,11 @@
   "##W............BBBBBBBBBBfffffffffffmmmmmffffffffffBBBBffffmmmmmmmfffffffB####",
   "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffBBBB#",
   "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffDffB#",
-  "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffBBBB#",
-  "##W............fffffffffffffffffffffmmmmmffffffffffBBBBffffmmmmmmmfffffffB####",
-  "##W............BBBBBBBBBBffffffffffffffffffffffffffB##BBfffmmmmmmmfffBBBBB####",
-  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffmmmfffffB########",
-  "##W............W########BfffBBffffBBfffffBBffffBBffB###BBfffffffffffBB########",
+  "##W............fffffffffffffffffffffmmmmmfffffffffffffffffmmmmmmmmfffffffBBBBB",
+  "##W............fffffffffffffffffffffmmmmmffffffffffBBBBffffmmmmmmmfffffffS...B",
+  "##W............BBBBBBBBBBffffffffffffffffffffffffffB##BBfffmmmmmmmfffBBBBB...B",
+  "##W............W########BfffBBffffBBfffffBBffffBBffB###BfffffmmmfffffB###B...B",
+  "##W............W########BfffBBffffBBfffffBBffffBBffB###BBfffffffffffBB###BBBBB",
   "##W............W########BffffffffffffffffffffffffffB####BBfffffffffBB#########",
   "##W............W########BffffffffffffffffffffffffffB#####BBBfffffBBB##########",
   "##WWWWWWWWWWWWWW########BffffffffffffffffffffffffffB#######BfffBBB############",
@@ -74,9 +74,9 @@
   "...ggggggggggggfedcba9876666666666665444566666789abbbbbbb5........1111111.....",
   "...ggggggggggggfedcba9876666666666665444566666789abbbbbbb5........1111111111..",
   "...ggggggggggggfedcba9876666666666665444566666789abbbbbbb6........1111111.....",
-  "...ggggggggggggfedcba987666666666666555556666666666....bb66.......1111111.....",
-  "...gggggggggggg..........66666666666666666666666666.....bb7.......abb.........",
-  "...gggggggggggg..........66666677666667766666666666.....bb778...9aabb.........",
+  "...ggggggggggggfedcba987666666666666555556666666666....bb66.......11111111111.",
+  "...gggggggggggg..........66666666666666666666666666.....bb7.......abb.....111.",
+  "...gggggggggggg..........66666677666667766666666666.....bb778...9aabb.....111.",
   "...gggggggggggg..........66666677666667766666666666......bbb88899bbb..........",
   "...gggggggggggg..........66666666666666666666666666.......bbbbbbbbb...........",
   "...gggggggggggg..........66666666666666666666666666.........bbbbb.............",
@@ -114,9 +114,9 @@
   "...ssssssssssssoommkkiihhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjuuuuuuuuuuuuuuaaaa.....",
   "...ssssssssssssoommkkiihhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjuuuuuuuuuuuuuuaaaa.99..",
   "...ssssssssssssoommkkiihhjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjuuuuuuuuuuuuuuaaaa.....",
-  "...ssssssssssssoommkkiihhjjjjjjjjjjjjjjjjjjjjjjjjjj....uuuuuuuuuuuuuuaaaa.....",
-  "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.....uuuuuuuuuuuuu.........",
-  "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.....uuuuuuuuuuuuu.........",
+  "...ssssssssssssoommkkiihhjjjjjjjjjjjjjjjjjjjjjjjjjj....uuuuuuuuuuuuuuaaaa8888.",
+  "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.....uuuuuuuuuuuuu.....888.",
+  "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.....uuuuuuuuuuuuu.....888.",
   "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj......uuuuuuuuuuu..........",
   "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.......uuuuuuuuu...........",
   "...ssssssssssss..........jjjjjjjjjjjjjjjjjjjjjjjjjj.........uuuuu.............",
@@ -160,9 +160,27 @@
    "tease": "Warm air, out of a wall that was under water."
   },
   {
+   "id": "pour",
+   "panel": [73, 22],
+   "cells": [
+    [74, 22],
+    [75, 22],
+    [76, 22],
+    [74, 23],
+    [75, 23],
+    [76, 23],
+    [74, 24],
+    [75, 24],
+    [76, 24]
+   ],
+   "look": "pour",
+   "tease": "One hatch was still pouring."
+  },
+  {
    "id": "cupboard",
    "panel": [6, 13],
    "cells": [
+    [6, 12],
     [4, 10],
     [5, 10],
     [6, 10],
@@ -175,12 +193,14 @@
     [8, 11],
     [4, 12],
     [5, 12],
-    [6, 12],
     [7, 12],
     [8, 12]
    ],
    "open": "shoot",
-   "tease": "One crate never got its customs stamp."
+   "by": "fire",
+   "look": "wax",
+   "says": "Sealed with wax, a finger thick. By the candles it is soft.",
+   "tease": "The cupboard in the first room is sealed with wax."
   }
  ],
  "triggers": [
@@ -561,17 +581,19 @@
   {
    "type": "prop",
    "kind": "barrel",
-   "at": [39, 24]
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
-   "at": [31, 16]
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
    "at": [32, 24]
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [39, 24],
+   "volatile": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [31, 16],
+   "volatile": true
   },
   {
    "type": "prop",
@@ -751,6 +773,13 @@
    "at": [47, 8]
   },
   {
+   "type": "prop",
+   "kind": "pod",
+   "at": [41, 10],
+   "hatch": "gaunt",
+   "waits": "iron"
+  },
+  {
    "type": "enemy",
    "kind": "bellhand",
    "at": [36, 7],
@@ -813,7 +842,26 @@
    "at": [31, 15],
    "hatch": "tollbearer",
    "n": 2,
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [35, 18],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [32, 19],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
@@ -833,22 +881,6 @@
    "type": "prop",
    "kind": "pod",
    "at": [39, 25],
-   "hatch": "gaunt",
-   "n": 2,
-   "waits": "iron"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [35, 18],
-   "hatch": "tollbearer",
-   "n": 2,
-   "waits": "iron"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [32, 19],
    "hatch": "gaunt",
    "n": 2,
    "waits": "iron"
@@ -943,8 +975,15 @@
   {
    "type": "prop",
    "kind": "crate",
-   "at": [5, 10],
+   "at": [6.35, 10.1],
    "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [6, 14],
+   "tint": "warm",
+   "wire": 1.7
   },
   {
    "type": "pickup",
@@ -955,6 +994,33 @@
    "type": "pickup",
    "kind": "ammo_shell",
    "at": [8, 12]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [74.3, 23.6],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [76, 22],
+   "supply": true
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [75, 23]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_cell",
+   "at": [74, 22]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [76, 23]
   },
   {
    "type": "prop",
@@ -1238,7 +1304,7 @@
    "at": [35, 8],
    "radius": 2.4,
    "speaker": "INES",
-   "text": "Iron key on the desk. The blotter has one line: \"Don't drain the cistern.\""
+   "text": "Iron key by the desk. The blotter has one line: \"Don't drain the cistern.\""
   },
   {
    "id": "bottom",
@@ -1269,6 +1335,13 @@
    "text": "The survivors on the hill signal by lamp, Calder. Green is safe. Red is bells."
   },
   {
+   "id": "dry-store",
+   "at": [75, 22.6],
+   "radius": 1,
+   "speaker": "INES",
+   "text": "Dry. Tar in every seam. Lamp oil for three weeks, one cup, and a sea chest with CALDER burned into the lid. Not my chest."
+  },
+  {
    "id": "smugglers-cupboard",
    "at": [6, 11],
    "radius": 1.6,
@@ -1281,13 +1354,6 @@
    "kind": "damp",
    "at": [22, 20],
    "size": 1.6
-  },
-  {
-   "kind": "soot",
-   "at": [6, 14],
-   "wall": "north",
-   "y": 1.4,
-   "size": 1.8
   },
   {
    "kind": "scrape",

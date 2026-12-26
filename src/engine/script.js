@@ -198,6 +198,7 @@ export function conditionMet(w, t) {
   }
   if (c.startsWith('lift:')) return !!LIFT_WHEN[c.slice(5)]?.(w.lift); // the pod that carries you (lift.js) opened, took them, let go
   if (c.startsWith('lamps:')) return Object.keys(w.hill?.lit ?? {}).length >= Number(c.slice(6)); // so many street lamps burn (hill.js)
+  if (c.startsWith('burns:')) return w.hill?.lit?.[c.slice(6)] !== undefined; // this one of them, by its place in the map's list
   if (c.startsWith('rang:')) return !!w.bell?.[c.slice(5)]; // the great bell rang for this reason (podbell.js): taken, shot
   if (c.startsWith('did:')) return !!w.did?.[c.slice(4)] || !!w.switchState?.[c.slice(4)]?.used; // the training yard saw it (training.js), or a switch was thrown
   if (c === 'lamp:on') return !!w.player.lamp?.on; // the hand lantern is lit

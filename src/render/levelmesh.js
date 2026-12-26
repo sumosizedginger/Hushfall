@@ -15,8 +15,11 @@ import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
+import { lampDoor, lampRoom, strokeDoor, watchRoom } from './hillrooms.js';
 import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from './deadletters.js';
+import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
+import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
 import { makeDavit, makeHut } from './quayhut.js';
 import { hutAt } from '../engine/huts.js';
@@ -237,6 +240,16 @@ function holesIn(map, cx, cz, dx, dz) {
   }
   return out.sort((m, n) => m[0] - n[0]);
 }
+/** the doors one sees (a secret's `look`): the door, and what stands in the room behind it */
+const ROOMS = {
+  grille: [rollingGrille, letterRoom],
+  forms: [steelDoor, hookRoom],
+  shop: [shopShutter, shopRoom],
+  wax: [waxDoors, waxRoom],
+  pour: [pourHatch, pourRoom],
+  lamplit: [lampDoor, lampRoom],
+  strokes: [strokeDoor, watchRoom],
+};
 /** the wall round a door that anybody can see (deadletters.js): both its faces with the opening in them, and the opening's own sides and top */
 function openWall(q, S, s, { w, h }, y0, y1, sh) {
   const [cx, cz] = s.panel,
@@ -936,14 +949,15 @@ export function* levelSteps(map, tex, opts = {}) {
       span = ce(cx, cz) - fy,
       q = new Quads();
     if (HATCH[s.look]) {
-      const r = s.look === 'forms' ? steelDoor(map, s, tex) : rollingGrille(map, s, tex);
+      const [door, room] = ROOMS[s.look],
+        r = door(map, s, tex);
       openWall(q, S, s, HATCH[s.look], fy, fy + span, shaded ? sh : null);
       mk(q, T(WALL_SKINS[wallSkinNear(cx, cz)]));
       if (papers && r.slots) papers.slots = r.slots;
-      r.moving.userData = { base: 0, span: r.up };
+      r.moving.userData = { base: 0, span: r.up, leaves: r.leaves };
       group.add(r.moving);
       if (r.live) group.add(r.live);
-      hatches.push(r.still, s.look === 'grille' ? letterRoom(map, s, tex) : hookRoom(map, s, tex, customsShelf));
+      hatches.push(r.still, room(map, s, tex, customsShelf));
       doorViews.set(s.panel.join(','), r.moving);
       continue;
     }

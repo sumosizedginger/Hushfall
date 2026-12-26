@@ -11,6 +11,8 @@ import { lockBusy } from './airlock.js'; // a lock's second door waits for the a
 import { loadState, loadAtCell } from './loads.js';
 import { hungOf } from './falls.js'; // the cut op: what hangs, and what is piled, beside a wall it opens
 import { rowsOf } from './topple.js';
+import { doorAtCell } from './simcore.js';
+import { inLane, trolleyAt, trolleys } from './fishrail.js';
 // the bot reads the pairing table of the ammunition loads (only once it carries one)
 import { activeLoad, loadCount, loadCost } from './ammoloads.js';
 import { conditionMet } from './script.js'; // the waitfor op asks the same question a trigger does
@@ -79,7 +81,7 @@ export class Bot {
     if (m.ventCells.has(cx + ',' + cz) && !(goal && cx === goal[0] && cz === goal[1])) return false;
     if (goal && cx === goal[0] && cz === goal[1]) return true;
     if (m.tide?.plug && deepAt(this.w, cx, cz)) return false; // (too deep to wade, until the plug is out)
-    if (this.avoidToxic && FX[m.fx(cx, cz)]?.dps) return false;
+    if (this.avoidToxic && (FX[m.fx(cx, cz)]?.dps || inLane(m, cx, cz))) return false; // (nor up the aisle the fish come down: they carry you back)
     if (m.props.some((pr) => PROPS[pr.kind].radius > 0 && Math.floor(pr.at[0]) === cx && Math.floor(pr.at[1]) === cz)) return false;
     // a crate, barrel or sack the tuning-fork could lift: a walker without it is stopped by it
     if (m.movables.some((pr) => Math.floor(pr.at[0]) === cx && Math.floor(pr.at[1]) === cz)) return false;
@@ -1104,7 +1106,21 @@ export class Bot {
       this.setHeld('fire', false);
       return true;
     }
-    if (!this.follow(op.from, 0.6)) return false;
+    if (op.slip && this.slipping === this.i) return this.follow(op.slip, 0.6);
+    if (!this.follow(op.from, op.slip ? 0.3 : 0.6)) return false;
+    if (op.slip) {
+      // (in against the fish: right behind one that has just come out)
+      // (and out with them: right behind one that has just passed this side of it)
+      const at = w.map.market.hole.x + (op.slip[0] < op.from[0] ? 0.9 : -2.2);
+      if (trolleys(w.map).some((h) => h.R === w.map.market.rail && Math.abs(trolleyAt(h.R, h.k, w.time).x - at) < 0.3)) this.slipping = this.i;
+      return false;
+    }
+    if (op.shop !== undefined) {
+      const s = w.map.market.shops[op.shop]; // (the weight of a shop's shutter: the same thing, smaller)
+      if (!doorAtCell(w, ...s.panel).target) return this.shootPoint(s.weight);
+      this.setHeld('fire', false);
+      return true;
+    }
     this.sluiceT ??= w.tick;
     return this.shootPoint(w.map.market.sluice.weight);
   }
@@ -1143,12 +1159,20 @@ export class Bot {
   /** a wall only one thing breaks (`at` = its panel, cracks.js): stand at `from` and shoot that thing loose; true when the wall is down */
   cutDown(op) {
     const w = this.w,
-      S = w.map.cell,
-      s = w.map.secrets.find((q) => q.panel?.join() === op.at.join()),
+      S = w.map.cell;
+    if (op.load) {
+      // no wall: a load over the cell `load`, for what is in it
+      const h = hungOf(w.map).find((q) => q.kind === 'cargo' && Math.floor(q.x / S) === op.load[0] && Math.floor(q.z / S) === op.load[1]);
+      if (!h || w.smash?.falls?.[h.key]?.down !== undefined)
+        return ((this.failed = h ? this.failed : 'nothing hangs over ' + op.load), this.setHeld('fire', false), !!h);
+      return this.follow(op.from, 0.6) && this.loadedGun(['scattergun', 'rivet', 'flare']) && this.shootPoint([h.x, h.y, h.z]);
+    }
+    const s = w.map.secrets.find((q) => q.panel?.join() === op.at.join()),
       d = w.doors.find((q) => q.cx === op.at[0] && q.cz === op.at[1]);
     if (!s?.by || !d) return ((this.failed = 'nothing breaks the wall at ' + op.at), false);
     if (d.target === 1) return (this.setHeld('fire', false), true);
-    if (!this.follow(op.from, 0.6) || !this.loadedGun(['scattergun', 'rivet', 'flare'])) return false;
+    if (!this.follow(op.from, 0.6) || !this.loadedGun(s.by === 'fire' ? ['flare'] : ['scattergun', 'rivet', 'flare'])) return false;
+    if (s.by === 'fire') return this.shootPoint([(op.at[0] + 0.5) * S, w.map.floor(...op.at) + 1.2, (op.at[1] + 0.5) * S]);
     const near = (list) =>
         list.sort(
           (a, b) => Math.hypot(a.x - (op.at[0] + 0.5) * S, a.z - (op.at[1] + 0.5) * S) - Math.hypot(b.x - (op.at[0] + 0.5) * S, b.z - (op.at[1] + 0.5) * S),

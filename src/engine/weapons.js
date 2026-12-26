@@ -2,7 +2,7 @@
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { atGlass, stopsShot } from './panes.js';
 import { blastPanes, breakPane, meets } from './glass.js';
-import { blastCracks, crackCell } from './cracks.js';
+import { blastCracks, breakBy, crackCell } from './cracks.js';
 import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
 import { overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
@@ -288,6 +288,7 @@ function loadHitEffect(w, e, id) {
 /** burning ground (the flare cannon): a patch of fire that burns the enemies standing in it for a few seconds. Plain data in w.burns. */
 function ignite(w, x, y, z, B) {
   const gy = floorAt(w, x, z);
+  if (!B.frost && y - gy < 3) breakBy(w, 'fire', x, z); // (wax lets go: cracks.js)
   if (y - gy > 1.6) return; // a flare that burst high on a wall leaves no fire on the floor far below
   // (not w.nextId: the ids of real entities steer their pathing, and a patch of fire must not shift them)
   w.burns.push({ id: 'b' + w.tick + '_' + w.burns.length, x, z, y: gy, r: B.r, t: B.t, max: B.t, dps: B.dps, ...(B.frost ? { frost: true } : {}) });

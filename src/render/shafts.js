@@ -22,6 +22,11 @@ const DIRS = [
   [1, 0],
 ];
 const open = (k) => k === 'outdoor';
+/** a hole with a leather curtain in it (Fishmarket Rows) lets no slab of light through */
+const curtained = (map, cx, cz) => {
+  const h = map.market?.hole;
+  return !!h && Math.floor(h.x / map.cell) === cx && Math.floor(h.z / map.cell) === cz;
+};
 
 /**
  * the openings of a map that the sun shines through: `sunDir` = [x, y, z] pointing from the ground to the sun. Each: { cx, cz (the roofed cell),
@@ -39,7 +44,7 @@ export function findOpenings(map, sunDir) {
     for (let cx = 0; cx < map.w; cx++) {
       // only a plain floor cell opens onto the sun: a shaft is built once and drawn through whatever stands there, so a door cell (shut, it is a
       // slab) and a secret panel (the light would be a tell) are never openings (the owner's play report, 2026-11-15: a pale slanted slab on a shut door)
-      if (map.kind(cx, cz) !== 'floor') continue;
+      if (map.kind(cx, cz) !== 'floor' || curtained(map, cx, cz)) continue;
       for (const [dx, dz] of DIRS) {
         // the open cell is at (cx - dx, cz - dz); the light must travel from it into the room
         if (!open(map.kind(cx - dx, cz - dz)) || lx * dx + lz * dz < SHAFTS.facing) continue;

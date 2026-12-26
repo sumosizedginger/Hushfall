@@ -8,7 +8,15 @@ import { lettering } from './models_quay.js';
 import { Kit, chance } from './props_quay.js';
 
 /** the openings, metres: how wide and how high, and how deep in the wall the door hangs */
-export const HATCH = Object.freeze({ grille: { w: 1.7, h: 2.35, deep: 0.42 }, forms: { w: 1.56, h: 2.6, deep: 0.14 } });
+export const HATCH = Object.freeze({
+  grille: { w: 1.7, h: 2.35, deep: 0.42 },
+  forms: { w: 1.56, h: 2.6, deep: 0.14 },
+  shop: { w: 1.8, h: 2.4, deep: 0.3 },
+  wax: { w: 1.5, h: 2.3, deep: 0.1 },
+  pour: { w: 1.5, h: 2.05, deep: 0.4 },
+  lamplit: { w: 1.3, h: 2.15, deep: 0.12 },
+  strokes: { w: 1.3, h: 2.2, deep: 0.12 },
+});
 const STEEL = 0x8a909c,
   DARK = 0x24262e,
   OAK = 0x4a3222,
@@ -32,9 +40,9 @@ export function hatchKit(map, s, tex) {
   return { k, at, yaw, n };
 }
 /** words on something that hatchKit put up, read from the front */
-export function sign(g, { at, yaw }, text, color, x, y, z, px) {
+export function sign(g, { at, yaw }, text, color, x, y, z, px, lit = false) {
   const o = new THREE.Group();
-  lettering(o, text, lam({ color }), 0, 0, px);
+  lettering(o, text, lit ? new THREE.MeshBasicMaterial({ color }) : lam({ color }), 0, 0, px); // (`lit`: read in the dark as well)
   o.rotation.y = yaw + Math.PI;
   o.position.set(at[0] + Math.cos(yaw) * x + Math.sin(yaw) * z, at[1] + y, at[2] - Math.sin(yaw) * x + Math.cos(yaw) * z);
   g.add(o);

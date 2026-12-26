@@ -17,6 +17,8 @@ export const CHANDLERY = {
   // the candles on the water, for the baked light (tools/bake-light.mjs): the vaults are lit from below
   glows: [
     ...[55, 65, 75, 85, 96].flatMap((x) => [31, 41, 51].map((z) => ({ at: [x, 5, z], color: 0xffa850, power: 17 }))),
+    { at: [13, 8.9, 22.6], color: 0xffa850, power: 34 }, // in the wax cupboard: what shows in the gap of its doors
+    { at: [150.4, 2.2, 46.6], color: 0xffa040, power: 90 }, // behind the hatch that pours: it burns through the water
     ...[118, 131].flatMap((x) => [34, 48].map((z) => ({ at: [x, 5.2, z], color: 0xffa850, power: 15 }))),
   ],
   under: { eye: [125, 41, 4.6] }, // (the one hole to the sky: the eye of the dome, x, z, half its width)
@@ -360,7 +362,8 @@ function drum(still, k, tex) {
   for (let i = 0; i < N; i++) {
     const a = ((i + 0.5) / N) * Math.PI * 2,
       at = (r, y) => [D.x + Math.sin(a) * r, y, D.z + Math.cos(a) * r];
-    k.box('plain', 1.43, 0.3, 2.5, STONE(0.86 + 0.2 * chance(i, 3)), at(R + 0.95, foot), [0, a, 0]);
+    // (as wide as the ring is at its outer edge, every other one a hair lower: no dark wedge between two, and no two faces in one plane)
+    k.box('plain', 1.7, 0.3, 2.5, STONE(0.86 + 0.2 * chance(i, 3)), at(R + 0.95, foot - 0.012 * (i % 2)), [0, a, 0]);
     k.box('plain', 1.5, 0.16, 0.5, STONE(0.7), at(R - 0.02, top - 0.12), [0, a, 0]);
     if (i % 5 === 2) k.box('plain', 0.62, 1.1, 0.5, STONE(1.05), at(R - 0.05, foot + 0.6), [0, a, 0]); // (a rib stands on it)
   }

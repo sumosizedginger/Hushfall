@@ -26,7 +26,7 @@ Fish are sold by a falling clock (a real thing: the price drops until somebody s
 | 5 | **GUTTED**, the deck along the north side, 2 m up | Bellhands at their hooks. Great sides of fish ride a rail at walking pace | **The fish.** They stop bullets, his and yours. *Walk behind one, or cut it down (it falls on heads) and have your shot?* |
 | 6 | **SMOKED**, the smokehouse, south | Dark, low, warm. Racks from floor to roof, embers, three nests of Gaunts, no big fight | None: this is the held breath. Gaunts mind your eyes, and in here you cannot keep them on anybody. The **brass key** hangs at the far end; taking it rings the bell and opens ten pods, five of them close to its two doors |
 | 7 | **WEIGHED**, a small room between two doors | The plate, the dial, the slate | none |
-| 8 | **SOLD**, the auction hall | Buyers' steps on two sides with pods over them, four columns, the second Marksman in the auctioneer's box. The **iron key** lies on the block and opens the last six pods and the way out | **The clock** (above) |
+| 8 | **SOLD**, the auction hall | Buyers' steps on two sides with pods over them, four columns, the second Marksman in the auctioneer's box. The **iron key** lies up on the auctioneer's box (2026-12-26; it lay on the block, two steps from a safe corner): fetching it opens the last six pods, and the way out is back down through them | **The clock** (above) |
 
 The hoist for the hall's shutter (north, at the end of the deck) and the brass key (south, in the smokehouse) can be done **in either order**: the first level of the game where you choose. A chain runs over the yard from the shutter to the hoist, so you can see what holds it.
 

@@ -61,7 +61,7 @@ test('the face of a cliff puts nothing where a head goes, also where a stair cli
 
 test('the crosshair on a dead lamp or on the basket, one flare from the hip: it burns, from close by and from thirty metres off', () => {
   // [the cell you stand on, which lamp (9 = the beacon)]: near and far, up and down. Without wickAhead (engine/hill.js) the far ones fly a metre under the pane
-  const from = [[23, 63, 1], [28, 7, 4], [41, 12, 5], [16, 46, 1], [19, 40, 1], [43, 63, 9], [44, 64, 9], [50, 42, 9]]; // prettier-ignore
+  const from = [[23, 63, 0], [28, 7, 4], [41, 12, 5], [16, 46, 1], [19, 44, 1], [43, 63, 9], [44, 64, 9], [50, 42, 9]]; // prettier-ignore
   const H = map.hill,
     out = [];
   for (const [cx, cz, i] of from) {

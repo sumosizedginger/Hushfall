@@ -7,6 +7,7 @@ import { makeFire } from './fire.js';
 import { haloMaterial } from './glowfx.js';
 import { townPlan } from './models_quay.js';
 import { choke, wheel } from './props_hill.js';
+import { Watch } from './hillrooms.js';
 import { answeredBy, frameOf, streetPlan } from './street.js';
 
 /** seconds: from the lamp to the window over there; from the ninth to the lighthouse; how long the beacon takes to go up */
@@ -178,6 +179,7 @@ export class HillView {
       return { m, halo };
     });
     this.near = new Neighbours(g, map, W);
+    this.watch = new Watch(g, map, lvl);
     this.fire = makeFire({ r: 1.15, pal: GREEN, rnd });
     this.fire.group.position.set(H.beacon[0], H.beacon[1] - 0.9, H.beacon[2]);
     this.fire.group.scale.set(1.15, 2.5, 1.15);
@@ -209,6 +211,7 @@ export class HillView {
       t = now * TICK;
     let last = -1,
       lit = 0;
+    this.watch.update(Object.keys(s.lit ?? {}).length, t);
     this.lamps.forEach((L, i) => {
       const u = since(s.lit?.[i]),
         on = u >= 0;

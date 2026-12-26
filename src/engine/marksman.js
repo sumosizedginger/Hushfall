@@ -8,7 +8,7 @@
 import { runAway } from './reposition.js';
 import { duckAim } from './defs.js';
 import { hasLOS } from './simcore.js';
-import { sideState, sport, trolleyAt } from './fishrail.js';
+import { sport, sportAt } from './fishrail.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
 const muzzleOf = (e, S) => [e.x + DM.sin(e.yaw) * 0.5, e.y + (S.muzzleY ?? 1.7), e.z + DM.cos(e.yaw) * 0.5];
@@ -29,14 +29,13 @@ export function sportStep({ w, e, def, dt, emit, bulletStop }) {
     e.snipeAim = [t.x, t.y, t.z];
     emit(w, 'snipe_tell', { id: e.id, kind: e.kind, x: e.x, z: e.z, sport: true });
   }
-  const R = w.map.market.rail,
-    at = trolleyAt(R, e.sport, w.time),
+  const at = sportAt(w, e.sport),
     was = e.snipeAim;
-  if (sideState(w, e.sport, at.lap)?.at != null) return forgetSport(e); // (somebody cut it down while he was aiming)
+  if (at.gone) return forgetSport(e); // (somebody cut it down while he was aiming)
   e.snipeT += dt;
   if (e.snipeT < S.track) {
-    e.snipeAim = [at.x, was[1], R.z];
-    e.yaw = DM.atan2(at.x - e.x, R.z - e.z);
+    e.snipeAim = [at.x, was[1], at.z];
+    e.yaw = DM.atan2(at.x - e.x, at.z - e.z);
   }
   if (e.snipeT < S.track + S.lock) return;
   const o = muzzleOf(e, S),

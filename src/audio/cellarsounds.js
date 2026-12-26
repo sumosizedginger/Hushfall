@@ -19,6 +19,14 @@ export function cellarSounds(A, w) {
       A.nextRun = A.clock + 1.75;
     }
   }
+  // one hatch still pours (a secret of the map): heard from across the cistern, a little louder with every step
+  const S = w.map.secrets.find((s) => s.look === 'pour');
+  if (S && w.plug && (w.tick - w.plug.at) * TICK > drainTime(w.map) * 0.7 && A.clock > (A.nextPour ?? 0)) {
+    const [x, z] = [(S.panel[0] - 0.5) * w.map.cell, (S.panel[1] + 0.5) * w.map.cell],
+      d = Math.hypot(x - p.x, z - p.z);
+    if (d < 26) A.play('drain_run', { pos: [x, z], gain: 0.5 * (1 - d / 32) });
+    A.nextPour = A.clock + 1.7;
+  }
   if (A.clock > (A.nextDrip ?? 0)) {
     const a = A.rand() * Math.PI * 2,
       d = 4 + A.rand() * 9;

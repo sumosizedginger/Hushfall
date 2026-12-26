@@ -488,7 +488,10 @@ export const LAWS = [
     files: ['finished-levels'],
     check: (c) => {
       const all = answers(c.map).filter((a) => a.what !== 'tar');
-      return { seen: all.length, faults: all.filter((a) => !c.bodies.some((b) => a.off(b) < 4)).map((a) => `${a.what} hangs over nobody`) };
+      // (or it hangs for a secret: over a place one can only land on, 2026-12-26)
+      const S = c.map.cell,
+        forSecret = (a) => c.map.secrets.some((s) => !s.panel && s.cells.some(([x, z]) => Math.hypot((x + 0.5) * S - a.x, (z + 0.5) * S - a.z) < S * 1.5));
+      return { seen: all.length, faults: all.filter((a) => !forSecret(a) && !c.bodies.some((b) => a.off(b) < 4)).map((a) => `${a.what} hangs over nobody`) };
     },
     spoil: (c) => (c.src.bones[0].at = [46.5, 3.3, 200]),
     level: 'C1E1M01',

@@ -10,9 +10,10 @@ import { floorAt } from './terrain.js';
 import { hurtProp, standing } from './smash.js';
 import { tearPods, tollNow } from './podbell.js';
 import { cutNet, netAt, updateNets } from './nets.js';
-import { SIDE, hurtSide, sideAt, trolleyAt, trolleys, updateSides } from './fishrail.js';
+import { SIDE, hurtSide, railErrors, sideAt, trolleyAt, trolleys, updateSides } from './fishrail.js';
 import { openSluice, updateSluice, weightAt } from './sluice.js';
 import { hurtLot, lotAt, updateLot } from './lotclock.js';
+import { openShop, shopAt, shopErrors } from './shops.js';
 
 /** what the market's own weight does to the player, by difficulty (as everything that is shot down: falls.js OURS) */
 const YOURS = Object.freeze({ easy: 0.5, normal: 0.8, hard: 1.1 });
@@ -23,6 +24,8 @@ export function gearAt(w, x, y, z) {
   if (net) return { h: gearOf(net, 'net'), cut: true };
   const weight = weightAt(w, x, y, z);
   if (weight) return { h: gearOf(weight, 'weight'), cut: true };
+  const shop = shopAt(w, x, y, z);
+  if (shop) return { h: gearOf(shop, 'shop'), cut: true };
   const lot = lotAt(w, x, y, z);
   return lot ? { h: lot, cut: true } : sideAt(w, x, y, z);
 }
@@ -34,6 +37,7 @@ export function hurtGear(w, { h, cut }, dmg) {
   if (!(dmg > 0)) return;
   if (h.gear === 'net') cutNet(w, h.o);
   else if (h.gear === 'weight') openSluice(w);
+  else if (h.gear === 'shop') openShop(w, h.o);
   else if (h.gear === 'side') hurtSide(w, h, dmg, cut);
   else hurtLot(w, h, () => tollNow(w));
 }
@@ -44,11 +48,12 @@ export function blastGear(w, x, y, z, def) {
     near = (p) => Math.hypot(p[0] - x, p[1] - y, p[2] - z) < r;
   for (const n of M.nets ?? []) if (near(n.at) || near(n.rope)) cutNet(w, n);
   if (M.sluice && near(M.sluice.weight)) openSluice(w);
-  if (M.rail)
-    for (const h of trolleys(w.map)) {
-      const d = Math.hypot(trolleyAt(M.rail, h.i, w.time).x - x, M.rail.deck + 1.4 - y, M.rail.z - z);
-      if (d < def.splash) hurtSide(w, h, def.splashDamage * (1 - d / def.splash) + def.direct, false);
-    }
+  for (const s of M.shops ?? []) if (near(s.weight)) openShop(w, s);
+  for (const h of trolleys(w.map)) {
+    const at = trolleyAt(h.R, h.k, w.time),
+      d = Math.hypot(at.x - x, h.R.deck + 1.4 - y, at.z - z);
+    if (d < def.splash) hurtSide(w, h, def.splashDamage * (1 - d / def.splash) + def.direct, false);
+  }
   if (M.lot && near(M.lot.bell)) hurtLot(w, { part: 'bell' }, () => tollNow(w));
   if (M.lot) {
     for (const [c, t] of (M.lot.ties ?? []).entries()) if (near([t[0], y, t[1]])) hurtLot(w, { part: 'chain', c }, () => {});
@@ -105,17 +110,17 @@ export function marketRules(src) {
   for (const n of M.nets ?? [])
     if (!n?.id || !nums(n.at, 3) || !nums(n.half, 2) || !(n.half[0] > 0 && n.half[1] > 0) || !nums(n.rope, 3))
       bad.push(`net ${n?.id}: { id, at: [x, y, z], half: [x, z], rope: [x, y, z] }`);
-  const R = M.rail;
-  if (
-    R &&
-    !(nums(R.x, 2) && R.x[1] > R.x[0] && [R.z, R.y, R.deck].every(Number.isFinite) && R.n >= 1 && R.speed > 0 && (R.x[1] - R.x[0]) / R.n > SIDE.half[0] * 3)
-  )
-    bad.push('market.rail: { x: [from, to], z, y, deck, n, speed }, and room between two sides');
+  bad.push(...railErrors(M));
   const s = M.sluice;
   if (s && !(nums(s.x, 2) && nums(s.z, 2) && s.z[1] > s.z[0] && nums(s.weight, 3) && nums(s.flap, 2) && nums(s.out, 2)))
     bad.push('market.sluice: { x, z, weight, flap, out }');
   if (s && !(src.secrets ?? []).some((q) => q.panel?.join() === s.flap?.join())) bad.push('market.sluice: its flap must be the panel of a secret');
-  if ((src.secrets ?? []).some((p) => p.open === 'sea' && p.panel?.join() !== s?.flap?.join()))
+  bad.push(...shopErrors(src));
+  if (
+    (src.secrets ?? []).some(
+      (p) => p.open === 'sea' && p.panel?.join() !== s?.flap?.join() && !(M.shops ?? []).some((q) => q?.panel?.join() === p.panel?.join()),
+    )
+  )
     bad.push('a secret that opens by the sea is the flap of the sluice');
   if (M.scales && !(nums(M.scales.plate, 5) && nums(M.scales.dial, 4))) bad.push('market.scales: { plate: [x, y, z, w, d], dial: [x, y, z, r] }');
   const q = M.lot;
@@ -139,10 +144,10 @@ export function marketErrors(map, m, tick) {
       return bad('an impossible net');
   for (const [i, s] of Object.entries(m.sides ?? {}))
     if (
-      !(+i >= 0 && +i < (M.rail?.n ?? 0)) ||
+      !(+i >= 0 && +i < trolleys(map).length) ||
       !plain(s) ||
       !Number.isInteger(s.lap) ||
-      !('at' in s ? fell(s) && Number.isFinite(s.x) : s.hp > 0 && s.hp <= SIDE.hp)
+      !('at' in s ? fell(s) && Number.isFinite(s.x) && (s.z === undefined || Number.isFinite(s.z)) : s.hp > 0 && s.hp <= SIDE.hp)
     )
       return bad('an impossible side of fish');
   const s = m.sluice;

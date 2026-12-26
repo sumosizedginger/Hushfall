@@ -3,7 +3,7 @@
 // it is. What stands still is works_market.js. Render only.
 import * as THREE from 'three';
 import { TICK } from '../engine/defs.js';
-import { trolleyAt, trolleys, sideState, SIDE } from '../engine/fishrail.js';
+import { northward, trolleyAt, trolleys, sideState, SIDE } from '../engine/fishrail.js';
 import { NET, alongX, heldFor, ropeOf, stateOf } from '../engine/nets.js';
 import { frontOf, fullK } from '../engine/sluice.js';
 import { LOT, handK, lotOf } from '../engine/lotclock.js';
@@ -13,6 +13,9 @@ import { mergeStatic } from './merge.js';
 import { bas, lam } from './models.js';
 import { Kit, chance } from './props_quay.js';
 import { sideOfFish } from './props_market.js';
+import { fishCurtain, shopWeight } from './marketrooms.js';
+import { SHOP } from '../engine/shops.js';
+import { doorAtCell } from '../engine/simcore.js';
 import { dialMarks } from './works_market.js';
 import { IceFolk } from './icefolk.js';
 
@@ -55,7 +58,7 @@ function netCloth() {
 }
 /** the events event() answers */
 export const MARKET_EVENTS = new Set(
-  'side_hit side_cut side_land net_cut net_land sluice_open lot_chain lot_bell lot_dull lot_clank lot_land washed_up thaw'.split(' '),
+  'side_hit side_cut side_land net_cut net_land sluice_open shop_open lot_chain lot_bell lot_dull lot_clank lot_land washed_up thaw'.split(' '),
 );
 const FINE = [28, 20]; // the patches of a net that has come down
 
@@ -112,6 +115,12 @@ export class MarketView {
     scene.add(this.group);
     if (this.Q.rail) this.fish();
     this.nets = (this.Q.nets ?? []).map((n) => this.net(n));
+    this.shops = (this.Q.shops ?? []).map((s) => {
+      const r = shopWeight(s, map);
+      this.group.add(r.still, r.weight);
+      return { s, ball: r.weight };
+    });
+    if (this.Q.hole) this.group.add((this.curtain = fishCurtain(this.Q.hole)).group);
     if (this.Q.sluice) this.sea();
     if (this.Q.lot) this.clock();
     if (this.Q.scales) this.scales();
@@ -140,34 +149,53 @@ export class MarketView {
     }
   }
   moveFish(w, now, dt, alpha, still) {
-    const R = this.Q.rail;
-    for (const { i } of trolleys(this.map)) {
-      const at = trolleyAt(R, i, now),
+    for (const { i, k, R } of trolleys(this.map)) {
+      const at = trolleyAt(R, k, now),
+        turned = northward(R) ? Math.PI / 2 : 0,
         s = sideState(w, i, at.lap),
         t = s?.at == null ? -1 : (w.tick - s.at + alpha) * TICK;
       O.scale.setScalar(1);
-      O.rotation.set(0, 0, 0);
-      O.position.set(at.x, 0, R.z);
+      O.rotation.set(0, turned, 0);
+      O.position.set(at.x, R.deck - this.Q.rail.deck, at.z);
       O.updateMatrix();
       this.trolley.setMatrixAt(i, O.matrix);
       this.jolt[i] = Math.max(0, this.jolt[i] - dt * 1.6);
       const swing = still ? 0 : 0.035 * Math.sin(now * 1.9 + i * 1.7) + 0.2 * this.jolt[i] * Math.sin(this.jolt[i] * 26);
       if (t < 0) {
-        O.position.set(at.x, R.y, R.z);
-        O.rotation.set(swing, i * 0.35, swing * 0.7 - 0.05); // (it hangs back a little: it is being pulled)
+        O.position.set(at.x, R.y, at.z);
+        O.rotation.set(swing, turned + i * 0.35, swing * 0.7 - 0.05); // (it hangs back a little: it is being pulled)
         O.translateY(R.deck + 0.02 - R.y);
       } else {
         // off its gaff: nose down on the boards, then over on its side with its open belly up
         const far = SIDE.lo,
           land = Math.sqrt((2 * far) / SIDE.g),
           over = ease(Math.min(1, Math.max(0, (t - land) / 0.42)));
-        O.position.set(s.x, R.deck + 0.02 + over * 0.3 - drop(t, far, SIDE.g) * (1 - over), R.z);
-        O.rotation.set(0, i * 0.35, -over * 1.5);
+        O.position.set(s.x, R.deck + 0.02 + over * 0.3 - drop(t, far, SIDE.g) * (1 - over), s.z ?? R.z);
+        O.rotation.set(0, turned + i * 0.35, -over * 1.5);
       }
       O.updateMatrix();
       this.sides.setMatrixAt(i, O.matrix);
     }
     this.trolley.instanceMatrix.needsUpdate = this.sides.instanceMatrix.needsUpdate = true;
+  }
+
+  /** every fish that rides out lifts the leather, and it falls to and fro behind it */
+  moveCurtain(now, still) {
+    const { x, z, strips } = this.curtain;
+    let by = 9;
+    for (const { k, R } of trolleys(this.map)) {
+      if (northward(R) || Math.abs(R.z - z) > 1) continue;
+      const d = trolleyAt(R, k, now).x - x;
+      if (d > -0.9 && d < 4) by = d;
+    }
+    for (const [i, g] of strips.entries()) {
+      const t = by - 1.7,
+        a = by < 1.7 ? 1.25 * ease(Math.min(1, (by + 0.9) / 0.8)) : 1.25 * Math.exp(-t * 1.5) * Math.cos(t * 3 + i * 0.35);
+      g.rotation.z = by > 8 ? 0 : still ? Math.max(0, a) : a;
+    }
+  }
+  moveShops(w) {
+    for (const { s, ball } of this.shops) ball.position.y = -SHOP.drop * ease(Math.min(1, (doorAtCell(w, ...s.panel)?.open ?? 0) * 1.6));
   }
 
   // ---------------------------------------------------------------------------------------------------------------------------------- the nets
@@ -545,6 +573,8 @@ export class MarketView {
   update(w, dt, alpha = 0, calm = false) {
     const now = w.time + alpha * TICK;
     if (this.sides) this.moveFish(w, now, dt, alpha, calm);
+    if (this.curtain) this.moveCurtain(now, calm);
+    this.moveShops(w);
     this.moveNets(w, alpha);
     if (this.gate) this.moveSea(w, dt, alpha, now);
     if (this.front) this.moveClock(w, alpha);
@@ -567,7 +597,8 @@ export class MarketView {
     else if (e.type === 'net_land') {
       at('soft', 0.3, 4);
       return 0.15;
-    } else if (e.type === 'sluice_open') return (at('metal', 0, 1.5), 0.6);
+    } else if (e.type === 'shop_open') return (at('metal', 0, 1.2), 0.2);
+    else if (e.type === 'sluice_open') return (at('metal', 0, 1.5), 0.6);
     else if (e.type === 'lot_chain') return (at('metal', 0, 2), 0.2);
     else if (e.type === 'lot_bell' || e.type === 'lot_dull' || e.type === 'lot_clank') at('metal', 0, 0.8);
     else if (e.type === 'lot_land') {

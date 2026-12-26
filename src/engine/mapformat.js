@@ -171,6 +171,7 @@ export class MapData {
       ...(s.open && s.open !== 'use' ? { open: s.open } : {}),
       ...(s.by ? { by: s.by } : {}),
       ...(s.tease ? { tease: s.tease } : {}),
+      ...(s.says ? { says: s.says } : {}), // (what Use finds out while it is shut)
       ...(s.look ? { look: s.look } : {}), // (how its panel is drawn: secretdoor.js)
     }));
     this.hasCracks = this.secrets.some((s) => s.open === 'shoot');
@@ -482,6 +483,7 @@ function validateMapChecks(src) {
     if (s.place ? s.panel || s.open || s.place !== true : !s.panel || tile(...s.panel) !== 'S')
       err(`secret '${s.id}' panel must be on an 'S' tile (or place: true, and no panel)`);
     if (s.tease !== undefined && (typeof s.tease !== 'string' || !/^\S.{8,58}[.!?]$/.test(s.tease))) err(`secret '${s.id}': tease is one line of 10 to 60 letters`);
+    if (s.says !== undefined && (!s.panel || typeof s.says !== 'string' || !/^\S.{8,70}[.!?]$/.test(s.says))) err(`secret '${s.id}': says is one line, for a panel`);
     if (!Array.isArray(s.cells) || !s.cells.length) err(`secret '${s.id}' has no cells`);
     if (s.open !== undefined && !['use', 'shoot', 'switch', 'sea'].includes(s.open)) err(`secret '${s.id}' open must be use, shoot, switch or sea`);
     if (
@@ -625,13 +627,15 @@ function validateMapChecks(src) {
   return errors.length ? { ok: false, errors } : { ok: true, errors: [] };
 }
 
-/** `time:N` seconds; `lamps:N`: so many street lamps are lit (hill.js); `lift:open|up|down`: what the pod that carries you has done (lift.js) */
+/** `time:N` seconds; `lamps:N`: so many street lamps are lit, `burns:N`: that one is (hill.js); `lift:open|up|down`: what the pod that carries you has done (lift.js) */
 function countWhen(src, wn, tag, err) {
   const n = Number(wn.slice(wn.indexOf(':') + 1));
   if (wn.startsWith('lift:')) {
     if (!src.lift || !LIFT_WHEN[wn.slice(5)]) err(`${tag}: '${wn}' must be lift:open, lift:up or lift:down, on a map with a pod that carries you`);
   } else if (wn.startsWith('time:')) {
     if (!(n >= 0)) err(`${tag}: bad time in '${wn}'`);
+  } else if (wn.startsWith('burns:')) {
+    if (!src.hill?.lamps?.[n]) err(`${tag}: '${wn}' names a lamp the hill has not got`);
   } else if (!(n >= 1 && n <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);
 }
 /** Gate 2 production-kit validation: terrain layers, sectors, closets, switches, triggers, exits and every action they run. */
@@ -1148,7 +1152,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
-      } else if (/^(lamps|time|lift):/.test(wn)) countWhen(src, wn, tag, err);
+      } else if (/^(lamps|burns|time|lift):/.test(wn)) countWhen(src, wn, tag, err);
       else if (wn.startsWith('rang:')) {
         if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
       } else if (wn.startsWith('after:')) {

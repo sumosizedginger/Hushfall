@@ -3,9 +3,11 @@
 // (2026-12-25: show the prize, hide the way in).
 //   by: 'load'   what falls from a crane (falls.js), when it lands beside the wall
 //   by: 'casks'  a row of casks that rolls into it (topple.js)
+//   by: 'fire'   whatever burns on the ground or bursts burning at its foot: a flare, a lamp that is shot down (weapons.js ignite): its seams are wax
+// A shut panel may answer the hand that tries it: `says`, one line (2026-12-26: three doors in four get an E first, and silence reads as scenery).
 import { doorAtCell, emit } from './simcore.js';
 
-export const BY = Object.freeze(['load', 'casks']);
+export const BY = Object.freeze(['load', 'casks', 'fire']);
 const REACH = 2.6; // metres from where the thing lands to the middle of the wall
 
 function open(w, d) {
@@ -33,6 +35,7 @@ export const panelsOf = (map) =>
       secretId: s.id,
       ...OPENS[s.open],
       ...(s.by ? { by: s.by } : {}),
+      ...(s.says ? { says: s.says } : {}),
     }));
 
 /** a shot or a fist met the wall of this cell */

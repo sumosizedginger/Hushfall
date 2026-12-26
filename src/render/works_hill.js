@@ -29,7 +29,7 @@ const TOWN = [
   { at: [0, 36, 4, 56], style: 'house', seed: 3 }, // the terrace
   { at: [5, 35, 10, 35], style: 'house', seed: 5 },
   { at: [7, 46, 10, 49], style: 'house', seed: 7, roof: false, eave: 9.7 }, // the two that stand free on it
-  { at: [13, 39, 16, 41], style: 'house', seed: 8, roof: false, eave: 9.7 },
+  { at: [13, 39, 16, 41], style: 'house', seed: 8, roof: false, eave: 9.7, bare: [[14, 42], [15, 42]] },
   { at: [9, 24, 10, 34], style: 'house', seed: 11, bare: [[9, 32], [9, 33]] }, // Rope Street, and the court behind it
   { at: [5, 24, 8, 30], style: 'house', seed: 13 },
   { at: [15, 28, 15, 33], style: 'house', seed: 21, faces: ['w'] },
@@ -66,6 +66,13 @@ export const HILL = {
   // the wall under the summit, over the road you came by; and the drum of the beacon, with what was put down round it
   buttress: { x: 72, n: -1, z0: 118, z1: 132, low: 0, high: 26 },
   vigil: [[82, 124, 1, 0, 4], [80, 122, 0, -1, 4], [78, 124, -1, 0, 3]], // prettier-ignore
+  // the two rooms the lamps open, and what their windows throw on the stones before them (hillrooms.js)
+  glows: [
+    { at: [30.4, 8.2, 80.9], color: 0xffa850, power: 30, reach: 8 },
+    { at: [31, 7.5, 85.2], color: 0xffa040, power: 45, reach: 8 },
+    { at: [98.6, 26.4, 112.4], color: 0xff8a3a, power: 45, reach: 9 },
+    { at: [90.6, 26.6, 111.2], color: 0xffa040, power: 45, reach: 8 },
+  ],
   pictures: [], // (nothing hangs on a hillside)
   far: 340, // how far the eye reaches: the town is on the other side of the harbour, and it has to answer from there
   skyline: [], // (its own: the town, the lighthouse, the ridge)

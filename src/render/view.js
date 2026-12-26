@@ -12,6 +12,7 @@ import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
 import { PLUG_EVENTS, PlugView } from './plugview.js';
+import { swingLeaves } from './cellarrooms.js';
 import { HillView } from './hillview.js';
 import { GreatLamp } from './greatlamp.js';
 import { LiftView } from './liftview.js';
@@ -2042,6 +2043,10 @@ export class GameView {
     for (const d of w.doors) {
       const v = this.lvl.doorViews.get(d.cx + ',' + d.cz);
       if (!v) continue;
+      if (v.userData.leaves) {
+        swingLeaves(v.userData.leaves, d.open); // (two leaves on hinges: they stay to be seen)
+        continue;
+      }
       v.position.y = (v.userData.base ?? 0) + d.open * (v.userData.span ?? this.map.ceiling - 0.05);
       // all the way up it is inside the wall; where the roof is low it stood out over it like a chimney, to be seen from the street
       if (d.open >= 1) v.visible = false;
