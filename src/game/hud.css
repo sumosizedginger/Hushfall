@@ -45,9 +45,9 @@ body.hit #hud .stat.hp{animation:gaugehit .28s ease-out}
 
 /* ---- the chart */
 #minimap{border:3px solid #08060a;box-sizing:content-box;outline:1px solid #6d5a3a;outline-offset:-4px;margin:-1px}
-#hud .side{position:fixed;right:20px;top:calc(clamp(147px,16.5vh,240px) + 26px);display:flex;gap:12px;font:400 clamp(13px,1.6vh,18px)/1 var(--print);color:var(--cream);text-shadow:1px 1px 0 #08060a,-1px 0 0 #08060a,0 -1px 0 #08060a,1px 0 0 #08060a}
+#hud .side{position:fixed;right:20px;top:calc((clamp(147px,16.5vh,240px) + 26px)/var(--ui-scale));display:flex;gap:12px;font:400 clamp(13px,1.6vh,18px)/1 var(--print);color:var(--cream);text-shadow:1px 1px 0 #08060a,-1px 0 0 #08060a,0 -1px 0 #08060a,1px 0 0 #08060a}
 #hud .side em{font-style:normal;color:#d9b46e}
-body[data-minimap=large] #hud .side{top:calc(clamp(203px,24vh,340px) + 28px)}body[data-minimap=off] #hud .side{top:16px}
+body[data-minimap=large] #hud .side{top:calc((clamp(203px,24vh,340px) + 28px)/var(--ui-scale))}body[data-minimap=off] #hud .side{top:16px}
 #hud #hud-log{position:fixed;right:calc(clamp(147px,16.5vh,240px) + 34px);top:16px;flex-direction:row;align-items:center;gap:7px;min-width:0;padding:5px 12px 4px;background:var(--paper-tag) 0 0/100% 100% no-repeat}
 #hud #hud-log b{font-size:clamp(17px,2.2vh,26px);color:#8a2a1c;text-shadow:none}#hud #hud-log small{margin:0;color:var(--inked)}
 body[data-minimap=large] #hud #hud-log{right:calc(clamp(203px,24vh,340px) + 36px)}body[data-minimap=off] #hud #hud-log{right:18px;top:40px}

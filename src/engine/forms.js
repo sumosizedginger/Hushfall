@@ -9,14 +9,15 @@ export function formsOf(map, seen) {
   if (!map.forms) return null;
   const list = map.forms.of,
     filed = list.map((f) => seen.includes(f.id));
-  return { have: filed.filter(Boolean).length, of: list.length, missing: list.filter((f, i) => !filed[i]).map((f) => f.room), filed };
+  const left = list.filter((f, i) => !filed[i]);
+  return { have: filed.filter(Boolean).length, of: list.length, missing: left.map((f) => f.room), where: left[0]?.where, filed };
 }
 /** a message has just been read: was it a form? */
 export function fileForm(w, id) {
   const F = w.map.forms;
   if (!F?.of.some((f) => f.id === id)) return;
-  const { have, of } = formsOf(w.map, w.messagesSeen);
-  emit(w, 'form', { id, have, of });
+  const { have, of, where } = formsOf(w.map, w.messagesSeen);
+  emit(w, 'form', { id, have, of, ...(have === of - 1 ? { where } : {}) });
 }
 /** what pressing its door says, if this is the door */
 export const formsAt = (w, d) => (w.map.forms && w.map.forms.secret === d.secretId ? { forms: formsOf(w.map, w.messagesSeen) } : {});
@@ -31,6 +32,7 @@ export function formErrors(src) {
     return ["forms: { secret: a secret that says open: 'switch', of: [two or more] }"];
   for (const f of F.of) {
     if (!(src.messages ?? []).some((m) => m.id === f?.id)) bad.push(`form '${f?.id}' is no message of the map`);
+    if (typeof f?.where !== 'string' || f.where.length > 60) bad.push(`form '${f?.id}': where = the way to it, up to 60 characters`);
     if (typeof f?.room !== 'string' || !/^[A-Z' ]{3,14}$/.test(f.room)) bad.push(`form '${f?.id}': room is 3 to 14 capitals`);
     if (!Array.isArray(f?.at) || f.at.length !== 3 || !Array.isArray(f.n) || Math.abs(f.n[0]) + Math.abs(f.n[1]) !== 1)
       bad.push(`form '${f?.id}': at [x, y, z] and n [nx, nz]`);

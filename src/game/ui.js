@@ -57,10 +57,12 @@ import { crosshairCss } from './crosshair.js';
 const $ = (id) => document.getElementById(id);
 const fmtLong = (s) => `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** what the steel door is short of: its empty slots, by the rooms their papers are in */
-export const formsLeft = ({ missing }) =>
-  missing.length > 3
-    ? `It wants ${missing.length} more forms. Each slot names its room.`
-    : `It wants ${missing.length === 1 ? 'one more form' : missing.length + ' more forms'}: ${missing.join(', ').toLowerCase()}.`;
+export const formsLeft = ({ missing, where }) =>
+  missing.length === 1 && where
+    ? `One form short. It is ${where}: marked on your map.`
+    : missing.length > 3
+      ? `It wants ${missing.length} more forms. They are marked on your map.`
+      : `It wants ${missing.length === 1 ? 'one more form' : missing.length + ' more forms'}: ${missing.join(', ').toLowerCase()}. Marked on your map.`;
 const TOASTS = {
   pickup: (e) => pickupToast(e.kind), // amounts come from PICKUPS (toasts.js)
   door_locked: (e) => `Locked. Needs the ${KEYS[e.key]?.name.toLowerCase() || 'key'}.`,
@@ -878,7 +880,14 @@ export class UI {
       else if (e.type === 'door_open' && e.cracked && !e.hand) this.toast('That wall was hiding something. Look inside.');
       else if (e.type === 'door_remote')
         this.toast(e.says ?? (e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : e.forms ? formsLeft(e.forms) : 'Opened from elsewhere.'));
-      else if (e.type === 'form') this.toast(e.have < e.of ? `${e.have} of ${e.of} forms filed` : `All ${e.of} forms filed. In Dispatch, a steel door opens.`);
+      else if (e.type === 'form')
+        this.toast(
+          e.where
+            ? `${e.have} of ${e.of} forms filed. The last is ${e.where}.`
+            : e.have < e.of
+              ? `${e.have} of ${e.of} forms filed`
+              : `All ${e.of} forms filed. In Dispatch, a steel door opens.`,
+        );
       else if (e.type === 'door_breath') this.toast('It opens when the ship breathes in.');
       else if (e.type === 'door_listen') this.toast('The lock is listening. Be quiet.');
       else if (e.type === 'lamp_out') this.toast('The lantern has burned dry.');

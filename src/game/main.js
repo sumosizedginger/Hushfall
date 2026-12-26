@@ -13,6 +13,7 @@ import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { handAt } from '../engine/cracks.js';
 import { bodyOf, hangBody, podCount } from '../engine/podbell.js';
 import { holds, inPlay, leftBehind } from './totals.js';
+import { ringsOf, quiet } from './finds.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
 import { PEELS } from '../render/xray.js';
 import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
@@ -898,7 +899,8 @@ function recordMessages(ev) {
       const p = g.world.player,
         S = g.world.map.cell;
       g.progress = foundAdd(g.progress, g.mapId, e.kind, g.world.time, Math.floor(p.x / S), Math.floor(p.z / S));
-    } else if (e.type === 'door_locked' && e.key && !g.keysAsked.has(e.key)) {
+    } else if (e.type === 'door_remote' && e.forms) g.finds.forms = true;
+    else if (e.type === 'door_locked' && e.key && !g.keysAsked.has(e.key)) {
       g.keysAsked.add(e.key);
       if (keyMarks(g.world, new Set([e.key])).length) g.objectives.push(keyObjective(e.key));
     } else if (e.type === 'objective') {
@@ -1110,6 +1112,7 @@ function startLevel({
   g.seed = g.world.seed;
   g.objectives = g.world.objective ? [g.world.objective] : [];
   g.keysAsked = new Set();
+  g.finds = { quiet: false, forms: false };
   g.miniModel = null;
   if (!noStats) statsBegin(!atStart); // (before the auto-save below, so the save carries the playthrough's number)
   const { spare } = g;
@@ -2628,7 +2631,7 @@ function frameBody(now) {
   mapCanvas.classList.toggle('hidden', !showMap);
   if (showMap) {
     const mdl = automapModel(g.world);
-    mdl.keyMarks = keyMarks(g.world, g.keysAsked);
+    mdl.keyMarks = [...keyMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
     mdl.marks = mapMarks.update(g.world);
     if (ui.screen === 'journal' && g.journalPins?.length) mdl.pins = g.journalPins;
     drawAutomap(mapCanvas, mdl);
@@ -2639,7 +2642,12 @@ function frameBody(now) {
     if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !way(g.world)) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
-        g.miniModel.keyMarks = keyMarks(g.world, g.keysAsked);
+        if (!g.finds.quiet && quiet(g.world)) {
+          g.finds.quiet = true;
+          const n = ringsOf(g.world, g.finds).length;
+          if (n) ui.toast(`Quiet now. ${n === 1 ? 'One secret' : n + ' secrets'} left: ringed on your map.`);
+        }
+        g.miniModel.keyMarks = [...keyMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
         g.miniModel.marks = mapMarks.update(g.world);
         g.miniModel.near = nearbyCells(g.world.map, g.world.player);
         g.miniModel.target = objectiveTarget(g.miniModel);

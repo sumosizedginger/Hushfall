@@ -165,10 +165,24 @@ test('a form nobody wrote, a door nothing opens: the map is refused', () => {
     secrets: [{ id: 'd', panel: [1, 1], open: 'switch' }],
     messages: [{ id: 'a' }, { id: 'b' }],
     triggers: [{ when: ['msg:a', 'msg:b'], do: [{ open: [1, 1] }] }],
-    forms: { secret: 'd', of: [{ id: 'a', room: 'HALL', at: [1, 1, 1], n: [1, 0] }, { id: 'b', room: 'ATTIC', at: [1, 1, 1], n: [1, 0] }] }, // prettier-ignore
+    forms: { secret: 'd', of: [{ id: 'a', room: 'HALL', where: 'downstairs', at: [1, 1, 1], n: [1, 0] }, { id: 'b', room: 'ATTIC', where: 'upstairs', at: [1, 1, 1], n: [1, 0] }] }, // prettier-ignore
     ...more,
   });
   assert.deepEqual(formErrors(src({})), []);
+  assert.match(
+    formErrors(
+      src({
+        forms: {
+          secret: 'd',
+          of: [
+            { id: 'a', room: 'HALL', at: [1, 1, 1], n: [1, 0] },
+            { id: 'b', room: 'ATTIC', where: 'upstairs', at: [1, 1, 1], n: [1, 0] },
+          ],
+        },
+      }),
+    ).join(),
+    /'a': where/,
+  ); // (a door that will not say where)
   assert.match(formErrors(src({ messages: [{ id: 'a' }] })).join(), /'b' is no message/);
   assert.match(formErrors(src({ triggers: [{ when: ['msg:a'], do: [{ open: [1, 1] }] }] })).join(), /no trigger opens/);
   assert.match(formErrors(src({ secrets: [{ id: 'd', panel: [1, 1], open: 'use' }] })).join(), /open: 'switch'/);

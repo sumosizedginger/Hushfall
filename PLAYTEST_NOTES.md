@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Levels 1 to 5 on Easy, the second time, 2026-12-26 (PT-125)
+19 of 21 secrets (13 in the morning): 4/4, 4/5, 4/4, 3/3, 4/5. Damage taken 7, 34, 92, 75, 63. All FIXED-IN-CODE (awaiting the owner):
+- "I literally went all over this map and didn't find your last secret" (level 5, MAJOR). They had shot its crate down at 58 s, from the bottom of the town. When they came past four minutes later the hoist was empty and nothing said "look over the edge". Ines says it at the stair now. And on every level: when nobody is left and no pod is shut, what is not found is ringed on the map.
+- "This is not clear what is needed, I got it before but not this time" (level 2, the steel door, MAJOR). Six forms of seven; the door said "one more form: collectors". Now the sixth form and the door both say where the last one is, the door rings it on the map, its row on the board burns red, and the board's heading can be read.
+- "is this really fair to a player?" (level 3, MAJOR). It was not: a Marksman took aim through a lit window nobody can see through. He needs the glass broken now.
+- "We can shoot everything down in this game except whatever this is?" (level 4, the racks of candles, MINOR). Any shot brings them down now.
+- An achievement for each level (level 1, an idea, "not something to do right now"): `design/ACHIEVEMENTS.md`.
+- Not reported, seen in their pictures: they play with LARGER TEXT, and under it the counters and the messages had slid away from the corner map; and the F9 camera drew every page without our lettering.
+
 ## The HUD, 2026-12-26 (PT-124)
 "Do these parts of the UI look professional? And like they fit in our game? Or do they need changes?" MAJOR, FIXED-IN-CODE (awaiting the owner): rebuilt, see `ART_BIBLE.md` "The HUD". To watch: do they miss the goal when it goes, or the guns; is the chart easier to read than the old map.
 

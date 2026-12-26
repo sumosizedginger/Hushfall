@@ -20,6 +20,7 @@ export const DECOR = Object.freeze({
   sign: { hp: 27, family: 'wood' },
   ship: { hp: 18, family: 'wood' },
   whale: { hp: 27, family: 'stone' },
+  ...Object.fromEntries([0, 1, 2, 3].map((i) => ['rack' + i, { hp: 27, family: 'wood' }])), // the Chandlery's frames of drying candles
   wheel: { hp: 27, family: 'metal' }, // two hundred candles on a hoop of iron
   clock: { hp: 22, family: 'metal' },
   weight: { hp: 27, family: 'metal' }, // of the lighthouse's clock

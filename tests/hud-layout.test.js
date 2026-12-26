@@ -35,6 +35,10 @@ test("the HUD wraps instead of running off the window, the strip of guns wraps i
   assert.match(html, /--ui:"Bahnschrift"/);
 });
 
+test('with larger text (the owner plays so) what hangs under the corner map still hangs there: zoom multiplies a distance too, so each is divided by it', () => {
+  for (const l of [...css.matchAll(/#hud \.side\{[^}]*top:(calc[^;}]*)/g), ...html.matchAll(/#toasts\{top:(calc\(\([^;}]*)/g)])
+    assert.match(l[1], /\/var\(--ui-scale\)/, l[0].slice(0, 90));
+});
 test('the message box sits top left under the objective, never over the gun, and its text grows with the window', () => {
   assert.match(rule('#comms'), /left:16px;top:calc\(var\(--obj-b,0px\) \+ 14px\)/);
   assert.ok(!/bottom:/.test(rule('#comms')), 'not anchored to the bottom of the picture any more');
@@ -44,8 +48,8 @@ test('the message box sits top left under the objective, never over the gun, and
 test('the corner map grows with the window and the toast column keeps clear of it, in both sizes', () => {
   assert.match(html, /#minimap\{[^}]*width:clamp\(147px,16\.5vh,240px\)/);
   assert.match(html, /body\[data-minimap=large\] #minimap\{width:clamp\(203px,24vh,340px\)\}/);
-  assert.match(html, /body\[data-minimap=small\] #toasts\{top:calc\(clamp\(147px,16\.5vh,240px\) \+ 56px\)\}/);
-  assert.match(html, /body\[data-minimap=large\] #toasts\{top:calc\(clamp\(203px,24vh,340px\) \+ 60px\)\}/);
+  assert.match(html, /body\[data-minimap=small\] #toasts\{top:calc\(\(clamp\(147px,16\.5vh,240px\) \+ 34px\)\/var\(--ui-scale\) \+ 22px\)\}/);
+  assert.match(html, /body\[data-minimap=large\] #toasts\{top:calc\(\(clamp\(203px,24vh,340px\) \+ 38px\)\/var\(--ui-scale\) \+ 22px\)\}/);
   assert.equal((2 * MINIMAP.sizes.small.r + 1) * MINIMAP.sizes.small.s, 147, 'the small map is 147 px in its own pixels: the clamp starts at its natural size');
   assert.equal((2 * MINIMAP.sizes.large.r + 1) * MINIMAP.sizes.large.s, 203);
 });

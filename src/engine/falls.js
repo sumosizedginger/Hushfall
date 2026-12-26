@@ -39,6 +39,7 @@ export const HUNG = Object.freeze({
   cargo: { hp: 24, x: 8.9, y: 5.4, top: 11.2, r: 1.15, foot: 1.0, hit: 2.9, blast: 99, dmg: 320, you: 45 },
   davit: { x: 5.6, y: 5.5, top: 8.3, hit: 2.3, blast: 1.2 }, // the small iron davit beside a hut (render/quayhut.js): the same cases on a shorter arm and rope
   drums: { hp: 27, r: 2.6 },
+  rack: { dmg: 60, you: 8 }, // (a frame of drying candles hangs as bones do, long and on two ropes, but any shot parts them and it is mostly wax)
   bones: { hp: 24, blast: 1.3, r: 0.8, up: 0.5, low: 0.95, foot: 0.7, hit: 1.45, dmg: 320, you: 36 }, // (`hit` = metres to each side of its back; a burst further off than `blast` leaves it up: when it falls is for the player to say)
   reach: 1.3, // metres of an enemy's height above the landing that still count as under it
 });
@@ -117,7 +118,7 @@ export function hungAt(w, x, y, z) {
     }
     if (h.kind === 'bones') {
       const B = HUNG.bones;
-      if (y > h.y - B.low && y < h.y + B.up && apart(h, h, x, z) < B.r && hangs(w, h)) return { h, cut: false };
+      if (y > h.y - B.low && y < h.y + B.up && apart(h, h, x, z) < B.r && hangs(w, h)) return { h, cut: h.look === 'rack' };
       continue;
     }
     const at = whereHung(w, h),
@@ -167,7 +168,7 @@ function crush(w, h, e, dmg) {
   else emit(w, 'crushed', { id: e.id, kind: e.kind, by: h.kind, x: e.x, z: e.z });
 }
 function land(w, h, at, ignite) {
-  const H = HUNG[h.kind],
+  const H = h.look === 'rack' ? { ...HUNG.bones, ...HUNG.rack } : HUNG[h.kind],
     wide = h.hit ?? H.hit,
     { x, z } = whereHung(w, h),
     y = floorAt(w, x, z);
@@ -179,7 +180,7 @@ function land(w, h, at, ignite) {
     if (E.node || apart(h, { x, z }, e.x, e.z) > wide + E.radius * 0.5 || Math.abs((e.y ?? 0) - y) > HUNG.reach) continue;
     crush(w, h, e, H.dmg);
   }
-  const heavy = h.kind === 'cargo' || h.kind === 'bones';
+  const heavy = h.kind === 'cargo' || (h.kind === 'bones' && h.look !== 'rack');
   noise(w, x, z, heavy ? NOISE.explosion : NOISE.arc);
   const p = w.player,
     d = apart(h, { x, z }, p.x, p.z);

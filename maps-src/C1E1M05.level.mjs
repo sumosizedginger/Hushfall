@@ -404,6 +404,7 @@ const MAP = {
     { id: 'watch', at: [48, 56], radius: 1.4, speaker: 'INES', text: "Kettle's hot. One cup poured, the window open over the drop. Three burnt matches in a row. He counted them in." },
     { id: 'green', at: [2, 2], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "I can see the beacon from here, Calder. It's burning green." },
     { id: 'oil-store', at: [6, 33], radius: 1.4, speaker: 'INES', text: 'The old oil store, walled up after the second fire. They kept the good oil in here.' },
+    { id: 'ledge', at: [2, 2], radius: 0.1, speaker: 'INES', text: "The crate off that hoist is on a ledge, right under the edge of this stair, and it's burst. I can drop to that." },
     { id: 'locker', at: [43, 29], radius: 1.1, speaker: 'INES', text: "A lamplighter's locker. Oil cans, a coat on the hook, and the lamp's still lit. Whoever he is, he meant to come back." },
   ], // prettier-ignore
   triggers: [
@@ -428,6 +429,8 @@ const MAP = {
     { id: 'gate', when: 'enter', at: [43, 51], radius: 1.6, do: [{ objective: 'Up the steps, to the beacon' }] },
     { id: 'summit', when: 'enter', at: [43, 60], radius: 3, do: [{ objective: 'Light the beacon: a flare into the basket, or the lever behind it' }] },
     { id: 'lamplit', when: 'burns:1', do: [{ open: [14, 41] }] },
+    // (said at the stair, not when it falls: the owner shot it down from the bottom of the town, four minutes before they could have looked over the edge)
+    { id: 'ledge', when: ['fell:cargo:5', 'enter'], at: [37.5, 30], radius: 3, do: [{ message: 'ledge' }] },
     { id: 'lamp-1', when: 'lamps:1', do: [{ message: 'first-lamp' }] },
     { id: 'lamp-3', when: 'lamps:3', do: [{ open: [46, 56] }] },
     { id: 'lamp-5', when: 'lamps:5', do: [{ message: 'five-lamps' }] },

@@ -63,15 +63,15 @@ export function steelDoor(map, s, tex) {
   mergeStatic(moving);
   // the board: enamel in an iron rim; what the door wants, in the order of the house
   const { x: bx, w: bw } = BOARD,
-    top = TOP + ROW / 2 + 0.47,
+    top = TOP + ROW / 2 + 0.67,
     foot = at(list.length - 1) - ROW / 2 - 0.04;
   F.box('plain', bw + 0.1, top - foot + 0.1, 0.05, 0x2a2c36, [bx, (top + foot) / 2, 0.03]);
-  F.box('plain', bw, 0.42, 0.016, 0x7a1f1a, [bx, top - 0.21, 0.06]);
+  F.box('plain', bw, 0.62, 0.016, 0x7a1f1a, [bx, top - 0.31, 0.06]);
   const plate = new THREE.Group();
   sign(plate, base, 'PERSONAL', 0xf0d488, 0, h + 0.47, 0.105, 0.031);
   sign(plate, base, 'EFFECTS', 0xf0d488, 0, h + 0.2, 0.105, 0.031);
-  sign(plate, base, 'DOOR OPENS ON', 0xf4ead0, bx, top - 0.115, 0.072, 0.0165);
-  sign(plate, base, `ALL ${list.length} FORMS`, 0xf4ead0, bx, top - 0.3, 0.072, 0.0225);
+  sign(plate, base, 'BRING ALL', 0xf4ead0, bx, top - 0.17, 0.072, 0.0265); // (it said DOOR OPENS ON ALL 7 FORMS, and was too small to read)
+  sign(plate, base, `${list.length} FORMS`, 0xf4ead0, bx, top - 0.45, 0.072, 0.034);
   list.forEach((f, i) => {
     const y = at(i);
     F.box('plain', bw, ROW - 0.03, 0.016, 0x171a22, [bx, y, 0.06]);
@@ -82,8 +82,8 @@ export function steelDoor(map, s, tex) {
       to = -(w / 2 + 0.14);
     F.box('plain', to - from, 0.034, 0.034, BRASS, [(from + to) / 2, y, 0.04]); // the rod from this slot to its bolt
     F.box('plain', 0.05, 0.075, 0.07, 0x7a5424, [to - 0.03, y, 0.045]);
-    sign(plate, base, String(i + 1), 0xd8a850, bx - 0.61, y + 0.055, 0.072, 0.0155);
-    sign(plate, base, f.room, 0xf0e4c8, bx + 0.14, y + 0.052, 0.072, Math.min(0.02, 1.22 / (f.room.length * 5.9)));
+    sign(plate, base, String(i + 1), 0xd8a850, bx - 0.61, y + 0.055, 0.08, 0.0155); // (in front of the red of an empty row, not in it)
+    sign(plate, base, f.room, 0xf0e4c8, bx + 0.14, y + 0.052, 0.08, Math.min(0.02, 1.22 / (f.room.length * 5.9)));
   });
   const still = F.group();
   still.add(plate);
@@ -105,7 +105,10 @@ export function steelDoor(map, s, tex) {
           k.ball('plain', 0.042, BRASS, [x + 0.17, y, z + 0.13], [1, 1, 1], 8);
         },
         tilt = 0.05 * (chance(i, 3) - 0.5),
-        empty = make((k) => lamp(k, 0xff3a24)),
+        empty = make((k) => {
+          lamp(k, 0xff3a24);
+          k.box('glow', bw - 0.02, ROW - 0.05, 0.006, 0x8a1c10, [bx, y, 0.069]); // the whole row burns red: this one, among six that are done
+        }),
         full = make((k) => {
           lamp(k, 0x4cf08a);
           k.box('plain', 0.92, 0.1, 0.006, PAPER.map((c) => c * 1.12), [bx + 0.14, y - 0.075, 0.098], [0.12, 0, tilt]); // prettier-ignore

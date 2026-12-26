@@ -100,7 +100,11 @@ test('the shell: a tried door is remembered for the attempt, and the map and the
   const main = flatSource('src/game/main.js');
   assert.ok(main.includes("e.type === 'door_locked'"), 'it listens for the door');
   assert.ok(main.includes('g.keysAsked = new Set()'), 'each level starts knowing nothing');
-  assert.equal((main.match(/\.keyMarks = keyMarks\(g\.world, g\.keysAsked\)/g) ?? []).length, 2, 'the big map and the corner map');
+  assert.equal(
+    (main.match(/\.keyMarks = \[\.\.\.keyMarks\(g\.world, g\.keysAsked\),\s*\.\.\.ringsOf\(g\.world, g\.finds\)\]/g) ?? []).length,
+    2,
+    'the big map and the corner map',
+  );
   assert.ok(main.includes('lockedPrompt('), 'the prompt at the door');
   assert.ok(
     !/world|step\(/.test(

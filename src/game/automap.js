@@ -174,7 +174,7 @@ export function drawAutomap(canvas, model) {
   ctx.fillStyle = PAL.dim;
   ctx.fillText(
     'LEVER ▪ red / green    EXIT ◆    KEY DOOR ▬ in the key colour' +
-      (model.keyMarks?.length ? '    ◉ the key you need' : '') +
+      (model.keyMarks?.length ? '    ◉ what you are looking for' : '') +
       (model.marks?.foes.length ? '    ● somebody you see' : '') +
       (model.marks?.pods.length ? '    ♦ a shut pod' : '') +
       (model.noise ? '    ○ how far a shot carries' : '') +

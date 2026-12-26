@@ -90,7 +90,12 @@ export const CAPTIONS = {
     (e) =>
       ({
         cargo: 'A cable snaps: the load is falling',
-        bones: e.look === 'wheel' ? 'A rope parts: the candle wheel is falling' : 'Wires part: the whale is coming down',
+        bones:
+          e.look === 'rack'
+            ? 'A rope parts: a rack of candles is falling'
+            : e.look === 'wheel'
+              ? 'A rope parts: the candle wheel is falling'
+              : 'Wires part: the whale is coming down',
         drums: 'The counting wheels break loose',
         stack: 'A tall stack groans and leans',
         casks: 'A rope parts: the casks are rolling',

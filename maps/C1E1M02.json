@@ -2293,6 +2293,7 @@
    {
     "id": "notice",
     "room": "VESTIBULE",
+    "where": "downstairs, on the vestibule wall by the front door",
     "at": [
      44,
      1.55,
@@ -2303,6 +2304,7 @@
    {
     "id": "bond",
     "room": "BOND STORE",
+    "where": "downstairs, on the desk in the bond store",
     "at": [
      15.36,
      1.92,
@@ -2314,6 +2316,7 @@
    {
     "id": "heavy",
     "room": "LONG ROOM",
+    "where": "downstairs, on a stand in the long room",
     "at": [
      69.2,
      1,
@@ -2325,6 +2328,7 @@
    {
     "id": "gallery",
     "room": "GALLERY",
+    "where": "upstairs, on the gallery wall",
     "at": [
      62.4,
      4.55,
@@ -2335,6 +2339,7 @@
    {
     "id": "stacks",
     "room": "READING ROOM",
+    "where": "upstairs, on the wall of the reading room",
     "at": [
      66,
      4.55,
@@ -2345,6 +2350,7 @@
    {
     "id": "ironkey",
     "room": "THE KEY",
+    "where": "upstairs, at the far end of the stacks, west side",
     "at": [
      48,
      4.55,
@@ -2355,6 +2361,7 @@
    {
     "id": "arrival",
     "room": "COLLECTORS",
+    "where": "upstairs, on the west wall of the Collectors' office",
     "at": [
      76,
      4.55,

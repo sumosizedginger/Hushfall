@@ -33,3 +33,6 @@ observatory/**/*.sqlite3
 observatory/**/*.obs
 observatory/archive/
 observatory/**/.wrangler/
+
+# the before-and-after pack for the owner's marketing agents (2026-12-26): copies, hundreds of files, kept on disk only
+media/marketing/

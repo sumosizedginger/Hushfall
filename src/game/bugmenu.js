@@ -6,6 +6,23 @@ import { BUG_TAGS, bugFolder } from './bugreport.js';
 const LAYERS =
   '#automap,#cross,#cross-note,#charge,#minimap,#toasts,#pickup-card,#comms,#card,#hint,#objective,#boss,#use-hint,#tips,#controls-card,#captions,#cine,#hud,#wheel,#range-hud,.screen';
 
+/** our typefaces as text: an SVG picture may load nothing by address, and drew every page in the browser's own letters */
+let faces = null;
+const typefaces = () =>
+  (faces ??= Promise.all(
+    [...document.styleSheets]
+      .flatMap((s) => [...s.cssRules])
+      .filter((r) => r instanceof CSSFontFaceRule)
+      .map(async (r) => {
+        const at = /url\("?([^")]+)"?\)/.exec(r.cssText)[1],
+          data = await (await fetch(new URL(at, r.parentStyleSheet.href ?? location.href))).blob(),
+          url = await new Promise((ok) => Object.assign(new FileReader(), { onload: (e) => ok(e.target.result) }).readAsDataURL(data));
+        return r.cssText.replace(/url\([^)]*\)/, () => `url(${url})`);
+      }),
+  )
+    .then((l) => l.join(''))
+    .catch(() => ''));
+
 function copyStyled(el) {
   const cs = getComputedStyle(el);
   if (cs.display === 'none') return null;
@@ -51,7 +68,7 @@ export function takePicture(worldCanvas) {
   const c = out.getContext('2d');
   c.imageSmoothingEnabled = false;
   c.drawImage(worldCanvas, 0, 0, W, H);
-  let url = null;
+  let text = null;
   try {
     const root = document.createElement('div');
     root.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
@@ -60,15 +77,15 @@ export function takePicture(worldCanvas) {
       const q = copyStyled(el);
       if (q) root.appendChild(q);
     }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(root)}</foreignObject></svg>`;
-    url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    text = new XMLSerializer().serializeToString(root);
   } catch {
     /* the world alone is still a picture */
   }
   const done = (async () => {
-    if (!url) return { hud: false };
+    if (!text) return { hud: false };
     try {
-      const im = await load(url),
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><style>${await typefaces()}</style><foreignObject width="100%" height="100%">${text}</foreignObject></svg>`,
+        im = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)),
         test = document.createElement('canvas');
       test.width = test.height = 1;
       const t = test.getContext('2d');

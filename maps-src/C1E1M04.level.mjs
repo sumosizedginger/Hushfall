@@ -273,7 +273,11 @@ const MAP = {
   targets: [{ id: 'bell', at: [62, 20], y: 16.6, r: 2.9 }],
   tide: { levels: [[0, 3.4], [11, 0.3]], rect: [24, 12, 72, 28], keep: [{ rect: [36, 18, 40, 22], y: 2.8 }], plug: { hook: [117, 6.9, 53.4], switch: 'plug' } }, // prettier-ignore
   // two hundred candles on an iron hoop, on one rope
-  bones: [{ id: 'wheel', at: [21.4, 13.2, 41], long: 1.6, look: 'wheel' }],
+  // and four frames of candles hung to dry (works_chandlery.js draws them from here)
+  bones: [
+    { id: 'wheel', at: [21.4, 13.2, 41], long: 1.6, look: 'wheel' },
+    ...[[14, 33], [22, 33.4], [12, 49.4], [25, 49]].map(([x, z], i) => ({ id: 'rack' + i, at: [x, i % 2 ? 12.4 : 12.1, z], long: 3.9, look: 'rack' })), // prettier-ignore
+  ],
   windows: [
     // the walk looks down on the cellar; the office looks out on it, level
     ...[45, 48].map((x) => ({ at: [x, 11], n: [0, 1], w: 1.5, y: [6.5, 8.4], bare: true })),

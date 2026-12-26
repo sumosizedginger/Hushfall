@@ -1,6 +1,13 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, late afternoon: **THE OWNER'S SECOND PLAY OF LEVELS 1 TO 5: 19 OF 21 SECRETS, FIVE NOTES, ALL FIXED (PT-125).** LOCAL ONLY ("No push"). EXACT NEXT TASK: their verdict on the HUD, the rings on the map and the two they missed (level 2's steel door, level 5's ledge). What they said and what it was: top of `PLAYTEST_NOTES.md`. Held by `tests/finds.test.js`.
+  - NEW RULE FOR EVERY LEVEL: a level that is quiet (nobody left, no pod shut) rings what was missed on the map (`src/game/finds.js`).
+  - NEW TRIGGER: `fell:cargo:<n>`, a crane's load lies on the ground.
+  - LESSON: a tease that can be used up from far away is gone when the player gets there. Ask of every one: what is left to see if it was shot from across the map?
+  - LESSON: look at pictures with THEIR settings (1920x1080, larger text). `document.body.classList.add('ui-larger')` in a step's `js` of shoot-spots.
+  - PLANNED, NOT BUILT, at their word: `design/ACHIEVEMENTS.md`.
+  - THE BEFORE-AND-AFTER PACK for the owner's marketing agents: `D:\Doom\media\marketing` (copies, on disk only, git-ignored; its READ ME FIRST.txt says what is what). LESSON: pictures called "new" were of the first try of 13 bodies; seven had been rebuilt the same afternoon. Date a picture against the last commit of what it shows before calling it "now".
 - 2026-12-26, afternoon: **THE HUD BELONGS TO PORT MARROW (PT-124).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays level 5 on Easy (its five secrets) with the new HUD on.
   - ASKED: "Do these parts of the UI look professional? And like they fit in our game?" They did not: dark boxes with a bright bar down the left, stock letters, everything as loud as the health. Then: "Yes, build it". The rules: `ART_BIBLE.md` "The HUD". Held by `tests/hud-look.test.js` and `tests/hud-layout.test.js`.
   - Looked at in the real game at 1600x900 and 844x390: bright, dark, just after a change of guns, nearly dead, a secret found, the wheel, a boss bar. Phone size found two faults the big window hid: five guns pushed the ammunition out of its corner, and the stamp lay over the tape.

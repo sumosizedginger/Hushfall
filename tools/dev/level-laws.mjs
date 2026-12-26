@@ -195,7 +195,8 @@ const middle = (map) => {
 };
 /** all that can be brought down on somebody: [{ what, x, z, off: (body) -> metres it misses them by at its nearest }] */
 const answers = (map) => [
-  ...hungOf(map).filter((h) => HEAVY.includes(h.kind)).map((h) => ({ what: h.key, x: h.x, z: h.z, off: (b) => reach(map, h, b) })), // prettier-ignore
+  // (a rack of candles is mostly wax: scenery one can drop, like a ceiling lamp, falls.js)
+  ...hungOf(map).filter((h) => HEAVY.includes(h.kind) && h.look !== 'rack').map((h) => ({ what: h.key, x: h.x, z: h.z, off: (b) => reach(map, h, b) })), // prettier-ignore
   ...rowsOf(map).map((r) => ({ what: 'row:' + r.id, x: map.props[r.props[0]].x, z: map.props[r.props[0]].z, off: (b) => rowReach(r, b) })),
   ...machine(map),
   ...(map.edges ? map.props.filter((p) => p.kind === 'pod' && p.out).map((p) => ({ what: 'edge', x: p.x, z: p.z, off: (b) => toEdge(map, b) })) : []), // (not on their heads: under their feet)

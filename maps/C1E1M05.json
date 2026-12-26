@@ -437,6 +437,20 @@
    ]
   },
   {
+   "id": "ledge",
+   "when": [
+    "fell:cargo:5",
+    "enter"
+   ],
+   "at": [37.5, 30],
+   "radius": 3,
+   "do": [
+    {
+     "message": "ledge"
+    }
+   ]
+  },
+  {
    "id": "lamp-1",
    "when": "lamps:1",
    "do": [
@@ -1909,6 +1923,13 @@
    "radius": 1.4,
    "speaker": "INES",
    "text": "The old oil store, walled up after the second fire. They kept the good oil in here."
+  },
+  {
+   "id": "ledge",
+   "at": [2, 2],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "The crate off that hoist is on a ledge, right under the edge of this stair, and it's burst. I can drop to that."
   },
   {
    "id": "locker",

@@ -640,13 +640,13 @@ const MAP = {
   forms: {
     secret: 'seven-forms',
     of: [
-      { id: 'notice', room: 'VESTIBULE', at: [44, 1.55, 84.75], n: [-1, 0] },
-      { id: 'bond', room: 'BOND STORE', at: [15.36, 1.92, 65], n: [1, 0], on: 'desk' },
-      { id: 'heavy', room: 'LONG ROOM', at: [69.2, 1, 78.5], n: [0, -1], on: 'stand' },
-      { id: 'gallery', room: 'GALLERY', at: [62.4, 4.55, 60], n: [0, 1] },
-      { id: 'stacks', room: 'READING ROOM', at: [66, 4.55, 40.4], n: [-1, 0] },
-      { id: 'ironkey', room: 'THE KEY', at: [48, 4.55, 43.2], n: [1, 0] },
-      { id: 'arrival', room: 'COLLECTORS', at: [76, 4.55, 54.5], n: [1, 0] },
+      { id: 'notice', room: 'VESTIBULE', where: 'downstairs, on the vestibule wall by the front door', at: [44, 1.55, 84.75], n: [-1, 0] },
+      { id: 'bond', room: 'BOND STORE', where: 'downstairs, on the desk in the bond store', at: [15.36, 1.92, 65], n: [1, 0], on: 'desk' },
+      { id: 'heavy', room: 'LONG ROOM', where: 'downstairs, on a stand in the long room', at: [69.2, 1, 78.5], n: [0, -1], on: 'stand' },
+      { id: 'gallery', room: 'GALLERY', where: 'upstairs, on the gallery wall', at: [62.4, 4.55, 60], n: [0, 1] },
+      { id: 'stacks', room: 'READING ROOM', where: 'upstairs, on the wall of the reading room', at: [66, 4.55, 40.4], n: [-1, 0] },
+      { id: 'ironkey', room: 'THE KEY', where: 'upstairs, at the far end of the stacks, west side', at: [48, 4.55, 43.2], n: [1, 0] },
+      { id: 'arrival', room: 'COLLECTORS', where: "upstairs, on the west wall of the Collectors' office", at: [76, 4.55, 54.5], n: [1, 0] },
     ],
   },
   secrets: [

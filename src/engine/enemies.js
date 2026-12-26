@@ -11,7 +11,7 @@ import { ram, ramLane, takeAim } from './heavy.js';
 import { snipeStep, sportStep } from './marksman.js';
 import { healStep } from './mender.js';
 import { distanceField, navWaypoint } from './nav.js';
-import { breakPane } from './glass.js';
+import { breakPane, glassBetween } from './glass.js';
 import { atGlass, inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
@@ -1217,7 +1217,7 @@ function updateEnemy(w, e, diff, dt) {
       def,
       diff,
       dt,
-      sees,
+      sees: sees && !glassBetween(w, e.x, e.z), // (whole glass is too bright to see through, for him as for her: break it, and it works both ways)
       dist,
       emit,
       hurt: (d) => hurtPlayer(w, d, e),

@@ -465,20 +465,18 @@ function drowned(still, k, map, tex) {
 
 /** a man sold light: racks of dips under the roof, a counter with its scales, the wheel; on the loft the hoist's drum, on the desk one green lamp */
 function stock(still, k, tex, map) {
-  // under the shop's roof (over every head): four frames of candles, hung to dry
-  for (const [i, [x, z]] of [
-    [14, 33],
-    [22, 33.4],
-    [12, 49.4],
-    [25, 49],
-  ].entries()) {
-    const y = 12.1 + 0.3 * (i % 2),
-      up = (px) => (px > 8 && px < 24 && z > 30 && z < 42 ? 16.6 : 14); // (the lantern bay lifts the roof over the middle of the room)
+  // under the shop's roof (over every head): four frames of candles, hung to dry. Each is one thing on its ropes, and comes down when it is shot (falls.js)
+  for (const [i, { id, at }] of map.bones.filter((q) => q.look === 'rack').entries()) {
+    const [x, y, z] = at,
+      up = (px) => (px > 8 && px < 24 && z > 30 && z < 42 ? 16.6 : 14), // (the lantern bay lifts the roof over the middle of the room)
+      r = new Kit({ crate_wood_a: tex.crate });
+    r.breaks = { kind: id };
     for (const s of [-1, 1]) {
-      k.bar('wood', [x + s * 1.9, y, z - 0.8], [x + s * 1.9, y, z + 0.8], 0.07, wood(0.6));
-      for (const q of [-0.7, 0.7]) k.bar('plain', [x + s * 1.9, y, z + q], [x + s * 1.9, up(x + s * 1.9), z + q], 0.025, 0x8a7448);
+      r.bar('wood', [x + s * 1.9, y, z - 0.8], [x + s * 1.9, y, z + 0.8], 0.07, wood(0.6));
+      for (const q of [-0.7, 0.7]) r.bar('plain', [x + s * 1.9, y, z + q], [x + s * 1.9, up(x + s * 1.9), z + q], 0.025, 0x8a7448);
     }
-    for (let j = 0; j < 5; j++) dips(k, [x, y + 0.03, z - 0.64 + j * 0.32], 3.9, 13, 0.62, i * 31 + j * 7);
+    for (let j = 0; j < 5; j++) dips(r, [x, y + 0.03, z - 0.64 + j * 0.32], 3.9, 13, 0.62, i * 31 + j * 7);
+    still.add(r.group());
   }
   // the big ones, for ships and churches. Somebody has stood them on the floor on both sides of the boards behind the counter, and lit them: that is where the cupboard is
   for (const [x, h] of [
