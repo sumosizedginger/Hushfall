@@ -197,7 +197,7 @@ man('gaunt', 41, 23, { job: 'scrub' });
 man('tollbearer', 38, 26, { job: 'haul' });
 prop('barrel', 38, 18, { volatile: true });
 prop('barrel', 43, 31, { volatile: true });
-prop('barrel', 17.2, 44.2, { volatile: true }); // fish oil, between two nests of the smokehouse
+prop('barrel', 18.3, 43.3, { volatile: true }); // fish oil, between two nests of the smokehouse
 // SMOKED: racks from floor to roof make one long bend of it; three nests of Gaunts, and they mind your eyes
 for (const [x, z0, z1] of [[21, 39, 44], [18, 38, 42], [15, 40, 44]]) for (let z = z0; z <= z1; z++) prop('rack', x, z, { yaw: Math.PI / 2 }); // prettier-ignore
 for (const [x, z, n] of [[20, 41, 2], [17, 41, 2], [14, 40, 1]]) pod('gaunt', x, z, n); // prettier-ignore

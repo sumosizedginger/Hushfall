@@ -113,7 +113,6 @@ high(1, one(73, 22));
 L.ceiling(one(73, 22), 4);
 
 // ================================================================ things
-L.put(4, 20, '@');
 // the shop: two at the vat with their backs to you, the wheel over them, and everything he sold
 prop('tallow', 9, 18);
 prop('tallow', 9, 22);
@@ -216,7 +215,7 @@ for (const [k, x, z, n] of [
   ['tollbearer', 43, 22, 2],
   ['gaunt', 46, 23, 2],
 ])
-  pod(k, x, z, n ?? 1, { waits: 'iron' });
+  pod(k, x, z, n ?? 1, { waits: 'iron', guards: true }); // (and these as you cross the cellar, not all at once in the doorway)
 // and at the bottom of the cistern, where the last of the water lies: these guard the gate, and open when you bring the key down to it. From the steps the lamp has them all
 for (const [k, x, z, n] of [
   ['gaunt', 61, 23, 2],
@@ -236,6 +235,7 @@ for (const [k, x, z, n] of [
 prop('crate', 70, 22, { supply: true });
 pick('health_large', 58, 20);
 // the cupboard
+pick('ammo_flare', 7.2, 15.4); // before its doors: what brings you over, and what opens them
 prop('crate', 6.35, 10.1, { supply: true });
 prop('lamp', 6, 14, { tint: 'warm', wire: 1.7 }); // over its doors: it burns, and so does what it falls on
 pick('armor_vest', 7, 11);
@@ -331,7 +331,8 @@ const MAP = {
   ], // prettier-ignore
   quality: { enemies: [14, 40], botSeconds: [90, 520], mechanics: ['switches', 'heights', 'triggers'], skins: 5 },
 };
-MAP.entities = [...(MAP.entities ?? []), ...X];
+// (you start turned a little to the left of the way on: the first thing one sees is the whole room, its cupboard with it)
+MAP.entities = [{ type: 'player', at: [4, 20], facing: -1.02 }, ...(MAP.entities ?? []), ...X];
 MAP.decals = [
   { kind: 'damp', at: [22, 20], size: 1.6 },
   { kind: 'scrape', at: [36, 9], size: 1.2 },

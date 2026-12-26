@@ -1353,7 +1353,8 @@ export class Bot {
     else if (op.op === 'switch') {
       const sw = w.map.switches.find((s) => s.id === op.id);
       if (!sw) this.failed = 'no switch ' + op.id;
-      else if (w.switchState[op.id]?.used) done = true;
+      else if (op.moves ? w.sectors.find((q) => q.id === op.moves)?.target === w.map.sectors.find((q) => q.id === op.moves)[op.to] : w.switchState[op.id]?.used)
+        done = true; // (`moves`, `to`: a lever pulled before, pulled again)
       else done = this.follow([Math.floor(sw.at[0]), Math.floor(sw.at[1])], 0.6, 1.3) && (this.aimAt(sw.px, sw.pz), this.pressUse(), false);
     } else if (op.op === 'mirror') {
       // stand beside a mirror and turn it until it faces `rot`

@@ -6,6 +6,10 @@ The owner plays as we go. Everything in `validation/` and `review/gate-*` was pr
 
 Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) · status (OPEN / DIAGNOSED / FIXED-IN-CODE (awaiting the owner) / CLOSED (the owner confirmed)).
 
+## Levels 3 to 5, the night of 2026-12-26 (nothing of it is played)
+
+"if you wanna work on levels 3-5 while I sleep tonight, include secrets on those levels." BUILT, PT-122, FIXED-IN-CODE (awaiting the owner). To watch on Easy: do they find the half-shut shop, the hole the fish come from, the wax cupboard, the pouring hatch, the lamp door, the crate over the edge, the man behind the curtain; do they press the sealed doors, and does the answer help.
+
 ## The secrets need a true tease (the owner, 2026-12-25)
 
 On the first drawing of the new secrets: "Lol, modern players need a true tease Claude, I would never get that". Read as: a bare peg, a string of bubbles or half a second beside a moving cage is not a tease.

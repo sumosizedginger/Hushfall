@@ -114,3 +114,10 @@ The same evening, after AGY's second look: a fence of blue planks stood across t
 The word GUTTED stood half behind the corner of a house and reads clear now; the locksmith's hanging sign is a candle-maker's (a key on a sign looked like a key to fetch); and somebody hangs under the smokehouse net from the start.
 Robot that dodges, 40 runs each: **62 / 85 / 119** (Easy / Normal / Hard), nobody lost.
 **Weakest part now:** the smokehouse still has no question of its own but the dark.
+
+## Version 5, 2026-12-26: two new secrets, and the smokehouse gets its question (not played)
+- **The smokehouse asks something now:** sides of fish ride through it on a rail and stop bullets, yours and theirs. Walk with one and you are covered; stand still and you are not. It uses the rail the market already had.
+- **Four secrets** (two before): the half-shut shop and the hole the fish come out of (`SECRETS_1_TO_5.md`).
+- **The iron key stands on the auctioneer's box**, in sight from the hall door, and you fight your way back down from it. It used to lie on a block at the edge, and AGY gave the ending 6 of 10 for it.
+- AGY scored the level 8 of 10. Its claim that a rope ends in the air was wrong; a test had already drawn that line.
+**Weakest part now:** the brass-key lane. It is where a robot that never dodges dies on Normal, about one run in four, as before this version.

@@ -1,6 +1,14 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, night: **LEVELS 3, 4 AND 5 HAVE THEIR SECRETS AND THEIR WEAK SPOTS MENDED (PT-122).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays levels 1 to 5 on Easy and looks for secrets. Level 6 is still a no-go.
+  - ASKED: "if you wanna work on levels 3-5 while I sleep tonight, include secrets on those levels", then "Yes, start tonight". No level was redrawn: level 3 has 4 secrets (2 before), level 4 has 3 (2), level 5 has 5 (2). What changed besides: the last chapter of each level's design document.
+  - A SEALED DOOR ANSWERS (`says`). Shown pictures only, AGY pressed E at nearly everything before it shot at anything: a door that says nothing teaches "this is a wall".
+  - AGY attacked the finished levels: 8, 8 and 7 of 10. About half of what it called faults was not there (a rope, a missing window, a trap, a two-metre step, the way out at the wrong end of the town). True and mended: the ending of level 3, a barrel among the fish, all of level 4's last pods opening at once, the cupboard nobody would see.
+  - LESSON: name every file in the task for AGY. It cannot list a folder, says so at the end if asked, and otherwise judges from half the material. And check a claim about heights in the game, not in the letters of the map file.
+  - THE ROBOT COULD PULL A LEVER ONLY ONCE. It sat in the cage of level 5 as if the cage were broken (`moves` on a switch op, `bot.js`). The game was right.
+  - `design/director-floor.json`: level 1's symmetry went from 0.6 to 0.63 BY HAND, because its two new secret rooms moved the number. The rule was loosened for the level, not the level fitted to the rule; say so if it is ever read as proof.
+  - WEAKEST NOW: level 3, the brass-key lane on Normal · level 4, the pouring hatch pays after the last fight · level 5, all five secrets on Hard.
 - 2026-12-25, night: **THE SECRETS OF LEVELS 1 AND 2 ARE BUILT (PT-121).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays levels 1 and 2 on Easy and looks for them; then the secrets of levels 3 to 5 (their yes is there).
   - ASKED: "yes, build the secrets, start with levels 1 and 2 get them where your ego is satisfied". Level 1 has 4 now (2 before), level 2 has 5 (2 before). What each is, and what differs from the drawing: `design/SECRETS_1_TO_5.md`.
   - THREE SMALL RULES: a wall can be picky (`by`: only a falling load, or only the rum, brings it down: `cracks.js`) · a place can count as a secret (four rules: off the road, you chose something odd, something real is there, you landed on it; nothing uses it yet) · the results page says what you missed, in one line for each.

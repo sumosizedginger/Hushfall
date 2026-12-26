@@ -104,3 +104,9 @@ Robot that dodges, 40 runs each: **58 / 71 / 125**, one of 120 lost (on Hard).
 - **One more man in the upper street**, counting what came down it.
 Robot that dodges, 40 runs each: **50 / 64 / 97**, nobody lost. Normal is a little soft here (1.3 times Easy): the owner's play decides.
 **Weakest part now:** the churchyard takes a lot out of whoever stands still: a robot that does not dodge dies there or just after it one time in four on Easy. Whether that is the robot or the yard, only a play can say.
+
+### Version 8, 2026-12-26: five secrets, and lamps worth lighting (not played)
+- **Five secrets** (two before): the door that waits for its lamp, the crate over the edge, the man behind the curtain who waits for all nine.
+- **Lamps:** looked at in the real game, before and after. A lit one turns a black wall into warm brick and shows the stair or the door beside it. Nothing had to change; what was missing was a door that tells you a flare lights them.
+- AGY scored it 7 of 10. It read the height letters wrong ("a two-metre step into the lamp room": there is none, robots walk in) and thought the ledge a dead end. It asked for a second flying pod home from the beacon; not built: it took the way out for the far end of the town, and the keeper's door [49,59] stands beside the beacon.
+**Weakest part now:** all five secrets on Hard. A robot that wants them all dies or sticks in most runs; on Easy and Normal it gets all five every time.

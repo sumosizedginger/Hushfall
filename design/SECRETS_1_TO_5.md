@@ -1,6 +1,6 @@
 # Secrets, levels 1 to 5
 
-**LEVELS 1 AND 2 ARE BUILT (2026-12-25), LEVELS 3 TO 5 ARE A DRAWING WITH THE OWNER'S YES** ("yes, build the secrets, start with levels 1 and 2 get them where your ego is satisfied"). 10 secrets before, 21 after; 15 stand now. Places are cells of the map; each was checked: a way on one side, free ground on the other.
+**ALL FIVE LEVELS ARE BUILT (levels 1 and 2 on 2026-12-25, levels 3 to 5 the night after), NONE OF THE NEW ONES IS PLAYED** ("yes, build the secrets, start with levels 1 and 2 get them where your ego is satisfied"; "Yes, start tonight"). 10 secrets before, 21 now. Places are cells of the map; each was checked: a way on one side, free ground on the other.
 
 **Show the prize, hide the way in** (the owner, 2026-12-25: "modern players need a true tease"). Everybody sees that there is something, from the way they walk anyway; how to get in is the puzzle. Nothing needs timing. It opens with something the player already knows, and holds what was shown. Every level has an easy one and a nasty one, and no two new ones of a level open alike.
 
@@ -79,6 +79,13 @@ You played this whole hill without lighting a lamp. So the first new secret show
 | 4 | **The crate over the edge** (easy, there, now counted) | [36,30] | On the last stair a small hoist holds a crate out over the drop, with a lantern on its arm. | Shoot it down, as you do with everything that hangs. It breaks open on a ledge you did not know was there. Step down after it. *(new rule 2)* | What fell out, the medkit that already lies there, and a drop into the ravine. The cage brings you back up. | You never knew about this ledge: its crate and its medkit were untouched when you finished. The hoist stands against the sky, in sight for 16 seconds and on screen for 2. | Something was hanging over the edge. |
 | 5 | **The man behind the curtain** (nasty, new) | [46,56] | A lit window with a man’s shadow walking up and down behind the curtain. On the door are nine chalk strokes. Every street lamp you light crosses one out. | Light all nine. With the ninth, the bolt is drawn from the inside. | Nobody. The kettle is warm and the back window stands open. | On screen for 4.1 seconds, 5 metres from where you walk. The lit room beside the cage is gone: you rode that cage, and it would have been on your screen for a fifth of a second. | Somebody was waiting for the last lamp. |
 
+**BUILT, levels 3 to 5, and what the blind test changed (2026-12-26).** AGY saw pictures only and was asked what it would try:
+- **People press first and shoot later.** At the wax cupboard 95% would press E, at the chalk door 85%. So a sealed door ANSWERS now (`says` on a secret): "Sealed with wax, a finger thick. By the candles it is soft." It names the obstacle, never the way in.
+- **The pouring hatch** did not read as water: it is threads that thin out now, seen from the gate.
+- **The lamp door's board** is bigger and its letters glow by themselves; the nine strokes are thicker, each with a small lamp beside it.
+- **The hanging crate** was understood (85% look down, 75% shoot it). From the ledge back up to the last stair is 24 seconds: the cage has a lever at the bottom, four steps from where you land.
+- **On the robot's screen, main route:** half shop 4.2 s, fish hole 0.6 s, pouring hatch 4.0 s, lamp door 3.6 s, chalk door 4.9 s. The wax cupboard is 0.0 s for the robot, which turns away at once: so the level STARTS looking at it, with flares lying in front of it.
+
 ## Three small additions (BUILT with levels 1 and 2)
 1. **Picky walls.** A sealed wall can name the one thing that opens it: a falling load, rolling casks or fire. Anything else only makes it knock, so you know something is behind it.
 2. **A place can be a secret,** by four rules: off the road; you chose to do something odd; something worth having lies there; and you landed on it (flying over it is nothing). Only two use it: the crate over the edge on level 5, and the hole the fish come from on level 3, which has to earn it with somebody in there who shoots.
@@ -95,7 +102,7 @@ You played this whole hill without lighting a lamp. So the first new secret show
 - **Seven forms.** It could still feel like an errand. If it does, the door will take five.
 
 ## For whoever builds it
-- Where it lives: `src/engine/cracks.js` (what breaks which wall; what a secret needs), `huts.js` (a hut whose roof a load goes through), `forms.js` (papers and the door that counts them); drawn by `src/render/quayhut.js`, `deadletters.js`, `formdoor.js`; tests `cracks`, `hut-look`, `customs-secrets`.
+- Where it lives: `src/engine/cracks.js` (what breaks which wall; what a secret needs), `huts.js` (a hut whose roof a load goes through), `forms.js` (papers and the door that counts them); drawn by `src/render/quayhut.js`, `deadletters.js`, `formdoor.js`; tests `cracks`, `hut-look`, `customs-secrets`. Levels 3 to 5: `src/engine/shops.js` (the half-shut shop), `src/render/marketrooms.js`, `cellarrooms.js`, `hillrooms.js`; tests `market-rooms`, `cellar-rooms`, `hill-rooms`, `door-says`.
 - Works today: a panel a switch or a trigger opens (`open: 'switch'`), `lamps:9`, `msg:<id>` for each document, a panel to press, a hook you shoot that works a switch (`plug.js`: the half-shut shop). Rule 1 = a `by` on a secret, read where `openCrack` is called (`weapons.js`) and by `falls.js` and `topple.js`; rule 2 = a secret without `panel` (`mapformat.js`, `place.js`). New and small: a trigger for ONE lamp (today `lamps:N` counts); one of the nine moves to the door in Rope Street, so nine stay nine.
 - Pay: `salvageFor` gives 2 for each secret today; it becomes 4 for the level, shared out by how many were found. `RANK` itself does not change (a quarter of the rank is the share of secrets found).
 - Level 1: the hut has its own hoist and load, the two crane loads stay as they are. The ferry passes at z 59.5 m: check `castoff` before the hut is drawn. Level 5: the crate on the hoist lands on the ledge [36,30], 5.5 m down, where a crate stands today.
