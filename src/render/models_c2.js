@@ -1,6 +1,8 @@
 // Set dressing of Campaign 2: what makes Anselm-Nine read as another world even with the gun down. Static, merged into the level mesh like every
 // other prop (levelmesh.js); plain primitives in plain materials, as models_e3d.js.
 import * as THREE from 'three';
+import { gunKit } from './gunkit.js';
+import { bar, post, tint, FORGED } from './forge.js';
 
 const lam = (o) => new THREE.MeshLambertMaterial(o),
   bas = (o) => new THREE.MeshBasicMaterial(o);
@@ -133,28 +135,142 @@ export function makeRib() {
  * the hand lantern: a brass cage round a glowing core, a ring handle, seen small at the lower left of the weapon view; `glow` is the core's material
  * so the view can dim it with the oil
  */
-export function makeHandLantern() {
-  const g = new THREE.Group(),
-    brass = lam({ color: 0xb08a3c, emissive: 0x1c1408 }),
-    core = new THREE.MeshBasicMaterial({ color: 0xffdca0 });
-  g.add(cyl(0.07, 0.085, 0.03, 8, brass, 0, -0.1, 0), cyl(0.045, 0.075, 0.05, 8, brass, 0, 0.115, 0));
-  const top = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.07, 8), brass);
-  top.position.y = 0.17;
-  g.add(top);
+export function makeHandLantern(tex, gunTex) {
+  const K = gunKit(tex, gunTex),
+    g = new THREE.Group(),
+    core = new THREE.MeshBasicMaterial({ color: 0xffdca0 }),
+    glass = new THREE.MeshBasicMaterial({ color: 0xffc878, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
+  // the tank with its filler, the burner, the chimney cap with its vents
+  g.add(
+    post(K, 10, [
+      [0.02, -0.118],
+      [0.08, -0.118],
+      [0.086, -0.112],
+      [0.086, -0.082],
+      [0.078, -0.072],
+      [0.04, -0.062],
+      [0.03, -0.05],
+      [0.03, -0.04],
+      [0.012, -0.036],
+    ]),
+    post(K, 10, [
+      [0.052, 0.088],
+      [0.066, 0.09],
+      [0.068, 0.1],
+      [0.05, 0.112],
+      [0.044, 0.114],
+      [0.044, 0.136],
+      [0.074, 0.142],
+      [0.076, 0.148],
+      [0.05, 0.176],
+      [0.022, 0.192],
+      [0.004, 0.196],
+    ]),
+  );
+  const fill = post(K, 2, [
+    [0.013, 0],
+    [0.013, 0.016],
+    [0.004, 0.02],
+  ]);
+  fill.position.set(0.03, -0.075, 0.052);
+  g.add(fill);
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2,
-      bar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.2, 0.012), brass);
-    bar.position.set(Math.sin(a) * 0.065, 0.005, Math.cos(a) * 0.065);
-    g.add(bar);
-  }
-  const flame = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 1), core);
-  flame.position.y = 0.01;
+    const a = (i / 6) * Math.PI * 2 + 0.26,
+      [x, z] = [Math.sin(a), Math.cos(a)];
+    g.add(
+      bar(
+        K,
+        10,
+        [
+          [x * 0.076, -0.08, z * 0.076],
+          [x * 0.08, 0.0, z * 0.08],
+          [x * 0.064, 0.095, z * 0.064],
+        ],
+        [0.0045, 0.0045],
+        { n: 12, sides: 7 },
+      ),
+    );
+  } // the cage
+  const chimney = new THREE.Mesh(
+    new THREE.LatheGeometry(
+      [
+        [0.034, -0.052],
+        [0.058, -0.02],
+        [0.06, 0.01],
+        [0.044, 0.06],
+        [0.042, 0.09],
+      ].map(([r, y]) => new THREE.Vector2(r, y)),
+      20,
+    ),
+    glass,
+  );
+  chimney.renderOrder = 4;
+  g.add(chimney);
+  const flame = new THREE.Mesh(
+    new THREE.LatheGeometry(
+      [
+        [0.001, -0.036],
+        [0.017, -0.024],
+        [0.021, -0.008],
+        [0.013, 0.02],
+        [0.001, 0.05],
+      ].map(([r, y]) => new THREE.Vector2(r, y)),
+      14,
+    ),
+    core,
+  );
   g.add(flame);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.007, 4, 10, Math.PI), brass);
-  ring.position.y = 0.2;
-  g.add(ring);
+  g.add(
+    bar(
+      K,
+      8,
+      [
+        [-0.052, 0.13, 0],
+        [-0.056, 0.17, 0],
+        [-0.034, 0.215, 0],
+        [0, 0.232, 0],
+        [0.034, 0.215, 0],
+        [0.056, 0.17, 0],
+        [0.052, 0.13, 0],
+      ],
+      [0.0055, 0.0055],
+      { n: 30, sides: 8 },
+    ),
+  ); // the bail
   g.userData.core = core;
   g.userData.flame = flame;
+  return g;
+}
+
+/**
+ * what the lantern hangs from: both her hands are on the gun, so it rides on an iron crook strapped to her shoulder. In the lantern's own space (the bail's top is y .232);
+ * it stands still while the lantern swings
+ */
+export function makeLanternCrook(tex, gunTex) {
+  const K = gunKit(tex, gunTex),
+    g = new THREE.Group();
+  g.add(
+    tint(
+      bar(
+        K,
+        8,
+        [
+          [-0.62, -0.75, 0.5],
+          [-0.44, -0.2, 0.26],
+          [-0.3, 0.2, 0.1],
+          [-0.17, 0.35, 0.03],
+          [-0.05, 0.345, 0],
+          [0.004, 0.27, 0],
+          [0.0, 0.226, 0],
+          [-0.03, 0.222, 0],
+          [-0.044, 0.25, 0],
+        ],
+        [0.021, 0.018, 0.013, 0.008],
+        { n: 70, sides: 10 },
+      ),
+      FORGED,
+    ),
+  );
   return g;
 }
 

@@ -9,31 +9,32 @@ import { makeFists } from '../src/render/models_melee.js';
 import { HIP_SCALE } from '../src/render/weapon-pose.js';
 import { reloadPose, restPose } from '../src/render/reload-anim.js';
 
-const SLEEVE_VERTS = 25 * 15; // arm(): (RINGS + 1) x (SIDES + 1)
 const sleeves = (root) => {
   const out = [];
-  root.traverse((o) => o.isMesh && o.geometry.attributes.position.count === SLEEVE_VERTS && out.push(o));
+  root.traverse((o) => o.isMesh && o.userData.sleeve && out.push(o));
   return out;
 };
+/** the middle of a sleeve's ring: i = 0 at the shoulder, 1 at the wrist */
 const ring = (mesh, i) => {
   mesh.updateMatrixWorld(true);
   const p = mesh.geometry.attributes.position,
+    { rings, sides } = mesh.geometry.userData,
     c = new THREE.Vector3();
-  for (let k = 0; k < 14; k++) c.add(new THREE.Vector3(p.getX(i * 15 + k), p.getY(i * 15 + k), p.getZ(i * 15 + k)).applyMatrix4(mesh.matrixWorld));
-  return c.divideScalar(14); // (vertex 14 repeats vertex 0 at the seam)
+  for (let k = 0; k < sides - 1; k++) c.add(new THREE.Vector3().fromBufferAttribute(p, i * (rings - 1) * sides + k).applyMatrix4(mesh.matrixWorld));
+  return c.divideScalar(sides - 1); // (the last one repeats the first at the seam)
 };
 
 test('a reload takes the front hand away and bends the elbow; the shoulder stays put, the grip arm too, and afterwards all is as it was', () => {
   const rig = makeScattergun(null);
   const arms = sleeves(rig.group);
   assert.equal(arms.length, 2);
-  const before = arms.map((m) => [ring(m, 0), ring(m, 24)]);
+  const before = arms.map((m) => [ring(m, 0), ring(m, 1)]);
   // (in the eye's space: the gun turns in her hands, she does not)
   const p = reloadPose(rig, { gun: 'scattergun', seg: 'dry', t: 0.5, dry: true, v: 0, i: 0, n: 2, k: 1 });
   rig.group.position.set(...p.pos).divideScalar(HIP_SCALE);
   rig.group.rotation.set(...p.rot);
   rig.group.updateMatrixWorld(true);
-  const after = arms.map((m) => [ring(m, 0), ring(m, 24)]);
+  const after = arms.map((m) => [ring(m, 0), ring(m, 1)]);
   const moved = arms.map((_, i) => after[i][1].distanceTo(before[i][1]));
   const front = moved[0] > moved[1] ? 0 : 1;
   assert.ok(after[front][0].distanceTo(before[front][0]) < 0.02, 'the front shoulder stays on Ines');
@@ -42,19 +43,23 @@ test('a reload takes the front hand away and bends the elbow; the shoulder stays
   rig.group.position.set(0, 0, 0);
   rig.group.rotation.set(0, 0, 0);
   rig.group.updateMatrixWorld(true);
-  arms.forEach((m, i) => assert.ok(ring(m, 24).distanceTo(before[i][1]) < 1e-4, 'and it comes back to where it was'));
+  arms.forEach((m, i) => assert.ok(ring(m, 1).distanceTo(before[i][1]) < 1e-4, 'and it comes back to where it was'));
 });
 
-test('the bare fists are closed: every finger points down from its knuckle, none forward and up', () => {
+test('the bare fists are closed: every finger points down from its knuckle, none forward and up, and its tip is back at the palm', () => {
   const rig = makeFists(null);
   rig.anim({ t: 0 });
-  for (const arm of [rig.parts.R, rig.parts.L]) {
-    const hand = arm.children.find((c) => c.isGroup);
-    const fingers = hand.children.filter((c) => c.isGroup && c.children.some((m) => m.isGroup)); // the two-joint fingers
+  const hands = [];
+  rig.group.traverse((o) => o.isMesh && o.geometry.userData.hand && hands.push(o));
+  assert.equal(hands.length, 2);
+  for (const hand of hands) {
+    const { fingers, wrist } = hand.geometry.userData;
     assert.equal(fingers.length, 4, 'four curled fingers');
     for (const f of fingers) {
-      const dir = new THREE.Vector3(0, 0, -1).applyEuler(f.rotation); // the first joint's direction in the hand's own space
-      assert.ok(dir.y < -0.9, `a finger curls down (${dir.y.toFixed(2)})`);
+      const [knuckle, joint, , tip] = f.map((p) => new THREE.Vector3(...p)),
+        dir = joint.clone().sub(knuckle).normalize(); // the first joint's direction in the hand's own space
+      assert.ok(dir.y < -0.7, `a finger curls down (${dir.y.toFixed(2)})`);
+      assert.ok(tip.z > knuckle.z - 0.02 && tip.distanceTo(new THREE.Vector3(...wrist)) < 0.11, 'and comes back to the palm');
     }
   }
 });

@@ -33,6 +33,8 @@ import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: witho
 import { MELEE_MAKERS } from '../../src/render/models_melee.js';
 import { reloadPose } from '../../src/render/reload-anim.js';
 import { CLIPS } from '../../src/engine/clips.js';
+import { makeHandLantern, makeLanternCrook } from '../../src/render/models_c2.js';
+import { POSES, handMesh, bodyPaint } from '../../src/render/handshop.js';
 
 const args = process.argv.slice(2),
   outFile = args[0],
@@ -62,6 +64,24 @@ const MAKERS = {
   fork: makeFork,
   ...MELEE_MAKERS,
 };
+// a hand alone, held up to look at: hand:grip hand:fist- (the - is the left one), turned with --yaw and --pitch
+for (const p of Object.keys(POSES))
+  for (const m of ['', '-'])
+    MAKERS['hand:' + p + m] = () => {
+      const group = new THREE.Group();
+      group.add(handMesh(bodyPaint(), p, !!m));
+      return { group, melee: true, anim: () => {}, hip: { pos: [0, 0, -0.42], scale: 1 } };
+    };
+// the held lantern on its crook, where the game hangs it (view.js)
+MAKERS.lantern = () => {
+  const group = new THREE.Group();
+  for (const m of [makeHandLantern(), makeLanternCrook()]) {
+    m.scale.setScalar(0.6);
+    m.position.set(-0.44, -0.17, -0.7);
+    group.add(m);
+  }
+  return { group, melee: true, anim: () => {}, hip: { pos: [0, 0, 0], scale: 1 } };
+};
 const FOV = 58,
   NEAR = 0.1;
 
@@ -80,8 +100,9 @@ const KEY = new THREE.Vector3(-1, 1.5, 1).normalize(),
   GND = new THREE.Color(0x3a2a30),
   KEYC = new THREE.Color(0xffe0b0);
 
+const KEPT = {};
 function render(name, at = Number(flags.t ?? 0)) {
-  const rig = MAKERS[name](null),
+  const rig = (flags.play && KEPT[name]) || (KEPT[name] = MAKERS[name](null)), // (a film keeps one rig: the arm remembers where its elbow was)
     a = flags.rl ? 0 : ADS,
     sp = SPR;
   if (flags.gs) rig.adsScale = Number(flags.gs);
@@ -122,7 +143,7 @@ function render(name, at = Number(flags.t ?? 0)) {
   rig.group.scale.setScalar(pose.scale * Number(flags.zoom ?? 1));
   rig.group.position.set(pose.pos[0] + Number(flags.dx ?? 0), pose.pos[1] + Number(flags.dy ?? 0), pose.pos[2] + Number(flags.dz ?? 0));
   // --zoom --dx --dy --dz --yaw: look at the whole gun and its hands (the hip pose has the lower half below the screen by design)
-  rig.group.rotation.set(pose.rot[0], pose.rot[1] + Number(flags.yaw ?? 0), pose.rot[2]);
+  rig.group.rotation.set(pose.rot[0] + Number(flags.pitch ?? 0), pose.rot[1] + Number(flags.yaw ?? 0), pose.rot[2]);
   const cam = new THREE.PerspectiveCamera(FOV, W / H, NEAR, 100);
   cam.position.set(0, 0, 0);
   cam.updateMatrixWorld(true);
@@ -174,7 +195,7 @@ function render(name, at = Number(flags.t ?? 0)) {
     for (let i = 0; i < pos.count; i++) {
       const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mw);
       const n = new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
-      verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0, k: rub ? rub.getX(i) : 1 });
+      verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0, k: rub ? [rub.getX(i), rub.getY(i), rub.getZ(i)] : [1, 1, 1] });
     }
     const count = idx ? idx.count : pos.count;
     for (let i = 0; i < count; i += 3) {
@@ -182,22 +203,23 @@ function render(name, at = Number(flags.t ?? 0)) {
       tris.push({ t, mat: mats });
     }
   });
-  const shade = (mat, n, u, v, k0 = 1) => {
+  const shade = (mat, n, u, v, k0 = [1, 1, 1]) => {
     if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b];
     // the rigs are built with a null map here: sample the atlas by hand
-    const tex =
-      mat.map || mat.userData?.map
+    const bare =
+      mat.map || mat.userData?.map || mat.userData?.atlas === 'none'
         ? [1, 1, 1]
         : !mat.userData?.atlas && mat.color.getHex() !== 0xffffff && mat.color.r > 2.5 * mat.color.g
           ? [mat.color.r, mat.color.g, mat.color.b]
           : srgbToLin(sampleAtlas(u, v, mat.userData?.atlas === 'guns' ? gunsPng : atlasPng));
+    const tex = bare.map((x, i) => x * k0[i]); // (the paint in the corners: wear on a gun, all of a hand)
     const up = 0.5 + 0.5 * n.y,
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.5),
       k = Math.max(0, n.dot(KEY)) * 1.6;
     const em = mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : [0, 0, 0];
     const own = mat.map || mat.userData?.map || (!mat.userData?.atlas && mat.color.r > 2.5 * mat.color.g) ? [1, 1, 1] : [mat.color.r, mat.color.g, mat.color.b]; // (the paint's own tint: a dark sleeve is dark)
     const lit = [0, 1, 2].map((c) => Math.min(1, tex[c] * own[c] * (hemi[c] * 0.5 + [KEYC.r, KEYC.g, KEYC.b][c] * k * 0.45) + em[c]));
-    return process.argv.includes('--glint=0')
+    return process.argv.includes('--glint=0') || mat.userData?.atlas === 'none'
       ? lit
       : glintAt(lit, tex, [n.x, n.y, n.z], [0, 0, 1], { k: GLINT.gun, steel: true, along: v }).map((x) => Math.min(1, x));
   };
@@ -220,7 +242,7 @@ function render(name, at = Number(flags.t ?? 0)) {
           n: A.n.clone().lerp(B.n, f).normalize(),
           u: A.u + (B.u - A.u) * f,
           v: A.v + (B.v - A.v) * f,
-          k: A.k + (B.k - A.k) * f,
+          k: A.k.map((v, i) => v + (B.k[i] - v) * f),
         });
       }
     }
@@ -252,7 +274,13 @@ function render(name, at = Number(flags.t ?? 0)) {
             u = b0 * P.u + b1 * Q.u + b2 * Rr.u,
             v = b0 * P.v + b1 * Q.v + b2 * Rr.v,
             n = P.n.clone().multiplyScalar(b0).addScaledVector(Q.n, b1).addScaledVector(Rr.n, b2).normalize();
-          const col = shade(mat, n, u, v, b0 * P.k + b1 * Q.k + b2 * Rr.k),
+          const col = shade(
+              mat,
+              n,
+              u,
+              v,
+              P.k.map((v, i) => b0 * v + b1 * Q.k[i] + b2 * Rr.k[i]),
+            ),
             o = (y * W + x) * 4;
           zbuf[y * W + x] = z;
           img.data[o] = linToSrgb(col[0]) * 255;
@@ -300,10 +328,10 @@ if (flags.film) {
 }
 if (flags.play) {
   // at real speed, 60 frames a second, as numbered pictures for ffmpeg: --play=<folder> [--k=0.5 for half speed]; a gun fed one at a time plays it all
-  const C = CLIPS[which],
+  const C = CLIPS[which] ?? { swing: 1 },
     k = Number(flags.k ?? 1),
     n = Number(flags.n ?? (C.shells ? (flags.rl === 'dry' ? 2 : 1) : C.size)),
-    segs = C.each ? [flags.rl === 'quick' ? 'open' : 'dryOpen', ...Array(n).fill('one'), 'close'] : [flags.rl];
+    segs = C.swing ? [] : C.each ? [flags.rl === 'quick' ? 'open' : 'dryOpen', ...Array(n).fill('one'), 'close'] : [flags.rl];
   let f = 0;
   const shot = (t) => fs.writeFileSync(path.join(flags.play, String(f++).padStart(4, '0') + '.png'), PNG.sync.write(render(which, t).img)),
     dry = flags.rl;
@@ -311,6 +339,16 @@ if (flags.play) {
   flags.dry = dry === 'quick' ? '0' : '1';
   delete flags.rl;
   for (let i = 0; i < 12; i++) shot(0);
+  if (C.swing) {
+    // a found weapon: its swing, once
+    const S = swingTimes(flags.swing ?? (which === 'fists' ? 'jab' : which));
+    for (let t = 0; t < S.windup + S.recover; t += k / 60) {
+      flags.t = String(t);
+      flags.alt = '0';
+      shot(t);
+    }
+    delete flags.t;
+  }
   segs.forEach((s, j) => {
     flags.rl = s;
     flags.i = String(Math.max(0, j - 1));

@@ -5,27 +5,23 @@
 // gunKit(tex, gunTex) tex = the weapon atlas (the hands, wraps and sleeves: cells 4, 8, 9), gunTex = guns_atlas (every gun's own steel, wood, brass,
 // rubber...;). The gun material says userData.atlas = 'guns' so the
 //                          node rasteriser can sample the right image when the rigs are built without textures.
-// fist(K, ...) the finger-ring hand of the melee weapons (models_melee.js glove()) closed round a grip or a fore-end, and its forearm: a swept sleeve
-// from below the screen, built once (the gun carries it)
+// fist(K, ...) a sculpted hand (handshop.js) closed round a grip or a fore-end, and its arm (arms.js) from below the screen
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
-import { kit as meleeKit, arm, glove } from './models_melee.js';
-import { workHand } from './workhand.js';
+import { arm } from './arms.js';
+import { bodyPaint, handGeometry, handMesh, wristOf } from './handshop.js';
 import { chamfer, shade } from './gunshop.js';
 
+const PI = Math.PI;
+
 /**
- * every gun's materials: G(geometry, gunCell[, material]) a part of the gun, H(geometry, handCell) a part of a hand, sleeveMat the forearms' (faded
- * in the sights)
+ * every gun's materials: G(geometry, gunCell[, material]) a part of the gun, handMat the hands' paint, sleeveMat the forearms' (faded in the sights)
  */
 export function gunKit(tex, gunTex) {
-  const hand = meleeKit(tex),
-    gmat = new THREE.MeshLambertMaterial({ map: gunTex ?? tex, emissive: 0x1a1410, vertexColors: true }); // (the corners carry the wear: gunshop.js)
+  const gmat = new THREE.MeshLambertMaterial({ map: gunTex ?? tex, emissive: 0x1a1410, vertexColors: true }); // (the corners carry the wear: gunshop.js)
   gmat.userData.atlas = 'guns';
-  hand.sleeveMat.color.setHex(0x4a5650);
-  // look polish 1: Ines's oilskin sleeves are dark and her wrapped hands weathered leather, not a white mass at the edge of the picture
-  hand.mat.color.setHex(0x9a8670);
   const G = (geom, cell, m = gmat) => new THREE.Mesh(atlas(smooth(geom), cell), m);
-  return { G, gmat, H: hand.M, handMat: hand.mat, sleeveMat: hand.sleeveMat };
+  return { G, gmat, handMat: bodyPaint(), sleeveMat: bodyPaint({ transparent: true, depthWrite: false }) };
 }
 
 /**
@@ -108,30 +104,51 @@ export function lathe(K, cell, prof, sides = 20, m) {
 }
 
 /**
- * A fist closed round a grip, and the forearm that comes up from below the screen to it. `at` = the hand's centre in the gun's space, `rot` = [rx,
- * ry, rz] of the closed hand (the grip runs along the hand's y axis; its back is
- * toward +z of the hand before `rot`), `shoulder` = where the forearm starts (also gun space, far below and behind), `pole` = which way the elbow
- * bends. The forearm is a continuous swept sleeve (models_melee.js arm()),
- * solved ONCE here: the gun carries it. Everything is in the gun's space, which the view scales (about 0.7), so sizes are authored 1/0.7 larger than
- * a hand: `k`.
+ * A hand closed round a grip, and the forearm that comes up from below the screen to it. `at` = the hand's centre in the gun's space, `rot` = how the closed hand is
+ * turned (what it holds runs along the hand's y, handshop.js), `shoulder` = where the arm starts (also gun space, far below and behind), `pole` = which way the elbow
+ * bends.
+ * Everything is in the
+ * gun's space, which the view scales (about 0.7), so a hand is drawn `k` times its size. The left hand under a fore-end (`rot` a quarter turn about x) has its palm
+ * UP and its thumb on the near side; the right hand's index finger lies along the frame.
  */
-export function fist(K, parent, { at, rot, shoulder, pole, k = 1.35, armParent = parent, thumb = 1, trigger = shoulder[0] > 0 }) {
-  const h = glove(K.H, { trigger }); // the right hand holds the grip: its index finger rests along the frame, its thumb across (2026-11-28)
-  h.scale.set(k * thumb, k, k);
+export function fist(K, parent, { at, rot, shoulder, pole, k = 1.3, armParent = parent }) {
+  const right = shoulder[0] > 0,
+    h = handMesh(K.handMat, right ? 'trigger' : 'grip', !right);
+  if (!right && Math.abs(rot[0]) > 1) {
+    h.geometry = cradle();
+    h.userData.wrist = h.geometry.userData.wrist;
+  }
+  h.scale.setScalar(k);
   h.position.set(...at);
   h.rotation.set(...rot);
   parent.add(h);
-  const a = arm((g, c) => new THREE.Mesh(atlas(g, c), K.sleeveMat), K.sleeveMat, 0.074, 0.9, 0.9, true); // the cuff fades with the sleeve in the sights
-  a.aim(shoulder, at, pole);
+  const a = arm(K.sleeveMat, 0.066, 0.9, 0.9); // the cuff fades with the sleeve in the sights
+  const w = wristOf(h);
+  a.aim(shoulder, at, pole, w); // (at rest the arm comes up from below, out of the picture: only a busy hand pulls its elbow round)
   armParent.add(a.mesh);
   armParent.add(a.cuff);
   return { hand: h, arm: a, at, rot, shoulder, pole }; // (where it lives: reload-anim.js takes it away and brings it back)
 }
+let under = null;
+/** the left hand's grip, turned over: the palm up under a fore-end */
+function cradle() {
+  if (under) return under;
+  const g = handGeometry('grip', true),
+    [x, y, z] = g.userData.wrist;
+  under = g.clone().rotateZ(PI);
+  under.userData = { ...g.userData, wrist: [-x, -y, z] };
+  return under;
+}
 
-/** the shapes a busy hand takes (workhand.js), beside the glove it is at rest: reload-anim.js shows one of them at a time */
+/** the shapes a busy hand takes (handshop.js), beside the glove it is at rest: reload-anim.js shows one of them at a time */
 export function busyHand(K, g, h, shapes = ['pinch', 'cup']) {
   h.shapes = { glove: h.hand };
-  for (const s of shapes) g.add((h.shapes[s] = workHand(K.handMat, s)));
+  for (const s of shapes) {
+    const m = handMesh(K.handMat, s);
+    m.scale.setScalar(1.2);
+    m.visible = false;
+    g.add((h.shapes[s] = m));
+  }
   return h;
 }
 

@@ -450,8 +450,7 @@ test('P20 an arm never stretches or shrinks: for any shoulder, hand and elbow di
   forAll(300, (r) => {
     const up = r.range(0.2, 1),
       fo = r.range(0.2, 1),
-      M = (g) => new THREE.Mesh(g),
-      a = arm(M, null, 0.04, up, fo),
+      a = arm(null, 0.04, up, fo),
       S = [r.range(-1, 1), r.range(-1, 1), r.range(-1, 1)],
       H = [r.range(-1, 1), r.range(-1, 1), r.range(-1, 1)],
       pole = [r.range(-1, 1), r.range(-1, 1), r.range(-1, 1)];

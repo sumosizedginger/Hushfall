@@ -133,6 +133,14 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - A secret is a stamp: which one, of how many.
 - The corner map is a chart: walked ground is old paper, walls are ink, and what nobody has drawn is the dark board under it. Creatures red, pods purple, an opened secret ochre.
 
+### Hands, arms and found weapons (2026-12-27; held by `tests/hands.test.js` and `tests/arms.test.js`)
+- A hand is ONE skin, sculpted from its bones (`src/render/handshop.js`): never boxes, rings or a glove. A new grip is a new pose there. Fingers go round the thing held, the thumb comes from the other side.
+- The sleeve is stiff yellow oilskin: a few hard folds, deep in the elbow, bunched at a cuff with a brown strap and a brass buckle. Pale on the ridges, dark in the creases.
+- No joint does what a body cannot: a busy wrist stays under 95 degrees, the forearm ends at the wrist, a hand turns from one shape into the next, the elbow swings at an arm's speed.
+- At rest an arm leaves the picture by the shortest way, downward; it never lies across the screen.
+- A found weapon is made of `src/render/forge.js`: a haft that swells where hands sit, cord wound turn by turn, an edge ground brighter than its cheek. Each has one silhouette and one colour of its own (red axe, bronze mallet, banded boathook, brass-guarded spike, red saw).
+- Nothing she carries floats. If both hands are busy it hangs from something you can see.
+
 ### The guns and the hands (2026-12-26; held by `tests/gun-joined.test.js` and `tests/reload-look.test.js`)
 - No plain boxes. A receiver is a slab cut to a profile, a stock is lofted, edges are chamfered and worn bright (`src/render/gunshop.js`). Every part touches another: a gun is one thing.
 - Steel shows a horizon, brass is warm, wood has its grain along the length.

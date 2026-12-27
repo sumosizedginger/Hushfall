@@ -57,16 +57,19 @@ test('PT-013: every melee rig builds with no texture, carries anim(), and anim()
       const p = meleePose(rig, { sprint: u, sway: 0.01, dead: 0, dip: 0, kick: u });
       assert.ok([...p.pos, ...p.rot, p.scale].every(Number.isFinite), `${id} at ${u}`);
     }
-    let n = 0;
+    let n = 0,
+      faces = 0; // (parts are welded and the hands are one surface each: the faces say whether a thing is there)
     rig.group.traverse((o) => {
       if (o.isMesh) {
         n++;
+        faces += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
         const uv = o.geometry.attributes.uv;
-        for (let i = 0; i < uv.count; i++) {
+        if (!uv) assert.ok(!o.material.map && o.geometry.attributes.color, `${id}: a part without paint carries its colours`);
+        for (let i = 0; i < (uv?.count ?? 0); i++) {
           assert.ok(uv.getX(i) >= -0.001 && uv.getX(i) <= 1.001 && uv.getY(i) >= -0.001 && uv.getY(i) <= 1.001, `${id}: a UV leaves the atlas`);
         }
       }
     });
-    assert.ok(n >= 8 && n < 60, `${id}: ${n} meshes`);
+    assert.ok(n < 60 && faces > 5000, `${id}: ${n} meshes, ${faces} faces`);
   }
 });

@@ -1,6 +1,15 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-27: **HER HANDS, HER ARMS, THE FOUND WEAPONS, THE FORK AND THE LANTERN ARE MADE NEW (PT-129).** LOCAL ONLY ("No push"). EXACT NEXT TASK: they look at the hands and weapons in the real game and at the reloads again, then play levels 1 and 2 on Easy.
+  - THE OWNER: "Focus 100% on the arms, hands, melee weapons, and weapons. Improve all visuals."
+  - THE HANDS: `src/render/handshop.js`. One skin each, sculpted by code from bones (a distance field, "how far am I from the nearest bone", turned into a surface), in six poses; nails, knuckles, wound linen. Made once a session in about 0.4 s, up to 10,000 corners. `workhand.js` is gone.
+  - THE ARMS: `src/render/arms.js`. An oilskin sleeve with real folds and a strapped cuff. At rest the arm comes up from below, out of the picture. In a reload the elbow answers the wrist, at an arm's speed.
+  - THE FOUND WEAPONS: `models_melee.js` rewritten on `forge.js` (hafts, blades, bent bars, wound cord). The fork is a tuning fork at last. Every gun has a steel front sight with a bead instead of a yellow block.
+  - THE LANTERN hung in the air by itself. Both her hands are on the gun, so it hangs from an iron crook at her shoulder.
+  - LESSON, now a test (`tests/hands.test.js`): pictures looked right while the wrist bent 145 degrees, the hand flicked 91 degrees in one picture as it changed shape, and the elbow jumped 1.2 m. Measure motion, do not look at stills of it. The test was shown to fail on each fault.
+  - Nothing in the simulation changed. No picture was rebaked.
+  - NOT SEEN: the real game (drawn by the processor only, without the game's ink outline). WEAKEST: the bare fists, small and low; the guns' own bodies changed least (sights, hands, sleeves).
 - 2026-12-26, late: **THE RELOADS ARE SLOW ENOUGH TO SEE AND ON THE SCREEN (PT-128).** LOCAL ONLY. EXACT NEXT TASK: they look at the reloads again, then play levels 1 and 2 on Easy.
   - THE OWNER: "VERY fast, like to the point where you can't even really see what is happening, and some of the animations aren't even on the screen"; and of the saw: "No engine heat for the chainsaw?"
   - WHY: the hands worked at 80 to 92% of the way down the picture, where the HUD's plates begin (now 57 to 84%, right of the crosshair). Easy made the hands 15% quicker and the double-barrel mod 20% more, so the shotgun was full again in 0.9 s.

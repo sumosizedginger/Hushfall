@@ -24,12 +24,11 @@ const cellsOf = (root) => {
   });
   return s;
 };
-const fingers = (root) => {
-  let n = 0;
-  root.traverse((o) => {
-    if (o.isMesh && o.geometry.type === 'TorusGeometry' && Math.abs(o.geometry.parameters.arc - Math.PI * 1.55) < 1e-6) n++;
-  });
-  return n;
+/** the shapes of the hands to be seen on a gun, by name (handshop.js) */
+const hands = (root) => {
+  const out = [];
+  root.traverse((o) => o.isMesh && o.visible && o.geometry.userData.hand && out.push(o.geometry.userData.hand));
+  return out.sort();
 };
 
 test('every gun draws from its own set of materials: no two guns share their signature cell, and each uses at least five of the sixteen', () => {
@@ -45,18 +44,18 @@ test('every gun draws from its own set of materials: no two guns share their sig
   assert.equal(new Set(Object.values(sets).map(key)).size, 5, 'five different material sets');
 });
 
-test('the guns carry hands: seven finger rings (the grip hand closes three round the grip and lays its index finger along the frame, 2026-11-28), a forearm sleeve each in the fading sleeve material; a gun on the ground (hands: false) carries none', () => {
+test('the guns carry hands: a sculpted right hand with its index finger along the frame, and a left one round the fore-end, a forearm sleeve each in the fading sleeve material; a gun on the ground (hands: false) carries none', () => {
   for (const [k, make] of Object.entries(MAKERS)) {
     const rig = make(null, null);
-    assert.equal(fingers(rig.group), 7, k + ': two hands (4 rings + 3 and a trigger finger)');
+    assert.deepEqual(hands(rig.group), ['grip', 'trigger'], k + ': two hands');
     let sleeves = 0;
     rig.group.traverse((o) => {
-      if (o.isMesh && o.material === rig.sleeveMat && o.geometry.attributes.position.count > 300) sleeves++;
+      if (o.isMesh && o.material === rig.sleeveMat && o.userData.sleeve) sleeves++;
     });
     assert.equal(sleeves, 2, k + ': two forearms');
     assert.ok(rig.sleeveMat.transparent && rig.sleeveMat.depthWrite === false, k + ': the sleeves fade in the sights');
     const bare = make(null, null, { hands: false });
-    assert.equal(fingers(bare.group), 0, k + ': a pickup has no hands');
+    assert.deepEqual(hands(bare.group), [], k + ': a pickup has no hands');
     for (const f of ['flash', 'sights', 'sleeveMat', 'group']) assert.ok(rig[f], `${k}.${f}`);
     assert.ok(rig.sights.rear && rig.sights.front, k + ' names its sight line');
   }
@@ -72,7 +71,7 @@ test('the forearm of a gun is solved once and sits on the screen below the hand:
     const rig = make(null, null);
     let ok = 0;
     rig.group.traverse((o) => {
-      if (o.isMesh && o.material === rig.sleeveMat && o.geometry.attributes.position.count > 300) {
+      if (o.isMesh && o.material === rig.sleeveMat && o.userData.sleeve) {
         o.geometry.computeBoundingBox();
         const b = o.geometry.boundingBox;
         if (b.min.y < -0.6 && b.max.y > -0.25) ok++;

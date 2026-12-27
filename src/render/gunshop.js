@@ -220,12 +220,13 @@ export function band(K, cell, r, z, { w = 0.03, y = 0, h = 0.008 } = {}) {
 }
 /** a turned part lying along the barrel: `pts` = [radius, how far BACK from z] (hard corners stay hard) */
 export function turned(K, cell, pts, z, y = 0, m) {
-  const parts = [];
+  const parts = [],
+    ys = pts.map((p) => p[1]),
+    [y0, y1] = [Math.min(...ys), Math.max(...ys)]; // (a horn's profile folds back on itself: its ends are not its extremes)
   for (let i = 0; i + 1 < pts.length; i++) {
     const [a, b] = [pts[i], pts[i + 1]],
       l = new THREE.LatheGeometry([new THREE.Vector2(Math.max(a[0], 1e-4), a[1]), new THREE.Vector2(Math.max(b[0], 1e-4), b[1])], 24),
-      short = Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.006,
-      [y0, y1] = [pts[0][1], pts.at(-1)[1]];
+      short = Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.006;
     for (let q = 0; q < l.attributes.uv.count; q++) {
       const t = l.attributes.uv.getX(q) * Math.PI * 2; // the paint's light side is up, wherever the part was turned
       l.attributes.uv.setXY(q, (l.attributes.position.getY(q) - y0) / (y1 - y0 || 1), 0.5 + 0.5 * -Math.cos(t));

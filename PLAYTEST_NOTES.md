@@ -8,6 +8,9 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## The hands and the weapons (2026-12-27): FIXED-IN-CODE, awaiting the owner
+Their words: "Focus 100% on the arms, hands, melee weapons, and weapons. Improve all visuals." What was built: top of `PRODUCTION_LOG.md` (PT-129). To look at: the hands on each weapon at rest, a swing of each, a reload of each, the lantern on a dark level.
+
 ## The reloads, first look (2026-12-26, late)
 
 - "while I like them they seem VERY fast, like to the point where you can't even really see what is happening, and some of the animations aren't even on the screen." F9 on the Deep Range: "You don't get to appreciate the animations, they aren't really on screen." -> slowed and lifted (PT-128), waits for their second look.

@@ -6,6 +6,7 @@
 // the picture; what comes, comes up from the belt); the gun has weight and answers every push; the number that goes in is the number that is loaded.
 import * as THREE from 'three';
 import { HIP, HIP_SCALE } from './weapon-pose.js';
+import { outOf, palmOf, wristOf } from './handshop.js';
 
 const PI = Math.PI,
   smooth = (x) => x * x * (3 - 2 * x),
@@ -58,11 +59,43 @@ const bump = (t, a, b) => Math.sin(PI * clamp01((t - a) / (b - a)));
 const E = new THREE.Euler(),
   Q = new THREE.Quaternion(),
   V = new THREE.Vector3();
-function reach(h, at, gun, shape = 'glove') {
+const TAKE = 0.13, // seconds in which one shape of the hand becomes the next
+  Q2 = new THREE.Quaternion(),
+  O = new THREE.Vector3();
+/**
+ * the hand changes its grip: the new shape starts where the palm of the old one was and turns into its own place, so nothing flicks. `t` = the reload's clock (it starts again with
+ * every step); `h.was` = the palm last drawn, `h.take` = what is left of the difference
+ */
+function takeOver(h, hand, shape, t) {
+  const palm = palmOf(hand),
+    q = new THREE.Quaternion().copy(hand.quaternion).multiply(palm.turn),
+    p = new THREE.Vector3().copy(palm.at).multiply(hand.scale).applyQuaternion(hand.quaternion).add(hand.position);
+  const dt = h.was ? (t >= h.was.t ? t - h.was.t : t) : 9;
+  if (dt > 0.2)
+    h.take = null; // (a picture on its own, or a new reload)
+  else if (h.was.shape !== shape) h.take = { left: TAKE, q: new THREE.Quaternion().copy(h.was.q).multiply(Q2.copy(q).invert()), p: h.was.p.clone().sub(p) };
+  if (h.take) {
+    h.take.left -= dt;
+    const k = smooth(clamp01(h.take.left / TAKE));
+    if (k <= 0) h.take = null;
+    else {
+      Q2.identity().slerp(h.take.q, k);
+      q.premultiply(Q2);
+      p.addScaledVector(h.take.p, k);
+      hand.quaternion.premultiply(Q2);
+      hand.position.copy(p).sub(O.copy(palm.at).multiply(hand.scale).applyQuaternion(hand.quaternion));
+    }
+  }
+  h.was = { shape, t, q, p };
+  return dt;
+}
+function reach(h, at, gun, shape = 'glove', t = null) {
   if (h.shapes) for (const [id, m] of Object.entries(h.shapes)) m.visible = id === shape;
   const hand = h.shapes?.[shape] ?? h.hand;
   hand.position.set(at[0], at[1], at[2]);
   hand.rotation.set(at[3], at[4], at[5]);
+  if (t == null) h.was = h.take = null;
+  const dt = t != null && h.shapes ? takeOver(h, hand, shape, t) : 9;
   // (the gun turns in her hands; her shoulders do not turn with it: they are put back where they were)
   const back = (p, move) => {
     V.set(...p);
@@ -72,7 +105,16 @@ function reach(h, at, gun, shape = 'glove') {
     }
     return [V.x, V.y, V.z];
   };
-  h.arm.aim(back(h.shoulder, true), [at[0], at[1], at[2]], back(h.pole, false));
+  const w = wristOf(hand);
+  h.arm.aim(
+    back(h.shoulder, true),
+    [at[0], at[1], at[2]],
+    back(h.pole, false),
+    w,
+    outOf(hand, w),
+    smooth(clamp01((Math.hypot(at[0] - h.at[0], at[1] - h.at[1], at[2] - h.at[2]) - 0.005) / 0.04)),
+    dt,
+  ); // (from rest it leaves as it was)
 }
 const homeOf = (h) => [...h.at, ...h.rot];
 const place = (o, at, on = true) => {
@@ -103,7 +145,7 @@ function smoke(puffs, dt, at) {
 }
 const BELT = [-0.42, -0.6, 0.12]; // where the left hand goes for the next one: below the picture
 
-/** what a hand holds, in the hand's own space (workhand.js, at the size it is drawn) */
+/** what a hand holds, in the hand's own space (handshop.js, at the size it is drawn) */
 const TIPS = [0.034, -0.072, -0.118],
   TWO = [0.03, -0.066, -0.135],
   PALM = [0.012, -0.075, -0.05];

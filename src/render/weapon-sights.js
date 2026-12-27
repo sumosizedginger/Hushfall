@@ -33,9 +33,19 @@ export function ironSights(group, mat, cellIron, o) {
     group.add(base);
   }
   const hB = line - frontBase + 0.008;
-  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.017, hB, 0.014), new THREE.MeshBasicMaterial({ color: bright }));
-  blade.position.set(0, frontBase + hB / 2, frontZ);
-  group.add(blade);
+  // a steel blade that narrows as it rises, two ears to guard it, and a bright bead for the eye: its top is the sight line
+  const bead = new THREE.Mesh(new THREE.CylinderGeometry(0.0078, 0.0088, 0.021, 14), new THREE.MeshBasicMaterial({ color: bright })),
+    blade = M(new THREE.CylinderGeometry(0.0066, 0.0125, hB - 0.018, 4, 1));
+  blade.scale.z = 1.5;
+  blade.position.set(0, frontBase + (hB - 0.018) / 2, frontZ);
+  bead.position.set(0, frontBase + hB - 0.0105, frontZ);
+  group.add(blade, bead);
+  for (const s of [-1, 1]) {
+    const ear = M(new THREE.BoxGeometry(0.0055, Math.min(0.03, hB * 0.6), 0.022));
+    ear.position.set(s * 0.0205, frontBase + Math.min(0.03, hB * 0.6) / 2, frontZ);
+    ear.rotation.z = -s * 0.2;
+    group.add(ear);
+  }
   const foot = M(new THREE.BoxGeometry(0.04, 0.012, 0.03));
   foot.position.set(0, frontBase + 0.005, frontZ);
   group.add(foot);

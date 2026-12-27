@@ -12,7 +12,7 @@ export function reloadPose(rig, rl, blend = 1) {
   const t = tempo(BEATS[rl.gun][rl.seg], segOf(rl), rl.t);
   const A = f(rig, t, { ...rl, t });
   const gun = A.gun.map((v) => v * blend);
-  if (rig.L) reach(rig.L, mix(homeOf(rig.L), A.L ?? homeOf(rig.L), blend), gun, blend < 0.5 ? 'glove' : A.shape);
+  if (rig.L) reach(rig.L, mix(homeOf(rig.L), A.L ?? homeOf(rig.L), blend), gun, blend < 0.5 ? 'glove' : A.shape, rl.t + (1 - blend) * LET_GO);
   if (rig.R) reach(rig.R, mix(homeOf(rig.R), A.R ?? homeOf(rig.R), blend), gun);
   if (blend < 1) rig.parts.held?.forEach((m) => (m.visible = false));
   rig.reloading = true;

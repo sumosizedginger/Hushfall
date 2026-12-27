@@ -50,7 +50,7 @@ import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
 import { freeMaterial, freeTree, keep } from './free.js';
 import { WATCH, updateQuayBell, lookUp } from './quaybell.js';
-import { makeHandLantern, makePickupOil, makePickupCrate } from './models_c2.js';
+import { makeHandLantern, makeLanternCrook, makePickupOil, makePickupCrate } from './models_c2.js';
 import { makeFlareCannon, makeScattergun, makePickup, makeCrate, makeBarrel } from './models.js';
 import { makeSack } from './models_g2.js';
 import { makeCarbine, makePickupCarbine } from './models_carbine.js';
@@ -134,7 +134,8 @@ const NEAR = 0.1,
 const lerp = (a, b, t) => a + (b - a) * t;
 // the held lantern hangs above the HUD readouts (the outside playtest of 2026-11-18: in the Root Bell fight it hung over health and ammunition).
 // Its box ends at 82% of the screen height with the lamp out (tests/lamp-clear.test.js projects it); the readouts start at about 90%
-export const LAMP_Y = -0.17;
+export const LAMP_Y = -0.17,
+  LAMP_X = -0.44;
 /*
  * what the comfort settings make of every camera motion and flash (1 = as built): head bob, the shake, the view's own kicks (recoil, a swing), the
  * widening of the view (sprint, air, a parry, a hit), the weapon's sway, the hurt flash, the muzzle light. reduced motion stills all of them.
@@ -169,7 +170,7 @@ export const pickupMaker = (kind) =>
     : kind === 'ammo_crate'
       ? () => makePickupCrate()
       : /^weapon_(boathook|marlinspike|mallet|axe|chainsaw)$/.test(kind)
-        ? (k, pt, wt) => makePickupMelee(k, wt)
+        ? (k, pt, wt, gt) => makePickupMelee(k, wt, gt)
         : kind === 'ammo_rivet' || kind === 'weapon_rivet'
           ? makePickupRivet
           : kind === 'ammo_bolt' || kind === 'weapon_harpoon'
@@ -425,12 +426,15 @@ export class GameView {
       this.handLamp = new THREE.PointLight(0xffc070, 0, 22, 1.5);
       scene.add(this.handLamp);
       this.lampK = 0;
-      this.lampModel = makeHandLantern();
+      this.lampModel = makeHandLantern(tex.flarecannon_atlas, tex.guns_atlas);
       this.lampModel.scale.setScalar(0.6);
-      this.lampModel.position.set(-0.44, LAMP_Y, -0.7);
-      ws.add(this.lampModel);
+      this.lampModel.position.set(LAMP_X, LAMP_Y, -0.7);
+      this.lampCrook = makeLanternCrook(tex.flarecannon_atlas, tex.guns_atlas);
+      this.lampCrook.scale.setScalar(0.6);
+      this.lampCrook.position.copy(this.lampModel.position);
+      ws.add(this.lampModel, this.lampCrook);
       // the hand lantern: one warm light that rides with the eye (it is in the scene for the whole level, at strength 0 when out: a constant light
-      // count means no shader recompile) and a brass lantern held low at the left of the weapon view
+      // count means no shader recompile) and a brass lantern on a crook at the left of the weapon view
     }
     this.WPOS = new THREE.Vector3(0.2, -0.2, -0.46);
     for (const gtex of [tex.guns_atlas, tex.flarecannon_atlas])
@@ -449,7 +453,7 @@ export class GameView {
       linethrower: makeLineThrower(tex.flarecannon_atlas, gt),
       fork: makeFork(tex.flarecannon_atlas, gt),
       mortar: makeMortar(tex.flarecannon_atlas, gt),
-      ...Object.fromEntries(Object.entries(MELEE_MAKERS).map(([id, make]) => [id, make(tex.flarecannon_atlas)])),
+      ...Object.fromEntries(Object.entries(MELEE_MAKERS).map(([id, make]) => [id, make(tex.flarecannon_atlas, gt)])),
     }; // + fists and the found melee weapons (models_melee.js)
     this.cine = null; // a story scene's camera pose { x, y, z, yaw, pitch, fov } while one plays (setCinematic); render only
     this.swingAlt = false;
@@ -1325,8 +1329,10 @@ export class GameView {
       const m = this.lampModel;
       m.userData.core.color.setScalar(0.35 + 0.65 * this.lampK * low);
       m.userData.flame.scale.setScalar(0.5 + 0.55 * this.lampK * fl);
-      m.position.y = LAMP_Y + 0.012 * Math.sin(this.time * 1.9) - 0.05 * (1 - this.lampK);
-      m.rotation.z = 0.05 * Math.sin(this.time * 1.3);
+      m.position.y = this.lampCrook.position.y = LAMP_Y + 0.012 * Math.sin(this.time * 1.9) - 0.05 * (1 - this.lampK);
+      const sw = 0.05 * Math.sin(this.time * 1.3); // it swings from its bail, not about its middle
+      m.rotation.z = sw;
+      m.position.x = LAMP_X + 0.139 * Math.sin(sw);
     }
     this.cam.rotation.set(lookPitch + (p.kick + ck.pitch) * C.kick, lookYaw, (roll + ck.roll + (this.away?.sway(this.time) ?? 0)) * C.kick);
     if (this.cine) this.cam.rotation.set(this.cine.pitch, this.cine.yaw, this.cine.roll ?? 0); // (ck: the camera's own kick in a swing, see FEEL in weapon-pose.js)

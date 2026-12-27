@@ -150,15 +150,16 @@ test('the pickup is the weapon alone: no forearm (sleeve material) and no glove 
   for (const id of FOUND) {
     const g = makePickupMelee('weapon_' + id, null);
     let sleeves = 0,
-      meshes = 0;
+      faces = 0;
     g.traverse((m) => {
       if (m.isMesh) {
-        meshes++;
+        faces += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
+        assert.ok(!m.geometry.userData.hand, id + ': no hand in the pickup');
         if (m.material.transparent && m.material.depthWrite === false) sleeves++;
       }
     });
     assert.equal(sleeves, 0, id + ': no sleeve in the pickup');
-    assert.ok(meshes >= 5, id + ': but the weapon itself is there');
+    assert.ok(faces >= 600, `${id}: but the weapon itself is there (${faces} faces; its parts are welded, so meshes say nothing)`);
   }
 });
 
