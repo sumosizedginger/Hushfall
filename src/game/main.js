@@ -247,7 +247,7 @@ const ui = new UI({
     g.progress = newProgress();
     audio.play('title_' + d, { gain: 0.8 }); // the bell in the harbour answers, once
     const go = begin(
-      () => startLevel({ difficulty: d, seed: 1 + Math.floor(Math.random() * 1e6) }),
+      () => startLevel({ difficulty: d, seed: 1 + Math.floor(Math.random() * 1e6), replaceCampaign: true }),
       () => FIRST_MAP,
     );
     if (!settings.coldOpenSeen && settings.cinematics !== 'off') startColdOpen(go);
@@ -287,7 +287,7 @@ const ui = new UI({
     g.progress = newProgress();
     g.progress = { ...g.progress, upgrades: { ...carry.upgrades } };
     begin(
-      () => startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry }),
+      () => startLevel({ difficulty: 'hard', seed: 1 + Math.floor(Math.random() * 1e6), carry, replaceCampaign: true }),
       () => FIRST_MAP,
     )();
   },
@@ -316,6 +316,8 @@ const ui = new UI({
   },
   training: (thenPlay = null) => {
     g.afterTraining = thenPlay;
+    g.replay = true;
+    g.progress = newProgress();
     begin(
       () => startLevel({ mapId: 'TRAINING', difficulty: 'normal', seed: 1 }),
       () => 'TRAINING',
@@ -770,7 +772,7 @@ async function statsImport(file) {
 const CONTINUE_SLOTS = ['quick', 'check', 'auto'];
 const canContinue = () => CONTINUE_SLOTS.some((s) => store.read(s).ok);
 /** a level played on its own (Levels) keeps its quick save in a place of its own: Continue never sees it, so it cannot become the campaign */
-const quickSlot = () => (g.replay ? 'solo' : 'quick');
+const quickSlot = () => (g.world?.map.training ? 'training' : g.replay ? 'solo' : 'quick');
 const hasQuick = () => store.read(quickSlot()).ok;
 /**
  * Continue: the NEWEST readable slot wins (quick-save and auto-save both exist; the auto-save is rewritten at every level entry, so an old F5 must
@@ -1094,6 +1096,7 @@ function startLevel({
   note = '',
   noStats = false,
   atStart = !world,
+  replaceCampaign = false,
 } = {}) {
   statsEnd(world ? 'reloaded' : 'restart');
   g.statsLastRun = null; // an attempt still open ends here (a load closes it as 'reloaded': what happened after the save still happened)
@@ -1145,13 +1148,17 @@ function startLevel({
   g.devScale = 1;
   let saveNote = '';
   if (atStart) {
-    if (!g.replay) store.clear('check'); // a checkpoint belongs to one attempt at one map
+    if (!g.replay && !replaceCampaign) store.clear('check'); // a checkpoint belongs to one attempt at one map
     g.checkAt = -99;
     g.checkPending = false;
   }
   if (!world && !map.range && !g.replay) {
     // (the range never overwrites the campaign's Continue; a loaded world is already on disk)
     const err = storeSave(store, 'auto', () => makeSave(g.world, 'level-start', { now: Date.now(), progress: g.progress }));
+    if (!err && replaceCampaign) {
+      store.clear('quick');
+      store.clear('check');
+    }
     // a full store used to throw here, after the old view was disposed and before play began
     if (err) saveNote = 'Progress could not be saved: ' + err;
   }
@@ -1186,10 +1193,12 @@ function welcome(map, atStart, notes) {
       mapId: g.mapId,
       firstLine: first ? firstRunLine(naming()) : '',
     });
-    if (card) ui.controls(card, 4000, first ? 24000 : 16000);
-    if (first) {
-      settings.firstRunSeen = true;
-      saveSettings(storage, settings);
+    if (card) {
+      ui.controls(card, 4000, first ? 24000 : 16000, () => {
+        if (!first) return;
+        settings.firstRunSeen = true;
+        saveSettings(storage, settings);
+      });
     }
   } // title card and controls reminder only on a fresh run, not when resuming a save
 }
@@ -1212,6 +1221,7 @@ function bankLevel() {
   g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
   g.progress = g.lastEarn.progress;
   g.lockerNote = '';
+  g.carrySaveFailed = false;
   g.bestBefore = g.profile.maps[g.mapId]?.byDiff[g.difficulty]?.time ?? 0;
   g.profile = recordFinish(g.profile, g.mapId, g.difficulty, {
     end: g.world.endStats,
@@ -1227,7 +1237,7 @@ function bankLevel() {
 /** the level after this one, if it is not out yet: { name, kept } (played on its own from the levels page, nothing is kept for it) */
 function comingNext() {
   const id = nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (x) => !!levels.files[x]);
-  return id && !isOut(id) ? { name: mapName(CAMPAIGN, id), kept: !g.replay } : null;
+  return id && !isOut(id) ? { name: mapName(CAMPAIGN, id), kept: !g.replay && !g.carrySaveFailed } : null;
 }
 /** the intermission screen's data: the stats, the rank this run earned, the salvage it paid, the Locker */
 function completeData() {
@@ -1252,6 +1262,8 @@ function completeData() {
     mapName: m.name,
     outro: m.outro,
     hasNext: !!g.nextId && isOut(g.nextId),
+    carrySaveFailed: g.carrySaveFailed,
+    replay: g.replay,
     soon: comingNext(),
     campaignEnd: !g.replay && !!endingFor(CAMPAIGN, g.mapId, g.world?.endStats?.dest),
     survey: settings.playLog ? { answers: g.survey?.answers ?? {}, note: g.survey?.note ?? '' } : null,
@@ -1276,15 +1288,25 @@ function commitProgress() {
   try {
     const w = createWorld(MAPS[g.nextId], { seed: g.seed + 1, difficulty: g.difficulty, carry: nextCarry(), choices: g.progress?.choices ?? null });
     store.write(SAVE_POINT_SLOT, makeSave(w, 'level-start', { now: Date.now(), progress: g.progress }));
+    if (g.carrySaveFailed) g.lockerNote = '';
+    g.carrySaveFailed = false;
     return null;
   } catch (e) {
+    g.carrySaveFailed = true;
     g.lockerNote = 'Progress could not be saved: ' + e.message;
     return e.message;
   }
 }
 /** the save screen between levels: writes the next level's start again, reads it back the way Continue will, and says what it found */
 function openSavePoint() {
-  if (g.mode !== 'complete' || !g.nextId || !isOut(g.nextId)) return;
+  if (g.mode !== 'complete' || !g.nextId) return;
+  if (!isOut(g.nextId)) {
+    if (g.carrySaveFailed) {
+      commitProgress();
+      ui.show('complete', completeData());
+    }
+    return;
+  }
   const failed = commitProgress();
   statsSave();
   const result = failed
@@ -1540,6 +1562,7 @@ function quitToTitle() {
   cancelWheel();
   g.mapOpen = false;
   g.ending = null;
+  g.afterTraining = null;
   g.cine = null;
   ui.cine(null);
   g.view?.dispose();
@@ -1887,7 +1910,7 @@ function stepOnce() {
   if (g.world.tick % 7200 === 0) statsSave(); // the stats hear every event; saved every two minutes of play as well
   // a lesson can be due on the world's state alone (a creature awake in front of you), so the hints look every quarter second as well as on events
   if (ev.length || g.world.tick % 15 === 0) showHint(ev);
-  if (g.input.down.has('fire')) ui.controlsHide(); // the controls card goes the moment you shoot
+  if (g.input.down.has('fire')) ui.controlsHide({ onlyVisible: true });
   if (ev.length) {
     if (g.world.map.range) rangeMeter.events(ev);
     g.view.handleEvents(ev);
@@ -2635,7 +2658,7 @@ function frameBody(now) {
       const then = g.afterTraining;
       g.afterTraining = null;
       quitToTitle();
-      if (then) ui.h.newGame(then, { skipOffer: true });
+      if (then) ui.h.newGame(then, { skipOffer: true, fresh: true });
     } else if (g.timer <= 0 && (MAPS[g.mapId].range || MAPS[g.mapId].dev)) {
       const de = MAPS[g.mapId].devEnding;
       if (de && ENDINGS[de.ending] && g.world.endStats?.dest === de.dest) startEpilogue({ campaign: de.ending, ...ENDINGS[de.ending], dev: true });

@@ -12,6 +12,51 @@ import { STAMP_AT, stampHtml } from '../src/game/stamp.js';
 import { WEAPON_CARDS } from '../src/game/toasts.js';
 import { PICKUPS, WEAPONS } from '../src/engine/defs.js';
 import { OUT } from '../src/game/release.js';
+import { UI } from '../src/game/ui.js';
+
+test('firing before onboarding appears leaves the controls card scheduled', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let hidden = true;
+  let shown = 0;
+  const card = { classList: { add: () => { hidden = true; }, remove: () => { hidden = false; }, contains: () => hidden } };
+  globalThis.document = { getElementById: () => card };
+  t.after(() => { delete globalThis.document; });
+
+  const ui = Object.create(UI.prototype);
+  ui.controls('Journal and controls', 4000, 24000, () => { shown++; });
+  ui.controlsHide({ onlyVisible: true });
+  assert.equal(shown, 0);
+  t.mock.timers.tick(4000);
+  assert.equal(hidden, false);
+  assert.equal(shown, 1);
+  ui.controlsHide({ onlyVisible: true });
+  assert.equal(hidden, true);
+});
+
+test('results hide the campaign Locker on replay and let a failed carry save be retried at the release gate', (t) => {
+  const elements = new Map();
+  const element = (id) => {
+    if (!elements.has(id)) elements.set(id, { classList: { add() {}, remove() {}, toggle() {} }, style: {}, dataset: {} });
+    return elements.get(id);
+  };
+  globalThis.document = { body: { dataset: {} }, getElementById: element, querySelectorAll: () => [] };
+  t.after(() => { delete globalThis.document; });
+  const ui = Object.assign(Object.create(UI.prototype), { strike() {}, survey() {}, locker() {} });
+  const result = {
+    mapName: 'Customs Hall',
+    stats: { kills: 1, secrets: 0, time: 10, items: 0, total: { enemies: 1, secrets: 0, items: 0 } },
+    rank: 'A',
+    gain: 6,
+    soon: { name: 'The next level', kept: false },
+  };
+  ui.show('complete', { ...result, replay: true });
+  assert.equal(element('locker-box').hidden, true);
+  assert.doesNotMatch(element('rank-line').innerHTML, /salvage/i);
+  ui.show('complete', { ...result, carrySaveFailed: true });
+  assert.equal(element('locker-box').hidden, false);
+  assert.equal(element('btn-savepoint').style.display, '');
+  assert.doesNotMatch(element('complete-soon').innerHTML, /wait for it/);
+});
 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'),
   css = read('src/game/menus.css').replace(/\/\*[\s\S]*?\*\//g, ''),

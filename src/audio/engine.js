@@ -260,6 +260,7 @@ export class AudioEngine {
     this.hushT = 0;
     this.stepAfterHush = false;
     this.dead = false;
+    this.muffled = false;
     this.tension = 0;
     this.bellTimers.clear();
     this.silent = false;

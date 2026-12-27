@@ -119,6 +119,14 @@ const SHOTS = {
   loading: () => show('loading', { name: 'Customs Hall' }),
   dead: () => show('dead', { canLoad: true, canCheck: true, deathLine: 'Killed by a Bellhand after 4:12. Your first death on this level.' }),
   results: () => show('complete', form()),
+  replay: () => show('complete', form({ replay: true, hasNext: false })),
+  retry: () => show('complete', form({
+    mapName: 'Customs Hall',
+    hasNext: false,
+    soon: { name: 'The Receiving House', kept: false },
+    carrySaveFailed: true,
+    lockerNote: 'Progress could not be saved: browser storage is full.',
+  })),
   soon: () =>
     show(
       'complete',

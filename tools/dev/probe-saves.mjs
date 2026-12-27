@@ -28,7 +28,8 @@ const say = (ok, what) => {
   console.log((ok ? 'kept    ' : 'BROKEN  ') + what);
 };
 await refuseLock(page);
-await page.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+// Exercise the human-only close prompt while keeping the game's automation lock guard enabled during play.
+await page.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriver', { get: () => !window.__testBeforeUnload }));
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 300)));
 page.on('dialog', (d) => (asked.push(d.type()), d.accept()));
 await page.setViewport({ width: 1280, height: 720 });
@@ -84,6 +85,26 @@ try {
     'a new game asks before it takes the place of the old one: "' + (await page.evaluate(() => document.querySelector('#fresh-start p').textContent)) + '"',
   );
   await page.evaluate(() => document.querySelector('#fresh-start .back').click());
+  const check = await page.evaluate(() => {
+    const slot = 'hushfall.save.check';
+    localStorage.setItem(slot, localStorage.getItem('hushfall.save.quick'));
+    return localStorage.getItem(slot);
+  });
+  await click('btn-extras');
+  await click('btn-training');
+  await playing();
+  await page.keyboard.press('F5');
+  await wait(300);
+  say(
+    !!(await slot('training')) && (await slot('quick')) === quick && (await slot('auto')) === auto && (await slot('check')) === check,
+    'training saves separately from the campaign',
+  );
+  // Isolate the rest of the checks from a training regression.
+  await page.evaluate((previous) => localStorage.setItem('hushfall.save.quick', previous), quick);
+  await page.keyboard.press('KeyP');
+  await wait(300);
+  await click('btn-quit');
+  await wait(300);
   await click('btn-maps');
   await page.evaluate(() => document.querySelector('#maps-list button[data-replay=C1E1M01][data-diff=easy]').click());
   await playing();
@@ -105,9 +126,16 @@ try {
   await page.keyboard.press('F5');
   await wait(300);
   say((await slot('quick')) !== quick, 'Continue is the campaign again');
-  await page.mouse.click(640, 360);
+  await page.keyboard.press('KeyP');
+  await page.evaluate(() => { window.__testBeforeUnload = true; });
+  await reportLock(page);
   await page.reload({ waitUntil: 'domcontentloaded' });
   say(asked.includes('beforeunload'), 'the browser asks before it closes a run');
+  await page.waitForFunction('window.__GAME_TEST__?.ready');
+  await click('btn-hard');
+  await click('btn-fresh');
+  await playing();
+  say(!(await slot('quick')) && !(await slot('check')), 'starting over retires the previous campaign quick save and checkpoint');
 } catch (e) {
   say(false, 'the robot stopped: ' + e.message);
 }

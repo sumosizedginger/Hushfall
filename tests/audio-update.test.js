@@ -72,3 +72,18 @@ test('behind another tab every sound stops, and an iPhone that interrupted the s
   a.resume();
   assert.deepEqual(asked, ['suspend', 'resume', 'resume']);
 });
+
+test('starting a level or returning to the title clears the pause audio filter', () => {
+  const audio = runningAudio();
+  const frequencies = [];
+  const ambience = [];
+  audio.musicLP.frequency.setTargetAtTime = (frequency) => frequencies.push(frequency);
+  audio.ambBus.gain.setTargetAtTime = (gain) => ambience.push(gain);
+  audio.setMuffled(true);
+  assert.equal(frequencies.at(-1), 420);
+  assert.equal(ambience.at(-1), 0.35);
+
+  audio.newLevel();
+  assert.equal(frequencies.at(-1), 18000);
+  assert.equal(ambience.at(-1), 1);
+});

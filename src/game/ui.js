@@ -589,9 +589,10 @@ export class UI {
       $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
         stampHtml(data.rank) +
-        `<span class="said"><b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
+        `<span class="said">${data.replay ? '' : `<b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>`}${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
-      this.locker(data.progress, data.lockerNote ?? '', data.mods ?? [], data.guns ?? []);
+      $('locker-box').hidden = !!data.replay;
+      if (!data.replay) this.locker(data.progress, data.lockerNote ?? '', data.mods ?? [], data.guns ?? []);
       letter($('complete-title'), data.mapName + ', cleared');
       $('complete-watch').textContent = DIFFS[data.difficulty]?.name ?? '';
       $('complete-outro').textContent = data.outro || '';
@@ -600,7 +601,8 @@ export class UI {
       $('complete-soon').classList.toggle('hidden', !data.soon);
       $('complete-soon').innerHTML = data.soon ? soonHtml(data.soon.name, data.soon.kept) : '';
       $('btn-next').textContent = data.hasNext ? 'Next: ' + data.nextName : 'Back to title';
-      $('btn-savepoint').style.display = data.hasNext ? '' : 'none';
+      $('btn-savepoint').style.display = data.hasNext || data.carrySaveFailed ? '' : 'none';
+      $('btn-savepoint').textContent = data.carrySaveFailed ? 'Retry save' : 'Save game';
     }
     if (name === 'saved') this.savedOpen(data);
     if (name === 'ending') this.endingOpen(data.ending);
@@ -1112,12 +1114,13 @@ export class UI {
     return !(this._tipUntil > performance.now());
   }
   /** the controls card (firstrun.js controlsCard): lower left, `delay` ms after the start, for `dur` ms or until controlsHide (the first shot) */
-  controls(text, delay, dur) {
+  controls(text, delay, dur, onShow) {
     this.controlsHide();
     this._ctlT = setTimeout(() => {
       const el = $('controls-card');
       el.textContent = text;
       el.classList.remove('hidden');
+      onShow?.();
       this._ctlT = setTimeout(() => this.controlsHide(), dur);
     }, delay);
   }
@@ -1143,9 +1146,11 @@ export class UI {
     this._dim = k;
     $('dim').style.opacity = String(k);
   }
-  controlsHide() {
+  controlsHide({ onlyVisible = false } = {}) {
+    const card = $('controls-card');
+    if (onlyVisible && card?.classList.contains('hidden')) return;
     clearTimeout(this._ctlT);
-    $('controls-card')?.classList.add('hidden');
+    card?.classList.add('hidden');
   }
   tip(text, delay, dur) {
     clearTimeout(this._tipT);

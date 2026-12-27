@@ -20,7 +20,7 @@ const SHARED = {
 };
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'tools/desktop/**', 'attack/**', 'review/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'tools/desktop/**', 'attack/**', 'review/**', '.claude/worktrees/**'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
