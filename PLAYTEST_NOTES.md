@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Levels 1 and 2 on Easy, with clips and reloads (2026-12-27, afternoon): FIXED-IN-CODE, awaiting the owner
+Overall: "giving it ammo and reload changed the game quite a bit"; "holy shit Claude, we almost have a game". Level 1: 231 s, 31 kills, 22 damage, lowest health 94. Level 2: 444 s, 94 kills, 70 damage, lowest health 82.
+
+- "These windows still have an issue"; "All of them and the blood stayed up when I knocked out a window." -> the floating frame is gone, blood goes with the glass.
+- "Hey, why can we not see through the upper windows when shot?" (level 2's hall) -> the building's front stood behind them; it has holes there now.
+- "Hard to see the words when you hover over a menu choice." -> fixed.
+- "Bring back the bell rings in a room you are in and there are pods the closest 2-3 open, right now it is too slow, I can just sit back and play fuckin' duck hunt." -> three at a time on Easy, two on Normal, one on Hard (each hits harder there).
+- "(Note, make a duckhunt mode?)" -> kept as an idea in `design/REMAINING_WORK.md`, not built.
+
 ## All weapons and reloads (2026-12-27, later): FIXED-IN-CODE, awaiting the owner
 Their words: "Improve all weapon visuals and reload animations". What was built: top of `PRODUCTION_LOG.md` (PT-130). To look at: each gun at rest, a shot from each, a reload of each when empty.
 

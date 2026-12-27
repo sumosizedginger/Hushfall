@@ -5,6 +5,7 @@
 // A spec is { ring, cell, pos: [x, y, z], n: [nx, ny, nz], w, h, rot, tint, a, grow } in world metres; `cell` indexes the 4 x 4 `decals_atlas`
 // (DECALS in defs.js names them).
 import { DECALS, FX } from '../engine/defs.js';
+import { inPane } from '../engine/panes.js';
 
 /** the smear and the drip are painted neutral in the atlas and coloured here */
 const TINT = { blood: [0.62, 0.1, 0.08], ichor: [0.14, 0.8, 0.66] };
@@ -41,6 +42,21 @@ export function levelGround(map, cx, cz, reach = 2) {
       if (Math.abs(at - (i % 2 ? cz : cx)) <= n + 1 && side(i, at)) b[i] = at;
     }
   return [b[0] * map.cell, b[1] * map.cell, (b[2] + 1) * map.cell, (b[3] + 1) * map.cell];
+}
+
+/** is a mark on a wall (or a good part of it) on what fills `box`: a pane of a window */
+export function onPane({ pos, n, w, h }, box) {
+  if (Math.abs(n[1]) > 0.9) return false;
+  const [rw, rh] = [w * 0.35, h * 0.35];
+  const reach = [Math.abs(n[2]) * rw + Math.abs(n[0]) * 0.35, rh, Math.abs(n[0]) * rw + Math.abs(n[2]) * 0.35];
+  return ['x', 'y', 'z'].every((k, i) => pos[i] + reach[i] > box.min[k] && pos[i] - reach[i] < box.max[k]);
+}
+/** would a mark on a wall hang in the opening of a cut-away window (engine/panes.js), where there is no wall */
+export function inOpening(map, { pos: [x, y, z], n, w, h }) {
+  if (!map.panes || Math.abs(n[1]) > 0.9) return false;
+  for (const u of [-0.35 * w, 0, 0.35 * w])
+    for (const v of [-0.35 * h, 0, 0.35 * h]) if (inPane(map, x - n[0] * 0.05 - n[2] * u, y + v, z - n[2] * 0.05 + n[0] * u)) return true;
+  return false;
 }
 
 /**

@@ -79,7 +79,7 @@ test('a key or a new weapon always rings it, at once: a weapon opens the nearest
     calm(w);
     const from = { x: w.player.x, z: w.player.z },
       off = (q) => Math.hypot(q.x - from.x, q.z - from.z),
-      own = podsOf(w).filter((q) => q.waits === 'brass'),
+      own = podsOf(w).filter((q) => q.waits === 'brass' && !q.guards), // (whoever guards the ferry opens when she comes near with it)
       near = (kind === 'key_brass' ? own.sort((a, b) => off(a) - off(b)) : nearPods(w).slice(0, 3)).map((q) => q.key),
       ev = run(w, 4, { peace: true }),
       ring = of(ev, 'bell_toll');
@@ -130,7 +130,7 @@ test('it tolls every ten seconds, no matter what: it leans back first, and goes 
   assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
 });
 
-test('IT PUSHES: each toll opens the nearest pod that can walk to you, one at a time, and that one shakes and glows until it opens', () => {
+test('IT PUSHES: each toll opens the nearest pods in the room, three at once on Easy, two on Normal, one on Hard; or one further off; each shakes and glows until it opens', () => {
   // (the owner, 2026-12-25: "it is too simple to just sit back and shoot them before they open, there's nothing pushing you")
   for (const difficulty of ['easy', 'normal', 'hard']) {
     const w = at(20, 18, { difficulty });
@@ -139,14 +139,18 @@ test('IT PUSHES: each toll opens the nearest pod that can walk to you, one at a 
     const order = [],
       dark = [];
     let next = null;
+    // (2026-12-27: "right now it is too slow, I can just sit back and play duck hunt")
     for (let i = 0; i < 60 * 75; i++) {
-      if (w.time >= w.bell.last + LAW.toll - 1.5 / 60) next = nearPods(w, LAW.reach).map((q) => q.key);
+      if (w.time >= w.bell.last + LAW.toll - 1.5 / 60)
+        next = nearPods(w, LAW.reach)
+          .slice(0, Math.max(1, Math.min(LAW.push[difficulty], nearPods(w, LAW.room).length)))
+          .map((q) => q.key);
       step(w, cmd());
       w.enemies = [];
       w.player.hp = 100;
       w.bell.felt = w.time; // (nobody wakes because he walks under one)
       for (const e of drainEvents(w)) {
-        if (e.type === 'bell_beat') order.push({ tolls: e.n, pods: e.pods, next: next.slice(0, LAW.push[difficulty]), stirred: [] });
+        if (e.type === 'bell_beat') order.push({ tolls: e.n, pods: e.pods, next, stirred: [] });
         if (e.type === 'pod_stir') order.at(-1).stirred.push(podKey(e.x / S, e.z / S));
       }
       for (const q of podsOf(w)) {
@@ -157,7 +161,8 @@ test('IT PUSHES: each toll opens the nearest pod that can walk to you, one at a 
     }
     assert.ok(order.length >= 7);
     for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
-    assert.ok(order.filter((o) => o.pods).length >= 4, 'several in a minute');
+    assert.equal(order[0].pods, { easy: 3, normal: 2, hard: 1 }[difficulty], 'a quiet room: the nearest two or three at once');
+    assert.equal(nearPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
     assert.deepEqual(dark, [], 'whoever shoots at a shaking one always has the good shot');
     assert.ok(
       podsOf(w).every((q) => !q.waits || !w.pods[q.key]),
@@ -175,6 +180,15 @@ test('it does not pile on: no toll opens a pod while a crowd is on you, and none
   const ev = [];
   while (!ev.some((e) => e.type === 'bell_beat')) (step(w, cmd()), ev.push(...drainEvents(w)), (w.player.hp = 100));
   assert.equal(ev.find((e) => e.type === 'bell_beat').pods, 0);
+  // two on you already: one more, and not three
+  const two = at(20, 18);
+  two.bell = rung();
+  two.enemies = [];
+  for (let i = 0; i < 2; i++) spawnEnemy(two, 'tollbearer', two.player.x + 6, two.player.z + i, 0).state = 'chase';
+  for (const e of two.enemies) e.stunT = 99;
+  const said = [];
+  while (!said.some((e) => e.type === 'bell_beat')) (step(two, cmd()), said.push(...drainEvents(two)), (two.player.hp = 100));
+  assert.equal(said.find((e) => e.type === 'bell_beat').pods, 1);
   const big = createWorld(shippedMap('C1E1M03'), { seed: 1 }),
     near = nearPods(big, LAW.reach).length,
     all = nearPods(big).length;

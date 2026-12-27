@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { DECALS } from '../src/engine/defs.js';
-import { floorSpot, rayWall, impactSpot, decalsForEvent, decalsAtLoad } from '../src/render/decalplace.js';
+import { floorSpot, rayWall, impactSpot, decalsForEvent, decalsAtLoad, onPane, inOpening } from '../src/render/decalplace.js';
 import { DecalLayer } from '../src/render/decals.js';
 import { makeCradle } from '../src/render/models_g2.js';
+import { shippedMap } from './helpers.js';
 
 // a 12 x 7 cell hall (2 m cells, world 24 x 14), the east end a pool of water; the player starts at (2, 3)
 const GRID = ['############', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '############'];
@@ -264,4 +265,25 @@ test('a mark on a ledge ends at the edge of the ledge: nothing hangs in the air 
       slot = L.add(spec);
     assert.deepEqual([...L.clip.slice(slot * 16, slot * 16 + 4)], spec.clip);
   }
+});
+
+test('blood on a window goes with the glass, and none hangs in an opening (the owner, 2026-12-27: "the blood stayed up when I knocked out a window")', () => {
+  const layer = new DecalLayer(null),
+    pane = { min: { x: 4, y: 1, z: 1.9 }, max: { x: 5, y: 2, z: 2 } },
+    mark = (pos, n = [0, 0, 1]) => ({ ring: 'mark', cell: 0, pos, n, w: 0.8, h: 0.8, rot: 0, tint: [1, 0, 0], a: 1, grow: 0 }),
+    on = layer.add(mark([4.5, 1.5, 2])),
+    beside = layer.add(mark([7, 1.5, 2])),
+    floor = layer.add(mark([4.5, 1.5, 2], [0, 1, 0]));
+  layer.drop((q) => onPane(q, pane));
+  assert.equal(layer.items[on], null);
+  assert.ok(
+    [0, 1, 2].every((v) => layer.pos[on * 12 + v * 3] === 0 && layer.pos[on * 12 + v * 3 + 1] === 0),
+    'its quad is folded up',
+  );
+  assert.ok(layer.items[beside] && layer.items[floor], 'the wall and the floor keep theirs');
+  // Marrow Quay, the terminal's cut-away window at [33, 15]: in it there is no wall to stain; the wall of the cell beside the next one is a wall
+  const m = shippedMap('C1E1M01'),
+    q = [...m.panes.values()].find((o) => o.at[0] === 33 && o.at[1] === 15);
+  assert.ok(q && inOpening(m, mark([68, (q.y[0] + q.y[1]) / 2, 31], [1, 0, 0])), 'the opening');
+  assert.ok(!inOpening(m, mark([68, 1.5, 43], [1, 0, 0])), 'the wall between two windows');
 });

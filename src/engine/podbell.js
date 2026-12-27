@@ -2,7 +2,8 @@
 //   IT TOLLS every ten seconds, "no matter what, like an alien signal", from the moment the player arrives. Its light rolls out over the level, and every shut pod
 //   it touches GLOWS for about three seconds: shot while it glows, what falls out is hurt and dazed; shot in the DARK, it lands whole, comes for you, and the nearest
 //   pod in sight of it starts to shake as well (`wakes`).
-//   AND A TOLL OPENS THE NEAREST ONE (`push`; not while a crowd is on you already, `crowd`): it shakes for as long as it glows, and then whoever is in it climbs out and comes for you. ("It is too simple to just
+//   AND A TOLL OPENS THE NEAREST: up to three in the room you stand in, less those already on you (`push`, `room`; "I can just sit back and play duck hunt": the
+//   owner, 2026-12-27, of the one that it was), or else one further off ( not while a crowd is on you already, `crowd`): it shakes for as long as it glows, and then whoever is in it climbs out and comes for you. ("It is too simple to just
 //   sit back and shoot them before they open, there's nothing pushing you": the owner, 2026-12-25, after five levels where a toll opened nothing.) No waves: a pod
 //   opens once and is never refilled, and only one that could walk to you from near by (`reach`), so whoever stands still empties the room and not the level.
 //   IT RINGS, much louder, for two reasons and no other: the player TOOK a key or a new weapon (`taken`), or SHOT the bell (`shot`; never while it still
@@ -45,10 +46,13 @@ export const LAW = {
   guards: 1.4,
   busy: 3, // and not while so many are coming for the player from as near as this (metres): it adds itself to a quiet moment, never to a fight
   coming: 16,
+  aims: 22, // (one that shoots, and sees them, from so far)
   taken: { easy: 3, normal: 3, hard: 4 }, // how many pods a ring opens: for something taken,
   shot: { easy: 2, normal: 2, hard: 3 }, // and for a shot
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
-  push: { easy: 1, normal: 1, hard: 1 }, // how many pods a toll opens, the nearest first,
+  push: { easy: 3, normal: 2, hard: 1 }, // how many a toll sets on you, the nearest first: pods open until so many are awake, and one at least (each of them
+  // hits harder on Normal and Hard: with three there, a good player died on levels 2 and 3, and with two on Hard on level 1),
+  room: 18, // metres on foot: of those so near. When there is none it opens one, the nearest,
   reach: 44, // metres on foot from the player: none further off,
   crowd: { easy: 3, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on,
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
@@ -122,20 +126,26 @@ export const reaches = (t, x, y, z) => (t ? Math.max(0, Math.hypot(x - t.x, y - 
 /** how brightly a shut pod glows, 0..1: from the moment the light of the last toll or ring touches it. While it is above 0 the pod is weak */
 export function litK(w, q) {
   if (!w.bell || q.sealed) return 0;
-  if (w.pods?.[q.key]?.flash) return shut(w, q) ? 1 : 0;
+  if (w.pods?.[q.key]?.flash || w.pods?.[q.key]?.lit) return shut(w, q) && w.time >= w.pods[q.key].stir ? 1 : 0;
   const t = w.time - w.bell.last - reaches(w.map.targets[0], q.x, q.y, q.z),
     all = LAW.glow[w.difficulty];
   return t < 0 || t >= all ? 0 : Math.min(1, 0.2 + t * 5, (all - t) / 0.6);
 }
 
-/** how many are awake and near the player */
-const onYou = (w) => w.enemies.filter((e) => e.state !== 'dead' && e.state !== 'idle' && Math.hypot(e.x - w.player.x, e.z - w.player.z) < LAW.coming).length;
+/** how many are on the player: awake and near, or further off with a gun and in sight (level 3: three Bellhands along the gallery counted for nobody) */
+const onYou = (w) =>
+  w.enemies.filter((e) => {
+    if (e.state === 'dead' || e.state === 'idle') return false;
+    const far = Math.hypot(e.x - w.player.x, e.z - w.player.z);
+    return far < LAW.coming || (far < LAW.aims && !!ENEMIES[e.kind].ranged && hasLOS(w, w.player.x, w.player.z, e.x, e.z));
+  }).length;
 /** the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to */
 function toll(w) {
   const b = state(w),
     t = w.map.targets[0],
     busy = w.freight || w.ride || isRiding(w) || onYou(w) >= LAW.crowd[w.difficulty],
-    next = busy ? [] : nearPods(w, LAW.reach).slice(0, LAW.push[w.difficulty]);
+    near = busy ? 0 : nearPods(w, LAW.room).length,
+    next = busy ? [] : nearPods(w, LAW.reach).slice(0, Math.max(1, Math.min(near, LAW.push[w.difficulty] - onYou(w))));
   b.last = w.time;
   b.tolls++;
   b.lean = null;
@@ -144,6 +154,7 @@ function toll(w) {
   next.forEach((q, i) => {
     const lit = reaches(t, q.x, q.y, q.z);
     stirPod(w, q, w.time + lit, w.time + (Math.ceil(lit / LAW.beat) + LAW.shakes[w.difficulty] + i) * LAW.beat);
+    w.pods[q.key].lit = true; // (the last of three shakes longer than the light of a toll lasts: it glows until it opens)
   });
 }
 /** the hand of the auctioneer's clock was struck down to nothing (lotclock.js): the bell tolls now, not when it is due */

@@ -88,6 +88,18 @@ export class DecalLayer {
     this.write(slot, spec.grow > 0 ? 0 : 1);
     return slot;
   }
+  /** what it was on has gone: every mark on a wall that `gone(spec)` says is taken away */
+  drop(gone) {
+    let any = false;
+    this.items.forEach((it, slot) => {
+      if (!it || Math.abs(it.n[1]) > 0.9 || !gone(it)) return;
+      this.items[slot] = null;
+      this.growing.delete(slot);
+      this.pos.fill(0, slot * 12, slot * 12 + 12);
+      any = true;
+    });
+    if (any) this.geometry.getAttribute('position').needsUpdate = true;
+  }
   addAll(specs) {
     for (const s of specs) this.add(s);
   }

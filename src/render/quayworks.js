@@ -243,6 +243,7 @@ export function windowsOf(map) {
       h,
       bars: own?.bars ?? WINDOW.bars,
       far: own?.far ?? 16,
+      ...(own?.front ? { front: own.front } : {}), // the same window in the building's front, before this one
       ...(own?.foot ? { foot: own.foot } : {}), // the floor its shaft of light ends on, where that is not the ground
       dir: d.map((v) => v / l),
     };
@@ -780,9 +781,9 @@ export function* worksSteps(map, T, { fade = true } = {}) {
         slab(w.w + F * 4, F * (s < 0 ? 1.4 : 1), P * (s < 0 ? 4 : 2.6), M.timber, 0, s * (w.h / 2 + F / 2), 0),
       );
     const [a, b] = w.bars;
-    const barred = (to, set) => {
-      for (let i = 1; i < a; i++) set.bars.push(outward(slab(WINDOW.bar, w.h, 0.05, M.dark, (i / a - 0.5) * w.w, 0, 0.045)));
-      for (let i = 1; i < b; i++) set.bars.push(outward(slab(w.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w.h, 0.045)));
+    const barred = (to, set, w1 = w) => {
+      for (let i = 1; i < a; i++) set.bars.push(outward(slab(WINDOW.bar, w1.h, 0.05, M.dark, (i / a - 0.5) * w1.w, 0, 0.045)));
+      for (let i = 1; i < b; i++) set.bars.push(outward(slab(w1.w, WINDOW.bar, 0.05, M.dark, 0, (i / b - 0.5) * w1.h, 0.045)));
       to.add(...set.bars);
     };
     // from outside: the same window, lamplight behind it, in the wall's other face
@@ -799,6 +800,15 @@ export function* worksSteps(map, T, { fade = true } = {}) {
       o.rotation.y = g.rotation.y + Math.PI;
       glaze(o, { ...w, n: w.n.map((v) => -v) }, M.lamplit, nth + 50, glazing).twin = inner;
       barred(o, glazing.at(-1));
+      still.add(o);
+    }
+    if (w.front) {
+      const o = new THREE.Group(),
+        f = { ...w, ...w.front, n: w.n.map((v) => -v) };
+      o.position.set(w.p[0] - w.n[0] * f.deep, w.p[1] + f.up, w.p[2] - w.n[2] * f.deep);
+      o.rotation.y = g.rotation.y + Math.PI;
+      glaze(o, f, M.lamplit, nth + 50, glazing).twin = inner;
+      barred(o, glazing.at(-1), f);
       still.add(o);
     }
     barred(g, inner);

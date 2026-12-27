@@ -181,6 +181,8 @@ Deferred on purpose, with the owner's agreement (2026-11-10):
 - **The large refactors:** split `updateEnemy` (347 lines) into ordered behaviour steps, divide `src/game/main.js` and `src/render/view.js` (about 2,000 lines each), split `defs.js`, type the event and save contracts, narrow what stales the evidence. They change nothing a player sees and each one stales every map. Do them first only if a second programmer joins or a bug takes more than a session to find because of those files.
 - **Project 2, the engine** (`design/ENGINE_PROJECT.md`): starts after the game is finished and played; the refactors above are its first steps.
 
+- **Duck-hunt mode** (the owner, 2026-12-27, as a side note: "make a duckhunt mode?"): you stand still, the pods open, you shoot what comes out. An idea, not a decision.
+
 ## 9. Decisions already made (do not reopen)
 
 - Hard stays very hard.

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { WEAPONS } from '../engine/defs.js';
 import { cellSolid } from '../engine/simcore.js';
+import { onPane } from './decalplace.js';
 
 /** what each kind takes before it goes, and what it is made of (bulletholes.js) */
 /** one fair shot brings any of them down: a third of a volley, a flare, two or three rivets (the owner, 2026-12-24: "Really? 3 shots to break this?") */
@@ -295,11 +296,17 @@ export class Decor {
       return q.it.wave.at.map((_, i) => this.hang(q.it, i, q.t)).includes(false);
     });
   }
+  /** is there nothing left there for a mark on a wall (`spec`) to be on: broken glass */
+  bare(spec) {
+    for (const it of this.items.values()) if (it.kind === 'pane' && it.hp <= 0 && onPane(spec, it.box)) return true;
+    return false;
+  }
   hurt(it, dmg, pos, dir, how) {
     if (!it || it.bones || it.hp <= 0) return;
     it.hp -= dmg;
     const gone = it.hp <= 0;
     if (gone) this.marks.gone?.add(it.id);
+    if (gone && it.kind === 'pane') this.onPane?.(it);
     if (gone && it.wave) this.down.push({ it, t: 0 });
     const l = Math.hypot(dir[0], dir[2]) || 1,
       // off a wall it falls into the room, whichever way the shot went

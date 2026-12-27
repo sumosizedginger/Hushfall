@@ -96,7 +96,7 @@ import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
 import { Tells, tellOf } from './tells.js'; // ENEMY ACTIONS: the glint of a windup
 import { BRAIN } from '../engine/brain.js';
-import { decalsForEvent, decalsAtLoad, stainSpecs } from './decalplace.js';
+import { decalsForEvent, decalsAtLoad, stainSpecs, onPane, inOpening } from './decalplace.js';
 import { floorMarks, FLOORMARKS } from './floorscatter.js';
 import { gunFactor, gunTint, desaturateHex } from './gunlight.js';
 import { PLAYER, ENEMIES, WEAPONS, PHYS, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS, SECRET_TELL } from '../engine/defs.js';
@@ -353,7 +353,7 @@ export class GameView {
     scene.add(this.fireLight); // look polish 7: your shot lights the room (a constant light count: it is always there, at 0 between shots)
     this.tells = new Tells(scene);
     this.impacts = new ImpactFx(scene, () => this.rnd());
-    this.impacts.onStain = (x, y, z, size, ichor) => this.decals.addAll(stainSpecs(map, x, y, z, size, ichor, () => this.rnd()));
+    this.impacts.onStain = (x, y, z, size, ichor) => stainSpecs(map, x, y, z, size, ichor, () => this.rnd()).forEach((q) => this.stain(q));
     this.shedEmber = (p, vx, vy, vz) => this.impacts.ember(p, vx, vy, vz); // (what a flare leaves behind it)
     this.marks = new ShotMarks(scene, lvl, map, () => this.rnd()); // a hole for every pellet, where it really landed
     this.seed = SEED;
@@ -362,6 +362,7 @@ export class GameView {
     for (const i of world.smash?.gone ?? []) this.marks.gone.add(i);
     if (this.smash) this.smash.onFall = (x, z, c) => this.wallDust(x, z, c);
     this.decor = this.smash ? new Decor(lvl, map, this.smash, this.marks) : null; // shelves, signs, lamps: what the simulation does not know of
+    if (this.decor) this.decor.onPane = (it) => this.decals.drop((q) => onPane(q, it.box)); // (the blood on it goes with the glass)
     if (this.decor) this.marks.lamps = (a, b) => this.decor.lampOn(a, b);
     this.falls = this.smash
       ? new FallsView(scene, lvl, map, {
@@ -791,6 +792,10 @@ export class GameView {
     m.userData.a = [ax, ay, az];
     m.userData.b = [bx, by, bz];
   }
+  /** a mark on the world, unless what it would be on is a hole: a window that is open, or glass that has been shot out */
+  stain(spec) {
+    if (!inOpening(this.world.map, spec) && !this.decor?.bare(spec)) this.decals.add(spec);
+  }
   handleEvents(events) {
     const dctx = {
       map: this.map,
@@ -831,7 +836,7 @@ export class GameView {
         // sim state
       }
       // a hit, a death, a blast: the room keeps it (a shot's hole is shotmarks.js's)
-      if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.decals.add(spec);
+      if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.stain(spec);
       if (e.type === 'fire') {
         const F = shotFeel(e.weapon, { charge: e.charge ?? 0, mod: e.mod ?? null, load: e.load ?? null });
         gunFired(this.gunMem, e.weapon);

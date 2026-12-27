@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M01",
- "version": 24,
+ "version": 25,
  "name": "Marrow Quay",
  "objective": "Reach the ferry: her gate is in the terminal, east side of the yard",
  "smash": true,
@@ -1005,7 +1005,9 @@
     37,
     25
    ],
-   "hatch": "bellhand"
+   "hatch": "bellhand",
+   "waits": "brass",
+   "guards": true
   },
   {
    "type": "prop",
@@ -1014,7 +1016,9 @@
     44,
     25
    ],
-   "hatch": "tollbearer"
+   "hatch": "tollbearer",
+   "waits": "brass",
+   "guards": true
   },
   {
    "type": "prop",
@@ -1024,6 +1028,8 @@
     22
    ],
    "hatch": "gaunt",
+   "waits": "brass",
+   "guards": true,
    "n": 2
   },
   {

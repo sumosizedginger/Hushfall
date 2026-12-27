@@ -300,12 +300,12 @@ function embrasure(q, b) {
 }
 /**
  * the four sides of the opening, a hand deep. A wall is a cell thick (2 m), and an opening cut through all of it was a tunnel: each face of the wall has its own
- * thin edge instead, and between them nothing is drawn, so the eye goes straight out. `back`: the edge of the wall's other face
+ * thin edge instead, and between them nothing is drawn, so the eye goes straight out
  */
 const REVEAL = 0.24;
-function reveal(q, S, w, back = false) {
+function reveal(q, S, w) {
   const deep = REVEAL;
-  const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * (back ? S - d : d), w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * (back ? S - d : d)],
+  const at = (u, v, d) => [w.p[0] + w.t[0] * u - w.n[0] * d, w.p[1] + v, w.p[2] + w.t[2] * u - w.n[2] * d],
     [x, y] = [w.w / 2, w.h / 2],
     side = (u0, v0, u1, v1, n) => {
       const L = Math.hypot(u1 - u0, v1 - v0),
@@ -547,7 +547,12 @@ export function* levelSteps(map, tex, opts = {}) {
             // a taller stretch of wall has an end, and is not a card that stands on the next one
             const next = thick(cx + dx, cz + dz); // (a block of rock that nothing is drawn for is as high as the low wall before it)
             // its foot stands in the lower one, so that there is no slit
-            if (next > -Infinity && next < top - 0.05) face(bucket(walls, WALL_SKINS[skin] ? skin : '#'), S, cx, cz, dx, dz, next - 0.6, top, next, 0);
+            const q = bucket(walls, WALL_SKINS[skin] ? skin : '#'),
+              win = openings.get(cx + ',' + cz);
+            if (!(next > -Infinity && next < top - 0.05)) continue;
+            if (win?.front && dx === -win.n[0] && dz === -win.n[2])
+              faceOpen(q, S, cx, cz, dx, dz, next - 0.6, top, next, null, 0, [[-win.w / 2, win.w / 2, win.p[1] - win.h / 2, win.p[1] + win.h / 2]]);
+            else face(q, S, cx, cz, dx, dz, next - 0.6, top, next, 0);
             continue;
           }
           const base = nk === 'water' ? WATER_Y : nk === 'void' ? -6 : fl(cx + dx, cz + dz) - 0.05;
@@ -563,7 +568,8 @@ export function* levelSteps(map, tex, opts = {}) {
             for (const b of baysOf(map).get(cz * map.w + cx)) if (b.cells[0] === cz * map.w + cx && b.n[0] === dx && b.n[1] === dz) embrasure(wq, b);
           } else if (win && !map.panes?.has(cz * map.w + cx) && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
             faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, [[-win.w / 2, win.w / 2, win.p[1] - win.h / 2, win.p[1] + win.h / 2]]);
-            reveal(wq, S, win, dx !== win.n[0] || dz !== win.n[2]);
+            // (the edge of the outer face hung in the air behind a broken one: the wall round it is only drawn from outside, where nobody can stand)
+            if (dx === win.n[0] && dz === win.n[2]) reveal(wq, S, win);
             // the ground and the soffit go on under the wall: what is seen through the opening has no gap at its foot
             if (nk === 'outdoor')
               for (const u of [-2, -1, 0, 1, 2]) {

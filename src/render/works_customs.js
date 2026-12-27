@@ -3,7 +3,8 @@
 import { customsFront, floorNumbers, grille, roofBells, slipTubes } from './props_customs.js';
 import { chance } from './props_quay.js';
 
-const TALL = { w: 1.5, h: 3.1, sill: 4.95, bars: [3, 6], far: 30 };
+// (`front`: the building's own front stands before them, and has the same window in it: how far behind the pane, how big, how high)
+const TALL = { w: 1.5, h: 3.1, sill: 4.95, bars: [3, 6], far: 30, front: { deep: 2.12, w: 1.4, h: 2.9, up: 0.05 } };
 export const CUSTOMS = {
   windows: [
     // the Long Room's west wall, over the roofs of the vestibule: the last sun lies across the floor to the rostrum
@@ -39,6 +40,7 @@ export const CUSTOMS = {
   ],
   front: {
     x: 44,
+    open: [63, 67, 71, 75, 79, 83, 91, 95], // the ones of the lower row that are the hall's own (at 87 there is a door): holes, glazed by quayworks.js
     z0: 58,
     z1: 98.4,
     y0: 4.24, // (over the ceilings of the low rooms behind it: from 3.4 its piers stood out of the walls of the vestibule)

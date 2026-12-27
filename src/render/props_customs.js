@@ -432,7 +432,14 @@ export function customsFront(F, M, slab) {
     L = z1 - z0,
     zm = (z0 + z1) / 2,
     stone = 0xa89c94;
-  g.add(slab(0.5, y1 - y0, L, M.brick, x + 0.25, (y0 + y1) / 2, zm));
+  // the brick, with a hole at every window that is one (the owner, 2026-12-27: "why can we not see through the upper windows when shot?")
+  const [low, high] = F.rows[0],
+    top = low + high,
+    brick = (a, b, c, d) => g.add(slab(0.5, d - c, b - a, M.brick, x + 0.25, (c + d) / 2, (a + b) / 2)),
+    cuts = [...(F.open ?? [])].sort((a, b) => a - b);
+  brick(z0, z1, y0, low);
+  brick(z0, z1, top, y1);
+  [z0 - 0.7, ...cuts].forEach((z, i, all) => brick(z + 0.7, (all[i + 1] ?? z1 + 0.7) - 0.7, low, top));
   k.box('plain', 1.15, 0.36, L + 1.1, stone, [x, y1 + 0.1, zm]);
   k.box('plain', 0.8, 0.22, L + 0.6, tint(stone, 0.7), [x + 0.05, y1 - 0.19, zm]);
   for (let z = z0; z <= z1 + 0.1; z += L / 26) if (z < z1) k.box('plain', 0.55, 0.28, 0.42, tint(stone, 0.9), [x - 0.24, y1 - 0.44, z + L / 52]);
@@ -449,10 +456,16 @@ export function customsFront(F, M, slab) {
   for (const [sill, tall] of F.rows) {
     k.box('plain', 0.5, 0.26, L, tint(stone, 0.85), [x + 0.06, sill - 0.36, zm]);
     for (const z of F.windows) {
-      k.box('plain', 0.3, tall + 0.5, 2.0, tint(stone, 0.95), [x + 0.04, sill + tall / 2, z]);
-      k.box('glow', 0.06, tall, 1.4, (px, py) => tint(0xffa850, 0.55 + 0.45 * (py / tall + 0.5))(), [x - 0.12, sill + tall / 2, z]);
-      k.box('plain', 0.08, tall, 0.07, INK, [x - 0.14, sill + tall / 2, z]);
-      for (let i = 1; i < 5; i++) k.box('plain', 0.08, 0.06, 1.4, INK, [x - 0.14, sill + (tall * i) / 5, z]);
+      const hole = sill === low && cuts.includes(z);
+      if (hole) {
+        for (const s of [-1, 1]) {
+          k.box('plain', 0.3, tall + 0.5, 0.3, tint(stone, 0.95), [x + 0.04, sill + tall / 2, z + s * 0.85]);
+          k.box('plain', 0.3, 0.25, 1.4, tint(stone, 0.95), [x + 0.04, sill + tall / 2 + s * (tall / 2 + 0.125), z]);
+        }
+      } else k.box('plain', 0.3, tall + 0.5, 2.0, tint(stone, 0.95), [x + 0.04, sill + tall / 2, z]);
+      if (!hole) k.box('glow', 0.06, tall, 1.4, (px, py) => tint(0xffa850, 0.55 + 0.45 * (py / tall + 0.5))(), [x - 0.12, sill + tall / 2, z]);
+      if (!hole) k.box('plain', 0.08, tall, 0.07, INK, [x - 0.14, sill + tall / 2, z]);
+      for (let i = 1; i < 5 && !hole; i++) k.box('plain', 0.08, 0.06, 1.4, INK, [x - 0.14, sill + (tall * i) / 5, z]);
       k.box('plain', 0.5, 0.2, 2.3, stone, [x - 0.02, sill - 0.14, z]);
       k.box('plain', 0.46, 0.22, 2.2, stone, [x - 0.02, sill + tall + 0.16, z]);
       k.box('plain', 0.5, 0.52, 0.46, tint(stone, 1.15), [x - 0.06, sill + tall + 0.24, z]);

@@ -18,12 +18,26 @@ test('firing before onboarding appears leaves the controls card scheduled', (t) 
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let hidden = true;
   let shown = 0;
-  const card = { classList: { add: () => { hidden = true; }, remove: () => { hidden = false; }, contains: () => hidden } };
+  const card = {
+    classList: {
+      add: () => {
+        hidden = true;
+      },
+      remove: () => {
+        hidden = false;
+      },
+      contains: () => hidden,
+    },
+  };
   globalThis.document = { getElementById: () => card };
-  t.after(() => { delete globalThis.document; });
+  t.after(() => {
+    delete globalThis.document;
+  });
 
   const ui = Object.create(UI.prototype);
-  ui.controls('Journal and controls', 4000, 24000, () => { shown++; });
+  ui.controls('Journal and controls', 4000, 24000, () => {
+    shown++;
+  });
   ui.controlsHide({ onlyVisible: true });
   assert.equal(shown, 0);
   t.mock.timers.tick(4000);
@@ -40,7 +54,9 @@ test('results hide the campaign Locker on replay and let a failed carry save be 
     return elements.get(id);
   };
   globalThis.document = { body: { dataset: {} }, getElementById: element, querySelectorAll: () => [] };
-  t.after(() => { delete globalThis.document; });
+  t.after(() => {
+    delete globalThis.document;
+  });
   const ui = Object.assign(Object.create(UI.prototype), { strike() {}, survey() {}, locker() {} });
   const result = {
     mapName: 'Customs Hall',
@@ -304,4 +320,15 @@ test('one thing has one name: a gun is called the same on its card, in the hand 
   for (const [kind, [name]] of Object.entries(WEAPON_CARDS)) assert.equal(name, WEAPONS[PICKUPS[kind].weapon].name, kind);
   const shown = plain(html.replace(/<style>[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ''));
   assert.doesNotMatch(shown, /\barmor\b/i);
+});
+
+test('what your hand is on can be read: dark letters only ever come with the ochre stroke behind them (the owner, 2026-12-27: "hard to see the words")', () => {
+  const css = fs.readFileSync(path.join(ROOT, 'src/game/menus.css'), 'utf8'),
+    rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]),
+    boards = rules.filter(([s, b]) => /var\(--board\)/.test(b) && !/hover|disabled/.test(s)).map(([s]) => s.split('\n').at(-1).trim());
+  assert.ok(boards.length >= 3, 'the buttons that are painted boards');
+  for (const s of boards.filter((q) => !q.includes(','))) {
+    const hover = rules.filter(([q]) => q.startsWith(s + ':is(') && q.includes(':hover'));
+    for (const [q, b] of hover) if (/color:var\(--pitch\)/.test(b)) assert.match(b, /background:(var\(--stroke\)|#efe4c8)/, q);
+  }
 });
