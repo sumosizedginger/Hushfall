@@ -1118,6 +1118,11 @@
   },
   {
    "type": "pickup",
+   "kind": "health_large",
+   "at": [36, 16]
+  },
+  {
+   "type": "pickup",
    "kind": "armor_vest",
    "at": [39, 34]
   },

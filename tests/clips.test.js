@@ -85,7 +85,7 @@ test('with the setting off an empty gun clicks, and only R fills it', () => {
   assert.equal(names(ev, 'fire').length, 2);
   assert.equal(names(ev, 'reload_start').length, 0);
   assert.ok(names(ev, 'dry').length > 1, 'click');
-  const more = run(w, (i) => ({ manual: true, reload: i === 0 }), 120);
+  const more = run(w, (i) => ({ manual: true, reload: i === 0 }), 150);
   assert.equal(names(more, 'reload_done').length, 1);
   assert.equal(clipOf(w.player, 'scattergun'), 2);
 });
@@ -156,15 +156,15 @@ test('a gun put away empty stays empty, and is filled when it is drawn again', (
   assert.equal(clipOf(w.player, 'rivet'), 60);
 });
 
-test('the scattergun: two quick shots, then both hands; over time never slower than it was, nor a tenth quicker', () => {
+test('the scattergun: two quick shots, then both hands; the price of seeing it is a fifth of its pace', () => {
   const w = world('scattergun'),
     ev = run(w, { fire: true }, 60 * 19),
     fires = names(ev, 'fire').map((e) => e.tick / 60);
   assert.ok(fires[1] - fires[0] < 0.4, 'the second barrel is quick');
   assert.ok(fires[2] - fires[1] > 1.3, 'then it is broken open');
   const per = (fires.at(-1) - fires[0]) / (fires.length - 1);
-  // (Normal and Hard fill a gun in 0.92 of the time, so it is a touch quicker than the old gun, and may never be slower)
-  assert.ok(per > 0.85 && per <= 0.95, `a shell every ${per.toFixed(3)} s (0.95 before clips)`);
+  // (the owner, 2026-12-26: "VERY fast, to the point where you can't even really see what is happening": slower on purpose, and no slower than this)
+  assert.ok(per > 0.95 && per <= 1.2, `a shell every ${per.toFixed(3)} s (0.95 before clips)`);
 });
 
 test('both barrels at once, then the reload; one shell left is one barrel', () => {
@@ -216,7 +216,7 @@ test('the Locker: a bigger clip and quicker hands for one gun; the satchel is gi
   const w = world('rivet', { carry: { upgrades: p.upgrades } });
   assert.equal(clipOf(w.player, 'rivet', w.upgrades), 90);
   w.player.clip = { rivet: 0 };
-  const ev = run(w, {}, Math.ceil(60 * (0.2 + 1.95 * GUN_UPS.hands.k[0])) + 3);
+  const ev = run(w, {}, Math.ceil(60 * (0.2 + CLIPS.rivet.dry.T * GUN_UPS.hands.k[0])) + 3);
   assert.equal(names(ev, 'reload_done').length, 1);
   const old = sanitizeProgress({ salvage: 2, upgrades: { ammo: 3, armor: 1 } });
   assert.deepEqual([old.salvage, old.upgrades.ammo, old.upgrades.armor], [2 + 3 + 5 + 8, 0, 1]);

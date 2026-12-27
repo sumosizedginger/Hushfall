@@ -8,7 +8,7 @@ import { activeLoad, loadCost, loadCount } from './ammoloads.js';
 import { emit } from './simcore.js';
 
 /** the pause between the last shot and the hand going for the next clip; how long a press of R is remembered (a sprint that is just ending) */
-export const RELOAD = { pause: 0.2, latch: 0.4, minK: 0.4 };
+export const RELOAD = { pause: 0.2, latch: 0.4, minK: 0.55 };
 /**
  * size   what the gun holds; `sizes` what the Locker's two bigger clips hold (a gun without them cannot hold more)
  * mag    the whole clip at once: `quick` with rounds left in it, `dry` when it was empty (the extra step). 'in' fills it.
@@ -20,38 +20,38 @@ export const CLIPS = {
     size: 6,
     sizes: [8, 10],
     each: {
-      open: { T: 0.3, steps: [[0.16, 'open']] },
+      open: { T: 0.5, steps: [[0.28, 'open']] },
       dryOpen: {
-        T: 0.52,
+        T: 0.9,
         steps: [
-          [0.16, 'open'],
-          [0.3, 'husk'],
+          [0.28, 'open'],
+          [0.56, 'husk'],
         ],
       },
-      one: { T: 0.32, steps: [[0.2, 'in']] },
-      close: { T: 0.28, steps: [[0.13, 'shut']] },
+      one: { T: 0.5, steps: [[0.32, 'in']] },
+      close: { T: 0.45, steps: [[0.2, 'shut']] },
     },
   },
   scattergun: {
     size: 2,
     shells: true,
     quick: {
-      T: 1.12,
+      T: 1.65,
       steps: [
-        [0.15, 'open'],
-        [0.23, 'out'],
-        [0.62, 'in'],
-        [0.9, 'shut'],
+        [0.26, 'open'],
+        [0.38, 'out'],
+        [0.98, 'in'],
+        [1.35, 'shut'],
       ],
     },
     dry: {
-      T: 1.35,
+      T: 1.85,
       steps: [
-        [0.15, 'open'],
-        [0.23, 'out'],
-        [0.7, 'in'],
-        [0.75, 'in'],
-        [1.12, 'shut'],
+        [0.26, 'open'],
+        [0.38, 'out'],
+        [1.1, 'in'],
+        [1.2, 'in'],
+        [1.55, 'shut'],
       ],
     },
   },
@@ -59,20 +59,20 @@ export const CLIPS = {
     size: 60,
     sizes: [75, 90],
     quick: {
-      T: 1.5,
+      T: 2.1,
       steps: [
-        [0.3, 'out'],
-        [0.9, 'in'],
-        [1.12, 'slap'],
+        [0.45, 'out'],
+        [1.25, 'in'],
+        [1.55, 'slap'],
       ],
     },
     dry: {
-      T: 1.95,
+      T: 2.7,
       steps: [
-        [0.32, 'out'],
-        [0.92, 'in'],
-        [1.12, 'slap'],
-        [1.48, 'crank'],
+        [0.45, 'out'],
+        [1.25, 'in'],
+        [1.55, 'slap'],
+        [2.15, 'crank'],
       ],
     },
   },
@@ -80,30 +80,30 @@ export const CLIPS = {
     size: 5,
     sizes: [7, 10],
     each: {
-      open: { T: 0.42, steps: [[0.26, 'open']] },
-      dryOpen: { T: 0.55, steps: [[0.3, 'open']] },
-      one: { T: 0.42, steps: [[0.28, 'in']] },
-      close: { T: 0.4, steps: [[0.2, 'shut']] },
+      open: { T: 0.6, steps: [[0.38, 'open']] },
+      dryOpen: { T: 0.75, steps: [[0.42, 'open']] },
+      one: { T: 0.56, steps: [[0.38, 'in']] },
+      close: { T: 0.52, steps: [[0.27, 'shut']] },
     },
   },
   arc: {
     size: 40,
     sizes: [50, 60],
     quick: {
-      T: 1.35,
+      T: 2.1,
       steps: [
-        [0.32, 'out'],
-        [0.86, 'in'],
-        [1.06, 'lock'],
+        [0.5, 'out'],
+        [1.35, 'in'],
+        [1.65, 'lock'],
       ],
     },
     dry: {
-      T: 1.75,
+      T: 2.7,
       steps: [
-        [0.4, 'out'],
-        [0.98, 'in'],
-        [1.18, 'lock'],
-        [1.42, 'light'],
+        [0.6, 'out'],
+        [1.5, 'in'],
+        [1.8, 'lock'],
+        [2.2, 'light'],
       ],
     },
   },
@@ -111,43 +111,43 @@ export const CLIPS = {
     size: 45,
     sizes: [55, 65],
     quick: {
-      T: 1.35,
+      T: 2.1,
       steps: [
-        [0.27, 'out'],
-        [0.82, 'in'],
-        [1.0, 'slap'],
+        [0.44, 'out'],
+        [1.3, 'in'],
+        [1.6, 'slap'],
       ],
     },
     dry: {
-      T: 1.85,
+      T: 2.8,
       steps: [
-        [0.27, 'out'],
-        [0.84, 'in'],
-        [1.0, 'slap'],
-        [1.38, 'back'],
-        [1.5, 'fwd'],
+        [0.44, 'out'],
+        [1.3, 'in'],
+        [1.6, 'slap'],
+        [2.15, 'back'],
+        [2.32, 'fwd'],
       ],
     },
   },
   linethrower: {
     size: 1,
     dry: {
-      T: 1.3,
+      T: 2.1,
       steps: [
-        [0.62, 'in'],
-        [0.84, 'ram'],
-        [1.02, 'lock'],
+        [1, 'in'],
+        [1.35, 'ram'],
+        [1.65, 'lock'],
       ],
     },
   },
   mortar: {
     size: 2,
     dry: {
-      T: 2.0,
+      T: 3.1,
       steps: [
-        [0.86, 'in'],
-        [1.12, 'drop'],
-        [1.5, 'lock'],
+        [1.35, 'in'],
+        [1.75, 'drop'],
+        [2.35, 'lock'],
       ],
     },
   },
@@ -196,7 +196,7 @@ export function reloadTime(gun, dry, n = 1, k = 1) {
 /** how quick these hands are: the difficulty's, the Locker's, a mod's */
 export function handSpeed(w, gun) {
   const t = tierOf(w.upgrades, 'hands', gun),
-    mod = w.player.mods?.doublebarrel && gun === 'scattergun' ? (w.upgrades?.mods2?.doublebarrel ? 0.62 : 0.8) : 1;
+    mod = w.player.mods?.doublebarrel && gun === 'scattergun' ? (w.upgrades?.mods2?.doublebarrel ? 0.78 : 0.88) : 1;
   return Math.max(RELOAD.minK, (DIFFICULTY[w.difficulty]?.reload ?? 1) * (t ? GUN_UPS.hands.k[t - 1] : 1) * mod);
 }
 

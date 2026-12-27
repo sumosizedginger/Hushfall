@@ -136,7 +136,9 @@ test('the lock route plays the whole sequence (door, chamber, door, switch, cach
   }
   const a = runRouteEither(m, lock, { seed: 2, difficulty: 'normal' }), // (a seed on which there is room for the satchel)
     b = runRouteEither(m, main, { seed: 2, difficulty: 'normal' });
-  assert.equal(a.world.stats.items - b.world.stats.items, 2, 'the satchel and the vest');
+  // (what else a robot needs on the way is its own affair: the cache itself must be empty behind it, and full when nobody went in)
+  const left = (r) => r.world.pickups.filter((q) => Math.floor(q.x / m.cell) >= 58 && Math.floor(q.x / m.cell) <= 65 && Math.floor(q.z / m.cell) === 50).length;
+  assert.deepEqual([left(a), left(b)], [0, 2], 'the satchel and the vest');
   assert.ok(
     a.events.filter((e) => e.type === 'pickup' && e.kind === 'armor_vest').length >
       b.events.filter((e) => e.type === 'pickup' && e.kind === 'armor_vest').length,

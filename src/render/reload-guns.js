@@ -1,12 +1,25 @@
 // EVERY GUN'S RELOAD, as motion. The times are the steps of engine/clips.js (a hand is there when the count changes and the sound is heard).
 // The eye, not the grip, places the gun: `frame` puts the place being worked on in the lower middle of the picture.
-import { clamp01, add, knock, ring, bump, homeOf, place, falling, smoke, BELT, TIPS, TWO, handAt, heldBy, frame, REST, track } from './reload-kit.js';
+import { clamp01, add, knock, ring, bump, homeOf, place, falling, smoke, BELT, TIPS, TWO, handAt, heldBy, frame, REST, track, since } from './reload-kit.js';
 
 import { CLIPS } from '../engine/clips.js';
 
+/** the score: at which beat of its motion each step of the table falls, in the table's order, and where the motion ends */
+export const BEATS = {
+  flare: { open: [0.16, 0.3], dryOpen: [0.16, 0.3, 0.52], one: [0.2, 0.32], close: [0.13, 0.28] },
+  scattergun: { quick: [0.15, 0.23, 0.62, 0.9, 1.12], dry: [0.15, 0.23, 0.7, 0.75, 1.12, 1.35] },
+  rivet: { quick: [0.3, 0.9, 1.12, 1.5], dry: [0.32, 0.92, 1.12, 1.48, 1.95] },
+  harpoon: { open: [0.26, 0.42], dryOpen: [0.3, 0.55], one: [0.28, 0.42], close: [0.2, 0.4] },
+  arc: { quick: [0.32, 0.86, 1.06, 1.35], dry: [0.4, 0.98, 1.18, 1.42, 1.75] },
+  carbine: { quick: [0.27, 0.82, 1, 1.35], dry: [0.27, 0.84, 1, 1.38, 1.5, 1.85] },
+  linethrower: { dry: [0.62, 0.84, 1.02, 1.3] },
+  mortar: { dry: [0.86, 1.12, 1.5, 2] },
+};
+const beat = (rl, name) => BEATS[rl.gun][rl.seg][(CLIPS[rl.gun].each ?? CLIPS[rl.gun])[rl.seg].steps.findIndex((s) => s[1] === name)] ?? 0;
+
 const PI = Math.PI;
 const BELT_HOLD = [...BELT, 0.2, -0.2, 1.2], // at the belt, a hand already closing on the next one
-  NEAR = [-0.31, -0.43, 0.12, 0.2, -0.2, 1.2]; // a handful taken at once: just under the picture, between one round and the next
+  NEAR = [-0.31, -0.5, 0.12, 0.2, -0.2, 1.2]; // a handful taken at once: just under the picture, between one round and the next
 
 /**
  * SWAP A MAGAZINE (a drum, a cell): grab it, tear it loose (the gun comes a little way with it, then springs back), let it fall, fetch a full one, line it
@@ -17,11 +30,11 @@ function swap(rig, t, rl, S) {
   const P = rig.parts,
     at = (off, rx = 0) => handAt(add(S.seat, off), [S.rot[0] + rx, S.rot[1], S.rot[2]], S.grip),
     k = (v, n) => v.map((x) => x * n),
-    step = (name) => (CLIPS[rl.gun][rl.seg].steps.find((s) => s[1] === name) ?? [0])[0],
+    step = (name) => beat(rl, name),
     out = step('out'),
     inn = step('in'),
     hit = step('slap') || step('lock'),
-    T = CLIPS[rl.gun][rl.seg].T,
+    T = BEATS[rl.gun][rl.seg].at(-1),
     tw = S.twist ?? 0,
     tilt = S.tilt ?? 0,
     home = homeOf(rig.L),
@@ -50,7 +63,7 @@ function swap(rig, t, rl, S) {
   const inHand = (o) => place(o, [...heldBy(L, S.grip), L[3] - S.rot[0], 0, 0]);
   if (t < out - 0.12) place(P.mag, S.seat);
   else if (t < out + 0.07) inHand(P.mag);
-  else if (t < inn) falling(P.mag, t - out - 0.07, [...add(S.seat, S.pull), tw + tilt, 0, 0], S.toss, S.spin);
+  else if (t < inn) falling(P.mag, since(t, out + 0.07), [...add(S.seat, S.pull), tw + tilt, 0, 0], S.toss, S.spin);
   else place(P.mag, [...S.seat, S.slap ? 0 : tw * (1 - clamp01((t - hit + 0.06) / 0.06)), 0, 0]);
   if (t > inn - 0.32 && t < inn) inHand(P.next);
   else P.next.visible = false;
@@ -86,9 +99,9 @@ function fed(rig, t, rl, S) {
   const P = rig.parts,
     seg = rl.seg,
     opening = seg === 'open' || seg === 'dryOpen',
-    T = CLIPS[rl.gun].each[seg].T,
+    T = BEATS[rl.gun][seg].at(-1),
     [round] = P.fresh,
-    inn = opening ? 0 : CLIPS[rl.gun].each.one.steps[0][0];
+    inn = opening ? 0 : BEATS[rl.gun].one[0];
   let L,
     gun,
     shape = 'pinch';
@@ -117,9 +130,9 @@ function fed(rig, t, rl, S) {
     gun = add(gun, [0, -0.007 * c, 0.006 * c, 0.04 * c, 0, 0.02 * c]);
     if (P.husk && seg === 'dryOpen') {
       // a jerk of the gun and the burnt one is out
-      const hit = CLIPS[rl.gun].each.dryOpen.steps[1][0];
+      const hit = BEATS[rl.gun].dryOpen[1];
       gun = add(gun, [0, 0, 0.035 * bump(t, hit - 0.09, hit + 0.07), 0.16 * bump(t, hit - 0.09, hit + 0.07), 0, 0]);
-      if (t > hit - 0.02) falling(P.husk, t - hit + 0.02, S.husk, [-0.25, 0.7, 1.5], [-9, 3, 2]);
+      if (t > hit - 0.02) falling(P.husk, since(t, hit - 0.02), S.husk, [-0.25, 0.7, 1.5], [-9, 3, 2]);
     }
   } else if (seg === 'one') {
     S.gate(1);
@@ -211,12 +224,12 @@ export const ANIM = {
     P.spent.forEach((m, i) => {
       const side = i ? 1 : -1,
         sat = onBarrels([0.032 * side, 0.005, -0.12]),
-        dt = t - 0.2 - 0.025 * i;
+        dt = since(t, 0.2 + 0.025 * i);
       if (!rl.dry && i === 0) return place(m, sat); // (the live one stays in its barrel)
       if (dt < 0) return place(m, sat);
       falling(m, dt, sat, [0.35 + 0.35 * i, 1.15 - 0.12 * i, 1.7 + 0.2 * i], [-15 - 4 * i, 2, 5 * side]);
     });
-    smoke(P.puffs, t - 0.19, onBarrels([0, 0.03, -0.07]));
+    smoke(P.puffs, since(t, 0.19), onBarrels([0, 0.03, -0.07]));
     // the left hand
     const seat = (x, back, lift = 0, rot = [0.12, -0.22, 1.05]) =>
         handAt(onBarrels([x, 0.005 + lift, -0.12 + back]).slice(0, 3), [ang + rot[0], rot[1], rot[2]], TWO),
@@ -251,7 +264,7 @@ export const ANIM = {
       );
     });
     // the gun: what must be seen is the open breech
-    const open = frame([0, -0.02, -0.09], [0.07, -0.135, -0.4], [1.05, 0.34, 0.1]),
+    const open = frame([0, -0.02, -0.09], [0.05, -0.075, -0.48], [1.05, 0.34, 0.1]),
       sag = add(open, [0.006, -0.02, 0.01, -0.09, 0.02, 0.05]),
       dip = add(open, [0, -0.05, 0.02, -0.28, -0.05, 0.02]),
       gun = track(t, [
@@ -287,7 +300,7 @@ export const ANIM = {
   /** pull the dead drum off its peg and let it go, hang a full one, hit it home; empty, the feed is cranked round once by hand */
   rivet(rig, t, rl) {
     const P = rig.parts,
-      up = frame([-0.1, -0.02, 0], [0.045, -0.135, -0.43], [0.22, 0.62, -0.16]),
+      up = frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.22, 0.62, -0.16]),
       turn = rl.dry
         ? track(t, [
             [1.3, [0]],
@@ -324,7 +337,7 @@ export const ANIM = {
   /** magazine out and away, a full one rocked in and smacked from below; empty, the charging handle is hauled back and let fly */
   carbine(rig, t, rl) {
     const P = rig.parts,
-      up = frame([0, -0.07, -0.01], [0.075, -0.1, -0.43], [0.42, 0.42, -0.5]),
+      up = frame([0, -0.07, -0.01], [0.14, -0.1, -0.52], [0.42, 0.42, -0.5]),
       haul = rl.dry
         ? track(t, [
             [1.24, [0]],
@@ -340,7 +353,7 @@ export const ANIM = {
       grip: [0.006, -0.056, -0.048],
       rot: [0.1, 0, 1.75],
       pull: [-0.01, -0.17, -0.03],
-      toss: [-0.25, -0.7, 0.15],
+      toss: [-0.45, 0.25, 0.1],
       spin: [-5, 0, 3],
       up,
       tilt: -0.35,
@@ -379,7 +392,7 @@ export const ANIM = {
       twist: -0.9,
       toss: [-0.6, 0.3, 0.4],
       spin: [4, 0, -3],
-      up: frame([-0.1, -0.02, 0], [0.045, -0.135, -0.43], [0.2, 0.6, -0.14]),
+      up: frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.2, 0.6, -0.14]),
       slap: null,
       jolt: [0.022, 0, 0, 0, -0.04, 0.03],
       buzz: rl.dry ? light : 1e9,
@@ -389,7 +402,7 @@ export const ANIM = {
   /** thumb fat flares into the tube, one at a time; empty, the burnt husk is shaken out first */
   flare(rig, t, rl) {
     const P = rig.parts,
-      up = frame([-0.11, -0.02, 0.1], [0.02, -0.13, -0.42], [0.3, 0.62, -0.3]),
+      up = frame([-0.11, -0.02, 0.1], [0.11, -0.095, -0.5], [0.3, 0.62, -0.3]),
       gate = (k) => (P.gate.rotation.y = 1.9 * k),
       seat = (z, lift = 0) => handAt([-0.11, -0.02 + lift, z], [0.18, -0.28, 0.55], TIPS),
       home = homeOf(rig.L);
@@ -411,7 +424,7 @@ export const ANIM = {
   /** the bolt hauled back with the right hand, long bolts pressed down into the open top, the action rammed shut */
   harpoon(rig, t, rl) {
     const P = rig.parts,
-      up = frame([0, 0.05, 0.0], [0.05, -0.14, -0.42], [0.66, 0.3, -0.1]),
+      up = frame([0, 0.05, 0.0], [0.16, -0.11, -0.53], [0.66, 0.3, -0.1]),
       seat = (y, z = 0) => handAt([0, y, -0.02 + z], [0.35, -0.3, 0.35], TIPS),
       back = (k) => {
         P.slide.position.z = 0.17 * k;
@@ -458,7 +471,7 @@ export const ANIM = {
   /** the muzzle comes back to her, one rocket slides down it, the heel of the hand rams it home */
   linethrower(rig, t, rl) {
     const P = rig.parts,
-      up = frame([0, 0.03, -0.62], [0.05, -0.125, -0.52], [0.72, 0.7, -0.1]),
+      up = frame([0, 0.03, -0.62], [0.05, -0.1, -0.54], [0.72, 0.7, -0.1]),
       grip = [0.0, -0.078, -0.03],
       rot = [0.2, 0, PI / 2],
       at = (z, x = 0) => handAt([x, 0.03, -0.69 + z], rot, grip),
@@ -510,7 +523,7 @@ export const ANIM = {
   /** stood up on its tail, one bomb held over the bell, let go: it slides, it lands, the breech is slapped shut */
   mortar(rig, t, rl) {
     const P = rig.parts,
-      up = frame([0, 0.16, -0.55], [0.07, -0.115, -0.56], [0.85, 0.6, -0.06]),
+      up = frame([0, 0.16, -0.55], [0.06, -0.09, -0.58], [0.85, 0.6, -0.06]),
       // the tube's own line, in the gun's space
       line = (z, y = 0) => [0, 0.04 + y * Math.cos(0.22) - z * Math.sin(0.22), -0.1 + y * Math.sin(0.22) + z * Math.cos(0.22)],
       grip = [0.004, -0.094, -0.03],

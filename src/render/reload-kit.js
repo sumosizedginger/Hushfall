@@ -28,10 +28,29 @@ function track(t, keys) {
     }
   return keys.at(-1)[1];
 }
+/*
+ * THE TEMPO. The motions are written in beats (reload-guns.js BEATS); how many seconds lie between two beats is the table's business (engine/clips.js), so a
+ * reload can be made slower without touching one motion. A blow, a falling thing and smoke do not slow down with the hands: they are timed in seconds.
+ */
+let beats = null,
+  secs = null;
+const between = (x, from, to) => {
+  let i = 1;
+  while (i < from.length - 1 && x > from[i]) i++;
+  return to[i - 1] + ((x - from[i - 1]) * (to[i] - to[i - 1])) / (from[i] - from[i - 1]);
+};
+/** the beat a reload is at after `t` seconds; what follows (knock, ring, falling, smoke) reads this segment's tempo */
+function tempo(marks, S, t) {
+  beats = [0, ...marks];
+  secs = [0, ...S.steps.map((s) => s[0]), S.T];
+  return between(t, secs, beats);
+}
+/** seconds from beat `at` to beat `t` */
+const since = (t, at) => (beats ? between(t, beats, secs) - between(at, beats, secs) : t - at);
 /** a push that dies away: 0 before `at`, 1 at once, gone after `len` */
-const knock = (t, at, len = 0.16) => (t < at ? 0 : (1 - clamp01((t - at) / len)) ** 2);
+const knock = (t, at, len = 0.16) => (t < at ? 0 : (1 - clamp01(since(t, at) / len)) ** 2);
 /** metal that rings after a blow: a push that swings back and forth while it dies */
-const ring = (t, at, len = 0.3, w = 26) => (t < at ? 0 : (1 - clamp01((t - at) / len)) ** 2 * Math.cos((t - at) * w));
+const ring = (t, at, len = 0.3, w = 26) => (t < at ? 0 : (1 - clamp01(since(t, at) / len)) ** 2 * Math.cos(since(t, at) * w));
 /** a bump: up and down again between a and b */
 const bump = (t, a, b) => Math.sin(PI * clamp01((t - a) / (b - a)));
 
@@ -112,4 +131,28 @@ function frame(p, eye, rot) {
 }
 const REST = [0, 0, 0, 0, 0, 0];
 
-export { smooth, clamp01, mix, add, knock, ring, bump, homeOf, place, falling, smoke, BELT, reach, TIPS, TWO, PALM, handAt, heldBy, frame, REST, track };
+export {
+  smooth,
+  clamp01,
+  mix,
+  add,
+  knock,
+  ring,
+  bump,
+  homeOf,
+  place,
+  falling,
+  smoke,
+  BELT,
+  reach,
+  TIPS,
+  TWO,
+  PALM,
+  handAt,
+  heldBy,
+  frame,
+  REST,
+  track,
+  tempo,
+  since,
+};

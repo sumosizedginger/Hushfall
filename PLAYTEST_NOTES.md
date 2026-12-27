@@ -8,6 +8,11 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## The reloads, first look (2026-12-26, late)
+
+- "while I like them they seem VERY fast, like to the point where you can't even really see what is happening, and some of the animations aren't even on the screen." F9 on the Deep Range: "You don't get to appreciate the animations, they aren't really on screen." -> slowed and lifted (PT-128), waits for their second look.
+- F9: "No engine heat for the chainsaw?" -> it only rose while cutting; now revving warms it too (never to a stall).
+
 ## Level 2, the scramble, 2026-12-26 (PT-127)
 FIXED-IN-CODE (awaiting the owner):
 - "we're only focused on the first 5, with 2 getting to FUCK ME VIGOROUSLY! quality". What their runs said (MAJOR): no creature touched them after 2:18 of 8:55, 884 of 945 shots were the riveter's, and the ten pods of the last hall were dead a second before they took its key.

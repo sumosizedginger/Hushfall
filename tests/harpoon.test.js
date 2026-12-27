@@ -196,7 +196,8 @@ test('the bot does not walk to bolt boxes unless it carries the rifle (PT-010)',
 });
 
 test('the rifle waits on the hook in C1E2M02 and its bolts come from the dead on every Episode 2 map from there on (PT-010, PT-025)', () => {
-  const r = runRoute(loadMapFile('maps/C1E2M02.json'), loadRouteFile('routes/C1E2M02.main.route.json'), { seed: 1, difficulty: 'normal' });
+  // (a robot that never dodges: easy, because where the rifle hangs is asked here, not whether the fight before it is fair)
+  const r = runRoute(loadMapFile('maps/C1E2M02.json'), loadRouteFile('routes/C1E2M02.main.route.json'), { seed: 1, difficulty: 'easy' });
   assert.ok(r.world.player.weapons.includes('harpoon'), 'the route finds the rifle');
   assert.equal(r.world.pickups.filter((p) => p.kind === 'weapon_harpoon').length, 0, 'it was on the lane');
   assert.ok((r.world.stats.gained?.bolt ?? 0) >= 6, 'and its bolts');

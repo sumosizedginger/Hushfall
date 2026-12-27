@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { CLIPS } from '../src/engine/clips.js';
 import { reloadPose, restPose } from '../src/render/reload-anim.js';
+import { weaponPose } from '../src/render/weapon-pose.js';
+import { handSpeed, reloadTime } from '../src/engine/clips.js';
+import { DIFFICULTY } from '../src/engine/defs.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { SFX } from '../src/audio/synth.js';
 import { makeFlareCannon, makeScattergun } from '../src/render/models_guns.js';
@@ -105,6 +108,40 @@ for (const gun of Object.keys(CLIPS).filter((g) => MAKE[g]))
       rig.group.rotation.set(0, 0, 0);
       rest().forEach((p, i) => assert.ok(p.distanceTo(before[i]) < 1e-4, 'left out of place: ' + i));
     });
+
+// The owner, 2026-12-26, of the first ones: "VERY fast, to the point where you can't even really see what is happening, and some of the animations aren't even on the
+// screen". The hands were at 80 to 92% of the way down, where the HUD's plates begin, and the shotgun took 0.9 s in the hands of somebody with its mod on Easy.
+const EYE = new THREE.PerspectiveCamera(58, 16 / 9, 0.01, 10),
+  PLATES = 85; // % of the way down: under this the HUD has the picture
+for (const gun of Object.keys(CLIPS).filter((g) => MAKE[g]))
+  test(`${gun}: what the hand does is on the screen, above the plates`, () => {
+    const rig = MAKE[gun](null, null),
+      C = CLIPS[gun],
+      low = [];
+    EYE.updateMatrixWorld();
+    for (const [seg, S] of Object.entries(C.each ?? { quick: C.quick, dry: C.dry }))
+      for (const [t, step] of S?.steps ?? []) {
+        const w = weaponPose(rig, { ads: 0, sprint: 0, reload: reloadPose(rig, { gun, seg, t, dry: /dry/.test(seg), v: 0, i: 0, n: 2, k: 1 }) });
+        rig.group.scale.setScalar(w.scale);
+        rig.group.position.set(...w.pos);
+        rig.group.rotation.set(...w.rot);
+        rig.group.updateMatrixWorld(true);
+        const p = middle(Object.values(rig.L.shapes).find((h) => h.visible)).project(EYE),
+          x = 50 + 50 * p.x,
+          y = 50 - 50 * p.y;
+        if (y > PLATES || x < 15 || x > 85) low.push(`${seg} ${step}: ${x.toFixed(0)}% across, ${y.toFixed(0)}% down`);
+      }
+    assert.deepEqual(low, []);
+  });
+
+test('nobody has hands too quick to see: the quickest that can be bought still take a second', () => {
+  for (const difficulty of Object.keys(DIFFICULTY))
+    for (const gun of Object.keys(CLIPS)) {
+      const w = { difficulty, upgrades: { hands: { [gun]: 2 }, mods2: { doublebarrel: 1 } }, player: { mods: { doublebarrel: 1 } } },
+        s = reloadTime(gun, true, 2, handSpeed(w, gun));
+      assert.ok(s >= 1, `${gun} on ${difficulty}: ${s.toFixed(2)} s`);
+    }
+});
 
 test('every step of every reload is heard, and every sound of it exists', () => {
   for (const [gun, C] of Object.entries(CLIPS))

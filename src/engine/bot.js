@@ -40,6 +40,7 @@ export class Bot {
     this.weave = /** @type {boolean | number} */ (weave);
     /** @type {any} */
     this.skipPickups = undefined;
+    this.anchorTries = undefined;
     /** @type {any} */
     this.anchorSkip = undefined;
     /** @type {any} */
@@ -398,6 +399,8 @@ export class Bot {
       fl = flank && this.flankAt.dir < 0;
     this.setHeld('right', (dodge || weave || fr) && !fl);
     this.setHeld('left', (shooter && !weave && !dodge && !flank) || fl); // a crouching Gaunt or a lowered Warden shoulder is about to dash: sidestep it
+    // a gun filled one at a time fires with what is in it: a person with something close pulls the trigger again
+    if (this.weave && p.rl && !p.rl.stop && t.d < 7 && !this.empty(p.rl.gun)) this.setHeld('fire', !p.rl.held && w.tick % 6 > 2);
     if (this.weave && p.rl && t.d < 7 && !flank) {
       // both hands are busy and it is close: a person gives ground, and never in a straight line
       const side = ((w.tick / 42) | 0) % 2 === 0;
@@ -532,6 +535,8 @@ export class Bot {
     this.setHeld('right', false);
     const want = this.forage();
     if (want) {
+      const F = this.fetching?.id === want.id ? this.fetching : (this.fetching = { id: want.id, n: 0 });
+      if (++F.n > 900) (this.skipPickups ??= new Set()).add(want.id); // (it runs up and down before a thing it cannot reach)
       if (this.follow([Math.floor(want.x / w.map.cell), Math.floor(want.z / w.map.cell)], 0.5)) {
         const st = this.forageStuck?.id === want.id ? this.forageStuck : (this.forageStuck = { id: want.id, n: 0 });
         if (++st.n > 180) (this.skipPickups ??= new Set()).add(want.id);
@@ -581,6 +586,10 @@ export class Bot {
               st.z = p.z;
               st.n = 0;
             } else if (++st.n > 120) (this.anchorSkip ??= new Set()).add(key);
+            // (two such spots side by side: it walked from one to the other and back for five minutes, each time as if for the first)
+            const tries = (this.anchorTries ??= new Map());
+            tries.set(key, (tries.get(key) ?? 0) + 1);
+            if (tries.get(key) > 480) (this.anchorSkip ??= new Set()).add(key);
             this.follow([gx, gz], 0.6, 0.8);
             return false;
           }
@@ -1340,7 +1349,8 @@ export class Bot {
         return;
       }
       if (op.op !== 'wait' && op.op !== 'waitfor' && op.op !== 'waitsector' && op.op !== 'waitplatform') {
-        if (this.stillFor > this.stuckTicks && t.d > 6) this.failed = 'stuck in combat';
+        // (six seconds, not four: a clip of flares after two Gaunts that run across, and every one of them a miss, is a fight)
+        if (this.stillFor > 1.5 * this.stuckTicks && t.d > 6) this.failed = 'stuck in combat';
         return;
       }
       // (ENEMY ACTIONS, 2026-10-26: a fight within 6 m is a fight, not being stuck: the bot's own shots kept knocking a Bulwark back from 2.7 to 5 m on

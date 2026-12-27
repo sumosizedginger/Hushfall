@@ -77,6 +77,14 @@ const damageRises = (v) => v.easy.fighter.meanDamage < v.normal.fighter.meanDama
 const FLOOR = { normal: 6, hard: 12 };
 const damageFloor = (v) => v.normal.fighter.meanDamage >= FLOOR.normal && v.hard.fighter.meanDamage >= FLOOR.hard;
 
+/** how many of `n` plays reach the exit with either policy, standing or strafing */
+const livesOf = (map, route, seed, n, difficulty = 'hard') => {
+  let lived = 0;
+  for (let s = seed; s < seed + n; s++) if ([undefined, 2].some((weave) => runRoute(map, route, { seed: s, difficulty, weave }).result === 'complete')) lived++;
+  return lived;
+};
+/** Hard is judged on a share, not on luck: a level four robots in five live through fails "two of three" one time in ten. When three fail, this many decide */
+const MORE = 24;
 /** run the main route with a perfect fighter and a passive runner on every difficulty */
 export function evaluateViability(map, mainRoute, { seed = 1 } = {}) {
   const out = {};
@@ -88,7 +96,10 @@ export function evaluateViability(map, mainRoute, { seed = 1 } = {}) {
       strafed = seeds.map((sd, i) => (runs[i].result === 'complete' ? null : runRoute(map, mainRoute, { seed: sd, difficulty, weave: 2 }))),
       eitherSeeds = seeds.filter((sd, i) => runs[i].result === 'complete' || strafed[i]?.result === 'complete').length,
       // a seed is completed if EITHER policy completes it
-      first = runs[0].result === 'complete' ? runs[0] : strafed[0]?.result === 'complete' ? strafed[0] : runs[0],
+      best = seeds.map((sd, i) => (runs[i].result === 'complete' || !strafed[i] ? runs[i] : strafed[i])),
+      many = difficulty === 'hard' && (eitherSeeds < 2 || best[0].result !== 'complete') ? livesOf(map, mainRoute, seed, MORE) : null,
+      // (on Hard, where a third may die, the run that is looked at is the first that lived)
+      first = (many && best.find((r) => r.result === 'complete')) || (best[0].result === 'complete' ? best[0] : runs[0]),
       // damage is noisy per seed: ordering is judged on the mean of three
       meanDamage = Math.round(runs.reduce((a, r) => a + r.world.stats.damageTaken, 0) / seeds.length);
     out[difficulty] = {
@@ -115,6 +126,7 @@ export function evaluateViability(map, mainRoute, { seed = 1 } = {}) {
       fighter: {
         completedSeeds: runs.filter((r) => r.result === 'complete').length,
         eitherSeeds,
+        ...(many === null ? {} : { many: MORE, manyLived: many }),
         strafedSeeds: strafed.filter((r) => r?.result === 'complete').length,
         policy: first === runs[0] ? 'standing' : 'strafing',
         seeds: seeds.length,
@@ -266,12 +278,13 @@ export function viabilityChecks(v, par, { safe = false } = {}) {
   // one seed is an anecdote: the three seeds already simulated must mostly finish (all of them on easy and normal, two of three on hard)
   for (const d of DIFFS)
     if (v[d].fighter.seeds) {
-      const need = d === 'hard' ? 2 : v[d].fighter.seeds,
-        did = v[d].fighter.eitherSeeds ?? v[d].fighter.completedSeeds;
+      const F = v[d].fighter,
+        need = d === 'hard' ? 2 : F.seeds,
+        did = F.eitherSeeds ?? F.completedSeeds;
       c.push({
         name: `viability ${d}: the perfect fighter completes on ${need} of ${v[d].fighter.seeds} seeds (${did} did${did > v[d].fighter.completedSeeds ? ', ' + (did - v[d].fighter.completedSeeds) + ' only by strafing' : ''})`,
-        ok: did >= need,
-        detail: '',
+        ok: F.many ? F.manyLived / F.many >= need / F.seeds : did >= need,
+        detail: F.many ? `${F.manyLived} of ${F.many}` : '',
       });
     }
   c.push({

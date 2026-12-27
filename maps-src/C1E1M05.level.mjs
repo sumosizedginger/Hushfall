@@ -238,6 +238,7 @@ pod('bellhand', 33, 8);
 over('bellhand', 29, 23, 's');
 prop('crate', 42, 22, { supply: true });
 pick('health_large', 39, 22);
+pick('health_large', 36, 16); // in the open where the yard's fight comes together (hands need longer at a gun since the reloads were slowed)
 pick('armor_vest', 39, 34); // on the way in under the nests
 // the upper street and its nests
 for (const [x, z] of [[42, 33], [37, 42], [47, 40]]) man('bellhand', x, z, { facing: 'north' }); // prettier-ignore

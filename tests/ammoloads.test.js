@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, hashWorld } from '../src/engine/world.js';
 import { AMMO_LOADS, AMMO_LOAD_ORDER, AMMO_LOAD_AMOUNT, AMMO_MAX, PICKUPS, ENEMIES, WEAPONS, PLAYER } from '../src/engine/defs.js';
+import { CLIPS } from '../src/engine/clips.js';
 import { activeLoad, addLoad, cycleLoad, loadCost, loadCount, loadedDef, loadsOf, spendLoad, loadFits } from '../src/engine/ammoloads.js';
 import { ACTIONS, DEFAULT_BINDINGS, InputState } from '../src/engine/input.js';
 import { pickupToast, pickupTier } from '../src/game/toasts.js';
@@ -157,7 +158,7 @@ test('a selected load is fired INSTEAD of the standard ammunition (the shells st
   );
   assert.equal(activeLoad(p, 'scattergun'), null);
   assert.equal('scattergun' in (p.loadSel ?? {}), false);
-  run(w, 1.7); // (the clip was the slag's: her hands put two ordinary shells in)
+  run(w, 0.4 + CLIPS.scattergun.dry.T); // (the clip was the slag's: her hands put two ordinary shells in)
   const had = p.ammo.shell;
   ev = shoot(w, e);
   assert.equal(p.ammo.shell, had - 1, 'back on the standard');

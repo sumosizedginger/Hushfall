@@ -60,7 +60,10 @@ export function sawStep(w, cmd, def, dt) {
     // it bites and pulls you in (never into the body)
     if (st.eng && st.near > 0.9) tryMove(w, p, -DM.sin(p.yaw) * S.drag * dt, -DM.cos(p.yaw) * S.drag * dt, PLAYER.radius);
   }
-  st.heat = st.eng ? Math.min(1.2, st.heat + dt / S.heatTime) : Math.max(0, st.heat - dt * S.cool);
+  const idle = st.spin >= 1 ? S.idleHeat : 0; // (revved in the air it warms as well, to here and never to a stall)
+  if (st.eng) st.heat = Math.min(1.2, st.heat + dt / S.heatTime);
+  else if (st.heat < idle) st.heat = Math.min(idle, st.heat + (0.5 * dt) / S.heatTime);
+  else st.heat = Math.max(idle, st.heat - dt * S.cool);
   if (st.heat >= 1) {
     st.stall = S.stall;
     st.heat = 1;

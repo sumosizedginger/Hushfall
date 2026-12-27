@@ -280,6 +280,16 @@ test('the chainsaw: nothing while it spins up, then a cut every tenth of a secon
   run(free, 1, idle({ move: [0, 1] }));
   assert.ok(60 - slow.player.x < 60 - free.player.x - 0.5, 'a running saw slows you');
 });
+test('revved in the air the engine warms, and never stalls of it (the owner: "No engine heat for the chainsaw?")', () => {
+  const w = arena([], { weapon: 'chainsaw', px: 60 });
+  w.player.z = 11;
+  run(w, 2, idle({ fire: true }));
+  assert.ok(w.player.saw.heat > 0.1, 'the gauge moves: ' + w.player.saw.heat);
+  assert.ok(!types(run(w, 15, idle({ fire: true }))).includes('saw_stall'));
+  assert.ok(Math.abs(w.player.saw.heat - S.idleHeat) < 0.02, 'and stays at ' + S.idleHeat);
+  run(w, 3, idle({}));
+  assert.equal(w.player.saw.heat, 0, 'let go, it cools');
+});
 test("it stalls: about five and a half seconds of cutting, then dead for a moment; it cools when you let go; plate kicks it back at once, a Warden's back does not", () => {
   const w = arena([sponge('tollbearer', 14, 5)], { weapon: 'chainsaw', px: cell(14) + 2.3 });
   w.player.z = w.enemies[0].z;

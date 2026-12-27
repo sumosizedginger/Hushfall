@@ -1,6 +1,16 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, late: **THE RELOADS ARE SLOW ENOUGH TO SEE AND ON THE SCREEN (PT-128).** LOCAL ONLY. EXACT NEXT TASK: they look at the reloads again, then play levels 1 and 2 on Easy.
+  - THE OWNER: "VERY fast, like to the point where you can't even really see what is happening, and some of the animations aren't even on the screen"; and of the saw: "No engine heat for the chainsaw?"
+  - WHY: the hands worked at 80 to 92% of the way down the picture, where the HUD's plates begin (now 57 to 84%, right of the crosshair). Easy made the hands 15% quicker and the double-barrel mod 20% more, so the shotgun was full again in 0.9 s.
+  - WHAT: every reload takes about 1.4 to 1.7 times as long. The motions stay as written, in beats (`BEATS` in `reload-guns.js`); `tempo` in `reload-kit.js` lays them on the seconds of `clips.js`, and blows, falling things and smoke keep their real speed. To change a reload's speed change `clips.js` only. Easy's hands are no longer quicker; no purchase makes a whole reload shorter than a second.
+  - THE SAW revved in the air warms to 35% and never stalls of it; only cutting stalls it.
+  - LESSON, now a test (`tests/reload-look.test.js`, fails on the old version): I had judged the reloads on strips without the HUD and at no difficulty in particular. Look at a thing where the player sees it, with what THEY carry.
+  - BALANCE of level 2 since: 59 / 107 / 158 (1 / 1.8 / 2.7), one of forty lost on Hard; the creatures come out of the flash a little weaker on Normal. The shotgun kept up is a fifth slower than before clips. Level 5 has one more health pack, at the yard's fight on the way of the secrets.
+  - THE ROBOT: pulls the trigger in the middle of a one-at-a-time reload when something is close; gives up a pickup after a quarter of a minute and a shooting place it keeps coming back to; is not called stuck before six seconds of missing.
+  - A RULE CHANGED (`viability.js`): Hard asked "two of three robots live", which a level that three in four live through fails by luck. When three fail, 24 decide by the same two thirds (level 2: 18 of 24; with creatures 1.6 times as deadly 8 of 24, and it fails).
+  - NOT SEEN: the real game (drawn by the processor only).
 - 2026-12-26, night: **LEVEL 2: TAKE A KEY AND THE WHOLE ROOM OPENS (PT-127).** LOCAL ONLY ("No push"). THE OWNER'S FOCUS NOW: levels 1 to 5 only, level 2 first ("we're only focused on the first 5"). EXACT NEXT TASK: they play level 2 on Easy; did a room full of them scare anybody.
   - WHY: in their last run nobody hurt them after 2:18 of a run of 8:55, and they had shot all ten pods of the last hall from its balcony before they took its key at 5:06. The finale had never happened.
   - WHAT: "have the room light up with a pulse and all the pods open, make it a scramble" (they turned down a moving line of pods as "too complicated"). `bell.flash` in a map: key -> the room it lies in. Two seconds of the light running in to the key while every pod shakes and is weak, then all of them within a second, scorched (a third of their life left) and dazed. The heavy is neither. A shot at the string in the last hall sets it off as well. `FLASH` in `src/engine/podbell.js`, `flashAt` in `src/render/bellring.js`, `tests/room-flash.test.js`.

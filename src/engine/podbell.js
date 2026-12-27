@@ -70,8 +70,8 @@ export const FLASH = {
   speed: 26, // metres a second, outwards from the key
   life: 1.3, // seconds the ring of it is seen
   // and it burns: whoever it lets out has this share of its life left, and stands dazed for a moment. A whole room at once, and it goes down like wheat
-  hurt: { easy: 0.45, normal: 0.4, hard: 0.3 },
-  daze: { easy: 1.2, normal: 1.3, hard: 1.7 },
+  hurt: { easy: 0.45, normal: 0.35, hard: 0.3 },
+  daze: { easy: 1.2, normal: 1.5, hard: 1.7 },
   from: 16, // metres: where the light starts to draw together
 };
 export const KEPT = {
