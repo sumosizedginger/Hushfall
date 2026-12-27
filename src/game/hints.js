@@ -63,7 +63,10 @@ export const HINTS = [
     // 20 s between tips, was never explained); a player who already presses a weapon key is marked silently
     known: ({ down }) => [...down].some((a) => /^weapon(\d+|Last|Next|Prev)$/.test(a)),
     when: ({ world }) => (world.player.weapons ?? []).filter((w) => !isMelee(w)).length >= 2,
-    text: (k) => `A new gun. ${k('weapon1')} to ${k('weapon10')} pick one and show what you carry, ${k('weaponLast')} swaps back.`,
+    text: (k) =>
+      k.pad || k.touch
+        ? `A new gun. ${k('weaponLast')} swaps between the last two; hold it for all you carry.`
+        : `A new gun. The number keys pick one and show what you carry, ${k('weaponLast')} swaps back.`,
   },
   {
     id: 'ammo',

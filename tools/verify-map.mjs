@@ -2,12 +2,11 @@
 // Usage: node tools/verify-map.mjs C1E1M01
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { textSha, engineSha, routesSha, sourceShas, staleSets, describeStale } from './textsha.mjs';
 import { execSync } from 'node:child_process';
 import { validateMap, parseMap } from '../src/engine/mapformat.js';
 import { analyseReach } from '../src/engine/reach.js';
-import { runRoute, runRouteEither } from '../src/engine/harness.js';
+import { runRouteEither } from '../src/engine/harness.js';
 import { evaluateViability, viabilityChecks, levelFacts, qualityChecks } from '../src/engine/viability.js';
 import { mapLintChecks, feelChecks } from './maplint.mjs';
 

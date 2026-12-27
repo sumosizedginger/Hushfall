@@ -8,7 +8,6 @@ import assert from 'node:assert/strict';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { fallen } from '../src/render/view.js';
 import { createWorld, step, spawnEnemy, drainEvents, damageEnemy, hashWorld } from '../src/engine/world.js';
-import { runAction } from '../src/engine/script.js';
 import { ENEMIES, HIVE, TICK, LAMP_HOLDS } from '../src/engine/defs.js';
 import { onNormal } from './helpers.js';
 import { BEAT_TICKS, isBeatTick, beatNo, beatPhase, beatGlow, barBeat, onBeatOf } from '../src/engine/hive.js';
@@ -127,15 +126,14 @@ test('the unison shield: a twentieth gets through while the choir sings, more wi
   damageEnemy(w, singers[3], 1e6);
   assert.equal(unisonMult(w, H), 1, 'the choir is dead: the full blow');
   const { w: w2 } = field();
-  const b2 = mk(w2, 'hivecantor', 60, 60);
+  mk(w2, 'hivecantor', 60, 60);
   assert.equal(unisonMult(w2, H), 1, 'a conductor with no choir at all is not shielded');
-  void b2;
 });
 
 test("hp: a trigger condition on the share of a group's hit points; phases are sticky and come from hit points or from the choir dead", () => {
   const { w } = field();
-  const a = mk(w, 'rootanchor', 60, 60, { group: 'b' }),
-    b = mk(w, 'rootanchor', 64, 60, { group: 'b' });
+  const a = mk(w, 'rootanchor', 60, 60, { group: 'b' });
+  mk(w, 'rootanchor', 64, 60, { group: 'b' });
   assert.equal(groupHpFrac(w, 'b'), 1);
   assert.equal(groupHpFrac(w, 'nobody'), null);
   assert.equal(hpCondition(w, 'hp:b<0.5'), false);
@@ -344,9 +342,7 @@ test('the clapper hangs still while asleep, swings as a pendulum once awake (a p
   delete bell.sightR;
   bell.state = 'chase';
   const xs = [],
-    ys = [],
-    lines = new Set();
-  const t0 = w.time;
+    ys = [];
   for (let i = 0; i < 60 * 13; i++) {
     run(w, 1);
     xs.push(Math.hypot(bell.x - cx, bell.z - cz));
@@ -364,8 +360,6 @@ test('the clapper hangs still while asleep, swings as a pendulum once awake (a p
   assert.ok(Math.abs(b.theta - a.theta - B.turn) < 1e-9, 'the line turns by ' + B.turn);
   const c = hitCylinder(bell);
   assert.ok(Math.abs(c.y0 - (bell.y + bell.lift)) < 1e-9, 'the hit volume rides the lift');
-  void t0;
-  void lines;
 });
 
 test('a ring is struck at the end of the first swing and the cut anchors lengthen the chain and widen the swing', () => {
@@ -374,7 +368,6 @@ test('a ring is struck at the end of the first swing and the cut anchors lengthe
   const ev = run(w, 60 * 8);
   const strikes = ev.filter((e) => e.type === 'bell_strike');
   assert.ok(strikes.length >= 1, 'a bell_strike');
-  assert.ok(w.pulses.length >= 0);
   assert.equal(bell.rb.len, B.len[0]);
   damageEnemy(w, as[0], 1e6);
   run(w, 60 * 6);
@@ -474,7 +467,6 @@ test('the Last Note: under 30% the lights fall into a roll of rings every three 
   run(w, 60);
   for (const a of as) damageEnemy(w, a, 1e6);
   run(w, 60 * 4);
-  const hp = bell.hp;
   bell.stunT = 0;
   bell.hp = ENEMIES.rootbell.hp * 0.25;
   const ev = run(w, 60 * 10);
@@ -489,14 +481,11 @@ test('the Last Note: under 30% the lights fall into a roll of rings every three 
   const b = bell.hp;
   damageEnemy(w, bell, 100);
   assert.ok(Math.abs(b - bell.hp - 100 * B.exposed * (bell.stunT > 0 ? 1.5 : 1)) < 1e-6, 'the heart is open: ' + (b - bell.hp));
-  void hp;
   bell.hp = 1;
   damageEnemy(w, bell, 1e6);
   assert.equal(bell.state, 'dead');
-  const x0 = bell.x;
   run(w, 60 * 5);
   assert.ok(Math.hypot(bell.x - bell.rb.cx, bell.z - bell.rb.cz) < 0.2 && bell.lift > 1, 'it hangs again over the middle, ' + bell.lift.toFixed(1) + ' m up');
-  void x0;
 });
 
 test('the pendulum and the fall are deterministic, and a normal world is not touched by any of it', () => {

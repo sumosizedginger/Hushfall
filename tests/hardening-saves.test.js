@@ -313,9 +313,7 @@ test('GEMINI-02: a save that carries enumerable `map` or `events` keys cannot ov
   const r = loaded((s) => {
     s.world.map = { w: 1 };
     s.world.events = { push: 'not a function' };
-    s.world.__proto__ = { hacked: true };
-    const raw = JSON.stringify(s).replace('"__proto__"', '"__proto__"');
-    void raw;
+    Object.defineProperty(s.world, '__proto__', { value: { hacked: true }, enumerable: true, configurable: true }); // (a plain assignment would set the prototype, and be lost on the way to disk)
   });
   playable(r, 5);
   if (r.ok) {

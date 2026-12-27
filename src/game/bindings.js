@@ -36,7 +36,7 @@ export const ACTION_LABELS = {
   load: 'Next load for this gun (slag, rime, penetrator)',
   weaponNext: 'Next weapon',
   weaponPrev: 'Previous weapon',
-  map: 'Automap',
+  map: 'Map and journal',
   pause: 'Pause',
   bug: 'Report a bug (picture and note)',
   photo: 'Photo mode (fly the camera, save a picture)',

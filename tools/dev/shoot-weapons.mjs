@@ -53,7 +53,7 @@ await shot('switch-mid');
 // enemies side by side: Tollbearer (left) vs Gaunt (right), Gaunt in each pose
 await T("t.setup_teleport(11, 33, -Math.PI / 2); t.setup_player({ weapon: 'flare' })");
 await T('t.tick(30)');
-const tb = await T("t.setup_spawnEnemy('tollbearer', 17.5, 30.8, -Math.PI / 2, 'chase')");
+await T("t.setup_spawnEnemy('tollbearer', 17.5, 30.8, -Math.PI / 2, 'chase')");
 const g1 = await T("t.setup_spawnEnemy('gaunt', 15.6, 33.3, -Math.PI / 2, 'chase')");
 await T(`t.setup_enemy(${g1}, { lungeT: 0.15, lungeCd: 9 })`);
 await T('t.render(0.01)');

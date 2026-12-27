@@ -7,7 +7,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
 import { platformState } from '../../src/engine/platforms.js';
-import crypto from 'node:crypto';
 import { PNG } from 'pngjs';
 import { textSha, sourceShas } from '../textsha.mjs';
 import { runRenderCensus } from './render-census.mjs';
@@ -974,8 +973,7 @@ try {
     await T('t.render(0.02)');
     const rest = (await T('t.foundryProbe()')).grand[0],
       id = rest.id,
-      sh1 = (await T('t.encounterProbe()')).shield,
-      bpos = (await T('t.state()')).enemies.find((e) => e.id === id);
+      sh1 = (await T('t.encounterProbe()')).shield;
     await T(`t.setup_enemy(${id}, { pulseT: 1.15 })`);
     await T('t.render(0.02)');
     const rear = (await T('t.foundryProbe()')).grand[0];

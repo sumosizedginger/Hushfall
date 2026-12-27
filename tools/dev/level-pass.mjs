@@ -186,10 +186,6 @@ const skillOn = !flags.includes('--no-skill') && !row.boss && row.enemies > 0;
 let hard = skillOn
   ? place(even(Math.round(0.25 * (row.enemies + all.length))), alongLane(even(Math.round(0.25 * (row.enemies + all.length))), 0.05, 0.98), chosen)
   : [];
-// the ones left out on Easy: spread over the map, never one a script or a door names
-const plain = src.entities.filter(
-  (e) => e.type === 'enemy' && !e.group && !e.hold && !ENEMIES[e.kind]?.boss && !ENEMIES[e.kind]?.node && !ENEMIES[e.kind]?.peaceful,
-);
 let easy = [];
 
 function gates(strict = false) {

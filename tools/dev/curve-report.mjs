@@ -7,10 +7,6 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'CAMPAIGN_MANIFEST.json'), 'utf8'));
 const rows = [];
-const num = (s, re) => {
-  const m = String(s ?? '').match(re);
-  return m ? Number(m[1]) : null;
-};
 for (const slot of manifest.maps.filter((m) => m.kind === 'main')) {
   const file = path.join(root, 'validation', 'maps', slot.id + '.json');
   if (!fs.existsSync(file)) continue;
@@ -32,8 +28,7 @@ for (const slot of manifest.maps.filter((m) => m.kind === 'main')) {
 const WHY = {
   C1E1M08:
     'the finale of the first episode; eased 2026-11-12 (144 to 105 on Normal: the arrival courtyard, a Gaunt and a Tollbearer kept for Hard). Its Hard number is lower than it looks: the standing bot dies there on every seed, so Hard is the mean of the strafing runs that finish',
-  C1E1M05:
-    'not a spike: Easy 60 and Normal 70 differ by under 15 (the handoff read it as an inversion); left alone 2026-11-12',
+  C1E1M05: 'not a spike: Easy 60 and Normal 70 differ by under 15 (the handoff read it as an inversion); left alone 2026-11-12',
   C1E2M03:
     'eased 2026-11-12 (116 to 76 on Normal): one Bellhand of the throat group kept for Hard and an ungrouped one put beside its post (it wakes on sight, not with the group), so the ranged share holds its floor; the group caught the bot crossing the middle of the yard (84 to 126 damage there on two seeds of three)',
   C1E3M06: 'the climb at the end of Episode 3, a raked arena of singers',

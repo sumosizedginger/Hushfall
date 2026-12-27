@@ -21,7 +21,7 @@ import { loadMapFile } from '../src/engine/harness.js';
 import { parseMap } from '../src/engine/mapformat.js';
 import { activateSwitch } from '../src/engine/script.js';
 import { designate } from '../src/engine/mortar.js';
-import { WEAPONS, PLAYER } from '../src/engine/defs.js';
+import { WEAPONS } from '../src/engine/defs.js';
 import { ROOT } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });

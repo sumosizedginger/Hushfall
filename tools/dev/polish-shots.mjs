@@ -83,8 +83,7 @@ await page.evaluate(
 );
 const T = (code) => page.evaluate(`(() => { const t = window.__GAME_TEST__; ${code.includes(';') ? code + ';' : 'return ' + code + ';'} })()`);
 const YAW = { east: -Math.PI / 2, west: Math.PI / 2, north: 0, south: Math.PI };
-let n = 0,
-  lastMap = null;
+let lastMap = null;
 try {
   for (const [i, s] of SET.entries()) {
     const fname = `${String(i + 1).padStart(2, '0')}-${s.map}-${s.name ?? s.view?.name}.png`;
@@ -117,7 +116,6 @@ try {
         `return (() => { const st = t.state(), p = st.player, e = st.enemies.filter((q) => { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1; return q.state !== 'dead' && (-Math.sin(p.yaw) * dx - Math.cos(p.yaw) * dz) / d > 0.75; }).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; t.emitView([{ type: 'fire', weapon: 'scattergun' }, ...(e ? [{ type: 'enemy_hit', id: e.id, kind: e.kind, x: e.x, z: e.z }] : [])]); t.render(0.01); return document.querySelector('canvas').toDataURL('image/png'); })()`,
       );
       fs.writeFileSync(path.join(out, fname), Buffer.from(url.split(',')[1], 'base64'));
-      n++;
       console.log('shot', fname);
       continue;
     } // the 3D canvas read in the SAME call that drew it: the page runs its own frames in real time and a flash lives a tenth of a second
@@ -127,7 +125,6 @@ try {
       );
     await T(`t.setup_player({ hp: 100, hurt: 0 }); ${s.hits || s.fx ? '' : 't.clearOverlays(); '}t.render(${s.hits ? 0.12 : 0.02})`);
     await sleep(120);
-    n++;
     await savePng(page, path.join(out, fname));
     console.log('shot', fname);
   }

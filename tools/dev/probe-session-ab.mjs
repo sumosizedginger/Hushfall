@@ -275,7 +275,7 @@ await phase('cross', async () => {
 // ------------------------------------------------------------------------------------------------------------------ pickup cards and toasts (U1,
 // J18)
 await phase('cards', async () => {
-  const p = await newGame('C1E1M01');
+  await newGame('C1E1M01');
   await T(() => window.__GAME_TEST__.tick(30));
   await T(() => window.__GAME_TEST__.clearOverlays());
   const read = () =>

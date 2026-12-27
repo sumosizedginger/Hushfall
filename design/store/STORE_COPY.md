@@ -8,7 +8,7 @@ An old-school shooter. Every picture painted by code, every sound synthesised.
 Port Marrow stops running when the Hush begins. You are the one person in town who cannot hear it. Fight through 68 maps in two campaigns, from the harbour quay to the bottom of a dying world, with 15 weapons, three kinds of ammunition and six weapon mods, against creatures that used to be your neighbours.
 
 ## Long description
-Port Marrow, the first night of the Hush. A low tone has gone out over the town and everyone who hears it has stopped where they stood. You are Ines Calder, a Tide-Warden, and you cannot hear it: your father damaged one of your ears when you were a child. You hear what it does.
+Port Marrow, the first night of the Hush. A low tone has gone out over the town and everyone who hears it has stopped where they stood. You are Ines Calder, a Tide-Warden, and you cannot hear it. You hear what it does.
 
 HUSHFALL is a first-person shooter in the old tradition: levels you learn, keys and switches, secrets behind walls that ring hollow, a handful of guns you swap between and learn to use well, and enemies that make you move. It is built map by map, not generated.
 

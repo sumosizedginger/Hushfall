@@ -27,6 +27,8 @@ button:disabled{opacity:.5;cursor:default;background:none;color:var(--lead)}
 .row{display:flex;gap:10px}
 .row button{margin:6px 0;padding:10px 12px 9px;text-align:center;background:var(--plate) 0 0/100% 100% no-repeat}
 .row button:is(:hover,:focus-visible){background:var(--stroke) 0 0/100% 100% no-repeat}
+/* the lamp-teal stays the Hush's: what the older pages light up with it is lit with the signwriter's ochre */
+.screen:not(#screen-ending),#ending-tally{--teal:var(--ochre)}
 .panel .sub,.screen .note{color:#b3ab99}
 summary{cursor:pointer;color:var(--lead);font:400 21px/1.2 var(--paint);list-style:none;padding:5px 0}
 summary::-webkit-details-marker{display:none}
@@ -52,7 +54,7 @@ summary:focus,input:focus,select:focus{outline:2px solid var(--ochre);outline-of
 #ending-tally button:is(:hover,:focus-visible){background:var(--stroke) 0 0/100% 100% no-repeat}
 #tally-eps .ep b{font:400 19px/1.2 var(--print);color:var(--lead)}#tally-next strong{display:block;margin:4px 0 2px;font:400 clamp(30px,4vw,52px)/1.1 var(--paint);color:var(--lead)}
 #tally-story{width:min(780px,92vw);margin:14px 0 0}#tally-story small{display:block;margin-bottom:4px;font:400 17px/1.2 var(--print);color:var(--ochre)}
-#credits-roll .c-title{font:400 64px/1 var(--worn);color:var(--lead)}#credits-roll .c-role{font-family:var(--print);font-size:17px;color:var(--ochre)}
+#credits-hint{bottom:0;padding:46px 0 16px;color:#a89f8c;background:linear-gradient(transparent,#05060a 34px)}#credits-roll .c-title{font:400 64px/1 var(--worn);color:var(--lead)}#credits-roll .c-role{font-family:var(--print);font-size:17px;color:var(--ochre)}
 .rec b{font-size:.86em;color:var(--ochre)}
 
 /* ---- the title: Port Marrow itself, and the words painted over it (src/game/titleview.js) */
@@ -82,11 +84,12 @@ body.harbour #screen-title{background:none}body.harbour #title-art{opacity:0}
 /* ---- settings, licences, levels: a page, not a box in a menu */
 :is(#screen-settings,#screen-licences,#screen-maps) .panel{display:flex;flex-direction:column;width:min(900px,95vw);height:min(90vh,860px);padding:26px 34px 20px;overflow:hidden}
 :is(#screen-record,#screen-stats,#screen-terms,#screen-error,#screen-crash,#screen-bug) .panel>button{width:fit-content;min-width:170px;margin-left:-16px;padding-left:16px}
-:is(#journal-bar,#stats-bar) button.on{background:var(--stroke) 0 0/100% 100% no-repeat;color:var(--pitch)}
+/* the page you are on is underlined; a full stroke is what the hand is on */
+:is(#journal-bar,#stats-bar,.set-tabs) button.on:not(:hover,:focus-visible){background:var(--stroke) 0 100%/100% 6px no-repeat;color:var(--lead)}
+@media (max-width:960px){#journal-bar{gap:4px;padding:8px 10px}#journal-bar button{width:auto;font-size:18px;padding:6px 9px}#journal-title{font-size:0}}
 :is(#screen-settings,#screen-licences,#screen-maps) .panel>button{flex:none;width:auto;align-self:flex-start;margin:10px 0 0 -16px}
 .set-tabs{display:flex;flex-wrap:wrap;gap:2px 2px;margin:0 0 12px -12px}
 .set-tab-btn{flex:none;width:auto;margin:0;padding:6px 12px 5px;font-size:22px;color:#b9ab8e}
-.set-tab-btn.on{color:var(--pitch);background:var(--stroke) 0 0/100% 100% no-repeat}
 #settings-box{flex:1;min-height:0;display:flex;flex-direction:column}.set-tab{display:none}.set-tab.on{display:block;flex:1;min-height:0;overflow-y:auto;padding-right:14px}
 #settings-box label{margin:0;padding:7px 0;border-bottom:1px solid #2b2521;font-size:16px;line-height:1.35;color:#e2dccb}
 #settings-box .sub,#settings-box .note{font-size:14px;margin:6px 0}
@@ -159,6 +162,7 @@ button.buy:is(:hover,:focus-visible){color:var(--pitch)}button.buy:disabled{opac
 
 /* ---- small windows and phones: a page scrolls, nothing is shrunk under a finger */
 @media (max-width:900px){#difficulty-note{max-width:470px}#screen-complete .panel{--ring:transparent;display:flex;flex-direction:column;align-items:stretch;padding:18px 18px 0}#screen-complete .panel>*{flex:none}#rank-line{flex-wrap:wrap;gap:8px 18px;margin-top:6px}#rank-line .said{flex:1 1 170px}.lean{margin:0 0 8px 12px}#stat-rows{order:1;align-self:stretch}#complete-side{order:2}#complete-outro,#complete-end,#survey{order:3}#screen-complete .form-foot{order:4;flex:none}#screen-complete .form-foot{position:sticky;bottom:0;margin:12px -18px 0;padding:8px 18px 10px;gap:8px;background:#e0d0a4;border-top:2px solid #5d4c35}.form-foot button{flex:1;min-width:0;padding:9px 12px 7px;font-size:23px}.form-head strong{font-size:30px}.form-no b{font-size:24px}#screen-complete .rows span{font-size:20px}#complete-soon .follow{font-size:26px}.form-post{grid-template-columns:1fr 1fr}.form-post>div:first-child{grid-column:1/-1}.form-post>div:nth-child(2){border-left:0;padding-left:0}#rank-line{min-height:0;padding:12px 0}.rank{width:128px;height:128px}#complete-soon:not(.hidden){display:block;padding-right:18px;background:#d59a45}#complete-soon .follow{margin:10px 0}}
+@media (max-height:980px) and (min-width:901px){#screen-complete .form-foot{position:sticky;bottom:-20px;z-index:2;margin:12px -38px -20px;padding:10px 38px 12px;background:#e0d0a4;border-top:2px solid #5d4c35}}
 @media (max-height:760px) and (min-width:901px){#screen-complete .panel{padding:14px 32px 12px}.form-head strong{font-size:32px}#rank-line{min-height:140px}.rank{width:150px;height:150px}#screen-complete .rows span{font-size:19px}.form-foot button{padding:8px 22px 6px;font-size:24px}}
 @media (pointer:coarse),(max-height:520px){#screen-title{align-items:flex-start}#screen-title .panel{align-self:stretch;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 16px calc(16px + var(--sa-b))}.signs>button{padding-top:9px;padding-bottom:7px}}
 @media (max-height:520px){#screen-title h1{font-size:clamp(48px,16vh,96px)}#screen-title .place{margin:2px 0 6px 2px}.signs>button{font-size:26px;padding-top:7px;padding-bottom:5px}#difficulty-note{max-width:470px}#small-print{margin-top:8px}#screen-title .links{margin-top:6px}

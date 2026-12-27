@@ -75,9 +75,9 @@ test('K4: the history lives in design/history/CODE_NOTES.md, not in the source',
   assert.ok(read('design/history/CODE_NOTES.md').length > 1000);
 });
 
-test('K5: the linter passes over the source', async () => {
+test('K5: the linter passes over the source, the tools and the tests', async () => {
   const { ESLint } = require('eslint');
-  const results = await new ESLint({ cwd: ROOT }).lintFiles(['src/**/*.js']);
+  const results = await new ESLint({ cwd: ROOT }).lintFiles(['.']);
   const found = results.flatMap((r) => r.messages.map((m) => `${path.relative(ROOT, r.filePath)}:${m.line} ${m.ruleId} ${m.message}`));
   assert.deepEqual(found, []);
 });

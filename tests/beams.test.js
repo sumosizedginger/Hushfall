@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { validateMap, parseMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, useTarget, hashWorld } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
-import { traceBeams, REFLECT, DIRS } from '../src/engine/beams.js';
+import { traceBeams, REFLECT } from '../src/engine/beams.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -77,12 +77,10 @@ test('a receiver in the line is lit, and a pillar between puts it out', () => {
   );
 });
 test('the mirrors: each of the four rotations turns the beams that arrive on its face and swallows the ones that arrive on its back', () => {
-  const want = []; // rot -> [travelling dir -> leaving dir], from the table, and the geometry written out by hand
   assert.deepEqual(REFLECT[0], { s: 'w', e: 'n' });
   assert.deepEqual(REFLECT[1], { s: 'e', w: 'n' });
   assert.deepEqual(REFLECT[2], { n: 'e', w: 's' });
   assert.deepEqual(REFLECT[3], { n: 'w', e: 's' });
-  void want;
   // an emitter from the west (travelling east) onto a mirror at (6,4): only rot 0 (-> north) and rot 3 (-> south) take it; rot 1 and rot 2 are seen
   // from behind
   const probe = (rot) => trace(hall({ props: [E('e1', 2, 4), M('m1', 6, 4, rot), R('north', 6, 1), R('south', 6, 7)] })).lit;
@@ -180,4 +178,3 @@ test('validation: a beam prop needs an id, a mirror a rotation of 0 to 3, an emi
   bad(hall({ props: [E('e1', 2, 4)], triggers: [{ id: 't', when: 'lit:nope', do: [{ objective: 'x' }] }] }), /unknown receiver/);
   assert.equal(validateMap(hall({ props: [E('e1', 2, 4), R('r1', 9, 4)], triggers: [{ id: 't', when: 'lit:r1', do: [{ objective: 'x' }] }] })).ok, true);
 });
-void DIRS;

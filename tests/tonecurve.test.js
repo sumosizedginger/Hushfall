@@ -3,10 +3,8 @@
 // the shader source, so one cannot change without the other).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import { SHOULDER, shoulder, unshoulder } from '../src/render/tonecurve.js';
-import { ROOT, flatSource } from './helpers.js';
+import { flatSource } from './helpers.js';
 
 test('the curve: f(0) = 0, monotonic, an inverse that round-trips, the white point is out of reach of the old clamp (it clips at 1 / pre, not at 1), and the top 5% of the output is a small slice of the input range', () => {
   assert.equal(shoulder(0), 0);

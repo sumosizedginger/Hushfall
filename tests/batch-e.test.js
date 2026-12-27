@@ -4,9 +4,8 @@
 // traps.test.js). The creatures' own rules are in tests/batch-e-creatures.test.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMapFile, loadRouteFile, runRoute, runRouteEither } from '../src/engine/harness.js';
+import { loadMapFile, loadRouteFile, runRouteEither } from '../src/engine/harness.js';
 import { createWorld, step, drainEvents, damageEnemy } from '../src/engine/world.js';
-import { ENEMIES } from '../src/engine/defs.js';
 import { findTraps } from '../src/engine/traps.js';
 import { shippedMap, shippedSrc } from './helpers.js';
 

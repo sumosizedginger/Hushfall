@@ -61,8 +61,6 @@ const hall = (extra = []) => {
 const world = (extra) => createWorld(parseMap(hall(extra)), { seed: 1, difficulty: 'normal' });
 const solid = (w) => (cx, cz) => cellSolid(w, cx, cz);
 const W = (w) => w.enemies.find((e) => e.kind === 'gatewarden');
-const WEST = Math.PI / 2; // sin(+pi/2) = 1 would be +x: the sweep angle is a yaw (sin, cos): west is -pi/2
-void WEST;
 
 test('a ray runs to the wall; a pillar and a shut door stop it; the back of a mirror ends it', () => {
   const w = world();

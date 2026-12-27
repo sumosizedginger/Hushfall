@@ -63,8 +63,11 @@ if (add.status !== 0) {
   console.log(add.stderr || add.stdout);
   process.exit(1);
 }
-const hasWaypoints = /export const waypoints/.test(original),
-  rr = hasWaypoints ? run(['tools/dev/write-routes.mjs', id]) : run(['tools/mapkit/squeeze.mjs', 'routes', id]);
+run([
+  /export const waypoints/.test(original) ? 'tools/dev/write-routes.mjs' : 'tools/mapkit/squeeze.mjs',
+  ...(/export const waypoints/.test(original) ? [] : ['routes']),
+  id,
+]);
 const c = run(['tools/mapkit/compile.mjs', id]);
 if (c.status !== 0) {
   restore();

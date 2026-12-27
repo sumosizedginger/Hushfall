@@ -1,5 +1,16 @@
 import { drawMarks } from './mapmarks.js';
 
+/** what the marks mean, in as many rows as the window's width needs. `measure` = how wide a text is */
+export function legendRows(words, width, measure) {
+  const rows = [];
+  for (const word of words) {
+    const longer = rows.length ? `${rows.at(-1)}    ${word}` : null;
+    if (longer && measure(longer) <= width) rows[rows.length - 1] = longer;
+    else rows.push(word);
+  }
+  return rows;
+}
+
 // Canvas drawing of the automap model (engine/automap.js). Ink-and-paper look, redrawn each frame while open.
 const PAL = {
   lever: '#ff5a44',
@@ -29,9 +40,24 @@ export function drawAutomap(canvas, model) {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = PAL.bg;
   ctx.fillRect(0, 0, W, H);
-  const s = Math.max(4, Math.floor(Math.min((W * 0.88) / model.w, (H * 0.78) / model.h))),
+  const type = H < 520 ? 15 : 19;
+  ctx.font = `${type}px "Marrow Print", sans-serif`;
+  const words = [
+    model.switches?.length && '▪ a lever, green when thrown',
+    '◆ the way out, orange',
+    "▬ a locked door, in its key's colour",
+    model.keyMarks?.length && '◉ what you are looking for',
+    model.marks?.foes.length && '● somebody you see',
+    model.marks?.pods.length && '♦ a shut pod, purple',
+    model.noise && '○ how far a shot carries',
+    model.pins?.length && '① where it was said (the Log)',
+  ].filter(Boolean);
+  const rows = legendRows(words, W * 0.94, (t) => ctx.measureText(t)?.width ?? 0),
+    top = 62 + type * 1.6, // (under the Journal's bar and the level's name)
+    foot = 16 + rows.length * type * 1.3;
+  const s = Math.max(3, Math.floor(Math.min((W * 0.88) / model.w, (H - top - foot) / model.h))),
     ox = Math.floor((W - s * model.w) / 2),
-    oy = Math.floor((H - s * model.h) / 2) + 14;
+    oy = Math.floor(top + Math.max(0, H - top - foot - s * model.h) / 2);
   const drawn = [...(model.shell ?? []), ...model.cells], // the shell first: the walls round what has been seen (engine/automap.js)
     at = new Map(drawn.map((c) => [c.cx + ',' + c.cz, c.kind]));
   const walkable = (k) => k === 'floor' || k === 'outdoor' || k === 'door' || k === 'secret-revealed';
@@ -117,7 +143,7 @@ export function drawAutomap(canvas, model) {
   if (model.pins?.length) {
     // where each line of the Journal's Log was said: a numbered disc on the cell the player stood in (the number is the one beside the line)
     const r = Math.max(8, s * 0.7);
-    ctx.font = `bold ${Math.round(r * 1.2)}px ui-monospace, Consolas, monospace`;
+    ctx.font = `${Math.round(r * 1.4)}px "Marrow Print", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 2;
@@ -167,22 +193,14 @@ export function drawAutomap(canvas, model) {
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
-  ctx.font = '14px ui-monospace, Consolas, monospace';
+  ctx.font = `${type}px "Marrow Print", sans-serif`;
   ctx.fillStyle = PAL.text;
   ctx.textAlign = 'left';
-  ctx.fillText(model.name.toUpperCase(), ox, oy - 18);
-  ctx.fillStyle = PAL.dim;
-  ctx.fillText(
-    'LEVER ▪ red / green    EXIT ◆    KEY DOOR ▬ in the key colour' +
-      (model.keyMarks?.length ? '    ◉ what you are looking for' : '') +
-      (model.marks?.foes.length ? '    ● somebody you see' : '') +
-      (model.marks?.pods.length ? '    ♦ a shut pod' : '') +
-      (model.noise ? '    ○ how far a shot carries' : '') +
-      (model.pins?.length ? '    ① where it was said (the Log)' : ''),
-    ox,
-    oy + s * model.h + 22,
-  );
+  const side = Math.min(ox, W * 0.5 - 230); // (a narrow level leaves room for its name and its numbers beside each other)
+  ctx.fillText(model.name.toUpperCase(), Math.max(12, side), oy - 12);
   ctx.fillStyle = PAL.dim;
   ctx.textAlign = 'right';
-  ctx.fillText(`KILLS ${model.kills}/${model.totals.enemies}   SECRETS ${model.secrets}/${model.totals.secrets}   TAB: CLOSE`, ox + s * model.w, oy - 18);
+  ctx.fillText(`KILLS ${model.kills}/${model.totals.enemies}   SECRETS ${model.secrets}/${model.totals.secrets}`, W - Math.max(12, side), oy - 12);
+  ctx.textAlign = 'center';
+  rows.forEach((row, i) => ctx.fillText(row, W / 2, oy + s * model.h + type * 1.3 * (i + 1)));
 }

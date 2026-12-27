@@ -3,7 +3,6 @@
 // line through a wall; it is deterministic and bounded, and a map's growth list is validated.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { GROWTH } from '../src/engine/defs.js';
 import { floodFrom, growthLobes, buildGrowth } from '../src/render/growth.js';

@@ -4,13 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createWorld, step, spawnEnemy, damageEnemy, drainEvents } from '../src/engine/world.js';
+import { createWorld, step, spawnEnemy, damageEnemy } from '../src/engine/world.js';
 import { parseMap } from '../src/engine/mapformat.js';
 import { dropType, maybeDrop, trackFired } from '../src/engine/drops.js';
 import { findTraps } from '../src/engine/traps.js';
 import { loadMapFile, loadRouteFile, runRoute, runRouteEither } from '../src/engine/harness.js';
 import { AMMO_MAX, DROPS, PICKUPS } from '../src/engine/defs.js';
-import { shippedMap, shippedSrc, ROOT } from './helpers.js';
+import { shippedMap, ROOT } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
 /** the Lamplighter Hill world, every gun of the old five carried, the ammunition set by hand */

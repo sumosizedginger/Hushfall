@@ -18,7 +18,6 @@ import { RESOLUTIONS } from '../src/game/settings.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { sepPush, SEP } from '../src/render/post.js';
 import { arm } from '../src/render/models_melee.js';
-import * as THREE from 'three';
 import { shippedMap } from './helpers.js';
 const mapLoader = (id) => shippedMap(id); // every shipped map (the helpers' loader knows only C1E1M01)
 
@@ -128,11 +127,9 @@ test('P3 save anywhere: a save at a random tick loads to the same world, and pla
     const straight = createWorld(maps.get(id), { seed, difficulty: diff }),
       w = createWorld(maps.get(id), { seed, difficulty: diff }),
       pa = randomPlayer(rng(seed)),
-      pb = randomPlayer(rng(seed)),
       cmds = Array.from({ length: 500 }, pa);
     for (const c of cmds) step(straight, c);
     for (let t = 0; t < at; t++) step(w, cmds[t]);
-    void pb;
     const parsed = parseSave(JSON.stringify(makeSave(w, 'mid-level', { now: 1 })));
     assert.equal(parsed.ok, true, `${id}: the save parses`);
     const loaded = loadWorld(parsed.save, mapLoader);

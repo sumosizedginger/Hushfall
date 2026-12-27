@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, damageEnemy } from '../src/engine/world.js';
-import { ENEMIES, LOOKS, WALL_SKINS, FLOOR_SKINS, TICK } from '../src/engine/defs.js';
+import { ENEMIES, LOOKS, WALL_SKINS, FLOOR_SKINS } from '../src/engine/defs.js';
 import { sporeState } from '../src/engine/breath.js';
 import { ENDINGS } from '../src/game/ending.js';
 import { ROOT } from './helpers.js';
@@ -176,8 +176,7 @@ test("THE HIVE CANTOR'S ARENA: the conductor takes a twentieth while the choir s
   assert.equal(boss.ph, 1, 'phase two: the choir is silent');
   w.player.x = 400;
   w.player.z = 20;
-  const ev = run(w, 60 * 3);
-  assert.ok(ev.length >= 0);
+  run(w, 60 * 3);
   damageEnemy(w, boss, 1e7);
   const after = run(w, 10);
   assert.equal(w.exitLocked[exit.id], false, 'the exit opens');
@@ -196,11 +195,10 @@ test("THE ROOT BELL'S ARENA: the clapper swings, rings the floor, falls when the
   const exit = w.map.exits[0];
   assert.equal(w.exitLocked[exit.id], true);
   Object.assign(w.player, { x: (62 - 14) * 2 + 1, z: 42 * 2 + 1, yaw: -Math.PI / 2 });
-  const ev0 = run(w, 3);
+  run(w, 3);
   assert.equal(bell.state, 'chase', 'the trigger wakes it');
   assert.ok(w.enemies.filter((e) => e.group === 'guard1').every((e) => e.state === 'chase'));
   const xs = [];
-  let strikes = 0;
   for (let i = 0; i < 60 * 12; i++) {
     run(w, 1);
     xs.push(Math.hypot(bell.x - bell.rb.cx, bell.z - bell.rb.cz));
@@ -211,7 +209,7 @@ test("THE ROOT BELL'S ARENA: the clapper swings, rings the floor, falls when the
   for (const a of w.enemies.filter((e) => e.kind === 'rootanchor')) damageEnemy(w, a, 1e6);
   const ev = run(w, 60 * 5);
   const types = new Set(ev.map((e) => e.type));
-  for (const t of ['bell_fall', 'bell_slam', 'tremor', 'spawn']) if (t !== 'spawn' && t !== 'tremor') assert.ok(types.has(t), 'event ' + t);
+  for (const t of ['bell_fall', 'bell_slam']) assert.ok(types.has(t), 'event ' + t);
   assert.equal(bell.rb.mode, 'ground');
   assert.ok(
     w.enemies.some((e) => e.group === 'guard2'),
@@ -306,7 +304,7 @@ test('THE TWO BOSS ARENAS can be climbed out of anywhere: no step up is higher t
 // a tier a metre up is never hit, a floor cell with nothing in front is hit, and a cell in the shadow of a block of nerve is never hit.
 test("THE HIVE CANTOR'S ARENA: its ring cannot hurt anyone a metre up, or behind a block; it does hurt a player standing in the open on the floor", () => {
   const hits = (cell) => {
-    const { src, w } = world('HIVEBOSS', 'easy'),
+    const { w } = world('HIVEBOSS', 'easy'),
       boss = w.enemies.find((e) => e.kind === 'hivecantor');
     w.enemies = [boss];
     boss.state = 'chase';

@@ -50,3 +50,14 @@ test('armour, a load, the oil, the log and the stamp are not on the page until t
   assert.match(css, /#found\{[^}]*opacity:0/);
   assert.match(html, /body\.in-cine #found/, 'and a scene owns its picture');
 });
+
+test('a plate that turns red or goes away is the plate itself: every element the HUD marks through its parent has the plate as its parent', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),
+    code = fs.readFileSync(path.join(ROOT, 'src/game/ui.js'), 'utf8'),
+    marked = [...new Set([...code.matchAll(/\$\('(hud-[a-z-]+)'\)\.parentElement/g)].map((m) => m[1]))],
+    parentOf = (id) => /<(\w+)([^<>]*)>\s*(?:<\w+[^<>]*>[^<]*<\/\w+>\s*)*$/.exec(page.slice(0, page.indexOf(`<b id="${id}"`)))?.[2] ?? '';
+  assert.ok(marked.length >= 1);
+  for (const id of marked) assert.match(parentOf(id), /class="stat/, `${id} sits in something that is not a plate`);
+  assert.doesNotMatch(parentOf('hud-ammo'), /class="stat/, 'the rounds sit one deeper: the mark goes on #hud-ammo-box');
+  for (const mark of ['hidden', 'low']) assert.ok(code.includes(`$('hud-ammo-box').classList.toggle('${mark}'`), mark);
+});

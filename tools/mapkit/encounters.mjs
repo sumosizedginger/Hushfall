@@ -123,8 +123,8 @@ export class Encounters {
     {
       const fh = L.ht?.[pick.front[1]]?.[pick.front[0]] ?? 0;
       if (fh && L.height) L.height(pick.rect, fh);
-    // PT-081: the room stands at the height of the floor in front of its panel (a room 3 m below a walkway was a trap: Signal House) // by default
-    // the room wears the floor in front of its panel and the wall the panel is set in
+      // PT-081: the room stands at the height of the floor in front of its panel (a room 3 m below a walkway was a trap: Signal House) // by default
+      // the room wears the floor in front of its panel and the wall the panel is set in
     }
     const free = pick.cells.slice().reverse();
     rewards.forEach((c, i) => {
@@ -313,8 +313,7 @@ export class Encounters {
         [-1, 0],
         [0, 1],
         [0, -1],
-      ],
-      bad = (c) => FLOOR.has(c) || 'DSX'.includes(c);
+      ];
     // only through WALL (never across open sky, water or a hazard)
     const solid = (x, z) => x >= 1 && z >= 1 && x < L.w - 1 && z < L.h - 1 && (L.get(x, z) in WALL_SKINS || L.get(x, z) === '#');
     const nearEnd = (x, z) => Math.max(Math.abs(x - from[0]), Math.abs(z - from[1])) <= 1 || Math.max(Math.abs(x - to[0]), Math.abs(z - to[1])) <= 1;

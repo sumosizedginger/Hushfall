@@ -1,6 +1,5 @@
 // CUSTOMS HALL'S SET PIECES (2026-12-23): the table buildWorks reads (quayworks.js WORKS; the same fields as Marrow Quay's) and the pieces only this level
 // has, put up by `customsPieces`. In metres, but a window's wall and a counter's place, which are in cells.
-import * as THREE from 'three';
 import { customsFront, floorNumbers, grille, roofBells, slipTubes } from './props_customs.js';
 import { chance } from './props_quay.js';
 
@@ -252,5 +251,4 @@ export function customsPieces(W, map, M, slab, still) {
     }
   still.add(roofBells(bells));
   still.add(slipTubes(W.tubes));
-  void THREE;
 }

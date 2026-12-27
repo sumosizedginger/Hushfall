@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, shippedSrc, shippedMap } from './helpers.js';
-import { LOOKS, ENEMIES } from '../src/engine/defs.js';
+import { LOOKS } from '../src/engine/defs.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
-import { parseMap, validateMap } from '../src/engine/mapformat.js';
+import { validateMap } from '../src/engine/mapformat.js';
 import { runRouteEither as runRoute } from '../src/engine/harness.js'; // either fighter policy (PT-052, Bot v2 first half), as the map gates
 import { fxAt } from '../src/engine/terrain.js';
 import { isFinale, ENDINGS } from '../src/game/ending.js';

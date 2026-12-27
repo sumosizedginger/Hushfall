@@ -35,16 +35,6 @@ const src = (grid, extra = {}, ents = []) => ({
 const W = (n) => '#'.repeat(n);
 /** an open hall `n` cells wide, 5 rows (z=1..3 walkable) */
 const hall = (n = 12, mid = null) => [W(n), '#' + '.'.repeat(n - 2) + '#', '#' + (mid ?? '.'.repeat(n - 2)) + '#', '#' + '.'.repeat(n - 2) + '#', W(n)];
-const rows = (n, f) =>
-  Array.from({ length: 5 }, (_, z) =>
-    z === 0 || z === 4
-      ? '#'.repeat(n)
-      : '#' +
-        f(z)
-          .padEnd(n - 2, '.')
-          .slice(0, n - 2) +
-        '#',
-  );
 const run = (w, n, cmd = () => idle()) => {
   const ev = [];
   for (let i = 0; i < n; i++) {

@@ -98,8 +98,7 @@ export class Level {
   /** a ramp/stair: heights step from `from` to `to` (0.5 m units) along an axis across the rectangle, one unit per cell (or per `per` cells) */
   stairs(r, axis, from, to, per = 1) {
     this.usedHeights = true;
-    const len = axis === 'x' ? r[2] - r[0] + 1 : r[3] - r[1] + 1,
-      dir = to >= from ? 1 : -1;
+    const dir = to >= from ? 1 : -1;
     this.#each(r, (x, z) => {
       const i = axis === 'x' ? x - r[0] : z - r[1];
       this.ht[z][x] = from + dir * Math.min(Math.abs(to - from), Math.floor(i / per));

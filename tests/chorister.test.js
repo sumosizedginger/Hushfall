@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, step, spawnEnemy, drainEvents, damageEnemy } from '../src/engine/world.js';
 import { ENEMIES, SUPPRESS, WEAPONS } from '../src/engine/defs.js';
-import { loadMapFile, loadRouteFile, runRoute, runRouteEither } from '../src/engine/harness.js';
+import { loadMapFile, loadRouteFile, runRouteEither } from '../src/engine/harness.js';
 import { findTraps } from '../src/engine/traps.js';
 import { shippedMap } from './helpers.js';
 

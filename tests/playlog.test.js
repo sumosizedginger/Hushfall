@@ -149,7 +149,7 @@ test('the frame histogram: percentiles of a whole level in 200 numbers', () => {
   assert.ok(s.p50 >= 8 && s.p50 < 9 && s.p95 < 9 && s.p99 >= 8, JSON.stringify(s));
   assert.ok(h.pct(0.995) > 39);
   h.add(5000);
-  assert.equal(h.pct(1), 200.5 > 200 ? 200 : 200);
+  assert.equal(h.pct(1), 200);
   h.add(NaN);
   h.add(-3);
   assert.equal(h.n, 1001, 'bad samples are not counted');
@@ -169,16 +169,7 @@ test('the shell: the log is off by default, only an exact true turns it on, and 
   const html = read('index.html'),
     main = read('src/game/main.js'),
     ui = read('src/game/ui.js');
-  for (const id of [
-    'set-playlog',
-    'btn-playlog-export',
-    'btn-playlog-copy',
-    'btn-playlog-clear',
-    'playlog-note',
-    'survey',
-    'survey-rows',
-    'survey-note',
-  ])
+  for (const id of ['set-playlog', 'btn-playlog-export', 'btn-playlog-copy', 'btn-playlog-clear', 'playlog-note', 'survey', 'survey-rows', 'survey-note'])
     assert.ok(html.includes(`id="${id}"`), id);
   assert.ok(!html.includes('testers-box'), 'the title talks to players: the log is a setting, not a note to testers');
   for (const o of ['complete', 'dead', 'quit', 'restart']) assert.ok(main.includes(`logAttempt('${o}')`), 'an attempt that ends as ' + o + ' is logged');

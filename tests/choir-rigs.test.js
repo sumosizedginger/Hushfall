@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { FACTORIES, tollbearer } from '../src/render/models_choir.js';
 import { makeCreature, KIT } from '../src/render/choir_kit.js';
-import { CHOIR_CELLS, CHOIR_KINDS, cellsOf, choirAtlasName } from '../src/render/choir_cells.js';
+import { CHOIR_CELLS, CHOIR_KINDS, choirAtlasName } from '../src/render/choir_cells.js';
 import { recipesChoir } from '../tools/baker/recipes_choir.js';
 import { mergeStatic } from '../src/render/merge.js';
 import { ENEMIES, PLAYER } from '../src/engine/defs.js';

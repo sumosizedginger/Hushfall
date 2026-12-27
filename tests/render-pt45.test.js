@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { parseMap } from '../src/engine/mapformat.js';
 import { buildLevel } from '../src/render/levelmesh.js';
-import { makeBeltView, updateBeltView } from '../src/render/beltfx.js';
+import { makeBeltView } from '../src/render/beltfx.js';
 import { makeTideView } from '../src/render/tidefx.js';
 import { makeCarView } from '../src/render/carfx.js';
 import { carState } from '../src/engine/cars.js';
@@ -54,8 +54,7 @@ test('a belt view builds one strip and two chevrons per flowing cell, and update
 test('the chevrons slide the way the floor carries you, turn round when it does, and the belt turns amber while it stands still', () => {
   const map = beltMap(),
     bv = makeBeltView(map),
-    v = bv.views[0],
-    S = map.cell;
+    v = bv.views[0];
   const tipDir = () => {
     const e = v.mesh.instanceMatrix.array;
     const m = new THREE.Matrix4().fromArray(e, 0);

@@ -5,7 +5,7 @@ import { validateMap } from '../src/engine/mapformat.js';
 import { analyseReach } from '../src/engine/reach.js';
 import { runRoute } from '../src/engine/harness.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
-import { PICKUPS, PLAYER, WEAPONS, DIFFICULTY, AMMO_MAX } from '../src/engine/defs.js';
+import { WEAPONS } from '../src/engine/defs.js';
 import { measuredCapacityBy } from '../src/engine/viability.js';
 import { shippedSrc, shippedMap, shippedRoute } from './helpers.js';
 

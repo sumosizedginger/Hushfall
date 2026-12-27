@@ -164,8 +164,9 @@ export class FallsView {
         const y = fallen(t),
           k = Math.min(1, y / Math.max(1, l.h.y - HUNG.cargo.foot));
         g.position.y = l.home.y - y;
-        g.rotation.x *= 0.9;
-        g.rotation.z *= 0.9;
+        const calmer = 0.9 ** (dt * 60);
+        g.rotation.x *= calmer;
+        g.rotation.z *= calmer;
         l.under.scale.setScalar(4.2 - 0.9 * k);
         l.under.material.opacity = 0.4 + 0.45 * k;
         continue;

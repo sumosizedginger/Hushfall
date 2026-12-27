@@ -226,7 +226,6 @@ test('the Drowned are Tollbearers in a tint: a variant is validated, placed, spa
   const bad = JSON.parse(JSON.stringify(src));
   bad.entities.find((e) => e.variant).variant = 'nope';
   assert.equal(validateMap(bad).ok, false);
-  const rise = createWorld(shippedMap('C2M12'), { seed: 1 });
   const t = shippedMap('C2M12').triggers.find((q) => q.id === 'rise-a');
   w.player.x = (t.at[0] + 0.5) * 2;
   w.player.z = (t.at[1] + 0.5) * 2;
@@ -236,7 +235,6 @@ test('the Drowned are Tollbearers in a tint: a variant is validated, placed, spa
     drainEvents(w);
   }
   assert.ok(w.enemies.length > n0 && w.enemies.slice(n0).every((e) => e.variant === 'drowned'), 'the first wave rises when the player reaches the nave');
-  void rise;
 });
 
 test('the Sub-Cantor: a ring that goes out to 22 m, turns back and comes home, hurting what stands in the open twice and what stands behind a pillar never', () => {
@@ -252,8 +250,7 @@ test('the Sub-Cantor: a ring that goes out to 22 m, turns back and comes home, h
     const boss = w.enemies.find((e) => e.kind === 'subcantor');
     let hits = 0,
       back = 0,
-      turned = false,
-      left = false;
+      turned = false;
     const bpos = { x: boss.x, z: boss.z, y: boss.y };
     w.enemies.splice(w.enemies.indexOf(boss), 1);
     w.pulses.push({
@@ -344,8 +341,8 @@ test('every route of the act reaches its exit on all three difficulties, and onl
     {
       const won = [1, 2, 3].filter((seed) => runRoute(map, route(id), { seed, difficulty: 'hard' }).result === 'complete');
       assert.ok(won.length >= 2, `${id} main hard: ${won.length} of 3 seeds`);
-    // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
-    // in the big fights)
+      // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
+      // in the big fights)
     }
     if (SRC[id].secrets.length) {
       const m = runRoute(map, route(id), { seed: 1 }),

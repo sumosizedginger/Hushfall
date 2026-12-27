@@ -7,7 +7,7 @@ import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { runRoute } from '../src/engine/harness.js';
 import { soundsForEvent, SILENT_EVENTS, RADIO_SOUND } from '../src/audio/events.js';
 import { SFX } from '../src/audio/synth.js';
-import { shippedMap, shippedSrc, shippedRoute } from './helpers.js';
+import { shippedMap, shippedRoute } from './helpers.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],

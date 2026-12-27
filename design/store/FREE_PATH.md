@@ -32,7 +32,7 @@ What the search cannot do: it is not a trademark search. **You can do the real o
 2. **itch.io** (itch.io/register): a username (`yourname.itch.io/hushfall` is your page's address; no domain needed).
 3. **PayPal** (personal or business) for payouts, only when you set a price.
 4. **Reddit** and a **Discord** account if you do not have them, for finding testers (section 5).
-5. **GitHub**, later and only for Project 2 (the engine, MIT, from a fresh repository: `design/ENGINE_PROJECT.md`); the game's own repository is never published.
+5. **GitHub**, later and only for Project 2 (the engine, MIT, from a fresh repository: `design/ENGINE_PROJECT.md`); the game's own repository is public, and the website is built from it.
 
 ## 4. Price and shape, a recommendation
 

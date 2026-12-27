@@ -38,6 +38,7 @@ export function hang(rig, a = 0) {
 }
 /** once a frame, for the gun in the hand. `V` = the view's own memory of it: { shot: seconds since the last one, heat: { gun: 0..1 }, swing } */
 export function gunActs(rig, id, V, s) {
+  if (V.id !== id) Object.assign(V, { id, shot: 99 }); // (the shot of the gun put away is not this one's)
   V.shot += s.dt;
   for (const k in V.heat) V.heat[k] = Math.max(0, V.heat[k] - HEAT.cool * s.dt * (0.35 + V.heat[k]));
   if (rig.spinner) rig.spinner.rotation.z -= s.dt * (0.0 + 26 * Math.exp(-V.shot * 5) * (V.shot < 3 ? 1 : 0));
@@ -58,5 +59,6 @@ export function gunActs(rig, id, V, s) {
 /** a shot was fired from `id` */
 export function gunFired(V, id) {
   V.shot = 0;
+  V.id = id;
   if (HEAT[id]) V.heat[id] = Math.min(HEAT.max, (V.heat[id] ?? 0) + HEAT[id]);
 }

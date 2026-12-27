@@ -129,3 +129,14 @@ for (const id of ['rivet', 'carbine', 'arc'])
     const turned = hi.reduce((n, x, i) => n + x - lo[i], 0);
     assert.ok(turned > 0.45, 'it turned ' + turned.toFixed(2) + ' rad between the old magazine and the new');
   });
+
+test('a gun taken out does not act as if it had just fired because the one put away did', () => {
+  const V = { shot: 99, heat: {} },
+    seen = [],
+    rig = () => ({ action: (t) => seen.push(t) }),
+    s = { dt: 0.01, time: 0 };
+  gunFired(V, 'rivet');
+  gunActs(rig(), 'rivet', V, s);
+  gunActs(rig(), 'scattergun', V, s);
+  assert.ok(seen[0] < 0.1 && seen[1] > 10, seen.join(' '));
+});

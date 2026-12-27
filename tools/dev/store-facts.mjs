@@ -3,7 +3,7 @@
 //   node tools/dev/store-facts.mjs [--write]      --write makes design/store/FACTS.md
 import fs from 'node:fs';
 import path from 'node:path';
-import { WEAPONS, WEAPON_ORDER, MELEE_ORDER, ENEMIES, AMMO_LOADS, MODS, LOOKS, DIFFICULTY } from '../../src/engine/defs.js';
+import { WEAPON_ORDER, MELEE_ORDER, ENEMIES, AMMO_LOADS, MODS, LOOKS, DIFFICULTY } from '../../src/engine/defs.js';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -20,7 +20,7 @@ const dirBytes = (d) =>
 let creatures = 0,
   nodes = 0,
   peaceful = 0;
-for (const [k, d] of Object.entries(ENEMIES)) {
+for (const d of Object.values(ENEMIES)) {
   if (d.peaceful) peaceful++;
   else if (d.node) nodes++;
   else creatures++;

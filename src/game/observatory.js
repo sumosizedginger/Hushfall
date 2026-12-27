@@ -30,7 +30,7 @@ export const copy = {
     'how it ended (finished, died, quit), how long it took, and where on the map you died',
     'kills, damage taken, secrets and supplies found',
     'how smoothly it ran (frame times and picture width)',
-    'the game version, and when it arrived',
+    'that it came from the web version of the game, and when it arrived',
   ],
   never: [
     'your name, email or any account (there is none)',

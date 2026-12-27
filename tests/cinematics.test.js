@@ -327,7 +327,7 @@ test('the Record offers the scenes a player has seen, in the order they are writ
   );
   const { UI } = await import('../src/game/ui.js'),
     { standInDom } = await import('./stubs.js');
-  const dom = standInDom();
+  standInDom();
   const ui = new UI(new Proxy({}, { get: () => () => {} }));
   ui.recordOpen([], { all: 0, docs: 0 }, null, recordScenes(p, SCENES));
   const html = document.getElementById('record-list').innerHTML;
@@ -365,7 +365,6 @@ test('the cold open: four cards over the title picture and the tower plate, plai
   const { defaultSettings } = await import('../src/game/settings.js');
   assert.equal(defaultSettings().coldOpenSeen, false);
   assert.equal(defaultSettings().cinematics, 'once');
-  const { sanitizeSettings } = await import('../src/game/settings.js').catch(() => ({}));
   const textures = fs.readFileSync(path.join(ROOT, 'src/render/textures.js'), 'utf8');
   assert.match(textures, /coldTowerUrl/);
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/baked/ui_cold_tower.png')), 'the plate is baked');

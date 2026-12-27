@@ -28,7 +28,7 @@ import { makeCarbine } from '../../src/render/models_carbine.js';
 import { makeMortar } from '../../src/render/models_mortar.js';
 import { makeLineThrower } from '../../src/render/models_rocket.js';
 import { makeFork } from '../../src/render/models_fork.js';
-import { weaponPose, HIP, swingTimes, swingPhase, meleePose } from '../../src/render/weapon-pose.js';
+import { weaponPose, swingTimes, swingPhase, meleePose } from '../../src/render/weapon-pose.js';
 import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 import { MELEE_MAKERS } from '../../src/render/models_melee.js';
 import { reloadPose } from '../../src/render/reload-anim.js';

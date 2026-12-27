@@ -4,7 +4,7 @@ Copy from this, do not improve on it. It says what is true. Where a form's boxes
 
 ## Short version
 
-HUSHFALL was designed and directed by Joseph R Long and built with an AI coding agent (Claude, by Anthropic), which wrote the game's code, its text and the programs that paint and synthesise its art and sound. No image-generation or audio-generation model made any picture or sound in the game: the pictures are painted by programs (p5.js and p5.brush) that the agent wrote, and the sounds are synthesised in the browser by code. No stock, scanned or downloaded art or audio is in it. The only third-party software that ships is three.js (MIT licence). Other AI agents (Google's Gemini, xAI's Grok) were asked to read and test the game and report problems; they did not write any of it.
+HUSHFALL was designed and directed by Joseph R Long and built with an AI coding agent (Claude, by Anthropic), which wrote the game's code, its text and the programs that paint and synthesise its art and sound. No image-generation or audio-generation model made any picture or sound in the game: the pictures are painted by programs (p5.js and p5.brush) that the agent wrote, and the sounds are synthesised in the browser by code. No stock, scanned or downloaded art or audio is in it. The third-party software that ships is three.js and sql.js (both MIT licence; sql.js carries SQLite, which is in the public domain). Other AI agents (Google's Gemini, xAI's Grok) were asked to read and test the game and report problems; they did not write any of it.
 
 ## By kind of content (what a form such as Steam's "pre-generated content" question wants)
 

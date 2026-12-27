@@ -33,8 +33,7 @@ const idle = (o = {}) => ({
 });
 const fresh = () => createWorld(parseMap(load()), { seed: 1, difficulty: 'easy' });
 const C = (c) => (c + 0.5) * 2;
-const WEST = Math.PI / 2,
-  EAST = -Math.PI / 2;
+const EAST = -Math.PI / 2;
 
 test("THE DARK YARDS: a dev map, valid, dark with a lantern, the lamp's hold and the noise tell on; no trap, no stray lamp, everything reachable", () => {
   assert.equal(fs.existsSync(path.join(ROOT, 'maps', 'HIVEDARK.json')), false);

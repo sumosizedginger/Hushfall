@@ -51,14 +51,12 @@ export function box(L, r, ch, h = null, ce = null) {
  * a stair across a rectangle: from `from` to `to` (0.5 m units) along x or z, one unit per `per` cells; every cell takes `ch`; lid `ce` when given
  */
 export function ramp(L, r, axis, from, to, ch, ce = null, per = 1) {
-  const len = axis === 'x' ? r[2] - r[0] + 1 : r[3] - r[1] + 1,
-    dir = to >= from ? 1 : -1;
+  const dir = to >= from ? 1 : -1;
   for (let z = r[1]; z <= r[3]; z++)
     for (let x = r[0]; x <= r[2]; x++) {
       const i = axis === 'x' ? x - r[0] : z - r[1];
       setCell(L, x, z, ch, from + dir * Math.min(Math.abs(to - from), Math.floor(i / per)), ce);
     }
-  void len;
 }
 
 /**

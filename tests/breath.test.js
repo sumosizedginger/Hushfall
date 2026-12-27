@@ -8,7 +8,7 @@ import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, spawnEnemy, cellSolid, hasLOS, useTarget } from '../src/engine/world.js';
 import { navWaypoint } from '../src/engine/nav.js';
 import { runRoute } from '../src/engine/harness.js';
-import { BREATH, FX, DOOR, PLAYER, TICK } from '../src/engine/defs.js';
+import { BREATH, FX, DOOR, TICK } from '../src/engine/defs.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
 const run = (w, ticks, cmd = idle) => {
@@ -141,7 +141,6 @@ test('it never shuts on anyone standing in it, and the Use key does nothing to i
   run(w, 2);
   assert.equal(d.target, 0, 'the moment the player steps out the clock has its way');
   run(w, secs(1));
-  const t = useTarget(w);
   Object.assign(w.player, { x: 4.9 * map.cell, z: 2.5 * map.cell, yaw: -Math.PI / 2 });
   assert.ok(useTarget(w)?.breath, 'the prompt can say what it is');
   const ev = run(w, 3, idle({ use: true }));
@@ -151,7 +150,6 @@ test('it never shuts on anyone standing in it, and the Use key does nothing to i
   );
   assert.equal(d.target, 0);
   assert.equal(w.doors[0].open, 0, 'and the gate stays shut');
-  void t;
 });
 
 test('a creature behind a shut gate still has a way through (the field treats the gate as open), and a gate that is shut keeps it out', () => {
@@ -212,7 +210,6 @@ test('a spore bed hurts and slows only while it blooms; the warning and the bloo
     through < (free.player.x - 6.2 * map.cell) * 0.9,
     `slower inside a bloom (${through.toFixed(2)} m against ${(free.player.x - 6.2 * map.cell).toFixed(2)} m)`,
   );
-  void PLAYER;
 });
 
 test('the route bot waits at a shut gate and crosses when it is open for long enough, and it waits outside a blooming bed instead of walking into it', () => {

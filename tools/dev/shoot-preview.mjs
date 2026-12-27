@@ -152,10 +152,8 @@ if (['hub', 'bestiary', 'looks', 'scenery', 'lineup', 'variants'].some((k) => wa
       [158, 40, 'S'],
       [184, 40, 'S'],
     ];
-    for (const [i, [cx, cz, side]] of rooms.entries()) {
-      const doorZ = side === 'N' ? 24 : 32,
-        inZ = side === 'N' ? 10 : 46,
-        yaw = side === 'N' ? 0 : Math.PI; // from the doorway: north rooms are entered looking north (-z)
+    for (const [i, [cx, , side]] of rooms.entries()) {
+      const yaw = side === 'N' ? 0 : Math.PI; // from the doorway: north rooms are entered looking north (-z)
       await T(`t.setup_teleport(${(cx + 0.5) * CELL}, ${(side === 'N' ? 25 : 31) * CELL}, ${yaw}); t.setup_player({ pitch: -0.03, hp: 100000 })`);
       await T('t.tick(2)');
       await frames(8);
@@ -257,8 +255,8 @@ if (want.has('boss')) {
   await shot('boss-6-the-conductor');
   R.probes.boss.threads = await probe();
   // the unison shield: a shot while the choir sings, then with the choir dead
-  const hp0 = await T("t.setup_hurtEnemy('hivecantor', 100)"),
-    hp1 = await T("t.setup_hurtEnemy('hivecantor', 100)");
+  await T("t.setup_hurtEnemy('hivecantor', 100)");
+  const hp1 = await T("t.setup_hurtEnemy('hivecantor', 100)");
   R.probes.boss.shielded = { before: 1500, afterTwoHundred: hp1, lost: 1500 - hp1 };
   await killAll('tollbearer');
   await killAll('chorister');

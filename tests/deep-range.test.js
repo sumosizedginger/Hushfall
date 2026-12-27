@@ -11,7 +11,7 @@ import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { runRoute } from '../src/engine/harness.js';
 import { findTraps } from '../src/engine/traps.js';
-import { ENEMIES, LOOKS } from '../src/engine/defs.js';
+import { LOOKS } from '../src/engine/defs.js';
 
 const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'maps-dev', 'DEEP.json'), 'utf8')),
   map = () => parseMap(JSON.parse(JSON.stringify(src)));

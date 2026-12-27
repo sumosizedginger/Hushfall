@@ -26,7 +26,7 @@ import {
   isPadCode,
 } from '../src/game/gamepad.js';
 import { InputState, ACTIONS } from '../src/engine/input.js';
-import { createWorld, step, spawnEnemy } from '../src/engine/world.js';
+import { createWorld, step } from '../src/engine/world.js';
 import { parseMap } from '../src/engine/mapformat.js';
 
 const snap = (over = {}, axes = [0, 0, 0, 0], id = 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)') => {
@@ -285,7 +285,6 @@ test('analog movement: the stick adds to the keys, is clamped, and the sim scale
   const full = dist(1),
     half = dist(0.5);
   assert.ok(half > full * 0.4 && half < full * 0.6, `half tilt = half speed: ${half.toFixed(2)} vs ${full.toFixed(2)}`);
-  void spawnEnemy;
 });
 test('the pad drives the same actions as the keyboard: pressing the mapped actions on an InputState produces the same cmd', () => {
   const d = new PadDevice(),

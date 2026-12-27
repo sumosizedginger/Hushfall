@@ -27,16 +27,12 @@ function measure(frame, empty) {
   // the creature's inked outline is part of what the player sees: keep everything that changed, but drop speckle (needs 3 changed neighbours in a 5x5
   // window)
   const keep = new Uint8Array(W * H);
-  let n = 0;
   for (let y = 2; y < H - 2; y++)
     for (let x = 2; x < W - 2; x++) {
       if (!m[y * W + x]) continue;
       let c = 0;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) c += m[(y + dy) * W + x + dx];
-      if (c >= 6) {
-        keep[y * W + x] = 1;
-        n++;
-      }
+      if (c >= 6) keep[y * W + x] = 1;
     }
   const ring = new Uint8Array(W * H),
     R = 14;

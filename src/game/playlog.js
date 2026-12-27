@@ -11,10 +11,10 @@ export const PLAYLOG_VERSION = 1,
 export const OUTCOMES = ['complete', 'dead', 'quit', 'restart'];
 /** the five questions after a map (key, text); an answer is 'yes' | 'some' | 'no' */
 export const SURVEY = [
-  ['know', 'Did I always know where to go?'],
-  ['move', 'Did I win a fight by moving, not just by shooting?'],
-  ['surprise', 'Did anything surprise me?'],
-  ['return', 'Was there a place I wanted to come back to?'],
+  ['know', 'Did you always know where to go?'],
+  ['move', 'Did you win a fight by moving, not just by shooting?'],
+  ['surprise', 'Did anything surprise you?'],
+  ['return', 'Was there a place you wanted to come back to?'],
   ['drag', 'Did it drag?'],
 ];
 export const ANSWERS = ['yes', 'some', 'no'];

@@ -50,7 +50,6 @@ export function familyOf(id) {
 }
 
 const db = (x) => (x > 0 ? 20 * Math.log10(x) : -120);
-const round1 = (x) => Math.round(x * 10) / 10;
 const median = (a) => {
   const s = [...a].sort((x, y) => x - y);
   return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;

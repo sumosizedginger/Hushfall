@@ -11,7 +11,7 @@ export const DIFFS = ['easy', 'normal', 'hard'];
 export const CHALLENGES = {
   allSecrets: 'Every secret: in one run',
   allKills: 'Every creature: and no pod left shut',
-  underPar: 'Under par',
+  underPar: 'Under par: quicker than the par time',
   gold: 'Gold time: half of par',
   noDamage: 'Untouched: no damage taken',
   lean: 'Lean: a third of the supplies, or less',

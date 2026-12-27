@@ -8,7 +8,6 @@
 //   buttons     : fire and aim are HELD; use, melee, loads, lamp, pause and map are TAPS; sprint is a LATCH (tap on, tap off, ends by itself when the
 //                 stick is let go, as on the pad); the weapon button is the weapon wheel: a tap is "last weapon", a hold opens the wheel and the finger
 //                 that holds it chooses the segment by sliding (the same Wheel as the pad and the mouse, wheel.js).
-//   There is no jump in HUSHFALL: "sprint" is the only extra move.
 // Many fingers at once is the whole point: move + look + fire is three pointers, each with its own role from the moment it lands.
 
 import { deadzone } from './gamepad.js';

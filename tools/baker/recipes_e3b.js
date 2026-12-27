@@ -5,7 +5,7 @@
 // pink cartilage, red-violet muscle, a veined wet floor). Same conventions as recipes_e3.js: opaque, tiling (g.tile paints at 9 wrapped offsets),
 // top-left px, big shapes and strong value steps first (the game renders at about 480 px wide and bands the value).
 import { R } from './recipes.js';
-import { hex, mix } from './paint_util.js';
+import { hex } from './paint_util.js';
 import { blot as wearBlot, ink as wearInk } from './wear.js';
 
 const pick = (g, arr) => arr[Math.floor(g.rnd(0, arr.length))];

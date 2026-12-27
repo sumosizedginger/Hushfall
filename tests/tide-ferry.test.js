@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createWorld, step, blockedCircle } from '../src/engine/world.js';
 import { fxAt, fxSpeed, tideWet } from '../src/engine/terrain.js';
 import { tideLevel, tideState } from '../src/engine/tide.js';
-import { FX, TICK } from '../src/engine/defs.js';
+import { FX } from '../src/engine/defs.js';
 import { shippedMap } from './helpers.js';
 
 const idle = { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0 };

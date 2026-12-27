@@ -1,4 +1,4 @@
-# ART BIBLE (Gate 0 draft)
+# ART BIBLE
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the art bible transfers aesthetic direction. What the owner likes and refuses, and why, in words another model can work from. The owner's eye outranks it; when they overrule a line, change the line.
 
@@ -122,7 +122,7 @@ Everything read in a menu was made by one of two people of Port Marrow, and that
 - **Colour has a side.** Lamp ochre belongs to people: one stroke of it lies behind whatever is chosen, and nothing else on a page is that loud. The teal glow belongs to the Hush; no menu wears it.
 - **Never again:** a bar down the left of a line, capitals set wide apart, text under 13 px, glowing words, glass, rounded cards, a stock typeface, three sizes of grey. That is the look every generated page has.
 - **The title is the place** (`src/game/titleview.js`): the level the first button leads to, live. A level that comes out gets a shot in `TITLE_SHOTS`: the words stand on the left third, what is worth looking at on the right.
-Still in the old look: the journal, the Locker, the pause page's right half.
+Still in the old look: the journal, the pause page's right half.
 
 ### The HUD (2026-12-26, `src/game/hud.css`)
 The measure: in a quiet moment you see next to nothing but the world, in a fight only what keeps you alive.
@@ -150,4 +150,4 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - A reload: a hand touches what it moves; what goes falls out of the picture, what comes comes up from the belt; the gun has weight and answers every push; the number seen going in is the number loaded. Rounds left is quick, empty is longer and has one more step. Variations never change the time.
 
 ## Not yet done
-Texel-density rules, per-episode palettes, HUD rules, sprite direction sets (8-way vs billboard), animation frame counts, runtime Three.js material verification.
+Texel-density rules, per-episode palettes.

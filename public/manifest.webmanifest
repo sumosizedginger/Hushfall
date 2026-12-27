@@ -1,13 +1,25 @@
 {
   "name": "HUSHFALL",
   "short_name": "HUSHFALL",
-  "description": "An original old-school first-person shooter. Play it fullscreen on a phone, a tablet or a desktop.",
+  "description": "A free old-school first-person shooter. Play it fullscreen on a phone, a tablet or a desktop.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "landscape",
   "theme_color": "#0d0f14",
   "background_color": "#07080c",
-  "categories": ["games"]
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20fill='%2315110e'%20d='M0%200h32v32H0z'/%3E%3Cpath%20fill='%23dd9d3e'%20d='M14%204h4v3c5%201%206%205%206%2010l3%206H5l3-6c0-5%201-9%206-10z'/%3E%3Cpath%20fill='%2315110e'%20d='M7%2020h18v1H7z'/%3E%3Cpath%20fill='%23efe4c8'%20d='M13%2024h6l-1%204h-4z'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

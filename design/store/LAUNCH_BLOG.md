@@ -25,15 +25,15 @@ What it does is this. Alien invaders, the Vael, graft the stopped people into a 
 
 The creatures have jobs, and each one has a tell you can learn to read. One sings in bursts. One wears plate and charges. One raises the dead. One mends the others. One takes aim and waits.
 
-![A creature mid-fight in a Campaign One nave.](../../media/shot-combat.png)
-*Fighting in the nave. This is a real frame from the real build, drawn as low-poly 3D, not sprites.*
+![A Bellhand on Marrow Quay.](../../media/shot-fight.png)
+*A fight on the first level. This is a real frame from the real build, drawn as low-poly 3D, not sprites.*
 
 The weapons are found, not handed out. The Harbour carbine. The Bell-breaker mortar. The Harpoon rifle. A Vael tuning-fork. A Shipwright's chainsaw. Three kinds of ammunition (fire, cold, piercing) change how a gun plays. Six mods change one for good.
 
 Levels get a mechanic each: breathing doors, launch plates, airlocks, mirrors that carry a beam, a road that falls away behind you.
 
-![A night rooftop with the hand lantern lit.](../../media/shot-lantern.png)
-*Some maps are dark on purpose. You carry a lantern, and the oil runs out.*
+![A pack in the Customs Hall.](../../media/shot-customs-hall.png)
+*The second level, when the pods open.*
 
 It runs in the browser on keyboard and mouse or an Xbox or PlayStation pad. Three difficulties. Text size, sound captions, reduced flashing.
 

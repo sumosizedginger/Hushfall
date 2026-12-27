@@ -1,7 +1,7 @@
 // Sprint, aim-down-sights, accuracy, toggle mode, and the v1 -> v2 save migration that they required.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorld, step, drainEvents, hashWorld } from '../src/engine/world.js';
+import { createWorld, step, hashWorld } from '../src/engine/world.js';
 import { InputState, DEFAULT_BINDINGS } from '../src/engine/input.js';
 import { makeSave, parseSave, loadWorld, SAVE_VERSION } from '../src/engine/save.js';
 import { PLAYER, WEAPONS } from '../src/engine/defs.js';
@@ -100,7 +100,10 @@ test('accuracy: ADS shots group tightly, hip shots spread, and movement widens t
   const hip = spread({}),
     ads = spread({ aim: true });
   assert.ok(ads < hip * 0.25, `ads sd ${ads.toFixed(4)} vs hip sd ${hip.toFixed(4)}`);
-  assert.ok(hip > WEAPONS.flare.spread.hip * WEAPONS.flare.steady * 0.3, 'hip fire still scatters a little (the owner, 2026-12-22: it goes where the crosshair is)');
+  assert.ok(
+    hip > WEAPONS.flare.spread.hip * WEAPONS.flare.steady * 0.3,
+    'hip fire still scatters a little (the owner, 2026-12-22: it goes where the crosshair is)',
+  );
 });
 
 test('spread is deterministic: same seed => identical projectile; different seeds differ', () => {

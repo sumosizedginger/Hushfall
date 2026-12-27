@@ -41,7 +41,7 @@ body.hit #hud .stat.hp{animation:gaugehit .28s ease-out}
 /* ---- the guns, cut out of tin: there when one changes, gone when it is in your hand */
 #hud-weapons{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;position:absolute;left:27%;right:27%;bottom:12px;gap:3px 4px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
 /* (out of the row, so that a handful of guns never pushes the ammunition off its corner; in a narrow window it stands over the row) */
-@media (max-width:1100px){#hud-weapons{left:20%;right:20%;bottom:calc(clamp(42px,6.6vh,88px) + 56px)}}
+@media (max-width:1100px){#hud-weapons{left:12%;right:12%;flex-wrap:nowrap;bottom:calc(clamp(42px,6.6vh,88px) + 56px)}#hud-weapons span.w{flex:0 1 84px;min-width:0}}
 #hud-weapons.on{opacity:1;transform:none;transition-duration:.09s}
 #hud-weapons span.w{position:relative;display:block;width:clamp(84px,13.4vh,168px);padding:3px 8px 5px;background:var(--tag) 0 0/100% 100% no-repeat}
 #hud-weapons span.w i{position:absolute;left:8px;top:3px;font:400 clamp(13px,1.6vh,18px)/1 var(--paint);color:#d9b46e}

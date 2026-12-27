@@ -1268,7 +1268,7 @@ function completeData() {
  * purchase (Continue enters the next level)
  */
 function commitProgress() {
-  if (!g.nextId || !g.world) return null;
+  if (!g.nextId || !g.world?.endStats) return null; // (`nextId` stays set after a level: a scene in the middle of the next one must not write over Continue)
   try {
     const w = createWorld(MAPS[g.nextId], { seed: g.seed + 1, difficulty: g.difficulty, carry: nextCarry(), choices: g.progress?.choices ?? null });
     store.write(SAVE_POINT_SLOT, makeSave(w, 'level-start', { now: Date.now(), progress: g.progress }));
@@ -1606,8 +1606,9 @@ function closePhoto() {
   if (g.view) g.view.xray = null;
   g.view?.setCinematic(null);
   g.mode = 'paused';
-  if (back === 'playing' && (g.locked || g.lockFailed || g.padActive)) resume();
-  else ui.show('pause', { canLoad: hasQuick() });
+  if (back === 'playing' && (g.locked || g.lockFailed || g.padActive)) return resume();
+  document.exitPointerLock?.(); // (a menu needs its pointer back, whichever key closed the camera)
+  ui.show('pause', { canLoad: hasQuick() });
 }
 /** the picture as it stands, without a word on it, into the player's downloads */
 function takePhoto() {
@@ -2102,7 +2103,9 @@ addEventListener('keydown', (e) => {
     resume();
     return;
   } // any key bound to Pause also resumes
+  const chosen = document.activeElement?.closest?.('button, input, select, summary'); // (Enter and Space on a button are that button's)
   if (g.mode === 'dead' && (e.code === 'Enter' || e.code === 'Space') && ui.canAct()) {
+    if (chosen) return;
     if (checkpointSave()) ui.h.backToCheckpoint();
     else ui.h.restartLevel();
     return;
@@ -2133,8 +2136,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (g.mode === 'complete' && (e.code === 'Enter' || e.code === 'Space') && ui.canAct()) {
-    // (a key pressed on a focused button or the note is that button's, not "next level": Save game would have been skipped)
-    if (!document.activeElement?.closest?.('button, input, select, summary')) ui.h.nextLevel();
+    if (!chosen) ui.h.nextLevel(); // (Save game would have been skipped)
     return;
   }
   if ((g.input.bindings.quickSave || []).includes(e.code) && g.mode === 'playing') {

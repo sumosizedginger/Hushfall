@@ -2,7 +2,6 @@
 // the oak, the rails, the coats, the tubes and the bells of the first two levels break; and what comes through a window takes the glass along.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
 import { GameView } from '../src/render/view.js';
 import { createWorld } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';

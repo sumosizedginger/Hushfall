@@ -4,17 +4,17 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HUSHFALL">
-<link rel="icon" href="data:,"><title>HUSHFALL: a free old-school FPS in your browser</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20fill='%2315110e'%20d='M0%200h32v32H0z'/%3E%3Cpath%20fill='%23dd9d3e'%20d='M14%204h4v3c5%201%206%205%206%2010l3%206H5l3-6c0-5%201-9%206-10z'/%3E%3Cpath%20fill='%2315110e'%20d='M7%2020h18v1H7z'/%3E%3Cpath%20fill='%23efe4c8'%20d='M13%2024h6l-1%204h-4z'/%3E%3C/svg%3E"><title>HUSHFALL: a free old-school FPS in your browser</title>
 <!-- search engines and link previews (Google, Discord, Reddit, X): what the page is, its picture, and the game as structured data -->
-<meta name="description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.">
+<meta name="description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser. Two levels are open and more open as they are finished. Every texture is painted by code and every sound synthesised. No download.">
 <link rel="canonical" href="https://sumosizedginger.github.io/Hushfall/">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website"><meta property="og:site_name" content="HUSHFALL"><meta property="og:title" content="HUSHFALL: a free old-school FPS in your browser">
-<meta property="og:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.">
+<meta property="og:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser. Two levels are open and more open as they are finished. Every texture is painted by code and every sound synthesised. No download.">
 <meta property="og:url" content="https://sumosizedginger.github.io/Hushfall/"><meta property="og:image" content="https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png"><meta property="og:image:alt" content="HUSHFALL: a painted quay at sunset">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="HUSHFALL: a free old-school FPS in your browser">
-<meta name="twitter:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download."><meta name="twitter:image" content="https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"HUSHFALL","url":"https://sumosizedginger.github.io/Hushfall/","image":"https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png","description":"HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.","genre":["First-person shooter","Retro shooter"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"sumosizedginger","url":"https://github.com/sumosizedginger"},"sameAs":["https://github.com/sumosizedginger/Hushfall"]}</script>
+<meta name="twitter:description" content="HUSHFALL is a free old-school first-person shooter that plays in your browser. Two levels are open and more open as they are finished. Every texture is painted by code and every sound synthesised. No download."><meta name="twitter:image" content="https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"HUSHFALL","url":"https://sumosizedginger.github.io/Hushfall/","image":"https://raw.githubusercontent.com/sumosizedginger/Hushfall/main/media/social-preview.png","description":"HUSHFALL is a free old-school first-person shooter that plays in your browser. Two levels are open and more open as they are finished. Every texture is painted by code and every sound synthesised. No download.","genre":["First-person shooter","Retro shooter"],"gamePlatform":["Web browser"],"applicationCategory":"Game","operatingSystem":"Any (web browser)","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"sumosizedginger","url":"https://github.com/sumosizedginger"},"sameAs":["https://github.com/sumosizedginger/Hushfall"]}</script>
 <style>
 :root{--ink:#0d0f14;--slate:#2b3a3f;--teal:#3fffe0;--bronze:#d9a04c;--oil:#c9a227;--paper:#e8e2d0;--red:#b8322a;--brass:#7a6232;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;--ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI","Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}          /* look polish 8: the reading face is a condensed sans the system already has (no font file ships) */
 *{box-sizing:border-box}
@@ -32,6 +32,8 @@ canvas{display:block;width:100vw;height:100vh}
 body:not([data-screen=""]) #cross{display:none}
 /* round 1 (Gemini, Grok, Codex: the Journal and the end-of-map panel showed the live message strip, pickup lines and the last pickup card through their dim): a full-panel screen owns the picture; what was said is in the Journal's Log, what was picked up is in its Items. Pause keeps them (a menu over the game). */
 body:is([data-screen=journal],[data-screen=complete],[data-screen=saved],[data-screen=dead],[data-screen=record],[data-screen=stats],[data-screen=ending],[data-screen=credits]) :is(#toasts,#found,#comms,#pickup-card,#tips,#controls-card,#captions,#cross-note){display:none!important}
+/* a page that fills the window is not a menu over the game: the plates, the corner map and the level's name never show through it */
+body:is([data-screen=pause],[data-screen=journal],[data-screen=complete],[data-screen=saved],[data-screen=dead],[data-screen=record],[data-screen=stats],[data-screen=ending],[data-screen=credits]) :is(#hud,#minimap,#card,#objective,#hint,#use-hint,#boss){display:none!important}
 body[data-stance=ads] #cross{--tick:max(3px,calc(.45vh*var(--k)));--sp:max(2px,calc(.3vh*var(--k)));--dot:calc(var(--th)*1.3)}
 body[data-stance=sprint] #cross{opacity:0}
 body[data-stance=guard] #cross{--c:var(--bronze);--tick:0px;--sp:15px;border:2px solid var(--bronze);border-radius:3px}
@@ -40,7 +42,7 @@ body[data-stance=guard] #cross{--c:var(--bronze);--tick:0px;--sp:15px;border:2px
 #cross.grab{--c:#6ffff0;--sp:calc(var(--sp0)*2.6);--glow:0 0 6px #6ffff0;opacity:1}                      /* the tuning-fork has something in reach it could lift or drag (spread, cyan) */
 #cross.held{--c:#6ffff0;--tick:0px;--sp:calc(var(--th)*2.5);--dot:calc(var(--th)*4.5);--glow:0 0 8px #6ffff0;opacity:1}   /* ...and it holds something (a larger solid cyan dot) */
 #screen-bug{z-index:8}#screen-bug .panel{width:min(560px,94vw)}#bug-shot{display:block;position:static;width:min(480px,82vw);height:auto;border:1px solid #2e3a3c;margin:8px 0}#bug-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#bug-tags button{width:auto;margin:0;padding:5px 12px}#bug-tags button.on{background:var(--brass);color:#0c0f14}#bug-note{width:100%;box-sizing:border-box;background:#07080c;color:var(--paper);border:1px solid #2e3a3c;padding:8px;font:inherit;resize:vertical}      /* F9 (bugmenu.js) */
-#screen-crash{z-index:9}#crash-detail{white-space:pre-wrap;max-width:520px;color:#9fb4b0;font-size:11px;margin:10px 0;text-align:left}      /* the crash screen (errorlog.js), over everything */
+#screen-crash{z-index:9}#crash-detail{white-space:pre-wrap;max-width:520px;color:#9fb4b0;font-size:13px;margin:10px 0;text-align:left}      /* the crash screen (errorlog.js), over everything */
 /* four strokes round the crosshair with the middle left open, so the thing you are shooting at is never covered: white for a hit, gold for the head, steel for plate, and a big red one for a kill */
 #hitmark{--mk:#fff;--ms:max(46px,5.4vh);--mw:max(4px,.46vh);--gap:27%;position:fixed;left:50%;top:50%;width:var(--ms);height:var(--ms);margin:calc(var(--ms)/-2) 0 0 calc(var(--ms)/-2);pointer-events:none;opacity:0;z-index:2;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
 #hitmark::before,#hitmark::after{content:"";position:absolute;left:50%;top:0;width:var(--mw);height:100%;margin-left:calc(var(--mw)/-2);background:linear-gradient(var(--mk) 0 var(--gap),transparent var(--gap) calc(100% - var(--gap)),var(--mk) calc(100% - var(--gap)));transform:rotate(45deg)}
@@ -74,7 +76,7 @@ body.wheel-open #cross,body.wheel-open #use-hint{opacity:0}
 @keyframes pcard{0%{opacity:0;transform:translate(-50%,10px)}9%{opacity:1;transform:translate(-50%,0)}82%{opacity:1}100%{opacity:0}}      /* the card of a major pickup */
 #screen-journal{flex-direction:column;justify-content:flex-start;align-items:stretch;background:none;pointer-events:none}      /* the Map tab shows the full-screen automap behind a thin bar, the Log tab a text panel */
 #screen-journal:not(.map){background:radial-gradient(ellipse at 50% 42%,#07080ccc,#07080cf5);pointer-events:auto}
-#journal-bar{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#07080ce6;border-bottom:1px solid var(--brass)}#journal-bar button{margin:0;min-width:0;padding:6px 16px}#journal-bar button.on{background:var(--brass);color:var(--ink)}
+#journal-bar{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 16px;background:#07080ce6;border-bottom:1px solid var(--brass)}#journal-bar button{margin:0;min-width:0;padding:6px 16px}
 #journal-title{flex:1;text-align:center;text-transform:uppercase;color:var(--bronze);font-size:0.93em}#journal-new{color:var(--teal)}
 .jpage{pointer-events:auto;width:min(980px,94vw);margin:18px auto;max-height:calc(100vh - 110px);overflow-y:auto;background:#0c0f14f0;border:1px solid var(--brass);padding:14px 22px;text-align:left}
 #journal-log .rec{margin:12px 0;padding-left:10px;border-left:3px solid #26333a}#journal-log .rec b{display:block;color:var(--bronze);font-size:0.86em}#journal-log .rec p{margin:4px 0 0;color:#c4d4d0;line-height:1.45}#journal-log .rec.doc p{font-style:italic}
@@ -86,20 +88,20 @@ body.wheel-open #cross,body.wheel-open #use-hint{opacity:0}
 #journal-items .item{margin:8px 0 12px}#journal-items .item p,#journal-items p.help{margin:2px 0 0 calc(2ch + 12px);color:#b7c8c4;line-height:1.4;font-size:0.93em}#journal-items .item .meta{display:block;margin:2px 0 0 calc(2ch + 12px);color:#7f9490;font-size:0.79em;letter-spacing:.06em}#journal-items .role{color:var(--bronze);font-size:0.79em;text-transform:uppercase;margin-left:6px}#journal-items .item.minor{margin:3px 0}#journal-items .item.minor .row{margin:2px 0}
 #card h1{font-size:46px;margin:0 0 10px;padding:6px .2em 4px .6em;background:#07080ce6;color:#f1e8d4;text-shadow:3px 3px 0 #000}#card div{color:var(--paper);font-size:16px;letter-spacing:.06em;margin:3px 0}
 @keyframes cardfade{0%{opacity:0}14%{opacity:1}58%{opacity:1}100%{opacity:0;visibility:hidden}}
-#range-hud{position:fixed;left:16px;bottom:150px;max-width:min(460px,46vw);font-size:12px;line-height:1.5;white-space:pre;color:#c4d4d0;background:#0d0f14c8;border-left:3px solid var(--teal);padding:6px 10px;pointer-events:none;text-shadow:1px 1px 0 #000;z-index:2}
+#range-hud{position:fixed;left:16px;bottom:150px;max-width:min(460px,46vw);font-size:13px;line-height:1.5;white-space:pre;color:#c4d4d0;background:#0d0f14c8;border-left:3px solid var(--teal);padding:6px 10px;pointer-events:none;text-shadow:1px 1px 0 #000;z-index:2}
 #range-hud.hidden{display:none}
 #boss{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,80vw);pointer-events:none;text-align:center;text-shadow:1px 1px 0 #000}
 #boss b{letter-spacing:.3em;color:var(--bronze);font-size:clamp(13px,1.6vh,18px);font-weight:700}#boss-bar{height:12px;border:2px solid var(--slate);background:#0d0f14cc;margin-top:3px}#boss-fill{display:block;height:100%;background:var(--red)}
-#boss.shielded #boss-fill{background:#5a6b70}#boss small{color:var(--teal);font-size:11px;letter-spacing:.14em}
+#boss.shielded #boss-fill{background:#5a6b70}#boss small{color:var(--teal);font-size:13px;letter-spacing:.14em}
 #hint{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);color:#b9ccc8;font-size:clamp(13px,1.5vh,17px);pointer-events:none}
 #use-hint{position:fixed;left:50%;top:58%;transform:translateX(-50%);pointer-events:none;color:var(--paper);background:#0b0d12e0;border:1px solid var(--slate);padding:3px 14px;font-size:clamp(14px,1.6vh,18px);font-weight:600;text-shadow:1px 1px 0 #000}
 #tips{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);pointer-events:none;color:#d4e0dc;background:#0b0d12dc;border:1px solid var(--slate);padding:5px 15px;font-size:clamp(13px,1.5vh,17px);text-align:center;max-width:92vw}
 /* ---- the front end "the menus are a developer page: dark box, default buttons, the locker as a spreadsheet"). A ledger, not a box: a serif for what you read and choose, the monospace for what you measure, brass rules, lamp-teal for the thing under your hand. Every id and class the shell drives is unchanged; this is CSS (and a little decoration). ---- */
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#07080c99,#07080cf2);z-index:5}
 .panel{position:relative;background:#0c0f14f4 repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 3px);border:1px solid var(--brass);padding:28px 34px 26px;min-width:340px;max-width:92vw;max-height:calc(100vh - 20px);overflow-y:auto;box-shadow:inset 0 0 0 4px #0c0f14,inset 0 0 0 5px #2e3a3c,0 18px 60px #000}
-.legend{color:#8fa4a0;font-size:12px;line-height:1.55;margin:14px 0 4px;max-width:520px}
+.legend{color:#8fa4a0;font-size:13px;line-height:1.55;margin:14px 0 4px;max-width:520px}
 details{margin:12px 0;border-top:1px solid #26333a;padding-top:8px}
-.credits{font-size:12px;line-height:1.5;color:#9fb4b0;max-width:62ch;max-height:40vh;overflow:auto}.credits pre{white-space:pre-wrap;font:11px/1.45 var(--mono,monospace);color:#7f9490;margin:6px 0 0}
+.credits{font-size:13px;line-height:1.5;color:#9fb4b0;max-width:62ch;max-height:40vh;overflow:auto}.credits pre{white-space:pre-wrap;font:13px/1.45 var(--mono,monospace);color:#7f9490;margin:6px 0 0}
 .sub{color:#9fb4b0;margin-bottom:16px}.fine{color:#9fb4b0;font-size:.9em}input.num{width:64px;margin-left:8px}
 label{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:8px 0;color:#c4d0cc;font-size:13px}
 input[type=range]{accent-color:var(--teal);width:170px}input[type=checkbox]{accent-color:var(--teal);width:16px;height:16px}
@@ -112,11 +114,11 @@ select,input[type=number]{background:#10161a;color:var(--paper);border:1px solid
 #screen-loading .toll i:nth-child(2){animation-delay:1s}#screen-loading .toll i:nth-child(3){animation-delay:2s}
 @keyframes toll{0%{transform:scale(.04);opacity:.9}100%{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#screen-loading .toll i{animation:none;opacity:.16;transform:scale(.5)}}
-button.bind{display:inline-block;width:auto;min-width:72px;margin:0 0 0 6px;padding:2px 8px;font:11px ui-monospace,Consolas,monospace;letter-spacing:.04em;text-transform:none;text-align:center;border:1px solid #3a4a4e}
+button.bind{display:inline-block;width:auto;min-width:72px;margin:0 0 0 6px;padding:2px 8px;font:15px var(--print);letter-spacing:.04em;text-transform:none;text-align:center;border:1px solid #3a4a4e}
 button.bind:hover,button.bind:focus-visible{padding-left:8px;border-color:var(--teal)}
 button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2a2a}
 #controls{margin-bottom:10px}
-.note{color:#e0a060;min-height:1.4em;margin-top:8px;font-size:12px}
+.note{color:#e0a060;min-height:1.4em;margin-top:8px;font-size:13px}
 :is(#screen-pause,#screen-saved){justify-content:flex-start;background:linear-gradient(90deg,#07080cf6 0,#07080cf0 62%,#07080cb8 100%)}
 :is(#screen-pause,#screen-saved) .panel{height:100vh;max-height:100vh;width:min(460px,100vw);border:0;border-right:1px solid var(--brass);box-shadow:inset -4px 0 0 #0c0f14,inset -5px 0 0 #2e3a3c,14px 0 50px #000a;padding:34px 30px 24px}
 :is(#screen-pause,#screen-saved) .panel{flex:0 0 auto}
@@ -149,7 +151,7 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 @media (max-width:1000px){#saved-info{display:none}}
 #screen-dead{background:radial-gradient(ellipse at 50% 56%,#3a0c0acc,#07080cf5)}
 #screen-dead .panel{background:none;border:0;box-shadow:none;text-align:center;min-width:360px}
-#screen-dead .sub{font:italic 17px var(--serif);color:#b09a90;margin-bottom:26px}
+#screen-dead .sub{font:italic 19px var(--serif);color:#e0c9ba;margin-bottom:26px}
 /* ---- the end of a campaign "we need a real ending beat"). The Gate's picture, one line of the epilogue at a time typed over it, then the tally of the whole campaign. */
 #screen-ending{background:#05060a;align-items:flex-end;overflow:hidden;cursor:pointer}
 #ending-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:saturate(1.06) contrast(1.05) brightness(.92);animation:endingdrift 90s ease-out forwards}#title-art.hires,#ending-art.hires{image-rendering:auto}
@@ -158,18 +160,18 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 #screen-ending.is-tally::before{background:radial-gradient(ellipse at 50% 50%,#05060ad8,#05060af4)}
 #screen-ending.is-tally #ending-card,#screen-ending.is-tally #ending-head,#screen-ending.is-tally #ending-hint{display:none}
 #ending-head{position:absolute;z-index:2;top:8vh;left:0;right:0;text-align:center;text-shadow:3px 3px 0 #000b,0 0 60px #ffd45a30;animation:endingin 3.2s ease both}
-#ending-head small{display:block;font-size:12px;text-transform:uppercase;color:var(--bronze);margin-bottom:12px}
+#ending-head small{display:block;font-size:13px;text-transform:uppercase;color:var(--bronze);margin-bottom:12px}
 #ending-head h1{font-size:clamp(40px,7vw,104px);}
 @keyframes endingin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #ending-card{position:relative;z-index:2;width:min(880px,90vw);margin:0 auto 12vh;text-align:center;min-height:9.5em;text-shadow:2px 2px 0 #000}
 #ending-card.in{animation:endingin .6s ease both}
-#ending-who{display:block;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;color:var(--teal);margin-bottom:14px;min-height:1.2em}
+#ending-who{display:block;font:15px var(--print);text-transform:uppercase;color:var(--teal);margin-bottom:14px;min-height:1.2em}
 #ending-card[data-who="INES"] #ending-who{color:var(--bronze)}
 #ending-text{margin:0;font:400 clamp(20px,2.5vw,31px)/1.5 var(--serif);letter-spacing:.03em;color:var(--paper)}
 #ending-card[data-who="narrator"] #ending-text{font-style:italic;color:#d8d2c0}
 #ending-card.typing #ending-text::after{content:"\258C";margin-left:3px;color:var(--teal);animation:endingcaret .8s steps(2) infinite}
 @keyframes endingcaret{50%{opacity:0}}
-#ending-hint{position:absolute;z-index:2;right:22px;bottom:14px;font:11px ui-monospace,Consolas,monospace;color:#7f9490;text-transform:uppercase;pointer-events:none}
+#ending-hint{position:absolute;z-index:2;right:22px;bottom:14px;font:15px var(--print);color:#7f9490;text-transform:uppercase;pointer-events:none}
 #ending-tally{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 4vw;cursor:default;animation:endingin 1.2s ease both}
 #ending-tally.hidden{display:none}
 #ending-tally h2{border:0;text-align:center;font-size:clamp(20px,2.4vw,30px);margin:0 0 4px}
@@ -180,11 +182,11 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 #tally-eps .discs{display:flex;gap:7px}
 #tally-eps .disc{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid currentColor;border-radius:50%;font:400 15px/1 var(--serif);color:#3a4a4e}
 #tally-eps .disc.r-S{color:#ffd45a}#tally-eps .disc.r-A{color:var(--teal)}#tally-eps .disc.r-B{color:var(--paper)}#tally-eps .disc.r-C{color:#9fb4b0}
-#tally-eps .sec{font:11px ui-monospace,Consolas,monospace;color:#8fa4a0;text-align:right;text-transform:uppercase}#tally-eps .sec.found{color:var(--teal)}
+#tally-eps .sec{font:15px var(--print);color:#8fa4a0;text-align:right;text-transform:uppercase}#tally-eps .sec.found{color:var(--teal)}
 #tally-totals{width:min(780px,92vw);margin-top:16px;display:grid;grid-template-columns:1fr 1fr;column-gap:36px}
-#tally-note{color:#7f9490;font-size:11px;margin:6px 0 0;width:min(780px,92vw)}
-#tally-story{width:min(780px,92vw);margin:14px 0 0}#tally-story:empty{display:none}#tally-story small{display:block;font-size:10px;color:var(--teal);margin-bottom:4px}#tally-story p{margin:3px 0;font:15px/1.4 var(--serif);color:#e4dfcd}
-#tally-next{margin:22px 0 6px;text-align:center}#tally-next small{display:block;font-size:11px;text-transform:uppercase;color:var(--teal)}
+#tally-note{color:#7f9490;font-size:13px;margin:6px 0 0;width:min(780px,92vw)}
+#tally-story{width:min(780px,92vw);margin:14px 0 0}#tally-story:empty{display:none}#tally-story small{display:block;font-size:13px;color:var(--teal);margin-bottom:4px}#tally-story p{margin:3px 0;font:15px/1.4 var(--serif);color:#e4dfcd}
+#tally-next{margin:22px 0 6px;text-align:center}#tally-next small{display:block;font-size:13px;text-transform:uppercase;color:var(--teal)}
 #tally-next strong{display:block;font:400 clamp(22px,2.8vw,34px) var(--serif);text-transform:uppercase;color:var(--paper);margin:6px 0 2px}#tally-next em{color:#c4d0cc;font:italic 15px var(--serif)}
 @media (max-width:700px){#tally-totals{grid-template-columns:1fr}#tally-eps .ep{grid-template-columns:1fr auto}#tally-eps .sec{display:none}}
 /* ---- the Record players want the lore): every message received, replayed by map, in the order of the campaign. */
@@ -219,13 +221,13 @@ button.bind.capturing{border-color:var(--teal);color:var(--teal);background:#0d2
 #cine-top,#cine-bottom{position:absolute;left:0;right:0;height:10.5vh;background:#000}
 #cine-top{top:0}#cine-bottom{bottom:0}
 #cine-sub{position:absolute;left:0;right:0;bottom:14vh;margin:0 auto;width:min(860px,88vw);text-align:center;text-shadow:2px 2px 0 #000,0 0 18px #000;font-size:clamp(18px,2.3vw,30px);line-height:1.35;min-height:2.7em}
-#cine-who{display:block;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;color:var(--teal);margin-bottom:8px;min-height:1.2em}
+#cine-who{display:block;font:15px var(--print);text-transform:uppercase;color:var(--teal);margin-bottom:8px;min-height:1.2em}
 #cine-sub[data-who="INES"] #cine-who{color:var(--bronze)}
 #photo-help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:92vw;padding:6px 14px;background:rgba(12,10,18,.72);color:#e9dfc8;font-size:13px;text-align:center;pointer-events:none;z-index:6}
 #photo-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5;transition:opacity .35s}
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2}
 #cine-fade{position:absolute;inset:0;background:#000;opacity:0}
-#cine-hint{position:absolute;right:2vw;bottom:3vh;font:12px ui-monospace,Consolas,monospace;text-transform:uppercase;opacity:.5}
+#cine-hint{position:absolute;right:2vw;bottom:3vh;font:15px var(--print);text-transform:uppercase;opacity:.5}
 body.in-cine #dim,body.in-cine #hud,body.in-cine #toasts,body.in-cine #found,body.in-cine #minimap,body.in-cine #pickup-card,body.in-cine #cross,body.in-cine #hitmark,body.in-cine #comms,body.in-cine #cross-note,body.in-cine #objective,body.in-cine #captions,body.in-cine #tips,body.in-cine #controls-card,body.in-cine #boss,body.in-cine #hint,body.in-cine #use-hint,body.in-cine #charge,body.in-cine #touch-ui{display:none!important}          /* round 1: a scene owns the picture; the objective box used to show its bronze edge and last line under the letterbox (the retaken C2M24 frame) */
 /* text size, captions, the first-run line, key letters */
 /* (design/ART_ASSESSMENT.md item 9): the reading screens (the Journal's pages, Your stats, the Record) take their text size from the window's height (their sizes are in em of this), and the player's text size on top */
@@ -233,7 +235,7 @@ body.in-cine #dim,body.in-cine #hud,body.in-cine #toasts,body.in-cine #found,bod
 body{--ui-scale:1}body.ui-large{--ui-scale:1.25}body.ui-larger{--ui-scale:1.5}
 #comms,#toasts,#objective,#tips,#captions,#pickup-card,#hud .side,#hud-weapons{zoom:var(--ui-scale)}
 #tips{white-space:pre-line}
-#controls-card{position:fixed;left:16px;bottom:120px;max-width:min(330px,34vw);pointer-events:none;color:#c4d2ce;background:#0b0d12d8;border-left:3px solid var(--slate);padding:7px 12px;font-size:clamp(12px,1.35vh,15px);line-height:1.45;white-space:pre-line;zoom:var(--ui-scale)}          /* the outside playtest of 2026-11-18: the controls sat in the middle for 11 s every level; now a corner column, first level only, gone on the first shot */
+#controls-card{position:fixed;left:16px;bottom:120px;max-width:min(330px,34vw);pointer-events:none;color:#c4d2ce;background:#0b0d12d8;border-left:3px solid var(--slate);padding:7px 12px;font-size:clamp(13px,1.35vh,15px);line-height:1.45;white-space:pre-line;zoom:var(--ui-scale)}          /* the outside playtest of 2026-11-18: the controls sat in the middle for 11 s every level; now a corner column, first level only, gone on the first shot */
 /* the sound captions never cover what you are shooting at. The top band, between the objective's column and the corner map, centred when the window has the room, under the boss bar when one is up. Percentages, not vw: zoom (the text size) scales px and leaves a percentage of the window alone */
 body[data-minimap=small]{--cap-r:calc(clamp(147px,16.5vh,240px) + 28px)}
 body[data-minimap=large]{--cap-r:calc(clamp(203px,24vh,340px) + 28px)}
@@ -242,8 +244,8 @@ body[data-minimap=off]{--cap-r:calc(min(380px,44%) + 28px)}
 #boss:not(.hidden)~#captions{top:76px}
 #captions div{padding:2px 12px;font-size:calc(clamp(14px,1.6vh,18px) * var(--cap-k,1));color:#e8efed;text-align:center;text-shadow:1px 1px 0 #000,0 0 5px #000}#captions div.danger{color:#ffd9a0}
 body.cap-plate #captions div{background:#0b0d12b0;border:1px solid var(--slate)}body.cap-plate #captions div.danger{border-color:#e8a23a}
-#survey{margin-top:12px;text-align:left}#survey h3{margin:0 0 6px}#survey .q{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;font-size:13px;color:#c4d4d0}#survey .q span{flex:1}#survey .q button{padding:2px 9px;font-size:12px;margin:0 0 0 4px}#survey .q button.on{background:var(--brass);color:#07080c}#survey-note{width:100%;margin-top:6px;box-sizing:border-box;background:#0d0f14;color:#c4d4d0;border:1px solid var(--slate);padding:5px 8px;font:inherit;font-size:12px}
-#screen-credits{background:#05060a;overflow:hidden;cursor:pointer}#credits-roll{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;will-change:transform}#credits-roll div{overflow:hidden;white-space:nowrap}#credits-roll .c-title{font-size:48px;color:var(--brass);font-weight:700}#credits-roll .c-role{font-size:13px;text-transform:uppercase;color:var(--brass)}#credits-roll .c-name{font-size:19px;color:#e6efec}#credits-roll .c-text{font-size:15px;color:#c4d4d0}#credits-roll .c-small{font-size:13px;color:#8fa6a2;white-space:normal}#credits-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;color:#5c716d}
+#survey{margin-top:12px;text-align:left}#survey h3{margin:0 0 6px}#survey .q{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:3px 0;font-size:13px;color:#c4d4d0}#survey .q span{flex:1}#survey .q button{padding:2px 9px;font-size:13px;margin:0 0 0 4px}#survey .q button.on{background:var(--brass);color:#07080c}#survey-note{width:100%;margin-top:6px;box-sizing:border-box;background:#0d0f14;color:#c4d4d0;border:1px solid var(--slate);padding:5px 8px;font:inherit;font-size:13px}
+#screen-credits{background:#05060a;overflow:hidden;cursor:pointer}#credits-roll{position:absolute;left:0;right:0;top:0;text-align:center;padding:0 16px;will-change:transform}#credits-roll div{overflow:hidden;white-space:nowrap}#credits-roll .c-title{font-size:48px;color:var(--brass);font-weight:700}#credits-roll .c-role{font-size:13px;text-transform:uppercase;color:var(--brass)}#credits-roll .c-name{font-size:19px;color:#e6efec}#credits-roll .c-text{font-size:15px;color:#c4d4d0}#credits-roll .c-small{font-size:13px;color:#8fa6a2;white-space:normal}#credits-hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;color:#5c716d}
 #saved-line{margin:0 0 14px;line-height:1.45}
 /* PHONES AND TABLETS (design/MOBILE_PLAN.md). Generic on purpose: any new full-screen panel (a consent or terms screen, say) that uses .screen/.panel picks all of this up. */
 :root{--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
@@ -259,7 +261,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 body.touch-ui #controls-card,body.touch-ui #hint{display:none!important}
 /* the consent screen on a phone held sideways: the three answers in one tight row, so the terms above get most of the height */
 body.touch-ui #minimap{width:clamp(80px,26vh,140px);top:calc(52px + var(--sa-t))}
-#touch-ui .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d0aa;background:#0d0f14;color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 clamp(9px,1.7vh,14px)/1 var(--ui);letter-spacing:.08em;text-shadow:1px 1px 0 #000;transform:translate(-50%,-50%);opacity:var(--tk-op,.6);pointer-events:none}
+#touch-ui .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid #e8e2d0aa;background:#0d0f14;color:var(--paper);display:flex;align-items:center;justify-content:center;font:700 clamp(13px,1.7vh,14px)/1 var(--ui);letter-spacing:.08em;text-shadow:1px 1px 0 #000;transform:translate(-50%,-50%);opacity:var(--tk-op,.6);pointer-events:none}
 #touch-ui .tb.down{background:#123030;border-color:var(--teal);color:var(--teal);opacity:1}
 #touch-ui .tb.latched{border-color:var(--bronze);color:var(--bronze);opacity:1}
 #touch-ui .tb[data-id=fire]{border-color:#e0583aaa}
@@ -277,7 +279,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 </style>
 <link rel="stylesheet" href="/src/game/menus.css"><link rel="stylesheet" href="/src/game/hud.css"></head>
 <body data-screen="">
-<noscript><main style="padding:40px;max-width:720px"><h1>HUSHFALL</h1><p>HUSHFALL is a free old-school first-person shooter that plays in your browser: 68 hand-built maps, keys, secrets and bosses, every texture painted by code and every sound synthesised. No download.</p><p>Alien invaders graft captured people into a silent zombie army; fight through two campaigns to end it. Keyboard and mouse or a gamepad. HUSHFALL needs JavaScript and WebGL to run.</p><p><a href="https://github.com/sumosizedginger/Hushfall" style="color:#3fffe0">Source code and screenshots on GitHub</a></p></main></noscript>
+<noscript><main style="padding:40px;max-width:720px"><h1>HUSHFALL</h1><p>HUSHFALL is a free old-school first-person shooter that plays in your browser. Two levels are open and more open as they are finished. Every texture is painted by code and every sound synthesised. No download.</p><p>Alien invaders graft captured people into a silent zombie army; fight back from the harbour where it started. Keyboard and mouse, a gamepad or a touch screen. HUSHFALL needs JavaScript and WebGL to run.</p><p><a href="https://github.com/sumosizedginger/Hushfall" style="color:#3fffe0">Source code and screenshots on GitHub</a></p></main></noscript>
 <canvas id="c"></canvas><canvas id="automap" class="hidden"></canvas><div id="wheel" class="hidden"></div><div id="cross"></div><div id="hitmark"></div><div id="cross-note"></div><div id="found"><span>Secret</span><small id="found-n"></small></div><div id="charge"><i></i></div>
 <canvas id="minimap"></canvas><div id="toasts"></div><div id="pickup-card"></div><div id="comms" class="hidden"><b id="comms-who"></b><span id="comms-text"></span></div><div id="card" class="hidden"><h1 id="card-title"></h1><div id="card-lines"></div></div><div id="hint"></div><div id="objective"></div><div id="boss" class="hidden"><b id="boss-name"></b><div id="boss-bar"><i id="boss-fill"></i></div><small id="boss-note"></small></div><div id="use-hint" class="hidden"></div><div id="tips" class="hidden"></div><div id="controls-card" class="hidden"></div>
 <div id="range-hud" class="hidden"></div>
@@ -294,7 +296,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
   <div class="stat hidden" id="hud-lamp"><b id="hud-oil">0</b><small id="hud-oil-label">OIL</small></div>
   <div class="stat hidden" id="hud-noise"><b id="hud-noise-v">QUIET</b><small id="hud-noise-label">NOISE</small></div>
   <div class="grow"></div><div id="hud-weapons"></div>
-  <div class="stat logn hidden" id="hud-log"><b id="hud-log-n">0</b><small>new in the log (Tab)</small></div>
+  <div class="stat logn hidden" id="hud-log"><b id="hud-log-n">0</b><small>new in the log (<span id="hud-log-key">Tab</span>)</small></div>
   <div class="stat load hidden" id="hud-load"><b id="hud-load-n">0</b><small id="hud-load-label">Load</small></div>
   <div class="stat big ammo" id="hud-ammo-box"><span class="n"><b id="hud-ammo">6</b><em id="hud-rest"></em></span><i id="hud-clip"></i><small id="hud-ammo-label">Flares</small></div>
   <div class="side"><span id="hud-ride"></span><span><em>Kills</em> <span id="hud-kills"></span></span><span><em>Secrets</em> <span id="hud-secrets"></span></span></div>
@@ -304,7 +306,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 <div id="screen-error" class="screen hidden"><div class="panel"><h2>CANNOT RUN</h2><div class="sub" id="error-text"></div><button id="btn-error-reload" onclick="location.reload()">Reload</button></div></div>
 <div id="screen-crash" class="screen hidden"><div class="panel"><h2>SOMETHING BROKE</h2><div class="sub" id="crash-text"></div><pre id="crash-detail"></pre><button id="btn-crash-title">Back to the title</button><button id="btn-crash-copy">Copy the report</button></div></div>
 <div id="screen-bug" class="screen hidden"><div class="panel"><h2>BUG</h2><canvas id="bug-shot"></canvas><div id="bug-tags"></div><textarea id="bug-note" maxlength="2000" rows="3" placeholder="What is wrong? (you can leave this empty)"></textarea><div class="row"><button id="btn-bug-save">Save</button><button id="btn-bug-cancel">Cancel</button></div><div class="note" id="bug-status" aria-live="polite"></div></div></div>
-<div id="screen-journal" class="screen hidden map"><div id="journal-bar"><button id="btn-journal-map" class="on">Map</button><button id="btn-journal-objectives">Objectives</button><button id="btn-journal-log">Log <b id="journal-new"></b></button><button id="btn-journal-items">Items</button><button id="btn-journal-bestiary">Bestiary</button><span id="journal-title"></span><button id="btn-journal-close">Close (Tab)</button></div><div id="journal-objectives" class="jpage hidden"></div><div id="journal-log" class="jpage hidden"><div id="journal-list"></div><button id="btn-journal-record">The whole Record</button></div><div id="journal-items" class="jpage hidden"></div><div id="journal-bestiary" class="jpage hidden"></div></div>
+<div id="screen-journal" class="screen hidden map"><div id="journal-bar"><button id="btn-journal-map" class="on">Map</button><button id="btn-journal-objectives">Objectives</button><button id="btn-journal-log">Log <b id="journal-new"></b></button><button id="btn-journal-items">Items</button><button id="btn-journal-bestiary">Bestiary</button><span id="journal-title"></span><button id="btn-journal-close">Close</button></div><div id="journal-objectives" class="jpage hidden"></div><div id="journal-log" class="jpage hidden"><div id="journal-list"></div><button id="btn-journal-record">The whole Record</button></div><div id="journal-items" class="jpage hidden"></div><div id="journal-bestiary" class="jpage hidden"></div></div>
 
 <div id="screen-terms" class="screen hidden">
   <div class="panel" role="dialog" aria-labelledby="terms-title">
@@ -369,7 +371,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
       <label>Crouch: press to crouch, press to stand <input id="set-crouchtoggle" type="checkbox"></label>
       <label>Weapon wheel: slow time while it is open <input id="set-wheelslow" type="checkbox"></label>
       <label>Weapon wheel: press to open, press to choose <input id="set-wheeltoggle" type="checkbox"></label>
-      <details id="controls-box"><summary>Controls (click a key to change it)</summary><div id="controls" class="rows"></div><button id="btn-reset-keys">Reset controls to default</button><div class="note" id="bind-note"></div></details>
+      <details id="controls-box"><summary>Keys (click one to change it)</summary><div id="controls" class="rows"></div><button id="btn-reset-keys">Reset controls to default</button><div class="note" id="bind-note"></div></details>
       <button class="set-defaults" data-tab="controls">Defaults for Controls</button>
     </div>
     <div class="set-tab" data-tab="mouse">
@@ -398,7 +400,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
       <label>Head bob <select id="set-headbob"><option value="full">Full</option><option value="gentle">Gentle</option><option value="off">Off</option></select></label>
       <label>Brightness <input id="set-bright" type="range" min="0.6" max="1.8" step="0.05"></label>
       <label>Gore <select id="set-gore"><option value="full">Full (a big enough blow bursts a body)</option><option value="reduced">Reduced (bodies stay whole)</option></select></label>
-      <label>Pixel size (how wide the world is drawn) <select id="set-res"></select></label>
+      <label>Picture width in pixels (fewer is chunkier and faster) <select id="set-res"></select></label>
       <label>Make the pixels chunkier by itself when the game runs slowly <input id="set-autoquality" type="checkbox"></label>
       <label>Ink outline <input id="set-outline" type="checkbox"></label>
       <label>Paint pass <input id="set-paint" type="checkbox"></label>
@@ -444,7 +446,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
 <div id="screen-licences" class="screen hidden">
   <div class="panel">
     <h2>Licences</h2>
-    <div id="credits-box" style="display:contents"><div class="credits" tabindex="0"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesized, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
+    <div id="credits-box" style="display:contents"><div class="credits" tabindex="0"><p>HUSHFALL. Every picture, sound, map and line of text in it was made for it: the art is painted by code, the sound is synthesised, nothing is sampled, stock or taken from another game.</p><p>Two pieces of outside software are inside it. It draws its 3D with three.js:</p><pre>The MIT License
 
 Copyright © 2010-2026 three.js authors
 

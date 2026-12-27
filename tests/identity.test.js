@@ -352,10 +352,9 @@ test('lamp: sprinting or switching away drops a charge without spending a cell; 
   release(q);
   assert.ok(q.player.cooldown > 0.1);
   hold(q, 0.05);
-  const ev = release(q);
+  release(q);
   run(q, 12);
   assert.equal(1000 - t.hp, A.damage * 2, 'the second tap, released mid-cooldown, still fires once the lamp is ready');
-  void ev;
 });
 test('lamp: a charge-spend that outruns the cells fires with what is left, smaller', () => {
   const w = lamp();

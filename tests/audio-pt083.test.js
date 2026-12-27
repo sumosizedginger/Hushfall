@@ -7,6 +7,7 @@ import { SURFACE_FAMILIES } from '../src/engine/surfaces.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { SFX, seededRandom } from '../src/audio/synth.js';
 import { AudioEngine } from '../src/audio/engine.js';
+import { runningAudio } from './stubs.js';
 
 test('A2: every look of the game has a family of room, every room builds, a room with more damping is darker and a longer one lasts longer', () => {
   for (const k of Object.keys(LOOKS)) assert.ok(ROOMS[ROOM_OF_LOOK[k]], k + ' has no room');
@@ -139,6 +140,22 @@ test('A2: walking between kinds of room changes the impulse, builds each only on
   a.setRoom('town');
   assert.equal(a.reverb.buffer, town, 'kept, not rebuilt');
   assert.equal(a.roomBuffers.size, 2);
+});
+
+test('sounds set to nothing are silent, echo and all, and the saw stops when nobody is playing', () => {
+  const c = strictContext(),
+    a = new AudioEngine({ sfxVolume: 1, musicVolume: 1, masterVolume: 1 });
+  a.ctx = c;
+  a._build();
+  const set = [];
+  a.reverbOut.gain.setTargetAtTime = (v) => set.push(v);
+  a.applySettings({ sfxVolume: 0, musicVolume: 1, masterVolume: 1 });
+  assert.deepEqual(set, [0]);
+  const b = runningAudio(),
+    spins = [];
+  b.sawVoice = { set: (s) => spins.push(s.spin) };
+  b.update(null, 0.016, null);
+  assert.deepEqual(spins, [0], 'a menu, a photograph or the title: the engine is cut');
 });
 
 test('A4: a dry gun clicks, but not every tick of a held trigger', () => {

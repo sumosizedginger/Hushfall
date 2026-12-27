@@ -30,6 +30,6 @@ for (let i = 3; i < sheet.data.length; i += 4) sheet.data[i] = 255;
 blit(sheet, load('wall_bulkhead_a'), 10, 10, 1, 2); // 2x2 tiling check
 blit(sheet, load('enemy_tollbearer_idle'), 540, 10, 3);
 blit(sheet, load('weapon_flarecannon'), 10, 540, 2);
-blit(sheet, load('ui_title_art'), 540, 400, 1.6 > 1 ? 1 : 1);
+blit(sheet, load('ui_title_art'), 540, 400, 1);
 fs.writeFileSync(path.join(out, 'pipeline-sheet.png'), PNG.sync.write(sheet));
 console.log('wrote review/gate-0/pipeline-sheet.png');

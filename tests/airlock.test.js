@@ -45,9 +45,7 @@ const bad = (s, re) => {
  * start), a sill of open air (16)
  */
 const dock = ({ d1 = { interlock: [8, 2] }, d2 = { interlock: [5, 2] }, vacuum = undefined } = {}) => {
-  const row = (z) => (z === 2 ? '#.....' + 'DD'.slice(0, 0) : '#######');
   const g = ['#'.repeat(19), '#'.repeat(19), '#....D..D......D::#', '#'.repeat(19)];
-  void row;
   return {
     format: 1,
     id: 'C1',
@@ -175,8 +173,7 @@ test('a Use while the lock is cycling is kept (owner 2026-10-10, "the lock won\'
 });
 test('a queued door forgets the press when you walk off, and waits while a body stands in the other doorway', () => {
   const w = world(dock());
-  const d1 = doorAtCell(w, 5, 2),
-    d2 = doorAtCell(w, 8, 2);
+  const d2 = doorAtCell(w, 8, 2);
   at(w, 4);
   run(w, 2, (i) => idle({ use: i === 0 }));
   Object.assign(w.player, { x: cellC(7), z: cellC(2), yaw: -Math.PI / 2 });

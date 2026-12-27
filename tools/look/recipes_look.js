@@ -13,7 +13,7 @@ const SIL_S = 100,
   SIL_H = 560; // the silhouette canvas: 100 px per metre, feet on one row, centred: pixel overlap IS true-scale overlap
 
 // ------------------------------------------------------------------------------------------------------------------ drawing
-import { pip, hex, toHex, mix, lum, lineOn, hatch, nodal } from '../baker/paint_util.js';
+import { hex, mix, lineOn, hatch, nodal } from '../baker/paint_util.js';
 export { hex, mix, hatch, nodal };
 
 /** a native opaque polygon (p5, not brush: brush fills are translucent washes and a dark coat would come out pale) */

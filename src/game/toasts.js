@@ -66,7 +66,7 @@ export const WEAPON_CARDS = Object.freeze({
   weapon_marlinspike: ['Marlinspike', 'Fast, and three times as deadly in the back.'],
   weapon_mallet: ["Lamplighter's mallet", 'It staggers, and plate does not turn it.'],
   weapon_axe: ['Fire axe', 'Slow. It cleaves everything in front of you.'],
-  weapon_carbine: ['Harbour carbine', 'No bloom; a round in the head does 2.4 times.'],
+  weapon_carbine: ['Harbour carbine', 'Every round goes where you point it. In the head it does 2.4 times the damage.'],
   weapon_linethrower: ['Rocket line-thrower', 'A wide blast, and it hurts you too.'],
   weapon_mortar: ['Bell-breaker mortar', 'The shell lands on the ring. Two rockets a shell; it hurts you too.'],
   weapon_fork: ['Vael tuning-fork', 'Hold aim to lift; fire to throw or punt.'],
@@ -87,7 +87,7 @@ const slotLabel = (weapon) => {
 };
 /** the card for a MAJOR pickup: { tier, kind, title, line, color, icon }, or null for anything else */
 /** `labels`: the map's own names for its keys (`keyLabels`: the Signal House's keys are FUSES; the card must say what the place calls them) */
-export function pickupCard(kind, labels = {}) {
+export function pickupCard(kind, labels = {}, keyOf = null) {
   if (pickupTier(kind) !== 'major') return null;
   const d = PICKUPS[kind];
   if (d.type === 'key') {
@@ -113,7 +113,10 @@ export function pickupCard(kind, labels = {}) {
     tier: 'major',
     kind,
     title,
-    line: (slot ? `Key ${slot}. ` : '') + line,
+    line:
+      (slot
+        ? `${keyOf?.touch ? 'On the wheel' : keyOf?.pad ? `Hold ${keyOf('weaponLast')} for the wheel` : `Key ${keyOf?.(`weapon${+slot || 10}`) ?? slot}`}. `
+        : '') + line,
     color: melee ? '#d9a04c' : d.weapon === 'fork' ? '#6ffff0' : '#e8e2d0',
     icon: melee ? 'melee' : d.weapon === 'fork' ? 'tool' : 'gun',
   };

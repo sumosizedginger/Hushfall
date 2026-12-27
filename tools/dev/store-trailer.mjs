@@ -28,6 +28,7 @@ const out = path.resolve(outArg),
 const awake = (e) => e.state !== 'dead' && e.state !== 'idle' && !ENEMIES[e.kind].peaceful;
 const CLIPS = {
   quay: { map: 'C1E1M01', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
+  hall: { map: 'C1E1M02', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
   nave: { map: 'C1E3M04', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
   foundry: { map: 'C2M21', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
   // (no route rides a vent: the player is put on the plate and the launch is the clip)
@@ -155,7 +156,6 @@ try {
     }
     const frames = +(process.env.CLIP_SECONDS ?? c.seconds) * FPS, // (CLIP_SECONDS=20: the A9 motion check)
       ev = [];
-    let hp = 100;
     for (let f = 0; f < frames; f++) {
       // (the player opens fire a second and a half in: the stream of rivets is what moves on screen)
       if (c.kind === 'boss' && f === 45) await T("t.press('fire')");

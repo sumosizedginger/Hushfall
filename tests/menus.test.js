@@ -55,6 +55,15 @@ test('no stock look comes back into the menus, and the rule can see one when it 
     );
 });
 
+test("the older pages in index.html keep the small-print rule too, and no page of the menus is lit in the Hush's teal", () => {
+  const own = html.slice(0, html.indexOf('</style>')).replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.deepEqual(
+    slop(own).filter((s) => s.startsWith('text under')),
+    [],
+  );
+  assert.match(css, /\.screen:not\(#screen-ending\),#ending-tally\{--teal:var\(--ochre\)\}/);
+});
+
 test('the four typefaces are the ones their script draws', () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/type/marrow.mjs'), '--check'], { encoding: 'utf8' });
   assert.equal(out.match(/^ok /gm).length, 4, out);

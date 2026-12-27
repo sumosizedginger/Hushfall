@@ -31,7 +31,6 @@ const hv = (c) =>
             : 0,
   ht = (x, z) => hv(map.heights?.[z]?.[x]);
 const get = (x, z) => G[z]?.[x],
-  bad = (c) => FLOOR.has(c) || 'DSX'.includes(c),
   occ = new Set(map.entities.filter((e) => e.at).map((e) => Math.floor(e.at[0]) + ',' + Math.floor(e.at[1])));
 const laneF = path.join(root, 'maps-src', 'lanes', id + '.json'),
   lane = fs.existsSync(laneF) ? new Set(JSON.parse(fs.readFileSync(laneF, 'utf8'))) : new Set();

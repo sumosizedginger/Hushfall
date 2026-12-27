@@ -12,7 +12,6 @@ import { ACTIONS, DEFAULT_BINDINGS } from '../src/engine/input.js';
 
 const M = WEAPONS.mortar;
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
-const ring = (n, c) => c.repeat(n);
 /**
  * a long hall (x 1..38, z 1..7, 2 m cells), ceiling 10 m, a 3 m ledge from x = 28 to the end, a low roofed corridor option, the player at x = 3
  * facing east (-x is... east is +x in this engine: yaw -PI/2)
@@ -193,7 +192,7 @@ test('a shell costs two rockets, one rocket is a dry click, and the cooldown is 
 });
 
 test('the blast is wide: it hurts everything inside it by distance, a Warden-sized body and a bell node take it, and it hurts the one who fired it', () => {
-  const { w, p, S } = setup({ ledge: false }, { pitch: -0.1 });
+  const { w, p } = setup({ ledge: false }, { pitch: -0.1 });
   const want = designate(w, p, M),
     at = (dx) => spawnEnemy(w, 'tollbearer', want.x + dx, want.z, Math.PI / 2);
   const near = at(0.5),
@@ -209,21 +208,13 @@ test('the blast is wide: it hurts everything inside it by distance, a Warden-siz
   assert.ok(lost(near) > lost(mid) && lost(mid) > 0 && lost(far) === 0, `near ${lost(near).toFixed(0)}, mid ${lost(mid).toFixed(0)}, far ${lost(far)}`);
   assert.ok(lost(near) >= M.splashDamage * 0.8, 'close to the mark it is nearly the whole blast');
   const close = setup({ ledge: false, wall: 5 }, { pitch: 0, x: 3.5 });
-  const hp0 = close.p.hp;
   close.p.hp = 100;
   fire(close.w);
   fly(close.w);
   assert.ok(close.p.hp < 100, 'a shell that lands near you hurts you: ' + close.p.hp);
-  void hp0;
-  void S;
 });
 
 test('the shot is deterministic from the seed (the same seed, the same landing; another seed, another scatter), and a world that never fires it carries no shell', () => {
-  const go = (seed) => {
-    const { w } = setup({ ledge: true }, { pitch: -0.02 });
-    w.rng = undefined;
-    return null ?? seed;
-  };
   const land = (seed) => {
     const map = hall({ ledge: false }),
       w = createWorld(map, { seed, difficulty: 'normal' });
@@ -235,7 +226,6 @@ test('the shot is deterministic from the seed (the same seed, the same landing; 
     fire(w);
     return fly(w).find((e) => e.type === 'explode');
   };
-  void go;
   const a = land(1),
     b = land(1),
     c = land(2);

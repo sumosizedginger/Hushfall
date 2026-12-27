@@ -51,7 +51,6 @@ const walk = (w, yaw, secs, ev = []) => {
 };
 const near = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 const EAST = -Math.PI / 2,
-  WEST = Math.PI / 2,
   NORTH = 0,
   SOUTH = Math.PI;
 

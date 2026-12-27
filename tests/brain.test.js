@@ -279,7 +279,6 @@ test('CALL: a Bellhand that sees you rings for help and wakes the sleepers along
   run(r2.w, 60); // (a silent blow: gunfire would wake the sleeper by its own noise)
   assert.equal(r2.es[1].state, 'idle', 'shot while it rang: the call failed');
   assert.ok(r2.es[0].called, 'and it rings once a life');
-  void s2;
 });
 
 test('deterministic and lazy: the same seed gives the same world; creatures with no brain (the elites) carry none of its fields', () => {

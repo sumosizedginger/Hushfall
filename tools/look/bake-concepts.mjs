@@ -57,9 +57,9 @@ for (const id of ids) {
     await write(path.join(outDir, sub, id.replace(/^proto_/, '') + '.png'), Buffer.from(res.dataUrl.split(',')[1], 'base64'));
     console.log('drew', id, res.width + 'x' + res.height);
   }
+  await reportLock(page);
   await page.close();
 }
-await reportLock(page);
 await browser.close();
 await server.close();
 if (errors.length) {

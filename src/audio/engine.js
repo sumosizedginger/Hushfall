@@ -101,7 +101,9 @@ export class AudioEngine {
     this.reverbWet.gain.value = 0.5;
     this.reverbSend.connect(this.reverb);
     this.reverb.connect(this.reverbWet);
-    this.reverbWet.connect(this.master);
+    this.reverbOut = c.createGain(); // (the echo of a sound is as loud as the sounds are set to be)
+    this.reverbWet.connect(this.reverbOut);
+    this.reverbOut.connect(this.master);
     this.music = new Music(c, this.musicLP);
     this.ambience = new Ambience(c, this.ambBus);
     this.applySettings(this.settings);
@@ -146,6 +148,7 @@ export class AudioEngine {
       v = clamp(s.masterVolume, 0, 1);
     this.master.gain.setTargetAtTime(v * v * 1.1, t, 0.05); // squared: perceptually even slider
     this.sfxBus.gain.setTargetAtTime(clamp(s.sfxVolume, 0, 1), t, 0.05);
+    this.reverbOut?.gain.setTargetAtTime(clamp(s.sfxVolume, 0, 1), t, 0.05);
     const q = this.silent ? 0 : 1; // a map with atmosphere.silence (the Choirless Chamber) has no score and no ambience
     this.ambBus.gain.setTargetAtTime(clamp(s.sfxVolume, 0, 1) * q, t, this.silent ? 0.6 : 0.05);
     this.musicBus.gain.setTargetAtTime(clamp(s.musicVolume, 0, 1) * 0.55 * (this.hushed ? 0 : q), t, this.silent || this.hushed ? 0.6 : 0.05);
@@ -172,7 +175,6 @@ export class AudioEngine {
       t = c.currentTime + 0.005 + delay;
     const g = c.createGain();
     g.gain.value = gain;
-    let head = g;
     if (pos) {
       const p = c.createPanner();
       p.panningModel = 'equalpower';
@@ -193,7 +195,6 @@ export class AudioEngine {
         g.connect(f);
         f.connect(p);
       } else g.connect(p);
-      head = p;
       p.connect(this.sfxBus);
       p.connect(this.reverbSend);
     } else {
@@ -205,7 +206,6 @@ export class AudioEngine {
     this.stats.played++;
     this.stats.log.push({ id, pos: pos ? [+pos[0].toFixed(1), +pos[1].toFixed(1)] : null, dur: +dur.toFixed(2) });
     if (this.stats.log.length > 200) this.stats.log.shift();
-    void head;
     return true;
   }
 
@@ -279,6 +279,7 @@ export class AudioEngine {
       this.ambience.update({ interior: 1, hush: 0.3, level: 0.6 });
       this.music.setIntensity(0);
       this.music.setLevel?.(0);
+      this.sawVoice?.set({ spin: 0 }, 0.08); // (nobody is playing: a menu, a photograph, the title)
       return;
     }
     {

@@ -208,7 +208,6 @@ test('deterministic and lazy: the same seed gives the same world; the frame is n
 
 test("THE TELL is read from the sim's clocks: the share of the windup gone, warm for a blow and cold for a shot", () => {
   const T = ENEMIES.tollbearer,
-    B = ENEMIES.bellhand,
     G = ENEMIES.gaunt;
   assert.equal(tellOf({ kind: 'tollbearer', state: 'chase', attackT: -1 }), null);
   const t = tellOf({ kind: 'tollbearer', state: 'chase', attackT: (T.attack.duration * T.attack.windup) / 2 });
@@ -218,5 +217,4 @@ test("THE TELL is read from the sim's clocks: the share of the windup gone, warm
   assert.equal(tellOf({ kind: 'tollbearer', state: 'chase', attackT: T.attack.duration * T.attack.windup + 0.01 }), null, 'after the blow lands, no tell');
   assert.ok(tellOf({ kind: 'gaunt', state: 'chase', attackT: -1, lungeT: G.lunge.windup / 2 }).k > 0.4, "the lunge's crouch");
   assert.equal(tellOf({ kind: 'tollbearer', state: 'chase', attackT: 0.1, stunT: 0.5 }), null, 'a staggered creature tells nothing');
-  void B;
 });

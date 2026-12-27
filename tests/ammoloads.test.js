@@ -245,8 +245,6 @@ test('a chilled creature walks slower (the same hook the rivets use), and frost 
   const w = arena([{ type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' }]),
     e = w.enemies[0];
   Object.assign(e, { x: 20, z: 11, state: 'chase' });
-  const free = run(arena([{ type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' }]), 0.01) && 0;
-  void free;
   const a = arena([{ type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' }]),
     b = arena([{ type: 'enemy', kind: 'tollbearer', at: [10, 5], facing: 'east' }]);
   for (const q of [a, b]) {

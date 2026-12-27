@@ -72,7 +72,7 @@ export const recipesF9 = {
     width: 320,
     height: 200,
     draw: R((g, w, h) => {
-      const { dot, oval, ring, seg, tri, quad, box } = kit(g),
+      const { dot, oval, ring, seg, tri, box } = kit(g),
         HZ = 98,
         SEA = 112;
       g.noStroke();

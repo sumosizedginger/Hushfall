@@ -70,7 +70,6 @@ results.renderer = await page.evaluate(() => {
 console.log('page ready; renderer:', results.renderer);
 
 for (const id of ids) {
-  const t0 = Date.now();
   try {
     await page.evaluate((mapId) => {
       const t = window.__GAME_TEST__;
@@ -87,13 +86,18 @@ for (const id of ids) {
         // (2026-11-27, the outside review's 499.9 ms Glass Steppe gap: is a long frame a program compiled on first sight?)
         window.__long = window.__long ?? [];
         const loop = (now) => {
-          const d = now - last, tt = window.__GAME_TEST__;
+          const d = now - last,
+            tt = window.__GAME_TEST__;
           window.__frames.push(d);
           let pc = -1;
-          try { pc = tt.gl().programs; } catch {}
+          try {
+            pc = tt.gl().programs;
+          } catch {}
           if (d > 60) {
             let awake = -1;
-            try { awake = tt.view().world.enemies.filter((e) => e.state !== 'idle' && e.state !== 'dead').length; } catch {}
+            try {
+              awake = tt.view().world.enemies.filter((e) => e.state !== 'idle' && e.state !== 'dead').length;
+            } catch {}
             window.__long.push({ t: +(now / 1000).toFixed(2), ms: +d.toFixed(1), programsBefore: window.__pc, programsAfter: pc, awake });
           }
           window.__pc = pc;
@@ -141,13 +145,16 @@ for (const id of ids) {
     // NOPROF=1: no sampling profiler (2026-11-27: starting it froze the page for up to half a second, the long frame the review measured)
     if (!process.env.NOPROF) await client.send('Profiler.start');
     await new Promise((r) => setTimeout(r, SECONDS * 1000));
-    const { profile } = process.env.NOPROF ? { profile: { nodes: [{ id: 1, callFrame: { functionName: '(idle)', url: '', lineNumber: 0 } }], samples: [], timeDeltas: [] } } : await client.send('Profiler.stop');
+    const { profile } = process.env.NOPROF
+      ? { profile: { nodes: [{ id: 1, callFrame: { functionName: '(idle)', url: '', lineNumber: 0 } }], samples: [], timeDeltas: [] } }
+      : await client.send('Profiler.stop');
     const fr = await page.evaluate(() => {
       clearInterval(window.__turn);
       const t = window.__GAME_TEST__;
       t.release('forward');
       t.release('fire');
-      const f = window.__frames.slice(), long = (window.__long ?? []).map((q) => ({ ...q, t: +(q.t - window.__t0).toFixed(2) }));
+      const f = window.__frames.slice(),
+        long = (window.__long ?? []).map((q) => ({ ...q, t: +(q.t - window.__t0).toFixed(2) }));
       const st = t.state();
       return {
         f,

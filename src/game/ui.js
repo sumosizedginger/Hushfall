@@ -157,7 +157,6 @@ export class UI {
       if (f) this.h.statsImport(f);
     };
     const list = (id, lines) => ($(id).innerHTML = lines.map((t) => `<li>${t}</li>`).join(''));
-    $('terms-title').textContent = obsCopy.title;
     $('terms-head').textContent = obsCopy.termsHead;
     list('terms-list', obsCopy.terms);
     $('terms-headline').textContent = obsCopy.headline;
@@ -165,7 +164,7 @@ export class UI {
     list('terms-sent', obsCopy.sent);
     list('terms-never', obsCopy.never);
     $('terms-honest').textContent = obsCopy.honest;
-    $('obs-setting-note').textContent = `${obsCopy.lead} ${obsCopy.change} "Terms and data" on the title lists every number.`;
+    $('obs-setting-note').textContent = `${obsCopy.lead} "Terms and data" on the title lists every number.`;
     for (const id of ['set-observatory', 'terms-share']) $(id).onchange = (e) => this.h.obsShare(e.target.checked);
     $('btn-terms').onclick = () => this.h.openTerms();
     $('btn-terms-back').onclick = () => this.h.closeTerms();
@@ -395,6 +394,7 @@ export class UI {
     const more = n > (this.unread ?? 0);
     this.unread = n;
     $('hud-log-n').textContent = String(n);
+    $('hud-log-key').textContent = this.h.keyOf?.('map') ?? 'Tab';
     clearTimeout(this.unreadTimer);
     $('hud-log').classList.toggle('hidden', !n || !more);
     if (n && more) this.unreadTimer = setTimeout(() => $('hud-log').classList.add('hidden'), UNREAD_SHOW_MS);
@@ -441,6 +441,8 @@ export class UI {
     $('terms-data').classList.toggle('hidden', !obsOn);
     $('small-print-text').textContent = smallPrint(obsOn, sharing);
     $('btn-terms').textContent = obsOn ? 'Terms and data' : 'Terms';
+    $('terms-title').textContent = obsOn ? obsCopy.title : obsCopy.termsHead;
+    $('terms-head').classList.toggle('hidden', !obsOn);
     const row = $('set-observatory')?.closest?.('label'),
       note = $('obs-setting-note');
     if (row) row.style.display = obsOn ? '' : 'none';
@@ -827,7 +829,7 @@ export class UI {
    * pickupCard). -> true when it showed one
    */
   showPickupCard(kind) {
-    const c = pickupCard(kind, this.keyLabels),
+    const c = pickupCard(kind, this.keyLabels, this.h.keyOf),
       el = c && $('pickup-card');
     if (!el) return false;
     el.innerHTML = `<i>${cardIcon(c.icon)}</i><div><b>${escHtml(c.title)}</b><span>${escHtml(c.line)}</span></div>`;
@@ -1225,7 +1227,7 @@ export class UI {
       inGun = fed ? Math.min(have, clipOf(p, p.weapon, w.upgrades)) : have,
       holds = fed ? clipSize(p.weapon, w.upgrades) : 0,
       stalled = !!wd.saw && (p.saw?.stall ?? 0) > 0;
-    $('hud-ammo').parentElement.classList.toggle('hidden', noAmmo && !wd.saw); // (a fist needs none, and says so by saying nothing)
+    $('hud-ammo-box').classList.toggle('hidden', noAmmo && !wd.saw); // (a fist needs none, and says so by saying nothing)
     $('hud-ammo').textContent = wd.saw ? (stalled ? 'STALL' : Math.round((p.saw?.heat ?? 0) * 100) + '%') : noAmmo ? '' : inGun;
     this.clip(fed && !wd.saw, inGun, holds, have - inGun, !!p.rl && p.rl.gun === p.weapon);
     $('hud-ammo-label').textContent = wd.saw
@@ -1235,7 +1237,7 @@ export class UI {
         : (AMMO_GLYPH[wd.ammo] ?? '') +
           (AMMO_LABEL[wd.ammo] || wd.ammo.toUpperCase()) +
           (p.mods && modMarks(p, w, p.weapon) ? ' · ' + modMarks(p, w, p.weapon) : '');
-    $('hud-ammo').parentElement.classList.toggle('low', (!noAmmo && have === 0) || stalled || (!!wd.saw && (p.saw?.heat ?? 0) > 0.75));
+    $('hud-ammo-box').classList.toggle('low', (!noAmmo && have === 0) || stalled || (!!wd.saw && (p.saw?.heat ?? 0) > 0.75));
     {
       const ld = $('hud-load'),
         gl = !noAmmo && p.loads?.[p.weapon],
@@ -1246,7 +1248,7 @@ export class UI {
         const id = activeLoad(p, p.weapon),
           L = id ? AMMO_LOADS[id] : null;
         $('hud-load-n').textContent = id ? gl[id] : loadsOf(p, p.weapon).reduce((n, k) => n + gl[k], 0);
-        $('hud-load-label').textContent = L ? L.name.toUpperCase() : 'LOADS · T';
+        $('hud-load-label').textContent = L ? L.name.toUpperCase() : `LOADS · ${this.h.keyOf?.('load') ?? 'T'}`;
         $('hud-load-n').style.color = $('hud-load-label').style.color = L ? L.color : '#8fa5a2';
       }
     }
@@ -1277,7 +1279,7 @@ export class UI {
       if (held !== this._held || w !== this._heldW) this._gunsT = now + QUIET.guns;
       this._held = held;
       this._heldW = w;
-      $('hud-weapons').classList.toggle('on', now < this._gunsT);
+      $('hud-weapons').classList.toggle('on', now < this._gunsT && !p.rl); // (out of the way of the hands: a reload is worth seeing)
     }
     // the keys you hold: a key you can see, and its name
     const keysHtml = p.keys

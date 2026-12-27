@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateMap, parseMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
-import { PLAYER, FX, TICK } from '../src/engine/defs.js';
+import { PLAYER, FX } from '../src/engine/defs.js';
 
 const idle = (o = {}) => ({
   move: [0, 0],
@@ -89,5 +89,4 @@ test('drift is a floor effect the map format knows', () => {
   const bad = hall();
   bad.fx[0] = 'd' + bad.fx[0].slice(1);
   assert.equal(validateMap(bad).ok, false, 'a drift cell in a wall is refused');
-  void TICK;
 });

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, step, hashWorld } from '../src/engine/world.js';
 import { automapModel, EXPLORE_RADIUS_CELLS } from '../src/engine/automap.js';
+import { legendRows } from '../src/game/automap.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { InputState, DEFAULT_BINDINGS } from '../src/engine/input.js';
 import { loadMap, mapLoader } from './helpers.js';
@@ -149,4 +150,13 @@ test('the map key is bound by default and reaches the command as an edge action'
     b = i.sample();
   assert.equal(a.map, true);
   assert.equal(b.map, false);
+});
+
+test('the legend breaks into rows that fit the window, and loses nothing', () => {
+  const words = ['one two', 'three four', 'five', 'six seven eight'],
+    wide = (t) => t.length;
+  assert.equal(legendRows(words, 999, wide).length, 1);
+  const rows = legendRows(words, 24, wide);
+  assert.ok(rows.length > 1 && rows.every((r) => r.length <= 24), rows.join('|'));
+  assert.deepEqual(rows.join('    ').split('    '), words);
 });

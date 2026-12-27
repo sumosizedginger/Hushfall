@@ -106,7 +106,6 @@ test('in the world: a front sweeps the corridor, each strip lands at its own tim
     w = world(src),
     S = 2,
     ev = [];
-  const hit = (t) => ev.filter((e) => e.type === 'load_hit' && Math.abs(e.t - t) < 0.05);
   Object.assign(w.player, { x: 11 * S, z: 2 * S + 1, hp: 100 }); // x cell 11 lies in strip 2 (cells 10..13), which lands at 16 s
   while (w.time < 15.9) {
     step(w, idle());

@@ -136,7 +136,7 @@ test('Weeping Mother: she plants herself at her stand-off distance, weeps a tear
     M.brood && M.tears && M.stand > M.attack.range && M.tears.windup >= 0.6 && M.tears.minFlight >= 0.8,
     'broods, weeps, a readable windup and a long arc',
   );
-  const { w, e } = duel('weeping', { dx: 14 });
+  const { w } = duel('weeping', { dx: 14 });
   const ev = [];
   let landed = null,
     windup = null,
@@ -158,14 +158,13 @@ test('Weeping Mother: she plants herself at her stand-off distance, weeps a tear
   );
   assert.equal(w.patches.length, 1);
   const hp0 = w.player.hp;
-  const speed0 = w.player.vz;
   run(w, 60 * 2);
   assert.ok(hp0 - w.player.hp >= 4, `the pool burns the player standing in it: ${hp0 - w.player.hp}`);
   assert.equal(FX.p.speed < 0.8 && FX.p.dps > 0, true);
 });
 
 test('a tear pool slows the player by its factor, ends after its life, and is a player-only hazard (the creatures walk through)', () => {
-  const { w, e } = duel('weeping', { dx: 14, awake: false });
+  const { w } = duel('weeping', { dx: 14, awake: false });
   w.patches = [{ id: 99, x: w.player.x, z: w.player.z, r: 1.8, life: 2, t0: 0 }];
   w.tears = [];
   const run1 = () => {

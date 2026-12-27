@@ -60,7 +60,11 @@ test('C2M30 through the real queue: before, three of nine were said before the e
     const r = q.update(now);
     if (r.show) shown.push(r.show.id);
   }
-  assert.equal(shown.length, 5, "without a hold only five had begun when the exit fired (the audit's number was three; since 2026-11-18 the lamp is held ten seconds at the Gate)");
+  assert.equal(
+    shown.length,
+    5,
+    "without a hold only five had begun when the exit fired (the audit's number was three; since 2026-11-18 the lamp is held ten seconds at the Gate)",
+  );
   assert.equal(q.pending, 4);
   let now = (run.ticks / 60) * 1000,
     h = { held: 0 };
@@ -83,9 +87,6 @@ test('C2M30 through the real queue: before, three of nine were said before the e
 });
 
 test('the shell wiring: the hold is on the ending branch of the frame, the skip keys set the flag, and a scene starts and stops the queue', async () => {
-  const fs = await import('node:fs'),
-    path = await import('node:path'),
-    { ROOT } = await import('./helpers.js');
   const { flatSource } = await import('./helpers.js');
   const main = flatSource('src/game/main.js'),
     ui = flatSource('src/game/ui.js');

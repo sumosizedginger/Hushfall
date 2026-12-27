@@ -8,7 +8,7 @@ import path from 'node:path';
 import { ROOT, shippedSrc, shippedMap } from './helpers.js';
 import { LOOKS, ENEMIES } from '../src/engine/defs.js';
 import { createWorld, step, drainEvents } from '../src/engine/world.js';
-import { parseMap, validateMap } from '../src/engine/mapformat.js';
+import { validateMap } from '../src/engine/mapformat.js';
 import { runRouteEither as runRoute } from '../src/engine/harness.js'; // either fighter policy (PT-052, Bot v2 first half)
 
 const BUILT = ['C2M17', 'C2M18', 'C2M19', 'C2M20', 'C2M21', 'C2M22', 'C2M23', 'C2S02', 'C2M24'];
@@ -127,8 +127,8 @@ test('every route of Act C reaches its exit on all three difficulties, and only 
     {
       const won = [1, 2, 3].filter((seed) => runRoute(map, route(id), { seed, difficulty: 'hard' }).result === 'complete');
       assert.ok(won.length >= 2, `${id} main hard: ${won.length} of 3 seeds`);
-    // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
-    // in the big fights)
+      // (ENEMY ACTIONS, 2026-10-26: Hard is judged as the map gate judges it, two seeds of three by either fighter: one fixed seed swings on the dice
+      // in the big fights)
     }
     if (SRC[id].secrets.length) {
       const m = runRoute(map, route(id), { seed: 1 }),
@@ -196,8 +196,7 @@ test('C2M17: the drum gate is held by TWO relays (an AND), the exit is locked un
 });
 
 test('C2M17: the gorge is cut into chambers by rib arches the trench passes under: nothing in one chamber sees into the next from the banks', () => {
-  const s = SRC.C2M17,
-    map = shippedMap('C2M17');
+  const map = shippedMap('C2M17');
   assert.ok(map.kind(60, 30) !== undefined);
   // the arches are solid on both banks and open in the trench: count rib-arch columns by scanning a diagonal-free straight leg (x 108..134, final
   // leg)
@@ -210,7 +209,6 @@ test('C2M17: the gorge is cut into chambers by rib arches the trench passes unde
     if (walls >= 10 && open >= 5 && col.slice(10, 15).every((k) => k !== 'wall')) columns++;
   }
   assert.ok(columns >= 1 && columns <= 6, 'the straight leg has rib arches that leave the trench open: ' + columns);
-  void s;
 });
 
 test('C2M18: a lattice over a void: eight bridges of pulsing segments that light in turn from the rim inward, four vents across the void, four knots and a lever to open the exit', () => {
@@ -336,10 +334,7 @@ test('C2M20: two cars ride a ring round a drop, the hub is reachable only by rid
   assert.equal(s.cars.length, 2);
   assert.equal(s.cars[0].dwell, 8);
   assert.equal(s.cars[0].stops.length, 4);
-  const cyc = (() => {
-    const w = createWorld(map, { seed: 1 });
-    return map.cars[0].cycle;
-  })();
+  const cyc = map.cars[0].cycle;
   assert.ok(Math.abs(s.cars[1].phase - cyc / 2) <= 1, 'the second car runs half a cycle behind');
   // the hub island cannot be walked to: reach analysis without cars would strand it; with the rides it is reached (the route proves it)
   const hubCell = [64, 44];

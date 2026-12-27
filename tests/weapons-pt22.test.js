@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap, validateMap } from '../src/engine/mapformat.js';
-import { createWorld, step, drainEvents, hashWorld, damageEnemy, spawnEnemy } from '../src/engine/world.js';
+import { createWorld, step, drainEvents, hashWorld } from '../src/engine/world.js';
 import { WEAPONS, WEAPON_ORDER, SLOT_KEYS, MELEE_ORDER, ENEMIES, PICKUPS, AMMO_MAX, NOISE, PHYS, GRAV, PLAYER } from '../src/engine/defs.js';
 import { InputState } from '../src/engine/input.js';
 import { gravTarget } from '../src/engine/gravity.js';
@@ -142,8 +142,7 @@ test('the weapon wheel has ten segments in key order; the tuning-fork shows no a
 test('the carbine: eleven a round, the head zone does 2.4x and staggers, a body round does not; a node has no head', () => {
   const C = WEAPONS.carbine,
     w = arena([sponge('tollbearer', 14, 5)], { weapon: 'carbine', px: cell(14) + 12 }),
-    e = w.enemies[0],
-    h = ENEMIES.tollbearer.height;
+    e = w.enemies[0];
   w.player.z = e.z;
   aimAt(w, e, 0.45);
   let hp = e.hp;
@@ -329,7 +328,6 @@ test('the chainsaw has no guard, a short chop on key V like every melee weapon, 
   run(w, 0.5, idle({ aim: true }));
   assert.equal(w.player.guarding, false, 'aim does not guard with the saw');
   assert.equal(w.player.ads, 0);
-  const hp = e.hp;
   const ev = run(w, 0.4, idle({ melee: true }));
   assert.ok(types(ev).includes('swing') && 5000 - e.hp >= WEAPONS.chainsaw.swing.damage * 0.99, 'the chop: ' + (5000 - e.hp));
   w.player.cooldown = 0;
@@ -454,8 +452,7 @@ test('fire with nothing held is a PUNT: the creatures in front are carried back,
   );
   const elite = arena([sponge('wardengraft', 9, 5), sponge('tollbearer', 9, 8)], { weapon: 'fork', px: cell(9) + 6 });
   elite.player.z = elite.enemies[0].z;
-  const w0 = elite.enemies[0].x,
-    t0 = elite.enemies[1].x;
+  const w0 = elite.enemies[0].x;
   aimAt(elite, elite.enemies[0], 0.5);
   run(elite, 0.5, idle({ fire: true }));
   assert.ok(w0 - elite.enemies[0].x < (x0 - b.x) * 0.6, 'a Warden-Graft is moved far less (' + (w0 - elite.enemies[0].x).toFixed(2) + ' m)');

@@ -22,7 +22,10 @@ export const WEAPON_USE = Object.freeze({
     role: 'Chain lightning',
     use: 'Tap for an arc that picks its targets and jumps between close ones; hold to charge a forked bolt. It lights the dark and is strongest against the Vael. Short range.',
   },
-  carbine: { role: 'Precision', use: 'No bloom at any range. Aim at the head: a round there does 2.4 times. The answer to shooters on a ridge.' },
+  carbine: {
+    role: 'Precision',
+    use: 'Every round goes where you point it, at any range. A round in the head does 2.4 times the damage. The answer to shooters on a ridge.',
+  },
   linethrower: {
     role: 'Wide blast',
     use: 'A rocket with a wide blast, best on a crowd. Aim at the ground beside them, not at your own feet: the blast hurts you too.',

@@ -214,7 +214,6 @@ test('a wall between you and the body stops the blow; a sleeping enemy is woken 
   const s = put(w2, 'tollbearer', 2.1);
   s.state = 'idle';
   tap(w2);
-  assert.ok(drainEvents(w2).length >= 0);
   run(w2, 10);
   assert.notEqual(s.state, 'idle', 'woken');
 });
@@ -241,8 +240,6 @@ test('the quick bash (V): any gun, 15 damage, knocks back, blocks the gun while 
   const d = room({ weapon: 'flare' });
   run(d, 1, () => idle({ melee: true }));
   run(d, 1, () => idle({ melee: true }));
-  const sw = drainEvents(d);
-  void sw;
   assert.ok(d.player.swingT >= 0 || d.player.cooldown > 0, 'one swing at a time');
 });
 test("the found weapons: the axe cleaves everything in its arc, the others strike one; the hook pulls; the spike triples on a sleeper or a turned back; the mallet ignores the Warden's plate and staggers", () => {
@@ -335,13 +332,10 @@ test('PARRY: a guard raised just before a melee strike lands cancels it, stagger
   const w = room();
   const e = windup(w, 6);
   const hp = w.player.hp;
-  const ev = run(w, 1, () => idle({ aim: true }));
+  run(w, 1, () => idle({ aim: true }));
   run(w, 8, () => idle({ aim: true }));
-  assert.ok(ev.length >= 0);
   assert.equal(w.player.hp, hp, 'no damage taken');
   assert.ok(e.stunT > 0.8, 'the attacker is staggered ' + e.stunT);
-  const all = run(room(), 0);
-  void all;
   const w2 = room();
   const e2 = windup(w2, 6);
   const ev2 = run(w2, 12, (i) => idle({ aim: true }));
@@ -373,8 +367,7 @@ test("BLOCK: a guard held longer stops most of the blow; a heavy blow (a Warden'
   assert.ok(b.w.player.guarding);
   const un = (() => {
     const w = room({ hp: 100 });
-    const e = windup(w, 8);
-    void e;
+    windup(w, 8);
     const hp = w.player.hp;
     run(w, 14);
     return hp - w.player.hp;
@@ -391,23 +384,25 @@ test("BLOCK: a guard held longer stops most of the blow; a heavy blow (a Warden'
 });
 test('the parry window: it closes after 0.2 s, and a window that found nothing cannot be reopened for 0.8 s (no mashing); a parried Gaunt lunge and a Warden charge are parried too', () => {
   const late = room();
-  const e = windup(late, 21);
+  windup(late, 21);
   run(late, 4, () => idle({ aim: true }));
   const hp = late.player.hp;
   run(late, 24, () => idle({ aim: true }));
-  assert.equal(hp - late.player.hp, Math.round(onNormal.dmg(ENEMIES.tollbearer.attack.damage) * GUARD.block), 'raised more than 0.2 s ahead: a block, not a parry');
-  void e;
+  assert.equal(
+    hp - late.player.hp,
+    Math.round(onNormal.dmg(ENEMIES.tollbearer.attack.damage) * GUARD.block),
+    'raised more than 0.2 s ahead: a block, not a parry',
+  );
   const spam = room();
   run(spam, 6, () => idle({ aim: true }));
   run(spam, 6);
-  const e2 = windup(spam, 5);
+  windup(spam, 5);
   const ev = run(spam, 12, () => idle({ aim: true }));
   assert.ok(!ev.some((x) => x.type === 'parry'), 'raised again 0.2 s after the last: no window');
-  void e2;
   const ok = room();
   run(ok, 6, () => idle({ aim: true }));
   run(ok, 60);
-  const e3 = windup(ok, 5);
+  windup(ok, 5);
   const ev3 = run(ok, 12, () => idle({ aim: true }));
   assert.ok(
     ev3.some((x) => x.type === 'parry'),
@@ -426,7 +421,6 @@ test('the parry window: it closes after 0.2 s, and a window that found nothing c
   run(warden, 1, () => idle({ aim: true }));
   run(warden, 8, () => idle({ aim: true }));
   assert.ok(warden.player.riposteT > 0 || warden.player.hp < 1e5, 'the charge is parried or lands');
-  void e3;
 });
 test('toll-shots and tone pulses are NOT guarded (a deliberate limit); a swing cancels the guard; the guard cannot be raised while broken or dead', () => {
   const w = room({ hp: 100 });

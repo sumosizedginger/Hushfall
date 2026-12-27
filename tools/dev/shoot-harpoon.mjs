@@ -37,7 +37,7 @@ await T(
     EAST +
     ')',
 );
-const far = await T("t.setup_spawnEnemy('bellhand', 118, 51, Math.PI / 2, 'idle')");
+await T("t.setup_spawnEnemy('bellhand', 118, 51, Math.PI / 2, 'idle')");
 await T('t.tick(40)');
 await shot('hip');
 await T("t.press('aim')");

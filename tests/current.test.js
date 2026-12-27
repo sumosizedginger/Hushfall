@@ -81,15 +81,6 @@ test("standing still in a current, you are carried at the current's speed; the f
 });
 
 test('upstream is slow, downstream is fast, across is untouched but for the drift', () => {
-  const speedAfter = (yaw, cell) => {
-    const w = world(row(6, 38, '>'));
-    put(w, cell);
-    w.player.yaw = yaw;
-    run(w, 60 * 2, () => idle({ move: [0, 1], yaw: 0 }));
-    const x0 = w.player.x;
-    run(w, 60, () => idle({ move: [0, 1] }));
-    return w.player.x - x0;
-  };
   const up = (() => {
     const w = world(row(6, 38, '>'));
     put(w, 34);
@@ -111,7 +102,6 @@ test('upstream is slow, downstream is fast, across is untouched but for the drif
   assert.ok(up > 2.2 && up < 3.4, `upstream ${up.toFixed(2)} m/s`);
   assert.ok(down > 6.6 && down < 7.6, `downstream ${down.toFixed(2)} m/s`);
   assert.ok(down > up * 2);
-  void speedAfter;
 });
 
 test('a wall stops the current as it stops anything', () => {

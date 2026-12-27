@@ -8,7 +8,6 @@
 // renderer), every creature's joints read every frame
 //   --json                                             the numbers as JSON
 import path from 'node:path';
-import * as THREE from 'three';
 import { GameView } from '../../src/render/view.js';
 import { FACTORIES } from '../../src/render/models_choir.js';
 import { ENEMIES, TICK } from '../../src/engine/defs.js';
@@ -216,4 +215,3 @@ else {
   }
   console.log(`TOTAL pops (a joint turning more than ${POP} rad in one frame): ${total}`);
 }
-void THREE;

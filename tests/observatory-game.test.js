@@ -200,7 +200,7 @@ test('every number that is sent is named on the page, and the promises are there
   const fields = Object.keys(summaryOf(ATTEMPT)).filter((k) => k !== 't');
   assert.deepEqual(fields.sort(), Object.keys(named).sort(), 'a new field needs its words here first');
   for (const [k, re] of Object.entries(named)) assert.match(said, re, k);
-  assert.match(said, /game version, and when it arrived/);
+  assert.match(said, /the web version of the game, and when it arrived/);
   assert.equal(copy.headline, 'NO PERSONAL DATA IS COLLECTED.');
   assert.match(copy.never.join(' '), /IP address.*links one run/);
   assert.match(copy.honest, /network that delivers a page can see/);

@@ -56,7 +56,6 @@ function build(lv) {
     doors = [],
     closets = [];
   let spawn = null;
-  const at = (s) => s.split(',').map(Number);
   if (objects)
     for (let z = 0; z < h; z++)
       for (let x = 0; x < w; x++) {

@@ -96,15 +96,14 @@ test('the ward: an awake Acolyte halves what a creature within 9 m takes; beyond
   );
   const { w } = field();
   const a1 = at(w, 'acolyte', 14, 0),
-    a2 = at(w, 'acolyte', 14, 3),
     b0 = a1.hp;
+  at(w, 'acolyte', 14, 3);
   damageEnemy(w, a1, 20);
   assert.equal(b0 - a1.hp, 20, 'an Acolyte is not warded by another');
   const n = spawnEnemy(w, 'bellnode', w.player.x + 14, w.player.z + 6, 0);
   const nb = n.hp;
   damageEnemy(w, n, 20);
   assert.equal(nb - n.hp, 20, 'a node is not warded');
-  void a2;
 });
 
 test('the ward is a rule of damage, not of a weapon: a blast and a melee blow are halved too, and the Acolyte announces it (ward_hit)', () => {

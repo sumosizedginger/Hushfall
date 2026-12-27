@@ -20,15 +20,15 @@ Port Marrow, first night of the Hush. A low tone rolls over the town and everyon
 - **21 enemy types**, **7 bosses**
 - Three difficulties, controller support (Xbox and PlayStation), a lantern for the dark maps
 
-![Fighting in a Campaign One nave.](../../media/shot-combat.png)
-*Real frame from the real build. True 3D, no billboard sprites.*
+![A Bellhand on Marrow Quay.](../../media/shot-fight.png)
+*A fight on the first level. This is a real frame from the real build, drawn as low-poly 3D, not sprites.*
 
 Every enemy has a tell, and you're expected to read it. One sings in bursts. One wears plate and charges. One raises the dead. One heals the others. One lines up a shot and waits for you to peek.
 
 Every level gets its own gimmick. Breathing doors. Launch plates. Airlocks. Mirrors that carry a beam. A road that falls away behind you.
 
-![A night rooftop, lantern lit.](../../media/shot-lantern.png)
-*Dark maps are dark on purpose. The lantern burns oil, and the oil runs out.*
+![A pack in the Customs Hall.](../../media/shot-customs-hall.png)
+*The second level, when the pods open.*
 
 ## Who built it
 

@@ -8,7 +8,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync, spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { staleSets, describeStale } from './textsha.mjs';
 import { episodeDifficultyChecks } from '../src/engine/viability.js';
 // Gate 2 is closed (approved 2026-10-05): its bundle is a frozen historical snapshot and is never rewritten (campaign-wide counts change every time a
@@ -35,7 +34,6 @@ const sh = (c) => {
     return null;
   }
 };
-const { SAVE_VERSION } = await import(pathToFileURL(path.join(root, 'src/engine/save.js')).href);
 const IDS = ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E1M04', 'C1E1M05', 'C1E1M06', 'C1E1M07', 'C1E1M08', 'C1E1S01'];
 
 const head = sh('git rev-parse --short HEAD'),

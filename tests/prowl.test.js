@@ -9,19 +9,18 @@ import { ENEMIES } from '../src/engine/defs.js';
 import { MapData } from '../src/engine/mapformat.js';
 import { shippedMap } from './helpers.js';
 
-const S = 2,
-  yard = (extra = {}, props = []) =>
-    new MapData({
-      format: 1,
-      id: 'C1E1M01',
-      name: 'yard',
-      ceilingHeight: 3,
-      smash: true,
-      ...extra,
-      grid: Array.from({ length: 24 }, (_, z) => Array.from({ length: 24 }, (_, x) => (x % 23 && z % 23 ? '.' : '#')).join('')),
-      doors: [],
-      entities: [{ type: 'player', at: [12, 18] }, { type: 'exit', at: [1, 1] }, ...props],
-    });
+const yard = (extra = {}, props = []) =>
+  new MapData({
+    format: 1,
+    id: 'C1E1M01',
+    name: 'yard',
+    ceilingHeight: 3,
+    smash: true,
+    ...extra,
+    grid: Array.from({ length: 24 }, (_, z) => Array.from({ length: 24 }, (_, x) => (x % 23 && z % 23 ? '.' : '#')).join('')),
+    doors: [],
+    entities: [{ type: 'player', at: [12, 18] }, { type: 'exit', at: [1, 1] }, ...props],
+  });
 /** seconds to the first bite of one Gaunt that starts `d` m ahead; `eyes`: 'stare' | 'away' */
 function bite(map, eyes, difficulty = 'easy', seed = 1, d = 13) {
   const w = createWorld(map, { seed, difficulty }),

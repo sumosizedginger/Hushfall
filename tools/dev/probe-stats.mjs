@@ -71,8 +71,7 @@ const b1 = await boot();
 ok(`the stats start in the page (sql.js and IndexedDB) in ${b1.ms} ms`, b1.ready && !b1.off, b1);
 ok('the stats are kept on the device (IndexedDB is there)', b1.persistent, b1.status);
 
-const before = await T('t.state()'),
-  run = await playRoute('C1E1M01', 'C1E1M01.main', 'normal');
+const run = await playRoute('C1E1M01', 'C1E1M01.main', 'normal');
 const st = await T('t.state()'),
   p1 = await T('t.statsProbe()');
 ok('Marrow Quay, played by the route bot to its exit', st.mode === 'complete', { mode: st.mode, failed: run?.failed ?? null });

@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PNG } from 'pngjs';
 import { parseMap } from '../../src/engine/mapformat.js';
-import { HEIGHT_UNIT } from '../../src/engine/defs.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const WALL = {

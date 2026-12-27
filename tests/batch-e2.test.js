@@ -6,8 +6,8 @@
 // tests/gatewarden.test.js, the list-of-conditions trigger is covered here (and in a synthetic map).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMapFile, loadRouteFile, runRoute, runRouteEither } from '../src/engine/harness.js';
-import { parseMap, validateMap } from '../src/engine/mapformat.js';
+import { loadMapFile, loadRouteFile, runRouteEither } from '../src/engine/harness.js';
+import { validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, cellSolid, damageEnemy } from '../src/engine/world.js';
 import { runAction } from '../src/engine/script.js';
 import { traceSweep, sweepStep, distToSegment } from '../src/engine/sweep.js';

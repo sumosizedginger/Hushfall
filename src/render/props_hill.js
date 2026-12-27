@@ -356,7 +356,6 @@ export function bunk(k) {
 }
 /** the lamplighter's hut by the road: a stove that is still warm, a bunk, and nobody */
 export function hut(k, tex) {
-  void tex;
   const W = 3.4,
     D = 2.4,
     H = 2.5;
