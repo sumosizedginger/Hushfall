@@ -28,6 +28,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     banked: false, // this level's win is written down (main.js bankLevel): at the end, or as the ferry leaves with the player on her
     lineTold: false, // on the line (engine/freight.js): the word about the player's own cord has been said
     lockerNote: undefined,
+    carrySaveFailed: false, // the next level still needs to be saved before leaving the results
     loadedSlot: undefined,
     sinceLoad: undefined,
     ending: undefined,

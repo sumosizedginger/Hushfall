@@ -19,6 +19,7 @@ const server = await createServer({ root, logLevel: 'error', server: { port: 590
 await server.listen();
 const browser = await puppeteer.launch({
     headless: true,
+    ignoreDefaultArgs: ['--hide-scrollbars'],
     args: process.env.GPU
       ? ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11']
       : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -26,10 +27,16 @@ const browser = await puppeteer.launch({
   page = await browser.newPage(),
   errors = [];
 await refuseLock(page);
-// (the game prepares nothing behind the title for a robot; these pictures are of what a person sees)
-await page.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+// Keep the live harbour, but never file the photographer's scripted runs as local playtest evidence.
+await page.evaluateOnNewDocument(() => {
+  Object.defineProperty(navigator, 'webdriver', { get: () => false });
+  const fetchPage = window.fetch.bind(window);
+  window.fetch = (url, options) => url === '/__bug'
+    ? Promise.resolve(Response.json({ ok: true }))
+    : fetchPage(url, options);
+});
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 300)));
-page.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 300)));
+page.on('console', (m) => m.type() === 'error' && errors.push([m.text(), m.location().url].filter(Boolean).join(' ').slice(0, 300)));
 await page.setViewport({ width, height, hasTouch: phone, isMobile: phone });
 // PLAYED=1: somebody who has been here before (made-up runs on the levels that are out)
 if (process.env.PLAYED)
@@ -123,7 +130,7 @@ const SHOTS = {
   retry: () => show('complete', form({
     mapName: 'Customs Hall',
     hasNext: false,
-    soon: { name: 'The Receiving House', kept: false },
+    soon: { name: 'Fishmarket Rows', kept: false },
     carrySaveFailed: true,
     lockerNote: 'Progress could not be saved: browser storage is full.',
   })),
@@ -178,6 +185,28 @@ for (const name of only.length
     return p ? `${p.scrollHeight} px of page in ${p.clientHeight}` : '';
   });
   console.log(name, spill);
+  if (process.env.CHECK_LAYOUT) {
+    const issue = await page.evaluate((name) => {
+      const bounds = (id) => document.getElementById(id)?.getBoundingClientRect();
+      if (name === 'card' && document.getElementById('turn-phone').offsetHeight &&
+          [bounds('objective'), bounds('minimap')].some((rect) => rect.top < bounds('turn-phone').bottom)) return 'rotation banner overlaps the HUD';
+      if (name === 'retry' && !(bounds('result-save-note')?.height > 0)) return 'the retry button has no visible save failure status';
+      if (name === 'video' && innerWidth <= 480) {
+        const tab = document.querySelector('.set-tab.on');
+        if ([...tab.querySelectorAll('select')].some((select) => select.getBoundingClientRect().right > tab.getBoundingClientRect().right))
+          return 'a video control crosses the right edge of the settings pane';
+      }
+      if (name === 'levels' && getComputedStyle(document.getElementById('maps-list')).scrollbarColor === 'auto')
+        return 'the Levels scroller has no styled scroll cue';
+      if (['pause', 'results', 'replay'].includes(name)) {
+        const panel = document.querySelector('.screen:not(.hidden) .panel');
+        if (panel?.scrollHeight > panel.clientHeight && getComputedStyle(panel).scrollbarColor === 'auto')
+          return 'the panel scrolls without a styled scroll cue';
+      }
+      return '';
+    }, name);
+    if (issue) errors.push(issue);
+  }
 }
 await reportLock(page);
 console.log('errors', JSON.stringify(errors.slice(0, 6)));

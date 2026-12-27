@@ -53,3 +53,12 @@ test('crouch on left Ctrl, never changed, becomes C once; a key the player chose
   assert.deepEqual(at(['ControlLeft', 'KeyC'], { safeCrouch: true }).bindings.crouch, ['ControlLeft', 'KeyC']);
   assert.equal(at(['KeyC']).safeCrouch, true, 'asked once');
 });
+
+test('reloading settings does not give a rebound wheel notch back to its original action', () => {
+  const settings = defaultSettings();
+  settings.bindings.weaponPrev = [];
+  settings.bindings.bug = ['WheelUp'];
+  const { bindings } = sanitizeSettings(settings).settings;
+  assert.deepEqual(bindings.bug, ['WheelUp']);
+  assert.deepEqual(bindings.weaponPrev, []);
+});

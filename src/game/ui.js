@@ -603,6 +603,9 @@ export class UI {
       $('btn-next').textContent = data.hasNext ? 'Next: ' + data.nextName : 'Back to title';
       $('btn-savepoint').style.display = data.hasNext || data.carrySaveFailed ? '' : 'none';
       $('btn-savepoint').textContent = data.carrySaveFailed ? 'Retry save' : 'Save game';
+      const saveNote = $('result-save-note');
+      saveNote.hidden = !data.carrySaveFailed;
+      saveNote.textContent = data.carrySaveFailed ? 'Progress could not be saved. If you leave, Continue uses your last save.' : '';
     }
     if (name === 'saved') this.savedOpen(data);
     if (name === 'ending') this.endingOpen(data.ending);

@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 import puppeteer from 'puppeteer';
 import path from 'node:path';
 import { refuseLock, reportLock } from './lockguard.mjs';
+import { defaultSettings } from '../../src/game/settings.js';
 
 const server = await createServer({
   root: path.resolve(import.meta.dirname, '../..'),
@@ -30,6 +31,14 @@ const say = (ok, what) => {
 await refuseLock(page);
 // Exercise the human-only close prompt while keeping the game's automation lock guard enabled during play.
 await page.evaluateOnNewDocument(() => Object.defineProperty(navigator, 'webdriver', { get: () => !window.__testBeforeUnload }));
+if (process.env.CHECK_POINTER_BINDINGS) {
+  const settings = defaultSettings();
+  for (const action of Object.keys(settings.bindings)) settings.bindings[action] = settings.bindings[action].filter((code) => code !== 'WheelUp');
+  Object.assign(settings.bindings, { weaponLast: ['Mouse3'], photo: ['Mouse4'], bug: ['WheelUp'] });
+  await page.evaluateOnNewDocument((settings) => {
+    if (!localStorage.getItem('hushfall.settings')) localStorage.setItem('hushfall.settings', JSON.stringify(settings));
+  }, settings);
+}
 page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 300)));
 page.on('dialog', (d) => (asked.push(d.type()), d.accept()));
 await page.setViewport({ width: 1280, height: 720 });
@@ -126,6 +135,15 @@ try {
   await page.keyboard.press('F5');
   await wait(300);
   say((await slot('quick')) !== quick, 'Continue is the campaign again');
+  await page.evaluate(() => {
+    const later = JSON.parse(localStorage.getItem('hushfall.save.quick'));
+    later.world.tick += 1800;
+    later.world.time += 30;
+    localStorage.setItem('hushfall.save.check', JSON.stringify(later));
+  });
+  await page.keyboard.press('F6');
+  await playing();
+  say(!(await slot('check')), 'quick-loading before a checkpoint retires the abandoned checkpoint');
   await page.keyboard.press('KeyP');
   await page.evaluate(() => { window.__testBeforeUnload = true; });
   await reportLock(page);
@@ -136,6 +154,20 @@ try {
   await click('btn-fresh');
   await playing();
   say(!(await slot('quick')) && !(await slot('check')), 'starting over retires the previous campaign quick save and checkpoint');
+  if (process.env.CHECK_POINTER_BINDINGS) {
+    const mouse = (name, button) => page.evaluate((type, button) => {
+      document.getElementById('c').dispatchEvent(new MouseEvent(type, { bubbles: true, button }));
+    }, name, button);
+    await mouse('mousedown', 3);
+    await wait(450);
+    say(await page.evaluate(() => document.body.classList.contains('wheel-open')), 'holding a rebound mouse button opens the weapon wheel');
+    await mouse('mouseup', 3);
+    await mouse('mousedown', 4);
+    say((await mode()) === 'photo', 'a rebound mouse button opens Photo Mode');
+    if ((await mode()) === 'photo') await page.keyboard.press('Escape');
+    await page.evaluate(() => document.getElementById('c').dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: -120 })));
+    say(await page.evaluate(() => !document.getElementById('screen-bug').classList.contains('hidden')), 'a rebound scroll notch opens Report a Bug');
+  }
 } catch (e) {
   say(false, 'the robot stopped: ' + e.message);
 }

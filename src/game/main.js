@@ -20,7 +20,7 @@ import { castOff, rideCarry, stepRide } from '../engine/castoff.js';
 import { freightCarry, LINE, stepFreight, takeUp } from '../engine/freight.js';
 import { held, onNext, onWin } from './wayout.js';
 import { lockBusy } from '../engine/airlock.js';
-import { automated, askLock, retryLock } from './lockpolicy.js';
+import { automated, askLock, retryLock, supportsPointerLock } from './lockpolicy.js';
 import { detectCaps, planFor, goFullscreen, leaveFullscreen, touchUiVisible, lockWanted, isPlayKey, padTakesOver, IOS_HINT } from './mobile.js';
 import { TouchDevice } from './touch.js';
 import { TouchUI } from './touchui.js';
@@ -102,7 +102,8 @@ const observatory = new GameObservatory({
   build: import.meta.env.VITE_OBSERVATORY_BUILD || 'web',
 });
 
-const { settings, notes: settingsNotes } = loadSettings(storage);
+const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const { settings, notes: settingsNotes } = loadSettings(storage, prefersReducedMotion);
 
 const audio = new AudioEngine(settings);
 // browsers keep audio locked until a gesture: every real key/pointer press tries to unlock (idempotent, cheap once running)
@@ -310,7 +311,7 @@ const ui = new UI({
     )();
   },
   resetTab: (tab) => {
-    const d = defaultSettings();
+    const d = defaultSettings(prefersReducedMotion);
     for (const k of SETTINGS_TABS[tab]?.keys ?? []) ui.h.setSetting(k, d[k]);
     ui.syncSettings(settings);
   },
@@ -932,6 +933,14 @@ function applySave(save, slot) {
   }
   g.progress = sanitizeProgress(save.progress); // the salvage, upgrades and records the save was made with
   startLevel({ world: r.world, note: r.degraded, atStart: save.kind === 'level-start' || !!r.degraded });
+  if (save.kind === 'mid-level' && !r.degraded && !g.replay) {
+    const stored = store.read('check');
+    const check = stored.ok ? stored.save : null;
+    const kept = check?.world && check.campaign.mapId === g.mapId && check.campaign.seed === g.seed && check.world.tick <= g.world.tick;
+    if (check && !kept) store.clear('check');
+    g.checkAt = kept ? check.world.time : -99;
+    g.checkPending = false;
+  }
   if (save.kind === 'mid-level' && !r.degraded) g.view?.decor?.restore(g.world, save.decor);
   g.loadedSlot = slot;
   g.sinceLoad = 0;
@@ -1565,6 +1574,7 @@ function quitToTitle() {
   g.afterTraining = null;
   g.cine = null;
   ui.cine(null);
+  ui.controlsHide();
   g.view?.dispose();
   g.view = null;
   g.world = null;
@@ -1781,13 +1791,15 @@ function quickLoad() {
   }
   applySave(r.save, quickSlot());
 }
-function lockDenied() {
+function lockDenied(error) {
   // browsers refuse a re-lock for ~1 s after Esc: that must not disable the mouse for the whole session
   g.lockDeniedAt = performance.now();
   if (g.lockClick) g.lockDenials = (g.lockDenials || 0) + 1;
-  if ((g.lockDenials || 0) >= 2) {
+  if (error?.name === 'NotSupportedError' || (g.lockDenials || 0) >= 2) {
     g.lockFailed = true; // not final: a later click asks again (retryLock), and a granted lock clears it
-    ui.setPointerHint('The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment');
+    ui.setPointerHint(error?.name === 'NotSupportedError'
+      ? 'This browser cannot capture the mouse. Hold a button and drag to look.'
+      : 'The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment');
   } else ui.setPointerHint('Click the game to capture the mouse');
 }
 function requestLock(fromClick = false, retry = false) {
@@ -1906,6 +1918,11 @@ function stepOnce() {
     if (met.length && met !== g.progress.bestiary) g.progress = { ...g.progress, bestiary: met };
   } // b: the Bestiary fills when a creature is first met
   const ev = drainEvents(g.world);
+  if (!g.finds.quiet && !way(g.world) && (ev.length || g.world.tick % 15 === 0) && quiet(g.world)) {
+    g.finds.quiet = true;
+    const n = ringsOf(g.world, { quiet: true }).length;
+    if (n) ui.toast(`Quiet now. ${n === 1 ? 'One secret' : n + ' secrets'} left: ringed on your map.`);
+  }
   if (ev.length) statsTry((S) => S.events(ev, g.world));
   if (g.world.tick % 7200 === 0) statsSave(); // the stats hear every event; saved every two minutes of play as well
   // a lesson can be due on the world's state alone (a creature awake in front of you), so the hints look every quarter second as well as on events
@@ -1960,6 +1977,29 @@ document.addEventListener('pointerlockchange', () => {
 });
 document.addEventListener('pointerlockerror', lockDenied);
 let dragging = false;
+function pointerDown(code, canHold) {
+  switch (g.input.byCode.get(code)) {
+    case 'photo':
+      openPhoto();
+      return;
+    case 'bug':
+      openBug();
+      return;
+    case 'quickSave':
+      quickSave();
+      return;
+    case 'quickLoad':
+      quickLoad();
+      return;
+    case 'weaponLast':
+      if (canHold) {
+        lastWeaponDown();
+        return;
+      }
+      break;
+  }
+  g.input.keyDown(code);
+}
 // in photo mode a click takes the picture (this listener only; the one below is the game's)
 canvas.addEventListener('mousedown', () => {
   if (g.mode !== 'photo' || g.touchOn) return;
@@ -1974,15 +2014,18 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
-  if (!g.locked && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt })) requestLock(true, true);
+  if (!g.locked && supportsPointerLock(canvas) &&
+      retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt })) requestLock(true, true);
   if (g.wheel.open) return; // the wheel owns the mouse while it is open
   g.padActive = false;
   dragging = true;
-  g.input.keyDown('Mouse' + e.button);
+  pointerDown('Mouse' + e.button, true);
 });
 addEventListener('mouseup', (e) => {
   dragging = false;
-  g.input.keyUp('Mouse' + e.button);
+  const code = 'Mouse' + e.button;
+  if (g.input.byCode.get(code) === 'weaponLast') lastWeaponUp();
+  g.input.keyUp(code);
 });
 document.addEventListener(
   'mousedown',
@@ -2027,7 +2070,8 @@ canvas.addEventListener(
     wheelAcc = 0;
     if (now - wheelStepAt < 160) return;
     wheelStepAt = now;
-    g.input.keyDown(code);
+    if (g.wheel.open) return;
+    pointerDown(code, false);
     g.input.keyUp(code);
   },
   { passive: false },
@@ -2704,11 +2748,6 @@ function frameBody(now) {
     if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !way(g.world)) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
-        if (!g.finds.quiet && quiet(g.world)) {
-          g.finds.quiet = true;
-          const n = ringsOf(g.world, g.finds).length;
-          if (n) ui.toast(`Quiet now. ${n === 1 ? 'One secret' : n + ' secrets'} left: ringed on your map.`);
-        }
         g.miniModel.keyMarks = [...keyMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
         g.miniModel.marks = mapMarks.update(g.world);
         g.miniModel.near = nearbyCells(g.world.map, g.world.player);

@@ -2,6 +2,7 @@
 // candles no shot would bring down, and a Marksman who aimed at them through a window nobody can see through.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld, step, drainEvents, wakeEnemy } from '../src/engine/world.js';
 import { ringsOf, quiet } from '../src/game/finds.js';
@@ -20,6 +21,13 @@ const world = (id) => createWorld(loadMapFile(`maps/${id}.json`), { seed: 3, dif
     }
     return seen;
   };
+
+test('the remaining-secret check runs in the gameplay step even while either map is hidden or open', () => {
+  const main = readFileSync(new URL('../src/game/main.js', import.meta.url), 'utf8');
+  const step = main.slice(main.indexOf('function stepOnce('), main.indexOf('// ---- devices'));
+  assert.ok(step.includes('quiet(g.world)'), 'the check belongs to the fixed step');
+  assert.ok(!main.slice(main.indexOf('const showMap =')).includes('quiet(g.world)'), 'drawing does not decide whether the secrets are revealed');
+});
 
 test('level 5: the crate shot off its hoist, from wherever, lies on the ledge under the stair, and she says so when she comes to the stair', () => {
   const w = world('C1E1M05');

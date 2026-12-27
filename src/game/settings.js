@@ -7,7 +7,7 @@ import { TOUCH_SETTINGS, sanitizeTouch } from './touch.js';
 
 export const SETTINGS_VERSION = 1;
 export const RESOLUTIONS = [320, 400, 480, 640, 800, 960]; // (960 is the default since 2026-12-22, the owner's word: faces, hands and brick read)
-export const defaultSettings = () => ({
+export const defaultSettings = (prefersReducedMotion = false) => ({
   version: SETTINGS_VERSION,
   sensitivity: 1,
   masterVolume: 0.8,
@@ -35,7 +35,7 @@ export const defaultSettings = () => ({
   playLog: false, // the opt-in play log (playlog.js): off unless the player turns it on; nothing is ever sent
   autoQuality: true, // step the render width down by itself when the frame time stays high (quality.js), and back up when it is quiet
   textSize: 'normal', // the HUD's text: normal | large | larger
-  reducedMotion: false, // no camera shake, a gentler hurt flash and muzzle light
+  reducedMotion: prefersReducedMotion, // no camera shake, a gentler hurt flash and muzzle light
   captions: false, // the sounds that matter as words on the screen (captions.js)
   firstRunSeen: false, // the first-run line has been shown (it comes once, with the first level of a new game)
   rawMouse: true, // ask for the mouse without the system's acceleration where the browser offers it
@@ -98,9 +98,9 @@ export function fromBeforeBugButton(raw) {
 }
 
 /** Validate + repair a parsed object field by field. Returns {settings, notes[]}. */
-export function sanitizeSettings(raw0) {
+export function sanitizeSettings(raw0, prefersReducedMotion = false) {
   const raw = fromBeforeSafeCrouch(fromBeforeBugButton(fromBeforeMovementKit(raw0)));
-  const d = defaultSettings(),
+  const d = defaultSettings(prefersReducedMotion),
     notes = [];
   if (!raw || raw.version !== SETTINGS_VERSION) return { settings: d, notes: [`settings version ${raw?.version} not supported; defaults used`] };
   const s = { ...d };
@@ -134,10 +134,11 @@ export function sanitizeSettings(raw0) {
   {
     // one key, one action (the pad's bindings already were). The first action in the list keeps a shared code; an action left with none gets its
     // default keys back unless another action holds them
+    const assigned = new Set(ACTIONS.flatMap((a) => s.bindings[a]));
     const taken = new Set();
     for (const a of ACTIONS) {
       let codes = s.bindings[a].filter((c) => !taken.has(c));
-      if (!codes.length) codes = DEFAULT_BINDINGS[a].filter((c) => !taken.has(c));
+      if (!codes.length) codes = DEFAULT_BINDINGS[a].filter((c) => !taken.has(c) && !assigned.has(c));
       s.bindings[a] = codes;
       for (const c of codes) taken.add(c);
     }
@@ -168,7 +169,7 @@ export function sanitizeSettings(raw0) {
   s.playLog = raw.playLog === true;
   s.autoQuality = raw.autoQuality !== false;
   s.textSize = ['normal', 'large', 'larger'].includes(raw.textSize) ? raw.textSize : d.textSize;
-  s.reducedMotion = raw.reducedMotion === true;
+  s.reducedMotion = typeof raw.reducedMotion === 'boolean' ? raw.reducedMotion : d.reducedMotion;
   s.captions = raw.captions === true;
   s.firstRunSeen = raw.firstRunSeen === true;
   s.checkpoints = raw.checkpoints !== false;
@@ -200,13 +201,13 @@ export function sanitizeSettings(raw0) {
 }
 
 const KEY = 'hushfall.settings';
-export function loadSettings(storage) {
+export function loadSettings(storage, prefersReducedMotion = false) {
   try {
     const t = storage?.getItem(KEY);
-    if (t == null) return { settings: defaultSettings(), notes: [] };
-    return sanitizeSettings(JSON.parse(t));
+    if (t == null) return { settings: defaultSettings(prefersReducedMotion), notes: [] };
+    return sanitizeSettings(JSON.parse(t), prefersReducedMotion);
   } catch (e) {
-    return { settings: defaultSettings(), notes: ['settings unreadable: ' + e.message] };
+    return { settings: defaultSettings(prefersReducedMotion), notes: ['settings unreadable: ' + e.message] };
   }
 }
 export function saveSettings(storage, s) {

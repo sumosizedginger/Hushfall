@@ -11,7 +11,7 @@ import { createWorld, step, drainEvents } from '../src/engine/world.js';
 import { parseMap } from '../src/engine/mapformat.js';
 import { GameView, comfortFor } from '../src/render/view.js';
 import { askLock } from '../src/game/lockpolicy.js';
-import { sanitizeSettings, defaultSettings, fovAcross, fovLabel } from '../src/game/settings.js';
+import { sanitizeSettings, defaultSettings, fovAcross, fovLabel, loadSettings } from '../src/game/settings.js';
 import { texProxy, stubRenderer } from './stubs.js';
 import { ROOT } from './helpers.js';
 
@@ -119,6 +119,22 @@ test('C2: raw mouse is asked for first, a browser that cannot gets the plain loc
     () => denied++,
   );
   assert.deepEqual(calls, [null], 'the setting off: the plain lock');
+});
+
+test('a browser without pointer lock switches to drag look with or without raw mouse enabled', () => {
+  for (const raw of [true, false]) {
+    let denied = 0;
+    askLock({}, raw, () => { denied++; });
+    assert.equal(denied, 1);
+  }
+});
+
+test('reduced motion follows the system until a player has chosen in game', () => {
+  assert.equal(loadSettings(null, true).settings.reducedMotion, true);
+  const old = defaultSettings();
+  delete old.reducedMotion;
+  assert.equal(loadSettings({ getItem: () => JSON.stringify(old) }, true).settings.reducedMotion, true);
+  assert.equal(loadSettings({ getItem: () => JSON.stringify({ ...old, reducedMotion: false }) }, true).settings.reducedMotion, false);
 });
 
 test('C3: the new mouse settings are kept, repaired and given defaults on an older settings file', () => {
