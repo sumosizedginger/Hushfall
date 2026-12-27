@@ -724,7 +724,7 @@ export function installTestHook(app) {
     },
     setup_progress(fields) {
       g.progress = sanitizeProgress({ ...g.progress, ...fields });
-      if (g.mode === 'complete') ui.locker(g.progress, '');
+      if (g.mode === 'complete') ui.locker(g.progress, '', [], g.world.player.weapons);
     }, // the campaign progress (salvage, upgrade tiers, records) before a level starts or on the intermission
     setup_postClassic(on) {
       g.view.post.uniforms.uClassic.value = on ? 1 : 0;

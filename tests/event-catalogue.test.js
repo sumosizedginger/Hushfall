@@ -38,6 +38,7 @@ exit_lock exit_locked exit_unlock explode fell ferry_adrift fire flap folk_fear 
 grav_punt grav_punt_prop grav_throw guard_break guard_up headshot heavy_crack hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp
 lamp_dry lamp_lit lamp_out level_complete lift_cut lift_open lift_shiver lift_up lights line_freed load_cycle load_empty load_hit load_land load_none
 load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold melee_hit mender_start mender_stop message mirror_turn net_cut net_land node_severed
+reload_done reload_start reload_step reload_stop
 objective open_hit pane_break pane_shot parry phys_break phys_hit phys_respawn pickup pin player_died plug_dry plug_pull pod_burst pod_clank pod_hurl pod_land
 pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick
 saw_restart saw_rev saw_stall saw_start saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks
@@ -55,7 +56,7 @@ const KNOWN_GAPS = {
   uncaptioned: {},
 };
 
-const audible = (type) => soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', how: 'blow', x: 1, z: 2 }).length > 0;
+const audible = (type) => soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', gun: 'flare', step: 'in', how: 'blow', x: 1, z: 2 }).length > 0;
 const captioned = Object.values(NO_CAPTION).flat();
 
 test('every event the simulation emits is in the catalogue, and the catalogue holds nothing it no longer emits', () => {

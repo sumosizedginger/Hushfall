@@ -69,10 +69,7 @@ test('the Items page: weapons in slot order with their key, ammunition against t
   assert.deepEqual(page.armor, { value: 41, cap: 120 });
   assert.deepEqual(
     page.upgrades.map((u) => [u.track, u.tier, u.max]),
-    [
-      ['ammo', 2, 5],
-      ['armor', 1, 5],
-    ],
+    [['armor', 1, 5]], // (the satchel is sold no more; the guns have their own rows: tests/clips.test.js)
   );
   assert.equal(weaponKey('mortar'), '0');
   assert.equal(weaponKey('chainsaw'), '6');
@@ -219,7 +216,10 @@ test('the Journal screen draws the Objectives, Items and Bestiary pages (escaped
       el = (id) => dom.els.get(id) ?? document.getElementById(id);
     const log = { entries: [], newCount: 0, earlier: 0 };
     const objectives = { current: 'Open the <b>east</b> gate', done: ['Find the "key"'] };
-    const items = itemsPage({ player: { weapons: ['flare', 'carbine'], ammo: { flare: 4, round: 20 }, keys: ['brass'], armor: 10 }, upgrades: { ammo: 1 } });
+    const items = itemsPage({
+      player: { weapons: ['flare', 'carbine'], ammo: { flare: 4, round: 20 }, keys: ['brass'], armor: 10 },
+      upgrades: { ammo: 1, armor: 1 },
+    });
     const bestiary = bestiaryPage(['tollbearer', 'gaunt']);
     ui.show('journal', { log, objectives, items, bestiary, mapName: 'Test', tab: 'objectives' });
     const ob = el('journal-objectives').innerHTML;

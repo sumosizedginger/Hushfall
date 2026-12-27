@@ -157,8 +157,10 @@ test('a selected load is fired INSTEAD of the standard ammunition (the shells st
   );
   assert.equal(activeLoad(p, 'scattergun'), null);
   assert.equal('scattergun' in (p.loadSel ?? {}), false);
+  run(w, 1.7); // (the clip was the slag's: her hands put two ordinary shells in)
+  const had = p.ammo.shell;
   ev = shoot(w, e);
-  assert.equal(p.ammo.shell, shells - 1, 'back on the standard');
+  assert.equal(p.ammo.shell, had - 1, 'back on the standard');
   assert.equal(ev.find((q) => q.type === 'fire').load, undefined);
 });
 

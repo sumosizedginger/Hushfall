@@ -31,7 +31,7 @@ import { SOON, gate, shelf } from './release.js';
 import { FixedLoop } from '../engine/loop.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
-import { newProgress, sanitizeProgress, earn, buy, buyMod, rankAdvice, leanRun } from '../engine/progress.js';
+import { newProgress, sanitizeProgress, earn, buy, buyMod, buyGunUp, rankAdvice, leanRun } from '../engine/progress.js';
 import { UI, escHtml } from './ui.js';
 import { holdForComms } from './commsqueue.js';
 import { AudioEngine } from '../audio/engine.js';
@@ -322,6 +322,7 @@ const ui = new UI({
   keyOf: (a) => keyNamer(naming())(a),
   buyUpgrade: (track) => buyUpgrade(track),
   buyMod: (id) => buyModTier(id),
+  buyGun: (kind, gun) => buyGun(kind, gun),
   obsEnabled: () => observatory.enabled,
   obsSharing: () => observatory.sharing,
   obsShare: async (yes) => {
@@ -451,6 +452,7 @@ const ui = new UI({
     settings[k] = v;
     saveSettings(storage, settings);
     if (k === 'aimToggle') g.input.setToggle('aim', v);
+    if (k === 'autoReload') g.input.manualReload = !v;
     if (k === 'fireToggle') g.input.setToggle('fire', v);
     if (k === 'sprintToggle') applySprintToggle();
     if (k === 'crouchToggle') g.input.setToggle('crouch', v);
@@ -497,6 +499,7 @@ const ui = new UI({
     }
   },
 });
+g.input.manualReload = !settings.autoReload;
 g.input.setToggle('aim', settings.aimToggle);
 applySprintToggle();
 g.input.setToggle('crouch', settings.crouchToggle);
@@ -1257,6 +1260,7 @@ function completeData() {
     progress: g.progress,
     lockerNote: g.lockerNote || '',
     mods: Object.keys(g.world?.player?.mods ?? {}),
+    guns: g.world?.player?.weapons ?? [],
   };
 }
 /**
@@ -1300,6 +1304,17 @@ function buyModTier(id) {
   if (g.mode !== 'complete' || !g.lastEarn) return;
   const r = buyMod(g.progress, id, Object.keys(g.world?.player?.mods ?? {}));
   g.lockerNote = r.ok ? '' : r.reason === 'salvage' ? 'Not enough salvage.' : r.reason === 'bought' ? 'Already bought.' : '';
+  if (r.ok) {
+    g.progress = r.progress;
+    commitProgress();
+  }
+  ui.show('complete', completeData());
+}
+/** a bigger clip or quicker hands for one gun you carry */
+function buyGun(kind, gun) {
+  if (g.mode !== 'complete' || !g.lastEarn) return;
+  const r = buyGunUp(g.progress, kind, gun, g.world?.player?.weapons ?? []);
+  g.lockerNote = r.ok ? '' : r.reason === 'salvage' ? 'Not enough salvage.' : '';
   if (r.ok) {
     g.progress = r.progress;
     commitProgress();

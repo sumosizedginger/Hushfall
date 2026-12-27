@@ -1,9 +1,10 @@
 // Campaign progression: a RANK per map (S/A/B/C from time, kills and secrets), SALVAGE earned from ranks and secrets, and persistent UPGRADES bought
 // with it
-// (a bigger ammunition satchel, better plate). Pure data in, data out: the simulation reads only the upgrade tiers (caps, below); the shell owns the
+// (bigger clips and quicker hands for each gun, better plate). Pure data in, data out: the simulation reads only the upgrade tiers (caps, below); the shell owns the
 // salvage, the records and the buying.
 // Every number here is a tunable first guess: nobody has played it. Change them here, not in the callers.
-import { AMMO_MAX, PLAYER, FOLK, ENEMIES, PICKUPS, MODS, MOD_ORDER } from './defs.js';
+import { AMMO_MAX, PLAYER, FOLK, ENEMIES, PICKUPS, MODS, MOD_ORDER, WEAPONS } from './defs.js';
+import { CLIPS, GUN_UPS, clipSize, sanitizeGunUps } from './clips.js';
 
 export const RANK = {
   weights: { withSecrets: { kills: 0.4, time: 0.35, secrets: 0.25 }, noSecrets: { kills: 0.55, time: 0.45 } },
@@ -24,9 +25,12 @@ export const RANK = {
 };
 export const RANK_ORDER = ['C', 'B', 'A', 'S'];
 
-/** the two upgrade tracks: five tiers each, the cost of each tier in salvage */
+/**
+ * the upgrade tracks: five tiers each, the cost of each tier in salvage. The satchel is no longer sold (`retired`): the Locker sells clips and hands
+ * for each gun instead (clips.js GUN_UPS), and what a player had paid for it is given back once (sanitizeProgress)
+ */
 export const TRACKS = {
-  ammo: { name: 'Ammunition satchel', costs: [3, 5, 8, 12, 18], step: 0.15 }, // each tier: +15% of every ammunition cap
+  ammo: { name: 'Ammunition satchel', costs: [3, 5, 8, 12, 18], step: 0.15, retired: true }, // each tier: +15% of every ammunition cap
   armor: { name: 'Plate carrier', costs: [3, 5, 8, 12, 18], step: 20 }, // each tier: +20 points of armour capacity
 };
 
@@ -50,7 +54,7 @@ export const sanitizeUpgrades = (up) => {
   const o = { ammo: clampTier('ammo', up?.ammo), armor: clampTier('armor', up?.armor) },
     m = sanitizeMods2(up?.mods2);
   if (m) o.mods2 = m;
-  return o;
+  return Object.assign(o, sanitizeGunUps(up));
 };
 
 /** the rank of a finished level. `end` = the world's endStats ({time, kills, secrets, total: {enemies, secrets}}), `par` = seconds or undefined */
@@ -108,6 +112,8 @@ export function sanitizeProgress(p) {
   if (!p || typeof p !== 'object') return out;
   out.salvage = Number.isFinite(p.salvage) ? Math.min(1e9, Math.max(0, Math.floor(p.salvage))) : 0; // a safe integer, never 1e308 (Grok G-05)
   out.upgrades = sanitizeUpgrades(p.upgrades);
+  out.salvage += TRACKS.ammo.costs.slice(0, out.upgrades.ammo).reduce((a, b) => a + b, 0); // the satchel, given back
+  out.upgrades.ammo = 0;
   if (p.records && typeof p.records === 'object')
     for (const [id, r] of Object.entries(p.records))
       if (r && RANK_ORDER.includes(r.rank))
@@ -228,7 +234,7 @@ export function earn(progress, mapId, end, par) {
 /** buy the next tier of a track. -> { ok, progress, cost, reason } (reason: 'maxed' | 'salvage' | 'unknown') */
 export function buy(progress, track) {
   const t = Object.hasOwn(TRACKS, track) ? TRACKS[track] : null;
-  if (!t) return { ok: false, progress, cost: 0, reason: 'unknown' };
+  if (!t || t.retired) return { ok: false, progress, cost: 0, reason: 'unknown' };
   const tier = clampTier(track, progress.upgrades?.[track]);
   if (tier >= t.costs.length) return { ok: false, progress, cost: 0, reason: 'maxed' };
   const cost = t.costs[tier];
@@ -260,6 +266,48 @@ export const modRows = (progress, owned) =>
       two = !!sanitizeUpgrades(progress.upgrades).mods2?.[id];
     return { id, name: M.name, tier: two ? 2 : 1, cost: two ? null : M.tier2.cost, text: two ? M.tier2.line + ' (bought)' : M.tier2.line };
   });
+
+/** buy one gun's next tier (`kind` = 'clip' | 'hands') for a gun the player carries (`owned`). -> { ok, progress, cost, reason } as buyMod */
+export function buyGunUp(progress, kind, gun, owned) {
+  const G = Object.hasOwn(GUN_UPS, kind) ? GUN_UPS[kind] : null;
+  if (!G || !Object.hasOwn(CLIPS, gun) || (kind === 'clip' && !CLIPS[gun].sizes)) return { ok: false, progress, cost: 0, reason: 'unknown' };
+  if (!owned?.includes(gun)) return { ok: false, progress, cost: 0, reason: 'notfound' };
+  const up = sanitizeUpgrades(progress.upgrades),
+    tier = up[kind]?.[gun] ?? 0;
+  if (tier >= G.costs.length) return { ok: false, progress, cost: 0, reason: 'maxed' };
+  const cost = G.costs[tier];
+  if (progress.salvage < cost) return { ok: false, progress, cost, reason: 'salvage' };
+  return {
+    ok: true,
+    cost,
+    progress: { ...progress, salvage: progress.salvage - cost, upgrades: { ...up, [kind]: { ...(up[kind] ?? {}), [gun]: tier + 1 } } },
+  };
+}
+/** the Locker's rows for the guns a player carries: [{ gun, name, ups: [{ kind, tier, max, cost, text }] }] (cost null when there is no more) */
+export const gunRows = (progress, owned) => {
+  const up = sanitizeUpgrades(progress.upgrades);
+  return Object.keys(CLIPS)
+    .filter((gun) => owned?.includes(gun))
+    .map((gun) => ({
+      gun,
+      name: WEAPONS[gun].name,
+      ups: Object.entries(GUN_UPS)
+        .filter(([kind]) => kind !== 'clip' || CLIPS[gun].sizes)
+        .map(([kind, G]) => {
+          const tier = up[kind]?.[gun] ?? 0,
+            more = tier < G.costs.length,
+            now = kind === 'clip' ? clipSize(gun, up) : Math.round((1 - (tier ? G.k[tier - 1] : 1)) * 100),
+            next = !more ? null : kind === 'clip' ? CLIPS[gun].sizes[tier] : Math.round((1 - G.k[tier]) * 100);
+          return {
+            kind,
+            tier,
+            max: G.costs.length,
+            cost: more ? G.costs[tier] : null,
+            text: kind === 'clip' ? `Clip ${now}${more ? ' to ' + next : ''}` : more ? `Reload ${next}% quicker` : `Reload ${now}% quicker`,
+          };
+        }),
+    }));
+};
 
 /** one line for the Locker: what the next tier of a track gives and costs ('maxed' when there is none) */
 export function describeNext(progress, track) {

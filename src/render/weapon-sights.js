@@ -8,10 +8,11 @@
 //   o.gap, o.post        half-width of the notch, width of a post
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
+import { smooth } from './gunkit.js';
 
 export function ironSights(group, mat, cellIron, o) {
   const { rearZ, frontZ, rearBase, frontBase, line, gap = 0.03, post = 0.02, bright = 0xffe08a, peep = false } = o;
-  const M = (g) => new THREE.Mesh(atlas(g, cellIron), mat);
+  const M = (g) => new THREE.Mesh(atlas(smooth(g), cellIron), mat);
   const hP = line - rearBase + 0.012; // the posts stand a little above the line
   if (peep) {
     // a rifle's aperture: a thick ring on a post, the eye looks through the hole
@@ -48,7 +49,7 @@ export function ironSights(group, mat, cellIron, o) {
  * length along the slope; drop = angle in radians.
  */
 export function tang(group, mat, cell, { z, y, width, len = 0.5, drop = 0.45, thick = 0.025 }) {
-  const m = new THREE.Mesh(atlas(new THREE.BoxGeometry(width, thick, len), cell), mat),
+  const m = new THREE.Mesh(atlas(smooth(new THREE.BoxGeometry(width, thick, len)), cell), mat),
     c = Math.cos(drop),
     s = Math.sin(drop),
     oy = -thick / 2,

@@ -52,6 +52,7 @@ export const PAD_DEFAULTS = {
   weapon4: ['Pad13'],
   lamp: ['Pad17'],
   load: [],
+  reload: [], // (none free: the USE button reloads too, until the player gives this one of its own)
   map: ['Pad8'],
   pause: ['Pad9'],
 };
@@ -79,6 +80,7 @@ export const PAD_ACTIONS = [
   'weapon10',
   'lamp',
   'load',
+  'reload',
   'map',
   'pause',
 ];
@@ -155,6 +157,7 @@ export class PadDevice {
   setBindings(b) {
     this.bindings = JSON.parse(JSON.stringify(b));
     this.byCode = new Map();
+    this.useReloads = !this.bindings.reload?.length;
     for (const [action, codes] of Object.entries(this.bindings)) for (const c of codes) this.byCode.set(c, action);
   }
   setSettings(s) {
@@ -210,6 +213,8 @@ export class PadDevice {
         const a = this.byCode.get(c);
         if (a) out.actions.released.push(a);
       }
+    // one button both uses and reloads, as pads have done for thirty years: standing at nothing, X fills the gun
+    if (this.useReloads) for (const list of [out.actions.pressed, out.actions.released]) if (list.includes('use')) list.push('reload');
     this.down = now;
     const [lx, ly] = deadzone(snap.axes[0] ?? 0, snap.axes[1] ?? 0, this.settings.deadzone),
       [rx, ry] = [snap.axes[2] ?? 0, snap.axes[3] ?? 0];

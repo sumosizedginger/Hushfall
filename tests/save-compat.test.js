@@ -93,7 +93,7 @@ test('an RC1 progress record (rank per map, salvage, the Locker) is read as it w
   assert.ok(p && typeof p === 'object');
   assert.equal(p.salvage, 0);
   const rich = sanitizeProgress({ salvage: 40, upgrades: { ammo: 1, armor: 2 }, records: { C1E1M01: { rank: 'B', score: 0.8, time: 300 } } });
-  assert.equal(rich.salvage, 40);
+  assert.equal(rich.salvage, 43, 'the 40, and the 3 that the satchel had cost (it is sold no more)');
   assert.equal(rich.upgrades.armor, 2);
   assert.equal(rich.records.C1E1M01.rank, 'B');
 });

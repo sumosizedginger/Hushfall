@@ -1,6 +1,13 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-26, evening: **EVERY GUN HAS A CLIP AND IS RELOADED BY HAND, AND ALL EIGHT GUNS ARE RECUT (PT-126).** LOCAL ONLY ("No push"). EXACT NEXT TASK: the owner plays levels 1 to 3 on Easy and says whether reloading annoys them; look at the gun changes between kills in their `-play` records (0 to 6 a level before).
+  - ASKED: "Yes, all by hand", "more than one reload animation", "Then build it all, your reputation and ego are on the line!", then "the reload animation itself is like d grade", "There's a gap in a gun?", "Make the guns visuals look better while we're at it."
+  - THE RULES: `src/engine/clips.js`. `p.ammo` stays everything carried, `p.clip` is what is in the gun; one table of step times is read by the simulation, the hands and the sounds. R reloads; the setting "Reload when empty" is on by default. Clips: flare 6, shotgun 2, riveter 60, carbine 45, harpoon 5, arc 40, rockets 1 shot. Ammunition from the dead: unchanged, on purpose, so that the effect of the clips can be seen alone.
+  - THE LOCKER sells a bigger clip and quicker hands for each gun carried; the satchel is sold no more and its salvage is given back.
+  - THE GUNS: `src/render/gunshop.js` (cut slabs, worn edges, bands, screws), polished metal in `glint.js`. No atlas was rebaked. Welding cut the drawn pieces of a gun by about half.
+  - BALANCE, dodging robot, 48 runs, damage Easy / Normal / Hard. Before: 15/22/36, 50/94/104, 32/68/95, 27/46/94, 26/51/87. Now: 13/23/28, 32/61/111, 34/65/86, 46/72/112, 51/80/90. Creature damage went from 0.72 to 0.68 on Normal and 0.8 to 0.74 on Hard. The robot now gives ground while its hands are busy, as a person does, so part of "now" is a better robot. WEAKEST: levels 4 and 5 on Easy cost more than they did, and level 2 on Hard lost 11 of 48 (5 before).
+  - LESSON: a hand that jumps 20 cm in one sixtieth of a second is what "cheap" looks like. Nobody can see it in stills; `tests/reload-look.test.js` measures it. A gap in a gun is the same kind of fault: `tests/gun-joined.test.js` found loose parts on five guns after the owner had found one.
 - 2026-12-26, late afternoon: **THE OWNER'S SECOND PLAY OF LEVELS 1 TO 5: 19 OF 21 SECRETS, FIVE NOTES, ALL FIXED (PT-125).** LOCAL ONLY ("No push"). EXACT NEXT TASK: their verdict on the HUD, the rings on the map and the two they missed (level 2's steel door, level 5's ledge). What they said and what it was: top of `PLAYTEST_NOTES.md`. Held by `tests/finds.test.js`.
   - NEW RULE FOR EVERY LEVEL: a level that is quiet (nobody left, no pod shut) rings what was missed on the map (`src/game/finds.js`).
   - NEW TRIGGER: `fell:cargo:<n>`, a crane's load lies on the ground.

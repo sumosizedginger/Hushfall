@@ -23,6 +23,13 @@
 #hud .stat.hp i{position:absolute;right:17px;top:16%;bottom:16%;width:11px;border:2px solid #08060a;background:linear-gradient(0deg,var(--stampred) var(--hp,100%),#0b1119 0)}
 #hud .stat.hp i::after{content:"";position:absolute;inset:0 -7px 0 auto;width:5px;background:repeating-linear-gradient(0deg,#f0e6cca0 0 2px,transparent 2px 25%)}
 #hud .stat.ammo{align-items:flex-end;text-align:right}
+/* what is in the gun, large; what is still on your belt, small; and the clip itself as a row of rounds you can read without reading */
+#hud .stat.ammo .n{display:flex;align-items:baseline;gap:.35em}#hud .stat.ammo em{font:400 clamp(20px,2.9vh,38px)/1 var(--paint);color:#d9b46e;text-shadow:2px 2px 0 #08060a}
+#hud .stat.ammo em:empty{display:none}
+#hud-clip{display:block;width:100%;height:9px;margin:3px 0 1px;border:2px solid #08060a;background:linear-gradient(270deg,#d9b46e var(--clip,100%),#0b1119 0)}
+#hud-clip.rounds{background:repeating-linear-gradient(270deg,transparent 0 calc(100%/var(--n) - 3px),#08060a 0 calc(100%/var(--n))),linear-gradient(270deg,#d9b46e var(--clip,100%),#0b1119 0)}
+#hud-clip.off{display:none}
+#hud .stat.ammo.empty b{color:#ff9a5a}#hud .stat.ammo.busy b{opacity:.55}
 body.hit #hud .stat.hp{animation:gaugehit .28s ease-out}
 @keyframes gaugehit{0%{transform:translate(5px,3px) rotate(2.4deg)}40%{transform:translate(-4px,1px) rotate(-1.6deg)}100%{transform:none}}
 #hud-keys{display:flex;gap:4px;align-self:flex-end}#hud-keys:empty{display:none}

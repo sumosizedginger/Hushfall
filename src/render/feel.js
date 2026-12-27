@@ -11,9 +11,7 @@ export const GUN_FEEL = {
     light: 1.25,
     fire: 0xffb060,
     muzzle: 0xffc070,
-    casing: 'shell',
-    casingAt: 0.45,
-    pump: true,
+    casing: null, // (its shells fall when it is broken open: LITTER)
   },
   rivet: { recoil: 0.35, recover: 7, flash: 0.045, shake: 0.05, shakeT: 0.14, light: 0.6, fire: 0xffa848, muzzle: 0xffe090, casing: 'pin', spin: true },
   harpoon: {
@@ -192,4 +190,17 @@ export const CASINGS = {
   shell: { size: [0.024, 0.024, 0.07], color: 0xb0342a, life: 4, speed: 2.4 },
   pin: { size: [0.012, 0.012, 0.04], color: 0x8a8a88, life: 2.2, speed: 2.6 },
   case: { size: [0.016, 0.016, 0.05], color: 0xc8a048, life: 3, speed: 2.8 },
+  // what a reload lets go of lies there a while
+  husk: { size: [0.03, 0.03, 0.085], color: 0x3a302c, life: 20, speed: 0.6 },
+  drum: { size: [0.1, 0.1, 0.07], color: 0x6a6e70, life: 20, speed: 0.5 },
+  mag: { size: [0.05, 0.034, 0.12], color: 0x5c6064, life: 20, speed: 0.5 },
+  cell: { size: [0.08, 0.08, 0.085], color: 0x8a6a30, life: 20, speed: 0.5 },
+};
+/** the step of a reload that lets something go -> [what, how many, seconds until it has left the picture] (reload-guns.js draws it until then) */
+export const LITTER = {
+  scattergun: { out: ['shell', (e) => (e.dry ? 2 : 1), 0.3] },
+  flare: { husk: ['husk', () => 1, 0.3] },
+  rivet: { out: ['drum', () => 1, 0.3] },
+  carbine: { out: ['mag', () => 1, 0.24] },
+  arc: { out: ['cell', () => 1, 0.3] },
 };

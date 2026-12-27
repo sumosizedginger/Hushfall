@@ -23,6 +23,7 @@ export const defaultSettings = () => ({
   brightness: 1,
   bindings: JSON.parse(JSON.stringify(DEFAULT_BINDINGS)),
   wheelSlow: true,
+  autoReload: true, // an empty gun is loaded again without being asked (off: it clicks, and R loads it)
   wheelToggle: false, // the weapon wheel: slow/freeze time while open (owner decision D7); toggle-to-open instead of hold
   journalPause: true, // Tab opens the Journal and pauses (off: the old live map over the running game)
   minimap: 'small', // the corner map (minimap.js): off | small | large
@@ -137,6 +138,7 @@ export function sanitizeSettings(raw0) {
   s.wheelSlow = raw.wheelSlow !== false;
   s.journalPause = raw.journalPause !== false;
   s.wheelToggle = raw.wheelToggle === true;
+  s.autoReload = raw.autoReload !== false;
   s.minimap = sanitizeMinimap(raw.minimap);
   s.cinematics = ['once', 'always', 'off'].includes(raw.cinematics) ? raw.cinematics : 'once';
   s.coldOpenSeen = raw.coldOpenSeen === true;
@@ -213,7 +215,7 @@ export const fovAcross = (vertical, aspect) => Math.round((2 * Math.atan(Math.ta
 export const fovLabel = (vertical, aspect) => `${Math.round(vertical)}° tall, ${fovAcross(vertical, aspect)}° across`;
 /** the settings by tab, for the panel and its Defaults buttons (a test holds every control of the panel to a tab) */
 export const SETTINGS_TABS = {
-  controls: { label: 'Controls', keys: ['aimToggle', 'sprintToggle', 'crouchToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
+  controls: { label: 'Controls', keys: ['autoReload', 'aimToggle', 'sprintToggle', 'crouchToggle', 'fireToggle', 'guardToggle', 'wheelSlow', 'wheelToggle'] },
   mouse: { label: 'Mouse and pad', keys: ['sensitivity', 'adsSens', 'mouseInvertY', 'rawMouse', 'gamepad', 'touch'] },
   video: { label: 'Video', keys: ['fov', 'headBob', 'brightness', 'internalWidth', 'autoQuality', 'outline', 'paint', 'gore'] },
   audio: { label: 'Audio', keys: ['masterVolume', 'sfxVolume', 'musicVolume', 'hitMarks'] },

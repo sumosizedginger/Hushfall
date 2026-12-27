@@ -52,27 +52,27 @@ test('salvage: the rank pays, every secret pays more, and replaying a map pays o
 });
 
 test('the Locker: tiers cost what the table says, cannot be bought without salvage, stop at the last tier, and never mutate the input', () => {
-  assert.deepEqual(TRACKS.ammo.costs, [3, 5, 8, 12, 18]);
+  assert.deepEqual(TRACKS.armor.costs, [3, 5, 8, 12, 18]);
   const poor = { ...newProgress(), salvage: 2 },
     snapshot = JSON.stringify(poor);
-  const r0 = buy(poor, 'ammo');
+  const r0 = buy(poor, 'armor');
   assert.equal(r0.ok, false);
   assert.equal(r0.reason, 'salvage');
   assert.equal(r0.cost, 3);
   assert.equal(JSON.stringify(poor), snapshot, 'untouched');
   let p = { ...newProgress(), salvage: 100 };
   for (let tier = 0; tier < 5; tier++) {
-    const r = buy(p, 'ammo');
+    const r = buy(p, 'armor');
     assert.equal(r.ok, true);
-    assert.equal(r.cost, TRACKS.ammo.costs[tier]);
+    assert.equal(r.cost, TRACKS.armor.costs[tier]);
     p = r.progress;
-    assert.equal(p.upgrades.ammo, tier + 1);
+    assert.equal(p.upgrades.armor, tier + 1);
   }
   assert.equal(p.salvage, 100 - 3 - 5 - 8 - 12 - 18);
-  assert.equal(buy(p, 'ammo').reason, 'maxed');
-  assert.equal(buy(p, 'armor').ok, true, 'the other track is independent');
+  assert.equal(buy(p, 'armor').reason, 'maxed');
+  assert.equal(buy({ ...p, salvage: 99 }, 'ammo').ok, false, 'the satchel is sold no more (a clip for each gun is: tests/clips.test.js)');
   assert.equal(buy(p, 'nonsense').reason, 'unknown');
-  assert.equal(describeNext(p, 'ammo').cost, null, 'a maxed track says so');
+  assert.equal(describeNext(p, 'armor').cost, null, 'a maxed track says so');
   assert.match(describeNext(newProgress(), 'armor').text, /armour holds up to 120/);
 });
 
@@ -139,7 +139,7 @@ test('upgrades travel: carry-over to the next level, Retry (level start) and a m
   assert.deepEqual(carryOver(w).upgrades, { ammo: 2, armor: 1 });
   assert.deepEqual(restartWorld(w).upgrades, { ammo: 2, armor: 1 });
   assert.deepEqual(createWorld(loadMap(), { seed: 2, carry: carryOver(w) }).upgrades, { ammo: 2, armor: 1 });
-  const progress = { salvage: 7, upgrades: { ammo: 2, armor: 1 }, records: { C1E1M01: { rank: 'A', score: 0.8, time: 90, kills: 16, secrets: 0, paid: 2 } } };
+  const progress = { salvage: 7, upgrades: { ammo: 0, armor: 1 }, records: { C1E1M01: { rank: 'A', score: 0.8, time: 90, kills: 16, secrets: 0, paid: 2 } } };
   const parsed = parseSave(JSON.stringify(makeSave(w, 'mid-level', { progress })));
   assert.equal(parsed.ok, true);
   assert.deepEqual(parsed.save.progress, progress);

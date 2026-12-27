@@ -34,6 +34,7 @@ import {
   sprayOf,
   woundCount,
   LOAD_LIGHT,
+  LITTER,
 } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { slimeOf } from './podmodels.js';
@@ -61,6 +62,8 @@ import { makeRivetDriver, makePickupRivet } from './models_rivet.js';
 import { makeHarpoonRifle, makePickupHarpoon } from './models_harpoon.js';
 import { makeArcLamp, makePickupArc } from './models_arc.js';
 import { MELEE_MAKERS, makePickupMelee } from './models_melee.js';
+import { handsBusy } from './reload-anim.js';
+import { clipOf } from '../engine/clips.js';
 import { weaponPose, meleePose, swingPhase, swingCamera, SwingClock, HIP_SCALE } from './weapon-pose.js';
 import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
@@ -86,6 +89,7 @@ import { makeShadows } from './shadows.js';
 import { patchSky } from './skyseam.js';
 import { makeFire } from './fire.js';
 import { patchGunGlint } from './glint.js';
+import { weldRig } from './gunshop.js';
 import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
 import { Tells, tellOf } from './tells.js'; // ENEMY ACTIONS: the glint of a windup
@@ -394,6 +398,7 @@ export class GameView {
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
     this.life = WORKS[map.id]?.life && this.smash ? makeLife(scene, WORKS[map.id].life, () => this.rnd(), this.marks.grid) : null; // gulls, smoke
     this.casingQ = [];
+    this.hands = null; // the reload on screen, or the one just dropped (reload-anim.js)
     this.gore = 'full';
     this.popGeo = new THREE.IcosahedronGeometry(POLISH_LIGHT.pop.r, 1);
     this.popMat = new THREE.MeshBasicMaterial({
@@ -467,7 +472,8 @@ export class GameView {
     this.pumpT = 0;
     // weapon stays in the near depth range so world depth survives for the outline pass
     const nearDepth = '#include <project_vertex>\n gl_Position.z = gl_Position.z * 0.05 - gl_Position.w * 0.95;';
-    for (const rig of Object.values(this.rigs))
+    for (const rig of Object.values(this.rigs)) {
+      weldRig(rig);
       rig.group.traverse((o) => {
         if (!o.isMesh) return;
         const m = o.material;
@@ -476,7 +482,8 @@ export class GameView {
           s.vertexShader = s.vertexShader.replace('#include <project_vertex>', nearDepth);
         };
         m.customProgramCacheKey = () => 'weapon-depth';
-      }); // (look polish 1: the weapon has its own screen-resolution target and its own ink in post.js, so it writes a real alpha)
+      });
+    } // (look polish 1: the weapon has its own screen-resolution target and its own ink in post.js, so it writes a real alpha)
     this.enemyViews = new Map();
     this.pickupViews = new Map();
     this.projViews = new Map();
@@ -829,6 +836,9 @@ export class GameView {
         this.fireK = F.light;
         this.muzzleLight.color.setHex(F.muzzle);
         if (F.casing) this.casingQ.push({ kind: F.casing, t: F.casingAt });
+      } else if (e.type === 'reload_step') {
+        const L = LITTER[e.gun]?.[e.step]; // out of the hands, onto the floor
+        for (let i = L ? L[1](e) : 0; i > 0; i--) this.casingQ.push({ kind: L[0], t: L[2] + 0.04 * i, let: 1 });
       } else if (e.type === 'enemy_hit')
         this.addPop(e); // look polish 7: a burst of light where the shot met the body
       else if (e.type === 'snipe_shot')
@@ -2147,7 +2157,10 @@ export class GameView {
         rz = -Math.sin(yaw),
         fx = -Math.sin(yaw),
         fz = -Math.cos(yaw);
-      this.impacts.casing(c.kind, P.x + rx * 0.2 + fx * 0.35, P.y - 0.24, P.z + rz * 0.2 + fz * 0.35, rx, rz, w.player.vx, w.player.vz);
+      if (c.let) {
+        const s = c.kind === 'shell' ? 1 : -1; // (what the left hand drops lands on the left; the shells go over the right arm)
+        this.impacts.casing(c.kind, P.x + rx * 0.16 * s + fx * 0.4, P.y - 0.55, P.z + rz * 0.16 * s + fz * 0.4, rx * s, rz * s, w.player.vx, w.player.vz, -1.6);
+      } else this.impacts.casing(c.kind, P.x + rx * 0.2 + fx * 0.35, P.y - 0.24, P.z + rz * 0.2 + fz * 0.35, rx, rz, w.player.vx, w.player.vz);
     }
     for (let i = this.debris.length - 1; i >= 0; i--) {
       const d = this.debris[i];
@@ -2259,6 +2272,7 @@ export class GameView {
         recoil: this.recoil,
         dead: this.deadT,
         dip,
+        reload: handsBusy(this, shown, p, w.upgrades, alpha, dt),
         bash: ph.on && sk === 'bash' ? ph : null,
         t: this.time,
       }); // hip, the sight line (the eye on rear sight -> front blade, weapon-pose.js), the sprint carry, the quick bash; a charging lamp trembles
@@ -2290,25 +2304,30 @@ export class GameView {
       this.spinKick = Math.max(0, (this.spinKick || 0) - dt * 6);
       rig.spin.rotation[rig.spinAxis || 'z'] += dt * (rig.spinAxis ? 16 * this.spinKick : 6 + 40 * this.spinKick);
     } // the barrel cluster winds up while it fires
-    if (rig.pump) {
+    if (rig.pump && !rig.reloading) {
       const ph = 0.9 - this.pumpT;
       rig.pump.position.z = ph > 0.3 && ph < 0.7 ? Math.sin((Math.PI * (ph - 0.3)) / 0.4) * 0.09 : 0;
-      rig.pumpArm?.(rig.pump.position.z); // the elbow follows the hand; the shoulder stays on Ines (models_guns.js)
-    } // fore-end slides back and forward after a shot
+    } // the harpoon's carriage cycles after a shot
     this.pumpT = Math.max(0, this.pumpT - dt);
     if (chg > 0) this.lastCharge = chg;
     else if (this.flashT <= 0) this.lastCharge = 0;
     // the bulb breathes and flares; held in a charge it swells
     if (rig.core) rig.core.scale.setScalar(1 + 0.12 * Math.sin(this.time * 9) + (this.flashT > 0 ? 0.4 + 0.5 * this.lastCharge : 0) + 0.45 * chg);
     {
-      const lamp = shown === 'arc' && w.status !== 'dead';
-      this.lampLight.intensity = lamp ? (this.flashT > 0 ? 24 + this.rnd() * 10 + 30 * this.lastCharge : 6 + 0.8 * Math.sin(this.time * 7) + 22 * chg) : 0;
+      const lamp = shown === 'arc' && w.status !== 'dead',
+        lit = rig.parts?.power?.now ?? 1; // (a spent cell is a dead lamp: she reloads it in the dark)
+      this.lampLight.intensity = lamp
+        ? lit * (this.flashT > 0 ? 24 + this.rnd() * 10 + 30 * this.lastCharge : 6 + 0.8 * Math.sin(this.time * 7) + 22 * chg)
+        : 0;
       if (lamp) {
         const fy = this.cam.rotation.y;
         this.lampLight.position.set(this.cam.position.x - Math.sin(fy) * 0.7, this.cam.position.y - 0.1, this.cam.position.z - Math.cos(fy) * 0.7);
       }
     } // the lamp lights the dark around you
-    if (rig.bolt) rig.bolt.visible = p.cooldown < 0.45 && p.ads < 0.4; // the harpoon leaves the muzzle; the next one seats as the action closes
+    if (rig.bolt && !(rig.reloading && shown !== 'harpoon')) {
+      const chambered = clipOf(p, shown, w.upgrades) > 0 && !(p.rl?.dry && shown === 'harpoon' && p.rl.seg !== 'close');
+      rig.bolt.visible = chambered && p.cooldown < 0.45 && p.ads < 0.4;
+    } // the harpoon leaves the muzzle; the next one seats as the action closes, and an empty gun shows an empty muzzle
     this.muzzleLight.intensity = this.flashT > 0 ? 6 * this.comfort.muzzle : 0;
     if (w.map.vacuum.length) {
       this.frost = (this.frost ?? 0) + ((inVacuum(w, p.x, p.z) ? 1 : 0) - (this.frost ?? 0)) * Math.min(1, dt * 3);

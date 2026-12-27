@@ -32,6 +32,7 @@ export const ACTION_LABELS = {
   weaponLast: 'Last weapon (hold: weapon wheel)',
   melee: 'Quick melee',
   lamp: 'Hand lantern (dark places)',
+  reload: 'Reload',
   load: 'Next load for this gun (slag, rime, penetrator)',
   weaponNext: 'Next weapon',
   weaponPrev: 'Previous weapon',

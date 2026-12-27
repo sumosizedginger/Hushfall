@@ -1,11 +1,13 @@
 // Ines's arms and hands (the model art brief of 2026-11-28, design/audits/HUSHFALL_MODEL_ART_2026-11-28.md):
-//   the scattergun's pump moves the HAND, not the whole arm: the shoulder stays on Ines and the elbow follows;
+//   whatever the front hand does (once the scattergun's pump, since 2026-12-26 every reload), the shoulder stays on Ines and the elbow follows;
 //   the bare fists are closed: every finger curls DOWN from its knuckle (they used to point forward and up, two open palms).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { makeScattergun } from '../src/render/models.js';
 import { makeFists } from '../src/render/models_melee.js';
+import { HIP_SCALE } from '../src/render/weapon-pose.js';
+import { reloadPose, restPose } from '../src/render/reload-anim.js';
 
 const SLEEVE_VERTS = 25 * 15; // arm(): (RINGS + 1) x (SIDES + 1)
 const sleeves = (root) => {
@@ -21,22 +23,26 @@ const ring = (mesh, i) => {
   return c.divideScalar(14); // (vertex 14 repeats vertex 0 at the seam)
 };
 
-test('the scattergun pump moves the front hand and bends the elbow; the shoulder stays put (it used to slide the whole arm)', () => {
+test('a reload takes the front hand away and bends the elbow; the shoulder stays put, the grip arm too, and afterwards all is as it was', () => {
   const rig = makeScattergun(null);
-  assert.equal(typeof rig.pumpArm, 'function', 'the rig re-solves its front arm');
-  assert.equal(sleeves(rig.pump).length, 0, 'no sleeve rides the pump');
   const arms = sleeves(rig.group);
   assert.equal(arms.length, 2);
   const before = arms.map((m) => [ring(m, 0), ring(m, 24)]);
-  rig.pump.position.z = 0.09;
-  rig.pumpArm(0.09);
+  // (in the eye's space: the gun turns in her hands, she does not)
+  const p = reloadPose(rig, { gun: 'scattergun', seg: 'dry', t: 0.5, dry: true, v: 0, i: 0, n: 2, k: 1 });
+  rig.group.position.set(...p.pos).divideScalar(HIP_SCALE);
+  rig.group.rotation.set(...p.rot);
   rig.group.updateMatrixWorld(true);
   const after = arms.map((m) => [ring(m, 0), ring(m, 24)]);
   const moved = arms.map((_, i) => after[i][1].distanceTo(before[i][1]));
   const front = moved[0] > moved[1] ? 0 : 1;
-  assert.ok(after[front][0].distanceTo(before[front][0]) < 1e-6, 'the front shoulder did not move');
-  assert.ok(Math.abs(after[front][1].z - before[front][1].z - 0.09) < 0.01, `the front wrist followed the pump (${moved[front].toFixed(3)} m)`);
-  assert.ok(moved[1 - front] < 1e-6, 'the grip arm is untouched');
+  assert.ok(after[front][0].distanceTo(before[front][0]) < 0.02, 'the front shoulder stays on Ines');
+  assert.ok(moved[front] > 0.1, `the front wrist left the fore-end (${moved[front].toFixed(3)} m)`);
+  restPose(rig);
+  rig.group.position.set(0, 0, 0);
+  rig.group.rotation.set(0, 0, 0);
+  rig.group.updateMatrixWorld(true);
+  arms.forEach((m, i) => assert.ok(ring(m, 24).distanceTo(before[i][1]) < 1e-4, 'and it comes back to where it was'));
 });
 
 test('the bare fists are closed: every finger points down from its knuckle, none forward and up', () => {

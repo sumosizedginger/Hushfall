@@ -28,7 +28,7 @@ function picture(root) {
       [
         o.type,
         o.matrixWorld.elements.map((v) => +v.toFixed(3)).join(), // (a number again: -0.000 and 0.000 are one place)
-        p?.count ?? o.intensity?.toFixed(3),
+        p?.count ?? (o.intensity && +o.intensity.toPrecision(4)), // (one part in a thousand: 79.6445 and 79.6446 are one lamp)
         sum.toFixed(2),
         m?.color?.getHexString() ?? '',
         m?.opacity ?? '',

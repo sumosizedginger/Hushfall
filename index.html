@@ -296,7 +296,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
   <div class="grow"></div><div id="hud-weapons"></div>
   <div class="stat logn hidden" id="hud-log"><b id="hud-log-n">0</b><small>new in the log (Tab)</small></div>
   <div class="stat load hidden" id="hud-load"><b id="hud-load-n">0</b><small id="hud-load-label">Load</small></div>
-  <div class="stat big ammo"><b id="hud-ammo">8</b><small id="hud-ammo-label">Flares</small></div>
+  <div class="stat big ammo" id="hud-ammo-box"><span class="n"><b id="hud-ammo">6</b><em id="hud-rest"></em></span><i id="hud-clip"></i><small id="hud-ammo-label">Flares</small></div>
   <div class="side"><span id="hud-ride"></span><span><em>Kills</em> <span id="hud-kills"></span></span><span><em>Secrets</em> <span id="hud-secrets"></span></span></div>
 </div>
 
@@ -362,6 +362,7 @@ body.touch-ui #wheel{width:min(78vh,70vw);height:min(78vh,70vw)}
     <div class="set-tabs"><button class="set-tab-btn on" data-tab="controls">Controls</button><button class="set-tab-btn" data-tab="mouse">Mouse and pad</button><button class="set-tab-btn" data-tab="video">Video</button><button class="set-tab-btn" data-tab="audio">Audio</button><button class="set-tab-btn" data-tab="access">Accessibility</button><button class="set-tab-btn" data-tab="gameplay">Gameplay</button></div>
     <div class="set-tab on" data-tab="controls">
       <label>Aim: toggle instead of hold <input id="set-aimtoggle" type="checkbox"></label>
+      <label>Reload when empty: the hands go for the next clip by themselves (off: an empty gun clicks until you press Reload) <input id="set-autoreload" type="checkbox"></label>
       <label>Fire: press to hold the trigger down, press again to let go <input id="set-firetoggle" type="checkbox"></label>
       <label>Guard: toggle instead of hold <input id="set-guardtoggle" type="checkbox"></label>
       <label>Sprint: toggle instead of hold <input id="set-sprinttoggle" type="checkbox"></label>

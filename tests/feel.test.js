@@ -95,7 +95,7 @@ test("J4: the sim names what a shot hit, and the view throws that family's chips
   view.dispose();
 });
 
-test('J5: a shot throws its case, the case lands and rests, and a gun with no case throws none', () => {
+test('J5: a shot throws its case, the case lands and rests, a gun with no case throws none, and a shell falls when the scattergun is broken open', () => {
   const { w, view } = viewOf();
   view.handleEvents([{ type: 'fire', weapon: 'carbine' }]);
   view.render(w, 0, 1 / 60);
@@ -108,9 +108,11 @@ test('J5: a shot throws its case, the case lands and rests, and a gun with no ca
   assert.equal(view.impacts.cases.items.length, 1, 'a flare has no case');
   view.handleEvents([{ type: 'fire', weapon: 'scattergun' }]);
   view.render(w, 0, 1 / 60);
-  assert.equal(view.impacts.cases.items.length, 1, 'a shell leaves with the pump, not with the shot');
   for (let i = 0; i < 40; i++) view.render(w, 0, 1 / 60);
-  assert.equal(view.impacts.cases.items.length, 2, 'there it goes');
+  assert.equal(view.impacts.cases.items.length, 1, 'the shot leaves both shells in the barrels');
+  view.handleEvents([{ type: 'reload_step', gun: 'scattergun', step: 'out', dry: true, v: 0, i: 0 }]);
+  for (let i = 0; i < 40; i++) view.render(w, 0, 1 / 60);
+  assert.equal(view.impacts.cases.items.filter((q) => q !== c).length, 2, 'two empties on the floor');
   view.dispose();
 });
 
@@ -309,7 +311,13 @@ test('the spray: ropes, drops and gouts out of the far side; it marks the floor 
       beats.push(view.impacts.wet.items.length > before);
     }
     const all = view.decals.items.filter((q) => q?.ring === 'splat'),
-      out = { first, jets, marks: marks() - none, wall: all.filter((q) => q.n[2] === 1 && q.pos[1] > 0.3).length, floor: all.filter((q) => q.n[1] === 1).length };
+      out = {
+        first,
+        jets,
+        marks: marks() - none,
+        wall: all.filter((q) => q.n[2] === 1 && q.pos[1] > 0.3).length,
+        floor: all.filter((q) => q.n[1] === 1).length,
+      };
     let starts = 0;
     beats.forEach((b, i) => (starts += b && !beats[i - 1] && !beats[i - 2] && !beats[i - 3] ? 1 : 0));
     view.dispose();

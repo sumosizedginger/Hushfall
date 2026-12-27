@@ -30,7 +30,7 @@ export function modDef(def, gun, p, ctx) {
     const M = MODS[id],
       t2 = ctx.tier(id) === 2 ? M.tier2 : null;
     if (id === 'doublebarrel') {
-      if ((ctx.ammo ?? 0) >= M.cost) d = { ...d, pellets: d.pellets * M.pellets, cost: M.cost, cooldown: t2?.cooldown ?? M.cooldown, mod: id };
+      if ((ctx.ammo ?? 0) >= M.cost) d = { ...d, pellets: d.pellets * M.pellets, cost: M.cost, mod: id };
     } else if (id === 'spinup') {
       const k = Math.min(1, Math.max(0, (ctx.spin ?? 0) / M.time)),
         sp = d.spread;

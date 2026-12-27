@@ -606,7 +606,7 @@ export function movePlayer(w, cmd, diff, dt) {
   // stance: aim wins over sprint; sprint needs forward input; a dead-on-arrival sprint (no forward) is not a sprint
   const melee = isMelee(p.weapon),
     tool = WEAPONS[p.weapon]?.kind === 'tool',
-    aimHeld = !!cmd.aim && !melee && !tool && p.swingT < 0,
+    aimHeld = !!cmd.aim && !melee && !tool && p.swingT < 0 && !p.rl, // (both hands are busy in a reload)
     wasSprinting = p.sprinting; // with a melee weapon in hand the Aim key is the GUARD (below), not the sights; a swing drops the sights
   p.brokenT = Math.max(0, p.brokenT - dt);
   p.riposteT = Math.max(0, p.riposteT - dt);

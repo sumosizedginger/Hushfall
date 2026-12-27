@@ -309,7 +309,7 @@ export class ImpactFx {
   }
 
   /** a spent case thrown out to the right of the view; (rx, rz) is the view's right, (vx, vz) the shooter's own speed */
-  casing(kind, x, y, z, rx, rz, vx, vz) {
+  casing(kind, x, y, z, rx, rz, vx, vz, up = 1.5) {
     const C0 = CASINGS[kind];
     if (!C0) return;
     const r = this.rnd;
@@ -318,7 +318,7 @@ export class ImpactFx {
       y,
       z,
       vx: vx * 0.7 + rx * C0.speed * (0.8 + 0.4 * r()) + (r() - 0.5) * 0.5,
-      vy: 1.5 + r() * 1.1,
+      vy: up + r() * (up > 0 ? 1.1 : 0),
       vz: vz * 0.7 + rz * C0.speed * (0.8 + 0.4 * r()) + (r() - 0.5) * 0.5,
       g: 11,
       life: C0.life,

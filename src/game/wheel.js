@@ -169,6 +169,8 @@ export function wheelSvg(model) {
   );
   return `<svg viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="weapon wheel">${out.join('')}</svg>`;
 }
+/** "4 / 26": in the gun, and on the belt (a gun nobody has fired is full and says only what there is) */
+const ammoText = (p, id, all) => (p.clip?.[id] == null ? String(all) : `${Math.min(all, p.clip[id])} / ${Math.max(0, all - p.clip[id])}`);
 /** the model the shell hands to wheelSvg, from the sim's player (read-only) */
 export function wheelModel(player, selected, WEAPONS, MELEE_ORDER) {
   const owned = (id) => id === 'melee' || player.weapons.includes(id);
@@ -178,7 +180,7 @@ export function wheelModel(player, selected, WEAPONS, MELEE_ORDER) {
       return { id: s.id, owned: true, ammoText: '', label: WEAPONS[cur].name };
     }
     const w = WEAPONS[s.id];
-    return { id: s.id, owned: owned(s.id), ammoText: owned(s.id) && w.ammo ? String(player.ammo[w.ammo] ?? 0) : '', label: w.name };
+    return { id: s.id, owned: owned(s.id), ammoText: owned(s.id) && w.ammo ? ammoText(player, s.id, player.ammo[w.ammo] ?? 0) : '', label: w.name };
   });
   const cur = WEAPONS[player.weapon]?.kind === 'melee' ? 'melee' : player.weapon;
   return { selected, current: cur, items };

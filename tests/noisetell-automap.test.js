@@ -165,7 +165,7 @@ function standInDom() {
         innerHTML: '',
         value: '',
         checked: false,
-        style: {},
+        style: { setProperty() {} },
         dataset: {},
         classes,
         onclick: null,

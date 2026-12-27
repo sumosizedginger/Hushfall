@@ -4,7 +4,8 @@
 //   byte A  bit0 fire, bit1 aim, bit2 sprint, bit3 use, bit4 melee, bit5 lamp, bit6 load, bit7 weaponLast
 //   byte B  bit0 pause, bit1 map, bit2 has yaw, bit3 has pitch, bit4 has weapon, bit5 has weaponStep, bit6 move is analog (two float64),
 //           bit7 byte C follows
-//   byte C  (only when bit7 of B; the movement kit, 1.0.1) bit0 jump, bit1 crouch, bit2 crouchEdge. A recording from before 1.0.1 never sets
+//   byte C  (only when bit7 of B; the movement kit, 1.0.1) bit0 jump, bit1 crouch, bit2 crouchEdge, bit3 reload, bit4 manual
+//           ("Reload when empty" is off; both 2026-12-26). A recording from before 1.0.1 never sets
 //           bit7, so it decodes exactly as it always did.
 //   move    two int8 (-1, 0, 1) unless bit6 of B, then two float64
 //   yaw, pitch   float64 each when present (a tick with no look change costs nothing)
@@ -13,14 +14,15 @@
 // Pure: no DOM, no node imports. Compression is separate (compress / decompress below, the platform's CompressionStream).
 
 const BOOL_A = ['fire', 'aim', 'sprint', 'use', 'melee', 'lamp', 'load', 'weaponLast'];
-const BOOL_C = ['jump', 'crouch', 'crouchEdge'];
+const BOOL_C = ['jump', 'crouch', 'crouchEdge', 'reload', 'manual'];
 const KNOWN = new Set(['move', 'yaw', 'pitch', 'weapon', 'weaponStep', 'pause', 'map', ...BOOL_A, ...BOOL_C]);
 const extOf = (c) => BOOL_C.reduce((m, k, i) => (c[k] ? m | (1 << i) : m), 0);
 
 /** @param {any[]} cmds @returns {Uint8Array} */
 export function encodeCommands(cmds) {
   let size = 0;
-  for (const c of cmds) size += 2 + (extOf(c) ? 1 : 0) + (isAxis(c.move) ? 2 : 16) + (c.yaw ? 8 : 0) + (c.pitch ? 8 : 0) + (c.weapon != null ? 1 : 0) + (c.weaponStep ? 1 : 0);
+  for (const c of cmds)
+    size += 2 + (extOf(c) ? 1 : 0) + (isAxis(c.move) ? 2 : 16) + (c.yaw ? 8 : 0) + (c.pitch ? 8 : 0) + (c.weapon != null ? 1 : 0) + (c.weaponStep ? 1 : 0);
   const out = new Uint8Array(size),
     dv = new DataView(out.buffer);
   let p = 0;
@@ -32,7 +34,15 @@ export function encodeCommands(cmds) {
     });
     const axis = isAxis(c.move);
     const ext = extOf(c);
-    let b = (ext ? 128 : 0) | (c.pause ? 1 : 0) | (c.map ? 2 : 0) | (c.yaw ? 4 : 0) | (c.pitch ? 8 : 0) | (c.weapon != null ? 16 : 0) | (c.weaponStep ? 32 : 0) | (axis ? 0 : 64);
+    let b =
+      (ext ? 128 : 0) |
+      (c.pause ? 1 : 0) |
+      (c.map ? 2 : 0) |
+      (c.yaw ? 4 : 0) |
+      (c.pitch ? 8 : 0) |
+      (c.weapon != null ? 16 : 0) |
+      (c.weaponStep ? 32 : 0) |
+      (axis ? 0 : 64);
     out[p++] = a;
     out[p++] = b;
     if (ext) out[p++] = ext;

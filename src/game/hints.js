@@ -4,6 +4,7 @@ import { prettyCode } from './bindings.js';
 import { padGlyph } from './gamepad.js';
 import { touchName } from './touch.js';
 import { ENEMIES, WEAPONS, MELEE_ORDER } from '../engine/defs.js';
+import { CLIPS, clipOf, clipSize } from '../engine/clips.js';
 import { watched } from '../engine/gaze.js';
 import { glassBetween } from '../engine/glass.js';
 import { isShut, litK, podsOf } from '../engine/podbell.js';
@@ -118,6 +119,16 @@ export const HINTS = [
     text: (k) => `Hold ${k('fire')} to rev and cut. Cut too long and it stalls.`,
   },
   {
+    id: 'reload',
+    known: ({ world }) => !!world.player.rl,
+    when: ({ world }) => {
+      const p = world.player,
+        n = CLIPS[p.weapon] ? clipOf(p, p.weapon, world.upgrades) : 9;
+      return n > 0 && n < clipSize(p.weapon, world.upgrades) * 0.4 && p.ammo[WEAPONS[p.weapon].ammo] > n && hostiles(world, 12).length === 0;
+    },
+    text: (k) => `${k('reload')} reloads before the gun runs dry. A gun with rounds left in it is quicker to reload than an empty one.`,
+  },
+  {
     id: 'load',
     when: ({ world }) => !!world.player.loads && Object.keys(world.player.loads).length > 0,
     text: (k) => `You found a load for your gun. ${k('load')} turns the gun to it.`,
@@ -179,7 +190,15 @@ export function nextHint({ world, events = [], firing = false, down = new Set(),
 
 /** the name of an action's key or button as the player has it */
 export const keyNamer = ({ bindings = {}, padBindings = {}, family = 'xbox', pad = false, touch = false } = {}) =>
-  Object.assign((a) => (touch ? touchName(a) : pad ? padGlyph(padBindings[a]?.[0], family) : prettyCode(bindings[a]?.[0])) || a, { touch, pad });
+  Object.assign(
+    (a) =>
+      (touch
+        ? touchName(a)
+        : pad
+          ? padGlyph((padBindings[a]?.length ? padBindings[a] : a === 'reload' ? padBindings.use : [])?.[0], family)
+          : prettyCode(bindings[a]?.[0])) || a,
+    { touch, pad },
+  );
 
 /** a text that says {key:action}, with the player's own keys in it */
 export const withKeys = (text, keyOf) => String(text ?? '').replace(/\{key:([a-zA-Z0-9]+)\}/g, (_, a) => keyOf(a));

@@ -351,7 +351,10 @@ try {
   await page.click(useSlot);
   await page.keyboard.press('Escape');
   await sleep(150);
-  check('Escape cancels capture without leaving the page', (await text('bind-note')) === 'Cancelled.' && (await visible('screen-settings')) && (await T('t.state().mode')) === 'paused');
+  check(
+    'Escape cancels capture without leaving the page',
+    (await text('bind-note')) === 'Cancelled.' && (await visible('screen-settings')) && (await T('t.state().mode')) === 'paused',
+  );
   await page.click(useSlot);
   await page.keyboard.press('KeyG');
   await sleep(150);
@@ -424,8 +427,8 @@ try {
       rows = await page.$$eval('#locker button.buy', (b) => b.length).catch(() => -1),
       st = await T('t.state()');
     check(
-      'intermission shows a rank (S/A/B/C) and the Locker with one row per upgrade track',
-      /^[SABC]$/.test(rank) && rows === 2,
+      'intermission shows a rank (S/A/B/C) and the Locker with the plate carrier and the guns carried',
+      /^[SABC]$/.test(rank) && rows >= 2,
       `rank=${rank} buy buttons=${rows}`,
     );
     check(
@@ -434,11 +437,11 @@ try {
       JSON.stringify(st.progress),
     );
     await T('t.setup_progress({ salvage: 50 })');
-    await page.$eval('#locker button[data-track="ammo"]', (b) => b.click());
+    await page.$eval('#locker button[data-track="armor"]', (b) => b.click());
     const bought = await T('t.state()');
     check(
       'buying in the Locker spends salvage and raises the tier',
-      bought.progress.upgrades.ammo === 1 && bought.progress.salvage === 47 && /tier 1\/5/.test(await text('locker')),
+      bought.progress.upgrades.armor === 1 && bought.progress.salvage === 47 && /tier 1\/5/.test(await text('locker')),
       JSON.stringify(bought.progress.upgrades) + ' salvage ' + bought.progress.salvage,
     );
     for (let i = 0; i < 12; i++) {

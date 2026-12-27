@@ -29,6 +29,7 @@ export const ACTIONS = [
   'melee',
   'lamp',
   'load',
+  'reload',
   'weaponNext',
   'weaponPrev',
   'map',
@@ -69,6 +70,7 @@ export const DEFAULT_BINDINGS = {
   melee: ['KeyV'],
   lamp: ['KeyL'],
   load: ['KeyT'],
+  reload: ['KeyR'],
   weaponNext: ['WheelDown'],
   weaponPrev: ['WheelUp'],
   map: ['Tab'],
@@ -94,6 +96,7 @@ export class InputState {
     this.yaw = 0;
     this.pitch = 0;
     this.analog = [0, 0];
+    this.manualReload = false; // the setting "Reload when empty" turned off: an empty gun waits for R
   }
   setBindings(b) {
     this.bindings = JSON.parse(JSON.stringify(b));
@@ -208,6 +211,8 @@ export class InputState {
       melee: this.edge.has('melee'),
       lamp: this.edge.has('lamp'),
       load: this.edge.has('load'),
+      ...(this.edge.has('reload') ? { reload: true } : {}),
+      ...(this.manualReload ? { manual: true } : {}), // (the setting "Reload when empty", off)
       weaponLast: this.edge.has('weaponLast'),
       weapon: this.edge.has('weapon1')
         ? 0

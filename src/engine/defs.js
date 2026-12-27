@@ -9,10 +9,21 @@ export const DEFAULT_CEILING = 3.6;
  * (tools/dev/difficulty-ratio.mjs). The numbers below MULTIPLY each other, so each one moves only a little: small steps in four of them make the 1.5.
  */
 export const DIFFICULTY = {
+  // reload: how long the hands take, times this (clips.js)
   // drop: what a difficulty does to the ammunition the dead leave. chance x the chance per kill, pity = dry kills before a box is certain, magnet x how far a box slides to you
-  easy: { name: 'Easy', enemyHp: 0.75, enemyDamage: 0.6, press: 0.8, ammoPickup: 1.5, reaction: 1.3, rank: 0, drop: { chance: 1.3, pity: 3, magnet: 1.4 } },
-  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.72, press: 0.95, ammoPickup: 1, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
-  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.8, press: 1, ammoPickup: 0.7, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
+  easy: {
+    name: 'Easy',
+    enemyHp: 0.75,
+    enemyDamage: 0.6,
+    press: 0.8,
+    ammoPickup: 1.5,
+    reload: 0.85,
+    reaction: 1.3,
+    rank: 0,
+    drop: { chance: 1.3, pity: 3, magnet: 1.4 },
+  },
+  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.68, press: 0.95, ammoPickup: 1, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
+  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.74, press: 1, ammoPickup: 0.7, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
 };
 /** does this entity stand on this difficulty? An entity may say skill: 'normal' (not on Easy) or 'hard' (only on Hard) */
 export const inSkill = (e, difficulty) => !e.skill || DIFFICULTY[e.skill].rank <= DIFFICULTY[difficulty].rank;
@@ -147,11 +158,10 @@ export const MODS = {
     name: 'Double barrel',
     gun: 'scattergun',
     mark: 'DB',
-    line: 'Both barrels at once: twice the pellets for two shells, and a longer cycle.',
+    line: 'Both barrels at once: twice the pellets for two shells, and a quicker reload.',
     pellets: 2,
-    cost: 2,
-    cooldown: 1.3,
-    tier2: { cost: 8, line: 'A shorter cycle.', cooldown: 1.05 },
+    cost: 2, // (how much quicker the hands are: clips.js handSpeed)
+    tier2: { cost: 8, line: 'A quicker reload still.' },
   },
   spinup: {
     name: 'Spin-up',
@@ -1195,7 +1205,7 @@ export const WEAPONS = {
     name: 'Tidewarden scattergun',
     kind: 'hitscan',
     ammo: 'shell',
-    cooldown: 0.95,
+    cooldown: 0.35, // two quick shots, then both hands (clips.js): over time what one shell every 0.95 s was
     switchTime: 0.35,
     pellets: 9,
     damage: 9,
@@ -1325,7 +1335,7 @@ export const WEAPONS = {
     name: 'Rocket line-thrower',
     kind: 'projectile',
     ammo: 'rocket',
-    cooldown: 1.5,
+    cooldown: 0.35, // (the reload is the wait: clips.js)
     speed: 21,
     gravity: 0.6,
     splash: 4.4,
@@ -1352,7 +1362,7 @@ export const WEAPONS = {
     kind: 'projectile',
     ammo: 'rocket',
     cost: 2,
-    cooldown: 2.2,
+    cooldown: 0.35, // (the reload is the wait: clips.js)
     speed: 22,
     gravity: 12,
     splash: 5.2,

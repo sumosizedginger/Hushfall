@@ -12,10 +12,13 @@
 // MELEE (PT-013): weapons fists boathook marlinspike mallet axe; --swing=<jab|heavy|bash|id> --u=<0..1> (how far through the swing) or --t=<seconds
 // since the swing began (the sim lands the blow at t = windup)>, --guard=1, --charge=1 (fists drawn back), --alt=1 (the other fist leads);
 //   with no --u the rig stands in its ready pose. --bash=<0..1> draws a gun mid-bash instead of mid-aim.
+// A RELOAD: --rl=dry|quick (or, for a gun fed one at a time, dryOpen|open|one|close) --t=SECONDS [--n=rounds] [--i=how many are in] [--v=0..3]; --film=12
+//   draws that many frames of it side by side (--cols=4)
 // PT-022: weapons carbine linethrower fork chainsaw; the fork takes --beam=0..1 --hold=1 --punt=0..1 --time=SECONDS, the chainsaw --spin=0..1 --eng=1
 // --stall=SECONDS --time=SECONDS
 import * as THREE from 'three';
 import fs from 'node:fs';
+import path from 'node:path';
 import { PNG } from 'pngjs';
 import { makeFlareCannon, makeScattergun } from '../../src/render/models.js';
 import { makeRivetDriver } from '../../src/render/models_rivet.js';
@@ -28,6 +31,8 @@ import { makeFork } from '../../src/render/models_fork.js';
 import { weaponPose, HIP, swingTimes, swingPhase, meleePose } from '../../src/render/weapon-pose.js';
 import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 import { MELEE_MAKERS } from '../../src/render/models_melee.js';
+import { reloadPose } from '../../src/render/reload-anim.js';
+import { CLIPS } from '../../src/engine/clips.js';
 
 const args = process.argv.slice(2),
   outFile = args[0],
@@ -75,16 +80,13 @@ const KEY = new THREE.Vector3(-1, 1.5, 1).normalize(),
   GND = new THREE.Color(0x3a2a30),
   KEYC = new THREE.Color(0xffe0b0);
 
-function render(name) {
+function render(name, at = Number(flags.t ?? 0)) {
   const rig = MAKERS[name](null),
-    a = ADS,
+    a = flags.rl ? 0 : ADS,
     sp = SPR;
   if (flags.gs) rig.adsScale = Number(flags.gs);
   if (flags.dist) rig.adsDist = Number(flags.dist);
-  if (flags.pump != null && rig.pump) {
-    rig.pump.position.z = Number(flags.pump);
-    rig.pumpArm?.(rig.pump.position.z);
-  } // --pump=0..0.09: the fore-end racked back (the view's travel), the elbow re-solved as view.js does
+  if (flags.pump != null && rig.pump) rig.pump.position.z = Number(flags.pump); // --pump=0..0.09: the carriage racked back
   let pose;
   if (rig.melee) {
     const kind = flags.swing ?? (name === 'fists' ? 'jab' : name),
@@ -105,7 +107,17 @@ function render(name) {
     rig.sleeveMat.opacity = Math.max(0, 1 - a / 0.6) ** 2;
     const bt = flags.bash != null ? swingPhase('bash', Number(flags.bash) * (swingTimes('bash').windup + swingTimes('bash').recover)) : null;
     rig.tick?.({ t: Number(flags.time ?? 0), beam: Number(flags.beam ?? 0), hold: Number(flags.hold ?? 0), punt: Number(flags.punt ?? 0) });
-    pose = weaponPose(rig, { ads: bt ? 0 : a, sprint: sp, sway: 0, recoil: 0, dead: 0, dip: 0, legacy: !!flags.legacy, bash: bt && bt.on ? bt : null });
+    pose = weaponPose(rig, {
+      ads: bt ? 0 : a,
+      sprint: sp,
+      sway: 0,
+      recoil: 0,
+      dead: 0,
+      dip: 0,
+      legacy: !!flags.legacy,
+      reload: rlOf(rig, name, at),
+      bash: bt && bt.on ? bt : null,
+    });
   }
   rig.group.scale.setScalar(pose.scale * Number(flags.zoom ?? 1));
   rig.group.position.set(pose.pos[0] + Number(flags.dx ?? 0), pose.pos[1] + Number(flags.dy ?? 0), pose.pos[2] + Number(flags.dz ?? 0));
@@ -149,11 +161,12 @@ function render(name) {
     if (!m.isMesh) return;
     for (let o = m; o; o = o.parent) if (o.visible === false) return; // an invisible ancestor (the muzzle flash group) hides its meshes
     const mats = m.material;
-    if (mats.transparent && mats.opacity < 0.05) return;
+    if (mats.transparent && (mats.opacity < 0.05 || mats.userData.smoke)) return;
     const g = m.geometry,
       pos = g.attributes.position,
       uv = g.attributes.uv,
       nrm = g.attributes.normal,
+      rub = mats.vertexColors && g.attributes.color, // the wear painted in the corners (gunshop.js)
       idx = g.index,
       mw = m.matrixWorld,
       nm = new THREE.Matrix3().getNormalMatrix(mw);
@@ -161,7 +174,7 @@ function render(name) {
     for (let i = 0; i < pos.count; i++) {
       const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mw);
       const n = new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
-      verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0 });
+      verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0, k: rub ? rub.getX(i) : 1 });
     }
     const count = idx ? idx.count : pos.count;
     for (let i = 0; i < count; i += 3) {
@@ -169,22 +182,30 @@ function render(name) {
       tris.push({ t, mat: mats });
     }
   });
-  const shade = (mat, n, u, v) => {
+  const shade = (mat, n, u, v, k0 = 1) => {
     if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b];
     // the rigs are built with a null map here: sample the atlas by hand
-    const tex = mat.map || mat.userData?.map ? [1, 1, 1] : srgbToLin(sampleAtlas(u, v, mat.userData?.atlas === 'guns' ? gunsPng : atlasPng));
+    const tex =
+      mat.map || mat.userData?.map
+        ? [1, 1, 1]
+        : !mat.userData?.atlas && mat.color.getHex() !== 0xffffff && mat.color.r > 2.5 * mat.color.g
+          ? [mat.color.r, mat.color.g, mat.color.b]
+          : srgbToLin(sampleAtlas(u, v, mat.userData?.atlas === 'guns' ? gunsPng : atlasPng));
     const up = 0.5 + 0.5 * n.y,
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.5),
       k = Math.max(0, n.dot(KEY)) * 1.6;
     const em = mat.emissive ? [mat.emissive.r, mat.emissive.g, mat.emissive.b] : [0, 0, 0];
-    const lit = [0, 1, 2].map((c) => Math.min(1, tex[c] * (hemi[c] * 0.5 + [KEYC.r, KEYC.g, KEYC.b][c] * k * 0.45) + em[c]));
-    return process.argv.includes('--glint=0') ? lit : glintAt(lit, tex, [n.x, n.y, n.z], [0, 0, 1], { k: GLINT.gun, steel: true }).map((x) => Math.min(1, x));
+    const own = mat.map || mat.userData?.map || (!mat.userData?.atlas && mat.color.r > 2.5 * mat.color.g) ? [1, 1, 1] : [mat.color.r, mat.color.g, mat.color.b]; // (the paint's own tint: a dark sleeve is dark)
+    const lit = [0, 1, 2].map((c) => Math.min(1, tex[c] * own[c] * (hemi[c] * 0.5 + [KEYC.r, KEYC.g, KEYC.b][c] * k * 0.45) + em[c]));
+    return process.argv.includes('--glint=0')
+      ? lit
+      : glintAt(lit, tex, [n.x, n.y, n.z], [0, 0, 1], { k: GLINT.gun, steel: true, along: v }).map((x) => Math.min(1, x));
   };
   const sx = (x, z) => (0.5 + 0.5 * (x / (-z * tanH * (W / H)))) * W,
     sy = (y, z) => (0.5 - 0.5 * (y / (-z * tanH))) * H;
   for (const { t, mat } of tris) {
     // near-plane clip (camera space z < -NEAR is in front)
-    let poly = t.map((q) => ({ c: proj(q.p), n: q.n, u: q.u, v: q.v }));
+    let poly = t.map((q) => ({ c: proj(q.p), n: q.n, u: q.u, v: q.v, k: q.k }));
     const out = [];
     for (let i = 0; i < poly.length; i++) {
       const A = poly[i],
@@ -194,7 +215,13 @@ function render(name) {
       if (ina) out.push(A);
       if (ina !== inb) {
         const f = (-NEAR - A.c.z) / (B.c.z - A.c.z);
-        out.push({ c: A.c.clone().lerp(B.c, f), n: A.n.clone().lerp(B.n, f).normalize(), u: A.u + (B.u - A.u) * f, v: A.v + (B.v - A.v) * f });
+        out.push({
+          c: A.c.clone().lerp(B.c, f),
+          n: A.n.clone().lerp(B.n, f).normalize(),
+          u: A.u + (B.u - A.u) * f,
+          v: A.v + (B.v - A.v) * f,
+          k: A.k + (B.k - A.k) * f,
+        });
       }
     }
     if (out.length < 3) continue;
@@ -225,7 +252,7 @@ function render(name) {
             u = b0 * P.u + b1 * Q.u + b2 * Rr.u,
             v = b0 * P.v + b1 * Q.v + b2 * Rr.v,
             n = P.n.clone().multiplyScalar(b0).addScaledVector(Q.n, b1).addScaledVector(Rr.n, b2).normalize();
-          const col = shade(mat, n, u, v),
+          const col = shade(mat, n, u, v, b0 * P.k + b1 * Q.k + b2 * Rr.k),
             o = (y * W + x) * 4;
           zbuf[y * W + x] = z;
           img.data[o] = linToSrgb(col[0]) * 255;
@@ -249,6 +276,52 @@ function render(name) {
   return { img, pose };
 }
 
+function rlOf(rig, gun, t) {
+  if (!flags.rl) return null;
+  const n = Number(flags.n ?? (CLIPS[gun].shells ? (flags.rl === 'dry' ? 2 : 1) : CLIPS[gun].size));
+  return reloadPose(rig, { gun, seg: flags.rl, t, dry: /dry/.test(flags.rl) || flags.dry === '1', v: Number(flags.v ?? 0), i: Number(flags.i ?? 0), n, k: 1 });
+}
+if (flags.film) {
+  // the whole move as a strip: what a film editor would lay on the table
+  const N = Number(flags.film),
+    C = CLIPS[which],
+    S = C.each ? C.each[flags.rl] : C[flags.rl],
+    from = Number(flags.from ?? 0),
+    to = Number(flags.to ?? S.T),
+    nc = Number(flags.cols ?? 4),
+    strip = new PNG({ width: W * nc, height: H * Math.ceil(N / nc) });
+  for (let i = 0; i < N; i++) {
+    const t = from + ((to - from) * i) / (N - 1);
+    PNG.bitblt(render(which, t).img, strip, 0, 0, W, H, (i % nc) * W, Math.floor(i / nc) * H);
+  }
+  fs.writeFileSync(outFile, PNG.sync.write(strip));
+  console.log(which, flags.rl, S.T + ' s', 'frames every', ((to - from) / (N - 1)).toFixed(3), 's ->', outFile);
+  process.exit(0);
+}
+if (flags.play) {
+  // at real speed, 60 frames a second, as numbered pictures for ffmpeg: --play=<folder> [--k=0.5 for half speed]; a gun fed one at a time plays it all
+  const C = CLIPS[which],
+    k = Number(flags.k ?? 1),
+    n = Number(flags.n ?? (C.shells ? (flags.rl === 'dry' ? 2 : 1) : C.size)),
+    segs = C.each ? [flags.rl === 'quick' ? 'open' : 'dryOpen', ...Array(n).fill('one'), 'close'] : [flags.rl];
+  let f = 0;
+  const shot = (t) => fs.writeFileSync(path.join(flags.play, String(f++).padStart(4, '0') + '.png'), PNG.sync.write(render(which, t).img)),
+    dry = flags.rl;
+  fs.mkdirSync(flags.play, { recursive: true });
+  flags.dry = dry === 'quick' ? '0' : '1';
+  delete flags.rl;
+  for (let i = 0; i < 12; i++) shot(0);
+  segs.forEach((s, j) => {
+    flags.rl = s;
+    flags.i = String(Math.max(0, j - 1));
+    const T = (C.each ? C.each[s] : C[s]).T;
+    for (let t = 0; t < T; t += k / 60) shot(t);
+  });
+  delete flags.rl;
+  for (let i = 0; i < 20; i++) shot(0);
+  console.log(f, 'frames in', flags.play);
+  process.exit(0);
+}
 const names = which === 'all' ? Object.keys(MAKERS) : which.split(',');
 const cols = Math.min(names.length, 2),
   rows = Math.ceil(names.length / cols),

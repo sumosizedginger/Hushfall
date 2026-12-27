@@ -55,6 +55,7 @@ export const TOUCH_LAYOUT = [
   { id: 'weapon', action: 'weaponLast', kind: 'wheel', label: 'GUNS', ox: 0.4, oy: 0.31, r: 0.075 },
   { id: 'melee', action: 'melee', kind: 'tap', label: 'MELEE', ox: 0.26, oy: 0.44, r: 0.065 },
   { id: 'load', action: 'load', kind: 'tap', label: 'LOAD', ox: 0.6, oy: 0.12, r: 0.06 },
+  { id: 'reload', action: 'reload', kind: 'tap', label: 'RELOAD', ox: 0.57, oy: 0.425, r: 0.06 },
   { id: 'lamp', action: 'lamp', kind: 'tap', label: 'LAMP', ox: 0.6, oy: 0.28, r: 0.06 },
   { id: 'sprint', action: 'sprint', kind: 'latch', label: 'RUN', ox: 0.1, oy: 0.5, r: 0.065, side: 'move' },
   { id: 'jump', action: 'jump', kind: 'tap', label: 'JUMP', ox: 0.42, oy: 0.53, r: 0.07 },
@@ -257,7 +258,13 @@ export class TouchDevice {
   poll(scale = 1, playing = true) {
     if (!playing) {
       const held = [...this.fingers.values()].filter((f) => f.role === 'button' && f.btn.kind !== 'latch').map((f) => f.btn.action);
-      const out = { active: false, move: [0, 0], look: [0, 0], actions: { pressed: [], released: [...held, ...this.latched].map((a) => this.actionOf(a)) }, wheel: null };
+      const out = {
+        active: false,
+        move: [0, 0],
+        look: [0, 0],
+        actions: { pressed: [], released: [...held, ...this.latched].map((a) => this.actionOf(a)) },
+        wheel: null,
+      };
       this.reset();
       return out;
     }

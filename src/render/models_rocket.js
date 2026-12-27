@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
-import { gunKit, lathe, fist, muzzleFlash } from './gunkit.js';
+import { slab, loft, screw, band, turned, trigger } from './gunshop.js';
+import { gunKit, lathe, fist, muzzleFlash, busyHand } from './gunkit.js';
 
 const PI = Math.PI;
 
@@ -18,21 +19,52 @@ export function makeLineThrower(tex, gunTex, o = {}) {
   tube.position.set(0, 0.03, -0.1);
   g.add(tube); // the launch tube: chipped safety yellow
   for (const z of [-0.5, -0.1, 0.25]) {
-    const hoop = G(new THREE.TorusGeometry(0.061, 0.0095, 5, 16), 2);
-    hoop.position.set(0, 0.03, z);
-    g.add(hoop);
+    g.add(band(K, 2, 0.0575, z, { w: 0.036, y: 0.03, h: 0.011 }));
   } // brass hoops
-  const flare = G(new THREE.CylinderGeometry(0.078, 0.058, 0.07, 14), 8);
-  flare.rotation.x = -PI / 2;
-  flare.position.set(0, 0.03, -0.6);
-  g.add(flare); // the flared muzzle
-  const venturi = G(new THREE.CylinderGeometry(0.05, 0.088, 0.13, 14), 8);
-  venturi.rotation.x = -PI / 2;
-  venturi.position.set(0, 0.03, 0.44);
-  g.add(venturi); // the venturi: the blast goes out of the back
-  const seat = G(new THREE.BoxGeometry(0.1, 0.07, 0.16), 15);
-  seat.position.set(0, -0.045, 0.12);
-  g.add(seat); // the breech block under the tube
+  const LIP = [
+    [0.05, -0.036],
+    [0.078, -0.036],
+    [0.083, -0.03],
+    [0.083, -0.02],
+    [0.076, -0.012],
+    [0.063, 0.02],
+    [0.063, 0.036],
+    [0.05, 0.036],
+  ];
+  g.add(turned(K, 8, LIP, -0.6, 0.03)); // the flared muzzle
+  const CONE = [
+      [0.05, -0.075],
+      [0.066, -0.075],
+      [0.068, -0.062],
+      [0.056, -0.05],
+      [0.054, -0.03],
+      [0.066, 0.0],
+      [0.084, 0.05],
+      [0.092, 0.06],
+      [0.092, 0.07],
+      [0.082, 0.072],
+      [0.05, 0.02],
+    ],
+    throat = new THREE.Mesh(new THREE.CircleGeometry(0.056, 22), new THREE.MeshBasicMaterial({ color: 0x0b0a0c }));
+  g.add(turned(K, 8, CONE, 0.44, 0.03));
+  throat.position.set(0, 0.03, 0.464);
+  g.add(throat); // the venturi: the blast goes out of the back
+  const SEAT = [
+    [0.03, -0.005],
+    [0.03, -0.055],
+    [0.052, -0.082],
+    [0.17, -0.082],
+    [0.215, -0.05],
+    [0.215, -0.005],
+  ];
+  g.add(slab(K, 15, SEAT, 0.1, { r: 0.008 }));
+  for (const s of [-1, 1])
+    for (const [y, z] of [
+      [-0.055, 0.06],
+      [-0.055, 0.165],
+      [-0.02, 0.195],
+    ])
+      screw(K, g, s, 0.051, y, z, 0.0075, 2); // the breech block under the tube
   // the rocket in the muzzle (hidden while the next one is loaded: the view drives `bolt`)
   const bolt = new THREE.Group();
   g.add(bolt);
@@ -79,8 +111,8 @@ export function makeLineThrower(tex, gunTex, o = {}) {
     9,
   );
   g.add(line);
-  const rail = G(new THREE.BoxGeometry(0.03, 0.018, 0.56), 15);
-  rail.position.set(0, 0.097, -0.06);
+  const rail = G(new THREE.BoxGeometry(0.03, 0.018, 0.75), 15);
+  rail.position.set(0, 0.097, -0.155);
   g.add(rail);
   const sights = ironSights(g, K.gmat, 15, { rearZ: 0.2, frontZ: -0.5, rearBase: 0.106, frontBase: 0.106, line: 0.163, gap: 0.02, post: 0.012, peep: true });
   const grip = lathe(K, 14, [
@@ -95,8 +127,9 @@ export function makeLineThrower(tex, gunTex, o = {}) {
   g.add(grip); // stitched leather
   const tg = G(new THREE.TorusGeometry(0.042, 0.007, 4, 10, PI), 8);
   tg.rotation.set(0, PI / 2, PI);
-  tg.position.set(0, -0.1, 0.08);
+  tg.position.set(0, -0.08, 0.08);
   g.add(tg);
+  trigger(K, g, 0.09, -0.08);
   const bracket = G(new THREE.BoxGeometry(0.034, 0.07, 0.08), 8);
   bracket.position.set(0, -0.025, -0.3);
   g.add(bracket);
@@ -109,20 +142,38 @@ export function makeLineThrower(tex, gunTex, o = {}) {
   ]);
   fore.position.set(0, -0.12, -0.3);
   g.add(fore); // a rope-wrapped fore-handle
-  const rest = G(new THREE.BoxGeometry(0.1, 0.05, 0.2), 14);
-  rest.position.set(0, -0.015, 0.36);
-  rest.rotation.x = 0.1;
-  g.add(rest); // the leather shoulder rest
+  g.add(
+    loft(
+      K,
+      14,
+      [
+        [0.24, -0.016, 0.036, 0.02],
+        [0.28, -0.03, 0.05, 0.03],
+        [0.4, -0.05, 0.054, 0.036],
+        [0.45, -0.064, 0.05, 0.042],
+      ],
+      { sq: 2.4 },
+    ),
+  ); // the leather shoulder rest
+  let R = null,
+    L = null,
+    parts = null;
   if (o.hands !== false) {
-    fist(K, g, { at: [0.0, -0.145, 0.17], rot: [0.3, PI / 2, 0], shoulder: [0.3, -0.85, 0.95], pole: [0.5, -1, 0.2] });
-    fist(K, g, { at: [0.0, -0.12, -0.3], rot: [0, -PI / 2, 0], shoulder: [-0.4, -0.8, 0.5], pole: [-0.5, -1, 0.1] });
+    R = fist(K, g, { at: [0.0, -0.145, 0.17], rot: [0.3, PI / 2, 0], shoulder: [0.3, -0.85, 0.95], pole: [0.5, -1, 0.2] });
+    L = busyHand(K, g, fist(K, g, { at: [0.0, -0.12, -0.3], rot: [0, -PI / 2, 0], shoulder: [-0.4, -0.8, 0.5], pole: [-0.5, -1, 0.1] }), ['cup', 'flat']);
+    parts = { line };
+    parts.rest = () => {
+      bolt.position.set(0, 0, 0);
+      bolt.rotation.set(0, 0, 0);
+      line.visible = true;
+    };
   }
   const flash = new THREE.Group();
   flash.position.z = -0.78;
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.13, 0xff9a30, 0xfff0c0, { blades: 6, cone: 1.8, wide: 1.1 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, bolt, spin, spinAxis: 'x', adsY: -0.048, sleeveMat: K.sleeveMat, sights };
+  return { group: g, flash, pump: null, bolt, spin, spinAxis: 'x', adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
 /**

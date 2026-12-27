@@ -40,9 +40,9 @@ test('H-S6: names that live on every object (`toString`, `__proto__`, `construct
     assert.equal(b.progress, p, 'nothing was spent');
     assert.equal(d.cost, null);
   }
-  assert.equal(buy(p, 'ammo').ok, true);
+  assert.equal(buy(p, 'ammo').ok, false, 'the satchel is sold no more');
   assert.equal(buy(p, 'armor').ok, true);
-  assert.ok(describeNext(p, 'ammo').cost > 0, 'the real tracks still work');
+  assert.ok(describeNext(p, 'armor').cost > 0, 'the real tracks still work');
 });
 
 test('H-I1: any weapon step, however wild, picks a weapon the player owns (the keys only make -1, 0 and +1)', () => {

@@ -9,6 +9,7 @@ export const GLINT = Object.freeze({
   creature: 0.8,
   brass: { creature: [0.13, 0.22], gun: [0.3, 0.42] }, // green over red (linear) where a paint becomes brass: the bells are orange, a gun's walnut is not metal
   gun: 0.6,
+  mirror: { dark: 0.6, sky: 1.12, line: 0.5, brush: 0.2 }, // the held gun's metal shows a world: dark ground below, a warm line of horizon, sky above
 });
 const f = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
@@ -35,6 +36,17 @@ export function glintGLSL({ k, steel = false }) {
     metal = max(metal, 0.8 * (1.0 - smoothstep(0.25, 0.5, (gHi - gLo) / max(gHi, 0.0001))) * smoothstep(0.02, 0.06, gHi));`
         : ''
     }
+    ${
+      steel
+        ? `float gy = reflect(-normalize(vViewPosition), normalize(normal)).y, gl = clamp(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * 4.0, 0.0, 1.0);
+    #ifdef USE_MAP
+    float gb = vMapUv.y * 420.0, g0 = fract(sin(floor(gb) * 12.9898) * 43758.5453), g1 = fract(sin((floor(gb) + 1.0) * 12.9898) * 43758.5453);
+    outgoingLight *= 1.0 + (mix(g0, g1, smoothstep(0.0, 1.0, fract(gb))) - 0.5) * ${f(GLINT.mirror.brush)} * metal;
+    #endif
+    outgoingLight *= mix(1.0, mix(${f(GLINT.mirror.dark)}, ${f(GLINT.mirror.sky)}, smoothstep(-0.4, 0.1, gy)), metal);
+    outgoingLight += mix(vec3(1.0, 0.86, 0.68), gm / max(gr, max(gm.g, gm.b)), 0.55) * smoothstep(-0.06, 0.06, gy) * (1.0 - smoothstep(0.1, 0.42, gy)) * metal * ${f(GLINT.mirror.line)} * 0.3 * gl;`
+        : ''
+    }
     vec3 gh = normalize(normalize(vec3(${GLINT.dir.map(f).join(', ')})) + normalize(vViewPosition));
     float gs = pow(max(dot(normalize(normal), gh), 0.0), ${f(GLINT.power)});
     float gStep = smoothstep(${f(GLINT.steps[0])}, ${f(GLINT.steps[0] + 0.05)}, gs) * 0.45 + smoothstep(${f(GLINT.steps[1])}, ${f(GLINT.steps[1] + 0.05)}, gs) * 0.55;
@@ -47,7 +59,7 @@ export function glintGLSL({ k, steel = false }) {
  * the shader's twin for the offline pictures: the light added to `out` (linear rgb) at a point of paint `gm`, its normal `n` and the unit way to the
  * eye `v` both in the eye's space
  */
-export function glintAt(out, gm, n, v, { k, steel = false }) {
+export function glintAt(out, gm, n, v, { k, steel = false, along = null }) {
   const s = (a, c, x) => {
       const t = Math.min(1, Math.max(0, (x - a) / (c - a)));
       return t * t * (3 - 2 * t);
@@ -56,6 +68,18 @@ export function glintAt(out, gm, n, v, { k, steel = false }) {
     lo = Math.min(...gm);
   let metal = brassMask(...gm, steel ? GLINT.brass.gun : GLINT.brass.creature);
   if (steel) metal = Math.max(metal, 0.8 * (1 - s(0.25, 0.5, (hi - lo) / Math.max(hi, 1e-4))) * s(0.02, 0.06, hi));
+  if (steel) {
+    const M = GLINT.mirror,
+      gy = 2 * (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) * n[1] - v[1], // the way the eye's ray leaves the metal: up or down
+      gl = Math.min(1, (out[0] * 0.2126 + out[1] * 0.7152 + out[2] * 0.0722) * 4),
+      rnd = (x) => ((q) => q - Math.floor(q))(Math.sin(x * 12.9898) * 43758.5453),
+      gb = (along ?? 0) * 420,
+      i = Math.floor(gb),
+      brush = along == null ? 1 : 1 + (rnd(i) + (rnd(i + 1) - rnd(i)) * s(0, 1, gb - i) - 0.5) * M.brush * metal,
+      shade = brush * (1 + (M.dark + (M.sky - M.dark) * s(-0.4, 0.1, gy) - 1) * metal),
+      line = s(-0.06, 0.06, gy) * (1 - s(0.1, 0.42, gy)) * metal * M.line * 0.3 * gl;
+    out = out.map((o, c) => o * shade + ([1, 0.86, 0.68][c] * 0.45 + (gm[c] / Math.max(hi, 1e-4)) * 0.55) * line);
+  }
   const L = Math.hypot(...GLINT.dir),
     h = GLINT.dir.map((x, i) => x / L + v[i]),
     hl = Math.hypot(...h),

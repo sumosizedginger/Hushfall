@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Guns and reloads, 2026-12-26 (PT-126)
+Said while it was being built, from pictures and first clips. FIXED-IN-CODE (awaiting the owner):
+- "Also the reload animation itself is like d grade" (MAJOR). Guard: `tests/reload-look.test.js` (no leaps, nothing appears away from a hand, the gun ends as it began).
+- "There's a gap in a gun?" (the carbine's stock, MAJOR). Four more guns had a loose part. Guard: `tests/gun-joined.test.js`.
+- "Make the guns visuals look better while we're at it." All eight recut.
+- To watch when they play: does the reload annoy; do they change guns more often; is the count beside the ammunition read at a glance.
+
 ## Levels 1 to 5 on Easy, the second time, 2026-12-26 (PT-125)
 19 of 21 secrets (13 in the morning): 4/4, 4/5, 4/4, 3/3, 4/5. Damage taken 7, 34, 92, 75, 63. All FIXED-IN-CODE (awaiting the owner):
 - "I literally went all over this map and didn't find your last secret" (level 5, MAJOR). They had shot its crate down at 58 s, from the bottom of the town. When they came past four minutes later the hoist was empty and nothing said "look over the edge". Ines says it at the stair now. And on every level: when nobody is left and no pod is shut, what is not found is ringed on the map.

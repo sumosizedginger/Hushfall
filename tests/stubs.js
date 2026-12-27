@@ -77,7 +77,7 @@ export function standInDom() {
       checked: false,
       disabled: false,
       hidden: false,
-      style: {},
+      style: { setProperty() {} },
       dataset: {},
       classes,
       children: [],

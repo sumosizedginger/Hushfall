@@ -10,6 +10,7 @@ import { ENEMIES, WEAPONS, KEYS, PICKUPS, DIFFICULTY, PLAYER, AMMO_MAX, AMMO_LOA
 import { targetErrors } from './bells.js';
 import { podErrors } from './pods.js';
 import { loadFits } from './ammoloads.js';
+import { clipErrors } from './clips.js';
 import { newProgress, sanitizeProgress, armorCap, ammoCap } from './progress.js';
 
 export const SAVE_MAGIC = 'HUSHFALL_SAVE';
@@ -316,7 +317,7 @@ export function worldValueErrors(snap, map = null) {
     if (absurd(P.armor, armorCap(up))) bad.push('player.armor ' + String(P.armor));
     if (!P.ammo || typeof P.ammo !== 'object' || Array.isArray(P.ammo)) bad.push('player.ammo is not an object');
     else for (const [k, v] of Object.entries(P.ammo)) if (!own(AMMO_MAX, k) || absurd(v, ammoCap(k, up))) bad.push('player.ammo.' + k + ' = ' + String(v));
-    bad.push(...loadErrors(P.loads, P.loadSel, up, 'player'), ...modErrors(P.mods, 'player'));
+    bad.push(...loadErrors(P.loads, P.loadSel, up, 'player'), ...modErrors(P.mods, 'player'), ...clipErrors(P));
   }
   {
     const d = snap.drops;

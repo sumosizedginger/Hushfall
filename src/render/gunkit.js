@@ -10,6 +10,8 @@
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { kit as meleeKit, arm, glove } from './models_melee.js';
+import { workHand } from './workhand.js';
+import { chamfer, shade } from './gunshop.js';
 
 /**
  * every gun's materials: G(geometry, gunCell[, material]) a part of the gun, H(geometry, handCell) a part of a hand, sleeveMat the forearms' (faded
@@ -17,7 +19,7 @@ import { kit as meleeKit, arm, glove } from './models_melee.js';
  */
 export function gunKit(tex, gunTex) {
   const hand = meleeKit(tex),
-    gmat = new THREE.MeshLambertMaterial({ map: gunTex ?? tex, emissive: 0x1a1410 });
+    gmat = new THREE.MeshLambertMaterial({ map: gunTex ?? tex, emissive: 0x1a1410, vertexColors: true }); // (the corners carry the wear: gunshop.js)
   gmat.userData.atlas = 'guns';
   hand.sleeveMat.color.setHex(0x4a5650);
   // look polish 1: Ines's oilskin sleeves are dark and her wrapped hands weathered leather, not a white mass at the edge of the picture
@@ -31,7 +33,15 @@ export function gunKit(tex, gunTex) {
  * (cylinders, tori and lathes; everything else as it was)
  */
 export function smooth(geom) {
+  const g = rounder(geom);
+  return g.attributes.color ? g : shade(g);
+}
+function rounder(geom) {
   const p = geom.parameters ?? {};
+  if (geom.type === 'BoxGeometry') {
+    geom.dispose();
+    return chamfer(p.width, p.height, p.depth);
+  }
   if (geom.type === 'CylinderGeometry' && p.radialSegments < 20) {
     geom.dispose();
     return new THREE.CylinderGeometry(p.radiusTop, p.radiusBottom, p.height, 20, p.heightSegments, p.openEnded, p.thetaStart, p.thetaLength);
@@ -111,9 +121,32 @@ export function fist(K, parent, { at, rot, shoulder, pole, k = 1.35, armParent =
   h.position.set(...at);
   h.rotation.set(...rot);
   parent.add(h);
-  const a = arm((g, c) => new THREE.Mesh(atlas(g, c), K.sleeveMat), K.sleeveMat, 0.074, 0.9, 0.9); // the cuff fades with the sleeve in the sights
+  const a = arm((g, c) => new THREE.Mesh(atlas(g, c), K.sleeveMat), K.sleeveMat, 0.074, 0.9, 0.9, true); // the cuff fades with the sleeve in the sights
   a.aim(shoulder, at, pole);
   armParent.add(a.mesh);
   armParent.add(a.cuff);
-  return { hand: h, arm: a };
+  return { hand: h, arm: a, at, rot, shoulder, pole }; // (where it lives: reload-anim.js takes it away and brings it back)
+}
+
+/** the shapes a busy hand takes (workhand.js), beside the glove it is at rest: reload-anim.js shows one of them at a time */
+export function busyHand(K, g, h, shapes = ['pinch', 'cup']) {
+  h.shapes = { glove: h.hand };
+  for (const s of shapes) g.add((h.shapes[s] = workHand(K.handMat, s)));
+  return h;
+}
+
+/** a round part lying along the barrel (its axis on z), for the things a hand holds: a shell, a flare, a bolt */
+export function rod(K, cell, r0, r1, len, z = 0, m) {
+  const o = K.G(new THREE.CylinderGeometry(r0, r1, len, 14), cell, m);
+  o.rotation.x = -Math.PI / 2;
+  o.position.z = z;
+  return o;
+}
+/** several parts that move as one, added to the gun and hidden or not */
+export function part(g, meshes, on = true) {
+  const o = new THREE.Group();
+  for (const m of meshes) o.add(m);
+  o.visible = on;
+  g.add(o);
+  return o;
 }

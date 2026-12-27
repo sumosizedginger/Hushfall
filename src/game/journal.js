@@ -78,7 +78,7 @@ export const openTab = (newCount) => (newCount > 0 ? 'log' : 'map');
 // the other pages of the Journal. All PURE (data in, data out; no DOM, no sim): the shell passes what the world and the progress hold at the moment
 // the Journal opens. ----
 import { WEAPONS, SLOT_KEYS, KEYS, PICKUPS } from '../engine/defs.js';
-import { ammoCap, armorCap, TRACKS, sanitizeUpgrades } from '../engine/progress.js';
+import { ammoCap, armorCap, TRACKS, sanitizeUpgrades, gunRows } from '../engine/progress.js';
 import { WEAPON_CARDS, PICKUP_NAMES, pickupTier } from './toasts.js';
 import { WEAPON_USE, pickupUse } from './itemhelp.js';
 
@@ -181,6 +181,15 @@ export function itemsPage({ player = {}, upgrades = null, found = [], map = null
     ledger,
     lamp,
     armor: { value: Math.floor(p.armor ?? 0), cap: armorCap(up) },
-    upgrades: Object.keys(TRACKS).map((track) => ({ track, name: TRACKS[track].name, tier: up[track], max: TRACKS[track].costs.length })),
+    upgrades: [
+      ...Object.keys(TRACKS)
+        .filter((track) => !TRACKS[track].retired)
+        .map((track) => ({ track, name: TRACKS[track].name, tier: up[track], max: TRACKS[track].costs.length })),
+      ...gunRows({ upgrades: up }, player.weapons ?? []).flatMap((g) =>
+        g.ups
+          .filter((u) => u.tier > 0)
+          .map((u) => ({ track: u.kind + ':' + g.gun, name: g.name + (u.kind === 'clip' ? ', bigger clip' : ', quicker hands'), tier: u.tier, max: u.max })),
+      ),
+    ],
   };
 }

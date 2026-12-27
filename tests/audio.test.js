@@ -33,7 +33,7 @@ test('every event type the sim can emit has a sound (or is explicitly listed as 
   const types = emitted();
   assert.ok(types.length >= 15, 'found the emit sites: ' + types.length);
   for (const type of types) {
-    const s = soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', x: 1, z: 2 });
+    const s = soundsForEvent({ type, kind: 'tollbearer', weapon: 'flare', gun: 'flare', step: 'in', x: 1, z: 2 });
     assert.ok(s.length > 0 || type in SILENT_EVENTS, `event '${type}' makes no sound and is not declared silent`);
   }
 });

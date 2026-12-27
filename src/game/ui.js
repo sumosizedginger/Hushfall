@@ -34,7 +34,8 @@ export const QUIET = Object.freeze({ guns: 2600, goal: 12, again: 100, back: 7, 
 /** is the goal on the screen `t` seconds after it was given: when it is new, and for a moment every hundred seconds for whoever has lost the thread */
 export const goalShown = (t) => t < QUIET.goal || (t - QUIET.goal) % QUIET.again > QUIET.again - QUIET.back;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
-import { describeNext, RANK, TRACKS, modRows, ammoCap } from '../engine/progress.js';
+import { describeNext, RANK, TRACKS, modRows, gunRows, ammoCap } from '../engine/progress.js';
+import { CLIPS, clipOf, clipSize } from '../engine/clips.js';
 import { RESOLUTIONS, fovLabel } from './settings.js';
 import { copy as obsCopy, smallPrint } from './observatory.js';
 import { letter } from './hand.js';
@@ -206,6 +207,8 @@ export class UI {
       if (b && !b.disabled) this.h.buyUpgrade(b.dataset.track);
       const m = e.target.closest?.('button[data-mod]');
       if (m && !m.disabled) this.h.buyMod(m.dataset.mod);
+      const u = e.target.closest?.('button[data-gun]');
+      if (u && !u.disabled) this.h.buyGun(u.dataset.kind, u.dataset.gun);
     };
     $('set-sens').oninput = (e) => {
       this.h.setSetting('sensitivity', Number(e.target.value));
@@ -249,6 +252,7 @@ export class UI {
     $('set-sprinttoggle').onchange = (e) => this.h.setSetting('sprintToggle', e.target.checked);
     $('set-crouchtoggle').onchange = (e) => this.h.setSetting('crouchToggle', e.target.checked);
     $('set-wheelslow').onchange = (e) => this.h.setSetting('wheelSlow', e.target.checked);
+    $('set-autoreload').onchange = (e) => this.h.setSetting('autoReload', e.target.checked);
     $('set-wheeltoggle').onchange = (e) => this.h.setSetting('wheelToggle', e.target.checked);
     $('set-playlog').onchange = (e) => this.h.setSetting('playLog', e.target.checked);
     $('btn-playlog-export').onclick = () => this.h.playlogExport();
@@ -478,6 +482,7 @@ export class UI {
     $('set-outline').checked = s.outline;
     $('set-paint').checked = s.paint;
     $('set-wheelslow').checked = s.wheelSlow;
+    $('set-autoreload').checked = s.autoReload;
     $('set-wheeltoggle').checked = s.wheelToggle;
     $('set-journalpause').checked = s.journalPause;
     const G = s.gamepad;
@@ -583,7 +588,7 @@ export class UI {
         stampHtml(data.rank) +
         `<span class="said"><b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
-      this.locker(data.progress, data.lockerNote ?? '', data.mods ?? []);
+      this.locker(data.progress, data.lockerNote ?? '', data.mods ?? [], data.guns ?? []);
       letter($('complete-title'), data.mapName + ', cleared');
       $('complete-watch').textContent = DIFFS[data.difficulty]?.name ?? '';
       $('complete-outro').textContent = data.outro || '';
@@ -772,14 +777,38 @@ export class UI {
     $('tally-story').innerHTML = story.length ? `<small>YOUR PLAYTHROUGH, FROM YOUR STATS</small>${story.map((l) => `<p>${escHtml(l)}</p>`).join('')}` : '';
     $('tally-next').innerHTML = `<small>${escHtml(e.next.kicker)}</small><strong>${escHtml(e.next.name)}</strong><em>${escHtml(e.next.line)}</em>`;
   }
+  /** the clip under the number: up to ten rounds are drawn one by one, a drum is a bar; `rest` = what is still on the belt */
+  clip(on, n, size, rest, busy) {
+    const bar = $('hud-clip'),
+      box = $('hud-ammo-box');
+    $('hud-rest').textContent = on ? rest : '';
+    bar.classList.toggle('off', !on || size < 2);
+    box.classList.toggle('empty', on && n === 0 && rest > 0);
+    box.classList.toggle('busy', on && busy);
+    if (!on) return;
+    bar.classList.toggle('rounds', size <= 10);
+    bar.style.setProperty('--n', String(size));
+    bar.style.setProperty('--clip', Math.round((n / Math.max(1, size)) * 1000) / 10 + '%');
+  }
   /**
    * the Locker on the intermission: one row per upgrade track (the next tier, what it gives, what it costs) and the salvage in hand. Buying is the
    * shell's job (h.buyUpgrade).
    */
-  locker(p, note = '', mods = []) {
+  locker(p, note = '', mods = [], guns = []) {
     $('locker-salvage').textContent = `${p.salvage} salvage`;
     $('locker').innerHTML =
+      gunRows(p, guns)
+        .map((g) => {
+          const b = g.ups.map((u) =>
+            u.cost == null
+              ? `<span class="done">${u.text}</span>`
+              : `<button class="buy" data-gun="${g.gun}" data-kind="${u.kind}"${p.salvage < u.cost ? ' disabled' : ''}>${u.text} <i>${u.cost} salvage</i></button>`,
+          );
+          return `<div class="gun"><b>${g.name}</b><span class="ups">${b.join('')}</span></div>`;
+        })
+        .join('') +
       Object.keys(TRACKS)
+        .filter((t) => !TRACKS[t].retired)
         .map((t) => {
           const d = describeNext(p, t);
           return `<div><b>${d.name} · tier ${d.tier}/${TRACKS[t].costs.length}</b><span class="cost">${d.cost == null ? 'maxed' : `${d.cost} salvage<button class="buy" data-track="${t}"${p.salvage < d.cost ? ' disabled' : ''}>Buy</button>`}</span><span class="what">${d.text}</span></div>`;
@@ -1192,9 +1221,13 @@ export class UI {
       melee = wd.kind === 'melee',
       noAmmo = melee || wd.kind === 'tool',
       have = noAmmo ? 0 : (p.ammo[wd.ammo] ?? 0),
+      fed = !noAmmo && !!CLIPS[p.weapon],
+      inGun = fed ? Math.min(have, clipOf(p, p.weapon, w.upgrades)) : have,
+      holds = fed ? clipSize(p.weapon, w.upgrades) : 0,
       stalled = !!wd.saw && (p.saw?.stall ?? 0) > 0;
     $('hud-ammo').parentElement.classList.toggle('hidden', noAmmo && !wd.saw); // (a fist needs none, and says so by saying nothing)
-    $('hud-ammo').textContent = wd.saw ? (stalled ? 'STALL' : Math.round((p.saw?.heat ?? 0) * 100) + '%') : noAmmo ? '' : have;
+    $('hud-ammo').textContent = wd.saw ? (stalled ? 'STALL' : Math.round((p.saw?.heat ?? 0) * 100) + '%') : noAmmo ? '' : inGun;
+    this.clip(fed && !wd.saw, inGun, holds, have - inGun, !!p.rl && p.rl.gun === p.weapon);
     $('hud-ammo-label').textContent = wd.saw
       ? 'Engine heat'
       : noAmmo

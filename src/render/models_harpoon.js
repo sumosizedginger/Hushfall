@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
-import { gunKit, lathe, fist, muzzleFlash } from './gunkit.js';
+import { slab, loft, screw, band as hoop, turned, trigger } from './gunshop.js';
+import { gunKit, lathe, fist, muzzleFlash, part, rod, busyHand } from './gunkit.js';
 
 const PI = Math.PI,
   gripProfile = [
@@ -25,21 +26,63 @@ export function makeHarpoonRifle(tex, gunTex, o = {}) {
   barrel.position.set(0, 0.005, -0.52);
   g.add(barrel); // black iron
   for (const z of [-0.2, -0.5, -0.8]) {
-    const band = G(new THREE.CylinderGeometry(0.032, 0.032, 0.035, 10), 2);
-    band.rotation.x = -PI / 2;
-    band.position.set(0, 0.005, z);
-    g.add(band);
+    g.add(hoop(K, 2, 0.0225, z, { w: 0.036, y: 0.005, h: 0.011 }));
   } // brass bands
-  const brake = G(new THREE.CylinderGeometry(0.036, 0.031, 0.09, 10), 15);
-  brake.rotation.x = -PI / 2;
-  brake.position.set(0, 0.005, -0.93);
-  g.add(brake);
-  const recv = G(new THREE.BoxGeometry(0.095, 0.115, 0.32), 8);
-  recv.position.set(0, -0.005, 0.02);
-  g.add(recv);
-  const rail = G(new THREE.BoxGeometry(0.03, 0.012, 0.3), 2);
+  const CROWN = [
+    [0.012, -0.05],
+    [0.034, -0.05],
+    [0.038, -0.044],
+    [0.038, -0.028],
+    [0.029, -0.024],
+    [0.029, -0.008],
+    [0.036, -0.004],
+    [0.034, 0.03],
+    [0.026, 0.045],
+    [0.018, 0.045],
+  ];
+  g.add(turned(K, 15, CROWN, -0.93, 0.005));
+  const IRON = [
+    [-0.145, -0.02],
+    [-0.12, -0.0625],
+    [0.12, -0.0625],
+    [0.185, -0.03],
+    [0.185, 0.03],
+    [0.165, 0.0525],
+    [-0.13, 0.0525],
+    [-0.145, 0.036],
+  ];
+  g.add(slab(K, 8, IRON, 0.095, { r: 0.008 }));
+  for (const s of [-1, 1]) {
+    g.add(
+      slab(
+        K,
+        2,
+        [
+          [0.06, -0.036],
+          [0.11, -0.036],
+          [0.165, -0.01],
+          [0.165, 0.012],
+          [0.14, 0.03],
+          [0.06, 0.03],
+          [0.04, -0.003],
+        ],
+        0.007,
+        { x: s * 0.048 },
+      ),
+    ); // the maker's plate
+    for (const [y, z] of [
+      [-0.024, 0.075],
+      [0.018, 0.075],
+      [0.002, 0.15],
+    ])
+      screw(K, g, s, 0.0525, y, z, 0.006);
+  }
+  const rail = G(new THREE.BoxGeometry(0.04, 0.012, 0.3), 2);
   rail.position.set(0, 0.058, 0.02);
-  g.add(rail);
+  const slide = part(g, [rail]), // the brass cover runs back and the magazine lies open under it
+    pit = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.003, 0.29), new THREE.MeshBasicMaterial({ color: 0x0b0a0c }));
+  pit.position.set(0, 0.0525, 0.015);
+  g.add(pit);
   // the cable reel under the action, wound with rope: it pays out line when the bolt leaves (spins about x)
   const spin = new THREE.Group();
   spin.position.set(0, -0.085, -0.22);
@@ -53,7 +96,7 @@ export function makeHarpoonRifle(tex, gunTex, o = {}) {
     fl.position.x = x;
     spin.add(fl);
   }
-  const hub = G(new THREE.CylinderGeometry(0.014, 0.014, 0.12, 6), 2);
+  const hub = G(new THREE.CylinderGeometry(0.014, 0.014, 0.16, 6), 2);
   hub.rotation.z = PI / 2;
   spin.add(hub);
   const crank = G(new THREE.BoxGeometry(0.01, 0.07, 0.012), 2);
@@ -91,16 +134,41 @@ export function makeHarpoonRifle(tex, gunTex, o = {}) {
   grip.position.set(0, -0.125, 0.16);
   grip.rotation.x = 0.3;
   g.add(grip); // leather-wrapped
-  const stock = G(new THREE.BoxGeometry(0.065, 0.105, 0.36), 7);
-  stock.position.set(0, -0.045, 0.35);
-  stock.rotation.x = 0.08;
-  g.add(stock); // bleached whaling oak
-  const inlay = G(new THREE.BoxGeometry(0.068, 0.04, 0.09), 7);
-  inlay.position.set(0, -0.03, 0.4);
-  g.add(inlay);
-  const pad = G(new THREE.BoxGeometry(0.07, 0.125, 0.022), 6);
-  pad.position.set(0, -0.05, 0.54);
-  g.add(pad);
+  const OAK = [
+    [0.165, -0.014, 0.038, 0.044],
+    [0.225, -0.04, 0.029, 0.034],
+    [0.32, -0.058, 0.034, 0.05],
+    [0.44, -0.075, 0.037, 0.064],
+    [0.535, -0.086, 0.037, 0.071],
+  ];
+  g.add(loft(K, 7, OAK, { grain: [0.4, 0.67] })); // bleached whaling oak
+  g.add(
+    loft(
+      K,
+      2,
+      [
+        [0.178, -0.017, 0.042, 0.047],
+        [0.196, -0.025, 0.039, 0.044],
+      ],
+      { steps: 1 },
+    ),
+  );
+  g.add(
+    loft(
+      K,
+      6,
+      [
+        [0.533, -0.086, 0.039, 0.074],
+        [0.558, -0.089, 0.037, 0.072],
+      ],
+      { steps: 1 },
+    ),
+  );
+  const bow = G(new THREE.TorusGeometry(0.042, 0.006, 6, 14, PI), 8);
+  bow.rotation.set(0, PI / 2, PI);
+  bow.position.set(0, -0.06, 0.07);
+  g.add(bow);
+  trigger(K, g, 0.08, -0.062);
   const fore = lathe(K, 7, [
     [0.03, -0.13],
     [0.046, -0.1],
@@ -111,16 +179,34 @@ export function makeHarpoonRifle(tex, gunTex, o = {}) {
   fore.rotation.x = PI / 2;
   fore.position.set(0, -0.075, -0.4);
   g.add(fore); // the oak fore-end
+  let R = null,
+    L = null,
+    parts = null;
   if (o.hands !== false) {
-    fist(K, g, { at: [0.0, -0.125, 0.16], rot: [0.3, PI / 2, 0], shoulder: [0.3, -0.85, 0.95], pole: [0.5, -1, 0.2] });
-    fist(K, g, { at: [0.0, -0.075, -0.4], rot: [PI / 2, 0, 0], shoulder: [-0.4, -0.8, 0.35], pole: [-0.5, -1, 0.1] });
+    R = fist(K, g, { at: [0.0, -0.125, 0.16], rot: [0.3, PI / 2, 0], shoulder: [0.3, -0.85, 0.95], pole: [0.5, -1, 0.2] });
+    L = busyHand(K, g, fist(K, g, { at: [0.0, -0.075, -0.4], rot: [PI / 2, 0, 0], shoulder: [-0.4, -0.8, 0.35], pole: [-0.5, -1, 0.1] }), ['pinch']);
+    const dart = (on) => {
+        const tip = new THREE.Mesh(atlas(new THREE.ConeGeometry(0.0165, 0.07, 10), 11), glow);
+        tip.rotation.x = -PI / 2;
+        tip.position.z = -0.145;
+        return part(g, [rod(K, 15, 0.0075, 0.0075, 0.24, 0), rod(K, 2, 0.0115, 0.0115, 0.03, 0.1), tip], on);
+      },
+      fresh = [dart(false)],
+      lying = dart(false);
+    lying.position.set(0, 0.052, 0.03);
+    parts = { slide, fresh, lying, held: [...fresh, lying] };
+    parts.rest = () => {
+      slide.position.z = 0;
+      pump.position.z = 0;
+      for (const m of parts.held) m.visible = false;
+    };
   }
   const flash = new THREE.Group();
   flash.position.z = -1.0;
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.1, 0x6ffff0, 0xf0fffc, { blades: 2, cone: 2.2, wide: 0.5 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump, spin, spinAxis: 'x', bolt, adsY: -0.048, sleeveMat: K.sleeveMat, sights };
+  return { group: g, flash, pump, spin, spinAxis: 'x', bolt, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
 /** world pickups for the weapon and its ammunition */

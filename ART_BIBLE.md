@@ -133,5 +133,10 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - A secret is a stamp: which one, of how many.
 - The corner map is a chart: walked ground is old paper, walls are ink, and what nobody has drawn is the dark board under it. Creatures red, pods purple, an opened secret ochre.
 
+### The guns and the hands (2026-12-26; held by `tests/gun-joined.test.js` and `tests/reload-look.test.js`)
+- No plain boxes. A receiver is a slab cut to a profile, a stock is lofted, edges are chamfered and worn bright (`src/render/gunshop.js`). Every part touches another: a gun is one thing.
+- Steel shows a horizon, brass is warm, wood has its grain along the length.
+- A reload: a hand touches what it moves; what goes falls out of the picture, what comes comes up from the belt; the gun has weight and answers every push; the number seen going in is the number loaded. Rounds left is quick, empty is longer and has one more step. Variations never change the time.
+
 ## Not yet done
 Texel-density rules, per-episode palettes, HUD rules, sprite direction sets (8-way vs billboard), animation frame counts, runtime Three.js material verification.

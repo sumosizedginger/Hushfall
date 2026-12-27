@@ -15,6 +15,7 @@ import { doorAtCell } from './simcore.js';
 import { inLane, trolleyAt, trolleys } from './fishrail.js';
 // the bot reads the pairing table of the ammunition loads (only once it carries one)
 import { activeLoad, loadCount, loadCost } from './ammoloads.js';
+import { canFill, clipOf, clipSize } from './clips.js'; // what is in the gun, and when a person would fill it
 import { conditionMet } from './script.js'; // the waitfor op asks the same question a trigger does
 import { carState, carCovers } from './cars.js'; // the ride op
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
@@ -241,7 +242,8 @@ export class Bot {
       return 'slag';
     return null;
   }
-  fight(t) {
+  /** which gun a person would want for this creature at this distance */
+  gunFor(t) {
     const w = this.w,
       p = w.player;
     // weapon choice: scattergun for Gaunts and anything close (if it has shells), flare cannon for range
@@ -295,6 +297,17 @@ export class Bot {
         if (alt) wantId = alt;
       }
     }
+    if (t.d < 10 && this.empty(wantId)) {
+      // the gun for the job is empty and the thing is close: another gun comes up faster than two hands can fill this one
+      const alt = ['scattergun', 'rivet', 'flare'].find((id) => id !== wantId && p.weapons.includes(id) && !this.empty(id) && (id !== 'scattergun' || t.d < 8));
+      if (alt && !(plated && alt === 'rivet') && !(alt === 'flare' && t.d < 4)) wantId = alt;
+    }
+    return { wantId, plated, lastResort };
+  }
+  fight(t) {
+    const w = this.w,
+      p = w.player,
+      { wantId, plated, lastResort } = this.gunFor(t);
     if (p.weapon !== wantId && p.weapons.includes(wantId) && w.tick - (this.lastSwitch ?? -99) > 30) {
       const key =
         wantId === 'flare'
@@ -385,11 +398,32 @@ export class Bot {
       fl = flank && this.flankAt.dir < 0;
     this.setHeld('right', (dodge || weave || fr) && !fl);
     this.setHeld('left', (shooter && !weave && !dodge && !flank) || fl); // a crouching Gaunt or a lowered Warden shoulder is about to dash: sidestep it
+    if (this.weave && p.rl && t.d < 7 && !flank) {
+      // both hands are busy and it is close: a person gives ground, and never in a straight line
+      const side = ((w.tick / 42) | 0) % 2 === 0;
+      for (const k of ['aim', 'forward']) this.setHeld(k, false);
+      this.setHeld('back', true);
+      this.setHeld('right', side);
+      this.setHeld('left', !side);
+    }
     if (this.weave && this.swingComing()) {
       // a competent player drops the sights and backs out of a swing that steps in (the standing fighter takes it)
       for (const k of ['aim', 'fire', 'forward']) this.setHeld(k, false);
       this.setHeld('back', true);
     }
+  }
+  /** nothing in this gun to fire right now (its clip, not its owner's pocket) */
+  empty(id) {
+    const p = this.w.player;
+    return clipOf(p, id, this.w.upgrades) < (WEAPONS[id].cost ?? 1);
+  }
+  /** the fight is over: fill the gun, as a person does without thinking about it (key R) */
+  topUp() {
+    const p = this.w.player,
+      up = this.w.upgrades;
+    if (this.calm !== 20 || p.rl || !canFill(p, p.weapon, up) || clipOf(p, p.weapon, up) > 0.7 * clipSize(p.weapon, up)) return;
+    this.in.press('reload');
+    this.releaseLoad = true;
   }
   /** is a creature that steps into its blow winding up within reach, long enough ago for a person to have seen it (0.2 s)? */
   swingComing() {
@@ -863,6 +897,7 @@ export class Bot {
     return false;
   }
   setHeld(action, on) {
+    if (action === 'sprint' && (this.w.player.rl || this.w.player.askR !== undefined)) on = false; // (a sprint would drop the clip)
     if (on) this.in.press(action);
     else this.in.release(action);
   }
@@ -1208,6 +1243,7 @@ export class Bot {
     }
     if (this.releaseLoad) {
       this.in.release('load');
+      this.in.release('reload');
       this.releaseLoad = false;
     }
     if (this.failed || this.done) return;
@@ -1305,6 +1341,7 @@ export class Bot {
       this.setHeld('left', false);
       this.setHeld('aim', false);
       this.calm++;
+      this.topUp();
     }
     let done = false;
     if (op.op === 'goto') done = this.follow(op.at, 0.6);

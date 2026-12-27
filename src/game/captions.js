@@ -161,6 +161,8 @@ export const NO_CAPTION = {
     'guard_break',
     'headshot',
     'dry',
+    'reload_start',
+    'reload_step',
     'dry_feed',
     'load_cycle',
     'load_empty',

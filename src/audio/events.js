@@ -14,6 +14,8 @@ export const SILENT_EVENTS = {
   chime_played: 'view-only: the tree has finished its phrase; its notes carry the sounds (chimes.js)',
   sweep_end: 'view-only: the Gate Warden beam goes out; the tell and the hit carry the sounds (sweep.js)',
   spore_fade: 'view-only: a spore bed stops blooming; the bloom and its warning carry the sounds (breath.js)',
+  reload_done: 'the last step of the reload has just been heard: that is what says the gun is ready',
+  reload_stop: 'the hands let go: what cut it short (a run, a blow, another gun) has its own sound',
   message: 'the UI plays RADIO_SOUND when the (queued) message is actually shown, not when the sim fires it',
   arc: "the lamp's lightning between the bodies it struck: the fire event carries the sound, enemy_hit the strike (in water it has one of its own, arc_wet)",
   crushed: 'what came down on it says it (hung_land), and its death has its own sound',
@@ -47,7 +49,7 @@ const IMPACT_OF = {
 const WEAPON_FIRE = {
   flare: [{ id: 'flare_fire' }],
   rivet: [{ id: 'rivet_fire', gain: 0.8 }],
-  scattergun: [{ id: 'scatter_fire' }, { id: 'pump', delay: 0.42 }, { id: 'case_drop', delay: 0.85, gain: 0.5 }],
+  scattergun: [{ id: 'scatter_fire' }],
   harpoon: [{ id: 'harpoon_fire' }, { id: 'harpoon_cycle', delay: 0.62 }],
   arc: [{ id: 'arc_fire', gain: 0.9 }],
   carbine: [
@@ -56,6 +58,17 @@ const WEAPON_FIRE = {
   ],
   linethrower: [{ id: 'rocket_fire' }],
   mortar: [{ id: 'mortar_fire' }],
+};
+/** every step of a reload (engine/clips.js) -> what is heard; `floor` = what was let go of lands that much later */
+const RELOAD_SOUND = {
+  scattergun: { open: 'rl_break', out: 'rl_eject', in: 'rl_shell', shut: 'rl_shut', floor: ['out', 'case_drop', 0.5] },
+  flare: { open: 'rl_gate', husk: 'rl_husk', in: 'rl_flare', shut: 'rl_gate_shut', floor: ['husk', 'case_drop', 0.5] },
+  rivet: { out: 'rl_drum_off', in: 'rl_drum_on', slap: 'rl_slap', crank: 'rl_crank', floor: ['out', 'rl_floor', 0.55] },
+  carbine: { out: 'rl_mag_out', in: 'rl_mag_in', slap: 'rl_slap', back: 'rl_handle_back', fwd: 'rl_handle_fwd', floor: ['out', 'rl_floor', 0.5] },
+  harpoon: { open: 'rl_bolt_back', in: 'rl_dart', shut: 'rl_bolt_fwd' },
+  arc: { out: 'rl_cell_off', in: 'rl_cell_on', lock: 'rl_cell_lock', light: 'rl_light', floor: ['out', 'rl_floor', 0.55] },
+  linethrower: { in: 'rl_rocket', ram: 'rl_ram', lock: 'rl_catch' },
+  mortar: { in: 'rl_bomb', drop: 'rl_bomb_lands', lock: 'rl_catch' },
 };
 /** melee moves that land like a hammer (the others land like a fist) */
 const HEAVY_SWING = new Set(['mallet', 'axe', 'boathook']);
@@ -155,6 +168,19 @@ export function soundsForEvent(e) {
       return [{ id: 'pin_thunk', pos: at(e) }];
     case 'dry':
       return [{ id: 'dry_click' }];
+    case 'reload_start':
+      return [{ id: 'rl_cloth' }];
+    case 'reload_step': {
+      const R = RELOAD_SOUND[e.gun],
+        gain = e.v === 1 ? 0.95 : 0.8; // (a hard one is heard to be hard)
+      if (!R?.[e.step]) return [];
+      return R.floor?.[0] === e.step
+        ? [
+            { id: R[e.step], gain },
+            { id: R.floor[1], delay: R.floor[2], gain: 0.45 },
+          ]
+        : [{ id: R[e.step], gain }];
+    }
     case 'weapon_switch':
       return [{ id: 'weapon_switch' }];
     case 'explode':

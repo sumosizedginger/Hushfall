@@ -91,6 +91,79 @@ const smooth01 = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+/*
+ * THE GUNNER'S SLEEVE (2026-12-26: "a hose"): two straight bones with a real elbow between them, a forearm that is thick below the elbow and narrow at the
+ * wrist, and cloth that hangs: folds run ACROSS and round it, deep on the inside of the bend, shallow outside
+ */
+const K0 = 0.4,
+  K1 = 0.6;
+function coatLine(S, E, W, u, P, T) {
+  if (u <= K0) {
+    P.lerpVectors(S, E, u / 0.5);
+    T.subVectors(E, S).normalize();
+  } else if (u >= K1) {
+    P.lerpVectors(E, W, (u - 0.5) / 0.5);
+    T.subVectors(W, E).normalize();
+  } else {
+    const t = (u - K0) / (K1 - K0),
+      a = K0 / 0.5,
+      b = (K1 - 0.5) / 0.5,
+      k0 = (1 - t) * (1 - t),
+      k1 = 2 * t * (1 - t),
+      k2 = t * t;
+    P.set(0, 0, 0)
+      .addScaledVector(S, k0 * (1 - a))
+      .addScaledVector(E, k0 * a + k1 + k2 * (1 - b))
+      .addScaledVector(W, k2 * b);
+    T.set(0, 0, 0)
+      .addScaledVector(E, (1 - t) * (1 - a) - t * b)
+      .addScaledVector(S, -(1 - t) * (1 - a))
+      .addScaledVector(W, t * b)
+      .normalize();
+  }
+}
+const coatRadius = (r, t) => r * (1.3 - 0.12 * smooth01(0, 0.45, t) + 0.12 * Math.exp(-(((t - 0.6) / 0.1) ** 2)) - 0.52 * smooth01(0.62, 1, t));
+const coatFold = (t, a) =>
+  1 +
+  0.055 * Math.sin(t * 46 + 1.7 * Math.sin(a + t * 5)) * (0.45 + 0.9 * Math.exp(-(((t - 0.55) / 0.16) ** 2)) + 0.5 * smooth01(0.85, 1, t)) +
+  0.03 * Math.sin(3 * a + t * 17);
+/** a turned-back cuff, and the linen round the wrist going into the hand (+y is toward the hand) */
+function coatCuff(M, r) {
+  const g = new THREE.Group(),
+    turn = (prof, cell) =>
+      M(
+        new THREE.LatheGeometry(
+          prof.map(([a, y]) => new THREE.Vector2(a * r, y)),
+          18,
+        ),
+        cell,
+      );
+  g.add(
+    turn(
+      [
+        [0.74, -0.075],
+        [0.93, -0.066],
+        [0.97, -0.03],
+        [0.94, -0.004],
+        [0.7, 0.004],
+      ],
+      4,
+    ),
+  );
+  g.add(
+    turn(
+      [
+        [0.66, -0.01],
+        [0.62, 0.02],
+        [0.58, 0.05],
+        [0.6, 0.085],
+        [0.5, 0.1],
+      ],
+      8,
+    ),
+  );
+  return g;
+}
 /**
  * the sleeve's radius at t (0 shoulder .. 1 wrist): a swollen upper arm, the elbow's bulge, a taper to the wrist, creases that run across the arm and
  * crowd at the elbow and the cuff
@@ -99,10 +172,10 @@ const sleeveRadius = (r, t) =>
   r *
   (1.28 - 0.18 * smooth01(0, 0.5, t) + 0.1 * Math.exp(-(((t - 0.56) / 0.07) ** 2)) - 0.34 * smooth01(0.58, 1, t)) *
   (1 + 0.03 * Math.sin(t * 58) * (0.5 + 0.8 * Math.exp(-(((t - 0.52) / 0.2) ** 2))) + 0.05 * smooth01(0.86, 0.95, t) * Math.sin(t * 150));
-export function arm(M, sleeve, r = 0.04, upper = 0.5, fore = 0.5) {
+export function arm(M, sleeve, r = 0.04, upper = 0.5, fore = 0.5, coat = false) {
   const geo = sleeveGeometry(),
     skin = new THREE.Mesh(atlas(geo, 4), sleeve),
-    cuff = M(new THREE.CylinderGeometry(r * 1.2, r * 0.95, 0.1, 8), 8),
+    cuff = coat ? coatCuff(M, r) : M(new THREE.CylinderGeometry(r * 1.2, r * 0.95, 0.1, 8), 8),
     g = new THREE.Group();
   skin.frustumCulled = false;
   g.add(skin);
@@ -152,25 +225,29 @@ export function arm(M, sleeve, r = 0.04, upper = 0.5, fore = 0.5) {
       for (let i = 0; i <= RINGS; i++) {
         const u = i / RINGS,
           v = 1 - u;
-        P.set(0, 0, 0)
-          .addScaledVector(S, v * v)
-          .addScaledVector(C, 2 * v * u)
-          .addScaledVector(W, u * u);
-        Tn.set(0, 0, 0)
-          .addScaledVector(C, 1)
-          .addScaledVector(S, -1)
-          .multiplyScalar(2 * v)
-          .addScaledVector(W, 2 * u)
-          .addScaledVector(C, -2 * u)
-          .normalize();
+        if (coat) coatLine(S, E, W, u, P, Tn);
+        else {
+          P.set(0, 0, 0)
+            .addScaledVector(S, v * v)
+            .addScaledVector(C, 2 * v * u)
+            .addScaledVector(W, u * u);
+          Tn.set(0, 0, 0)
+            .addScaledVector(C, 1)
+            .addScaledVector(S, -1)
+            .multiplyScalar(2 * v)
+            .addScaledVector(W, 2 * u)
+            .addScaledVector(C, -2 * u)
+            .normalize();
+        }
         Nn.copy(p).addScaledVector(Tn, -p.dot(Tn)).normalize();
         Bn.crossVectors(Tn, Nn);
-        const rad = sleeveRadius(r, u);
+        const rad = coat ? coatRadius(r, u) : sleeveRadius(r, u);
         for (let k = 0; k <= SIDES; k++) {
           const ang = ((k % SIDES) / SIDES) * Math.PI * 2,
             j = i * (SIDES + 1) + k,
-            ca = Math.cos(ang) * rad,
-            sa = Math.sin(ang) * rad;
+            fold = coat ? coatFold(u, ang) : 1,
+            ca = Math.cos(ang) * rad * fold,
+            sa = Math.sin(ang) * rad * fold;
           pos.setXYZ(j, P.x + Nn.x * ca + Bn.x * sa, P.y + Nn.y * ca + Bn.y * sa, P.z + Nn.z * ca + Bn.z * sa);
         }
       }

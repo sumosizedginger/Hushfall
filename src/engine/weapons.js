@@ -3,6 +3,7 @@
 import { atGlass, stopsShot } from './panes.js';
 import { blastPanes, breakPane, meets } from './glass.js';
 import { blastCracks, breakBy, crackCell } from './cracks.js';
+import { clipOf, reloadStep, spendClip } from './clips.js';
 import { linePod } from './freight.js';
 import { surfaceAt } from './surfaces.js';
 import { overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
@@ -1009,7 +1010,7 @@ function resolveSwing(w, S) {
 function chargeInput(w, cmd, def, canAct) {
   const p = w.player,
     C = def.charge;
-  if (p.sprinting || p.switchT > 0 || p.swingT >= 0) {
+  if (p.sprinting || p.switchT > 0 || p.swingT >= 0 || p.rl) {
     p.charge = 0;
     p.queuedT = 0;
     return;
@@ -1046,13 +1047,14 @@ function fireWeapon(w, charge = 0) {
   const p = w.player,
     def0 = WEAPONS[p.weapon],
     // the gun as a mod leaves it
-    def = p.mods ? modDef(def0, p.weapon, p, { tier: (id) => modTier(w, id), ammo: p.ammo[def0.ammo], spin: p.spinT }) : def0;
+    inGun = clipOf(p, p.weapon, w.upgrades), // (clips.js: what is in the gun, not what is in the pocket)
+    def = p.mods ? modDef(def0, p.weapon, p, { tier: (id) => modTier(w, id), ammo: inGun, spin: p.spinT }) : def0;
   if (def.kind === 'melee') {
     startSwing(w, p.weapon === 'fists' ? 'jab' : p.weapon);
     return;
   }
   const ldId = p.loadSel ? activeLoad(p, p.weapon) : null; // a selected load with enough in it is fired INSTEAD of the standard ammunition
-  if (!ldId && (p.ammo[def.ammo] || 0) < (def.cost ?? 1)) {
+  if (inGun < (def.cost ?? 1)) {
     p.cooldown = 0.4;
     emit(w, 'dry');
     return;
@@ -1064,12 +1066,13 @@ function fireWeapon(w, charge = 0) {
     const C = def.charge;
     cf = charge < C.min ? 0 : Math.min(1, (charge - C.min) / (C.max - C.min));
     cost = cf === 0 ? 1 : 1 + Math.round(cf * (C.cells - 1));
-    const have = p.ammo[def.ammo];
+    const have = inGun;
     if (cost > have) {
       cf = (cf * (have - 1)) / Math.max(1, cost - 1);
       cost = have;
     }
   }
+  spendClip(p, p.weapon, cost, w.upgrades);
   if (ldId) {
     if (spendLoad(p, p.weapon, ldId)) emit(w, 'load_empty', { gun: p.weapon, load: ldId });
   } else p.ammo[def.ammo] -= cost;
@@ -1215,9 +1218,10 @@ export function weaponInput(w, cmd, dt) {
     } else startSwing(w, 'bash');
   }
   // the rivet driver's spin-up climbs while the trigger is held and runs down when it is let go
-  if (p.mods?.spinup) p.spinT = cmd.fire && p.weapon === 'rivet' ? Math.min(2, (p.spinT || 0) + dt) : Math.max(0, (p.spinT || 0) - 2.5 * dt);
-  // no firing mid-switch, mid-swing or from the sprint pose
-  const canAct = p.cooldown <= 0 && p.switchT <= 0 && !p.sprinting && p.recover <= 0 && p.swingT < 0;
+  if (p.mods?.spinup) p.spinT = cmd.fire && !p.rl && p.weapon === 'rivet' ? Math.min(2, (p.spinT || 0) + dt) : Math.max(0, (p.spinT || 0) - 2.5 * dt);
+  const filling = reloadStep(w, cmd, dt); // the hands (clips.js)
+  // no firing mid-reload, mid-switch, mid-swing or from the sprint pose
+  const canAct = !filling && p.cooldown <= 0 && p.switchT <= 0 && !p.sprinting && p.recover <= 0 && p.swingT < 0;
   const wdef = WEAPONS[p.weapon];
   if (p.saw && !wdef.saw) {
     p.saw.spin = 0;

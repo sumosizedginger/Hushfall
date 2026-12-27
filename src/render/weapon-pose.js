@@ -63,18 +63,19 @@ export function weaponPose(rig, st) {
   const px = lerp(lerp(HIP.x, t.pos[0], a), SPRINT_POSE.x, sp) + bx,
     py = lerp(lerp(HIP.y, t.pos[1], a), SPRINT_POSE.y, sp) + by,
     pz = lerp(lerp(HIP.z, t.pos[2], a), SPRINT_POSE.z, sp);
+  const rl = st.reload; // both hands busy (reload-anim.js reloadPose): added to the pose at the hip
   const bash = st.bash ? bashOffset(st.bash) : null; // the quick melee (key V): the gun is swung butt-first
   return {
     scale: lerp(gs, HIP_SCALE, sp),
     pos: [
-      px + sway + (bash ? bash.pos[0] : 0),
-      py + Math.abs(sway) * 0.6 - r * 0.02 - dead * 0.6 + dip + (bash ? bash.pos[1] : 0),
-      pz + r * 0.13 + (bash ? bash.pos[2] : 0),
+      px + sway + (bash ? bash.pos[0] : 0) + (rl ? rl.pos[0] : 0),
+      py + Math.abs(sway) * 0.6 - r * 0.02 - dead * 0.6 + dip + (bash ? bash.pos[1] : 0) + (rl ? rl.pos[1] : 0),
+      pz + r * 0.13 + (bash ? bash.pos[2] : 0) + (rl ? rl.pos[2] : 0),
     ],
     rot: [
-      lerp(0, t.rot[0], a) - r * 0.12 + SPRINT_POSE.rx * sp + (bash ? bash.rot[0] : 0),
-      lerp(lerp(0.1, 0, a), SPRINT_POSE.ry, sp) + (bash ? bash.rot[1] : 0),
-      SPRINT_POSE.rz * sp + (bash ? bash.rot[2] : 0),
+      lerp(0, t.rot[0], a) - r * 0.12 + SPRINT_POSE.rx * sp + (bash ? bash.rot[0] : 0) + (rl ? rl.rot[0] : 0),
+      lerp(lerp(0.1, 0, a), SPRINT_POSE.ry, sp) + (bash ? bash.rot[1] : 0) + (rl ? rl.rot[1] : 0),
+      SPRINT_POSE.rz * sp + (bash ? bash.rot[2] : 0) + (rl ? rl.rot[2] : 0),
     ],
   };
 }
