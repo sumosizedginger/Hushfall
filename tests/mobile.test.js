@@ -204,7 +204,15 @@ test('the install manifest: fullscreen, landscape, the game palette, relative pa
   assert.ok(mf.start_url.startsWith('./') || mf.start_url === '.', 'relative: the game is served under a sub-folder on GitHub Pages and itch.io');
   assert.equal(mf.theme_color.toLowerCase(), '#0d0f14', 'the game ink');
   assert.equal(mf.background_color.toLowerCase(), '#07080c');
+  const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   for (const i of mf.icons ?? []) {
+    if (i.src.startsWith('data:')) {
+      // drawn in the manifest itself: it cannot go missing, but it must be a drawing, and the one the browser's tab shows
+      assert.equal(i.type, 'image/svg+xml');
+      assert.match(decodeURIComponent(i.src), /^data:image\/svg\+xml,<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' viewBox='[^']+'>(<path [^>]*\/>)+<\/svg>$/);
+      assert.ok(page.includes(`<link rel="icon" type="image/svg+xml" href="${i.src}">`), 'the same bell in the tab and on the phone');
+      continue;
+    }
     assert.ok(!i.src.startsWith('/'), 'relative icon path');
     assert.ok(fs.existsSync(path.join(ROOT, i.src.replace(/^\.\//, ''))), i.src + ' exists');
   }

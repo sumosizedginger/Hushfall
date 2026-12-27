@@ -323,7 +323,7 @@ test('the same inputs give the same world twice, and a save in the middle of a h
   }
 });
 
-test('the input layer: jump is an edge on Space, crouch is held on Ctrl or C, crouch can be a toggle, and Space no longer opens doors', () => {
+test('the input layer: jump is an edge on Space, crouch is held on C, crouch can be a toggle, and Space no longer opens doors', () => {
   const i = new InputState();
   i.keyDown('Space');
   let c = i.sample();
@@ -339,10 +339,10 @@ test('the input layer: jump is an edge on Space, crouch is held on Ctrl or C, cr
   i.keyUp('KeyC');
   assert.equal(i.sample().crouch, false);
   i.setToggle('crouch', true);
-  i.keyDown('ControlLeft');
-  i.keyUp('ControlLeft');
+  i.keyDown('KeyC');
+  i.keyUp('KeyC');
   assert.equal(i.sample().crouch, true, 'toggled on');
-  i.keyDown('ControlLeft');
-  i.keyUp('ControlLeft');
+  i.keyDown('KeyC');
+  i.keyUp('KeyC');
   assert.equal(i.sample().crouch, false, 'toggled off');
 });

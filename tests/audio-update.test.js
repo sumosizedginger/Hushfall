@@ -8,6 +8,7 @@ import { AudioEngine } from '../src/audio/engine.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { createWorld } from '../src/engine/world.js';
 import { ROOT } from './helpers.js';
+import { runningAudio } from './stubs.js';
 import path from 'node:path';
 
 const running = () => {
@@ -54,4 +55,20 @@ test('the per-frame audio update with a world of a shipped map runs, and a Hive 
   };
   assert.doesNotThrow(() => a.update(w, 0.016, map));
   assert.ok(played.includes('hive_beat'), 'the beat is heard in the Hive Cantor arena');
+});
+
+test('behind another tab every sound stops, and an iPhone that interrupted the sound gets it back', () => {
+  const a = runningAudio(),
+    asked = [],
+    ask = (what, state) => () => (asked.push(what), (a.ctx.state = state), Promise.resolve());
+  a.ctx.suspend = ask('suspend', 'suspended');
+  a.ctx.resume = ask('resume', 'running');
+  a.sleep(true);
+  a.resume();
+  assert.deepEqual(asked, ['suspend'], 'nothing wakes it while the page is out of sight');
+  a.sleep(false);
+  a.ctx.state = 'interrupted';
+  a.resume();
+  a.resume();
+  assert.deepEqual(asked, ['suspend', 'resume', 'resume']);
 });

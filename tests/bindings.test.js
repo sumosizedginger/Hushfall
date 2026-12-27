@@ -13,8 +13,13 @@ test('every action has a label and every default binding has a readable name', (
   assert.equal(prettyCode(undefined), '—');
 });
 
+test('nothing a walking player holds is a Ctrl key unless they chose it: Ctrl with W is the browser closing the page', () => {
+  for (const [action, codes] of Object.entries(defaultBindings())) assert.ok(!codes.some((c) => c.startsWith('Control')), action);
+});
+
 test('rebinding sets the chosen slot and leaves the other slot alone', () => {
-  const b = defaultBindings(); // crouch: ['ControlLeft', 'KeyC']
+  const b = defaultBindings(); // aim: ['Mouse2']
+  b.crouch = ['ControlLeft', 'KeyC']; // (as a player may set it)
   const r = applyRebind(b, 'crouch', 0, 'KeyZ');
   assert.ok(r.ok);
   assert.deepEqual(r.bindings.crouch, ['KeyZ', 'KeyC']);

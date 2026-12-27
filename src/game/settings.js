@@ -50,6 +50,7 @@ export const defaultSettings = () => ({
   captionPlate: true, // a dark plate behind captions and subtitles
   hints: true, // the one-line hint the first time a system matters
   hintsSeen: {},
+  safeCrouch: true, // (settings without it were saved while crouch was on left Ctrl: fromBeforeSafeCrouch)
   trainingOffered: false,
   trainingDone: false,
   hitMarks: true, // a mark at the crosshair and a tick for every blow you land
@@ -81,6 +82,12 @@ export function fromBeforeMovementKit(raw) {
   return out;
 }
 
+/** 2026-12-27: crouch was on left Ctrl, and Ctrl with W closes the browser's tab. Whoever never changed it gets C alone; a key they chose stays theirs. */
+export function fromBeforeSafeCrouch(raw) {
+  if (!raw || typeof raw !== 'object' || 'safeCrouch' in raw || !same(raw.bindings?.crouch, ['ControlLeft', 'KeyC'])) return raw;
+  return { ...raw, bindings: { ...raw.bindings, crouch: ['KeyC'] } };
+}
+
 /** 2026-12-22: F9 is the bug button and quick load moved to F6. Settings saved before that hold F9 on quick load; a load key the player chose stays theirs. */
 export function fromBeforeBugButton(raw) {
   const b = raw?.bindings;
@@ -92,7 +99,7 @@ export function fromBeforeBugButton(raw) {
 
 /** Validate + repair a parsed object field by field. Returns {settings, notes[]}. */
 export function sanitizeSettings(raw0) {
-  const raw = fromBeforeBugButton(fromBeforeMovementKit(raw0));
+  const raw = fromBeforeSafeCrouch(fromBeforeBugButton(fromBeforeMovementKit(raw0)));
   const d = defaultSettings(),
     notes = [];
   if (!raw || raw.version !== SETTINGS_VERSION) return { settings: d, notes: [`settings version ${raw?.version} not supported; defaults used`] };

@@ -45,7 +45,7 @@ You asked for better movement. Three new moves, and the arena is yours to climb.
 
 ### New
 - **Hop** (Space; pad: button 0). A real jump, 1.4 m high. You keep your running speed in the air and can steer a little. Press it slightly early and it still fires when you land.
-- **Crouch** (Ctrl or C; pad: button 1). Lower view, slower walk, and enemies aim lower at you. Under a low roof you stay crouched until there is room to stand. New setting: crouch can be a toggle instead of a hold.
+- **Crouch** (C; pad: button 1). Lower view, slower walk, and enemies aim lower at you. Under a low roof you stay crouched until there is room to stand. New setting: crouch can be a toggle instead of a hold.
 - **Slide** (sprint, then crouch). A long skid that holds your speed, then settles into a crouched walk. No cooldown: chain them as often as you can sprint back up to speed. You can shoot the whole way. Land a hop while holding crouch and sprint and you dive straight into one.
 - **Climb the scenery.** Hop over crates, tables, carts, barrels and pews, or land on top of them and stand or walk across. Enemies cannot follow you up. Walking off the edge drops you to the floor.
 - **New sounds** for the hop and the slide, and captions for both.

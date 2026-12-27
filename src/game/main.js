@@ -235,7 +235,8 @@ const begin =
   };
 
 const ui = new UI({
-  newGame: (d, { skipOffer = false } = {}) => {
+  newGame: (d, { skipOffer = false, fresh = false } = {}) => {
+    if (!fresh && canContinue()) return ui.askFresh(ui.h.continueLabel?.() ?? '', () => ui.h.newGame(d, { skipOffer, fresh: true }));
     g.replay = false;
     if (!skipOffer && !settings.trainingOffered) {
       settings.trainingOffered = true; // asked once, before the first new game
@@ -278,9 +279,10 @@ const ui = new UI({
   pauseJournal: () => openJournal(true),
   photo: () => openPhoto(),
   canAgain: () => !!g.profile.again,
-  playAgain: () => {
+  playAgain: (fresh = false) => {
     const carry = againCarry(g.profile);
     if (!carry) return;
+    if (fresh !== true && canContinue()) return ui.askFresh(ui.h.continueLabel?.() ?? '', () => ui.h.playAgain(true));
     g.replay = false;
     g.progress = newProgress();
     g.progress = { ...g.progress, upgrades: { ...carry.upgrades } };
@@ -767,7 +769,9 @@ async function statsImport(file) {
 
 const CONTINUE_SLOTS = ['quick', 'check', 'auto'];
 const canContinue = () => CONTINUE_SLOTS.some((s) => store.read(s).ok);
-const hasQuick = () => store.read('quick').ok;
+/** a level played on its own (Levels) keeps its quick save in a place of its own: Continue never sees it, so it cannot become the campaign */
+const quickSlot = () => (g.replay ? 'solo' : 'quick');
+const hasQuick = () => store.read(quickSlot()).ok;
 /**
  * Continue: the NEWEST readable slot wins (quick-save and auto-save both exist; the auto-save is rewritten at every level entry, so an old F5 must
  * not shadow it, audit A18); a corrupt one falls through to the next
@@ -1141,7 +1145,7 @@ function startLevel({
   g.devScale = 1;
   let saveNote = '';
   if (atStart) {
-    store.clear('check'); // a checkpoint belongs to one attempt at one map
+    if (!g.replay) store.clear('check'); // a checkpoint belongs to one attempt at one map
     g.checkAt = -99;
     g.checkPending = false;
   }
@@ -1734,7 +1738,7 @@ function quickSave() {
   const playing = g.mode === 'playing'; // F5 during play: save and keep playing, tell the player with a toast
   statsSave();
   try {
-    store.write('quick', saveHere());
+    store.write(quickSlot(), saveHere());
     if (playing) ui.toast('Quick saved');
     else ui.show('pause', { note: 'Saved.', canLoad: true });
   } catch (e) {
@@ -1743,7 +1747,7 @@ function quickSave() {
   }
 }
 function quickLoad() {
-  const r = store.read('quick');
+  const r = store.read(quickSlot());
   if (!r.ok) {
     if (g.mode === 'playing') return ui.toast('No quick save yet');
     return ui.show(g.mode === 'paused' ? 'pause' : g.mode === 'dying' || g.mode === 'dead' ? 'dead' : 'title', {
@@ -1752,7 +1756,7 @@ function quickLoad() {
       canLoad: false,
     });
   }
-  applySave(r.save, 'quick');
+  applySave(r.save, quickSlot());
 }
 function lockDenied() {
   // browsers refuse a re-lock for ~1 s after Esc: that must not disable the mouse for the whole session
@@ -1817,12 +1821,12 @@ function rideOn() {
   if (now === 'line') {
     takeUp(w);
     g.lineTold = false;
-    ui.tip(`Counted, and taken. The gun is still in your hands. ${prettyCode('Enter')} skips this.`, 4200, 6000);
+    ui.tip(`Counted, and taken. The gun is still in your hands. ${hurryName()} skips this.`, 4200, 6000);
     return true;
   }
   castOff(w);
   ui.dim(1);
-  ui.tip(`Her lines have parted: the tide has her. The bell throws pods: shoot them out of the air. ${prettyCode('Enter')} ends it.`, 1200, 7000);
+  ui.tip(`Her lines have parted: the tide has her. The bell throws pods: shoot them out of the air. ${hurryName()} ends it.`, 1200, 7000);
   return true;
 }
 /** One fixed simulation tick. Everything (keyboard, mouse, bot, test hook) reaches the sim through g.input. */
@@ -2062,6 +2066,9 @@ addEventListener('keydown', (e) => {
     if (!e.repeat) captureCode(e.code);
     return;
   }
+  // F5 and F6 are the browser's too: with a level open they never reload the page, however long they are held or whatever menu is up
+  const saves = (g.input.bindings.quickSave || []).includes(e.code);
+  if (g.world && (saves || (g.input.bindings.quickLoad || []).includes(e.code))) e.preventDefault();
   if (e.repeat) return;
   if (ui.screen === 'credits') {
     if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
@@ -2139,8 +2146,7 @@ addEventListener('keydown', (e) => {
     if (!chosen) ui.h.nextLevel(); // (Save game would have been skipped)
     return;
   }
-  if ((g.input.bindings.quickSave || []).includes(e.code) && g.mode === 'playing') {
-    e.preventDefault();
+  if (saves && (g.mode === 'playing' || (g.mode === 'paused' && ui.screen === 'pause'))) {
     quickSave();
     return;
   }
@@ -2151,9 +2157,7 @@ addEventListener('keydown', (e) => {
   }
   if (g.mode === 'playing' && way(g.world) && e.code === 'Enter') {
     e.preventDefault();
-    const r = way(g.world);
-    if (r.t < r.end - 1.4) r.end = r.t + 1.4; // the picture goes dark and the results come up
-    return;
+    return hurryAway();
   }
   if (g.mode === 'playing' && (g.input.bindings.weaponLast || []).includes(e.code)) {
     e.preventDefault();
@@ -2183,6 +2187,11 @@ addEventListener('gamepaddisconnected', () => {
 navigator.mediaDevices?.addEventListener?.('devicechange', () => audio.resume?.());
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
+  audio.sleep(document.hidden); // (nothing hums on behind another tab)
+});
+// a run is under way: the browser asks before it closes the page (it only does so for somebody who has clicked or pressed something)
+addEventListener('beforeunload', (e) => {
+  if (g.world && !automated() && ['playing', 'paused', 'photo'].includes(g.mode)) e.preventDefault();
 });
 
 // ---- controller and weapon wheel -------------------------------------------------------------
@@ -2351,6 +2360,7 @@ function padMenu(out, dt) {
   if (g.mode === 'paused' && (out.pressed.includes('Pad1') || (settings.padBindings.pause || []).some((c) => out.pressed.includes(c)))) resume();
 }
 function padPress(a) {
+  if (a === 'use' && way(g.world)) return hurryAway();
   if (a === 'weaponLast') return lastWeaponDown();
   if (a === 'sprint' && !settings.sprintToggle) {
     g.padSprint = !g.padSprint;
@@ -2366,7 +2376,17 @@ function padPress(a) {
 function applySprintToggle() {
   g.input.setToggle('sprint', !!settings.sprintToggle && !g.touchOn);
 }
+/** the ride out of a level, cut short: the picture goes dark and the results come up. Enter does it; a finger or a pad has its Use control */
+function hurryAway() {
+  const r = way(g.world);
+  if (r && r.t < r.end - 1.4) r.end = r.t + 1.4;
+}
+const hurryName = () => {
+  const n = naming();
+  return n.touch || n.pad ? useName() : prettyCode('Enter');
+};
 function touchPress(a) {
+  if (a === 'use' && way(g.world)) return hurryAway();
   if (a === 'weaponLast') return lastWeaponDown();
   g.input.press(a);
 }
@@ -2377,7 +2397,9 @@ function touchRelease(a) {
 /** the touch device, once a frame, after the pad: the same InputState calls the pad makes (analog move, look, actions) */
 function pollTouch() {
   if (import.meta.env.DEV && g.manual) return; // the dev test hook owns the input
-  const want = g.mode === 'playing' && touchUiVisible(settings.touch.ui, g.caps, g.lastInput);
+  const fingers = touchUiVisible(settings.touch.ui, g.caps, g.lastInput),
+    want = g.mode === 'playing' && fingers;
+  document.body.classList.toggle('fingers', fingers); // (no page names a key, and none offers what only keys can leave)
   if (want !== g.touchOn) {
     g.touchOn = want;
     touchUi.setVisible(want);

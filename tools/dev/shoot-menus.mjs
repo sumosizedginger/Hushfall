@@ -106,6 +106,7 @@ const SHOTS = {
   chosen: async () => (await title(), page.focus('#btn-play')),
   play: async () => (await title(), await click('btn-play'), page.hover('#btn-hard')),
   offer: async () => (await title(), await click('btn-play'), click('btn-easy')),
+  fresh: async () => (await SHOTS.pause(), await click('btn-quit'), await click('btn-play'), click('btn-easy')),
   extras: async () => (await title(), click('btn-extras')),
   settings: async () => (await title(), click('btn-settings-title')),
   video: async () => (await title(), await click('btn-settings-title'), page.evaluate(() => document.querySelector('.set-tab-btn[data-tab=video]').click())),
@@ -116,7 +117,7 @@ const SHOTS = {
   stats: async () => (await title(), click('btn-stats-title')),
   credits: async () => (await title(), await click('btn-credits-title'), sleep(5000)),
   loading: () => show('loading', { name: 'Customs Hall' }),
-  dead: () => show('dead', { canLoad: true, canCheck: true, deathLine: 'Killed by a Bellhand after 4:12. Your first death on this level (attempt 1).' }),
+  dead: () => show('dead', { canLoad: true, canCheck: true, deathLine: 'Killed by a Bellhand after 4:12. Your first death on this level.' }),
   results: () => show('complete', form()),
   soon: () =>
     show(
@@ -160,7 +161,7 @@ const SHOTS = {
 process.stdout.write('');
 for (const name of only.length
   ? only
-  : Object.keys(SHOTS).sort((a, b) => ['pause', 'journal', 'card'].includes(a) - ['pause', 'journal', 'card'].includes(b))) {
+  : Object.keys(SHOTS).sort((a, b) => ['pause', 'journal', 'card', 'fresh'].includes(a) - ['pause', 'journal', 'card', 'fresh'].includes(b))) {
   await SHOTS[name]();
   await sleep(name === 'title' ? 0 : 1500);
   await page.screenshot({ path: path.join(out, `${name}.png`) });

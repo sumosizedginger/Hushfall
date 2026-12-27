@@ -59,6 +59,9 @@ test('the inbox takes a report from the game on this computer and from nowhere e
   const good = JSON.stringify({ folder: bugFolder(when, 'C1E1M01'), report: {}, png: PNG }),
     json = { 'content-type': 'application/json' };
   assert.equal((await send({ ...json, origin: base }, good)).status, 200);
+  const nowhere = path.join(dir, 'not-there');
+  await new Promise((ok) => bugInbox(nowhere)({ url: '/__bug', method: 'POST', headers: {} }, { writeHead: (code) => assert.equal(code, 404), end: ok }));
+  assert.ok(!fs.existsSync(nowhere), 'a stranger gets no folder they did not make');
   assert.equal((await send({ ...json, origin: 'https://evil.example' }, good)).status, 403);
   assert.equal((await send(json, good)).status, 403, 'no origin');
   assert.equal((await send({ ...json, origin: base }, '{')).status, 400);

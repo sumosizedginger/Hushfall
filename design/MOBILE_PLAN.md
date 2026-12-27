@@ -37,7 +37,7 @@ weapon wheel is the existing `Wheel`; the touch button just presses and releases
 |---|---|
 | Fullscreen button + landscape lock logic, platform decisions | BUILT, TESTED (fake browsers: iPhone, installed iPhone, Android, desktop) |
 | Manifest + iOS meta tags + manifest link | BUILT; the manifest's contents are TESTED; that a browser accepts it is UNSEEN |
-| **App icons** | **NOT DONE.** Chrome will not offer "Install" without square 192 and 512 px PNG icons, and iOS wants an apple-touch-icon. The only existing art (`assets/baked/ui_title_art.png`) is 1280x720, so icons need a square crop: an image job. I did not run it (no bake without a yes). Until then the browser picks its own fallback icon. |
+| **App icons** | **A drawn bell (SVG) since 2026-12-27, in the manifest and the browser's tab; the PNG ones are NOT DONE.** Chrome will not offer "Install" without square 192 and 512 px PNG icons, and iOS wants an apple-touch-icon. The only existing art (`assets/baked/ui_title_art.png`) is 1280x720, so icons need a square crop: an image job. I did not run it (no bake without a yes). Until then the browser picks its own fallback icon. |
 | Touch device: stick, look, buttons, latch, wheel, multi-touch, left-handed, safe area | BUILT, TESTED (fake fingers into the real `InputState` and `Wheel`) |
 | Overlay drawing (`touchui.js`), CSS, button placement at real sizes | BUILT; **UNSEEN** (a node test checks the buttons fit and do not overlap at four screen sizes, not that it looks good) |
 | Settings (6 controls, saved, repaired, in a tab) | BUILT, TESTED |

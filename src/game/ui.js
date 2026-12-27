@@ -186,8 +186,9 @@ export class UI {
     $('btn-offer-train').onclick = () => {
       this.h.training(this._offerFor);
     };
+    $('btn-fresh').onclick = () => this._fresh?.();
     $('btn-offer-skip').onclick = () => {
-      this.h.newGame(this._offerFor, { skipOffer: true });
+      this.h.newGame(this._offerFor, { skipOffer: true, fresh: true }); // (whoever has a game to lose was asked before this page)
     };
     $('set-hints').onchange = (e) => this.h.setSetting('hints', e.target.checked);
     $('set-firetoggle').onchange = (e) => this.h.setSetting('fireToggle', e.target.checked);
@@ -1089,6 +1090,12 @@ export class UI {
       .join('');
     for (const b of $('maps-list').querySelectorAll('button[data-replay]')) b.onclick = () => this.h.replayMap(b.dataset.replay, b.dataset.diff);
   }
+  /** a new game writes over the one Continue would open: said once, before it happens. `where` = that game */
+  askFresh(where, go) {
+    this._fresh = go;
+    $('fresh-where').textContent = where.replace(/^Continue(: )?/, '') || 'the game you have';
+    this.titleMenu('fresh');
+  }
   offerTraining(difficulty) {
     this._offerFor = difficulty;
     this.titleMenu('offer');
@@ -1096,7 +1103,7 @@ export class UI {
   /** the title's list of words: 'main', 'play' (the difficulties), 'offer' (the training yard, once) or 'extras' */
   titleMenu(which, focus = true) {
     this.menu = which;
-    const lists = { main: 'tm-main', play: 'tm-play', offer: 'training-offer', extras: 'tm-extras' };
+    const lists = { main: 'tm-main', play: 'tm-play', offer: 'training-offer', fresh: 'fresh-start', extras: 'tm-extras' };
     for (const [k, id] of Object.entries(lists)) $(id).classList.toggle('hidden', k !== which);
     if (which !== 'main') $('title-note').textContent = '';
     if (focus) [...($(lists[which]).querySelectorAll?.('button') ?? [])].find((b) => !b.disabled && b.offsetParent)?.focus?.();

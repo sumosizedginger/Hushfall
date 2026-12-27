@@ -10,7 +10,7 @@ export const DIFFS = ['easy', 'normal', 'hard'];
 /** the marks a run can earn on a level: the name, and after the colon what it asks */
 export const CHALLENGES = {
   allSecrets: 'Every secret: in one run',
-  allKills: 'Every creature: and no pod left shut',
+  allKills: 'Every creature: all of them, with no pod left shut',
   underPar: 'Under par: quicker than the par time',
   gold: 'Gold time: half of par',
   noDamage: 'Untouched: no damage taken',

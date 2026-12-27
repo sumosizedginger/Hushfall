@@ -29,6 +29,11 @@ button:disabled{opacity:.5;cursor:default;background:none;color:var(--lead)}
 .row button:is(:hover,:focus-visible){background:var(--stroke) 0 0/100% 100% no-repeat}
 /* the lamp-teal stays the Hush's: what the older pages light up with it is lit with the signwriter's ochre */
 .screen:not(#screen-ending),#ending-tally{--teal:var(--ochre)}
+/* a finger has no Esc: keys are named to whoever has them, and photo mode, which only keys can leave, is theirs */
+.tap,#turn-phone,.fingers .kb,.fingers #btn-photo,.fingers #legend-pause{display:none}.fingers .tap{display:inline}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:700px){#turn-phone{display:block;position:fixed;z-index:20;left:0;right:0;top:0;padding:calc(5px + env(safe-area-inset-top,0px)) 10px 4px;text-align:center;font:400 15px/1.2 var(--print);color:var(--pitch);background:var(--ochre);pointer-events:none}}
+/* a low window: the whole pause menu fits, its last row too */
+@media (max-height:800px) and (min-height:561px){#screen-pause .panel{padding:20px 28px 14px}#screen-pause .panel>button{padding:5px 16px 4px;font-size:21px}#screen-pause .panel .legend{margin:8px 0 2px;line-height:1.4}#screen-pause .panel .note{min-height:0;margin:2px 0}}
 .panel .sub,.screen .note{color:#b3ab99}
 summary{cursor:pointer;color:var(--lead);font:400 21px/1.2 var(--paint);list-style:none;padding:5px 0}
 summary::-webkit-details-marker{display:none}

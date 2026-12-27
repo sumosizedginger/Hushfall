@@ -29,12 +29,12 @@ test('only a rebuilt level can be out, they open in the order of the story, and 
 });
 
 test('what a stranger reads before playing says how many levels are open, never the number that is planned', () => {
-  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'],
+  const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
     said = `${WORDS[OUT.length]} levels are open`,
     front = [read('README.md').split('## Run it yourself')[0], ...read('index.html').match(/HUSHFALL is a free old-school[^"<]*/g)];
   assert.ok(front.length >= 5, 'the descriptions for search, links, structured data and no-script');
   for (const text of front) {
-    assert.ok(text.includes(said), `"${said}" is missing in: ${text.slice(0, 160)}`);
+    assert.ok(text.toLowerCase().includes(said), `"${said}" is missing in: ${text.slice(0, 160)}`);
     assert.doesNotMatch(text, /\b68\b(?! is the plan)/, 'the plan sold as if it could be played');
   }
 });

@@ -28,7 +28,7 @@ Keyboard and mouse, an Xbox or PlayStation pad, or a touch screen.
 | Move, look | WASD, mouse |
 | Fire, aim | left button, right button |
 | Reload, use | R, E |
-| Jump, sprint, crouch or slide | Space, left Shift, left Ctrl |
+| Jump, sprint, crouch or slide | Space, left Shift, C |
 | Weapons | 1 to 0, or hold Q for the wheel |
 | Map and journal, pause | Tab, Esc |
 

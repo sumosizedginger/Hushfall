@@ -57,7 +57,7 @@ export class AudioEngine {
       }
       this._build();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    this.resume();
     return true;
   }
 
@@ -111,7 +111,13 @@ export class AudioEngine {
 
   /** after a change of output device a browser may have suspended the context */
   resume() {
-    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx && !this.asleep && !['running', 'closed'].includes(this.ctx.state)) this.ctx.resume().catch(() => {}); // (an iPhone calls it 'interrupted')
+  }
+  /** the page is out of sight: every sound stops where it is, and goes on when it is back */
+  sleep(on) {
+    this.asleep = !!on;
+    if (on && this.ctx?.state === 'running') this.ctx.suspend?.()?.catch?.(() => {});
+    else if (!on) this.resume();
   }
   /** the player has walked into another kind of room */
   setRoom(room) {

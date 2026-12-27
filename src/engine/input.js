@@ -42,7 +42,7 @@ export const ACTIONS = [
   'photo',
   'xray',
 ];
-// Fire has no Ctrl default: Ctrl+W/T/N are browser shortcuts
+// nothing you hold while walking has a Ctrl default: Ctrl+W is the browser's, and it closes the game with no question asked
 export const DEFAULT_BINDINGS = {
   forward: ['KeyW'],
   back: ['KeyS'],
@@ -78,7 +78,7 @@ export const DEFAULT_BINDINGS = {
   quickSave: ['F5'],
   quickLoad: ['F6'], // (F9 until 2026-12-22, when it became the bug button)
   jump: ['Space'],
-  crouch: ['ControlLeft', 'KeyC'],
+  crouch: ['KeyC'],
   bug: ['F9'],
   photo: ['F7'],
   xray: ['KeyX'],

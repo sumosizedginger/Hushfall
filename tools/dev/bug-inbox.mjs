@@ -1,4 +1,5 @@
-// Where F9 bug reports land when the game is played on this computer: one folder per report in D:\Doom_bugs (or HUSHFALL_BUGS). Used by the dev server
+// Where F9 bug reports land when the game is played on this computer: one folder per report in Doom_bugs beside the checkout (or HUSHFALL_BUGS), and only if
+// that folder is there already: a stranger who runs the dev server gets no files they did not ask for, and F9 goes to their downloads instead. Used by the dev server
 // (vite.config.js) and by `npm run play` (serve-dist.mjs). Only a page served by the same local server may write, only into that folder.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,6 +40,7 @@ export function bugInbox(dir = BUG_DIR) {
       res.writeHead(code, { 'content-type': 'application/json' });
       res.end(JSON.stringify(o));
     };
+    if (!fs.existsSync(dir)) return say(404, { ok: false, reason: 'no folder for reports here' });
     if (req.method !== 'POST' || !isLocal(req)) return say(403, { ok: false, reason: 'local game only' });
     const parts = [];
     let size = 0;

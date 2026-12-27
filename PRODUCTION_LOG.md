@@ -1,7 +1,7 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
-- 2026-12-27, later: **EVERY GUN FINISHED AT THE BACK, INK INSIDE EVERY WEAPON, PARTS THAT MOVE, RELOADS WITH WEIGHT (PT-130).** LOCAL ONLY ("No push"). EXACT NEXT TASK: a short look at it in the real game when the card is free, then they play levels 1 and 2 on Easy.
+- 2026-12-27, later: **EVERY GUN FINISHED AT THE BACK, INK INSIDE EVERY WEAPON, PARTS THAT MOVE, RELOADS WITH WEIGHT (PT-130).** LOCAL ONLY ("No push"). EXACT NEXT TASK: they play levels 1 and 2 on Easy.
   - THE OWNER: "Improve all weapon visuals and reload animations".
   - WHY THEY LOOKED PLAIN: the player sees the back and the top of a gun nearly all the time, and those were bare slabs. `src/render/gundress.js` finishes them (made of `fittings.js`), and gives each gun one thing of its own: signal bands and a stitched cheek pad (flare), engraved locks and a brass tang (shotgun), a valve wheel (riveter), a whale cut into the oak (harpoon), glass valves (arc lamp), a tied strip of cloth and a count of the watches (carbine), a laced wrap (line-thrower), a breech wheel (mortar).
   - INK: `gunink.js`. The held weapon had a line round its outside only. Now each part has one: the same shape in black, drawn from behind and a line wider. No memory of its own; about ten more draws for the weapon in the hand.
@@ -9,7 +9,7 @@
   - THE RELOADS: the gun is never still. It rolls to show the lock, springs up when the old magazine leaves it, turns its empty well to the eye, comes down to meet the full one, sinks with its weight, rolls over for the bolt. Times are those of `clips.js`, untouched.
   - FOUND: the riveter's stock had floated behind the gun, and the joined-parts test was fooled by the hose that touches both. It stands in a socket now. `glsl-check.mjs` had never compiled a held weapon's shaders while it printed "all compile"; it does now and fails if it did not look at them.
   - TESTS: `tests/gun-dress.test.js` (the old reloads fail it: 0.18 rad of turning, 0.45 asked).
-  - NOT SEEN: any of it in the real game (drawn by the processor only; the shaders do compile on this card). WEAKEST: on the arc lamp and the riveter her forearm hides much of the full magazine as it goes in; the melee weapons got the ink and one strip of cloth, little else.
+  - SEEN in the real game the same day (stills with the HUD, no errors, 0 pointer-lock requests). WEAKEST: on the arc lamp and the riveter her forearm hides much of the full magazine as it goes in; the melee weapons got the ink and one strip of cloth, little else.
 - 2026-12-27: **HER HANDS, HER ARMS, THE FOUND WEAPONS, THE FORK AND THE LANTERN ARE MADE NEW (PT-129).** LOCAL ONLY ("No push"). EXACT NEXT TASK: they look at the hands and weapons in the real game and at the reloads again, then play levels 1 and 2 on Easy.
   - THE OWNER: "Focus 100% on the arms, hands, melee weapons, and weapons. Improve all visuals."
   - THE HANDS: `src/render/handshop.js`. One skin each, sculpted by code from bones (a distance field, "how far am I from the nearest bone", turned into a surface), in six poses; nails, knuckles, wound linen. Made once a session in about 0.4 s, up to 10,000 corners. `workhand.js` is gone.

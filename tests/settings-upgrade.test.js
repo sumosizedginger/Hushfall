@@ -41,3 +41,15 @@ test('settings saved by 1.0.1 (Jump already stored) are left exactly as they are
   assert.deepEqual(fromBeforeMovementKit(now).bindings, now.bindings);
   assert.deepEqual(sanitizeSettings(now).settings.bindings.use, ['KeyE', 'KeyQ']);
 });
+
+test('crouch on left Ctrl, never changed, becomes C once; a key the player chose stays, and so does Ctrl chosen after that', () => {
+  const at = (crouch, more = {}) => {
+    const { safeCrouch, ...old } = JSON.parse(JSON.stringify(defaultSettings()));
+    assert.equal(safeCrouch, true);
+    return sanitizeSettings({ ...old, ...more, bindings: { ...old.bindings, crouch } }).settings;
+  };
+  assert.deepEqual(at(['ControlLeft', 'KeyC']).bindings.crouch, ['KeyC']);
+  assert.deepEqual(at(['KeyZ', 'KeyC']).bindings.crouch, ['KeyZ', 'KeyC']);
+  assert.deepEqual(at(['ControlLeft', 'KeyC'], { safeCrouch: true }).bindings.crouch, ['ControlLeft', 'KeyC']);
+  assert.equal(at(['KeyC']).safeCrouch, true, 'asked once');
+});

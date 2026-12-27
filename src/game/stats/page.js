@@ -258,5 +258,5 @@ export const missedHtml = (lines) => (lines?.length ? `<small>Left behind at thi
 export const rowsHtml = (rows) => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
 export function deathLine(c) {
   if (!c) return '';
-  return `${c.killer ? `Killed by ${c.killer}` : 'Killed'} after ${clockOf(c.seconds)}. ${c.deaths === 1 ? 'Your first death on this level' : `Death ${c.deaths} on this level`} (attempt ${c.attempts}).`;
+  return `${c.killer ? `Killed by ${c.killer}` : 'Killed'} after ${clockOf(c.seconds)}. ${c.deaths === 1 ? 'Your first death on this level' : `Death ${c.deaths} on this level`}${c.attempts > c.deaths ? `, in ${c.attempts} attempts` : ''}.`;
 }
