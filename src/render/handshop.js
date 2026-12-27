@@ -32,12 +32,12 @@ const lin = (...c) =>
     return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
   });
 const PAINT = {
-  skin: lin(201, 141, 108),
-  flush: lin(188, 100, 78), // knuckles, fingertips
+  skin: lin(212, 150, 120),
+  flush: lin(202, 108, 88), // knuckles, fingertips
   deep: lin(112, 58, 44), // where skin meets skin
   nail: lin(216, 168, 138),
-  linen: lin(196, 172, 128),
-  worn: lin(150, 124, 86), // the palm side, and where it rubs
+  linen: lin(214, 199, 166),
+  worn: lin(172, 150, 114), // the palm side, and where it rubs
   seam: lin(92, 70, 46), // the edge of a turn of linen
   tar: lin(74, 52, 38),
 };
@@ -498,7 +498,7 @@ export function outOf(hand, wrist) {
 }
 /** the paint of bare skin, linen and cloth: no picture, the colour is in the corners */
 export function bodyPaint(o = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x140d0a, ...o });
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x261811, ...o });
   m.userData.atlas = 'none';
   return m;
 }

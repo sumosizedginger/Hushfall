@@ -518,7 +518,7 @@ export function makeMallet(tex, gunTex) {
             0,
           ),
         ),
-        [1.8, 1.5, 1.3],
+        [2.7, 2.1, 1.5],
       ),
       lie(band(K, 10, 0.1215, 0, { w: 0.05, h: 0.006 })),
     );

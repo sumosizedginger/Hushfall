@@ -482,10 +482,10 @@ export class GameView {
         if (!o.isMesh) return;
         const m = o.material;
         m.onBeforeCompile = (s) => {
-          patchGunGlint(s);
+          patchGunGlint(s, m);
           s.vertexShader = s.vertexShader.replace('#include <project_vertex>', nearDepth);
         };
-        m.customProgramCacheKey = () => 'weapon-depth';
+        m.customProgramCacheKey = () => (m.userData.atlas === 'none' ? 'weapon-body' : 'weapon-depth');
       });
     } // (look polish 1: the weapon has its own screen-resolution target and its own ink in post.js, so it writes a real alpha)
     this.enemyViews = new Map();

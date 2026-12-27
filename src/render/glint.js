@@ -97,9 +97,12 @@ export function glintAt(out, gm, n, v, { k, steel = false, along = null }) {
 export const isLit = (frag) =>
   frag.includes('#include <lights_lambert_pars_fragment>') && frag.includes('#include <normal_fragment_begin>') && frag.includes('#include <opaque_fragment>');
 
-/** the held gun: a lit material's shader gets the glint, brass and steel */
-export function patchGunGlint(shader) {
-  if (isLit(shader.fragmentShader))
+/**
+ * the held gun: a lit material's shader gets the glint, brass and steel. Not her hands and sleeves (atlas 'none'): the shine knows metal by its colour, and skin, linen and yellow
+ * oilskin have the colour of brass: for a day she wore brass arms
+ */
+export function patchGunGlint(shader, mat) {
+  if (mat?.userData?.atlas !== 'none' && isLit(shader.fragmentShader))
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       glintGLSL({ k: GLINT.gun, steel: true }) + '\n  #include <opaque_fragment>',

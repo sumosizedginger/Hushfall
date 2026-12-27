@@ -139,6 +139,7 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - No joint does what a body cannot: a busy wrist stays under 95 degrees, the forearm ends at the wrist, a hand turns from one shape into the next, the elbow swings at an arm's speed.
 - At rest an arm leaves the picture by the shortest way, downward; it never lies across the screen.
 - A found weapon is made of `src/render/forge.js`: a haft that swells where hands sit, cord wound turn by turn, an edge ground brighter than its cheek. Each has one silhouette and one colour of its own (red axe, bronze mallet, banded boathook, brass-guarded spike, red saw).
+- Skin and cloth never take the metal's shine; only the gun does.
 - Nothing she carries floats. If both hands are busy it hangs from something you can see.
 
 ### The guns and the hands (2026-12-26; held by `tests/gun-joined.test.js` and `tests/reload-look.test.js`)

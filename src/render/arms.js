@@ -10,8 +10,8 @@ const RINGS = 56,
   SIDES = 20,
   UP = new THREE.Vector3(0, 1, 0);
 const lin = (r, g, b) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace).toArray();
-const COAT = { cloth: lin(146, 110, 42), ridge: lin(206, 166, 78), crease: lin(44, 33, 20), wet: lin(78, 62, 34) },
-  STRAP = { hide: lin(82, 52, 32), edge: lin(136, 92, 56), brass: lin(214, 168, 78), linen: lin(196, 176, 136), shade: lin(96, 78, 54) };
+const COAT = { cloth: lin(172, 130, 38), ridge: lin(214, 172, 66), crease: lin(44, 33, 20), wet: lin(78, 62, 34) },
+  STRAP = { hide: lin(82, 52, 32), edge: lin(136, 92, 56), brass: lin(214, 168, 78), linen: lin(214, 199, 166), shade: lin(96, 78, 54) };
 const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const smooth01 = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));

@@ -14,6 +14,7 @@ import { makeMortar } from '../src/render/models_mortar.js';
 import { MELEE_MAKERS } from '../src/render/models_melee.js';
 import { makeHandLantern, makeLanternCrook } from '../src/render/models_c2.js';
 import { reloadPose } from '../src/render/reload-anim.js';
+import { brassMask, GLINT, patchGunGlint } from '../src/render/glint.js';
 import { CLIPS } from '../src/engine/clips.js';
 
 const GUNS = {
@@ -92,6 +93,28 @@ test('in every reload the forearm ends at the wrist, the wrist never bends past 
     last = { key, shape, at, q, elbow: E.clone() };
   }
   assert.ok(seen > 900 && changes >= 15, `${seen} pictures, ${changes} changes of shape`);
+});
+
+test('skin and cloth do not shine like metal: the shine goes by colour, theirs is that of brass, so it must leave them alone', () => {
+  const rig = makeCarbine(null, null),
+    lit = '#include <lights_lambert_pars_fragment> #include <normal_fragment_begin> #include <opaque_fragment>',
+    shaderOf = (m) => {
+      const s = { fragmentShader: lit };
+      patchGunGlint(s, m);
+      return s.fragmentShader;
+    };
+  let taken = 0,
+    body = 0,
+    metal = 0;
+  rig.group.traverse((o) => {
+    if (!o.isMesh || !o.material.isMeshLambertMaterial) return;
+    if (!o.geometry.userData.hand && !o.userData.sleeve) return void (metal += shaderOf(o.material) !== lit);
+    const c = o.geometry.attributes.color;
+    for (let i = 0; i < c.count; i += 97) taken += brassMask(c.getX(i), c.getY(i), c.getZ(i), GLINT.brass.gun) > 0.3;
+    assert.equal(shaderOf(o.material), lit, 'no metal in a hand or a sleeve');
+    body++;
+  });
+  assert.ok(body >= 4 && metal > 0 && taken > 20, `${taken} points of ${body} parts have the colour of brass`);
 });
 
 test('a found weapon is held: every hand sits on its haft and its sleeve ends at the wrist', () => {
