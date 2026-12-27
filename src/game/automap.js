@@ -11,6 +11,11 @@ export function legendRows(words, width, measure) {
   return rows;
 }
 
+/** the level name and the kill line can share one row when both fit, with a gap, inside the window */
+export function captionFits(nameWidth, countsWidth, W, gap = 28) {
+  return nameWidth + countsWidth + gap <= W - 24;
+}
+
 // Canvas drawing of the automap model (engine/automap.js). Ink-and-paper look, redrawn each frame while open.
 const PAL = {
   lever: '#ff5a44',
@@ -42,6 +47,9 @@ export function drawAutomap(canvas, model) {
   ctx.fillRect(0, 0, W, H);
   const type = H < 520 ? 15 : 19;
   ctx.font = `${type}px "Marrow Print", sans-serif`;
+  const captionName = String(model.name || '').toUpperCase();
+  const captionCounts = `KILLS ${model.kills}/${model.totals.enemies}   SECRETS ${model.secrets}/${model.totals.secrets}`;
+  const shareCaption = captionFits(ctx.measureText(captionName)?.width || 0, ctx.measureText(captionCounts)?.width || 0, W);
   const words = [
     model.switches?.length && '▪ a lever, green when thrown',
     '◆ the way out, orange',
@@ -53,7 +61,7 @@ export function drawAutomap(canvas, model) {
     model.pins?.length && '① where it was said (the Log)',
   ].filter(Boolean);
   const rows = legendRows(words, W * 0.94, (t) => ctx.measureText(t)?.width ?? 0),
-    top = 62 + type * 1.6, // (under the Journal's bar and the level's name)
+    top = 62 + type * (shareCaption ? 1.6 : 3.2), // (under the Journal's bar and the level's name; a second line when the name and the counts cannot share one)
     foot = 16 + rows.length * type * 1.3;
   const s = Math.max(3, Math.floor(Math.min((W * 0.88) / model.w, (H - top - foot) / model.h))),
     ox = Math.floor((W - s * model.w) / 2),
@@ -196,11 +204,18 @@ export function drawAutomap(canvas, model) {
   ctx.font = `${type}px "Marrow Print", sans-serif`;
   ctx.fillStyle = PAL.text;
   ctx.textAlign = 'left';
-  const side = Math.min(ox, W * 0.5 - 230); // (a narrow level leaves room for its name and its numbers beside each other)
-  ctx.fillText(model.name.toUpperCase(), Math.max(12, side), oy - 12);
-  ctx.fillStyle = PAL.dim;
-  ctx.textAlign = 'right';
-  ctx.fillText(`KILLS ${model.kills}/${model.totals.enemies}   SECRETS ${model.secrets}/${model.totals.secrets}`, W - Math.max(12, side), oy - 12);
+  const side = Math.min(ox, W * 0.5 - 230); // (a wide map leaves room for its name and its numbers beside each other)
+  const yCap = oy - 12;
+  if (shareCaption) {
+    ctx.fillText(captionName, Math.max(12, side), yCap);
+    ctx.fillStyle = PAL.dim;
+    ctx.textAlign = 'right';
+    ctx.fillText(captionCounts, W - Math.max(12, side), yCap);
+  } else {
+    ctx.fillText(captionName, 12, yCap - type - 4);
+    ctx.fillStyle = PAL.dim;
+    ctx.fillText(captionCounts, 12, yCap);
+  }
   ctx.textAlign = 'center';
   rows.forEach((row, i) => ctx.fillText(row, W / 2, oy + s * model.h + type * 1.3 * (i + 1)));
 }

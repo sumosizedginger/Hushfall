@@ -36,8 +36,8 @@ button:disabled{opacity:.5;cursor:default;background:none;color:var(--lead)}
   body{--rotate-strip:calc(27px + var(--sa-t))}
   :is(#objective,#minimap,#hud-log,#hud .side,#comms,#toasts){translate:0 var(--rotate-strip)}
 }
-/* a low window: the whole pause menu fits, its last row too */
-@media (max-height:800px) and (min-height:561px){#screen-pause .panel{padding:20px 28px 14px}#screen-pause .panel>button{padding:5px 16px 4px;font-size:21px}#screen-pause .panel .legend{margin:8px 0 2px;line-height:1.4}#screen-pause .panel .note{min-height:0;margin:2px 0}}
+/* a low window, including a phone on its side: Quit has to be reachable. The old floor of 561px skipped that phone */
+@media (max-height:800px){#screen-pause .panel{padding:20px 28px 14px;overflow-y:auto}#screen-pause .panel>button{padding:5px 16px 4px;font-size:21px}#screen-pause .panel .legend{margin:8px 0 2px;line-height:1.4}#screen-pause .panel .note{min-height:0;margin:2px 0}}
 .panel .sub,.screen .note{color:#b3ab99}
 summary{cursor:pointer;color:var(--lead);font:400 21px/1.2 var(--paint);list-style:none;padding:5px 0}
 summary::-webkit-details-marker{display:none}
@@ -159,6 +159,7 @@ button.buy:is(:hover,:focus-visible){color:var(--pitch)}button.buy:disabled{opac
 #complete-missed small{flex:0 0 100%;font:400 14px/1.3 var(--print);color:#5d4c35}#complete-missed span{font:400 21px/1.25 var(--pen);color:var(--quill)}
 #complete-outro,#complete-end{grid-column:1/-1;margin:10px 0 0;font:italic 400 17px/1.45 var(--serif);color:#3b2f22}#complete-end:empty,#complete-outro:empty{display:none}
 #screen-complete .form-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+#screen-complete .form-body{display:contents}
 #screen-complete .panel{scrollbar-color:#725938 #e0d0a4}
 #result-save-note{flex:0 0 100%;margin:0;color:var(--inked);font:600 15px/1.3 var(--ui)}
 .form-foot button{width:auto;min-width:210px;padding:12px 26px 10px;font-size:27px;text-align:center;color:var(--lead);background:var(--board) 0 0/100% 100% no-repeat}.form-foot button:is(:hover,:focus-visible){color:var(--pitch)}
@@ -187,3 +188,13 @@ button.buy:is(:hover,:focus-visible){color:var(--pitch)}button.buy:disabled{opac
 /* a phone held upright: the bell hangs in the middle of the picture, so the small lines go to the foot of the page and the name comes off the top edge */
 @media (max-width:760px) and (min-height:600px){#screen-title .panel{padding-top:max(5.5vh,24px)}#small-print{margin-top:auto;padding-top:14px}#screen-title .links{margin-top:6px}
   #screen-title::before{background:linear-gradient(0deg,#0b0a0fe6 0,#0b0a0fc4 13%,transparent 25%),linear-gradient(90deg,#0b0a0fd0 0,#0b0a0f80 40%,transparent 85%)}}
+/* the objective stays in the pause column when the side panel is hidden (a window under 1000px wide) */
+.pw-obj{display:none}
+@media (max-width:1000px){.pw-obj{display:block}}
+@media (max-height:520px){#screen-pause .panel{overflow-y:auto;height:100dvh;max-height:100dvh;padding:8px 16px 10px}#screen-pause .panel>button{padding:2px 12px;font-size:18px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#screen-pause .panel .row button{font-size:18px;padding:2px 8px;white-space:nowrap}#screen-pause h2{font-size:28px;margin:0 0 4px}}
+@media (max-height:520px){#card{padding-bottom:18vh}}
+@media (max-height:520px){#card h1{font-size:clamp(28px,8vh,48px)}#card div{font-size:15px;line-height:1.25}}
+@media (max-width:700px){#journal-bar{flex-wrap:wrap}#journal-bar button{min-width:max-content}}
+@media (max-width:700px){#journal-bar{row-gap:2px}#journal-bar button{flex:1 1 auto;width:auto;font-size:16px;padding:6px 8px}}
+@media (max-width:900px){#screen-complete .panel>.form-body{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}#screen-complete .form-body{padding-right:10px}#screen-complete #rank-line{padding:0 0 0 12px}#screen-complete .form-body>*{flex:none}#screen-complete .panel{overflow:hidden;max-height:100dvh}#screen-complete .form-foot{position:static}}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:700px){#journal-bar{padding-top:calc(8px + var(--rotate-strip))}#screen-complete .panel{padding-top:calc(12px + var(--rotate-strip))}}

@@ -2,7 +2,7 @@
 // measure the other two are set from, so the other two are described against it. Pure: no DOM, no sim.
 import { DIFFICULTY } from '../engine/defs.js';
 
-/** a short promise for each choice (the sentence the player decides on); the facts below it are computed */
+/** a short promise for each choice, and all the button says: the facts in difficultyCopy multiply into it, and a row of percents argues with it */
 const LINE = {
   easy: 'For a first run: challenging, not overwhelming.',
   normal: 'You know the guns. About half as hard again as Easy.',
@@ -35,5 +35,5 @@ export function difficultyCopy(key) {
 export function difficultyNote(key) {
   const c = difficultyCopy(key);
   if (!c) return 'Pick a difficulty. Point at one to see what it changes.';
-  return `<b>${c.name}.</b> ${c.line}<br>${c.facts.join(' ')}`;
+  return `<b>${c.name}.</b> ${c.line}`;
 }

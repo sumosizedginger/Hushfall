@@ -13,12 +13,20 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&am
 const RECENT = 3;
 
 /** where a map sits in the campaign, in words: { campaign, part, place } (a dev map has no slot, and says so) */
-export function placeInCampaign(manifest, mapId) {
+export function placeInCampaign(manifest, mapId, out = null) {
   const slot = manifest?.maps?.find((m) => m.id === mapId),
     camp = slot && manifest.campaigns?.find((c) => c.id === slot.campaign);
   if (!slot || !camp) return { campaign: 'Not part of the campaign', part: '', place: '' };
   const mains = manifest.maps.filter((m) => m.campaign === slot.campaign && m.kind === 'main' && m.episode === slot.episode);
-  const place = slot.kind === 'secret' ? 'Secret level' : `Level ${slot.order} of ${mains.length}`;
+  // a public build passes `out`: count the levels a stranger can enter, not the eight still being built.
+  // the number is the place among those, so "level 5 of 3" cannot happen when a later map opens first
+  let place;
+  if (slot.kind === 'secret') place = 'Secret level';
+  else if (typeof out === 'function') {
+    const open = mains.filter((m) => out(m.id));
+    const here = open.findIndex((m) => m.id === mapId);
+    place = here >= 0 ? `Level ${here + 1} of ${open.length}` : `Level ${slot.order} of ${mains.length}`;
+  } else place = `Level ${slot.order} of ${mains.length}`;
   const episode = camp.episodes?.find((e) => e.episode === slot.episode);
   if (episode) return { campaign: `Campaign ${camp.id}: ${camp.name}`, part: `Episode ${episode.episode}: ${episode.title}`, place };
   // Campaign Two's acts are named by the range of maps they hold: "A: Threshold (1-8)". A secret map has no number of its own: its act is left unsaid
@@ -50,7 +58,7 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
   return {
     id: mapId,
     name: map?.name ?? mapId,
-    ...placeInCampaign(manifest, mapId),
+    ...placeInCampaign(manifest, mapId, out),
     lines: map?.intro?.lines ?? [],
     difficulty: {
       name: diff.name,
@@ -119,7 +127,8 @@ export function pauseWhereHtml(i) {
   return (
     `<div class="pw-name">${esc(i.name)}</div>` +
     `<div class="pw-line">${[i.part, i.place].filter(Boolean).map(esc).join(' &middot; ') || esc(i.campaign)}</div>` +
-    `<div class="pw-line">${esc(i.difficulty.name)} &middot; ${esc(i.run.time)} on this level &middot; ${esc(count(i.run.kills))} kills</div>`
+    `<div class="pw-line">${esc(i.difficulty.name)} &middot; ${esc(i.run.time)} on this level &middot; ${esc(count(i.run.kills))} kills</div>` +
+    (i.objective ? `<div class="pw-line pw-obj">${esc(i.objective)}</div>` : '')
   );
 }
 
