@@ -22,8 +22,8 @@ export const DIFFICULTY = {
     rank: 0,
     drop: { chance: 1.3, pity: 3, magnet: 1.4 },
   },
-  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.68, press: 0.95, ammoPickup: 1, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
-  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.74, press: 1, ammoPickup: 0.7, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
+  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.68, press: 0.95, ammoPickup: 1, reload: 0.92, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
+  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.74, press: 1, ammoPickup: 0.7, reload: 0.92, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
 };
 /** does this entity stand on this difficulty? An entity may say skill: 'normal' (not on Easy) or 'hard' (only on Hard) */
 export const inSkill = (e, difficulty) => !e.skill || DIFFICULTY[e.skill].rank <= DIFFICULTY[difficulty].rank;

@@ -138,7 +138,7 @@ E('tollbearer', 56, -1); E('bellhand', 84, 1); E('gaunt', 62, 1); E('chorister',
 // tube 2 and cabin 2
 E('chorister', 112, 1); E('gaunt', 104, 0); E('tollbearer', 109, -1); E('bellhand', 120, 0); E('gill', 121, 1); E('gaunt', 138, 0);
 // open stretch 2, the loads and the freight bay
-E('tollbearer', 150, -1); E('bellhand', 152, 1); E('chorister', 154, -2); E('bellhand', 176, 0); E('tollbearer', 172, -1); E('gill', 185, 1); E('chorister', 178, -2); E('gaunt', 188, 0); E('gaunt', 191, 1);
+E('tollbearer', 150, -1); E('bellhand', 153, 1); E('chorister', 154, -2); E('bellhand', 176, 0); E('tollbearer', 172, -1); E('gill', 185, 1); E('chorister', 178, -2); E('gaunt', 188, 0); E('gaunt', 191, 1);
 // tube 3 and cabin 3
 E('gaunt', 198, 0); E('tollbearer', 206, -1); E('gaunt', 211, 1); E('tollbearer', 226, 1); E('chorister', 227, -1); E('gill', 232, 0);
 // health and armour on the road, ammunition kept in cabin 1 and cabin 3 (see MAP.drops)

@@ -25,6 +25,8 @@ export const CAPTIONS = {
   pod_hurl: T('The great bell throws a pod', { danger: true }),
   pod_land: T('A pod lands and splits', { danger: true, where: true }),
   sky_pop: T('A pod bursts in the air', { where: true }),
+  room_charge: T((e) => `The room draws its light in: ${e.pods > 1 ? 'every pod in it shakes' : 'a pod shakes'}`, { danger: true }),
+  room_flash: T('The light goes off: they all open', { danger: true }),
   pod_burst: T('A pod splits open', { danger: true, where: true }),
   enemy_dodge: T((e) => `${name(e.kind)} dodges`, { where: true }),
   enemy_cower: T((e) => `${name(e.kind)} cries out and runs`, { where: true }),

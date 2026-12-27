@@ -61,6 +61,19 @@ export const LAW = {
   hurt: 0.5, // the share of its life a creature shot out of a glowing pod has
   daze: 1.6, // and the seconds it does not know where it is
 };
+/**
+ * THE FLASH (the owner, 2026-12-26: "have the room light up with a pulse and all the pods open, make it a scramble"). On a map that says so (`bell.flash`: a key -> the
+ * room it lies in, in cells) taking the key draws the light of the room together into it, and lets it go: every pod still shut in that room opens as it passes.
+ */
+export const FLASH = {
+  charge: 4, // beats from the hand on the key to the flash: the pods shake and burn, and every one of them is weak: that long you have
+  speed: 26, // metres a second, outwards from the key
+  life: 1.3, // seconds the ring of it is seen
+  // and it burns: whoever it lets out has this share of its life left, and stands dazed for a moment. A whole room at once, and it goes down like wheat
+  hurt: { easy: 0.45, normal: 0.4, hard: 0.3 },
+  daze: { easy: 1.2, normal: 1.3, hard: 1.7 },
+  from: 16, // metres: where the light starts to draw together
+};
 export const KEPT = {
   fromStart: 6, // cells from where a level begins: never in the player's face
   fromYou: 3, // cells from where the player stands when it is hung (a checkpoint)
@@ -109,6 +122,7 @@ export const reaches = (t, x, y, z) => (t ? Math.max(0, Math.hypot(x - t.x, y - 
 /** how brightly a shut pod glows, 0..1: from the moment the light of the last toll or ring touches it. While it is above 0 the pod is weak */
 export function litK(w, q) {
   if (!w.bell || q.sealed) return 0;
+  if (w.pods?.[q.key]?.flash) return shut(w, q) ? 1 : 0;
   const t = w.time - w.bell.last - reaches(w.map.targets[0], q.x, q.y, q.z),
     all = LAW.glow[w.difficulty];
   return t < 0 || t >= all ? 0 : Math.min(1, 0.2 + t * 5, (all - t) / 0.6);
@@ -140,17 +154,40 @@ function stirPod(w, q, stir, due) {
   emit(w, 'pod_stir', { x: q.x, z: q.z, look: q.look, ...(q.out ? { key: q.key } : {}) });
 }
 
+/** every pod the flash of this key opens: its own, and whatever else is still shut in the room */
+function inRoom(w, key) {
+  const r = w.map.bell.flash?.[key],
+    S = w.map.cell;
+  if (!r) return [];
+  return podsOf(w).filter(
+    (q) => shut(w, q) && !q.guards && (q.waits ? q.waits === key : q.x >= r[0] * S && q.z >= r[1] * S && q.x < (r[2] + 1) * S && q.z < (r[3] + 1) * S),
+  );
+}
+/** the room draws its light into (x, y, z), and lets it go */
+function flashRoom(w, list, x, y, z) {
+  const at = w.time + FLASH.charge * LAW.beat;
+  w.bell.flash = { from: w.time, at, x, y, z };
+  emit(w, 'room_charge', { x, y, z, pods: list.length });
+  for (const q of list) {
+    const due = at + Math.hypot(q.x - x, q.z - z) / FLASH.speed;
+    stirPod(w, q, w.time, Math.min(due, w.pods?.[q.key]?.due ?? due));
+    w.pods[q.key].flash = true;
+  }
+}
 /** the bell rings: `why` is 'arrive', 'taken' (`key`: which key) or 'shot' */
 export function ringBell(w, why, key = null) {
   const b = state(w),
     t = w.map.targets[0],
     p = w.player,
+    room = key ? inRoom(w, key) : [],
     own = key ? podsOf(w).filter((q) => q.waits === key && !q.guards && still(w, q)) : [],
-    near = own.length
-      ? own.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z) || (a.key < c.key ? -1 : 1))
-      : why === 'arrive'
-        ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
-        : nearPods(w).slice(0, LAW[why][w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
+    near = room.length
+      ? room
+      : own.length
+        ? own.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z) || (a.key < c.key ? -1 : 1))
+        : why === 'arrive'
+          ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
+          : nearPods(w).slice(0, LAW[why][w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
   b.last = b.rang = w.time;
   b.rings++;
   b.lean = null;
@@ -162,6 +199,10 @@ export function ringBell(w, why, key = null) {
   emit(w, 'bell_toll', { why, pods: near.length, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
   emit(w, 'shake', { amount: 0.6 });
   if (t) for (const e of w.enemies) if (e.state === 'idle') e.yaw = DM.atan2(t.x - e.x, t.z - e.z);
+  if (room.length) {
+    b.dark = w.time + FLASH.charge * LAW.beat; // dark until it goes off
+    return flashRoom(w, room, p.x, p.y + 1, p.z);
+  }
   near.forEach((q, i) => {
     const lit = reaches(t, q.x, q.y, q.z), // the light touches it, it shakes for a beat at least, and it opens on a beat
       beats = Math.max(LAW.tremble + i * (near.length >= LAW.many[0] ? LAW.many[1] : 1), Math.ceil(lit / LAW.beat) + 1);
@@ -205,6 +246,10 @@ function hatch(w, q, i, weak, shot = false) {
   emit(w, 'enemy_spawn', { id: e.id, kind: e.kind, x: e.x, z: e.z });
   wakeEnemy(w, e, false, true);
   if (shot && q.out) dropFrom(e, q.y - 0.9 * i); // and whoever is shot out of it does not (tumble.js)
+  if (w.pods?.[q.key]?.flash && !weak && !q.sealed) {
+    e.hp *= FLASH.hurt[w.difficulty];
+    e.stunT = Math.max(e.stunT || 0, FLASH.daze[w.difficulty]);
+  }
   if (weak) {
     e.hp *= LAW.hurt;
     e.stunT = Math.max(e.stunT || 0, LAW.daze);
@@ -236,6 +281,9 @@ export function shootPod(w, q, weak = litK(w, q) > 0) {
       .slice(0, LAW.wakes)
       .forEach((o, i) => stirPod(w, o, w.time, w.time + (LAW.tremble + i) * LAW.beat));
   }
+  // where the room flashes, the string does not go one by one: whoever starts on it from the balcony has the whole hall awake as well
+  const room = q.strung && q.waits ? inRoom(w, q.waits) : [];
+  if (room.length) return room.some((o) => o.strung && !w.pods?.[o.key]?.flash) ? flashRoom(w, room, q.x, q.y, q.z) : undefined;
   if (q.strung)
     podsOf(w)
       .filter((o) => o.strung && still(w, o) && Math.hypot(o.x - q.x, o.z - q.z) < LAW.strung)
@@ -292,6 +340,11 @@ export function updateBell(w) {
   if (b.dark !== null && w.time >= b.dark) {
     w.ambient = b.was ?? w.map.atmosphere?.ambient ?? 1;
     b.dark = null;
+  }
+  if (b.flash && !b.flash.gone && w.time >= b.flash.at) {
+    b.flash.gone = true;
+    emit(w, 'room_flash', { x: b.flash.x, y: b.flash.y, z: b.flash.z });
+    emit(w, 'shake', { amount: 1.1 });
   }
   // what is due opens, creature by creature
   if (w.pods)

@@ -40,7 +40,7 @@ lamp_dry lamp_lit lamp_out level_complete lift_cut lift_open lift_shiver lift_up
 load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold melee_hit mender_start mender_stop message mirror_turn net_cut net_land node_severed
 reload_done reload_start reload_step reload_stop
 objective open_hit pane_break pane_shot parry phys_break phys_hit phys_respawn pickup pin player_died plug_dry plug_pull pod_burst pod_clank pod_hurl pod_land
-pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring resonator_ring ride_over saw_hit saw_kick
+pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring room_charge room_flash resonator_ring ride_over saw_hit saw_kick
 saw_restart saw_rev saw_stall saw_start saw_stop seal_shatter secret sector_start sector_stop sexton_channel shake shield_hit shot_impact shot_marks
 shop_open shot_reflect shove_impact side_cut side_hit side_land silence sky_pop slide sluice_empty sluice_full sluice_open snipe_shot snipe_tell song_broken
 spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swept swing switch switch_dead switch_need tear_land

@@ -446,7 +446,7 @@
      "shake": 1.6
     },
     {
-     "objective": "Every pod in here is opening. The shutter, east end: fight or run"
+     "objective": "They are all out. The shutter, east end: fight or run"
     }
    ]
   }
@@ -1921,6 +1921,21 @@
   {
    "type": "pickup",
    "kind": "health_large",
+   "at": [34, 40]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [36, 40]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [35, 32]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
    "at": [35, 51]
   },
   {
@@ -1985,14 +2000,7 @@
   },
   {
    "type": "enemy",
-   "kind": "bellhand",
-   "at": [7, 35],
-   "facing": 3.142,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
+   "kind": "gaunt",
    "at": [41, 12],
    "facing": 1.571,
    "skill": "hard"
@@ -2251,11 +2259,31 @@
   "skins": 5
  },
  "smash": true,
- "peak": 0.8,
+ "peak": 3.5,
  "bell": {
   "first": [7, 42],
   "more": {
    "normal": 2
+  },
+  "flash": {
+   "brass": [
+    22,
+    29,
+    49,
+    48
+   ],
+   "iron": [
+    23,
+    8,
+    33,
+    26
+   ],
+   "bell": [
+    49,
+    12,
+    60,
+    22
+   ]
   }
  },
  "targets": [

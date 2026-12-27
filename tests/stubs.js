@@ -77,7 +77,11 @@ export function standInDom() {
       checked: false,
       disabled: false,
       hidden: false,
-      style: { setProperty() {} },
+      style: {
+        setProperty(k, v) {
+          this[k] = v;
+        },
+      },
       dataset: {},
       classes,
       children: [],

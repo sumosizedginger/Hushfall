@@ -60,9 +60,12 @@ for (const key of ['brass', 'iron', 'bell'])
     assert.equal(opened(w, mine), mine.length);
     for (const k of ['brass', 'iron', 'bell'].filter((o) => o !== key)) assert.equal(opened(w, waiting(k)), 0);
   });
-test('those of the last hall hang on one line: shoot one and the next ones shake and open too, and it goes no further', () => {
+// (level 2's own last hall goes off all at once now, tests/room-flash.test.js: this is the rule of a string on any other level)
+test('those that hang on one line: shoot one and the next ones shake and open too, and it goes no further', () => {
   const w = world(),
+    plain = { first: map.bell.first },
     mine = waiting('bell');
+  Object.defineProperty(w, 'map', { value: Object.create(map, { bell: { value: plain } }), enumerable: false, configurable: true });
   Object.assign(w.player, { x: mine[0].x, z: mine[0].z - 3, y: 0 });
   shootPod(w, mine[0]);
   assert.equal(opened(w, mine), 1);

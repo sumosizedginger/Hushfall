@@ -11,15 +11,7 @@
  ],
  "hard": [
   {
-   "kind": "bellhand",
-   "at": [
-    7,
-    35
-   ],
-   "facing": 3.142
-  },
-  {
-   "kind": "bellhand",
+   "kind": "gaunt",
    "at": [
     41,
     12

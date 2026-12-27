@@ -8,6 +8,12 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Level 2, the scramble, 2026-12-26 (PT-127)
+FIXED-IN-CODE (awaiting the owner):
+- "we're only focused on the first 5, with 2 getting to FUCK ME VIGOROUSLY! quality". What their runs said (MAJOR): no creature touched them after 2:18 of 8:55, 884 of 945 shots were the riveter's, and the ten pods of the last hall were dead a second before they took its key.
+- "Too complicated, just have the room light up with a pulse and all the pods open, make it a scramble." Every key of level 2 does it. Guard: `tests/room-flash.test.js`.
+- To watch: does health dip to about 60 now; is the flash too bright; is the room with the shelves one too many.
+
 ## Guns and reloads, 2026-12-26 (PT-126)
 Said while it was being built, from pictures and first clips. FIXED-IN-CODE (awaiting the owner):
 - "Also the reload animation itself is like d grade" (MAJOR). Guard: `tests/reload-look.test.js` (no leaps, nothing appears away from a hand, the gun ends as it began).

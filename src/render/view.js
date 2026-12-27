@@ -69,7 +69,7 @@ import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
 import { markEntity, setHostile, RIM } from './entityflag.js';
 import { buildLevel, WATER_Y } from './levelmesh.js';
-import { RING, answer, ringAt, ringLife } from './bellring.js';
+import { RING, answer, flashAt, ringAt, ringLife } from './bellring.js';
 import { mergeStatic } from './merge.js';
 import { debrisFloor, spawnGround } from './debris.js';
 import { PostPass, SEP_ON } from './post.js';
@@ -1347,8 +1347,9 @@ export class GameView {
     this.decals.update(dt);
     {
       const want = w.ambient ?? this.map.atmosphere.ambient ?? 1;
-      this.ambient += (want - this.ambient) * Math.min(1, dt * 1.6);
-      this.hemi.intensity = this.look.hemi[2] * this.ambient * POLISH_LIGHT.hemi;
+      this.flash = flashAt(w.bell?.flash, w.time + alpha * TICK, this.calm);
+      this.ambient += (want - this.ambient) * Math.min(1, dt * (this.flash.burst > 0.3 ? 9 : 1.6));
+      this.hemi.intensity = this.look.hemi[2] * this.ambient * POLISH_LIGHT.hemi * (1 + 1.6 * this.flash.burst);
       this.sun.intensity = this.look.sun[1] * this.ambient * POLISH_LIGHT.sun;
     }
     this.tex.water_dusk.offset.x += dt * 0.0035;
@@ -1366,11 +1367,14 @@ export class GameView {
     if (bell && !bell.soft) this.rangAt = bell.toll; // (only a RING shakes the level; a toll is a sign and no more)
     const since = lit < 99 ? w.time + alpha * TICK - (this.rangAt ?? -99) : 99;
     {
-      const R = ringAt(lit, this.calm, bell?.soft, hung ? (this.ringLife ??= ringLife(hung, this.map)) : undefined),
+      const F = this.flash,
+        R = ringAt(lit, this.calm, bell?.soft, hung ? (this.ringLife ??= ringLife(hung, this.map)) : undefined),
         breath = this.calm?.reducedMotion ? 1 : 1 + SECRET_TELL.breath[0] * Math.sin(this.time * SECRET_TELL.breath[1]),
         u = this.post.uniforms;
-      if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
-      u.uRingK.value.set(R.k, R.shake);
+      if (F.k > 0) u.uRing.value.set(w.bell.flash.x, w.bell.flash.y, w.bell.flash.z, F.r);
+      else if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
+      if (F.k > 0) u.uRingK.value.set(F.k, F.shake);
+      else u.uRingK.value.set(R.k, R.shake);
       this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion, 1, this.cam.position);
       this.lvl.works?.update(this.time, this.calm?.reducedMotion);
       if (this.lvl.works && hung) this.lvl.works.bell(hung, RING.start + RING.speed * since, since, this.calm);
@@ -1390,7 +1394,7 @@ export class GameView {
       this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
         g.m.color.setScalar(breath + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
-      if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = this.ambient / (this.map.atmosphere.ambient ?? 1);
+      if (this.lvl.field) this.lvl.field.uniforms.uLfK.value = (this.ambient / (this.map.atmosphere.ambient ?? 1)) * (1 + 1.4 * F.burst);
     }
     // the Bell breathes
     if (this.lvl.beacon) this.lvl.beacon.rotation.y = this.time * 0.35; // the lighthouse turns, one shaft past you every nine seconds

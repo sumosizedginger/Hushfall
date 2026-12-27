@@ -2,6 +2,7 @@
 // The sim: nothing exists until a mod is found; each mod changes the gun the way its card says (both barrels, a rate that climbs, two more jumps,
 // a bolt that pins, ground that burns longer, a wider burst); tier two (bought at the Locker, `w.upgrades.mods2`) does its one thing more; mods ride
 // between maps, are saved and are refused when they are not known.
+import { clipOf, handSpeed } from '../src/engine/clips.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMap } from '../src/engine/mapformat.js';
@@ -110,14 +111,14 @@ test('a mod pickup is taken once, becomes a permanent mark on the player and say
   assert.equal(addMod(w.player, 'nope'), false);
 });
 
-test('DOUBLE BARREL: both barrels (twice the pellets, two shells, a longer cycle); one shell left is one barrel as ever; tier two shortens the cycle', () => {
+test('DOUBLE BARREL: both barrels (twice the pellets, two shells, quicker hands); one shell left is one barrel as ever; tier two is quicker still', () => {
   const w = arena([sponge('tollbearer', 18)]),
     e = w.enemies[0];
   addMod(w.player, 'doublebarrel');
   const d = modDef(WEAPONS.scattergun, 'scattergun', w.player, ctx(w));
   assert.equal(d.pellets, 18);
   assert.equal(d.cost, 2);
-  assert.equal(d.cooldown, 1.3);
+  assert.ok(handSpeed(w, 'scattergun') < handSpeed(arena([]), 'scattergun'), 'the hands are quicker');
   assert.equal(WEAPONS.scattergun.pellets, 9, 'the table is never touched');
   const plain = arena([sponge('tollbearer', 18)]),
     pe = plain.enemies[0];
@@ -127,8 +128,10 @@ test('DOUBLE BARREL: both barrels (twice the pellets, two shells, a longer cycle
     dd = 5000 - e.hp;
   assert.ok(dd > dp * 1.8 && dd < dp * 2.2, `twice the pellets: ${dd} vs ${dp}`);
   assert.equal(w.player.ammo.shell, 28, 'two shells');
-  assert.ok(w.player.cooldown > 1.2, 'the cycle is longer');
+  assert.equal(clipOf(w.player, 'scattergun'), 0, 'and the gun is empty: every shot is a reload');
+  assert.equal(clipOf(plain.player, 'scattergun'), 1, 'without it there is a second shot');
   w.player.ammo.shell = 1;
+  w.player.clip.scattergun = 1;
   const d1 = modDef(WEAPONS.scattergun, 'scattergun', w.player, ctx(w));
   assert.equal(d1, WEAPONS.scattergun, 'one shell, one barrel');
   const hp0 = e.hp;
@@ -137,7 +140,7 @@ test('DOUBLE BARREL: both barrels (twice the pellets, two shells, a longer cycle
   const w2 = arena([], { upgrades: { ammo: 0, armor: 0, mods2: { doublebarrel: true } } });
   addMod(w2.player, 'doublebarrel');
   assert.equal(modTier(w2, 'doublebarrel'), 2);
-  assert.equal(modDef(WEAPONS.scattergun, 'scattergun', w2.player, ctx(w2)).cooldown, MODS.doublebarrel.tier2.cooldown);
+  assert.ok(handSpeed(w2, 'scattergun') < handSpeed(w, 'scattergun'), 'tier two: quicker still');
   assert.equal(modMarks(w2.player, w2, 'scattergun'), 'DB+');
 });
 

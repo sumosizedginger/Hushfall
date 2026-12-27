@@ -592,7 +592,8 @@ const MAP = {
   smash: true,
   // Marrow Quay's bell, a little up the shore: it rings for what you take, for a shot, for the quiet (podbell.js). Its light comes through the windows
   // `more`: on Normal a ring opens two pods more (without them Normal is as gentle as Easy: the owner's rule is one and a half times, and Hard two)
-  bell: { first: [7, 42], more: { normal: 2 } },
+  // (flash: whoever takes the key has the whole room on them at once, podbell.js)
+  bell: { first: [7, 42], more: { normal: 2 }, flash: { brass: [22, 29, 49, 48], iron: [23, 8, 33, 26], bell: [49, 12, 60, 22] } },
   targets: [{ id: 'bell', at: [-8, 40], y: 19, r: 2.9 }],
   // no last stand: she is counted, a pod shuts round her, and the line lifts her out over the channel with everybody else (freight.js)
   // the two halves of the counting board: shot off the wall, their wheels go down the hall (rollers.js; drawn by render/tally.js)
@@ -616,7 +617,7 @@ const MAP = {
     end: 42,
   },
   ceilingHeight: 4.2,
-  peak: 0.8, // (since a toll opens a pod there is nearly always somebody: the full band waits for more than that)
+  peak: 3.5, // (since a toll opens a pod there is nearly always somebody: the full band waits for more than that)
   par: { time: 600 },
   atmosphere: { fog: '#2a3038', fogDensity: 0.012, sky: 'dusk', look: 'longroom' },
   intro: { title: 'CUSTOMS HALL', lines: ['Every ship that ever came to Port Marrow was counted here.', 'The lamps are lit. Nobody lit them.'] },
@@ -745,7 +746,7 @@ const MAP = {
     { id: 'filed', when: 'enter', at: [35, 24], radius: 2.6, do: [{ objective: 'The iron key is filed at the far end of the stacks, west side' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { objective: 'Iron door, east wall: out through Dispatch' }] },
     { id: 'dispatch', when: 'enter', at: [50, 17], radius: 2.4, do: [{ objective: 'The shutter is locked. Its key stands in the middle of them' }] },
-    { id: 'bell', when: 'key:bell', do: [{ shake: 1.6 }, { objective: 'Every pod in here is opening. The shutter, east end: fight or run' }] },
+    { id: 'bell', when: 'key:bell', do: [{ shake: 1.6 }, { objective: 'They are all out. The shutter, east end: fight or run' }] },
   ],
   quality: { enemies: [14, 30], botSeconds: [90, 460], mechanics: ['heights', 'triggers', 'keys>=2'], skins: 5 },
 };
@@ -789,6 +790,17 @@ put('pickup', 'ammo_rivet', 1, 30);
 put('pickup', 'ammo_shell', 35, 50);
 put('pickup', 'ammo_shell', 37, 50);
 put('pickup', 'ammo_shell', 37, 51);
+// a pile round the brass key: it feeds the scramble, and whoever sees that much for nothing knows what is coming
+for (const [kind, x, z] of [
+  ['ammo_rivet', 33, 38],
+  ['ammo_rivet', 37, 38],
+  ['ammo_shell', 33, 40],
+  ['ammo_shell', 37, 40],
+  ['health_large', 34, 40],
+  ['health_large', 36, 40],
+  ['health_large', 35, 32],
+])
+  put('pickup', kind, x, z);
 put('pickup', 'health_large', 35, 51);
 put('prop', 'lantern', 36, 51);
 MAP.entities.push({

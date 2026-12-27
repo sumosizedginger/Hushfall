@@ -27,7 +27,10 @@ const map = parseMap(mapSrc);
 const GUNS = Object.keys(CLIPS);
 function world(gun, { ammo = 999, difficulty = 'normal', carry = {} } = {}) {
   const A = WEAPONS[gun].ammo,
-    w = createWorld(map, { difficulty, carry: { hp: 100, armor: 0, ammo: { [A]: Math.min(AMMO_MAX[A], ammo) }, weapons: [...new Set(['flare', gun])], ...carry } });
+    w = createWorld(map, {
+      difficulty,
+      carry: { hp: 100, armor: 0, ammo: { [A]: Math.min(AMMO_MAX[A], ammo) }, weapons: [...new Set(['flare', gun])], ...carry },
+    });
   w.player.weapon = gun;
   return w;
 }
@@ -97,7 +100,10 @@ test('R with rounds left is the quick one; on a full gun it does nothing', () =>
     const w = world(gun);
     assert.equal(run(w, (i) => ({ reload: i === 0 }), 5).length, 0, gun + ' is full');
     w.player.clip = { [gun]: clipSize(gun) - 1 };
-    const [s] = names(run(w, (i) => ({ reload: i === 0 }), 5), 'reload_start');
+    const [s] = names(
+      run(w, (i) => ({ reload: i === 0 }), 5),
+      'reload_start',
+    );
     assert.equal(s.dry, false);
     assert.ok(reloadTime(gun, false) < reloadTime(gun, true), gun + ': an empty gun takes an extra step');
     run(w, {}, 200);
@@ -150,14 +156,15 @@ test('a gun put away empty stays empty, and is filled when it is drawn again', (
   assert.equal(clipOf(w.player, 'rivet'), 60);
 });
 
-test('the scattergun: two quick shots, then both hands; over time what it always was', () => {
+test('the scattergun: two quick shots, then both hands; over time never slower than it was, nor a tenth quicker', () => {
   const w = world('scattergun'),
     ev = run(w, { fire: true }, 60 * 19),
     fires = names(ev, 'fire').map((e) => e.tick / 60);
   assert.ok(fires[1] - fires[0] < 0.4, 'the second barrel is quick');
   assert.ok(fires[2] - fires[1] > 1.3, 'then it is broken open');
   const per = (fires.at(-1) - fires[0]) / (fires.length - 1);
-  assert.ok(Math.abs(per - 0.95) < 0.05, `a shell every ${per.toFixed(3)} s (0.95 before clips)`);
+  // (Normal and Hard fill a gun in 0.92 of the time, so it is a touch quicker than the old gun, and may never be slower)
+  assert.ok(per > 0.85 && per <= 0.95, `a shell every ${per.toFixed(3)} s (0.95 before clips)`);
 });
 
 test('both barrels at once, then the reload; one shell left is one barrel', () => {

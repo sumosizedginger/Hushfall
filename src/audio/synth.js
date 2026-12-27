@@ -1615,6 +1615,32 @@ export const SFX = {
     noise(c, out, t + 0.22, { dur: 0.4, a: 0.02, gain: 0.3, type: 'lowpass', f0: 900, f1: 200, off: o.r() });
     return 0.7;
   },
+  // the light of a room runs together: a low bell played backwards, climbing, and every beat of it nearer (never shrill: it tops out at 300 Hz)
+  room_charge(c, out, t, o) {
+    const d = o.dur ?? 1.9;
+    for (const [f, g] of [
+      [73.4, 0.3],
+      [110, 0.16],
+      [147, 0.1],
+    ])
+      tone(c, out, t, { type: 'triangle', f0: f, f1: f * 2, a: d * 0.92, d: 0.08, gain: g, lp: 900 });
+    noise(c, out, t, { dur: d, a: d * 0.95, gain: 0.3, type: 'bandpass', f0: 180, f1: 1100, q: 1.2, off: o.r() });
+    for (let i = 0; i < 4; i++) thump(c, out, t + (i * d) / 4, 90 + 12 * i, 40, 0.16, 0.3 + 0.14 * i);
+    return d + 0.1;
+  },
+  // and goes off: a door as big as the house, and the bell under it
+  room_flash(c, out, t, o) {
+    thump(c, out, t, 150, 27, 0.9, 1);
+    noise(c, out, t, { dur: 0.5, gain: 0.55, type: 'lowpass', f0: 3200, f1: 160, off: o.r() });
+    for (const [f, g, d] of [
+      [73.4, 0.34, 2.6],
+      [147, 0.18, 2],
+      [175, 0.12, 1.5],
+      [220, 0.09, 1.1],
+    ])
+      tone(c, out, t, { type: 'triangle', f0: f, a: 0.004, d, gain: g });
+    return 2.8;
+  },
   // a gull shot down: one cry that breaks off, and the soft thump of it
   gull_shot(c, out, t, o) {
     const k = 0.95 + 0.15 * o.r();

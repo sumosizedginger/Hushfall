@@ -1,6 +1,7 @@
 // Sim event -> list of sounds. Pure data, no WebAudio, so Node tests can verify that every gameplay event is audible.
 // pos = [x, z] in world metres for positional sounds; omitted = centred (player-local).
 import { PICKUPS } from '../engine/defs.js';
+import { FLASH, LAW } from '../engine/podbell.js';
 import { BELL_DROP } from '../render/feel.js'; // (data: when the dropped bell is drawn landing)
 
 /** Events the sim emits that are deliberately silent (with the reason), so a new event without a sound fails the coverage test. */
@@ -583,6 +584,11 @@ export function soundsForEvent(e) {
       return [{ id: 'pod_land', pos: at(e) }];
     case 'sky_pop':
       return [{ id: 'sky_pop', pos: at(e) }];
+    // a room's light runs together into the key, and goes off: you are standing in it, so it is heard centred
+    case 'room_charge':
+      return [{ id: 'room_charge', dur: FLASH.charge * LAW.beat }];
+    case 'room_flash':
+      return [{ id: 'room_flash' }];
     case 'pod_burst':
       return [{ id: 'pod_burst', pos: at(e) }, ...(e.look === 'heavy' ? [{ id: 'bell_strike', pos: at(e) }] : [])];
     case 'kept_rise':

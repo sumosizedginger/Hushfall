@@ -486,8 +486,8 @@
   {
    "type": "enemy",
    "kind": "bellhand",
-   "at": [17, 43],
-   "facing": -0.322
+   "at": [17, 42],
+   "facing": -0.308
   },
   {
    "type": "enemy",

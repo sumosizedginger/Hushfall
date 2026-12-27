@@ -90,6 +90,8 @@ test('scattergun: one shell per shot, dry-fire clicks, cooldown is respected', (
   assert.ok(w.player.ammo.shell < 2, 'fires again after the cooldown');
   w.player.ammo.shell = 0;
   w.player.cooldown = 0;
+  for (let i = 0; i < 100; i++) step(w, idle()); // (the hands come back from the reload they were in)
+  assert.equal(w.player.rl, undefined, 'nothing to load, nothing is loaded');
   drainEvents(w);
   step(w, idle({ fire: true }));
   assert.ok(drainEvents(w).some((x) => x.type === 'dry'));

@@ -2,7 +2,7 @@
 // human. Used for canonical play paths and regression tests. Route ops: goto | use | kill | wait | switch {id} | waitsector {id, to} | waitplatform
 // {id, at: 'high'|'low', min} (a timing platform,) | ride {id, board: [cx, cz], from: vertex, to: vertex, exit: [cx, cz]} (wait on the dock beside a
 // car's stop, step on while it dwells, ride it, step off at another stop).
-import { PLAYER, WEAPONS, ENEMIES, PROPS, PICKUPS, STEP, FX } from './defs.js';
+import { PLAYER, WEAPONS, ENEMIES, PROPS, PICKUPS, STEP, FX, LOADS } from './defs.js';
 import { hasLOS, moveClear } from './world.js';
 import { cellFloor, deepAt, fxAt } from './terrain.js';
 import { gateRemaining, sporeState } from './breath.js';
@@ -535,7 +535,7 @@ export class Bot {
       if (this.follow([Math.floor(want.x / w.map.cell), Math.floor(want.z / w.map.cell)], 0.5)) {
         const st = this.forageStuck?.id === want.id ? this.forageStuck : (this.forageStuck = { id: want.id, n: 0 });
         if (++st.n > 180) (this.skipPickups ??= new Set()).add(want.id);
-      }
+      } else if (this.stillFor > 180) (this.skipPickups ??= new Set()).add(want.id); // (three seconds at a panel that will not open: it is not to be had)
       return false;
       // `follow` says 'close enough' (something sits on the exact spot): a pickup it cannot collect is given up, or the bot would forage at it forever
       // instead of going for the boss // quiet moment: top up
@@ -1003,6 +1003,23 @@ export class Bot {
    * a falling load lands on its rect every `period` s: wait outside it until the whole crossing fits before the next impact (like a spore bloom;
    * after a full period of waiting go anyway)
    */
+  /** is a load about to land where it stands (its shadow is on the deck)? then no fight is worth standing still for */
+  underLoad() {
+    const w = this.w,
+      m = w.map,
+      L = m.loads.length ? loadAtCell(m, Math.floor(w.player.x / m.cell), Math.floor(w.player.z / m.cell)) : null;
+    return !!L && loadState(L, w.time).until < LOADS.warn;
+  }
+  /** a step on which it leaves whoever it sees alone */
+  noFight(op) {
+    return op.op === 'killboss' || this.underLoad() || this.atUsePoint(op);
+  }
+  /** it waits for the next one to show, but not under the crane */
+  stepClear(op) {
+    const on = op.op === 'kill' && this.underLoad() ? this.route.slice(this.i).find((o) => o.op === 'goto') : null;
+    if (on) this.follow(on.at, 0.6);
+    return !!on;
+  }
   loadHold(here, next) {
     const m = this.w.map;
     if (!m.loads.length) {
@@ -1019,7 +1036,9 @@ export class Bot {
       if (loadAtCell(m, c[0], c[1]) === L) n++;
       else if (n) break;
     }
-    const cross = (n * m.cell) / PLAYER.speed + 0.5,
+    const end = this.path.at(-1),
+      stops = !!end && loadAtCell(m, end[0], end[1]) === L, // (it means to stop under there: then it must also get out again)
+      cross = (n * m.cell) / PLAYER.speed + (stops ? 2.5 : 0.5),
       s = loadState(L, this.w.time);
     if (s.until > cross + 0.3) {
       this.loadSince = null;
@@ -1290,10 +1309,7 @@ export class Bot {
     this.nodeReach = op.op === 'killboss' && op.fallback ? 26 : 0;
     // a bot that holds a position answers a shooter at the range the shooter has, as a human would (16 m on the move, as ever)
     this.standing = op.op === 'waitfor' ? (op.reach ?? 26) : 0;
-    const t =
-      op.op === 'killboss' || this.atUsePoint(op) || (op.op === 'ride' && (this.rideState?.i === this.i ? this.rideState.phase >= 2 : false))
-        ? null
-        : this.combatTarget();
+    const t = this.noFight(op) || (op.op === 'ride' && (this.rideState?.i === this.i ? this.rideState.phase >= 2 : false)) ? null : this.combatTarget();
     if (t) {
       this.calm = 0;
       this.wasFighting = true;
@@ -1343,6 +1359,7 @@ export class Bot {
       this.calm++;
       this.topUp();
     }
+    if (this.stepClear(op)) return;
     let done = false;
     if (op.op === 'goto') done = this.follow(op.at, 0.6);
     else if (op.op === 'use') {

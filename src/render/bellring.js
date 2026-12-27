@@ -1,7 +1,7 @@
 // SOUND YOU CAN SEE (2026-12-23): when the great bell tolls, a ring of its light rolls out from the tower through the whole level, over the yard, the walls and
 // the rooms. Where it passes, the ink lines shiver, the pods glow and the light round a secret door flares, for about a second. Drawn only: it tells the
 // player nothing the level does not already show, it shows it all at once. post.js draws the ring (RING_GLSL); view.js moves it.
-import { LAW } from '../engine/podbell.js';
+import { FLASH, LAW } from '../engine/podbell.js';
 
 export const RING = Object.freeze({
   speed: LAW.ring.speed, // metres a second: across the yard in under two seconds
@@ -36,6 +36,21 @@ export function ringAt(since, { reducedMotion = false, reduceFlashes = false } =
   const out = 1 - (since / life) ** (long ? 10 : 2),
     k = Math.min(1, since * 4) * out * (reduceFlashes ? 0.35 : 1) * (soft ? (long ? 1 : RING.soft) : 1);
   return { r: RING.start + since * RING.speed, k, shake: reducedMotion || soft ? 0 : out };
+}
+/**
+ * THE FLASH of a room (podbell.js): its light runs together into the key, and goes off. `f` is the simulation's: { r, k, shake, burst (0..1: how much brighter all of it is) }
+ */
+export function flashAt(f, t, { reducedMotion = false, reduceFlashes = false } = {}) {
+  const none = { r: 0, k: 0, shake: 0, burst: 0 };
+  if (!f || t < f.from || t > f.at + FLASH.life * 2) return none;
+  const calm = reduceFlashes ? 0.35 : 1;
+  if (t < f.at) {
+    const u = (t - f.from) / (f.at - f.from);
+    return { r: FLASH.from * (1 - u * u), k: (0.25 + 0.75 * u) * calm, shake: 0, burst: 0 };
+  }
+  const u = t - f.at,
+    out = Math.max(0, 1 - (u / FLASH.life) ** 2);
+  return { r: u * FLASH.speed, k: out * calm, shake: reducedMotion ? 0 : out, burst: Math.exp(-u * 2.8) * (reduceFlashes ? 0.2 : 1) };
 }
 /** how brightly a hidden thing `d` metres from the bell answers, 0..1 */
 export function answer(since, d) {
