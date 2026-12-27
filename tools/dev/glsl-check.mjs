@@ -83,6 +83,11 @@ async function main() {
   view.post.resize(960, 540);
   renderer.setRenderTarget(view.post.rt);
   renderer.render(view.scene, view.cam);
+  // and what she holds: every gun, every found weapon, their ink (gunink.js). (Until 2026-12-27 nobody asked: "all compile" said nothing of them)
+  for (const s of [view.weaponScene]) s.traverse((o) => ((o.frustumCulled = false), (o.visible = true)));
+  for (const r of Object.values(view.rigs)) for (const m of [r.sleeveMat, r.sleeveInk]) if (m) m.visible = true;
+  renderer.render(view.weaponScene, view.weaponCam);
+  if (!programs.some((p) => p.vert.includes('inkLine'))) throw new Error('the held weapons were not looked at');
   renderer.setRenderTarget(null);
   renderer.render(view.post.scene, view.post.cam);
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'glsl-')), 'programs.json');

@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { slab, loft, screw, band, trigger } from './gunshop.js';
+import { dressRivet } from './gundress.js';
+import { glows } from './gunaction.js';
 import { gunKit, lathe, fist, muzzleFlash, part, busyHand } from './gunkit.js';
 
 const PI = Math.PI,
@@ -63,6 +65,7 @@ export function makeRivetDriver(tex, gunTex, o = {}) {
   g.add(shroud); // gunmetal
   for (const z of [-0.18, -0.46]) g.add(band(K, 2, 0.045, z, { w: 0.028, h: 0.01 })); // brass bands
   for (let i = 0; i < 7; i++) g.add(band(K, 15, 0.044, -0.222 - i * 0.032, { w: 0.013, h: 0.009 })); // cooling fins
+  const pipes = [];
   const spin = new THREE.Group();
   spin.position.set(0, 0.0, -0.5);
   g.add(spin); // the barrel cluster turns while it fires
@@ -71,8 +74,9 @@ export function makeRivetDriver(tex, gunTex, o = {}) {
       b = G(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), 8);
     b.rotation.x = -PI / 2;
     b.position.set(Math.cos(a) * 0.026, Math.sin(a) * 0.026, -0.05);
-    spin.add(b);
+    pipes.push(b);
   }
+  const glow = glows(K, spin, pipes);
   const ring = G(new THREE.TorusGeometry(0.036, 0.008, 4, 10), 2);
   ring.position.z = -0.04;
   spin.add(ring);
@@ -87,8 +91,11 @@ export function makeRivetDriver(tex, gunTex, o = {}) {
           return r;
         });
       body.rotation.z = cap.rotation.z = PI / 2;
-      const d = part(g, [body, cap, ...rims], on);
-      for (let i = 0; i < 6; i++) screw(K, d, -1, 0.0565, Math.sin((i * PI) / 3) * 0.054, Math.cos((i * PI) / 3) * 0.054, 0.0075, 2);
+      const face = new THREE.Group(), // it turns in its rims, a notch a rivet
+        d = part(g, [body, ...rims, face], on);
+      face.add(cap);
+      d.userData.face = face;
+      for (let i = 0; i < 6; i++) screw(K, face, -1, 0.0565, Math.sin((i * PI) / 3) * 0.054, Math.cos((i * PI) / 3) * 0.054, 0.0075, 2);
       d.position.set(...SEAT);
       return d;
     },
@@ -177,12 +184,20 @@ export function makeRivetDriver(tex, gunTex, o = {}) {
       crank.rotation.x = 0;
     };
   }
+  const spinner = (o.dress ?? o.hands !== false) ? dressRivet(K, g) : null;
+  const face = mag.userData.face,
+    action = (t) => {
+      if (t < action.was) action.to = (action.to ?? 0) + PI / 6;
+      action.was = t;
+      face.rotation.x += ((action.to ?? 0) - face.rotation.x) * 0.4;
+    }; // the drum goes round a notch for every rivet
+  action.was = 1e9;
   const flash = new THREE.Group();
   flash.position.z = -0.62;
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.08, 0xffa030, 0xfff0c0, { blades: 4, cone: 0.8 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, spin, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
+  return { action, glow, spinner, group: g, flash, pump: null, spin, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
 /** world pickups for the new weapon and its ammo */

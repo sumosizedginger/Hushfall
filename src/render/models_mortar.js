@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { ironSights } from './weapon-sights.js';
 import { band as hoops, turned, trigger } from './gunshop.js';
+import { dressMortar } from './gundress.js';
 import { gunKit, lathe, fist, muzzleFlash, busyHand, part } from './gunkit.js';
 
 const PI = Math.PI;
@@ -172,12 +173,13 @@ export function makeMortar(tex, gunTex, o = {}) {
       bolt.rotation.set(0, 0, 0);
     };
   }
+  const spinner = (o.dress ?? o.hands !== false) ? dressMortar(K, g, tube) : null;
   const flash = new THREE.Group();
   flash.position.set(0, 0.17, -0.62);
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.15, 0xff8a28, 0xfff0c0, { blades: 7, cone: 0.9, wide: 1.6 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, bolt, spin: null, spinAxis: 'x', adsY: -0.05, sleeveMat: K.sleeveMat, sights, L, R, parts };
+  return { spinner, group: g, flash, pump: null, bolt, spin: null, spinAxis: 'x', adsY: -0.05, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
 /**

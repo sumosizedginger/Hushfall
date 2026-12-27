@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { slab, loft, screw, band, turned, trigger } from './gunshop.js';
+import { dressLine } from './gundress.js';
 import { gunKit, lathe, fist, muzzleFlash, busyHand } from './gunkit.js';
 
 const PI = Math.PI;
@@ -168,6 +169,7 @@ export function makeLineThrower(tex, gunTex, o = {}) {
       line.visible = true;
     };
   }
+  if (o.dress ?? o.hands !== false) dressLine(K, g);
   const flash = new THREE.Group();
   flash.position.z = -0.78;
   flash.visible = false;

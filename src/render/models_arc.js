@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { loft, band, turned, trigger } from './gunshop.js';
+import { dressArc } from './gundress.js';
 import { gunKit, lathe, fist, muzzleFlash, part, busyHand } from './gunkit.js';
 
 const PI = Math.PI,
@@ -63,6 +64,7 @@ export function makeArcLamp(tex, gunTex, o = {}) {
     ];
   g.add(turned(K, 2, BACK, 0.094), turned(K, 2, BEZEL, 0.112, 0.024));
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.0275, 24), new THREE.MeshLambertMaterial({ color: 0xe8dcc0, emissive: 0x3a3428 }));
+  face.material.userData.atlas = 'none';
   face.position.set(0, 0.024, 0.115);
   g.add(face);
   const ink = new THREE.MeshBasicMaterial({ color: 0x1a1210 });
@@ -126,6 +128,7 @@ export function makeArcLamp(tex, gunTex, o = {}) {
   cup.position.set(-0.062, -0.02, 0.02);
   g.add(cup); // the socket it twists into
   // how much life is in the lamp: 0 a dead bulb, 1 lit (the view sets it from the clip, the reload flickers it)
+  const valves = (o.dress ?? o.hands !== false) ? dressArc(K, g) : null;
   const lit = { core: core.material.color.clone(), tip: tipMat.color.clone(), band: glass.color.clone(), glow: glass.emissive.clone() },
     power = (k) => {
       needle.rotation.z = 1.9 - 3.8 * Math.min(1, k * 0.86);
@@ -133,6 +136,7 @@ export function makeArcLamp(tex, gunTex, o = {}) {
       tipMat.color.copy(lit.tip).multiplyScalar(0.12 + 0.88 * k);
       glass.color.copy(lit.band).multiplyScalar(0.25 + 0.75 * k);
       glass.emissive.copy(lit.glow).multiplyScalar(k);
+      valves?.(k);
       power.now = k;
     };
   power.now = 1;

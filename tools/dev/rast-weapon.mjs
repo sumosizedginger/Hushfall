@@ -33,6 +33,8 @@ import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: witho
 import { MELEE_MAKERS } from '../../src/render/models_melee.js';
 import { reloadPose } from '../../src/render/reload-anim.js';
 import { CLIPS } from '../../src/engine/clips.js';
+import { hang } from '../../src/render/gunaction.js'; // (--fire=0.05: the gun's own parts that long after a shot)
+import { GUN_INK, wearsInk } from '../../src/render/gunink.js'; // (--ink=0: without the lines inside)
 import { makeHandLantern, makeLanternCrook } from '../../src/render/models_c2.js';
 import { POSES, handMesh, bodyPaint } from '../../src/render/handshop.js';
 
@@ -149,6 +151,8 @@ function render(name, at = Number(flags.t ?? 0)) {
   cam.updateMatrixWorld(true);
   const scene = new THREE.Scene();
   scene.add(rig.group);
+  if (flags.fire != null) rig.action?.(Number(flags.fire));
+  hang(rig, Number(flags.blow ?? 0));
   rig.group.updateMatrixWorld(true);
   const img = new PNG({ width: W, height: H }),
     zbuf = new Float32Array(W * H).fill(Infinity);
@@ -197,10 +201,12 @@ function render(name, at = Number(flags.t ?? 0)) {
       const n = new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
       verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0, k: rub ? [rub.getX(i), rub.getY(i), rub.getZ(i)] : [1, 1, 1] });
     }
-    const count = idx ? idx.count : pos.count;
+    const count = idx ? idx.count : pos.count,
+      inked = flags.ink !== '0' && wearsInk(m);
     for (let i = 0; i < count; i += 3) {
       const t = [0, 1, 2].map((k) => verts[idx ? idx.getX(i + k) : i + k]);
       tris.push({ t, mat: mats });
+      if (inked) tris.push({ t, mat: mats, ink: true });
     }
   });
   const shade = (mat, n, u, v, k0 = [1, 1, 1]) => {
@@ -225,9 +231,11 @@ function render(name, at = Number(flags.t ?? 0)) {
   };
   const sx = (x, z) => (0.5 + 0.5 * (x / (-z * tanH * (W / H)))) * W,
     sy = (y, z) => (0.5 - 0.5 * (y / (-z * tanH))) * H;
-  for (const { t, mat } of tris) {
+  const inkPx = Math.max(0.75, (GUN_INK.px * W) / 1920);
+  for (const { t, mat, ink } of tris) {
     // near-plane clip (camera space z < -NEAR is in front)
-    let poly = t.map((q) => ({ c: proj(q.p), n: q.n, u: q.u, v: q.v, k: q.k }));
+    const poly = t.map((q) => ({ c: proj(q.p), n: q.n, u: q.u, v: q.v, k: q.k }));
+    if (ink) for (const q of poly) q.c.multiplyScalar(1 + GUN_INK.nearer / q.c.z);
     const out = [];
     for (let i = 0; i < poly.length; i++) {
       const A = poly[i],
@@ -249,10 +257,15 @@ function render(name, at = Number(flags.t ?? 0)) {
     if (out.length < 3) continue;
     for (let k = 1; k + 1 < out.length; k++) {
       const [P, Q, Rr] = [out[0], out[k], out[k + 1]],
-        pts = [P, Q, Rr].map((s) => ({ x: sx(s.c.x, s.c.z), y: sy(s.c.y, s.c.z), iw: 1 / -s.c.z, s }));
+        pts = [P, Q, Rr].map((s) => ({
+          x: sx(s.c.x, s.c.z) + (ink ? s.n.x * inkPx : 0),
+          y: sy(s.c.y, s.c.z) - (ink ? s.n.y * inkPx : 0),
+          iw: 1 / -s.c.z,
+          s,
+        }));
       const [p0, p1, p2] = pts,
         area = (p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y);
-      if (area >= 0) continue; // back-facing (screen y is down, so front faces are negative here)
+      if (ink ? area <= 0 : area >= 0) continue; // back-facing (screen y is down, so front faces are negative here)
       const minx = Math.max(0, Math.floor(Math.min(p0.x, p1.x, p2.x))),
         maxx = Math.min(W - 1, Math.ceil(Math.max(p0.x, p1.x, p2.x))),
         miny = Math.max(0, Math.floor(Math.min(p0.y, p1.y, p2.y))),
@@ -274,13 +287,15 @@ function render(name, at = Number(flags.t ?? 0)) {
             u = b0 * P.u + b1 * Q.u + b2 * Rr.u,
             v = b0 * P.v + b1 * Q.v + b2 * Rr.v,
             n = P.n.clone().multiplyScalar(b0).addScaledVector(Q.n, b1).addScaledVector(Rr.n, b2).normalize();
-          const col = shade(
-              mat,
-              n,
-              u,
-              v,
-              P.k.map((v, i) => b0 * v + b1 * Q.k[i] + b2 * Rr.k[i]),
-            ),
+          const col = ink
+              ? [0.003, 0.003, 0.005]
+              : shade(
+                  mat,
+                  n,
+                  u,
+                  v,
+                  P.k.map((v, i) => b0 * v + b1 * Q.k[i] + b2 * Rr.k[i]),
+                ),
             o = (y * W + x) * 4;
           zbuf[y * W + x] = z;
           img.data[o] = linToSrgb(col[0]) * 255;

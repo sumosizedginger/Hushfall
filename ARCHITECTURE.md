@@ -133,6 +133,8 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 
 **Add a map action.** The key in `ACTION_KEYS` and its validation (`mapformat.js`), its effect in `runAction` (`script.js`).
 
+**What a held weapon wears.** `src/render/fittings.js` (screws, ribs, cord, engraving, wheels, cloth), `gundress.js` (which gun wears what), `gunaction.js` (what moves after a shot, the glow of a hot barrel), `gunink.js` (the ink between its parts). Drawn only.
+
 **Clips and reloads.** `src/engine/clips.js` holds the table (sizes, step times) and `p.clip` / `p.rl`; `src/render/reload-kit.js` (moves), `reload-guns.js` (each gun's motion), `reload-anim.js` (the door: pose, litter, blending) , `handshop.js` (her hands, sculpted from distance fields once a session, six poses) and `arms.js` (one sleeve, an elbow that follows the wrist) draw it; `src/audio/synth_reload.js` sounds it. Guns are built with `src/render/gunshop.js` and welded once. Offline: `node tools/dev/rast-weapon.mjs <out.png> <gun> --rl=dry --t=0.6`, `--film=15`, `--play=<folder>`. After a gun's shape changes: `node tools/dev/gun-shapes.mjs src/game/gunshapes.js`.
 
 **Add a weapon.** An entry in `CLIPS` and a motion in `reload-guns.js`, `WEAPONS` and `PICKUPS` in `defs.js`, the key slot in `SLOT_KEYS`, a rig under `src/render/models_*.js` and a stance in `weapon-pose.js`, the firing code in `world.js` (`fireWeapon`), sounds, an entry in `game/itemhelp.js`, the Range, tests; then place it with `place-near.mjs` and re-run the gates of the maps it touches.

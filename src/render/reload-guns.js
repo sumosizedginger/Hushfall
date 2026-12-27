@@ -59,6 +59,10 @@ function swap(rig, t, rl, S) {
   keys.push([T - 0.06, home]);
   let L = track(t, keys);
   if (miss) L = add(L, [0.02 * miss, -0.02 * miss, 0.03 * miss, 0.3 * miss, 0, 0]);
+  // the hand swings: out and round on its way to the belt, up from below with the wrist turning over as the full one comes
+  const away = bump(t, out + 0.07, out + 0.22),
+    back = bump(t, inn - 0.3, inn - 0.1);
+  L = add(L, [-0.035 * away - 0.045 * back, 0.012 * away - 0.02 * back, 0.02 * away + 0.03 * back, -0.25 * away + 0.35 * back, 0, 0.3 * away - 0.25 * back]);
   if (S.after?.live) L = S.after.live;
   const inHand = (o) => place(o, [...heldBy(L, S.grip), L[3] - S.rot[0], 0, 0]);
   if (t < out - 0.12) place(P.mag, S.seat);
@@ -67,15 +71,32 @@ function swap(rig, t, rl, S) {
   else place(P.mag, [...S.seat, S.slap ? 0 : tw * (1 - clamp01((t - hit + 0.06) / 0.06)), 0, 0]);
   if (t > inn - 0.32 && t < inn) inHand(P.next);
   else P.next.visible = false;
-  const up = S.up,
+  /*
+   * THE GUN IS NEVER STILL: it is a weight in her right hand. She rolls it so that the lock shows, it springs up when the old magazine leaves it,
+   * she turns the empty well to her eye while the left hand is away, brings the gun down to meet the full one, and it sinks when it has it. Then it is
+   * rolled over for the bolt, and thrown back to the shoulder.
+   */
+  const mid = (out + inn) / 2,
+    last = S.buzz < 9 ? S.buzz + 0.04 : S.after ? S.after.keys.at(-1)[0] + 0.02 : hit + 0.08,
     gun = track(t, [
       [0, REST],
-      [out - 0.08, up, 'soft'],
-      [out + 0.14, up],
-      [inn - 0.2, add(up, [0.006, -0.014, 0, -0.05, 0.02, 0.04])],
-      [inn - 0.02, up],
-      [hit + 0.1, up],
-      ...(S.after ? [[S.after.keys.at(-1)[0], add(up, [0, 0.006, 0, 0.02, 0.05, 0])]] : []),
+      [out - 0.2, add(S.up(), [0.004, -0.012, 0, -0.05, 0, 0]), 'soft'],
+      [out - 0.06, S.up()],
+      [out + 0.13, add(S.up(S.light), [0, 0.02, 0.006, 0, 0, 0]), 'over'],
+      [mid + 0.06, add(S.up(S.show), [0, 0.004, 0.022, 0, 0, 0])],
+      [inn - 0.1, add(S.up(S.meet), [0, 0.012, 0, 0, 0, 0])],
+      [inn, S.up(), 'snap'],
+      [inn + 0.07, add(S.up(), [0.002, -0.016, 0, -0.03, 0, 0.02]), 'soft'],
+      [hit, S.up()],
+      [hit + 0.08, S.up()],
+      ...(S.buzz < 9 ? [[last, add(S.up(S.show), [0, 0.01, 0.01, 0, 0, 0])]] : []), // (she watches the lamp come back)
+      ...(S.after
+        ? [
+            [S.after.from + 0.1, S.after.gun, 'soft'],
+            [S.after.keys.at(-1)[0] + 0.02, S.after.gun],
+          ]
+        : []),
+      [T - 0.3 * (T - last), [0.002, -0.014, 0.004, -0.045, 0.01, 0.03]], // down into the shoulder, a little too far, and up
       [T, rl.v === 3 ? [-0.01, 0.004, 0, 0.01, 0, 0.05] : REST],
     ]),
     j = S.jolt,
@@ -148,14 +169,16 @@ function fed(rig, t, rl, S) {
     if (miss) L = add(L, [0.015 * miss, 0.02 * miss, 0.02 * miss, 0.2 * miss, 0, 0]);
     if (t < inn) place(round, [...heldBy(L), 0.25 * (1 - clamp01(t / inn)) + 0.3 * miss, 0, 0], t > 0.03);
     else if (!P.lying) place(round, S.at, t < inn + 0.04);
-    const push = knock(t, inn, 0.13) * (rl.v === 1 ? 1.4 : 1);
+    const push = ring(t, inn, 0.24, 20) * (rl.v === 1 ? 1.4 : 1),
+      lean = bump(t, 0, inn + 0.02), // the gun leans to meet the round, and rolls back when it has it
+      s = S.push < 0 ? -1 : 1;
     gun = add(S.up, [
-      0.004 * Math.sin(rl.i * 2.4),
-      S.push < 0 ? S.push * push : 0,
-      S.push > 0 ? -S.push * push : 0,
-      -0.035 * push,
-      0.01 * Math.sin(rl.i * 1.7),
-      0.02 * push,
+      0.004 * Math.sin(rl.i * 2.4) * lean - 0.008 * lean,
+      (S.push < 0 ? 1.4 * S.push * push : 0) - 0.006 * lean,
+      S.push > 0 ? -1.4 * S.push * push : 0,
+      -0.06 * push + 0.05 * lean,
+      s * (0.09 + 0.03 * Math.sin(rl.i * 1.7)) * lean,
+      0.04 * push - (0.1 + 0.03 * Math.cos(rl.i * 2.1)) * lean,
     ]);
   } else {
     const at = S.shut;
@@ -265,7 +288,7 @@ export const ANIM = {
     });
     // the gun: what must be seen is the open breech
     const open = frame([0, -0.02, -0.09], [0.05, -0.075, -0.48], [1.05, 0.34, 0.1]),
-      sag = add(open, [0.006, -0.02, 0.01, -0.09, 0.02, 0.05]),
+      sag = add(open, [0.008, -0.026, 0.014, -0.14, 0.09, 0.16]), // it hangs open and rolls while the hand is at the belt
       dip = add(open, [0, -0.05, 0.02, -0.28, -0.05, 0.02]),
       gun = track(t, [
         [0, REST],
@@ -300,7 +323,7 @@ export const ANIM = {
   /** pull the dead drum off its peg and let it go, hang a full one, hit it home; empty, the feed is cranked round once by hand */
   rivet(rig, t, rl) {
     const P = rig.parts,
-      up = frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.22, 0.62, -0.16]),
+      up = ([x, y, z] = REST) => frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.22 + x, 0.62 + y, -0.16 + z]),
       turn = rl.dry
         ? track(t, [
             [1.3, [0]],
@@ -318,6 +341,9 @@ export const ANIM = {
       toss: [-0.7, 0.35, 0.5],
       spin: [3, 1, -4],
       up,
+      light: [-0.1, -0.16, 0.2],
+      show: [0.2, 0.2, -0.24],
+      meet: [0.04, 0.12, 0.12],
       slap: [
         [-0.12, 0.02, 0.0],
         [0, 0, 0],
@@ -327,6 +353,7 @@ export const ANIM = {
         ? {
             shape: 'pinch',
             from: 1.2,
+            gun: frame([-0.1, 0.0, -0.08], [0.07, -0.1, -0.47], [0.34, 0.4, -0.34]),
             keys: [[1.29, crank(0)], ...[0.25, 0.5, 0.75, 1].map((u) => [1.3 + 0.32 * u, crank(turn)])],
             live: t > 1.29 && t < 1.62 ? crank(turn) : null,
           }
@@ -337,7 +364,7 @@ export const ANIM = {
   /** magazine out and away, a full one rocked in and smacked from below; empty, the charging handle is hauled back and let fly */
   carbine(rig, t, rl) {
     const P = rig.parts,
-      up = frame([0, -0.07, -0.01], [0.14, -0.1, -0.52], [0.42, 0.42, -0.5]),
+      up = ([x, y, z] = REST) => frame([0, -0.07, -0.01], [0.14, -0.1, -0.52], [0.42 + x, 0.42 + y, -0.5 + z]),
       haul = rl.dry
         ? track(t, [
             [1.24, [0]],
@@ -356,6 +383,9 @@ export const ANIM = {
       toss: [-0.45, 0.25, 0.1],
       spin: [-5, 0, 3],
       up,
+      light: [0.14, 0.06, 0.2],
+      show: [0.2, 0.16, -0.42],
+      meet: [-0.1, -0.06, 0.1],
       tilt: -0.35,
       slap: [
         [-0.02, -0.17, 0.0],
@@ -367,6 +397,7 @@ export const ANIM = {
         ? {
             shape: 'pinch',
             from: 1.08,
+            gun: frame([-0.03, 0.03, -0.02], [0.1, -0.04, -0.52], [0.36, 0.5, 0.3]), // rolled the other way: the bolt's side up
             keys: [
               [1.22, grab(0)],
               [1.38, grab(0.1), 'soft'],
@@ -392,7 +423,10 @@ export const ANIM = {
       twist: -0.9,
       toss: [-0.6, 0.3, 0.4],
       spin: [4, 0, -3],
-      up: frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.2, 0.6, -0.14]),
+      up: ([x, y, z] = REST) => frame([-0.1, -0.02, 0], [0.085, -0.095, -0.49], [0.2 + x, 0.6 + y, -0.14 + z]),
+      light: [-0.08, -0.18, 0.24],
+      show: [0.24, 0.16, -0.3],
+      meet: [0.02, 0.1, 0.14],
       slap: null,
       jolt: [0.022, 0, 0, 0, -0.04, 0.03],
       buzz: rl.dry ? light : 1e9,
@@ -504,8 +538,8 @@ export const ANIM = {
       gun = track(t, [
         [0, REST],
         [0.28, up, 'soft'],
-        [0.46, add(up, [0.004, -0.012, 0, -0.05, 0, 0.03])],
-        [0.6, up],
+        [0.42, add(up, [0.006, -0.02, 0.01, -0.1, 0.07, 0.12])],
+        [0.6, add(up, [0, 0.01, 0, 0.03, -0.03, -0.05])],
         [0.86, add(up, [0.004, -0.01, 0, -0.03, 0, 0])],
         [0.93, add(up, [0, -0.03, 0.02, 0.06, 0, 0.05])],
         [1.02, [-0.02, 0.03, 0, 0.1, 0.03, 0], 'snap'],
@@ -564,8 +598,9 @@ export const ANIM = {
     const gun = track(t, [
         [0, REST],
         [0.36, up, 'soft'],
-        [0.56, add(up, [0.004, -0.015, 0, -0.06, 0, 0.03])],
-        [0.84, up],
+        [0.54, add(up, [0.006, -0.022, 0, -0.11, 0.06, 0.12])],
+        [0.84, add(up, [0, 0.008, 0, 0.03, -0.02, -0.05])],
+        [0.93, add(up, [0, -0.012, 0, -0.02, 0, 0.02])],
         [1.24, up],
         [1.4, frame(P.lug, [0.06, -0.12, -0.5], [0.35, 0.5, -0.1])],
         [1.6, frame(P.lug, [0.06, -0.125, -0.5], [0.33, 0.48, -0.1])],

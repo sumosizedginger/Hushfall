@@ -189,7 +189,7 @@ export function loft(K, cell, at, { sq = 2.8, sides = 22, m, steps = 5, grain = 
 }
 const hermite = ([a, b, c, d], t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
 
-const SLOT = new THREE.MeshBasicMaterial({ color: 0x0c0a0a });
+export const SLOT = new THREE.MeshBasicMaterial({ color: 0x0c0a0a });
 /** a slotted screw on the side of the gun (`s` = which side), no two turned alike */
 export function screw(K, g, s, x, y, z, r = 0.0075, cell = 15) {
   const head = K.G(new THREE.CylinderGeometry(r * 0.86, r, r * 0.7, 12), cell),
@@ -280,5 +280,6 @@ export function weldRig(rig) {
   Object.values(rig.parts ?? {}).forEach(hold);
   [rig.pump, rig.spin, rig.bolt, rig.core].forEach(hold);
   rig.group.traverse((o) => o.isMesh && o.material.userData.atlas === 'guns' && mats.add(o.material));
+  mats.add(SLOT); // (every screw's slot was a draw of its own)
   for (const m of mats) weld(rig.group, m, keep);
 }

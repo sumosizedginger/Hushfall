@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { slab, loft, screw, band as hoop, turned, trigger } from './gunshop.js';
+import { dressCarbine } from './gundress.js';
+import { cycle, glows } from './gunaction.js';
 import { gunKit, lathe, fist, muzzleFlash, part, busyHand } from './gunkit.js';
 
 const PI = Math.PI;
@@ -101,7 +103,7 @@ export function makeCarbine(tex, gunTex, o = {}) {
     [0.0245, 0.038],
     [0.015, 0.042],
   ];
-  g.add(turned(K, 2, BRAKE, -0.84, 0.012));
+  const glow = glows(K, g, [turned(K, 2, BRAKE, -0.84, 0.012)]);
   g.add(hoop(K, 15, 0.0175, -0.52, { w: 0.022, y: 0.012, h: 0.006 })); // a brass muzzle brake
   for (const s of [-1, 1])
     for (const z of [-0.2, -0.25, -0.3]) {
@@ -231,12 +233,14 @@ export function makeCarbine(tex, gunTex, o = {}) {
       handle.position.z = 0;
     };
   }
+  const loose = (o.dress ?? o.hands !== false) ? dressCarbine(K, g, WOOD) : null,
+    action = (t) => (handle.position.z = 0.075 * cycle(t, 0.025, 0.06)); // the bolt goes back and home with every shot
   const flash = new THREE.Group();
   flash.position.z = -0.92;
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.06, 0xffb040, 0xfff4c8, { blades: 3, cone: 1.5, wide: 0.7 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
+  return { action, glow, loose, group: g, flash, pump: null, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
 /** world pickups: the carbine and its rounds */

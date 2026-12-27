@@ -7,6 +7,7 @@
 // A found weapon is authored UPRIGHT (+y along the handle, the grip near y = 0, the business end at the top, the blade/point facing -z = forward) and posed by
 // keyframes on a `hold` group; the arms are NOT children of the weapon: each runs from an anchor below the screen's edge to wherever the hand is this frame.
 import * as THREE from 'three';
+import { tails } from './fittings.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FEEL } from './weapon-pose.js';
 import { gunKit } from './gunkit.js';
@@ -242,6 +243,7 @@ function holdRig(tex, gunTex, build) {
     gloves,
     arms,
     hands: spec.hands,
+    loose: spec.loose,
     hip: spec.hip ?? { pos: [0, 0, 0], scale: 1 },
   };
 }
@@ -325,6 +327,9 @@ export function makeBoatHook(tex, gunTex) {
         BRIGHT,
       ),
     );
+    const rag = tails(K, [0.034, 0.955, 0.01], 4, 0.2); // a strip of signal cloth, so the crew can see where the hook is
+    for (const m of rag.children) tint(m, RED);
+    put(rag);
     // the hook: out, over and back, thick where it bears and sharp where it bites
     put(
       tint(
@@ -355,6 +360,7 @@ export function makeBoatHook(tex, gunTex) {
         lunge: [0.0, -0.02, -0.1],
         antic: [0.0, -0.015, -0.05],
       },
+      loose: [rag],
       hands: [{ at: [0, 0, 0] }, { at: [0, 0.42, 0] }],
     };
   });

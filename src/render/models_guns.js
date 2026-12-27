@@ -10,6 +10,8 @@ import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { slab, loft, screw, band, turned, trigger } from './gunshop.js';
 import { gunKit, lathe, fist, muzzleFlash, part, rod, busyHand } from './gunkit.js';
+import { dressFlare, dressScatter } from './gundress.js';
+import { hammer as falls, glows } from './gunaction.js';
 import { makePuffs } from './reload-anim.js';
 
 const PI = Math.PI;
@@ -132,6 +134,7 @@ export function makeFlareCannon(tex, gunTex, o = {}) {
       { steps: 1 },
     ),
   );
+  if (o.dress ?? o.hands !== false) dressFlare(K, g, DROP);
   const tube = new THREE.Mesh(atlas(new THREE.CylinderGeometry(0.026, 0.026, 0.22, 8), 11), glassMat);
   tube.rotation.x = PI / 2;
   tube.position.set(-0.11, -0.02, 0.03);
@@ -195,9 +198,17 @@ export function makeFlareCannon(tex, gunTex, o = {}) {
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.13, 0xffb040, 0xfff4d0)); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, adsY: -0.067, sleeveMat: K.sleeveMat, sights, L, R, parts };
+  const action = (t) => (gate.rotation.y = t < 0.4 ? 0.3 * Math.abs(Math.sin(t * 26)) * (1 - t / 0.4) ** 2 : 0); // the lid jumps on its hinge
+  return { action, group: g, flash, pump: null, adsY: -0.067, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }
 
+/** where on a hammer its spur goes: the outside of each */
+const pin = (h, i) => {
+  const o = new THREE.Group();
+  o.position.set((i ? 1 : -1) * 0.034, 0, 0);
+  h.add(o);
+  return o;
+};
 /** a scattergun shell along z: a waxed red case, a brass head behind (the end the hammer strikes) */
 const shell = (K, g, red, on) => part(g, [rod(K, 2, 0.0268, 0.0268, 0.1, -0.02, red), rod(K, 2, 0.0285, 0.0285, 0.03, 0.044)], on);
 
@@ -214,7 +225,9 @@ export function makeScattergun(tex, gunTex, o = {}) {
   barrels.position.set(-HINGE[0], -HINGE[1], -HINGE[2]);
   open.add(barrels);
   g.add(open);
-  const black = new THREE.MeshBasicMaterial({ color: 0x0b0a0c });
+  const black = new THREE.MeshBasicMaterial({ color: 0x0b0a0c }),
+    lips = [],
+    hammers = [];
   for (const x of [-0.032, 0.032]) {
     const b = G(new THREE.CylinderGeometry(0.029, 0.031, 0.605, 10), 1);
     b.rotation.x = -PI / 2;
@@ -233,10 +246,12 @@ export function makeScattergun(tex, gunTex, o = {}) {
     bore.rotation.y = PI;
     bore.position.set(x, 0.005, -0.6805);
     barrels.add(lip, bore);
+    lips.push(lip);
     const hole = new THREE.Mesh(new THREE.CircleGeometry(0.0245, 18), black);
     hole.position.set(x, 0.005, -0.0738);
     barrels.add(hole); // the chamber, seen when it hangs open
   }
+  const glow = glows(K, barrels, lips);
   const breech = G(new THREE.BoxGeometry(0.128, 0.074, 0.05), 1);
   breech.position.set(0, -0.008, -0.1);
   barrels.add(breech);
@@ -301,9 +316,11 @@ export function makeScattergun(tex, gunTex, o = {}) {
     ])
       screw(K, g, s, 0.075, y, z, 0.006);
     const hammer = slab(K, 8, COCK, 0.016, { x: s * 0.034 });
-    hammer.position.y = 0.062;
-    hammer.position.z = 0.1;
-    g.add(hammer);
+    const cock = part(g, [hammer]); // it turns on its pin
+    cock.position.set(0, 0.052, 0.112);
+    hammer.position.y = 0.01;
+    hammer.position.z = -0.012;
+    hammers.push(cock);
   } // engraved plates, the hammers
   const sights = ironSights(g, K.gmat, 15, { rearZ: 0.1, frontZ: -0.66, rearBase: 0.0475, frontBase: 0.044, line: 0.0825, gap: 0.022 });
   for (const m of g.children.filter((c) => c.position.z === -0.66)) barrels.add(m); // the bead rides the barrels
@@ -333,6 +350,13 @@ export function makeScattergun(tex, gunTex, o = {}) {
     [0.535, -0.095, 0.042, 0.077],
   ];
   g.add(loft(K, 0, WOOD)); // a wrist, a comb, a heel
+  if (o.dress ?? o.hands !== false)
+    dressScatter(
+      K,
+      g,
+      WOOD,
+      hammers.map((h, i) => pin(h, i)),
+    );
   g.add(
     loft(
       K,
@@ -364,10 +388,11 @@ export function makeScattergun(tex, gunTex, o = {}) {
       fresh = [0, 1].map(() => shell(K, g, red, false)),
       puffs = makePuffs();
     for (const m of puffs) g.add(m);
-    parts = { barrels: open, lever, spent, fresh, puffs, held: [...spent, ...fresh] };
+    parts = { barrels: open, lever, spent, fresh, puffs, hammers, held: [...spent, ...fresh] };
     parts.rest = () => {
       open.rotation.x = 0;
       lever.rotation.y = 0;
+      for (const h of hammers) h.rotation.x = 0;
       for (const m of [...parts.held, ...puffs]) m.visible = false;
     };
   }
@@ -376,5 +401,6 @@ export function makeScattergun(tex, gunTex, o = {}) {
   flash.visible = false;
   g.add(flash);
   flash.add(muzzleFlash(0.16, 0xffa030, 0xfff0c0, { blades: 8, cone: 0.6, wide: 1.5 })); // look polish 7 (gunkit.js)
-  return { group: g, flash, pump: null, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
+  const action = (t) => hammers.forEach((h, i) => (h.rotation.x = -0.75 * falls(t - 0.012 * i, 0.3, 0.52)));
+  return { action, glow, group: g, flash, pump: null, adsY: -0.048, sleeveMat: K.sleeveMat, sights, L, R, parts };
 }

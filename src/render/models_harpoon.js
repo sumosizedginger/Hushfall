@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';
 import { slab, loft, screw, band as hoop, turned, trigger } from './gunshop.js';
+import { dressHarpoon } from './gundress.js';
 import { gunKit, lathe, fist, muzzleFlash, part, rod, busyHand } from './gunkit.js';
 
 const PI = Math.PI,
@@ -142,6 +143,7 @@ export function makeHarpoonRifle(tex, gunTex, o = {}) {
     [0.535, -0.086, 0.037, 0.071],
   ];
   g.add(loft(K, 7, OAK, { grain: [0.4, 0.67] })); // bleached whaling oak
+  if (o.dress ?? o.hands !== false) dressHarpoon(K, g, OAK, slide);
   g.add(
     loft(
       K,

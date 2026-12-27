@@ -89,6 +89,8 @@ import { makeShadows } from './shadows.js';
 import { patchSky } from './skyseam.js';
 import { makeFire } from './fire.js';
 import { patchGunGlint } from './glint.js';
+import { gunActs, gunFired } from './gunaction.js';
+import { inkRig, inkWidth } from './gunink.js';
 import { weldRig } from './gunshop.js';
 import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
@@ -237,6 +239,7 @@ export class GameView {
     this.time = 0;
     this.deadT = 0;
     this.recoil = 0;
+    this.gunMem = { shot: 99, heat: {} }; // what the held gun's own parts remember (gunaction.js)
     this.flashT = 0;
     this.boomT = 9;
     this.hurtFlash = new HurtFlash();
@@ -476,6 +479,7 @@ export class GameView {
     this.pumpT = 0;
     // weapon stays in the near depth range so world depth survives for the outline pass
     const nearDepth = '#include <project_vertex>\n gl_Position.z = gl_Position.z * 0.05 - gl_Position.w * 0.95;';
+    this.inkLine = { value: new THREE.Vector2(0.001, 0.002) };
     for (const rig of Object.values(this.rigs)) {
       weldRig(rig);
       rig.group.traverse((o) => {
@@ -487,6 +491,7 @@ export class GameView {
         };
         m.customProgramCacheKey = () => (m.userData.atlas === 'none' ? 'weapon-body' : 'weapon-depth');
       });
+      inkRig(rig, this.inkLine);
     } // (look polish 1: the weapon has its own screen-resolution target and its own ink in post.js, so it writes a real alpha)
     this.enemyViews = new Map();
     this.pickupViews = new Map();
@@ -829,6 +834,7 @@ export class GameView {
       if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.decals.add(spec);
       if (e.type === 'fire') {
         const F = shotFeel(e.weapon, { charge: e.charge ?? 0, mod: e.mod ?? null, load: e.load ?? null });
+        gunFired(this.gunMem, e.weapon);
         this.recoil = F.recoil;
         this.recoilRate = F.recover;
         this.flashT = F.flash;
@@ -2286,6 +2292,13 @@ export class GameView {
         bash: ph.on && sk === 'bash' ? ph : null,
         t: this.time,
       }); // hip, the sight line (the eye on rear sight -> front blade, weapon-pose.js), the sprint carry, the quick bash; a charging lamp trembles
+    gunActs(rig, shown, this.gunMem, {
+      dt,
+      time: this.time,
+      lag: this.lag.x,
+      walk: Math.min(1, speed / PLAYER.speed) * C.sway,
+      swing: rig.melee && ph.on ? ph.b * (1 - ph.c) : 0,
+    });
     if (rig.tick)
       rig.tick({
         t: this.time,
@@ -2298,6 +2311,12 @@ export class GameView {
     const fade = Math.max(0, 1 - a / 0.6) ** 2;
     rig.sleeveMat.opacity = fade;
     rig.sleeveMat.visible = fade > 0.02;
+    if (rig.sleeveInk) {
+      rig.sleeveInk.opacity = fade;
+      rig.sleeveInk.visible = fade > 0.02;
+    }
+    const pic = this.post.uniforms.uWRes.value;
+    if (pic.x > 1) inkWidth(this.inkLine, pic.x, pic.y);
     rig.group.position.set(wpose.pos[0], wpose.pos[1], wpose.pos[2]);
     rig.group.rotation.set(wpose.rot[0], wpose.rot[1], wpose.rot[2]);
     if (rig.flash) {

@@ -143,6 +143,8 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - Nothing she carries floats. If both hands are busy it hangs from something you can see.
 
 ### The guns and the hands (2026-12-26; held by `tests/gun-joined.test.js` and `tests/reload-look.test.js`)
+- A gun is judged from BEHIND AND ABOVE: that is where its owner looks at it. Its back and top are finished first (`src/render/gundress.js`), and each gun has one thing no other gun has.
+- Every part of a held weapon has its own ink line (`gunink.js`). Something on it moves when it fires (`gunaction.js`). In a reload the gun is a weight in a hand: it rolls, springs and sinks, it never hangs still.
 - No plain boxes. A receiver is a slab cut to a profile, a stock is lofted, edges are chamfered and worn bright (`src/render/gunshop.js`). Every part touches another: a gun is one thing.
 - Steel shows a horizon, brass is warm, wood has its grain along the length.
 - A reload: a hand touches what it moves; what goes falls out of the picture, what comes comes up from the belt; the gun has weight and answers every push; the number seen going in is the number loaded. Rounds left is quick, empty is longer and has one more step. Variations never change the time.
