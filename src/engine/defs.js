@@ -1396,7 +1396,8 @@ export const WEAPONS = {
     name: 'Boat hook',
     kind: 'melee',
     switchTime: 0.4,
-    swing: { reach: 2.8, arc: 0.7, damage: 28, windup: 0.2, recover: 0.5, knock: 0, pull: 1.5, flinch: 0.4 },
+    // (34: a Tollbearer in one on Easy, a Bellhand in one on Normal. Whoever is pulled in alive is off his feet until the second blow can land)
+    swing: { reach: 2.8, arc: 0.7, damage: 34, windup: 0.2, recover: 0.5, knock: 0, pull: 1.5, flinch: 0.4, stun: 0.75 },
   },
   marlinspike: {
     name: 'Marlinspike',

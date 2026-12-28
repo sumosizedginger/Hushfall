@@ -8,6 +8,11 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## The boat hook as a weapon (2026-12-27, evening, level 3 on Easy): FIXED-IN-CODE, awaiting the owner
+Their words: "Lol, tried meleeing with the fishhook did not go so well." Their run: 34 kills with it, then dead at 223 s, never hit for more than 6 at a time.
+- It pulled a man into arm's reach alive and awake, and his blow landed (0.58 s) before the second swing could (0.92 s). A blow of 28 left a Tollbearer on Easy with 6 health of 34.
+- Now 34 a blow (a Tollbearer in one on Easy, a Bellhand in one on Normal), and whoever is pulled in alive is stunned for 0.75 s. Held by the last test of `tests/melee.test.js`. Not yet felt by a player.
+
 ## The flower pods, and everything beside the path (2026-12-27, evening): FIXED-IN-CODE, awaiting the owner
 - F9 on level 2: "Make this visual look way better within the constraints of our ideas, improve the looks of the flower pods the enemies come out of, kinda everything around the game now not just the path you take. Remember, John carmack, Tim Sweeney, and Hideo Kojima should be able to look at this after its done and go "Fuck, why didn't I do that?" OR "Hey, I recognize the shoulders he's standing on."" -> PT-133 in `PRODUCTION_LOG.md`.
 - "Remember all enemies should come out of some sort of pod" -> `design/PODS.md`. On seeing the 29 drawings: "Remember the bell in the tower is the last boss."

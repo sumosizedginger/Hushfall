@@ -489,3 +489,24 @@ test('the melee table: every swing has reach, arc, damage and timings; the order
   assert.ok(WEAPONS.axe.swing.damage > WEAPONS.mallet.swing.damage && WEAPONS.mallet.swing.damage > WEAPONS.marlinspike.swing.damage, 'heavier hits harder');
   assert.ok(WEAPONS.axe.swing.recover > WEAPONS.marlinspike.swing.recover, 'and recovers slower');
 });
+
+// The owner, 2026-12-27, dead on level 3 after 34 kills with it: "tried meleeing with the fishhook did not go so well". It pulled a man into arm's reach alive and awake.
+test('the boat hook: whoever it pulls in cannot hit you before its second blow, and one blow does for a Tollbearer on Easy and a Bellhand on Normal', () => {
+  const fight = (kind, difficulty) => {
+    const w = createWorld(parseMap(src(hall())), { seed: 1, difficulty, carry: { hp: 100, armor: 0, ammo: { flare: 8 }, weapons: ['flare', 'boathook'] } });
+    w.enemies.length = 0;
+    Object.assign(w.player, { x: 5, z: 5, yaw: -Math.PI / 2, pitch: 0, weapon: 'boathook', meleeWeapon: 'boathook', switchT: 0 });
+    const e = spawnEnemy(w, kind, 7.9, 5, -Math.PI / 2, 'chase');
+    // he has begun his own blow as the hook goes out
+    e.attackT = 0;
+    let blows = 0;
+    for (let i = 0; i < 240 && e.state !== 'dead'; i++) {
+      step(w, idle({ fire: i % 2 === 0 }));
+      blows += drainEvents(w).filter((v) => v.type === 'melee_hit').length;
+    }
+    return { dead: e.state === 'dead', blows, hp: w.player.hp };
+  };
+  assert.deepEqual(fight('tollbearer', 'easy'), { dead: true, blows: 1, hp: 100 });
+  assert.deepEqual(fight('bellhand', 'normal'), { dead: true, blows: 1, hp: 100 });
+  for (const d of ['normal', 'hard']) assert.deepEqual(fight('tollbearer', d), { dead: true, blows: 2, hp: 100 }, d);
+});
