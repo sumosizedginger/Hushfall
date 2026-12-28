@@ -254,9 +254,9 @@ X.push({
 const MAP = {
   id: 'C1E1M03',
   name: 'Fishmarket Rows',
-  version: 4,
+  version: 5,
   smash: true,
-  bell: { first: [18, 26] },
+  bell: { first: [18, 26], late: { brass: [13, 38, 25, 44] } }, // (its key is answered late: podbell.js ANSWER)
   // the quay bell, from the other side of the channel now: over the ice house, in the same look as the clock
   targets: [{ id: 'bell', at: [50, -4], y: 19, r: 2.9 }],
   market: {
@@ -297,7 +297,7 @@ const MAP = {
   atmosphere: { fog: '#1a2438', fogDensity: 0.008, sky: 'night', look: 'market' },
   intro: { title: 'FISHMARKET ROWS', lines: ['In at one end off the boats. Out at the other, sold.', 'They kept the machine. They changed the fish.'] },
   outro: 'Lot 213: sold. Next: the Drowned Chandlery, where the cellars flood on the ebb.',
-  objective: 'The way out is under the clock',
+  objective: 'The way out is the auction hall, under the big clock',
   entryLoadout: { hp: 100, armor: 0, ammo: { flare: 8, shell: 18, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet'] },
   ...L.layers(),
   scenery: [
@@ -314,7 +314,7 @@ const MAP = {
     { id: 'cupboard', panel: [40, 29], cells: [[39, 30], [40, 30], [41, 30], [39, 31], [40, 31], [41, 31], [39, 32], [40, 32], [41, 32]], open: 'shoot', tease: 'The brick house on the ice yard had a crack in it.' }, // prettier-ignore
   ],
   messages: [
-    { id: 'landed', at: [5, 25], radius: 3, speaker: 'SIGNAL HOUSE', text: "Calder? It dropped you in the fish market. Stock comes in by your door and goes out by one other. It's under the clock." },
+    { id: 'landed', at: [5, 25], radius: 3, speaker: 'SIGNAL HOUSE', text: "Calder? It dropped you in the fish market. Stock comes in by your door and goes out through the auction hall. It has the big clock on its front." },
     { id: 'clock', at: [9, 25], radius: 1.6, speaker: 'INES', text: "They sell fish by that. The hand drops till somebody shouts. It hits the bottom, and the bell answers." },
     { id: 'net', at: [15, 25], radius: 2.4, speaker: 'NET LOFT', text: 'One rope to a net. Do not stand under a net. Do not touch the rope.' },
     { id: 'sluice', at: [28, 24], radius: 2.6, speaker: 'SLUICE KEEPER', text: 'Red weight down, sea comes in. Clear the gutter FIRST. Count forty before you do it again.' },
@@ -331,14 +331,15 @@ const MAP = {
     { id: 'drain', at: [35, 43], radius: 1.2, speaker: 'INES', text: 'So this is where the sea puts it all.' },
     { id: 'gutters', at: [8, 8], radius: 1.2, speaker: 'INES', text: 'Nine pairs of boots under the bench. That is nine people who never walked home.' },
     { id: 'shop', at: [38, 4.6], radius: 0.9, speaker: 'INES', text: "The till is full and the lamp is lit. He went out under his own shutter, on his stomach." },
+    { id: 'no-bell', at: [0, 0], radius: 0.1, speaker: 'INES', text: 'Nothing. It rings every time I take something. Every time.' },
     { id: 'cupboard', at: [40, 31], radius: 1.4, speaker: 'INES', text: "A stallholder's cupboard, shut from the inside. Whoever it was left the good stuff." },
   ], // prettier-ignore
   triggers: [
-    { id: 'start', when: 'start', do: [{ objective: 'The way out is under the clock' }] },
+    { id: 'start', when: 'start', do: [{ objective: 'The way out is the auction hall, under the big clock' }] },
     { id: 'rows', when: 'enter', at: [12, 25], radius: 2.9, do: [{ objective: "Hall shut. Hoist: the ice house roof, north-east. Key: the smokehouse, south" }] },
-    { id: 'both-n', when: ['key:brass', 'did:north'], do: [{ objective: 'The shutter is up and you have brass: the hall, under the clock' }] },
+    { id: 'both-n', when: ['key:brass', 'did:north'], do: [{ objective: 'The shutter is up and you have brass: the auction hall' }] },
     { id: 'hoist-first', when: ['did:north', 'not:key:brass'], do: [{ objective: 'The shutter is up. Now its key: the smokehouse, south' }] },
-    { id: 'brass', when: 'key:brass', do: [{ shake: 1.4 }, { open: [15, 37] }, { sound: 'gavel' }] },
+    { id: 'brass', when: 'key:brass', do: [{ open: [15, 37] }, { message: 'no-bell' }] },
     { id: 'brass-first', when: ['key:brass', 'not:did:north'], do: [{ objective: 'Brass key. Now the hoist: the roof of the ice house, north-east' }] },
     { id: 'weighed', when: 'enter', at: [52, 24], radius: 1.1, do: [{ sound: 'gavel' }] },
     { id: 'sold', when: 'enter', at: [54, 25], radius: 1.4, do: [{ objective: "The iron key is up on the auctioneer's box, by the north steps" }] },

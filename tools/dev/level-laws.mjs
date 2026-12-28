@@ -9,6 +9,7 @@
 //   eyes    only a person can say
 // What a map cannot say about itself stands in design/level-sheets.json (which trick each fight is about, the high place, the thing no other level has), and is
 // checked against the map. A `toy` row may be excused there, in a sentence; fairness, honesty, speed and wholeness may not.
+import { ANSWER } from '../../src/engine/podbell.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap } from '../../src/engine/mapformat.js';
@@ -403,7 +404,7 @@ export const LAWS = [
   },
   {
     n: 2,
-    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to three on Easy, two on Normal, one on Hard, or one further off',
+    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to five on Easy, two on Normal, one on Hard, or one further off',
     toy: true,
     whole: ['quay-bell'],
     check: (c) => {
@@ -415,7 +416,9 @@ export const LAWS = [
         w.enemies.length = 0;
         Object.assign(w.player, { x: (e.at[0] + 0.5) * c.map.cell, z: (e.at[1] + 0.5) * c.map.cell, weapons: ['flare'] });
         w.bell = { last: 0, rang: -99, rings: 1, tolls: 0, dark: null, lean: null };
-        const heard = listen(w, 1.5);
+        // (a level may hold its breath over a key, `bell.late`: it rings all the same, and no later than podbell.js ANSWER.wait)
+        const late = c.src.bell.late?.[e.kind.replace(/^(key|weapon)_/, '')],
+          heard = listen(w, late ? ANSWER.wait + 1.5 : 1.5);
         if (!heard.some((q) => q.type === 'bell_toll' && q.why === 'taken')) faults.push(`${e.kind} at ${e.at} is taken in silence`);
       }
       const w = createWorld(c.map, { seed: 1, difficulty: 'easy' });

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M04",
- "version": 7,
+ "version": 8,
  "name": "The Drowned Chandlery",
  "ceilingHeight": 4,
  "atmosphere": {
@@ -244,6 +244,9 @@
    "do": [
     {
      "shake": 1.2
+    },
+    {
+     "message": "dusk"
     }
    ]
   },
@@ -1301,6 +1304,13 @@
    "text": "The floor's showing down there. All but the middle: one black puddle left. The lamp still likes a puddle."
   },
   {
+   "id": "dusk",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "The light went out of the place when I took it. What is coming has its own."
+  },
+  {
    "id": "office",
    "at": [35, 8],
    "radius": 2.4,
@@ -1422,7 +1432,10 @@
  "smash": true,
  "peak": 0.8,
  "bell": {
-  "first": [13, 25]
+  "first": [13, 25],
+  "dusk": [
+   "iron"
+  ]
  },
  "targets": [
   {

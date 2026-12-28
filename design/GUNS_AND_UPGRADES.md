@@ -26,7 +26,7 @@ Four loops, one inside the other:
 |---|---|---|---|---|
 | Flare cannon | 6 | 8, 10 | 4.3 s | 30 |
 | Tidewarden scattergun | 2 | none | 1.9 s | 40 |
-| Riveter driver | 60 | 75, 90 | 2.7 s | 200 |
+| Riveter | 60 | 75, 90 | 2.7 s | 200 |
 | Harpoon rifle | 5 | 7, 10 | 4.1 s | 24 |
 | Charge-arc lamp | 40 | 50, 60 | 2.7 s | 100 |
 | Harbour carbine | 45 | 55, 65 | 2.8 s | 180 |
@@ -81,7 +81,7 @@ A mod lies on a level and belongs to one gun. You have it for good from the mome
 | Mod | Gun | Found on | What it does | Second tier | Salvage |
 |---|---|---|---|---|---|
 | Double barrel | Tidewarden scattergun | C1E1S01 | Both barrels at once: twice the pellets for two shells, and a quicker reload. | A quicker reload still. | 8 |
-| Spin-up | Riveter driver | C1E3M06 | The rate climbs while you hold the trigger, and the spread tightens at full speed. | The spread no longer grows as you fire. | 12 |
+| Spin-up | Riveter | C1E3M06 | The rate climbs while you hold the trigger, and the spread tightens at full speed. | The spread no longer grows as you fire. | 12 |
 | Long chain | Charge-arc lamp | C1E4M05 | The arc chains two more jumps. | One more jump. | 12 |
 | Barbed bolt | Harpoon rifle | C2M09 | A bolt pins a lunging or charging creature for a moment and staggers a Bulwark. | A longer pin, and the wound bleeds. | 12 |
 | Phosphor | Flare cannon | C2M13 | The burning ground lasts twice as long, and its light reaches further. | A wider light. | 12 |
@@ -96,7 +96,7 @@ Not to be mixed up: every scattergun holds two shells and fires them one after t
 | Level | New gun | The Locker afterwards |
 |---|---|---|
 | 1 Marrow Quay | Tidewarden scattergun | flare cannon, scattergun, plate |
-| 2 Customs Hall | Riveter driver | and the riveter |
+| 2 Customs Hall | Riveter | and the riveter |
 | 3 Fishmarket Rows | none (the boathook, a melee weapon) | the same |
 | 4 The Drowned Chandlery | Charge-arc lamp | and the lamp |
 | 5 Lamplighter Hill | Harpoon rifle | and the harpoon |

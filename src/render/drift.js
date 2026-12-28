@@ -148,6 +148,9 @@ export class Drift {
       over = (x, z) => Math.max(sea, keptAt(this.map, Math.floor(x / this.map.cell), Math.floor(z / this.map.cell))?.y ?? -Infinity),
       who = [w.player, ...w.enemies].filter((o) => o.state !== 'dead' && (o.y ?? 0) < over(o.x, o.z) + 0.1);
     dt = Math.min(dt, 0.05);
+    // the key that takes the light with it (podbell.js ANSWER.dusk): the candles go out one by one, the nearest first, and come back the same way
+    const dusk = w.time < (w.bell?.dusk ?? 0);
+    this.snuff = Math.max(0, Math.min(60, (this.snuff ?? 0) + (dusk ? 24 : -24) * dt));
     for (const [i, o] of this.all.entries()) {
       const S = this.map.cell,
         at = [Math.floor(o.x / S), Math.floor(o.z / S)],
@@ -201,8 +204,11 @@ export class Drift {
       O.scale.setScalar(s);
       O.updateMatrix();
       this.stubs.setMatrixAt(i, O.matrix);
-      this.stubs.setColorAt(i, C.setScalar(o.on ? 1.15 : 0.3));
-      const fl = o.on && !o.gone ? 1 + 0.16 * Math.sin(time * 11 + o.seed * 3) + 0.1 * Math.sin(time * 23.7 + o.seed) + 1.2 * o.cold : 0;
+      this.stubs.setColorAt(i, C.setScalar(o.on && (this.snuff === 0 || far > this.snuff) ? 1.15 : 0.3));
+      const fl =
+        o.on && !o.gone && (this.snuff === 0 || far > this.snuff)
+          ? 1 + 0.16 * Math.sin(time * 11 + o.seed * 3) + 0.1 * Math.sin(time * 23.7 + o.seed) + 1.2 * o.cold
+          : 0;
       O.position.y += 0.31 * s;
       O.scale.set(s * Math.min(1, fl), s * fl, s * Math.min(1, fl));
       O.updateMatrix();

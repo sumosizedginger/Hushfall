@@ -1,6 +1,10 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-27, late: **THE DRUNK TESTER'S FIVE: keys that behave differently, a kill counter that tells the truth, less talk (PT-134).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 2, 3 and 4 on Easy, and says whether every creature may hit harder.
+  - `podbell.js`: `ANSWER`, and the map's `bell.late` (a key answered when you leave its room) and `bell.dusk` (a key that takes the light); `allFoes` is the one count of creatures for the HUD, the map, the pause page and the results.
+  - LEARNED: 16 runs of the robot are too few to tune on (level 5 said 72 and then 46 for nearly the same game). `pod-balance.mjs --on=easy --runs=60` answers in the same time. And a darkness that passed its test could not be seen in the picture: the candles kept burning.
+  - OPEN: Easy is still mild; the numbers are in PLAYTEST_NOTES. The baked light of levels 1 and 2 needs their yes. The full suite has not run since `e01e802`.
 - 2026-12-27, night: **EVERY POD IS MADE NEW AND OPENS ITS OWN WAY, AND LEVELS 1 TO 5 ARE DRESSED BESIDE THE WAY (PT-133).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: they play levels 1 to 4 on Easy and look at the pods.
   - THE OWNER: "improve the looks of the flower pods the enemies come out of, kinda everything around the game now not just the path you take"; then "Do all 5 levels while you're at it".
   - THE PLAN: `design/PODS.md`, a pod for each of 29 monsters and the levels they go on (its table is written by `tools/dev/pod-map.mjs`). The last boss is the bell in the tower, number 29.

@@ -473,11 +473,6 @@
    "at": [25, 10]
   },
   {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [44, 10]
-  },
-  {
    "type": "prop",
    "kind": "lamp",
    "at": [35, 12]
@@ -604,11 +599,6 @@
   {
    "type": "pickup",
    "kind": "armor_vest",
-   "at": [20, 34]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
    "at": [53, 34]
   },
   {
@@ -637,11 +627,6 @@
    "kind": "tollbearer",
    "at": [42, 36],
    "facing": -1.368
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [48, 38]
   },
   {
    "type": "prop",

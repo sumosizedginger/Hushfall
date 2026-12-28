@@ -130,7 +130,7 @@ test('it tolls every ten seconds, no matter what: it leans back first, and goes 
   assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
 });
 
-test('IT PUSHES: each toll opens the nearest pods in the room, three at once on Easy, two on Normal, one on Hard; or one further off; each shakes and glows until it opens', () => {
+test('IT PUSHES: each toll opens the nearest pods in the room, five at once on Easy, two on Normal, one on Hard; or one further off; each shakes and glows until it opens', () => {
   // (the owner, 2026-12-25: "it is too simple to just sit back and shoot them before they open, there's nothing pushing you")
   for (const difficulty of ['easy', 'normal', 'hard']) {
     const w = at(20, 18, { difficulty });
@@ -161,7 +161,8 @@ test('IT PUSHES: each toll opens the nearest pods in the room, three at once on 
     }
     assert.ok(order.length >= 7);
     for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
-    assert.equal(order[0].pods, { easy: 3, normal: 2, hard: 1 }[difficulty], 'a quiet room: the nearest two or three at once');
+    // (Easy went from three to five on 2026-12-27: "You're hardly ever in danger", and they had finished level 2 five times above 72 health)
+    assert.equal(order[0].pods, { easy: 5, normal: 2, hard: 1 }[difficulty], 'a quiet room: the nearest ones at once');
     assert.equal(nearPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
     assert.deepEqual(dark, [], 'whoever shoots at a shaking one always has the good shot');
     assert.ok(

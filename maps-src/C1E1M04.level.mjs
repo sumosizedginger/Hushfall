@@ -266,9 +266,9 @@ X.push({ type: 'switch', id: 'plug', at: [58, 26], wall: 'south', once: true, do
 const MAP = {
   id: 'C1E1M04',
   name: 'The Drowned Chandlery',
-  version: 6,
+  version: 7,
   smash: true,
-  bell: { first: [13, 25] },
+  bell: { first: [13, 25], dusk: ['iron'] }, // (its key takes the light with it: podbell.js ANSWER)
   // the quay bell hangs in the hole of the dome: from the gallery you look up into its mouth, and the water looks up at it too
   targets: [{ id: 'bell', at: [62, 20], y: 16.6, r: 2.9 }],
   tide: { levels: [[0, 3.4], [11, 0.3]], rect: [24, 12, 72, 28], keep: [{ rect: [36, 18, 40, 22], y: 2.8 }], plug: { hook: [117, 6.9, 53.4], switch: 'plug' } }, // prettier-ignore
@@ -315,6 +315,7 @@ const MAP = {
     { id: 'above', at: [58, 14], radius: 2.4, speaker: 'INES', text: "That's our bell up there, from underneath. I've set my watch by it all my life and never once looked up inside." },
     { id: 'walk', at: [50, 9], radius: 2.4, speaker: "CHANDLER'S LOG", text: 'Office stair fell in. Now I drop in off the end of this walk and go out by the iron door, like a cask.' },
     { id: 'dry', at: [46, 9], radius: 2.2, unless: 'not:did:plug', speaker: 'INES', text: "The floor's showing down there. All but the middle: one black puddle left. The lamp still likes a puddle." },
+    { id: 'dusk', at: [0, 0], radius: 0.1, speaker: 'INES', text: 'The light went out of the place when I took it. What is coming has its own.' },
     { id: 'office', at: [35, 8], radius: 2.4, speaker: 'INES', text: 'Iron key by the desk. The blotter has one line: "Don\'t drain the cistern."' },
     { id: 'bottom', at: [66, 21], radius: 2.4, speaker: 'RESIN LOG', text: 'Day 9. The root is fourteen metres down and still going. It leans toward the quay bell. We rang a hand bell beside it, and it leaned back.' },
     { id: 'warm', at: [70, 20], radius: 1.4, speaker: 'INES', text: "Warm air on my neck. It comes out of a wall that was under water when I got here." },
@@ -327,7 +328,7 @@ const MAP = {
     { id: 'start', when: 'start', do: [{ objective: 'Down through the cellars' }] },
     { id: 'cellar', when: 'enter', at: [25, 20], radius: 2, do: [{ objective: 'Cross the cellar: a stair goes up on the far side' }] },
     { id: 'pool', when: ['enter', 'not:did:plug'], at: [56, 20], radius: 2, do: [{ objective: 'The gate is at the bottom. Pull the red hook across the pool' }] },
-    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { message: 'dusk' }] },
     { id: 'iron-wet', when: ['key:iron', 'not:did:plug'], do: [{ objective: 'Iron key. Back to the cistern, and pull the red hook' }] },
     { id: 'pulled', when: 'did:plug', do: [{ shake: 0.6 }] },
     { id: 'drained-key', when: ['did:plug', 'key:iron'], do: [{ objective: 'Iron key, and the water is gone. The gate is at the bottom of the cistern' }] },

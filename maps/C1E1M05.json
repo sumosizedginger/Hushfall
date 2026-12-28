@@ -1803,13 +1803,6 @@
    "text": "Left you the harpoon rifle. It goes through a man. If he's stood at an edge, it takes him over."
   },
   {
-   "id": "file",
-   "at": [21, 60],
-   "radius": 2,
-   "speaker": "INES",
-   "text": "They're on the wall above me and there's one stair. They can queue for it, or they can come over the edge."
-  },
-  {
    "id": "quay",
    "at": [17, 44],
    "radius": 2.2,
@@ -1843,13 +1836,6 @@
    "radius": 2.4,
    "speaker": "WINCH SLATE",
    "text": "Cage runs to the bottom of the cut and back. Lever at each end. Gate key on the hook by the edge. MIND THE EDGE."
-  },
-  {
-   "id": "street",
-   "at": [38, 36],
-   "radius": 2,
-   "speaker": "INES",
-   "text": "Bellhands on the roofs. A roof has edges too."
   },
   {
    "id": "slate",

@@ -11,7 +11,7 @@ import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
 import { handAt } from '../engine/cracks.js';
-import { bodyOf, hangBody, podCount } from '../engine/podbell.js';
+import { allFoes, bodyOf, hangBody, podCount } from '../engine/podbell.js';
 import { holds, inPlay, leftBehind } from './totals.js';
 import { ringsOf, quiet } from './finds.js';
 import { PHOTO_HELP, PhotoCamera, photoName } from './photo.js';
@@ -1256,6 +1256,7 @@ function completeData() {
   return {
     card: statsCard(),
     pods,
+    foes: allFoes(g.world),
     docs: { found: findsOf(g.world).docs.length, total: holds(levels.files[g.mapId] ?? m).docs },
     missed: leftBehind(levels.files[g.mapId] ?? m, g.profile.maps[g.mapId]),
     best: g.bestBefore,

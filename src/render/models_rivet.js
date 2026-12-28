@@ -1,4 +1,4 @@
-// The Riveter driver (weapon 3): view model and world pickups. Kept in its own file so models.js does not import it.
+// The Riveter (weapon 3): view model and world pickups. Kept in its own file so models.js does not import it.
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';
 import { ironSights } from './weapon-sights.js';

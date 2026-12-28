@@ -47,14 +47,15 @@ export const LAW = {
   busy: 3, // and not while so many are coming for the player from as near as this (metres): it adds itself to a quiet moment, never to a fight
   coming: 16,
   aims: 22, // (one that shoots, and sees them, from so far)
-  taken: { easy: 3, normal: 3, hard: 4 }, // how many pods a ring opens: for something taken,
+  taken: { easy: 5, normal: 3, hard: 4 }, // how many pods a ring opens: for something taken (Easy opens more: its blows are the lightest),
   shot: { easy: 2, normal: 2, hard: 3 }, // and for a shot
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
-  push: { easy: 3, normal: 2, hard: 1 }, // how many a toll sets on you, the nearest first: pods open until so many are awake, and one at least (each of them
-  // hits harder on Normal and Hard: with three there, a good player died on levels 2 and 3, and with two on Hard on level 1),
+  push: { easy: 5, normal: 2, hard: 1 }, // how many a toll sets on you, the nearest first: pods open until so many are awake, and one at least (each of them
+  // hits harder on Normal and Hard: with three there, a good player died on levels 2 and 3, and with two on Hard on level 1. Easy had three, and the owner finished
+  // level 2 five times without falling under 72 health),
   room: 18, // metres on foot: of those so near. When there is none it opens one, the nearest,
   reach: 44, // metres on foot from the player: none further off,
-  crowd: { easy: 3, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on,
+  crowd: { easy: 5, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on,
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
   lead: 1.8, // seconds it leans back before a toll: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
@@ -78,6 +79,14 @@ export const FLASH = {
   daze: { easy: 1.2, normal: 1.5, hard: 1.7 },
   from: 16, // metres: where the light starts to draw together
 };
+/**
+ * EACH KEY HAS ITS OWN ANSWER (the owner, 2026-12-27: by level 5 a player knows what a key does). Level 1's rings and wakes its pods, level 2's flashes the room, level 5's opens
+ * a pod that carries you. Two more, said in the map:
+ *   `bell.late`: a key -> the room it lies in, in cells. The bell does NOT ring. The light falls, the tolls stop, nothing moves; and it rings the moment the player
+ *   steps out of that room with the key, or after `wait` seconds.
+ *   `bell.dusk`: the keys that take the light with them: it rings as ever, and the level stays dark for `time` seconds. Whoever comes glows.
+ */
+export const ANSWER = { wait: 20, late: 0.62, time: 26, dusk: 0.1 };
 export const KEPT = {
   fromStart: 6, // cells from where a level begins: never in the player's face
   fromYou: 3, // cells from where the player stands when it is hung (a checkpoint)
@@ -105,6 +114,12 @@ export const isShut = shut;
 export function podCount(w) {
   const all = w.map.bell ? podsOf(w) : [];
   return { of: all.length, left: all.filter((q) => shut(w, q)).length };
+}
+/** how many creatures the level holds in all: those who stand or stood in it, those still in a pod, those still in the ice. It does not climb as the pods open */
+export function allFoes(w) {
+  const inPods = w.map.bell ? podsOf(w).reduce((n, q) => n + (q.kept && !shut(w, q) ? 0 : Math.max(0, q.n - (w.pods?.[q.key]?.out ?? 0))), 0) : 0,
+    iced = w.map.props.filter((p, i) => p.iced && !w.smash?.gone.includes(i)).length;
+  return Math.max(w.stats.kills, w.stats.total.enemies + inPods + iced); // (a Sexton's dead can be killed twice)
 }
 const still = (w, q) => !w.pods?.[q.key];
 
@@ -187,6 +202,15 @@ function flashRoom(w, list, x, y, z) {
     w.pods[q.key].flash = true;
   }
 }
+/** a key the bell does not answer yet: the light falls, and nothing else */
+function holdBreath(w, key) {
+  const b = state(w);
+  b.held = { key, until: w.time + ANSWER.wait };
+  b.lean = null;
+  if (b.dark === null) b.was = w.ambient ?? null;
+  b.dark = b.held.until + 1;
+  w.ambient = ANSWER.late * (b.was ?? w.map.atmosphere?.ambient ?? 1);
+}
 /** the bell rings: `why` is 'arrive', 'taken' (`key`: which key) or 'shot' */
 export function ringBell(w, why, key = null) {
   const b = state(w),
@@ -206,8 +230,12 @@ export function ringBell(w, why, key = null) {
   b.lean = null;
   if (why !== 'arrive') b[why] = true; // (a trigger's `rang:taken` reads it)
   if (b.dark === null) b.was = w.ambient ?? null;
-  b.dark = w.time + LAW.darkFor;
-  w.ambient = LAW.dark * (b.was ?? w.map.atmosphere?.ambient ?? 1);
+  const whole = b.was ?? w.map.atmosphere?.ambient ?? 1,
+    dusk = !!key && !!w.map.bell.dusk?.includes(key);
+  if (dusk) b.dusk = w.time + ANSWER.time;
+  const long = w.time < (b.dusk ?? 0); // (a ring inside the dark a key left does not end it)
+  b.dark = long ? b.dusk : w.time + LAW.darkFor;
+  w.ambient = (long ? ANSWER.dusk : LAW.dark) * whole;
   if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: false });
   emit(w, 'bell_toll', { why, pods: near.length, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
   emit(w, 'shake', { amount: 0.6 });
@@ -371,6 +399,16 @@ export function updateBell(w) {
   const got = w.events.find(
     (e) => e.tick === w.tick && ((e.type === 'weapon_pickup' && !e.kind.startsWith('mod_')) || (e.type === 'pickup' && e.kind.startsWith('key_'))),
   );
+  if (b.held) {
+    const [x0, z0, x1, z1] = w.map.bell.late[b.held.key],
+      S = w.map.cell,
+      { x, z } = w.player,
+      inside = x >= x0 * S && z >= z0 * S && x < (x1 + 1) * S && z < (z1 + 1) * S;
+    if (inside && w.time < b.held.until) return;
+    const { key } = b.held;
+    delete b.held;
+    return ringBell(w, 'taken', key);
+  }
   // (a bell that is quiet can be shot awake; one that is about to strike of itself waits for that)
   const shot = (b.rings > 0 || w.map.bell.quiet) && w.time - b.rang >= LAW.rest && w.events.some((e) => e.tick === w.tick && e.type === 'bell_clank');
   if (b.rings === 0 && !got && !shot) {
@@ -397,7 +435,10 @@ export function updateBell(w) {
       stirPod(w, q, w.time, w.time + LAW.tremble * LAW.beat);
     }
   }
-  if (got) return ringBell(w, 'taken', got.kind.replace(/^(key|weapon)_/, ''));
+  if (got) {
+    const what = got.kind.replace(/^(key|weapon)_/, '');
+    return w.map.bell.late?.[what] ? holdBreath(w, what) : ringBell(w, 'taken', what);
+  }
   if (shot) return ringBell(w, 'shot');
   // the last of them is dead and there is nothing left to open: the music is over (the audio engine reads `hushed`), the bell goes on
   if (!w.hushed && w.stats.kills > 0 && w.enemies.every((e) => e.state === 'dead') && podsOf(w).every((q) => !shut(w, q))) w.hushed = true;

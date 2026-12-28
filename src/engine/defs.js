@@ -1225,7 +1225,7 @@ export const WEAPONS = {
   // The answer to crowds of weak targets and the workhorse when shells and flares run dry; weak per hit, so it does not replace the scattergun's
   // punch.
   rivet: {
-    name: 'Riveter driver',
+    name: 'Riveter',
     kind: 'hitscan',
     ammo: 'rivet',
     cooldown: 0.085,

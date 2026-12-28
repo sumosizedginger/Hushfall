@@ -244,7 +244,7 @@ export function resultRows(d, gold) {
     c = d.card,
     took = Math.round(s.damageTaken);
   return [
-    ['Kills', `${s.kills} / ${t.enemies}${d.pods?.left ? ` · ${d.pods.left} ${d.pods.left === 1 ? 'pod' : 'pods'} left shut` : ''}`],
+    ['Kills', `${s.kills} / ${d.foes ?? t.enemies}${d.pods?.left ? ` · ${d.pods.left} ${d.pods.left === 1 ? 'pod' : 'pods'} left shut` : ''}`],
     ...(t.secrets ? [['Secrets', `${s.secrets} / ${t.secrets}`]] : []),
     ...(d.docs?.total ? [['Documents', `${d.docs.found} / ${d.docs.total}`]] : []),
     ...(s.innocents ? [['Innocents harmed', String(s.innocents)]] : []),

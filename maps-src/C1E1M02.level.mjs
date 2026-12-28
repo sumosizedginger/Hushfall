@@ -1,6 +1,6 @@
 // C1E1M02 CUSTOMS HALL: a key hunt through a looping civic hall where every key rings the bell for the pods that wait for it.
-// New ideas: floor heights (a raised gallery and registry), pods that wait for a key, the first Heavy, the iron key, the Riveter driver.
-// Route: landing yard -> (bond store: Riveter driver) -> vestibule -> the Long Room (brass key on the rostrum) -> stairs to the gallery -> brass door -> registry
+// New ideas: floor heights (a raised gallery and registry), pods that wait for a key, the first Heavy, the iron key, the Riveter.
+// Route: landing yard -> (bond store: Riveter) -> vestibule -> the Long Room (brass key on the rostrum) -> stairs to the gallery -> brass door -> registry
 //        -> iron key -> iron door -> Dispatch (ten pods, the shutter's key) -> the line. Secrets: the Lost Property office, the seized goods.
 import { Level } from '../tools/mapkit/builder.mjs';
 import { floorBorder } from '../tools/mapkit/accents.mjs';
@@ -64,7 +64,7 @@ L.putAll('t', [
 L.put(13, 40, 'g');
 L.putAll('h', [[5, 47]]);
 L.put(4, 40, 'a');
-// bond store: shelves, the Riveter driver on a table, one guard and a Gaunt
+// bond store: shelves, the Riveter on a table, one guard and a Gaunt
 L.putAll('F', [
   [5, 30],
   [5, 32],
@@ -97,7 +97,6 @@ L.putAll('f', [
 // lost property (secret): armour, rivets, a big health kit
 L.putAll('v', [
   [18, 34],
-  [20, 34],
 ]);
 L.putAll('r', [
   [18, 36],
@@ -416,7 +415,6 @@ for (const [x, z, h] of [
 ])
   L.height([x, z, x, z], h);
 L.height([48, 38, 49, 40], 5);
-L.put(48, 38, 'v');
 prop('crate', 49, 40, { supply: true });
 L.ceiling([35, 28, 35, 29], 6); // the brass door is a door, not a gate: the counting board hangs over it
 // the registry: stacks back to back with windows down their west aisle, a reading stage at the north end, the iron key up on the registrar's dais
@@ -557,7 +555,6 @@ L.put(49, 13, 'a');
 off([[28, 13], [28, 20], [32, 14]]); // prettier-ignore
 L.height([24, 19, 24, 20], 7);
 for (const [kind, x, z, n] of [['tollbearer', 26, 16], ['gaunt', 28, 17, 2], ['bellhand', 30, 16], ['gaunt', 26, 23, 2], ['tollbearer', 28, 22], ['tollbearer', 30, 23]]) pod(kind, x, z, n ?? 1, { waits: 'iron' }); // prettier-ignore
-L.put(44, 10, 'v');
 // THE BOND STORE asks: can you hold the shot? The rum lies against the east wall on one rope, and whoever wants you has to cross its lane
 off([[12, 31], [10, 30], [11, 30], [12, 30]]); // prettier-ignore
 for (const x of [10, 11]) prop('shelf', x, 28, { yaw: S_ }); // (against the north wall: nothing stands between the gun and the rope)

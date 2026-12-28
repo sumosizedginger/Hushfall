@@ -2,6 +2,7 @@
 // this module only turns it into a drawable description, so it is testable without a canvas.
 import { killsShown } from './castoff.js';
 import { cellSolid } from './world.js';
+import { allFoes } from './podbell.js';
 import { KEYS } from './defs.js';
 import { noiseTell } from './noisetell.js';
 import { windowAt } from './glass.js';
@@ -123,7 +124,7 @@ export function automapModel(w) {
     player: { x: w.player.x, z: w.player.z, yaw: w.player.yaw },
     kills: killsShown(w).level,
     secrets: w.stats.secrets,
-    totals: w.stats.total,
+    totals: { ...w.stats.total, enemies: allFoes(w) },
     exploredCount: cells.length,
   };
 }

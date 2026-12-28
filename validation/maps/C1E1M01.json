@@ -2,16 +2,16 @@
   "mapId": "C1E1M01",
   "mapVersion": 25,
   "generatedBy": "tools/verify-map.mjs",
-  "codeVersion": "0a0ce07",
+  "codeVersion": "f0fc444",
   "dirtyTree": true,
   "dirtySource": false,
-  "mapSha": "561d4acbc0416b48",
+  "mapSha": "8cd41c837a05c864",
   "assetVersion": "10fcec5675049037",
-  "engineSha": "cd445cc987713b10",
+  "engineSha": "80df1fd6b9cec62e",
   "sources": {
-    "engine": "cd445cc987713b10",
-    "render": "aac8e361946c9a9b",
-    "game": "de481c78bb951235",
+    "engine": "80df1fd6b9cec62e",
+    "render": "4d76cd1b48c47a31",
+    "game": "ee4573f4eb77a704",
     "audio": "7e514be208629fde",
     "assets": "10fcec5675049037",
     "verifier": "3e955ac6f94c7d70",
@@ -28,7 +28,7 @@
       "policy": "standing",
       "result": "complete",
       "ticks": 6717,
-      "finalHash": "b886b3f3",
+      "finalHash": "1955beb6",
       "kills": 31,
       "secrets": 0,
       "items": 3,
@@ -66,12 +66,12 @@
       "seed": 1,
       "policy": "standing",
       "result": "complete",
-      "ticks": 8382,
-      "finalHash": "745ff878",
+      "ticks": 8025,
+      "finalHash": "1ef35823",
       "kills": 31,
       "secrets": 4,
       "items": 8,
-      "damageTaken": 46
+      "damageTaken": 60
     },
     {
       "file": "routes/C1E1M01.secret.route.json",
@@ -150,7 +150,7 @@
     "easy": {
       "runner": {
         "result": "dead",
-        "damage": 104,
+        "damage": 109,
         "hpLeft": 0
       },
       "ammo": {
@@ -174,7 +174,7 @@
         "seeds": 3,
         "result": "complete",
         "damage": 18,
-        "meanDamage": 47,
+        "meanDamage": 34,
         "seconds": 112,
         "kills": 31,
         "failure": null
@@ -331,7 +331,7 @@
       {
         "name": "route C1E1M01.secret.route.json on easy reaches the exit",
         "ok": true,
-        "detail": "139.7 s"
+        "detail": "133.8 s"
       },
       {
         "name": "route C1E1M01.secret.route.json on normal reaches the exit",
@@ -359,7 +359,7 @@
         "detail": ""
       },
       {
-        "name": "viability easy: a passive runner does not walk through (dead, 104 damage)",
+        "name": "viability easy: a passive runner does not walk through (dead, 109 damage)",
         "ok": true,
         "detail": ""
       },
@@ -456,7 +456,7 @@
       {
         "name": "viability: damage rises with difficulty (per map: easy < normal and easy <= hard; the trend over the whole episode is gated by the bundle)",
         "ok": true,
-        "detail": "47 / 91 / 86 (mean of 3 seeds)"
+        "detail": "34 / 91 / 86 (mean of 3 seeds)"
       },
       {
         "name": "par time is 2x-8x the bot's time (2.6x; placeholder until a human plays it)",
@@ -501,7 +501,7 @@
       {
         "name": "this map's real-game evidence ran on THIS map file (sha matches)",
         "ok": false,
-        "detail": "validation/browser/C1E1M01.json: 3b640d854f0c0908 vs 561d4acbc0416b48"
+        "detail": "validation/browser/C1E1M01.json: 3b640d854f0c0908 vs 8cd41c837a05c864"
       },
       {
         "name": "this map's real-game evidence ran on THIS map's route files",

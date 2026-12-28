@@ -5,7 +5,7 @@ import { AMMO_LOADS, DIFFICULTY, MODS, PLAYER } from '../engine/defs.js';
 import { rankFor } from '../engine/progress.js';
 import { tally } from './ending.js';
 import { clock, itemsPage, journalLog } from './journal.js';
-import { podCount } from '../engine/podbell.js';
+import { allFoes, podCount } from '../engine/podbell.js';
 import { CHALLENGES, DIFFS, marksOf } from './profile.js';
 import { foundOf, holds, ofText } from './totals.js';
 
@@ -69,7 +69,7 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
       time: clock(w.time),
       par: par ? clock(par) : null,
       underPar: par ? w.time <= par : false,
-      kills: { have: s.kills, of: t.enemies ?? 0 },
+      kills: { have: s.kills, of: t.enemies == null ? 0 : allFoes(w) },
       items: { have: s.items, of: t.items ?? 0 },
       pods: podCount(w),
       secrets: { have: s.secrets, of: t.secrets ?? 0 },

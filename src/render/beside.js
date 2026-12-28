@@ -56,6 +56,9 @@ export const BESIDE = Object.freeze({
       ['arch', 'e', [36, 22], [36, 27], 3.6],
       ['pipe', 'n', [14, 38], [15, 38], 4.9],
       ['net', 's', [8, 48], [9, 48], 3.6],
+      ['root', 's', [2, 46], [2, 46], 3.6], // (the iron stubs behind the player's back as he arrives)
+      ['coils', 's', [3, 47], [3, 47], 3.6],
+      ['net', 's', [4, 48], [4, 48], 3.6],
       ['root', 'w', [24, 14], [24, 16], 3.6],
     ],
     sea: [],

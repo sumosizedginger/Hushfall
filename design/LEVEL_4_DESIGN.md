@@ -118,3 +118,6 @@ Robot that dodges, 40 runs each: **65 / 95 / 125** (Easy / Normal / Hard), nobod
 - **Three secrets** (two before): the wax cupboard, the lighthouse stair, the hatch that keeps pouring.
 AGY scored it 8 of 10. A missing window, a trap and a hole in the ceiling were claimed and are not there.
 **Weakest part now:** the pouring hatch pays you after the last fight, so its cells and medkit are for the next level.
+
+## 2026-12-27: the key that takes the light (not played)
+The intro says somebody has lit all the candles. Taking the iron key puts them out one by one, and the vaults go dark for 26 seconds while its pods open. Pods, eyes and nests glow of themselves. (`bell.dusk` in the source, `ANSWER` in `podbell.js`, the candles in `drift.js`.)

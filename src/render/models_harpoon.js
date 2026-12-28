@@ -1,4 +1,4 @@
-// The Harpoon rifle (weapon 4): view model and world pickups. Kept in its own file, like the Riveter driver's.
+// The Harpoon rifle (weapon 4): view model and world pickups. Kept in its own file, like the Riveter's.
 // Same 4x4 painted atlas as the other guns (cells: 0/1 brass, 2 slate steel, 3 hide, 4 oilskin, 5 black iron, 6 teal, 7 wood).
 import * as THREE from 'three';
 import { atlas } from './atlasuv.js';

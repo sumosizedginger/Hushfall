@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M03",
- "version": 5,
+ "version": 6,
  "name": "Fishmarket Rows",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -318,7 +318,7 @@
    "when": "start",
    "do": [
     {
-     "objective": "The way out is under the clock"
+     "objective": "The way out is the auction hall, under the big clock"
     }
    ]
   },
@@ -341,7 +341,7 @@
    ],
    "do": [
     {
-     "objective": "The shutter is up and you have brass: the hall, under the clock"
+     "objective": "The shutter is up and you have brass: the auction hall"
     }
    ]
   },
@@ -362,13 +362,10 @@
    "when": "key:brass",
    "do": [
     {
-     "shake": 1.4
-    },
-    {
      "open": [15, 37]
     },
     {
-     "sound": "gavel"
+     "message": "no-bell"
     }
    ]
   },
@@ -1898,7 +1895,7 @@
    "at": [5, 25],
    "radius": 3,
    "speaker": "SIGNAL HOUSE",
-   "text": "Calder? It dropped you in the fish market. Stock comes in by your door and goes out by one other. It's under the clock."
+   "text": "Calder? It dropped you in the fish market. Stock comes in by your door and goes out through the auction hall. It has the big clock on its front."
   },
   {
    "id": "clock",
@@ -2013,6 +2010,13 @@
    "text": "The till is full and the lamp is lit. He went out under his own shutter, on his stomach."
   },
   {
+   "id": "no-bell",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "Nothing. It rings every time I take something. Every time."
+  },
+  {
    "id": "cupboard",
    "at": [40, 31],
    "radius": 1.4,
@@ -2051,7 +2055,7 @@
    "size": 1.2
   }
  ],
- "objective": "The way out is under the clock",
+ "objective": "The way out is the auction hall, under the big clock",
  "entryLoadout": {
   "hp": 100,
   "armor": 0,
@@ -2081,7 +2085,15 @@
  "smash": true,
  "peak": 0.8,
  "bell": {
-  "first": [18, 26]
+  "first": [18, 26],
+  "late": {
+   "brass": [
+    13,
+    38,
+    25,
+    44
+   ]
+  }
  },
  "targets": [
   {

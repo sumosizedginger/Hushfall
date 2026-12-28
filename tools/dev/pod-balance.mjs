@@ -2,13 +2,13 @@
 //   none  shoots no pod        wait  shoots a pod only while the bell's light is on it        rush  shoots every pod it sees
 // and it starts a level with what it carried out of the one before, as the game does. The owner's rule: Normal about 1.5 times Easy, Hard about 2, read off
 // `wait` (a careful player). It really dies here, so look at the deaths beside the damage. A robot is not a person: trust the ratio.
-//   node tools/dev/pod-balance.mjs [--runs=24] [--players=wait,none,rush] [C1E1M01 C1E1M02]     (levels in the order they are played; about a minute)
+//   node tools/dev/pod-balance.mjs [--runs=24] [--players=wait,none,rush] [--on=easy] [C1E1M01 C1E1M02]     (levels in the order they are played; about a minute)
 // 12 runs say 1 / 2.0 / 2.7 where 24 say 1 / 1.6 / 2.0: ask for 90 runs of one player before believing a decimal.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '../..'),
-  DS = ['easy', 'normal', 'hard'],
+  DS = (process.argv.find((a) => a.startsWith('--on='))?.slice(5) ?? 'easy,normal,hard').split(','),
   args = process.argv.slice(2),
   opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d,
   mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1] ?? 0;
@@ -96,7 +96,7 @@ if (args[0] === 'one') {
       const r = DS.map((d) => got[[id, p, d]]).map((g) => ({ ...g, dmg: mid(g.dmg), low: mid(g.low) })),
         say = r.map((q, i) => `${DS[i]} ${q.dmg} (lowest ${q.low}, dead ${q.dead.length} of ${q.runs})`).join('  ');
       console.log(id, p.padEnd(5), say, ' x ' + r.map((q) => (q.dmg / (r[0].dmg || 1)).toFixed(1)).join(' / '));
-      const at = r[2].dead.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map());
-      if (r[2].dead.length > 3) console.log('   on Hard it dies at', [...at].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${k} (${n})`).join(', ')); // prettier-ignore
+      const at = (r[2]?.dead ?? []).reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map());
+      if (r[2]?.dead.length > 3) console.log('   on Hard it dies at', [...at].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${k} (${n})`).join(', ')); // prettier-ignore
     }
 }

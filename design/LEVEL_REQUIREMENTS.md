@@ -22,7 +22,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 |---|---|---|---|
 | | **The fights** | | |
 | 1 | Most of its monsters wait in pods, and nobody in a closet | "Most monsters should be in pods" | the map itself |
-| 2 | The bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to three on Easy, two on Normal, one on Hard, or one further off | "we need a clear definition of what causes the bell to ring"; "we use the bell from the first level"; "it is too simple to just sit back and shoot them before they open, there's nothing 'pushing' you" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
+| 2 | The bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to five on Easy, two on Normal, one on Hard, or one further off | "we need a clear definition of what causes the bell to ring"; "we use the bell from the first level"; "it is too simple to just sit back and shoot them before they open, there's nothing 'pushing' you" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
 | 3 | A key opens pods of its own, near enough to matter | the ring you caused should be the fight you get *(toy)* | the map itself, `waiting-pods` (the whole game at once) |
 | 4 | Where five or more come for you, something can be brought down on them | "Give every big fight its own question" | the map itself |
 | 5 | Every big fight has a trick, and the level before had another | level 2 must not be level 1 with other wallpaper | the map itself |

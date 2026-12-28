@@ -106,9 +106,12 @@ export function podRules(src, err) {
   if (src.bell == null) return;
   const f = src.bell?.first;
   // (nothing here may change what a blow is worth: a creature hits the same on every level, tests/finished-levels.test.js)
-  for (const k of Object.keys(src.bell)) if (!['first', 'more', 'quiet', 'flash'].includes(k)) err(`bell: '${k}' is not one of first, more, quiet, flash`);
-  for (const [k, r] of Object.entries(src.bell.flash ?? {}))
-    if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isInteger)) err(`bell.flash.${k}: needs [x0, z0, x1, z1]`);
+  const known = ['first', 'more', 'quiet', 'flash', 'late', 'dusk'];
+  for (const k of Object.keys(src.bell)) if (!known.includes(k)) err(`bell: '${k}' is not one of ${known.join(', ')}`);
+  for (const how of ['flash', 'late'])
+    for (const [k, r] of Object.entries(src.bell[how] ?? {}))
+      if (!Array.isArray(r) || r.length !== 4 || !r.every(Number.isInteger)) err(`bell.${how}.${k}: needs [x0, z0, x1, z1]`);
+  if (src.bell.dusk !== undefined && !Array.isArray(src.bell.dusk)) err('bell.dusk: needs a list of keys');
   if (src.bell.quiet && f === undefined) return; // it keeps quiet until something is taken: nobody opens as you arrive
   if (typeof src.bell !== 'object' || !Array.isArray(f) || !pods.some((p) => p.hatch && podKey(...p.at) === podKey(...f)))
     err('bell: needs first: [cx, cz], the pod that opens in plain sight as the player arrives');
@@ -123,7 +126,9 @@ export function podErrors(snap) {
   const b = snap.bell,
     k = snap.kept;
   // (a save from before the ten-second toll has fewer fields: podbell.js fills them in)
-  if (b != null && ![b.last, b.rang, b.rings, b.tolls, b.dark, b.lean, b.felt, b.met].every((v) => v == null || num(v))) bad.push('the bell has a bad value');
+  if (b != null && ![b.last, b.rang, b.rings, b.tolls, b.dark, b.lean, b.felt, b.met, b.dusk].every((v) => v == null || num(v)))
+    bad.push('the bell has a bad value');
+  if (b?.held != null && (typeof b.held.key !== 'string' || !num(b.held.until) || !snap.pods)) bad.push('what the bell holds back has a bad value');
   if (b?.flash != null && ![b.flash.from, b.flash.at, b.flash.x, b.flash.y, b.flash.z].every(num)) bad.push('the flash has a bad value');
   if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
   return bad;

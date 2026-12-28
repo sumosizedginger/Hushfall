@@ -124,3 +124,6 @@ Robot that dodges, 40 runs each: **62 / 85 / 119** (Easy / Normal / Hard), nobod
 - **The rail of the smokehouse** runs to the wall, and the fish come out of it, not out of a hatch in the middle of the floor.
 
 **Weakest part now:** the brass-key lane all the same: it is where most health goes.
+
+## 2026-12-27: the key that is answered late (not played)
+Every key so far rang the bell at once. This one does not: the light sinks and nothing moves. The bell rings, and all that waited for the key answer, when the player steps out of the smokehouse with it, or after 20 seconds. (`bell.late` in the source, `ANSWER` in `podbell.js`.)

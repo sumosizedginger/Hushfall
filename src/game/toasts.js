@@ -59,7 +59,7 @@ export const toastLabel = (t) => (t.count > 1 ? `${t.text} \u00d7${t.count}` : t
 /** weapon pickup kind -> [name, one line]; the slot key is read from SLOT_KEYS, so a re-ordered key never contradicts the card */
 export const WEAPON_CARDS = Object.freeze({
   weapon_scattergun: ['Tidewarden scattergun', 'A close burst; it empties fast.'],
-  weapon_rivet: ['Riveter driver', 'Hold to fire a stream of rivets at range.'],
+  weapon_rivet: ['Riveter', 'Hold to fire a stream of rivets at range.'],
   weapon_harpoon: ['Harpoon rifle', 'Hold aim to zoom. A bolt goes through plate and bodies.'],
   weapon_arc: ['Charge-arc lamp', 'Tap for an arc that picks its targets; hold to charge a forked bolt. It lights the dark.'],
   weapon_boathook: ['Boat hook', 'Long reach, and it pulls them in.'],

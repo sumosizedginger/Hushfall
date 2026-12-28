@@ -10,6 +10,7 @@ import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
 import { KEYS, PLAYER, AMMO_MAX, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
 import { killsShown } from '../engine/castoff.js';
+import { allFoes } from '../engine/podbell.js';
 import { activeLoad, loadsOf } from '../engine/ammoloads.js';
 import { modMarks } from '../engine/mods.js';
 import { gravTarget } from '../engine/gravity.js';
@@ -66,7 +67,6 @@ export const formsLeft = ({ missing, where }) =>
       : `It wants ${missing.length === 1 ? 'one more form' : missing.length + ' more forms'}: ${missing.join(', ').toLowerCase()}. Marked on your map.`;
 const TOASTS = {
   pickup: (e) => pickupToast(e.kind), // amounts come from PICKUPS (toasts.js)
-  door_locked: (e) => `Locked. Needs the ${KEYS[e.key]?.name.toLowerCase() || 'key'}.`,
   door_unsold: () => 'Not sold yet. The hand must come round.',
   switch_need: (e, ui) => `It needs: ${e.missing.map((k) => (ui.keyLabels[k] ?? KEYS[k].name).toLowerCase()).join(', ')}.`,
   // (the card of toasts.js shows the details; this is only the fallback when the page has no card element)
@@ -1114,7 +1114,7 @@ export class UI {
     if (focus) [...($(lists[which]).querySelectorAll?.('button') ?? [])].find((b) => !b.disabled && b.offsetParent)?.focus?.();
   }
   tipFree() {
-    return !(this._tipUntil > performance.now());
+    return !(this._tipUntil > performance.now()) && !this.comq.current && !this.comq.pending; // (and never while somebody is talking)
   }
   /** the controls card (firstrun.js controlsCard): lower left, `delay` ms after the start, for `dur` ms or until controlsHide (the first shot) */
   controls(text, delay, dur, onShow) {
@@ -1351,7 +1351,7 @@ export class UI {
       // the wording is the boss's: bells ring, feeders feed // the Hive Cantor's shield is its choir (unison): the count is the singers still standing
     }
     const kills = killsShown(w);
-    $('hud-kills').textContent = `${kills.level}/${w.stats.total.enemies}`;
+    $('hud-kills').textContent = `${kills.level}/${allFoes(w)}`;
     $('hud-ride').textContent = kills.ride == null ? '' : `Ferry ${kills.ride}`;
     $('hud-secrets').textContent = `${w.stats.secrets}/${w.stats.total.secrets}`;
   }

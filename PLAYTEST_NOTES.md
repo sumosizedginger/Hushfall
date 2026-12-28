@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## The drunk tester's five (2026-12-27, night): FIXED-IN-CODE except the first, awaiting the owner
+Their words, quoting my list: "So you should fix this".
+1. "You're hardly ever in danger." PARTLY. On Easy a toll now sets up to five on you (was three), a key with no pods of its own opens five (was three; four on Normal was tried, and the test fighter died on level 3), and level 2 has six vests instead of nine. A robot that waits for the glow, 60 runs each, damage on Easy, levels 1 to 5: 23 / 48 / 38 / 29 / 50 before, 23 / 57 / 47 / 33 / 53 after. That is a little, not enough. What would do it is every creature of the whole game hitting about 40% harder (tried in a copy, 20 runs each: 36 / 77 / 69 / 60 / 66). NOT DONE: Easy's 0.6 is the owner's own measure and a test says it stands. Their word is needed.
+2. "Every level has the same skeleton." Level 3's brass key: the bell says nothing, the light sinks, and all that waited come when you step out of the smokehouse (or after 20 seconds). Level 4's iron key takes the light with it: the candles go out one by one, for 26 seconds. Level 2 (the flash) and level 5 (the pod that carries you) had their own.
+3. "The kill counter lies." It counts everybody from the first second, those in pods and in the ice too: 31, 94, 94, 76, 101. The rank is worked out as before.
+4. "It says everything at once." A locked door says what it needs once; the tip about keys no longer repeats it; two lines of level 5 that carried nothing are gone; a tip waits until nobody is talking.
+5. The story card, the clock, the Riveter's name, and roots, rope and nets on the iron stubs behind you at the start of level 2.
+Held by `tests/key-answers.test.js`.
+
 ## Shots and accuracy on the end screen (2026-12-27, evening): BUILT, awaiting the owner
 Their words: "on the end screen you should show shots taken and accuracy, if you can by gun even." and "I was meleeing crates".
 - `src/game/stats/shots.js` keeps a word for every shot: a creature or a shut pod is on target; a crate, a window or a lamp is left out of the accuracy; the rest are misses. Swings have their own line; the quick bash is not listed. Held by `tests/shots.test.js`.
