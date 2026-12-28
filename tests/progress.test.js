@@ -13,6 +13,10 @@ const end = (o = {}) => ({ time: 100, kills: 30, secrets: 1, total: { enemies: 3
 
 test('rank: a perfect run is S; each shortfall costs a letter in the expected order', () => {
   assert.equal(rankFor(end({ time: 40 }), 100).rank, 'S', 'every kill, the secret, inside half the par');
+  // ("we may need to update how long you have to get an S", the owner, 2026-12-28: level 2 cleared whole in 6:39, on a par of ten minutes)
+  assert.equal(rankFor(end({ time: 399, kills: 94, secrets: 5, total: { enemies: 94, secrets: 5 } }), 600).rank, 'S');
+  assert.equal(rankFor(end({ time: 189, kills: 31, secrets: 4, total: { enemies: 31, secrets: 4 } }), 300).rank, 'S');
+  assert.equal(rankFor(end({ time: 247, kills: 31, secrets: 4, total: { enemies: 31, secrets: 4 } }), 300).rank, 'A', 'a stroll is still an A');
   assert.equal(rankFor(end({ time: 100 }), 100).rank, 'A', 'on par: time scores 0.75 -> 0.9125, just under S');
   assert.equal(rankFor(end({ time: 100, secrets: 0 }), 100).rank, 'B', 'the secret missed: 0.4 + 0.2625 = 0.6625');
   assert.equal(rankFor(end({ time: 400, kills: 10, secrets: 0 }), 100).rank, 'C', 'slow, few kills, no secret');

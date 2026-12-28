@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { hutAt } from '../engine/huts.js';
 import { SECRET_TELL, WALL_SKINS, KEYS } from '../engine/defs.js';
 import { buildDressing } from './dressing.js';
+import { HATCH } from './deadletters.js';
 import { wallRaise } from './walltops.js';
 import { gateAt } from './passage.js';
 
@@ -240,16 +241,22 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   const cracked = new Set(walled.filter((s) => s.open === 'shoot').map((s) => s.panel.join(','))),
     own = new Map(); // the panel -> { skin, q }
   const secretDoors = new Set(walled.filter((s) => s.open !== 'shoot').map((s) => s.panel.join(',')));
+  // the wall goes up a whole cell wide and the door in it is narrower: what lies between them belongs to the panel, and goes up with it (it stood out
+  // into the opening on both sides: "Look at the floor boards Claude, they are sticking out from the walls", the owner, 2026-12-28)
+  const lifts = new Set(walled.filter((s) => s.open !== 'shoot' && !HATCH[s.look]).map((s) => s.panel.join(',')));
   const footOf = (cells) => {
     const out = [];
     let from = 0;
     cells.forEach((c, i) => {
       if (!secretDoors.has(c)) return;
-      out.push([from, (i + 0.5) * S - SECRET_TELL.width / 2 - SECRET_TELL.gap]);
-      from = (i + 0.5) * S + SECRET_TELL.width / 2 + SECRET_TELL.gap;
+      const half = SECRET_TELL.width / 2 + SECRET_TELL.gap,
+        [a, b] = [(i + 0.5) * S - half, (i + 0.5) * S + half];
+      if (lifts.has(c)) out.push([from, i * S], [i * S, a, c], [b, (i + 1) * S, c]);
+      else out.push([from, a]);
+      from = lifts.has(c) ? (i + 1) * S : b;
     });
     out.push([from, cells.length * S]);
-    return out;
+    return out.filter(([a, b]) => b - a > 1e-6);
   };
   const near = [];
   for (const d of map.doors.values()) near.push([(d.cx + 0.5) * S, (d.cz + 0.5) * S]);
@@ -287,7 +294,9 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
     const nx = cx + dx,
       nz = cz + dz,
       nk = kind(nx, nz);
-    if (isWallLike(nx, nz) || sector(nx, nz)) return null;
+    // (the sides of an opening behind a panel have theirs as well, unseen until it is up: that of the room behind began in the middle of a bare wall)
+    const through = lifts.has(nx + ',' + nz) && !panels.has(cx + ',' + cz);
+    if ((isWallLike(nx, nz) && !through) || sector(nx, nz)) return null;
     const f = fl(nx, nz),
       skin = skinOf(cx, cz),
       mine = cracked.has(cx + ',' + cz) ? cx + ',' + cz : null;
@@ -324,19 +333,20 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
           const c0x = alongX ? start : L,
             c0z = alongX ? L : start,
             { o, t, n } = faceFrame(S, c0x, c0z, dx, dz),
-            q = cur.mine ? (own.get(cur.mine) ?? own.set(cur.mine, { skin: cur.skin, q: new Q() }).get(cur.mine)).q : bucket(band, cur.skin + '|lo'),
+            of = (c) => (own.get(c) ?? own.set(c, { skin: cur.skin, q: new Q() }).get(c)).q,
+            q = cur.mine ? of(cur.mine) : bucket(band, cur.skin + '|lo'),
             qh = bucket(band, cur.skin + '|hi'),
             u1 = (i - start) * S,
             foot = footOf(Array.from({ length: i - start }, (_, j) => (alongX ? start + j + ',' + L : L + ',' + (start + j))));
           if (cur.cat === 'in') {
-            for (const [a, b] of foot) q.box(o, t, n, a, b, TRIMS.skirt.d, cur.f - 0.02, cur.f + TRIMS.skirt.h, S, cur.f);
+            for (const [a, b, c] of foot) (c ? of(c) : q).box(o, t, n, a, b, TRIMS.skirt.d, cur.f - 0.02, cur.f + TRIMS.skirt.h, S, cur.f);
             stats.skirt += i - start;
             if (cur.top - cur.f > 1.4) {
               qh.box(o, t, n, 0, u1, TRIMS.cornice.d, cur.top - TRIMS.cornice.h, cur.top + 0.01, S, cur.f);
               stats.cornice += i - start;
             }
           } else {
-            for (const [a, b] of foot) q.box(o, t, n, a, b, TRIMS.plinth.d, cur.f - 0.02, cur.f + TRIMS.plinth.h, S, cur.f);
+            for (const [a, b, c] of foot) (c ? of(c) : q).box(o, t, n, a, b, TRIMS.plinth.d, cur.f - 0.02, cur.f + TRIMS.plinth.h, S, cur.f);
             stats.plinth += i - start;
             if (cur.top != null) {
               qh.box(o, t, n, 0, u1, TRIMS.coping.d, cur.top - TRIMS.coping.h, cur.top, S, cur.f);

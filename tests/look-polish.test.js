@@ -4,6 +4,7 @@
 // (tools/baker/recipes_polish2.js, recipes_plates.js). How it LOOKS is judged on
 // real-game stills (tools/dev/polish-shots.mjs); these hold the contracts: drawn only, never more than a hand's width proud of a wall, never in front
 // of a door, a lever, a secret or an exit.
+import { HATCH } from '../src/render/deadletters.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -170,6 +171,33 @@ test("trims: on every shipped map they build, every piece stands within a hand's
     }
   }
   assert.ok(roofedMaps >= 50, roofedMaps + ' maps have roofed rooms with skirting');
+});
+
+test('trims: no skirting stands out into the opening of a secret panel once the panel is up ("they are sticking out from the walls")', () => {
+  let doors = 0;
+  for (const id of MAPS) {
+    const map = loadMapFile(path.join(ROOT, 'maps', id + '.json')),
+      S = map.cell,
+      tex = texProxy(),
+      { meshes, own } = buildTrims(map, { tex: (n) => tex[n], wallTex: () => tex.w });
+    for (const s of map.secrets) {
+      if (!s.panel || s.open === 'shoot' || HATCH[s.look]) continue;
+      const [x0, z0] = s.panel.map((c) => c * S),
+        y = map.floor(...s.panel);
+      if (own.has(s.panel.join(','))) doors++;
+      for (const m of meshes) {
+        if (m.userData.trimGlow || m.userData.trim === 'dressing') continue;
+        const p = m.geometry.attributes.position.array;
+        for (let i = 0; i < p.length; i += 3) {
+          if (p[i + 1] > y + 1 || p[i + 1] < y - 0.1) continue;
+          const [x, z] = [p[i] - x0, p[i + 2] - z0],
+            inside = (a, b) => a > TRIMS.skirt.d + 0.03 && a < S - TRIMS.skirt.d - 0.03 && b > -0.09 && b < S + 0.09;
+          assert.ok(!inside(x, z) && !inside(z, x), `${id} ${s.id}: ${m.userData.trim} at ${x.toFixed(2)}, ${z.toFixed(2)} of the opening`);
+        }
+      }
+    }
+  }
+  assert.ok(doors > 5, doors + ' panels carry the skirting beside their door');
 });
 
 test("trims: pilasters keep clear of doors, levers, secret panels and exits; every door gets its frame and lamp on each open side; a locked door's lamp is its key's colour", () => {

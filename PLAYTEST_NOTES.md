@@ -8,6 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, noon: levels 1 and 2 on Easy a third time, three F9 notes
+
+Level 1: 189 s, 31 killed, 27 damage, lowest health 87. Level 2: 399 s, 94 killed, all secrets, 39 damage, lowest health 90.
+
+- "Look at the floor boards Claude, they are stickint out from the walls." The SKIRTING, and that is what "not square with the door" had meant an hour before. The wall of a secret goes up two metres wide, its door is 1.3: the skirting stopped at the door and stood 28 cm out into the opening on both sides. Those pieces go up with the panel now, and the skirting runs on through the opening (`trims.js` `lifts`; a test walks every secret panel of the game).
+- "Do we need to adjust the time needed for a S, 2.5 mins seems tight", and on level 2 "Same note as the last one". Yes: gold was half of par and is seven tenths, on every level (`progress.js` `RANK.time`): level 1 2:30 -> 3:30, level 2 5:00 -> 7:00.
+- Seen in their picture: the results of level 1 said "31 / 37" with everybody dead. The six shot from the boat were in the total and not in the kills (`podbell.js` `allFoes`).
+
 ## 2026-12-28, later: levels 1 and 2 on Easy again, two F9 notes
 
 Level 1: 247 s, 31 killed, 14 damage, lowest health 92. Level 2: 414 s, 94 killed, 73 damage, lowest health 70.

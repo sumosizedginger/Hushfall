@@ -90,7 +90,7 @@ test('the marks: gold and lean are remembered, "every creature" is not given whi
         .map((k) => k.key);
   assert.deepEqual(Object.keys(challengesOf(all, 300)), Object.keys(CHALLENGES), 'a perfect run earns them all');
   assert.ok(!challengesOf(all, 300, 2).allKills && challengesOf(all, 300, 0).allKills);
-  assert.ok(!challengesOf({ ...all, time: 151 }, 300).gold && challengesOf({ ...all, time: 151 }, 300).underPar);
+  assert.ok(challengesOf({ ...all, time: 209 }, 300).gold && !challengesOf({ ...all, time: 211 }, 300).gold && challengesOf({ ...all, time: 211 }, 300).underPar);
   const p = recordFinish(defaultProfile(), id, 'hard', { end: all, rank: 'S', par: 300 });
   assert.deepEqual(on(p), Object.keys(CHALLENGES));
   assert.equal(mapRow(slot, files[id], p.maps[id], isDocument).marks[0].on, 'hard', 'the hardest it was earned on');

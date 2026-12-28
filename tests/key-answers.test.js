@@ -79,5 +79,9 @@ test('the count of creatures is the whole count from the first second, and does 
     run(w, 4);
     assert.ok(w.stats.total.enemies > w.map.counts('easy').enemies, id + ': pods opened');
     assert.equal(allFoes(w), all, id + ' after some opened');
+    // (the results of level 1 said "31 / 37": six shot from the boat were in the one number and not in the other, 2026-12-28)
+    w.ride = { kills0: all, sky: 0 };
+    w.stats.kills = all + 6;
+    assert.equal(allFoes(w), all, id + ', whatever is shot on the way out');
   }
 });

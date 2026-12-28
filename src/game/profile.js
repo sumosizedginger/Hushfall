@@ -12,7 +12,7 @@ export const CHALLENGES = {
   allSecrets: 'Every secret: in one run',
   allKills: 'Every creature: all of them, with no pod left shut',
   underPar: 'Under par: quicker than the par time',
-  gold: 'Gold time: half of par',
+  gold: 'Gold time: seven tenths of par',
   noDamage: 'Untouched: no damage taken',
   lean: 'Lean: a third of the supplies, or less',
 };

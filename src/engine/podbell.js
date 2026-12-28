@@ -120,7 +120,8 @@ export function podCount(w) {
 export function allFoes(w) {
   const inPods = w.map.bell ? podsOf(w).reduce((n, q) => n + (q.kept && !shut(w, q) ? 0 : Math.max(0, q.n - (w.pods?.[q.key]?.out ?? 0))), 0) : 0,
     iced = w.map.props.filter((p, i) => p.iced && !w.smash?.gone.includes(i)).length;
-  return Math.max(w.stats.kills, w.stats.total.enemies + inPods + iced); // (a Sexton's dead can be killed twice)
+  const kills = w.ride?.kills0 ?? w.stats.kills; // (what the bell throws at the boat is counted by itself: castoff.js `killsShown`)
+  return Math.max(kills, w.stats.total.enemies + inPods + iced); // (a Sexton's dead can be killed twice)
 }
 const still = (w, q) => !w.pods?.[q.key];
 

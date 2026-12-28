@@ -9,7 +9,7 @@ import { CLIPS, GUN_UPS, clipSize, sanitizeGunUps } from './clips.js';
 export const RANK = {
   weights: { withSecrets: { kills: 0.4, time: 0.35, secrets: 0.25 }, noSecrets: { kills: 0.55, time: 0.45 } },
   time: [
-    [0.5, 1.0],
+    [0.7, 1.0], // gold. It was half of par: the owner cleared level 2 whole, secrets and all, in 6:39 and it asked for 5:00 (2026-12-28)
     [1.0, 0.75],
     [1.5, 0.5],
     [2.0, 0.25],
