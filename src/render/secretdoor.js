@@ -148,6 +148,20 @@ function pool(g, foot, along, out, w) {
   g.quad(at(-w / 2 - side / 2), along, out, side / 2, reach / 2, [0, k, 0, 0]);
 }
 
+/**
+ * the same light through the thickness of the wall, from the pool on one side to the pool on the other: nobody sees it before the panel is out of the way. Without it
+ * both pools ended in a hard line at the wall and the floor between them lay dark ("Floor boards are not square with the door": the owner, 2026-12-28)
+ */
+function sill(g, centre, along, out, w, S) {
+  const [, side, k] = T.pool,
+    reach = Math.min(side, (S - w) / 2),
+    edge = k * (1 - reach / side); // (cut off by the side of the opening where the pool would go on)
+  g.quad(centre, along, out, w / 2, S / 2, k);
+  if (reach > 0)
+    for (const s of [-1, 1])
+      g.quad(add3(centre, along, s * (w / 2 + reach / 2), UP, 0), along, out, reach / 2, S / 2, s > 0 ? [k, edge, edge, k] : [edge, k, k, edge]);
+}
+
 /** the crack: [x, share of the panel's height] from the floor up, and two branches off it */
 const CRACK = [
   [-0.05, 0.03],
@@ -173,7 +187,8 @@ export function secretPanel(map, s, S, fy, span, q, material) {
     wall = glowBuilder(),
     floor = glowBuilder(),
     { w, h } = doorSize(span);
-  let open = 0;
+  let open = 0,
+    way = null;
   for (const [dx, dz] of [
     [0, -1],
     [0, 1],
@@ -183,6 +198,7 @@ export function secretPanel(map, s, S, fy, span, q, material) {
     const nk = map.kind(cx + dx, cz + dz);
     if ((nk !== 'floor' && nk !== 'outdoor') || s.by) continue; // (what only one thing brings down does not say so: engine/cracks.js)
     open++;
+    way = [dx, dz];
     const along = [dz, 0, -dx],
       out = [dx, 0, dz],
       face = [(cx + 0.5 + dx / 2) * S, 0, (cz + 0.5 + dz / 2) * S],
@@ -240,6 +256,10 @@ export function secretPanel(map, s, S, fy, span, q, material) {
       streak(wall, lit, along, -e, 0.03, e, 0.03, T.line, 1, 1);
     }
     pool(floor, [face[0], fy + 0.045, face[2]], along, out, s.open === 'shoot' ? 0.5 : w);
+  }
+  if (open === 2) {
+    const wide = s.look === 'slot' ? SLOT.wide : s.open === 'shoot' ? 0.5 : w;
+    sill(floor, [(cx + 0.5) * S, fy + 0.045, (cz + 0.5) * S], [way[1], 0, -way[0]], [way[0], 0, way[1]], wide, S);
   }
   holder.add(new THREE.Mesh(q.geometry(), material));
   if (open) holder.add(wall.mesh());

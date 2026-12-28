@@ -38,4 +38,29 @@ test('the test can see it: a straight cable runs through the petals', () => {
   assert.ok(through(5.75, true) > 0);
   assert.ok(BOW.reach < 7, 'the pods next to yours hang from a straight stretch');
 });
-for (const t of [4.5, 5.75, 9, 18, 28]) test(`${t} s into the ride no cable shows between the petals`, () => assert.equal(through(t), 0));
+/** how many of the looks up into the middle of the flower meet nothing of it, `t` seconds into the ride */
+function hole(t, throat = true) {
+  L.update({ freight: { t, freed: {}, cut: null } }, 1, 1 / 60);
+  L.group.updateMatrixWorld(true);
+  const at = L.shell.position,
+    eye = new THREE.Vector3(at.x, at.y - 0.9 - LINE.hook + 1.6, at.z),
+    skin = [...L.own.petals, ...L.flower.inner, ...(throat ? [L.cup, L.heart, L.flower.stamens].filter((o) => o.visible) : [])],
+    ray = new THREE.Raycaster();
+  let n = 0;
+  for (let a = 0; a < 360; a += 6)
+    for (let q = 0; q < 0.3; q += 0.03) {
+      ray.set(eye, new THREE.Vector3(Math.sin(q) * Math.cos(a * 0.01745), Math.cos(q), Math.sin(q) * Math.sin(a * 0.01745)));
+      if (!ray.intersectObjects(skin, true).length) n++;
+    }
+  return n;
+}
+// "There was still a gap in the flower petals for the first few seconds. It needs to have the inside of the flower look the same from the very start." (2026-12-28)
+test('the middle of the flower is whole from the first moment: petals alone leave a hole, and nothing of the throat comes later', () => {
+  assert.ok(hole(1.3, false) > 0, 'the test can see it');
+  for (let t = 0.02; t < 8; t += 0.33) {
+    assert.equal(hole(t), 0, t.toFixed(2) + ' s');
+    assert.ok(L.cup.visible && L.heart.visible && L.flower.stamens.visible && L.heart.scale.x > 0.3, t.toFixed(2) + ' s');
+  }
+});
+for (const t of [0.05, 0.7, 1.3, 2, 2.8, 3.6, 4.5, 5.75, 9, 18, 28])
+  test(`${t} s into the ride no cable shows between the petals`, () => assert.equal(through(t), 0));

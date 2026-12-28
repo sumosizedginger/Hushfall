@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, later: levels 1 and 2 on Easy again, two F9 notes
+
+Level 1: 247 s, 31 killed, 14 damage, lowest health 92. Level 2: 414 s, 94 killed, 73 damage, lowest health 70.
+
+- "There was still a gap in the flower petals for the first few seconds, right where the bright circle is at now, there was a gap. It needs to have the inside of the flower look the same from the very start." The throat, the stamens and the heart were only drawn once the petals had shut (2.4 s, the heart 7 s). They are there from the first picture now; the heart still swells when a shot at it counts. The test of the morning began at 4.5 s and could not see it: it begins at 0.02 s now.
+- "Floor boards are not square with the door." (the secret of the net loft, level 1). The boards were straight; the light painted on them was not: it ended in a hard line at the wall on either side, and the floor between lay dark. It goes through the opening in one piece now, at every secret panel (`secretdoor.js` `sill`).
+
 ## 2026-12-28, levels 1 and 2 on Easy, three F9 notes
 
 Level 1: 244 s, 31 killed, 22 damage, lowest health 89. Level 2: 430 s, 94 killed, 106 damage, lowest health 60 (99 and 72 the evening before; 61 to 70 damage before the pushier bell).

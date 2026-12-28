@@ -167,11 +167,11 @@ export class Lineway {
       sway = 0.03 * Math.sin(t * 0.8);
     this.shell.position.set(at.x, at.y + 0.9, at.z);
     bowCable(this.cable, at);
-    this.heart.visible = t > LINE.own && f.cut == null;
-    this.cup.visible = this.flower.stamens.visible = f.cut == null && t > LINE.shut;
+    // (throat, stamens and heart are there from the first moment: until 2026-12-28 they came after the petals had shut, and the owner looked up into a hole)
+    this.heart.visible = this.cup.visible = this.flower.stamens.visible = f.cut == null;
     const awake = Math.min(1, Math.max(0, (t - LINE.own) / 0.8));
-    this.flower.beat(at, t, beat, awake * (0.85 + 0.35 * beat + 0.4 * shut), f.cut == null ? 0.35 + 0.65 * awake : 0);
-    this.flower.drip(at, t / (1.9 - 0.7 * shut), 4.5, this.heart.visible);
+    this.flower.beat(at, t, beat, (0.55 + 0.45 * awake) * (0.85 + 0.35 * beat + 0.4 * shut), f.cut == null ? 0.6 + 0.4 * awake : 0);
+    this.flower.drip(at, t / (1.9 - 0.7 * shut), 4.5, t > LINE.own && f.cut == null);
     this.shell.rotation.set(sway, 0.5, sway * 0.7);
     this.flower.spread(split, t);
   }
