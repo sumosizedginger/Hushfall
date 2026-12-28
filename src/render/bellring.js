@@ -16,6 +16,7 @@ export const RING = Object.freeze({
   shake: 1.6, // how far, in 480-wide pixels
   color: [0.34, 0.95, 0.8],
   power: 1,
+  dull: 0.4, // (of that again, for a toll that opens nothing)
   soft: 0.42, // (a bell across the harbour, `ringLife`: whole)
   // the light of an ordinary toll against a ring's: enough to see it coming over the floor
   show: 1.1, // seconds a hidden thing stays lit once the ring has reached it

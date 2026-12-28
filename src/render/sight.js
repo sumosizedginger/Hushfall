@@ -186,13 +186,14 @@ function about(o) {
 
 /**
  * take what the eye cannot reach out of the picture of `view` (a GameView); `showAll` puts it back as soon as the picture is drawn, so nobody else ever sees
- * it gone. `cast`: the sun's shadows are drawn anew in this picture (a shadow may fall where the thing that throws it is not seen: then everything stays)
+ * it gone. `cast`: the sun's shadows are drawn anew in this picture (a shadow may fall where the thing that throws it is not seen: then
+ * everything that throws one stays; creatures and what lies about throw none, sunshadow.js)
  */
 export function hideUnseen(view, w, cast) {
   const s = view.sight,
     L = view.lvl;
   s.away.length = 0;
-  if (cast || view.cine || view.sightOff || w.ride || w.freight) return; // (a scene's camera and the two rides go where no player walks)
+  if (view.cine || view.sightOff || w.ride || w.freight) return; // (a scene's camera and the two rides go where no player walks)
   s.look(w, view.cam);
   if (s.all) return;
   // a thing with a light in it stays: every shader of the level is made for so many lights. A door on its way up stands over its wall, so it stays too
@@ -201,8 +202,8 @@ export function hideUnseen(view, w, cast) {
     o.visible = false;
     s.away.push(o);
   };
-  for (const v of L.podViews.values()) put(v.group, v.group.position.x, v.group.position.z, 1.5);
-  for (const m of [L.doorViews, L.switchViews, L.exitViews])
+  for (const v of cast ? [] : L.podViews.values()) put(v.group, v.group.position.x, v.group.position.z, 1.5);
+  for (const m of cast ? [] : [L.doorViews, L.switchViews, L.exitViews])
     for (const [k, v] of m) {
       const o = v.group ?? v;
       if (m !== L.doorViews) put(o, o.position.x, o.position.z, 2);

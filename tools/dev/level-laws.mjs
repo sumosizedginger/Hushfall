@@ -404,7 +404,7 @@ export const LAWS = [
   },
   {
     n: 2,
-    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to five on Easy, two on Normal, one on Hard, or one further off',
+    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens the nearest pods in the room, up to five on Easy, two on Normal, one on Hard, or one further off, those in sight first; a toll that opens nothing is faint and lights no pod',
     toy: true,
     whole: ['quay-bell'],
     check: (c) => {

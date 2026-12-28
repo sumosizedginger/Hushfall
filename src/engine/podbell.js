@@ -55,7 +55,8 @@ export const LAW = {
   // level 2 five times without falling under 72 health),
   room: 18, // metres on foot: of those so near. When there is none it opens one, the nearest,
   reach: 44, // metres on foot from the player: none further off,
-  crowd: { easy: 5, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on,
+  crowd: { easy: 7, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on (Easy had
+  // five, and in the yard of level 1 the second toll of every game opened nothing, with three shut pods in plain sight: the owner, 2026-12-28),
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
   lead: 1.8, // seconds it leans back before a toll: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
@@ -144,6 +145,7 @@ export const reaches = (t, x, y, z) => (t ? Math.max(0, Math.hypot(x - t.x, y - 
 export function litK(w, q) {
   if (!w.bell || q.sealed) return 0;
   if (w.pods?.[q.key]?.flash || w.pods?.[q.key]?.lit) return shut(w, q) && w.time >= w.pods[q.key].stir ? 1 : 0;
+  if (w.bell.dull) return 0;
   const t = w.time - w.bell.last - reaches(w.map.targets[0], q.x, q.y, q.z),
     all = LAW.glow[w.difficulty];
   return t < 0 || t >= all ? 0 : Math.min(1, 0.2 + t * 5, (all - t) / 0.6);
@@ -156,17 +158,29 @@ const onYou = (w) =>
     const far = Math.hypot(e.x - w.player.x, e.z - w.player.z);
     return far < LAW.coming || (far < LAW.aims && !!ENEMIES[e.kind].ranged && hasLOS(w, w.player.x, w.player.z, e.x, e.z));
   }).length;
-/** the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to */
+/** the pods the next toll opens: the nearest in the room, those the player can see before those round the corner; or the one nearest further off */
+export function nextPods(w) {
+  const on = onYou(w);
+  if (w.freight || w.ride || isRiding(w) || on >= LAW.crowd[w.difficulty]) return [];
+  const room = nearPods(w, LAW.room);
+  if (!room.length) return nearPods(w, LAW.reach).slice(0, 1);
+  const seen = room.filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z));
+  return [...seen, ...room.filter((q) => !seen.includes(q))].slice(0, Math.max(1, LAW.push[w.difficulty] - on));
+}
+/**
+ * the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to.
+ * ONE THAT OPENS NOTHING IS A FAINT ONE (`dull`; "I felt like there were times it was going off and pods were not opening": the owner, 2026-12-28): it is heard from
+ * far off, and no pod glows for it. Where they glow, somebody is coming
+ */
 function toll(w) {
   const b = state(w),
     t = w.map.targets[0],
-    busy = w.freight || w.ride || isRiding(w) || onYou(w) >= LAW.crowd[w.difficulty],
-    near = busy ? 0 : nearPods(w, LAW.room).length,
-    next = busy ? [] : nearPods(w, LAW.reach).slice(0, Math.max(1, Math.min(near, LAW.push[w.difficulty] - onYou(w))));
+    next = nextPods(w);
+  b.dull = !next.length;
   b.last = w.time;
   b.tolls++;
   b.lean = null;
-  if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: true });
+  if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: true, dull: b.dull });
   emit(w, 'bell_beat', { n: b.tolls, pods: next.length, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
   next.forEach((q, i) => {
     const lit = reaches(t, q.x, q.y, q.z);
@@ -226,6 +240,7 @@ export function ringBell(w, why, key = null) {
           ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
           : nearPods(w).slice(0, LAW[why][w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
   b.last = b.rang = w.time;
+  b.dull = false;
   b.rings++;
   b.lean = null;
   if (why !== 'arrive') b[why] = true; // (a trigger's `rang:taken` reads it)
@@ -236,7 +251,7 @@ export function ringBell(w, why, key = null) {
   const long = w.time < (b.dusk ?? 0); // (a ring inside the dark a key left does not end it)
   b.dark = long ? b.dusk : w.time + LAW.darkFor;
   w.ambient = (long ? ANSWER.dusk : LAW.dark) * whole;
-  if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: false });
+  if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: false, dull: false });
   emit(w, 'bell_toll', { why, pods: near.length, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
   emit(w, 'shake', { amount: 0.6 });
   if (t) for (const e of w.enemies) if (e.state === 'idle') e.yaw = DM.atan2(t.x - e.x, t.z - e.z);

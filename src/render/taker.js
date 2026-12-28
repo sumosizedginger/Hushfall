@@ -13,6 +13,25 @@ const UP = 1.95, // from the hook to the middle of the pod it was
     vIn = abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }`,
   shader = (fragmentShader, uniforms, more) => new THREE.ShaderMaterial({ ...over, vertexShader: VERT, fragmentShader, uniforms, ...more });
 
+/**
+ * the cable, where it passes over the flower that has you: it bows up over the head of it. Straight, it ran through the petals, and its dark underside between two of
+ * them looked like a hole in the skin (the owner, 2026-12-28). `mesh` = the cable alone, `at` = your hook
+ */
+export function bowCable(mesh, at) {
+  const P = mesh.geometry.attributes.position,
+    home = (mesh.userData.home ??= P.array.slice());
+  let moved = false;
+  for (let i = 0; i < P.count; i++) {
+    const far = Math.hypot(home[3 * i] - at.x, home[3 * i + 2] - at.z),
+      y = home[3 * i + 1] + BOW.up * (1 - THREE.MathUtils.smoothstep(far, BOW.flat, BOW.reach));
+    if (Math.abs(P.getY(i) - y) < 1e-4) continue;
+    P.setY(i, y);
+    moved = true;
+  }
+  if (moved) P.needsUpdate = true;
+}
+export const BOW = Object.freeze({ up: 2.6, flat: 2.8, reach: 6.5 }); // metres: how high, as wide as the petals hang, and where it is a straight line again
+
 export class Taker {
   constructor(tex, mats = {}) {
     const S = SKIN.husk;

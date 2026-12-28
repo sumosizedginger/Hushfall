@@ -6,7 +6,9 @@ import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, damageEnemy, restartWorld, spawnEnemy } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { mapPods, podKey } from '../src/engine/pods.js';
-import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, podsOf, reaches, ringBell, shootPod } from '../src/engine/podbell.js';
+import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, nextPods, podsOf, reaches, ringBell, shootPod } from '../src/engine/podbell.js';
+import { cellSolid, hasLOS } from '../src/engine/simcore.js';
+import { soundsForEvent } from '../src/audio/events.js';
 import { DIFFICULTY, ENEMIES } from '../src/engine/defs.js';
 import { BELL, bellSwing, lookUp } from '../src/render/quaybell.js';
 import { podPose, TORN } from '../src/render/podview.js';
@@ -141,10 +143,7 @@ test('IT PUSHES: each toll opens the nearest pods in the room, five at once on E
     let next = null;
     // (2026-12-27: "right now it is too slow, I can just sit back and play duck hunt")
     for (let i = 0; i < 60 * 75; i++) {
-      if (w.time >= w.bell.last + LAW.toll - 1.5 / 60)
-        next = nearPods(w, LAW.reach)
-          .slice(0, Math.max(1, Math.min(LAW.push[difficulty], nearPods(w, LAW.room).length)))
-          .map((q) => q.key);
+      if (w.time >= w.bell.last + LAW.toll - 1.5 / 60) next = nextPods(w).map((q) => q.key);
       step(w, cmd());
       w.enemies = [];
       w.player.hp = 100;
@@ -170,6 +169,56 @@ test('IT PUSHES: each toll opens the nearest pods in the room, five at once on E
       'never one that waits for a key',
     );
   }
+});
+
+test('a toll takes the pods in sight first, and never leaves a shut one hanging in plain sight for one round the corner', () => {
+  // (the owner, 2026-12-28: "I felt like there were times it was going off and pods were not opening")
+  let corner = 0;
+  for (const difficulty of ['easy', 'normal', 'hard'])
+    for (const id of ['C1E1M01', 'C1E1M02'])
+      for (let x = 4; x < 60; x += 3)
+        for (let z = 4; z < 50; z += 3) {
+          const w = createWorld(shippedMap(id), { seed: 1, difficulty });
+          if (x >= w.map.w || z >= w.map.h || cellSolid(w, x, z)) continue;
+          Object.assign(w.player, { x: (x + 0.5) * S, z: (z + 0.5) * S });
+          w.enemies = [];
+          const sees = (q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z),
+            room = nearPods(w, LAW.room),
+            next = nextPods(w);
+          assert.equal(next.length > 0, nearPods(w, LAW.reach).length > 0);
+          if (next.some((q) => !sees(q)))
+            assert.ok(
+              room.filter(sees).every((q) => next.includes(q)),
+              id + ' ' + x + ',' + z,
+            );
+          if (room.length > next.length && !sees(room[0]) && sees(next[0])) corner++; // (the nearest on foot is round the corner: it used to be the one)
+        }
+  assert.ok(corner > 0, 'and it matters somewhere');
+});
+
+test('a toll that opens nothing is a faint one: no pod glows for it, and the next one that does is whole again', () => {
+  const beat = (n) => {
+    const w = at(20, 18, { difficulty: 'easy' });
+    w.bell = rung();
+    w.enemies = [];
+    for (let i = 0; i < n; i++) spawnEnemy(w, 'tollbearer', w.player.x + 6, w.player.z + i * 0.5, 0).state = 'chase';
+    for (const e of w.enemies) e.stunT = 99;
+    let e = null,
+      glows = 0;
+    for (let i = 0; i < 60 * 13; i++) {
+      step(w, cmd());
+      w.player.hp = 100;
+      w.bell.felt = w.time;
+      e ??= drainEvents(w).find((q) => q.type === 'bell_beat') ?? null;
+      if (e) glows = Math.max(glows, podsOf(w).filter((q) => litK(w, q) > 0).length);
+    }
+    return { pods: e.pods, glows, dull: w.targets[T.id].dull, loud: soundsForEvent(e)[0].gain };
+  };
+  const none = beat(LAW.crowd.easy),
+    some = beat(LAW.crowd.easy - 1); // (five were enough to stop it, in the first yard of every game)
+  assert.deepEqual([none.pods, none.glows, none.dull], [0, 0, true]);
+  assert.deepEqual([some.pods, some.dull], [1, false]);
+  assert.ok(some.glows > 1 && none.loud < some.loud / 2);
 });
 
 test('it does not pile on: no toll opens a pod while a crowd is on you, and none that is a long way off', () => {

@@ -1,6 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-28: **THEIR NOTES FROM LEVELS 1 AND 2: the plant grows out of the wall, no cable through the petals, a smoother crane shadow, a bell that keeps its word (PT-135).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: they play levels 1 and 2 on Easy; these two are being made ready to be released again.
+  - THE BELL: `podbell.js` `nextPods` (what the next toll opens: in sight first) and `bell.dull` (a toll that opens nothing: faint, and nothing glows). `LAW.crowd` on Easy 5 -> 7. Measured with `tools/dev/bell-audit.mjs`; the robot that waits takes 25 damage on level 1 and 45 on level 2 (30 runs, Easy).
+  - THE PLANT: `wallgrowth.js`, on levels 1 to 5, seen on 1, 2, 3 and 5. THE CABLE: `taker.js` `bowCable`. THE SHADOW: `SUN_SHADOW.live`.
+  - LEARNED: "a hole in the petals" was a cable showing through them. A ray through the very pixel said so in a minute, after an hour spent closing a gap that was not there.
+  - OPEN: the baked light of levels 1 and 2 needs their yes. The full suite has not run since `e01e802`: it must before these two levels are published.
 - 2026-12-27, late: **THE DRUNK TESTER'S FIVE: keys that behave differently, a kill counter that tells the truth, less talk (PT-134).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 2, 3 and 4 on Easy, and says whether every creature may hit harder.
   - `podbell.js`: `ANSWER`, and the map's `bell.late` (a key answered when you leave its room) and `bell.dusk` (a key that takes the light); `allFoes` is the one count of creatures for the HUD, the map, the pause page and the results.
   - LEARNED: 16 runs of the robot are too few to tune on (level 5 said 72 and then 46 for nearly the same game). `pod-balance.mjs --on=easy --runs=60` answers in the same time. And a darkness that passed its test could not be seen in the picture: the candles kept burning.

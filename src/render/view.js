@@ -1392,12 +1392,13 @@ export class GameView {
     {
       const F = this.flash,
         R = ringAt(lit, this.calm, bell?.soft, hung ? (this.ringLife ??= ringLife(hung, this.map)) : undefined),
+        faint = bell?.dull ? RING.dull : 1, // (a toll that opened nothing)
         breath = this.calm?.reducedMotion ? 1 : 1 + SECRET_TELL.breath[0] * Math.sin(this.time * SECRET_TELL.breath[1]),
         u = this.post.uniforms;
       if (F.k > 0) u.uRing.value.set(w.bell.flash.x, w.bell.flash.y, w.bell.flash.z, F.r);
       else if (R.k > 0) u.uRing.value.set(hung.x, hung.y, hung.z, R.r);
       if (F.k > 0) u.uRingK.value.set(F.k, F.shake);
-      else u.uRingK.value.set(R.k, R.shake);
+      else u.uRingK.value.set(R.k * faint, R.shake);
       this.lvl.swing?.update(this.time, since < 60 ? since : 99, this.calm?.reducedMotion, 1, this.cam.position);
       this.lvl.works?.update(this.time, this.calm?.reducedMotion);
       if (this.lvl.works && hung) this.lvl.works.bell(hung, RING.start + RING.speed * since, since, this.calm);
@@ -2221,8 +2222,10 @@ export class GameView {
         (f === 'pod' && since < RING.life + RING.show * 2 ? 1 + 2 * answer(since, Math.hypot(wp.x - hung.x, wp.y - hung.y, wp.z - hung.z)) : 1);
       l.userData.d = wp.distanceToSquared(cp);
     }
-    // the sun's shadow map is redrawn a few times a second (doors and lifts move), never every frame (sunshadow.js)
-    if (this.sunShadow?.on && (this._sunT = (this._sunT ?? 0) + dt) >= SUN_SHADOW.every) {
+    // the sun's shadow map is redrawn a few times a second (doors and lifts move), and thirty times while a crane swings its load near by: at four its
+    // shadow went over the yard in jerks; in every picture it cost level 2 three milliseconds (sunshadow.js)
+    const every = this.falls?.works(w.player.x, w.player.z) ? SUN_SHADOW.live : SUN_SHADOW.every;
+    if (this.sunShadow?.on && (this._sunT = (this._sunT ?? 0) + dt) >= every) {
       this._sunT = 0;
       this.renderer.shadowMap.needsUpdate = true;
     }

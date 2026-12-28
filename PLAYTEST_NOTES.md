@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, levels 1 and 2 on Easy, three F9 notes
+
+Level 1: 244 s, 31 killed, 22 damage, lowest health 89. Level 2: 430 s, 94 killed, 106 damage, lowest health 60 (99 and 72 the evening before; 61 to 70 damage before the pushier bell).
+
+- "When you are first grabbed there is a funky little hole in the petals here, that looks cheap." It was no hole: the cable the flower hangs from ran through the petals, and its dark underside showed between two of them. It bows up over the flower now (`taker.js` `bowCable`, levels 2 and 5; `tests/taker-cable.test.js`).
+- "This needs improvement", and then "It wasn't the building or the wall but the flowers" and "they seem tacked on instead of being a part of it." The plant on the walls of levels 1 to 5 is made new (`wallgrowth.js`): it comes out of the ground, goes in through the bricks, heaves them, breaks out higher up, and carries buds and flowers of the pods' own skin.
+- "So the crane shadow doesn't move smooth, not a big issue, but something I noticed." The sun's shadows were drawn anew four times a second; while a crane works within 60 m they are drawn thirty times a second now (every picture would have cost level 2 three milliseconds).
+- "One last thing, check on the bell and pod timing, I felt like there were times it was going off and pods were not opening." TRUE. A robot on Easy: 22 of 37 tolls on level 1 and 23 of 59 on level 2 opened nothing (`tools/dev/bell-audit.mjs`). In the yard of level 1 the second toll of every game found five awake and opened nothing, with three shut pods glowing in plain sight: the limit is seven on Easy now. The others came where every pod about was empty, behind a shut door or waiting for a key. A toll that opens nothing is faint now, in sound and in light, and no pod glows for it; and of the pods in the room those in sight open first.
+
 ## The drunk tester's five (2026-12-27, night): FIXED-IN-CODE except the first, awaiting the owner
 Their words, quoting my list: "So you should fix this".
 1. "You're hardly ever in danger." PARTLY. On Easy a toll now sets up to five on you (was three), a key with no pods of its own opens five (was three; four on Normal was tried, and the test fighter died on level 3), and level 2 has six vests instead of nine. A robot that waits for the glow, 60 runs each, damage on Easy, levels 1 to 5: 23 / 48 / 38 / 29 / 50 before, 23 / 57 / 47 / 33 / 53 after. That is a little, not enough. What would do it is every creature of the whole game hitting about 40% harder (tried in a copy, 20 runs each: 36 / 77 / 69 / 60 / 66). NOT DONE: Easy's 0.6 is the owner's own measure and a test says it stands. Their word is needed.

@@ -11,6 +11,7 @@ export const SUN_SHADOW = Object.freeze({
   bigOver: 180,
   strength: 0.78, // how dark a sun shadow is (1 = the sun gone); some sun is left so a roofed room is not lit by the sky alone
   every: 0.25, // seconds between redraws of the shadow map
+  live: 0.032, // ... while a crane works near by, under the open sky (a little under two pictures of sixty, so that every second one counts)
   normalBias: 0.06,
   bias: -0.0006,
   margin: 6, // metres round the map's own box

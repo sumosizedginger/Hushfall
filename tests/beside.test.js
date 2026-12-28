@@ -37,6 +37,17 @@ for (const id of Object.keys(BESIDE)) {
         const bare = bareUpTo(map, hit, x, z, ...STEP[r[1]]);
         assert.ok(bare + 0.25 >= r[4], `${r[0]} at ${x},${z} side ${r[1]} is ${r[4]} m high, and the wall is bare only up to ${bare.toFixed(1)} m`);
       }
+    // up the gable: its bricks and its band of boards stand two fingers before or behind the wall, and nothing else may be there
+    for (const r of BESIDE[id].walls.filter((q) => q[5])) {
+      const all = cellsOf(r),
+        [x, z] = all[all.length >> 1],
+        [dx, dz] = STEP[r[1]];
+      for (let y = r[4]; y < r[5]; y += 0.1)
+        for (let k = -1.9; k <= 1.9; k += 0.19) {
+          const d = hit((x + 0.5) * map.cell + (dz ? k : 0), map.floor(x, z) + y, (z + 0.5) * map.cell + (dx ? k : 0), dx, 0, dz, 3, false);
+          assert.ok(Math.abs(d - map.cell / 2) < 0.05, `${r[0]} at ${x},${z}: something is ${d.toFixed(2)} m away, ${y.toFixed(1)} m up`);
+        }
+    }
   });
   test(`${id}: nothing of it is in anybody's way, and it is cheap`, () => {
     const g = makeBeside(map, {}),

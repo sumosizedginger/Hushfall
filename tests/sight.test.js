@@ -89,6 +89,7 @@ test('what is hidden is back before anything else can ask for it, and most of Cu
   for (let i = 0; i < 3; i++) view.render(w, 1, 1 / 60);
   const all = count();
   view.renderer.shadowMap.needsUpdate = false;
+  view._sunT = 0; // (a picture in which the sun's shadows are not drawn anew: every second one at most, even beside a crane at work)
   view.post.render = (...a) => ((during = count()), draw.apply(view.post, a));
   view.sight.age = Infinity;
   view.render(w, 1, 1 / 60);

@@ -7,7 +7,7 @@ import { LINE, lineAt, shutting } from '../engine/freight.js';
 import { mergeStatic } from './merge.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
 import { poseHatchPod, watch } from './podview.js';
-import { Taker } from './taker.js';
+import { bowCable, Taker } from './taker.js';
 
 export const ROW = Object.freeze({ big: 1.15, man: 1.55, own: 2.35, float: 9, water: -0.55, rib: 34 });
 const lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
@@ -69,7 +69,7 @@ export class Lineway {
     const T = this.path.at(-1)[0] + LINE.ahead * LINE.gap + 12,
       along = Array.from({ length: 70 }, (_, k) => lineAt(this.path, LINE.out + ((T - LINE.out) * k) / 69)).map((p) => new THREE.Vector3(p.x, p.y, p.z)),
       still = new THREE.Group();
-    still.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(along), 180, 0.055, 5), dark));
+    this.cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(along), 360, 0.055, 5), dark);
     for (let s = LINE.out + 9; s < T; s += ROW.rib / 5.5) {
       const p = lineAt(this.path, s),
         q = lineAt(this.path, s + 0.3),
@@ -89,7 +89,7 @@ export class Lineway {
       still.add(new THREE.Mesh(g, dark));
     }
     mergeStatic(still);
-    this.group.add(still);
+    this.group.add(still, this.cable);
     for (let i = -LINE.behind; i <= LINE.ahead; i++) {
       if (!i) continue;
       const v = makeHatchPod({ look: 'husk', top: UP, y: 0, floor: -9, open: false, n: 1 }, view.tex.pod_organic_a, { up: 0.2, mats }),
@@ -166,6 +166,7 @@ export class Lineway {
       at = lineAt(this.path, t),
       sway = 0.03 * Math.sin(t * 0.8);
     this.shell.position.set(at.x, at.y + 0.9, at.z);
+    bowCable(this.cable, at);
     this.heart.visible = t > LINE.own && f.cut == null;
     this.cup.visible = this.flower.stamens.visible = f.cut == null && t > LINE.shut;
     const awake = Math.min(1, Math.max(0, (t - LINE.own) / 0.8));

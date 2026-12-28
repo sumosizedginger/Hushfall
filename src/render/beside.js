@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
 import { bud, leafGeo, V2 } from './bloom.js';
+import { growthSkins, wallGrowth } from './wallgrowth.js';
 
 export const PROUD = 0.24; // metres out of the wall, up to over a man's head
 const STONE = 0x9a8f8c,
@@ -18,14 +19,15 @@ const STONE = 0x9a8f8c,
 const tint = (hex, k) => new THREE.Color(hex).multiplyScalar(k).toArray();
 
 /**
- * walls: [kind, the side of the open cell the wall is on, from cell, to cell, metres of it that are bare]; sea: [kind, x, z, y, yaw, size] in cells.
+ * walls: [kind, the side of the open cell the wall is on, from cell, to cell, metres of it that are bare, how high up the gable over its middle it may climb];
+ * sea: [kind, x, z, y, yaw, size] in cells.
  * (the numbers come out of blank-walls.mjs)
  */
 export const BESIDE = Object.freeze({
   C1E1M01: {
     walls: [
       ['arch', 'n', [14, 8], [16, 8], 3.4],
-      ['root', 'w', [12, 19], [12, 25], 3.5],
+      ['root', 'w', [12, 19], [12, 25], 3.5, 5.4],
       ['net', 'n', [4, 26], [11, 26], 3.4],
       ['arch', 'n', [43, 29], [46, 29], 3.2],
       ['root', 'e', [13, 3], [13, 7], 3.4],
@@ -166,61 +168,8 @@ const leaf = (k, p, r, s, shade = 1) =>
   );
 
 const WALL = {
-  /** it came up out of the ground at one spot and went over the wall like a hand: thick at the wrist, half in the wall, and it is not done */
-  root(k, w, h, n) {
-    const x0 = (chance(n, 1) - 0.5) * w * 0.5,
-      arms = Math.max(4, Math.min(8, Math.round(w / 1.7))),
-      in_ = (x) => Math.max(-w / 2 + 0.3, Math.min(w / 2 - 0.3, x)),
-      bark = (t, k0 = 1) => tint(STEM, (0.55 + 0.75 * t + 0.16 * Math.sin(t * 60)) * k0);
-    for (let i = 0; i < arms; i++) {
-      const q = (i / (arms - 1)) * 2 - 1,
-        x1 = in_(x0 * 0.5 + q * w * 0.5),
-        top = h * (0.66 + 0.32 * chance(n, i + 3)) * (1 - 0.3 * q * q),
-        r0 = 0.18 - 0.05 * Math.abs(q),
-        pts = [0, 0.14, 0.32, 0.5, 0.7, 0.87, 1].map((t, j) => [
-          in_(x0 + (x1 - x0) * t ** (1.25 - 0.5 * Math.abs(q)) + (j && j < 6 ? 0.75 * (chance(n + i * 3, j) - 0.5) : 0.09 * q)),
-          -0.1 + (top + 0.1) * t ** (1 + 0.35 * Math.abs(q)),
-          0,
-        ]),
-        end = pts.at(-1);
-      k.tube(
-        'flesh',
-        pts,
-        (t) => (r0 * (1 - t) ** 0.7 + 0.03) * (1 + 0.13 * Math.sin(t * 34 + i)),
-        (t) => bark(t),
-        18,
-        7,
-      );
-      // threads that leave it and feel their way
-      for (let j = 1; j < 6; j++) {
-        const [px, py] = pts[j],
-          s = chance(i + n, j * 3) < 0.5 ? -1 : 1,
-          L = 0.5 + 0.7 * chance(j, i + n);
-        k.tube(
-          'flesh',
-          [
-            [px, py, 0],
-            [in_(px + s * L * 0.4), py + L * 0.18, 0.03],
-            [in_(px + s * L * 0.8), py + L * 0.55, 0.01],
-            [in_(px + s * L * 0.7), Math.min(h, py + L * 0.95), 0.02],
-          ],
-          (t) => 0.05 * (1 - t) + 0.008,
-          (t) => bark(t, 1.2),
-          7,
-          4,
-        );
-        const low = py < 2.5;
-        leaf(k, [px, py, 0.02], [-1.15, s * 1.35, 0], (low ? 0.12 : 0.5) + 0.12 * chance(j, i), 0.8 + 0.5 * chance(n, j * i));
-      }
-      // where it stops there is a bud, and its two small ones
-      if (end[1] < 2.55) continue;
-      knob(k, [end[0], end[1] + 0.15, 0.13], [0.12, 0, -0.35 * q], 1 + 0.35 * chance(i, n), i);
-      if (i % 2) knob(k, [in_(end[0] + 0.26), end[1] - 0.32, 0.12], [0.1, 0, -0.7], 0.6, i + 1);
-      else knob(k, [in_(end[0] - 0.26), end[1] - 0.38, 0.12], [0.1, 0, 0.7], 0.55, i + 2);
-    }
-    for (let i = 0; i < 9; i++)
-      leaf(k, [in_(x0 + 0.55 * (chance(i, 3) - 0.5)), 0.02, 0.06], [-0.2, i * 0.36 - 1.45, 0], 0.4 + 0.45 * chance(i, n), 0.65 + 0.4 * chance(n, i));
-  },
+  /** it came up out of the ground, went in through the bricks and broke out again higher up (wallgrowth.js) */
+  root: wallGrowth,
   /** arches somebody walled up: stone round them, a sill, bricks that never matched */
   arch(k, w, h, n) {
     const bays = Math.max(1, Math.round(w / 4)),
@@ -518,10 +467,11 @@ export function makeBeside(map, tex, sea = -0.55) {
   if (!B) return null;
   const k = new Kit(tex),
     S = map.cell;
+  growthSkins(k, tex);
   B.walls.forEach((r, i) => {
     const f = faceOf(map, r);
     k.place(f.at, [0, f.turn, 0]);
-    WALL[r[0]](k, f.w, r[4], i * 7 + r[2][0]);
+    WALL[r[0]](k, f.w, r[5] ?? r[4], i * 7 + r[2][0], map.kind(...r[2]) === 'water', map.id === 'C1E1M03');
   });
   B.sea.forEach(([kind, x, z, y, yaw, s], i) => {
     k.place([x * S, sea + 0.2 + y, z * S], [0, yaw, 0], s);

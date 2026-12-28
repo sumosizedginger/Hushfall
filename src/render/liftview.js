@@ -7,7 +7,7 @@ import { lineAt } from '../engine/freight.js';
 import { LIFT } from '../engine/lift.js';
 import { mergeStatic } from './merge.js';
 import { SKIN } from './podmodels.js';
-import { Taker } from './taker.js';
+import { bowCable, Taker } from './taker.js';
 
 export const SHELL = Object.freeze({ shut: 1.1, high: 1.75, own: 2.35, up: 1.8, over: 0.9, wide: 2.3, ride: 2.3, wake: 1.4, heart: -0.5, rib: 0.3 });
 const lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
@@ -41,10 +41,10 @@ export class LiftView {
     const T = L.path.at(-1)[0],
       along = Array.from({ length: 40 }, (_, k) => lineAt(L.path, (T * k) / 39)).map((p) => new THREE.Vector3(p.x, p.y, p.z)),
       still = new THREE.Group();
-    still.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(along), 90, 0.05, 5), dark));
+    this.cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(along), 240, 0.05, 5), dark);
     for (const [s, ...foot] of L.ribs ?? []) still.add(rib(foot, lineAt(L.path, s), dark));
     mergeStatic(still);
-    this.group.add(still);
+    this.group.add(still, this.cable);
     const F = (this.flower = new Taker(tex));
     Object.assign(this, { own: F.own, shell: F.shell, heart: F.heart, cup: F.cup, drips: F.drips, cords: F.cords });
     // the light it throws on the ground: stand here
@@ -91,6 +91,7 @@ export class LiftView {
     // (shut, it hangs clear of anybody's head: the owner walked into one and saw nothing but green)
     this.shell.position.set(at.x, at.y + SHELL.high * (1 - wake) + (SHELL.up + (SHELL.over - SHELL.up) * ease(clamp(t / 0.5))) * wake, at.z);
     this.shell.scale.setScalar(size);
+    if (ride) bowCable(this.cable, at); // (before that it hangs where it always hung)
     this.shell.rotation.set(sway, 0.5, sway * 0.7);
     this.own.body.visible = wake === 0;
     for (const c of this.cords) c.visible = wake === 0 && !cut;

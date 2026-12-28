@@ -31,6 +31,7 @@ function shade() {
 
 const M = new THREE.Matrix4(),
   T = new THREE.Matrix4();
+const CAST = 60; // metres
 const LAMPS = ['lamp', 'lantern', 'lamppost'];
 
 export class FallsView {
@@ -70,11 +71,21 @@ export class FallsView {
       under.position.set(h.x, map.floor(Math.floor(h.x / map.cell), Math.floor(h.z / map.cell)) + 0.035, h.z);
       scene.add(under);
       const hut = hutAt(map, Math.floor(h.x / map.cell), Math.floor(h.z / map.cell)); // (the roof it hangs over)
+      const sky = this.open(h.x, h.z); // (in a hall no sun finds it)
       if (hut) under.visible = false;
-      this.loads.push({ h, ...L, hut, home: L.group.position.clone(), under, jolt: 0, down: false });
+      this.loads.push({ h, ...L, hut, sky, home: L.group.position.clone(), under, jolt: 0, down: false });
     }
     this.fires = new Map();
     this.first = true;
+  }
+  open(x, z) {
+    return ['outdoor', 'water'].includes(this.map.kind(Math.floor(x / this.map.cell), Math.floor(z / this.map.cell)));
+  }
+  /** is a crane at work under the open sky, within sight of here, and is here under it too? Then its shadow
+   * walks over the ground with it, and the sun's shadows are drawn anew more often (view.js) */
+  works(x, z) {
+    if (!this.open(x, z)) return false;
+    return this.loads.some((l) => l.arm && l.sky && !l.down && Math.hypot(l.under.position.x - x, l.under.position.z - z) < CAST);
   }
   /** `since` = seconds since the bell rang */
   update(w, time, dt, alpha = 0, since = 99, calm = false) {
