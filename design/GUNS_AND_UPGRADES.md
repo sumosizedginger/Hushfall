@@ -89,6 +89,8 @@ A mod lies on a level and belongs to one gun. You have it for good from the mome
 
 Special ammunition is a third thing. It is found, never bought, and T changes to it: **Slag** burns, **Rime** chills and slows, **Penetrator** goes through plate.
 
+Not to be mixed up: every scattergun holds two shells and fires them one after the other. With the double barrel one pull fires both.
+
 ## 5. The first five levels, as a player meets it
 
 | Level | New gun | The Locker afterwards |
@@ -105,7 +107,8 @@ Everything in the Locker costs 270 salvage. The most the whole game can pay is 4
 
 ## 6. Where it is weak (my view, nothing here is built or promised)
 
-1. **No mod lies on levels 1 to 5.** The first is on the episode's secret level. So the best half of the system, find a part and then improve it, is missing from
+1. **No mod lies on levels 1 to 5.** The first, the double barrel, is on the secret level behind the hidden exit of level 4: whoever misses
+   that exit has none. So the best half of the system, find a part and then improve it, is missing from
    everything a stranger can play today. The first thing I would change: one mod out in the open by level 3. The old levels' places are not sacred.
 2. **Everything on sale is a number.** 15% quicker is felt less than a gun that does something new. A second tier should change what the gun does, as Barbed does.
 3. **Airburst and Phosphor are thin.** "A little wider" is not a sentence anyone tells a friend.
