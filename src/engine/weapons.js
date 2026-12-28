@@ -323,7 +323,7 @@ export function updateBurns(w, dt) {
 }
 
 function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
-  emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer, ...(by?.dir ? { d: by.dir } : {}) }); // (`d` the way it was flying: the hole it cuts)
+  emit(w, 'explode', { x, y, z, r: def.splash, own: ownerIsPlayer, ...(by?.atk != null ? { atk: by.atk } : {}), ...(by?.dir ? { d: by.dir } : {}) }); // (`d` the way it was flying: the hole it cuts)
   noise(w, x, z, NOISE.explosion);
   if (w.map.panes) blastPanes(w, x, z, def.splash);
   if (w.map.hasCracks) blastCracks(w, x, z, def.splash);

@@ -9,6 +9,7 @@
 // flare that lands later carries its number);
 // creatures hit counts each creature once per attack. A gun with no numbered attacks (the chainsaw's cut, the fork's throws) has damage and kills but
 // no accuracy.
+import { ShotCount } from './shots.js';
 
 export class StatsRecorder {
   /** `db` is a StatsDB; `now()` gives the time as text (ISO) for started_at */
@@ -16,6 +17,7 @@ export class StatsRecorder {
     this.db = db;
     this.now = now;
     this.run = null;
+    this.shots = new ShotCount(); // (for the page after the level)
     this.refresh();
   }
   /** the ids the database knows (an event that names anything else is filed under 'other:unknown', or its gun left empty) */
@@ -40,6 +42,7 @@ export class StatsRecorder {
   startRun({ levelId, difficulty, pt = null, fromSave = false, time = 0 }) {
     if (this.run) this.endRun('quit', time); // (the shell closes a run with its real reason before this; this only guards against a run left open)
     if (!this.levels.has(levelId)) return null;
+    this.shots.begin(levelId, fromSave);
     const id = this.db.beginRun({ pt, levelId, difficulty, startedAt: this.now(), fromSave });
     this.run = { id, levelId, pt, t0: time, tallies: new Map(), atkWeapon: new Map(), connected: new Set(), targets: new Set(), lastSrc: null, died: false };
     return id;
@@ -64,6 +67,7 @@ export class StatsRecorder {
   events(list, world) {
     const R = this.run;
     if (!R || !list.length) return;
+    this.shots.events(list, world);
     for (const e of list) {
       // the attacks of the tick first: a hitscan gun (the scattergun, the rivet driver) lands its hits BEFORE the engine announces the shot, in the
       // same tick

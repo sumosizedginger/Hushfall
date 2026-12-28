@@ -117,7 +117,8 @@ export class StatsService {
     return story(m);
   }
   runCard(runId, scope) {
-    return runId == null ? null : runCard(this.db, runId, scope);
+    const card = runId == null ? null : runCard(this.db, runId, scope);
+    return card && { ...card, shots: this.rec.shots.summary() };
   }
   // ---- the file
   exportBytes() {

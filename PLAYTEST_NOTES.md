@@ -8,6 +8,10 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Shots and accuracy on the end screen (2026-12-27, evening): BUILT, awaiting the owner
+Their words: "on the end screen you should show shots taken and accuracy, if you can by gun even." and "I was meleeing crates".
+- `src/game/stats/shots.js` keeps a word for every shot: a creature or a shut pod is on target; a crate, a window or a lamp is left out of the accuracy; the rest are misses. Swings have their own line; the quick bash is not listed. Held by `tests/shots.test.js`.
+
 ## The boat hook as a weapon (2026-12-27, evening, level 3 on Easy): FIXED-IN-CODE, awaiting the owner
 Their words: "Lol, tried meleeing with the fishhook did not go so well." Their run: 34 kills with it, then dead at 223 s, never hit for more than 6 at a time.
 - It pulled a man into arm's reach alive and awake, and his blow landed (0.58 s) before the second swing could (0.92 s). A blow of 28 left a Tollbearer on Easy with 6 health of 34.

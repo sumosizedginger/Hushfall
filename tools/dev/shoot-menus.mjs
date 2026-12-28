@@ -69,6 +69,16 @@ if (from) {
 }
 await page.addStyleTag({ content: '#dev-levels{display:none!important}' });
 const total = { enemies: 31, secrets: 2, items: 14 },
+  shots = {
+    shots: 511,
+    accuracy: 47,
+    guns: [
+      { name: 'Rivet driver', shots: 462, accuracy: 44 },
+      { name: 'Scattergun', shots: 37, accuracy: 72 },
+      { name: 'Flare cannon', shots: 12, accuracy: 67 },
+      { name: 'Boat hook', shots: 76, accuracy: 63, melee: true },
+    ],
+  },
   form = (more = {}) => ({
     mapName: 'Marrow Quay',
     difficulty: 'easy',
@@ -77,7 +87,7 @@ const total = { enemies: 31, secrets: 2, items: 14 },
     docs: { found: 2, total: 3 },
     best: 291,
     marks: ['Every creature', 'Under par'],
-    card: { hurt: { name: 'Bellhand' }, lowest: 72, gun: { name: 'Scattergun', accuracy: 61 }, attempts: 2, deaths: 1 },
+    card: { hurt: { name: 'Bellhand' }, lowest: 72, gun: { name: 'Scattergun', accuracy: 61 }, shots, attempts: 2, deaths: 1 },
     ride: { sent: 14, sky: 3 },
     par: 300,
     rank: 'A',

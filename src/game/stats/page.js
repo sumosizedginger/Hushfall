@@ -232,6 +232,12 @@ export function statsHtml(m, story, { where = () => '', lifetime = false, mapOf 
  */
 /** 'Your own blast' in the middle of a line is 'your own blast'; a creature's name is a name */
 const midSentence = (s) => (/^(Your|A|An|The) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+const onTarget = (a) => (a == null ? '' : ` · ${a}% on target`);
+/** what was fired and how much of it met a creature or a pod: the whole, then gun by gun (a third part says how the row is set: small) */
+const shotRows = (s) => [
+  ...(s.shots ? [['Shots fired', `${s.shots}${onTarget(s.accuracy)}`]] : []),
+  ...s.guns.map((g) => [g.name, `${g.shots}${g.melee ? (g.shots === 1 ? ' swing' : ' swings') : ''}${onTarget(g.accuracy)}`, 'gun']),
+];
 export function resultRows(d, gold) {
   const s = d.stats,
     t = s.total,
@@ -246,7 +252,7 @@ export function resultRows(d, gold) {
     ...(d.best > 0 ? [['Your best time', s.time < d.best ? `this one, by ${clockOf(d.best - s.time)}` : clockOf(d.best)]] : []),
     ['Damage taken', took && c?.hurt ? `${took}, mostly ${midSentence(c.hurt.name)}` : String(took)],
     ...(took && c?.lowest != null ? [['Lowest health', n(c.lowest)]] : []),
-    ...(c?.gun ? [['Most used', `${c.gun.name}${c.gun.accuracy != null ? `, ${c.gun.accuracy}% on target` : ''}`]] : []),
+    ...(c?.shots ? shotRows(c.shots) : c?.gun ? [['Most used', `${c.gun.name}${c.gun.accuracy != null ? `, ${c.gun.accuracy}% on target` : ''}`]] : []),
     ['Supplies taken', (t.items ? `${s.items} of ${t.items}` : String(s.items)) + (s.drops ? ` · ${s.drops} from drops` : '')], // (never part of the score; few of them earns the LEAN badge)
     ...(d.ride ? [['The ferry', `${d.ride.sent} sent back · ${d.ride.sky} shot out of the sky`]] : []),
     ...(d.line ? [['The line', `${d.line.n} cut loose`]] : []),
@@ -255,7 +261,7 @@ export function resultRows(d, gold) {
 }
 /** the field at the foot of the form: what was left behind at this post, one line of handwriting for each secret not found yet */
 export const missedHtml = (lines) => (lines?.length ? `<small>Left behind at this post</small>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}` : '');
-export const rowsHtml = (rows) => rows.map(([k, v]) => `<div><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
+export const rowsHtml = (rows) => rows.map(([k, v, set]) => `<div${set ? ` class="${set}"` : ''}><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
 export function deathLine(c) {
   if (!c) return '';
   return `${c.killer ? `Killed by ${c.killer}` : 'Killed'} after ${clockOf(c.seconds)}. ${c.deaths === 1 ? 'Your first death on this level' : `Death ${c.deaths} on this level`}${c.attempts > c.deaths ? `, in ${c.attempts} attempts` : ''}.`;
