@@ -88,6 +88,13 @@ test('whoever guards a door sleeps through the ring of its key, under water or n
     w.enemies.length = 0;
     w.player.hp = 1e6;
     if (drained) pullPlug(w);
+    // (this is about the RING of the key: since 2026-12-28 a toll wakes a guard too, when all else in sight is open, so here the bell never comes to toll)
+    const run = (x, s) => {
+      for (let i = 0; i < s * 60; i++) {
+        if (x.bell?.last) x.bell.last = Math.max(x.bell.last, x.time - 5);
+        step(x, idle);
+      }
+    };
     run(w, 20);
     take(w, 'key_iron');
     run(w, 30);

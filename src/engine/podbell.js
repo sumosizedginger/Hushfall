@@ -2,23 +2,26 @@
 //   IT TOLLS every ten seconds, "no matter what, like an alien signal", from the moment the player arrives. Its light rolls out over the level, and every shut pod
 //   it touches GLOWS for about three seconds: shot while it glows, what falls out is hurt and dazed; shot in the DARK, it lands whole, comes for you, and the nearest
 //   pod in sight of it starts to shake as well (`wakes`).
-//   AND A TOLL OPENS THREE (`push`), on every difficulty: those you can see, the nearest first, then the others in the room (`room`); or else one further off. It does
-//   NOT count who is on you already ("if a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to": the
+//   AND A TOLL OPENS THREE (`push`), on every difficulty, IN THE ROOM YOU ARE IN and in no other (podroom.js): "PODS NEED TO OPEN to pressure the player, but only in the
+//   room they are in" (the owner, 2026-12-28, in front of three shut pods that waited for a key and let every toll go by). Those you can see come first, the nearest
+//   before the others. Those that wait for a key are left for it as long as there is another; after that they come too if you can SEE them, and those that guard a door last of
+//   all: no pod hangs shut before your eyes while the bell strikes, and what is round the corner is still there for the key. (Not a `sealed` one: that is the key's alone.) It does NOT count who is on you already ("if a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to": the
 //   owner, 2026-12-28; until then it opened fewer the more were awake, mostly one, and none at all in a crowd). Each shakes for
 //   as long as it glows, and then whoever is in it climbs out and comes for you. ("It is too simple to just sit back and shoot them
 //   before they open, there's nothing pushing you": the owner, 2026-12-25, after five levels where a toll opened nothing.) No waves: a pod
-//   opens once and is never refilled, and only one that could walk to you from near by (`reach`), so whoever stands still empties the room and not the level.
+//   opens once and is never refilled, and only one that could walk to you (`reach`), so whoever stands still empties the room and not the level.
+//   A TOLL IN A ROOM WITH NOTHING LEFT IS HEARD AND NOT SEEN: no light comes through it. Where the light goes, pods open.
 //   IT RINGS, much louder, for two reasons and no other: the player TOOK a key or a new weapon (`taken`), or SHOT the bell (`shot`; never while it still
-//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key or that weapon (`waits` in the map), or else the nearest.
+//   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key or that weapon (`waits` in the map), or else the nearest in the room.
 //   And once as the player arrives, for one pod in plain sight: that ring is the lesson.
 //   A mod for a gun is no gun and no key: it rings nothing. And a bell may keep QUIET (`bell: { quiet: true }` in the map, the lighthouse): no toll and no ring of
 //   arrival until something has been taken or it has been shot; from then on it is the bell of every other level.
-//   One that GUARDS (`guards`) hangs by the door its key is for: no ring opens it. It opens when the player brings the key there (`guard`), so the last door is fought for.
+//   One that GUARDS (`guards`) hangs by the door its key is for: no ring opens it. It opens when the player brings the key there (`guard`), so the last door is fought for,
+//   or for a toll while the player has no key, when all else in that room is open.
 // A POD OPENS for a toll or a ring, for a shot, and by itself when the player walks right under it (`feel`): it shakes first. It opens once and is never refilled. Pods open on
 // the beat of the fight music.
 // THE KEPT: where the player died last, the Vael hang the body; the next try finds it there, in a pod like the others, with the gun it died holding.
-// (A pod that waits for a key opens for nothing else but a shot: by the time a key was taken all had been opened, and the bell rang for nothing. Where they hang on
-// one line, `strung`, a shot shakes its neighbours open as well.)
+// (Where they hang on one line, `strung`, a shot shakes its neighbours open as well.)
 // Lazy state: `w.bell`, `w.pods`, `w.kept`; a map without a `bell` has none of them and is what it always was.
 import { ENEMIES, FX, PLAYER, WEAPONS } from './defs.js';
 import { blockedCircle, cellSolid, emit, hasLOS, moveClear, stepOutOfProp, tryMove } from './simcore.js';
@@ -30,6 +33,7 @@ import { freePod, linePod } from './freight.js';
 import { makeHeavy } from './heavy.js';
 import { isRiding } from './lift.js';
 import { inPod, mapPods, podFrom, podKey } from './pods.js';
+import { roomAt } from './podroom.js';
 import * as DM from './dmath.js';
 import { dropFrom } from './tumble.js';
 
@@ -51,8 +55,8 @@ export const LAW = {
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
   push: { easy: 3, normal: 3, hard: 3 }, // how many a toll opens, whoever is on the player already (the difficulties differ in how hard a blow is. With five the first
   // yard was empty after one toll and the bell had nothing left to say, and on Hard the robot died in seven of twelve runs of level 2),
-  room: 18, // metres on foot: of those in sight, and those so near. When there is none it opens one, the nearest,
-  reach: 44, // metres on foot from the player: none further off,
+  reach: 44, // metres on foot from the player: none further off, however wide the yard,
+  view: 30, // but for one in sight and so near as the crow flies (the galleries of level 4: he takes the long way round, and he comes),
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
   lead: 1.8, // seconds it leans back before a toll: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
@@ -121,8 +125,8 @@ export function allFoes(w) {
 }
 const still = (w, q) => !w.pods?.[q.key];
 
-/** the shut pods a creature could walk to the player from, `within` metres on foot, the nearest first (not those that wait for a key) */
-export function nearPods(w, within = Infinity) {
+/** the shut pods a creature could walk to the player from, `within` metres on foot, the nearest first (not those that wait for a key, but for `all`) */
+export function nearPods(w, within = Infinity, all = false) {
   const S = w.map.cell,
     W = w.map.w,
     d = distanceField(w, Math.floor(w.player.x / S), Math.floor(w.player.z / S)),
@@ -131,7 +135,7 @@ export function nearPods(w, within = Infinity) {
     fly = (q) => (hasLOS(w, w.player.x, w.player.z, q.x, q.z) ? Math.hypot(q.x - w.player.x, q.z - w.player.z) / S : -1),
     far = (q) => (q.look === 'float' ? fly(q) : d[Math.floor((q.home?.[1] ?? q.z) / S) * W + Math.floor((q.home?.[0] ?? q.x) / S)]);
   return podsOf(w)
-    .filter((q) => !q.waits && still(w, q) && !sunk(w, q) && far(q) >= 0 && far(q) * S <= within)
+    .filter((q) => (all ? !q.sealed : !q.waits) && still(w, q) && !sunk(w, q) && far(q) >= 0 && far(q) * S <= within)
     .sort((a, b) => far(a) - far(b) || (a.key < b.key ? -1 : 1));
 }
 
@@ -148,14 +152,25 @@ export function litK(w, q) {
   return t < 0 || t >= all ? 0 : Math.min(1, 0.2 + t * 5, (all - t) / 0.6);
 }
 
-/** the pods the next toll opens: those the player can see, the nearest first, then those round the corner in the same room; or the one nearest further off */
+/** is a pod in this room? `room`: roomAt */
+const isIn = (w, room, q) => room[Math.floor((q.home?.[1] ?? q.z) / w.map.cell) * w.map.w + Math.floor((q.home?.[0] ?? q.x) / w.map.cell)] === 1;
+const hereOf = (w) => roomAt(w.map, Math.floor(w.player.x / w.map.cell), Math.floor(w.player.z / w.map.cell));
+/** the shut pods of the room the player is in, the nearest first (`all`: those too that wait for a key) */
+export function roomPods(w, within = Infinity, all = false) {
+  const near = nearPods(w, within, all),
+    room = near.length ? hereOf(w) : null;
+  return near.filter((q) => isIn(w, room, q));
+}
+/** the pods the next toll opens, all of them in the player's room: the free ones, those in sight first; or, in sight, those that wait for a key; or those that guard its door */
 export function nextPods(w) {
   if (w.freight || w.ride || isRiding(w)) return [];
-  const near = nearPods(w, LAW.reach),
-    room = nearPods(w, LAW.room),
-    seen = near.filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z)),
-    list = [...seen, ...room.filter((q) => !seen.includes(q))];
-  return (list.length ? list : near.slice(0, 1)).slice(0, LAW.push[w.difficulty]);
+  const here = roomPods(w, LAW.reach, true),
+    far = roomPods(w, Infinity, true).filter((q) => !here.includes(q) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < LAW.view),
+    seen = [...here, ...far].filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z)),
+    free = [...seen, ...here.filter((q) => !seen.includes(q))].filter((q) => !q.waits),
+    has = (q) => w.player.keys.includes(q.waits) || w.player.weapons.includes(q.waits), // (with the key in her hand the guards open for her, `guard`, and not for a toll)
+    list = [free, seen.filter((q) => q.waits && !q.guards), seen.filter((q) => q.guards && !has(q))].find((l) => l.length) ?? [];
+  return list.slice(0, LAW.push[w.difficulty]);
 }
 /**
  * the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to.
@@ -221,14 +236,17 @@ export function ringBell(w, why, key = null) {
     t = w.map.targets[0],
     p = w.player,
     room = key ? inRoom(w, key) : [],
-    own = key ? podsOf(w).filter((q) => q.waits === key && !q.guards && still(w, q)) : [],
+    mine = key ? podsOf(w).filter((q) => q.waits === key && !q.guards) : [],
+    left = mine.filter((q) => still(w, q)),
+    // (tolls have opened some of them: whoever else is shut in the room makes up the number)
+    own = left.length < mine.length ? [...left, ...roomPods(w).slice(0, Math.max(0, LAW.taken[w.difficulty] - left.length))] : left,
     near = room.length
       ? room
       : own.length
         ? own.sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z) || (a.key < c.key ? -1 : 1))
         : why === 'arrive'
           ? mapPods(w.map).filter((q) => q.key === podKey(...w.map.bell.first) && still(w, q))
-          : nearPods(w).slice(0, LAW[why][w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
+          : roomPods(w).slice(0, LAW[why][w.difficulty] + (w.map.bell.more?.[w.difficulty] ?? 0));
   b.last = b.rang = w.time;
   b.dull = false;
   b.rings++;
@@ -423,7 +441,9 @@ export function updateBell(w) {
   // whoever walks right under one wakes it
   const p = w.player;
   if (w.tick % 6 === 0 && w.time >= (b.felt ?? -99) + LAW.feels) {
-    const q = podsOf(w).find((o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && hasLOS(w, p.x, p.z, o.x, o.z));
+    const q = podsOf(w).find(
+      (o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && hasLOS(w, p.x, p.z, o.x, o.z) && isIn(w, hereOf(w), o),
+    );
     if (q) {
       b.felt = w.time;
       stirPod(w, q, w.time, w.time + LAW.tremble * LAW.beat);

@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, evening: levels 1 and 2 on Easy a fourth time, two F9 notes, both about the bell
+
+Level 1: 209 s, 31 killed, 33 damage, lowest health 74. Level 2: 382 s, 94 killed, 73 damage, lowest health 79.
+
+- "Several bells have rang with the light going through the room, but none of the pods opening." "Again, several bell rings, no pods opening." And: "PODS NEED TO OPEN to pressure the player, but only in the room they are in. PODS IN OTHER ROOMS should not open until you are in the room." Their saves show it: three shut pods in the ferry hall and five in the customs hall, all of them kept for a key, and every toll went by them. I had counted those tolls and called them fine ("they wait for a key"); nobody who plays can know that. Now a toll opens pods in the player's room only (`podroom.js`: a door, an arch or a window ends a room); the free ones first, then those that wait for a key if she can see them, then those that guard its door (once she holds its key they wait for her to come, or nobody would be left at the exit of level 5). A toll with nothing left to open has no light at all.
+- "The enemy jumping out of the window on level 1, perfect, it adds a sense of oh shit!" Kept.
+- "We still have to make it so the melee mobs stuck in the room have a way to hit you, otherwise you can still just sit back and pick them off." Only Gaunts went through windows, and only from 16 metres. Tollbearers climb out too (a second of fists on the glass, then over the sill), and whoever has no way on foot walks to a window from anywhere in the building. 96 trials in the ferry house: none stayed shut in.
+- WHY THE CHECKS MISSED IT: `bell-audit.mjs` gave a reason for each empty toll and the reason was taken for an excuse. The test now asks what the player sees: stand anywhere on levels 1 to 5, and no shut pod of the room may be left in sight when the tolls have done their work.
+
 ## 2026-12-28, afternoon: an outside review of levels 1 and 2, and what the owner says of the bell
 
 - The owner: "Easy does not open 5 pods at a time, it only opens 1 at a time if lucky, and I don't believe it should be affected by how many pods are open or enemies are on screen, If a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to." RIGHT: "five" meant "until five are awake". Counted over 12 robot runs of level 1 on Easy, 52 of 115 tolls opened nothing and 42 opened one. Now three a toll on every difficulty, and nobody is counted (`podbell.js` `LAW.push`; `crowd` and `busy` are gone). Whoever walks under a pod wakes it in a fight too.

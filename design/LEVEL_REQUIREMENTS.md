@@ -22,7 +22,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 |---|---|---|---|
 | | **The fights** | | |
 | 1 | Most of its monsters wait in pods, and nobody in a closet | "Most monsters should be in pods" | the map itself |
-| 2 | The bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, those in sight first, then the rest of the room, or one further off, HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); a toll that opens nothing is faint and lights no pod | "we need a clear definition of what causes the bell to ring"; "we use the bell from the first level"; "it is too simple to just sit back and shoot them before they open, there's nothing 'pushing' you" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
+| 2 | The bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, ONLY IN THE ROOM THE PLAYER IS IN (a door, an arch or a window ends a room: podroom.js), those in sight first; one that waits for a key comes too when nothing else is left and it can be seen, so no pod hangs shut in plain sight while the bell strikes; HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); a toll that opens nothing is faint and has no light: where the light goes, pods open | "we need a clear definition of what causes the bell to ring"; "PODS NEED TO OPEN to pressure the player, but only in the room they are in"; "we use the bell from the first level"; "it is too simple to just sit back and shoot them before they open, there's nothing 'pushing' you" *(toy)* | the map itself, `quay-bell` (the whole game at once) |
 | 3 | A key opens pods of its own, near enough to matter | the ring you caused should be the fight you get *(toy)* | the map itself, `waiting-pods` (the whole game at once) |
 | 4 | Where five or more come for you, something can be brought down on them | "Give every big fight its own question" | the map itself |
 | 5 | Every big fight has a trick, and the level before had another | level 2 must not be level 1 with other wallpaper | the map itself |
@@ -39,7 +39,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | | **The place** | | |
 | 16 | Everything breaks, falls or opens, except what holds the place up | "any prop should break"; walls stay solid | the map itself, `bare-walls`, `fair-shot`, `demolition` (breaks all of it) |
 | 17 | Three marked crates or more, in two places or more; they always give, nothing else does | "I shot a lot of different barrels and boxes, only a few dropped any items" | the map itself |
-| 18 | A window is a hole, for eyes, shots and Gaunts, both ways | "Like a window." "BOTH WAYS!" *(toy)* | the map itself |
+| 18 | A window is a hole, for eyes, shots, Gaunts and Tollbearers, both ways: whoever is shut in a room the player shoots into can walk to a window and climb out | "Like a window." "BOTH WAYS!" "otherwise you can still just sit back and pick them off" *(toy)* | the map itself |
 | 19 | Every roof is whole, and nothing is drawn across an open way | "Roof, part of a wall missing. Roof missing." | `roofs`, `bare-walls` |
 | 20 | Nothing floats, pokes through or flickers | a strip of noise along a wall, planks on nothing | `floating` |
 | 21 | It has one thing that no other level has, and it answers to you | the ferry, and the pod that takes you *(toy)* | the map itself |

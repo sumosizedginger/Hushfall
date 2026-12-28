@@ -11,7 +11,7 @@ const T = (text, o = {}) => ({ text, ...o });
 export const CAPTIONS = {
   // threats
   enemy_windup: T((e) => `${name(e.kind)} winds up`, { danger: true, where: true }),
-  enemy_lunge: T((e) => `${name(e.kind)} lunges`, { danger: true, where: true }),
+  enemy_lunge: T((e) => `${name(e.kind)} ${e.kind === 'tollbearer' ? 'climbs through the window' : 'lunges'}`, { danger: true, where: true }),
   enemy_lurch: T((e) => `${name(e.kind)} groans and surges`, { danger: true, where: true }),
   enemy_call_windup: T((e) => `${name(e.kind)} lifts its bell`, { danger: true, where: true }),
   enemy_call: T((e) => `${name(e.kind)} rings for help`, { where: true }),

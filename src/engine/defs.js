@@ -1468,6 +1468,8 @@ export const ENEMIES = {
     // (0.96 s of windup on planted feet hit a player who kept moving once in three minutes: it now steps INTO the swing, `step` m/s, turning `track`
     // rad/s, and only running straight away or well round it gets you out)
     attack: { range: 2.4, reach: 2.6, windup: 0.5, duration: 1.2, cooldown: 1, damage: 18, step: 3.6, track: 2.6 },
+    // over a sill (vault.js; what the numbers are stands at the Gaunt): he puts his fists through it for a whole second, and hauls himself over. The blow is a swing's
+    vault: { reach: 16, gain: 8, out: 0.75, crouch: 1, fly: 0.8, lift: 1.05, wait: 0.7, hit: 1.5 },
   },
   // fast, fragile pursuer. Crouches (the tell), then dashes in a straight line: strafe out of it. Punishes standing still.
   gaunt: {

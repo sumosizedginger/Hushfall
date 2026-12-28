@@ -82,11 +82,46 @@ test('one that is shot in the air still comes down outside the wall', () => {
   });
   assert.ok(e.state === 'dead' && e.x < 66 && e.y === 0, `${e.x} ${e.y}`);
 });
-test('a Tollbearer cannot: it goes round, and nobody hits through two metres of wall', () => {
+test('a Bellhand cannot, and nobody hits through two metres of wall: a Tollbearer has to climb out first', () => {
+  const bell = stand('bellhand', { x: 69 });
+  run(bell.w, 60 * 6, idle, () => assert.ok(bell.e.x > 67.5, 'not through the wall'));
   const { w, e } = stand('tollbearer', { x: 69 });
-  run(w, 60 * 3, idle, () => assert.ok(!(e.x < 68.3 && e.x > 65.7 && Math.abs(e.z - Z) < 1), 'not through the wall'));
-  assert.notEqual(e.state, 'idle');
-  assert.equal(w.player.hp, 100);
+  run(w, 60 * 8, idle, () => {
+    if (e.x > 66 && !e.vault) assert.equal(w.player.hp, 100);
+  });
+  assert.ok(e.x < 66 && w.player.hp < 100);
+});
+test('WHOEVER IS SHUT IN COMES OUT: from anywhere in the ferry house, to whichever window you shoot through, Tollbearer and Gaunt alike', () => {
+  // (the owner, 2026-12-28: "we still have to make it so the melee mobs stuck in the room have a way to hit you, otherwise you can still just sit back and pick them off")
+  const slow = { tollbearer: 25, gaunt: 14 };
+  for (const kind of ['tollbearer', 'gaunt'])
+    for (const row of [9, 15, 25])
+      for (const [cx, cz] of [
+        [35, 9],
+        [44, 11],
+        [45, 19],
+        [35, 23],
+        [45, 24],
+      ]) {
+        const { w, e } = stand(kind, { x: cx * 2 + 1, z: cz * 2 + 1 });
+        w.player.z = row * 2 + 1;
+        w.bell = { last: 1e9, rang: -99, rings: 1, tolls: 0, dark: null, lean: null };
+        e.hunt = true;
+        e.state = 'chase';
+        let i = 0;
+        for (; i < 60 * slow[kind] && !(e.x < 66 && !e.vault); i++) step(w, idle);
+        assert.ok(e.x < 66 && !e.vault, `${kind} from ${cx},${cz} to the window in row ${row}`);
+        for (i = 0; i < 60 * 25 && w.player.hp === 100; i++) step(w, idle);
+        assert.ok(w.player.hp < 100, `${kind} from ${cx},${cz} hits whoever sits at row ${row}`);
+      }
+});
+test('a Tollbearer climbs: a second at the glass first, twice as long as a Gaunt in all', () => {
+  const { w } = stand('tollbearer', { x: 69 }),
+    seen = run(w, 60 * 6),
+    dive = seen.find((q) => q.type === 'pane_break'),
+    fists = seen.filter((q) => q.type === 'pane_shot' && q.tick < dive.tick);
+  assert.equal(fists.length, 2);
+  assert.ok(dive.tick - fists[0].tick >= 60, dive.tick - fists[0].tick + ' ticks');
 });
 test('and you cannot either', () => {
   const { w } = stand(null);

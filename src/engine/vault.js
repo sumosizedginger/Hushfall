@@ -1,13 +1,15 @@
 // THROUGH THE WINDOW (the owner, 2026-12-24: whoever shoots into a room through its window must not be safe out there). A window is open to eyes and shots from
 // both sides (panes.js); what is thin enough (`vault` in its entry in defs.js) also comes through it, when that is much shorter than the way round by the door:
 // it runs to the sill and puts its fists through the glass (the tell: a pane, and another; from outside the glass hides the rest of it), and dives. It lands on
-// its feet, and strikes if you stood where it lands. Nothing else fits, and nor does the player.
+// its feet, and strikes if you stood where it lands. A Tollbearer does it too since 2026-12-28 ("we still have to make it so the melee mobs stuck in the room have a
+// way to hit you, otherwise you can still just sit back and pick them off"): slower, he climbs. Whoever has NO way to you on foot goes to any window he can walk to,
+// however far, and the way there is found round the furniture. Nothing else fits, and nor does the player.
 // Plain data while it lasts: e.vault = { at, t, from: [x, y, z], to: [x, y, z], hit, broke, fists }. A leap that has begun is finished, dead or alive.
 import { emit, blockedCircle, moveClear, stepToward } from './simcore.js';
 import { floorAt, groundAt } from './terrain.js';
 import { breakPane } from './glass.js';
 import { LIP } from './panes.js';
-import { distanceField } from './nav.js';
+import { distanceField, navWaypoint, walkDistance } from './nav.js';
 import * as DM from './dmath.js';
 
 /** does the straight line between two points go through a wall with a window in it */
@@ -39,8 +41,9 @@ function pick(w, e, def) {
     if (side(e) * side(p) >= 0) continue;
     const k = Math.sign(side(e)) * (S / 2 + V.out),
       near = [cx + q.n[0] * k, cz + q.n[1] * k],
-      away = Math.hypot(near[0] - e.x, near[1] - e.z);
-    if (away > V.reach) continue;
+      steps = round < 0 ? walkDistance(w, e.x, e.z, near[0], near[1]) : 0,
+      away = Math.max(steps * S, Math.hypot(near[0] - e.x, near[1] - e.z));
+    if (steps < 0 || (round >= 0 && away > V.reach)) continue;
     const y = floorAt(w, near[0], near[1]);
     if (q.y[0] - y > 1.4) continue;
     for (const s of [0, 0.5, -0.5]) {
@@ -48,7 +51,7 @@ function pick(w, e, def) {
         way = away + S + 2 * V.out + Math.hypot(far[0] - p.x, far[1] - p.z);
       if ((round >= 0 && way > round * S - V.gain) || (best && way >= best.way)) continue;
       if (Math.abs(floorAt(w, far[0], far[1]) - y) > 0.7 || blockedCircle(w, far[0], far[1], def.radius, e)) continue;
-      if (w.enemies.some((o) => o !== e && o.vault?.at === key) || !moveClear(w, e.x, e.z, near[0], near[1], def.radius)) continue;
+      if (w.enemies.some((o) => o !== e && o.vault?.at === key) || (round >= 0 && !moveClear(w, e.x, e.z, near[0], near[1], def.radius))) continue;
       best = { key, near, far, way };
       break;
     }
@@ -61,7 +64,8 @@ export function toWindow(w, e, def, dt) {
   const q = pick(w, e, def);
   if (!q) return false;
   if (Math.hypot(q.near[0] - e.x, q.near[1] - e.z) > 0.3) {
-    if (!stepToward(w, e, def, dt, q.near[0], q.near[1])) return false;
+    const to = moveClear(w, e.x, e.z, q.near[0], q.near[1], def.radius) ? null : navWaypoint(w, e.x, e.z, q.near[0], q.near[1]);
+    if (!stepToward(w, e, def, dt, to?.x ?? q.near[0], to?.z ?? q.near[1])) return false;
     e.walk = Math.min(1, e.walk + dt * 3);
     e.phase += dt * def.gait;
     return true;

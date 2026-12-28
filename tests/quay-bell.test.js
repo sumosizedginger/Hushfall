@@ -6,7 +6,8 @@ import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, step, drainEvents, damageEnemy, restartWorld, spawnEnemy } from '../src/engine/world.js';
 import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { mapPods, podKey } from '../src/engine/pods.js';
-import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, nextPods, podsOf, reaches, ringBell, shootPod } from '../src/engine/podbell.js';
+import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, nextPods, podsOf, reaches, ringBell, roomPods, shootPod } from '../src/engine/podbell.js';
+import { doorwaysOf, roomAt } from '../src/engine/podroom.js';
 import { cellSolid, hasLOS } from '../src/engine/simcore.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { DIFFICULTY, ENEMIES } from '../src/engine/defs.js';
@@ -132,7 +133,7 @@ test('it tolls every ten seconds, no matter what: it leans back first, and goes 
   assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
 });
 
-test('IT PUSHES: each toll opens the nearest pods in the room, three at once on every difficulty; or one further off; each shakes and glows until it opens', () => {
+test('IT PUSHES: each toll opens the nearest pods in the room, three at once on every difficulty; each shakes and glows until it opens', () => {
   // (the owner, 2026-12-25: "it is too simple to just sit back and shoot them before they open, there's nothing pushing you")
   for (const difficulty of ['easy', 'normal', 'hard']) {
     const w = at(20, 18, { difficulty });
@@ -161,13 +162,89 @@ test('IT PUSHES: each toll opens the nearest pods in the room, three at once on 
     assert.ok(order.length >= 7);
     for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
     assert.equal(order[0].pods, 3, 'the nearest ones at once');
-    assert.equal(nearPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
+    assert.equal(roomPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
     assert.deepEqual(dark, [], 'whoever shoots at a shaking one always has the good shot');
     assert.ok(
       podsOf(w).every((q) => !q.waits || !w.pods[q.key]),
-      'never one that waits for a key',
+      'none of those behind the walls, which wait for a key',
     );
   }
+});
+
+test('ONLY THE ROOM YOU ARE IN: no toll opens a pod in another room, seen through a window or not, and none hangs shut before your eyes', () => {
+  // (the owner, 2026-12-28: "PODS NEED TO OPEN to pressure the player, but only in the room they are in. PODS IN OTHER ROOMS should not open until you are in the room")
+  let held = 0,
+    other = 0;
+  for (const id of ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E1M04', 'C1E1M05'])
+    for (let x = 2; x < 78; x += 3)
+      for (let z = 2; z < 70; z += 3) {
+        const w = createWorld(shippedMap(id), { seed: 1, difficulty: 'easy' });
+        if (x >= w.map.w || z >= w.map.h || w.map.kind(x, z) === 'wall' || cellSolid(w, x, z) || (w.map.floorAt && w.map.floorAt(x, z) === null)) continue;
+        Object.assign(w.player, { x: (x + 0.5) * S, z: (z + 0.5) * S });
+        w.enemies = [];
+        const room = roomAt(w.map, x, z),
+          home = (q) => q.home ?? [q.x, q.z],
+          isIn = (q) => room[Math.floor(home(q)[1] / S) * w.map.w + Math.floor(home(q)[0] / S)] === 1,
+          sees = (q) => Math.hypot(q.x - w.player.x, q.z - w.player.z) < LAW.view && hasLOS(w, w.player.x, w.player.z, q.x, q.z);
+        for (let toll = 0; toll < 60; toll++) {
+          const next = nextPods(w);
+          if (!next.length) break;
+          for (const q of next) {
+            assert.ok(isIn(q) && !q.sealed, `${id} ${x},${z}: ${q.key}`);
+            if (q.waits) held++;
+            (w.pods ??= {})[q.key] = { stir: 0, due: 0, open: 0, out: q.n };
+          }
+        }
+        const left = nearPods(w, Infinity, true);
+        assert.deepEqual(
+          left.filter((q) => isIn(q) && sees(q)).map((q) => q.key),
+          [],
+          `${id} ${x},${z}`,
+        );
+        other += left.filter((q) => !isIn(q) && sees(q)).length;
+      }
+  assert.ok(held > 50 && other > 5, `${held} that waited for a key came, ${other} seen through a window or a door stayed shut`);
+});
+
+test('the two places they stood in on 2026-12-28, in front of pods that let every toll go by: now these come', () => {
+  for (const [id, x, z, done] of [
+    ['C1E1M01', 41, 8, ['45,16']],
+    ['C1E1M02', 32, 39, '20,45 24,46 25,42 25,39 28,39 30,31 28,29 28,43 31,47 37,47 33,32 41,46 41,31 44,39 44,43 45,36'.split(' ')],
+  ]) {
+    const w = createWorld(shippedMap(id), { seed: 1, difficulty: 'easy' });
+    Object.assign(w.player, { x: (x + 0.5) * S, z: (z + 0.5) * S });
+    w.pods = Object.fromEntries(podsOf(w).filter((q) => done.includes(q.key)).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }])); // prettier-ignore
+    const next = nextPods(w);
+    assert.equal(next.length, 3, id);
+    assert.ok(
+      next.every((q) => q.waits === 'brass'),
+      id,
+    );
+  }
+});
+
+test('whoever guards a door comes for a toll while you have no key for it; with the key in your hand they wait for you at the door', () => {
+  const w = at(40, 23, { difficulty: 'easy' });
+  w.pods = Object.fromEntries(podsOf(w).filter((q) => !q.guards).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }])); // prettier-ignore
+  const without = nextPods(w);
+  assert.ok(without.length > 0 && without.every((q) => q.guards));
+  w.player.keys.push('brass');
+  assert.deepEqual(nextPods(w), []);
+});
+
+test('what is a room: walls and doorways end it, a window is a wall, a row of pillars is not', () => {
+  const m = map,
+    cell = (r, x, z) => r[z * m.w + x];
+  const yard = roomAt(m, 20, 18),
+    north = roomAt(m, 38, 10),
+    middle = roomAt(m, 38, 17);
+  assert.ok(cell(yard, 16, 10) && cell(yard, 31, 24) && !cell(yard, 35, 17) && !cell(yard, 22, 5), 'the yard, not the ferry hall and not the shed');
+  assert.ok(cell(north, 45, 9) && !cell(north, 40, 17) && cell(middle, 37, 25) && !cell(middle, 40, 10), 'the halls of the ferry house');
+  assert.ok(cell(roomAt(m, 44, 13), 40, 10) && cell(roomAt(m, 44, 13), 40, 17), 'whoever stands in the gap is in both');
+  const hall = createWorld(shippedMap('C1E1M04'), { seed: 1 }).map,
+    r = roomAt(hall, 30, 20);
+  assert.ok(r[14 * hall.w + 38] && r[30 * hall.w + 45], 'between the pillars and past them');
+  assert.ok(doorwaysOf(m).some((v) => v));
 });
 
 test('a toll takes the pods in sight first, and never leaves a shut one hanging in plain sight for one round the corner', () => {
@@ -182,9 +259,9 @@ test('a toll takes the pods in sight first, and never leaves a shut one hanging 
           Object.assign(w.player, { x: (x + 0.5) * S, z: (z + 0.5) * S });
           w.enemies = [];
           const sees = (q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z),
-            room = nearPods(w, LAW.room),
+            room = roomPods(w, LAW.reach),
             next = nextPods(w);
-          assert.equal(next.length > 0, nearPods(w, LAW.reach).length > 0);
+          if (room.length) assert.ok(next.length > 0 && next.every((q) => !q.waits), 'the free ones before those that wait for a key');
           if (next.some((q) => !sees(q)))
             assert.ok(
               room.filter(sees).every((q) => next.includes(q)),

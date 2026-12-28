@@ -195,6 +195,25 @@ export function tollbearer(tex, o = {}) {
       J.armA.rotation.set(-0.35 + 0.05 * S(t * 1.1) + 0.3 * coil, 0, -0.3);
       J.armAM.rotation.set(-1.9, 0, 0.75);
       J.armB.rotation.z = 0.1 + 0.25 * coil;
+      if (p.lunge) {
+        // over a window sill (vault.js): he beats on the glass with the hook and then with the other hand, and goes over it on his arms, legs last
+        const c = Math.max(0, -p.lunge),
+          o = Math.max(0, p.lunge),
+          beat = (from) => S(PI * Math.min(1, Math.max(0, (c - from) / 0.4))),
+          to = (j, x, z) => {
+            j.rotation.x += (x - j.rotation.x) * (o || Math.min(1, c * 5));
+            j.rotation.z += (z - j.rotation.z) * (o || Math.min(1, c * 5));
+          };
+        to(J.armB, o ? -2.3 : -1.7 - 0.7 * beat(0.35), 0.1);
+        to(J.armBM, o ? -0.15 : -1.1 + 0.95 * beat(0), 0);
+        to(J.armA, o ? -2.2 : -1.5, -0.15);
+        to(J.armAM, o ? -0.2 : -1.2 + 1.05 * beat(0.45), 0);
+        J.spine.rotation.x += 0.16 * c + 0.2 * o;
+        to(J.legA, o ? 0.75 : -0.35, -0.11);
+        to(J.legB, o ? 0.35 : -0.35, 0.11);
+        to(J.legAM, o ? 0.5 : 0.6, 0);
+        to(J.legBM, o ? 1.3 : 0.6, 0);
+      }
       // the load: it settles a beat after each step, tips back as he winds up and rolls over him as he strikes
       J.bellPivot.rotation.set(
         -0.56 - 0.16 * coil + 0.3 * hit + S(p.phase * 2 - 0.8) * 0.05 * p.walk,

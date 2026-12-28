@@ -352,7 +352,7 @@ export function soundsForEvent(e) {
     case 'enemy_windup':
       return [{ id: ENEMY_WINDUP[e.kind] || 'wheeze_windup', pos: at(e) }];
     case 'enemy_lunge':
-      return [{ id: 'gaunt_lunge', pos: at(e) }];
+      return [e.kind === 'tollbearer' ? { id: 'toll_alert', pos: at(e), gain: 1.2 } : { id: 'gaunt_lunge', pos: at(e) }]; // (at a window: he groans, the glass says the rest)
     case 'enemy_dodge':
       return [
         { id: 'step_outdoor', pos: at(e), gain: 1.3 },
