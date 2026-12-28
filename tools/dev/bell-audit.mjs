@@ -16,7 +16,7 @@ for (const id of ids.length ? ids : ['C1E1M01', 'C1E1M02']) {
   const map = loadMapFile(path.join(ROOT, 'maps', id + '.json')),
     route = loadRouteFile(path.join(ROOT, 'routes', id + '.main.route.json')),
     why = {},
-    sees = { tolls: 0, opened: 0, inSight: 0, none: 0, falseGlow: 0 };
+    sees = { tolls: 0, opened: 0, inSight: 0, none: 0, left: 0 };
   for (let seed = 1; seed <= Number(opt('runs', '6')); seed++) {
     const w = createWorld(map, { seed, difficulty: on }),
       since = {};
@@ -33,7 +33,7 @@ for (const id of ids.length ? ids : ['C1E1M01', 'C1E1M02']) {
           seen = tolls;
           const woken = podsOf(w).filter((q) => w.pods?.[q.key]?.lit && w.pods[q.key].open === null && w.pods[q.key].stir >= w.time - 0.05),
             shut = podsOf(w).filter((q) => isShut(w, q)),
-            show = shut.filter((q) => !w.pods?.[q.key] && see(q)),
+            show = shut.filter((q) => !w.pods?.[q.key] && !q.waits && see(q)),
             around = w.enemies.filter((q) => q.state !== 'dead' && q.state !== 'idle').length;
           sees.tolls++;
           if (woken.length) sees.opened++;
@@ -41,8 +41,8 @@ for (const id of ids.length ? ids : ['C1E1M01', 'C1E1M02']) {
           let r = null;
           if (!woken.length) {
             sees.none++;
-            if (show.length) sees.falseGlow++;
-            r = !shut.length ? 'no pod left on the level' : nearPods(w, LAW.reach).length ? `${around} on you already` : shut.every((q) => q.waits) ? 'all that is left waits for a key' : nearPods(w).length ? 'the nearest is over 44 m on foot' : 'the rest are behind a shut door'; // prettier-ignore
+            if (show.length) sees.left++;
+            r = !shut.length ? 'no pod left on the level' : nearPods(w, LAW.reach).length ? 'A BUG: one is near enough' : shut.every((q) => q.waits) ? 'all that is left waits for a key' : nearPods(w).length ? 'the nearest is over 44 m on foot' : 'the rest are behind a shut door'; // prettier-ignore
             why[r] = (why[r] ?? 0) + 1;
           }
           if (args.includes('--list') && (seed === 1 || (!woken.length && show.length)))
@@ -62,7 +62,7 @@ for (const id of ids.length ? ids : ['C1E1M01', 'C1E1M02']) {
     });
   }
   console.log(
-    `${id} on ${on}: ${sees.tolls} tolls, ${sees.opened} woke a pod (${sees.inSight} of them in sight), ${sees.none} woke none; at ${sees.falseGlow} of those a shut pod glowed in plain sight`,
+    `${id} on ${on}: ${sees.tolls} tolls, ${sees.opened} woke a pod (${sees.inSight} of them in sight), ${sees.none} woke none; at ${sees.left} of those a shut pod that waits for no key hung in plain sight, dark and too far to walk`,
   );
   console.log('   why none:', JSON.stringify(why));
 }

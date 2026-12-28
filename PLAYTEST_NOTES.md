@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, afternoon: an outside review of levels 1 and 2, and what the owner says of the bell
+
+- The owner: "Easy does not open 5 pods at a time, it only opens 1 at a time if lucky, and I don't believe it should be affected by how many pods are open or enemies are on screen, If a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to." RIGHT: "five" meant "until five are awake". Counted over 12 robot runs of level 1 on Easy, 52 of 115 tolls opened nothing and 42 opened one. Now three a toll on every difficulty, and nobody is counted (`podbell.js` `LAW.push`; `crowd` and `busy` are gone). Whoever walks under a pod wakes it in a fight too.
+- The review said Easy and Normal hurt the same on level 1. TRUE, and it was the same rule: damage 27 / 26 / 49 before (Easy / Normal / Hard), 26 / 50 / 62 after.
+- "CRITICAL: 732,000 triangles". The count is true, the weight is not. The scenery was cut into squares so that what is behind you or a wall is not drawn (70% fewer triangles in a typical view): the card saved 4% on level 1 and 9% on level 2, switched on and off on the same spots. Taken out again: not worth new parts before a release. It is mostly planks and plaster, not the plants (those are under 60,000), and pods behind walls are left out already (`sight.js`). Nobody has measured a real weak laptop.
+- "The bell audit counts glowing pods that do not glow": TRUE, mended. "42 places flicker": nearly all are one hit among hundreds of rays, left. "The trim runs past the loft's door frame", "a flat slab left of STORES": not so in the real game (its pictures came from the tool that draws without a browser).
+
 ## 2026-12-28, noon: levels 1 and 2 on Easy a third time, three F9 notes
 
 Level 1: 189 s, 31 killed, 27 damage, lowest health 87. Level 2: 399 s, 94 killed, all secrets, 39 damage, lowest health 90.

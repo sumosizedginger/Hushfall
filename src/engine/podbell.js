@@ -2,9 +2,11 @@
 //   IT TOLLS every ten seconds, "no matter what, like an alien signal", from the moment the player arrives. Its light rolls out over the level, and every shut pod
 //   it touches GLOWS for about three seconds: shot while it glows, what falls out is hurt and dazed; shot in the DARK, it lands whole, comes for you, and the nearest
 //   pod in sight of it starts to shake as well (`wakes`).
-//   AND A TOLL OPENS THE NEAREST: up to three in the room you stand in, less those already on you (`push`, `room`; "I can just sit back and play duck hunt": the
-//   owner, 2026-12-27, of the one that it was), or else one further off ( not while a crowd is on you already, `crowd`): it shakes for as long as it glows, and then whoever is in it climbs out and comes for you. ("It is too simple to just
-//   sit back and shoot them before they open, there's nothing pushing you": the owner, 2026-12-25, after five levels where a toll opened nothing.) No waves: a pod
+//   AND A TOLL OPENS THREE (`push`), on every difficulty: those you can see, the nearest first, then the others in the room (`room`); or else one further off. It does
+//   NOT count who is on you already ("if a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to": the
+//   owner, 2026-12-28; until then it opened fewer the more were awake, mostly one, and none at all in a crowd). Each shakes for
+//   as long as it glows, and then whoever is in it climbs out and comes for you. ("It is too simple to just sit back and shoot them
+//   before they open, there's nothing pushing you": the owner, 2026-12-25, after five levels where a toll opened nothing.) No waves: a pod
 //   opens once and is never refilled, and only one that could walk to you from near by (`reach`), so whoever stands still empties the room and not the level.
 //   IT RINGS, much louder, for two reasons and no other: the player TOOK a key or a new weapon (`taken`), or SHOT the bell (`shot`; never while it still
 //   swings from the ring before, `rest`; then a shot only clanks). A ring opens pods: those that WAIT for that key or that weapon (`waits` in the map), or else the nearest.
@@ -42,21 +44,15 @@ export const LAW = {
   wake: 11,
   feel: 4.2, // metres: whoever comes this close, in its sight, wakes it,
   feels: 5, // one at a time, so many seconds apart: a door with six of them behind it is a fight and not a wall,
-  guard: 13, // and whoever guards a door sees the key in your hand from so far, one every so many seconds, crowd or no crowd,
+  guard: 13, // and whoever guards a door sees the key in your hand from so far, one every so many seconds, in a fight or not,
   guards: 1.4,
-  busy: 3, // and not while so many are coming for the player from as near as this (metres): it adds itself to a quiet moment, never to a fight
-  coming: 16,
-  aims: 22, // (one that shoots, and sees them, from so far)
   taken: { easy: 5, normal: 3, hard: 4 }, // how many pods a ring opens: for something taken (Easy opens more: its blows are the lightest),
   shot: { easy: 2, normal: 2, hard: 3 }, // and for a shot
   rest: 9, // seconds it swings after any ring: until it hangs still a shot cannot ring it again
-  push: { easy: 5, normal: 2, hard: 1 }, // how many a toll sets on you, the nearest first: pods open until so many are awake, and one at least (each of them
-  // hits harder on Normal and Hard: with three there, a good player died on levels 2 and 3, and with two on Hard on level 1. Easy had three, and the owner finished
-  // level 2 five times without falling under 72 health),
-  room: 18, // metres on foot: of those so near. When there is none it opens one, the nearest,
+  push: { easy: 3, normal: 3, hard: 3 }, // how many a toll opens, whoever is on the player already (the difficulties differ in how hard a blow is. With five the first
+  // yard was empty after one toll and the bell had nothing left to say, and on Hard the robot died in seven of twelve runs of level 2),
+  room: 18, // metres on foot: of those in sight, and those so near. When there is none it opens one, the nearest,
   reach: 44, // metres on foot from the player: none further off,
-  crowd: { easy: 7, normal: 3, hard: 4 }, // none at all while so many are on the player already (`coming`): it pushes whoever sits back, it does not pile on (Easy had
-  // five, and in the yard of level 1 the second toll of every game opened nothing, with three shut pods in plain sight: the owner, 2026-12-28),
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
   lead: 1.8, // seconds it leans back before a toll: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
@@ -152,21 +148,14 @@ export function litK(w, q) {
   return t < 0 || t >= all ? 0 : Math.min(1, 0.2 + t * 5, (all - t) / 0.6);
 }
 
-/** how many are on the player: awake and near, or further off with a gun and in sight (level 3: three Bellhands along the gallery counted for nobody) */
-const onYou = (w) =>
-  w.enemies.filter((e) => {
-    if (e.state === 'dead' || e.state === 'idle') return false;
-    const far = Math.hypot(e.x - w.player.x, e.z - w.player.z);
-    return far < LAW.coming || (far < LAW.aims && !!ENEMIES[e.kind].ranged && hasLOS(w, w.player.x, w.player.z, e.x, e.z));
-  }).length;
-/** the pods the next toll opens: the nearest in the room, those the player can see before those round the corner; or the one nearest further off */
+/** the pods the next toll opens: those the player can see, the nearest first, then those round the corner in the same room; or the one nearest further off */
 export function nextPods(w) {
-  const on = onYou(w);
-  if (w.freight || w.ride || isRiding(w) || on >= LAW.crowd[w.difficulty]) return [];
-  const room = nearPods(w, LAW.room);
-  if (!room.length) return nearPods(w, LAW.reach).slice(0, 1);
-  const seen = room.filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z));
-  return [...seen, ...room.filter((q) => !seen.includes(q))].slice(0, Math.max(1, LAW.push[w.difficulty] - on));
+  if (w.freight || w.ride || isRiding(w)) return [];
+  const near = nearPods(w, LAW.reach),
+    room = nearPods(w, LAW.room),
+    seen = near.filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z)),
+    list = [...seen, ...room.filter((q) => !seen.includes(q))];
+  return (list.length ? list : near.slice(0, 1)).slice(0, LAW.push[w.difficulty]);
 }
 /**
  * the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to.
@@ -433,7 +422,7 @@ export function updateBell(w) {
   }
   // whoever walks right under one wakes it
   const p = w.player;
-  if (w.tick % 6 === 0 && w.time >= (b.felt ?? -99) + LAW.feels && onYou(w) < LAW.busy) {
+  if (w.tick % 6 === 0 && w.time >= (b.felt ?? -99) + LAW.feels) {
     const q = podsOf(w).find((o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && hasLOS(w, p.x, p.z, o.x, o.z));
     if (q) {
       b.felt = w.time;

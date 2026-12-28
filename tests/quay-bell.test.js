@@ -132,7 +132,7 @@ test('it tolls every ten seconds, no matter what: it leans back first, and goes 
   assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
 });
 
-test('IT PUSHES: each toll opens the nearest pods in the room, five at once on Easy, two on Normal, one on Hard; or one further off; each shakes and glows until it opens', () => {
+test('IT PUSHES: each toll opens the nearest pods in the room, three at once on every difficulty; or one further off; each shakes and glows until it opens', () => {
   // (the owner, 2026-12-25: "it is too simple to just sit back and shoot them before they open, there's nothing pushing you")
   for (const difficulty of ['easy', 'normal', 'hard']) {
     const w = at(20, 18, { difficulty });
@@ -160,8 +160,7 @@ test('IT PUSHES: each toll opens the nearest pods in the room, five at once on E
     }
     assert.ok(order.length >= 7);
     for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
-    // (Easy went from three to five on 2026-12-27: "You're hardly ever in danger", and they had finished level 2 five times above 72 health)
-    assert.equal(order[0].pods, { easy: 5, normal: 2, hard: 1 }[difficulty], 'a quiet room: the nearest ones at once');
+    assert.equal(order[0].pods, 3, 'the nearest ones at once');
     assert.equal(nearPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
     assert.deepEqual(dark, [], 'whoever shoots at a shaking one always has the good shot');
     assert.ok(
@@ -197,12 +196,12 @@ test('a toll takes the pods in sight first, and never leaves a shut one hanging 
 });
 
 test('a toll that opens nothing is a faint one: no pod glows for it, and the next one that does is whole again', () => {
-  const beat = (n) => {
+  const beat = (left) => {
     const w = at(20, 18, { difficulty: 'easy' });
     w.bell = rung();
     w.enemies = [];
-    for (let i = 0; i < n; i++) spawnEnemy(w, 'tollbearer', w.player.x + 6, w.player.z + i * 0.5, 0).state = 'chase';
-    for (const e of w.enemies) e.stunT = 99;
+    // (all that could come has come: what is left waits for a key)
+    if (!left) w.pods = Object.fromEntries(nearPods(w).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }]));
     let e = null,
       glows = 0;
     for (let i = 0; i < 60 * 13; i++) {
@@ -214,31 +213,26 @@ test('a toll that opens nothing is a faint one: no pod glows for it, and the nex
     }
     return { pods: e.pods, glows, dull: w.targets[T.id].dull, loud: soundsForEvent(e)[0].gain };
   };
-  const none = beat(LAW.crowd.easy),
-    some = beat(LAW.crowd.easy - 1); // (five were enough to stop it, in the first yard of every game)
+  const none = beat(false),
+    some = beat(true);
   assert.deepEqual([none.pods, none.glows, none.dull], [0, 0, true]);
-  assert.deepEqual([some.pods, some.dull], [1, false]);
+  assert.deepEqual([some.pods, some.dull], [3, false]);
   assert.ok(some.glows > 1 && none.loud < some.loud / 2);
 });
 
-test('it does not pile on: no toll opens a pod while a crowd is on you, and none that is a long way off', () => {
-  const w = at(20, 18);
-  w.bell = rung();
-  w.enemies = [];
-  for (let i = 0; i < LAW.crowd.normal; i++) spawnEnemy(w, 'tollbearer', w.player.x + 6, w.player.z + i, 0).state = 'chase';
-  for (const e of w.enemies) e.stunT = 99;
-  const ev = [];
-  while (!ev.some((e) => e.type === 'bell_beat')) (step(w, cmd()), ev.push(...drainEvents(w)), (w.player.hp = 100));
-  assert.equal(ev.find((e) => e.type === 'bell_beat').pods, 0);
-  // two on you already: one more, and not three
-  const two = at(20, 18);
-  two.bell = rung();
-  two.enemies = [];
-  for (let i = 0; i < 2; i++) spawnEnemy(two, 'tollbearer', two.player.x + 6, two.player.z + i, 0).state = 'chase';
-  for (const e of two.enemies) e.stunT = 99;
-  const said = [];
-  while (!said.some((e) => e.type === 'bell_beat')) (step(two, cmd()), said.push(...drainEvents(two)), (two.player.hp = 100));
-  assert.equal(said.find((e) => e.type === 'bell_beat').pods, 1);
+test('IT DOES NOT COUNT WHO IS ON YOU: a toll opens as many with twelve at your heels as with nobody, and none that is a long way off', () => {
+  // (the owner, 2026-12-28: "If a person runs around and tries to train the mobs in order to get as many lined up as they can they should be able to")
+  for (const difficulty of ['easy', 'normal', 'hard'])
+    for (const many of [0, 4, 12]) {
+      const w = at(20, 18, { difficulty });
+      w.bell = rung();
+      w.enemies = [];
+      for (let i = 0; i < many; i++) spawnEnemy(w, 'tollbearer', w.player.x + 6, w.player.z + i * 0.5, 0).state = 'chase';
+      for (const e of w.enemies) e.stunT = 99;
+      const ev = [];
+      while (!ev.some((e) => e.type === 'bell_beat')) (step(w, cmd()), ev.push(...drainEvents(w)), (w.player.hp = 100));
+      assert.equal(ev.find((e) => e.type === 'bell_beat').pods, 3, `${many} awake on ${difficulty}`);
+    }
   const big = createWorld(shippedMap('C1E1M03'), { seed: 1 }),
     near = nearPods(big, LAW.reach).length,
     all = nearPods(big).length;
@@ -378,13 +372,10 @@ test('walking under several wakes them one at a time, seconds apart', () => {
   assert.ok(pairs >= 1, 'there is such a place on the level');
 });
 
-test('nobody wakes a pod by walking under it while three are coming for them: it adds itself to a quiet moment, never to a fight', () => {
+test('whoever walks under a pod wakes it, in a fight as well', () => {
   const m = shippedMap('C1E1M02'),
-    q = mapPods(m).find((x) => x.key === '25,42'); // over the way into the Long Room, where this killed every robot on Hard
-  for (const [many, wakes] of [
-    [LAW.busy, 0],
-    [LAW.busy - 1, 1],
-  ]) {
+    q = mapPods(m).find((x) => x.key === '25,42'); // over the way into the Long Room
+  for (const many of [0, 6]) {
     const w = createWorld(m, { seed: 1, difficulty: 'hard' });
     w.bell = rung();
     w.enemies = w.enemies.slice(0, many);
@@ -395,7 +386,7 @@ test('nobody wakes a pod by walking under it while three are coming for them: it
       step(w, cmd());
       stirred += of(drainEvents(w), 'pod_stir').length;
     }
-    assert.equal(stirred, wakes, many + ' coming');
+    assert.equal(stirred, 1, many + ' coming');
   }
 });
 

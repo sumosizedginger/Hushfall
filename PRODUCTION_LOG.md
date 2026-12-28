@@ -1,10 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
-- 2026-12-28: **THEIR NOTES FROM LEVELS 1 AND 2: the plant grows out of the wall, no cable through the petals, a smoother crane shadow, a bell that keeps its word (PT-135).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner runs an adversarial review of levels 1 and 2 (we stopped for it at noon); then their findings, the light bake with their yes, the full suite.
+- 2026-12-28: **THEIR NOTES FROM LEVELS 1 AND 2: the plant grows out of the wall, no cable through the petals, a smoother crane shadow, a bell that keeps its word (PT-135).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 1 and 2 on Easy with the new bell; then the light bake with their yes, the full suite.
   - THE BELL: `podbell.js` `nextPods` (what the next toll opens: in sight first) and `bell.dull` (a toll that opens nothing: faint, and nothing glows). `LAW.crowd` on Easy 5 -> 7. Measured with `tools/dev/bell-audit.mjs`; the robot that waits takes 25 damage on level 1 and 45 on level 2 (30 runs, Easy).
   - THE PLANT: `wallgrowth.js`, on levels 1 to 5, seen on 1, 2, 3 and 5. THE CABLE: `taker.js` `bowCable`. THE SHADOW: `SUN_SHADOW.live`.
   - THEIR SECOND PLAY the same day (14 and 73 damage): the flower is whole from its first moment (`freightview.js`), and the light on the floor of a secret goes through its opening (`secretdoor.js` `sill`).
+  - AFTER THE OUTSIDE REVIEW: a toll opens three pods on every difficulty and counts nobody (`LAW.push`); Hard on level 2 is 3.4 times Easy for the robot, over the rule of 2, untouched until somebody plays it. Cutting the scenery into squares was tried, measured (4 to 9% of the card's time) and taken out.
   - THEIR THIRD PLAY (27 and 39 damage): the skirting beside a secret goes up with its panel (`trims.js` `lifts`), gold time is 0.7 of par, the results of level 1 count to 31.
   - LEARNED: "a hole in the petals" was a cable showing through them. A ray through the very pixel said so in a minute, after an hour spent closing a gap that was not there.
   - OPEN: the baked light of levels 1 and 2 needs their yes. The full suite has not run since `e01e802`: it must before these two levels are published.
