@@ -7,11 +7,13 @@ export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
 
 /** what a creature grows in, told apart by SHAPE first (a green room eats a colour): small sacs on the floor, a man-sized husk, a long amber one */
 /** (`heavy`: heavy.js; `grave`: whoever digs the dead up comes out of the ground himself, 2026-12-25). A creature that changes a fight has a pod you know from across a yard */
-export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber', bulwark: 'heavy', sexton: 'grave' };
+export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber', bulwark: 'heavy', sexton: 'grave', gill: 'float', marksman: 'spear' };
 /** the height of the middle over the floor (a hanging one: under what it hangs from), the radius a shot has to find, and how tall it is against that */
 const VOLUME = {
   sacs: { up: 0.5, r: 0.8, tall: 1 },
   grave: { up: 1.15, r: 0.72, tall: 1.6 }, // (it stands in a hole of its own)
+  float: { up: 1.95, r: 0.56, tall: 1.05 }, // (it rises on a cord from the floor)
+  spear: { up: 1.6, r: 0.4, tall: 3.9 },
   husk: { down: 1.9, r: 0.62, tall: 1.6 },
   amber: { down: 1.75, r: 0.5, tall: 2.3 },
   kept: { down: 1.9, r: 0.62, tall: 1.6 },
@@ -23,7 +25,15 @@ const LONGEST = 4.3; // metres from the floor to where a pod hangs from
  * climbs out by itself, because the bell rang, steps on to the ground the stalk stands on
  */
 export const OUT = Object.freeze({ far: 1.62, n: [0, -1, 's'], s: [0, 1, 'n'], e: [1, 0, 'w'], w: [-1, 0, 'e'] });
-export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch] ?? 'husk'));
+/** (`was`: whose a torn one was, for whoever is awake at his work when you come: he came from somewhere too) */
+export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch ?? p.was] ?? 'husk'));
+/** a float lies on the water, however deep that is as the level begins: its cord goes down to the ground, and is seen when the water is let out (tide.js) */
+const afloat = (map, cx, cz, floor) => {
+  const t = map.tide,
+    r = t?.rect;
+  if (!t?.levels || (r && (cx < r[0] || cx > r[2] || cz < r[1] || cz > r[3]))) return 0;
+  return Math.max(0, t.levels[0][1] - floor);
+};
 
 /** what a map's pods are, in a form the rules and the view share */
 export function mapPods(map) {
@@ -55,7 +65,7 @@ export function podFrom(map, p) {
     cord: open ? 0 : roof - top, // metres of cord over it
     open,
     look,
-    y: v.up != null ? floor + v.up : top - v.down,
+    y: v.up != null ? floor + v.up + (look === 'float' ? afloat(map, cx, cz, floor) : 0) : top - v.down,
     stands: v.up != null, // on the ground: it hangs from nothing
     r: v.r,
     tall: v.tall,
@@ -80,12 +90,13 @@ export function podRules(src, err) {
     if (p.hatch == null && !p.torn) continue;
     if (p.hatch != null && (!POD_LOOK[p.hatch] || !ENEMIES[p.hatch])) err(`${tag}: hatch must be one of ${Object.keys(POD_LOOK).join(', ')}`);
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
+    if (p.was != null && !(p.torn && POD_LOOK[p.was])) err(`${tag}: was says whose a torn pod was`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
     if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
       err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
     if (p.guards && p.waits == null) err(`${tag}: it guards the door of a key: say which (waits)`);
     if (POD_LOOK[p.hatch] === 'heavy' && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
-    if (p.out != null && (!OUT[p.out]?.length || !src.edges || ['sacs', 'heavy', 'grave'].includes(POD_LOOK[p.hatch])))
+    if (p.out != null && (!OUT[p.out]?.length || !src.edges || POD_LOOK[p.hatch] === 'heavy' || VOLUME[POD_LOOK[p.hatch]]?.up != null))
       err(`${tag}: out must be n, s, e or w, on a map with edges, for a pod that hangs`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));

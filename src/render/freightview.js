@@ -7,6 +7,7 @@ import { LINE, lineAt, shutting } from '../engine/freight.js';
 import { mergeStatic } from './merge.js';
 import { makeHatchPod, SKIN } from './podmodels.js';
 import { poseHatchPod, watch } from './podview.js';
+import { Taker } from './taker.js';
 
 export const ROW = Object.freeze({ big: 1.15, man: 1.55, own: 2.35, float: 9, water: -0.55, rib: 34 });
 const lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
@@ -103,44 +104,13 @@ export class Lineway {
       this.group.add(g, man, lines);
       this.pods.set(i, { v, g, man, lines, land: null });
     }
-    // your own: what you see of it are the petals it hangs open with
-    this.own = makeHatchPod({ look: 'husk', top: UP, y: 0, floor: -9, open: false, n: 1 }, view.tex.pod_organic_a, { mats });
-    this.own.tear();
-    this.own.body.visible = this.own.strings.visible = this.own.pool.visible = false;
-    for (const c of this.own.hang.children) if (!this.own.petals.includes(c)) c.visible = false; // (the cords would hang before your eyes)
-    this.shell = new THREE.Group();
-    this.shell.add(this.own.group);
-    this.shell.scale.setScalar(ROW.own);
-    this.group.add(this.shell);
-    // its heart, over your head: lit from the moment a shot at it counts, and beating faster as the petals close
-    // It sits in a clean cup, and both are drawn over the folds of the petals (depth and all, so no ink line of theirs crosses it)
-    const over = { depthFunc: THREE.AlwaysDepth, transparent: true, fog: false },
-      cup = new THREE.Mesh(
-        new THREE.SphereGeometry(0.62, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
-        new THREE.MeshBasicMaterial({ ...over, color: 0x2a1440, side: THREE.BackSide }),
-      ),
-      core = new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 20), new THREE.MeshBasicMaterial({ ...over, color: 0xeafff2 })),
-      halo = new THREE.Mesh(
-        new THREE.SphereGeometry(0.56, 28, 20),
-        new THREE.ShaderMaterial({
-          ...over,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-          uniforms: { tone: { value: new THREE.Color(SKIN.husk.glow) } },
-          vertexShader:
-            'varying float vIn; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vIn = abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }',
-          fragmentShader: 'uniform vec3 tone; varying float vIn; void main() { gl_FragColor = vec4(tone, 0.85 * pow(vIn, 2.6)); }',
-        }),
-      );
-    [cup, halo, core].forEach((m, i) => (m.renderOrder = 5 + i));
-    this.cup = cup;
-    this.heart = new THREE.Group();
-    this.heart.add(halo, core);
-    this.group.add(cup);
-    this.group.add(this.heart);
-    // it drips: light falls past your eyes, and whoever wonders where from looks up
-    this.drips = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), new THREE.MeshBasicMaterial({ color: 0x9dffd0, fog: false })));
-    this.group.add(...this.drips);
+    // your own (taker.js): what you see of it are the petals it hangs open with, and its heart over your head
+    const F = (this.flower = new Taker(view.tex, mats));
+    F.own.body.visible = false;
+    for (const c of F.cords) c.visible = false; // (they would hang before your eyes)
+    F.shell.scale.setScalar(ROW.own);
+    Object.assign(this, { own: F.own, shell: F.shell, heart: F.heart, cup: F.cup, drips: F.drips });
+    this.group.add(...F.parts);
     this.group.traverse((o) => o.isMesh && ((o.frustumCulled = false), (o.userData.dressing = true)));
     view.scene.add(this.group);
   }
@@ -197,23 +167,12 @@ export class Lineway {
       sway = 0.03 * Math.sin(t * 0.8);
     this.shell.position.set(at.x, at.y + 0.9, at.z);
     this.heart.visible = t > LINE.own && f.cut == null;
-    this.heart.position.set(at.x, at.y - 0.5, at.z);
-    this.cup.visible = f.cut == null && t > LINE.shut;
-    this.cup.position.set(at.x, at.y - 0.42, at.z);
-    this.heart.scale.setScalar(Math.min(1, (t - LINE.own) / 0.8) * (0.85 + 0.35 * beat + 0.4 * shut));
-    this.drips.forEach((q, i) => {
-      const n = t / (1.9 - 0.7 * shut) + i / 4,
-        k = n % 1,
-        a = Math.floor(n) * 2.4 + i * 1.6; // each falls somewhere else round you
-      q.visible = this.heart.visible;
-      q.position.set(at.x + 0.75 * Math.sin(a), at.y - 0.5 - 4.5 * k * k, at.z + 0.75 * Math.cos(a));
-      q.scale.set(1, 1.5 + 9 * k, 1);
-    });
+    this.cup.visible = this.flower.stamens.visible = f.cut == null && t > LINE.shut;
+    const awake = Math.min(1, Math.max(0, (t - LINE.own) / 0.8));
+    this.flower.beat(at, t, beat, awake * (0.85 + 0.35 * beat + 0.4 * shut), f.cut == null ? 0.35 + 0.65 * awake : 0);
+    this.flower.drip(at, t / (1.9 - 0.7 * shut), 4.5, this.heart.visible);
     this.shell.rotation.set(sway, 0.5, sway * 0.7);
-    this.own.petals.forEach((q, i) => {
-      q.visible = true;
-      q.rotation.x = -q.userData.wide * split * (1 + 0.06 * Math.sin(t * 1.4 + i * 2));
-    });
+    this.flower.spread(split, t);
   }
   /** the heads come round (podview.js `watch`, in the pod's own space) */
   look(q, cam, dt) {

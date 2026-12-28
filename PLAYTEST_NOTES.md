@@ -8,6 +8,10 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## The flower pods, and everything beside the path (2026-12-27, evening): FIXED-IN-CODE, awaiting the owner
+- F9 on level 2: "Make this visual look way better within the constraints of our ideas, improve the looks of the flower pods the enemies come out of, kinda everything around the game now not just the path you take. Remember, John carmack, Tim Sweeney, and Hideo Kojima should be able to look at this after its done and go "Fuck, why didn't I do that?" OR "Hey, I recognize the shoulders he's standing on."" -> PT-133 in `PRODUCTION_LOG.md`.
+- "Remember all enemies should come out of some sort of pod" -> `design/PODS.md`. On seeing the 29 drawings: "Remember the bell in the tower is the last boss."
+
 ## Levels 1 and 2 on Easy, with clips and reloads (2026-12-27, afternoon): FIXED-IN-CODE, awaiting the owner
 Overall: "giving it ammo and reload changed the game quite a bit"; "holy shit Claude, we almost have a game". Level 1: 231 s, 31 kills, 22 damage, lowest health 94. Level 2: 444 s, 94 kills, 70 damage, lowest health 82.
 

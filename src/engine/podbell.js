@@ -114,7 +114,9 @@ export function nearPods(w, within = Infinity) {
     W = w.map.w,
     d = distanceField(w, Math.floor(w.player.x / S), Math.floor(w.player.z / S)),
     // (one that hangs out over an edge is climbed out of at the edge, `home`: the walk starts there and not in the air)
-    far = (q) => d[Math.floor((q.home?.[1] ?? q.z) / S) * W + Math.floor((q.home?.[0] ?? q.x) / S)];
+    // (who flies out of a float does not walk: he comes when he sees you)
+    fly = (q) => (hasLOS(w, w.player.x, w.player.z, q.x, q.z) ? Math.hypot(q.x - w.player.x, q.z - w.player.z) / S : -1),
+    far = (q) => (q.look === 'float' ? fly(q) : d[Math.floor((q.home?.[1] ?? q.z) / S) * W + Math.floor((q.home?.[0] ?? q.x) / S)]);
   return podsOf(w)
     .filter((q) => !q.waits && still(w, q) && !sunk(w, q) && far(q) >= 0 && far(q) * S <= within)
     .sort((a, b) => far(a) - far(b) || (a.key < b.key ? -1 : 1));
@@ -302,8 +304,8 @@ export function shootPod(w, q, weak = litK(w, q) > 0) {
         stirPod(w, o, w.time, w.time + (LAW.tremble + i) * LAW.beat);
       });
 }
-/** it hangs under water nobody can wade (the cistern, before its plug is pulled): out of reach of everything */
-const sunk = (w, q) => !!w.map.tide?.plug && deepAt(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell));
+/** (a float lies on it) it hangs under water nobody can wade (the cistern, before its plug is pulled): out of reach of everything */
+const sunk = (w, q) => q.look !== 'float' && !!w.map.tide?.plug && deepAt(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell));
 /** the shut pod a point is inside of, or null (nothing at all on a map without a bell) */
 export function podAt(w, x, y, z) {
   if (w.freight) return linePod(w, x, y, z);

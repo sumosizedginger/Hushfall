@@ -160,7 +160,7 @@ for (const [x, z] of [[39, 24], [31, 16]]) prop('barrel', x, z, { volatile: true
 prop('crate', 37, 19, { supply: true });
 prop('crate', 39, 21, { supply: true });
 pick('armor_vest', 38, 20);
-man('gill', 46, 18); // the first of them, alone, over the way out: what they do is learned here, not from four at once
+pod('gill', 46, 18); // the first of them, alone, over the way out: what floats there and what comes out of it is learned here, not from four at once
 pick('health_large', 60, 13); // past the red hook, before the walk over the cellar (it lay in a corner below that nobody came by)
 pick('ammo_cell', 42, 14); // for the lamp, while there is water to use it in
 pick('ammo_cell', 33, 27);
@@ -176,7 +176,7 @@ prop('barrel', 48, 32);
 prop('barrel', 30, 30);
 pick('armor_vest', 30, 31);
 // the gallery: Drone-Gills over the black water
-for (const [x, z] of [[62, 16], [59, 19], [65, 18], [63, 24]]) man('gill', x, z); // prettier-ignore
+for (const [x, z] of [[62, 16], [59, 19], [65, 18], [63, 24]]) pod('gill', x, z); // prettier-ignore
 for (const [k, x, z, n] of [['tollbearer', 58, 14, 1], ['gaunt', 66, 25, 2]]) pod(k, x, z, n); // prettier-ignore
 prop('crate', 66, 14, { supply: true });
 pick('health_large', 65, 26);

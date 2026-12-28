@@ -64,6 +64,7 @@ import {
 } from './props_quay.js';
 import { hillGrave } from './props_hill.js';
 import { skylinePlan, makeSkylinePiece } from './skyline.js';
+import { makeBeside } from './beside.js';
 import {
   makeCrate,
   makeBarrel,
@@ -1444,6 +1445,9 @@ export function* levelSteps(map, tex, opts = {}) {
   const skyline = WORKS[map.id]?.skyline ?? skylinePlan(map);
   yield;
   for (const p of skyline) dressing.add(makeSkylinePiece(p));
+  const beside = opts.works === false || opts.beside === false ? null : makeBeside(map, tex, WATER_Y); // the bare walls and the water where nobody has to go
+  yield;
+  if (beside) dressing.add(beside);
   yield* mergeSteps(dressing);
   for (const e of map.exits) {
     // the gate is set flush against the nearest wall, facing into the room

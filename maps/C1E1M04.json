@@ -614,10 +614,10 @@
    "at": [38, 20]
   },
   {
-   "type": "enemy",
-   "kind": "gill",
+   "type": "prop",
+   "kind": "pod",
    "at": [46, 18],
-   "facing": -1.523
+   "hatch": "gill"
   },
   {
    "type": "pickup",
@@ -682,28 +682,28 @@
    "at": [30, 31]
   },
   {
-   "type": "enemy",
-   "kind": "gill",
+   "type": "prop",
+   "kind": "pod",
    "at": [62, 16],
-   "facing": -1.502
+   "hatch": "gill"
   },
   {
-   "type": "enemy",
-   "kind": "gill",
+   "type": "prop",
+   "kind": "pod",
    "at": [59, 19],
-   "facing": -1.553
+   "hatch": "gill"
   },
   {
-   "type": "enemy",
-   "kind": "gill",
+   "type": "prop",
+   "kind": "pod",
    "at": [65, 18],
-   "facing": -1.538
+   "hatch": "gill"
   },
   {
-   "type": "enemy",
-   "kind": "gill",
+   "type": "prop",
+   "kind": "pod",
    "at": [63, 24],
-   "facing": -1.638
+   "hatch": "gill"
   },
   {
    "type": "prop",

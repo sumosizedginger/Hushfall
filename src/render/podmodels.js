@@ -4,10 +4,7 @@
 import * as THREE from 'three';
 import { hangFrom } from './models.js';
 import { mergeStatic } from './merge.js';
-
-const lam = (o) => new THREE.MeshLambertMaterial(o),
-  bas = (o) => new THREE.MeshBasicMaterial(o),
-  V2 = (l) => l.map(([x, y]) => new THREE.Vector2(x, y));
+import { bas, bud, lam, leafGeo, lit, petalGeo, rosette, sheet, V2, veined, vine } from './bloom.js';
 
 export const SKIN = {
   sacs: { skin: 0xc2d28a, dark: 0x43482e, emissive: 0x1c3608, glow: 0xc2ff5a, light: 0x9cff4a },
@@ -15,9 +12,11 @@ export const SKIN = {
   amber: { skin: 0xffb45a, dark: 0x8a5a34, emissive: 0x4a2203, glow: 0xffb83c, light: 0xffa23a },
   grave: { skin: 0xe6dcc0, dark: 0x3c2f2a, emissive: 0x1a1420, glow: 0xe48cff, light: 0xc46aff },
   heavy: { skin: 0xc25a44, dark: 0x2b2724, emissive: 0x2e0a05, glow: 0xff6a3c, light: 0xff7440 },
+  float: { skin: 0x7fd0c4, dark: 0x3d5a66, emissive: 0x06302c, glow: 0x9dfff0, light: 0x62ffe0, pale: 0.8 },
+  spear: { skin: 0xb9a0c8, dark: 0x4b3a55, emissive: 0x1c1030, glow: 0xffe9b0, light: 0xffdf9a },
   kept: { skin: 0xd6e2f4, dark: 0x8792a6, emissive: 0x141c2a, glow: 0xffcf86, light: 0xffc070 },
 };
-const HUSK = V2([
+export const HUSK = V2([
     [0.001, -1.12],
     [0.24, -0.98],
     [0.47, -0.58],
@@ -65,27 +64,23 @@ const SHROUD = V2([
   [0.02, 2.42],
 ]);
 
-/** a petal of torn skin: one slice of the lathe, its free end ragged, hinged at the crown */
-function petal(prof, i, n, mat, top) {
-  const w = (Math.PI * 2) / n,
-    g = new THREE.LatheGeometry(prof, 3, -w / 2, w),
-    at = g.attributes.position,
-    lo = prof[0].y,
-    hi = prof[prof.length - 1].y;
-  for (let k = 0; k < at.count; k++) {
-    const y = at.getY(k),
-      low = 1 - (y - lo) / (hi - lo), // 0 at the crown, 1 at the tip
-      col = Math.floor(k / prof.length),
-      tear = low * low * 0.3 * Math.abs(Math.sin(i * 5.1 + col * 2.7));
-    at.setXYZ(k, at.getX(k) * (1 - 0.25 * tear), y + tear, at.getZ(k) + 0.1 * low * Math.sin(i * 3.3 + y * 6));
-  }
-  g.computeVertexNormals();
+/** what each kind of opened pod falls into: how far its tips bend back, how torn it is */
+const FALL = {
+  husk: { rag: 0.35, curl: 0.55 },
+  amber: { rag: 0.2, curl: 0.9 },
+  heavy: { rag: 0.55, curl: 0.2 },
+  grave: { rag: 0.4, curl: 0.1 },
+  spear: { rag: 0.1, curl: 0, nv: 30 },
+};
+/** a petal of an opened one, hinged at the crown (`foot`: at the ground) */
+function petal(prof, i, n, mat, top, look, foot = false) {
   const hinge = new THREE.Group();
   hinge.position.y = top;
   hinge.rotation.order = 'YXZ';
-  hinge.rotation.y = i * w;
-  hinge.add(new THREE.Mesh(g.translate(0, -hi, 0), mat));
+  hinge.rotation.y = (i * Math.PI * 2) / n;
+  hinge.add(new THREE.Mesh(petalGeo(prof, i, n, { ...(FALL[look] ?? FALL.husk), foot }), mat));
   hinge.userData.wide = 0.5 + 0.3 * Math.abs(Math.sin(i * 2.3)); // no two hang the same
+  if (foot) hinge.userData.foot = true;
   return hinge;
 }
 
@@ -162,7 +157,7 @@ function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
       m.rotation.z = rz;
       g.add(m);
     };
-  const pane = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 7), glow);
+  const pane = new THREE.Mesh(lit(new THREE.SphereGeometry(0.3, 16, 12), 0.3), glow);
   pane.scale.set(0.95, 1.85, 0.4);
   g.add(pane);
   const ball = new THREE.SphereGeometry(0.1, 7, 5);
@@ -265,7 +260,7 @@ function haloOf(w, h, y, z = 0) {
 }
 
 /** one mesh for each material: a pod is a handful of draw calls, not fifty (call it before the group gets a place) */
-const fuse = (g) => (mergeStatic(g, { cull: true }), g);
+export const fuse = (g) => (mergeStatic(g, { cull: true }), g);
 
 /** the stalk a pod under the open sky hangs from: a bent rib out of the ground, `dir` = which side it stands on */
 function stalk(mat, dir, h) {
@@ -277,7 +272,26 @@ function stalk(mat, dir, h) {
       new THREE.Vector3(0.45, 0.02, 0),
       new THREE.Vector3(0, -0.12, 0),
     ]);
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 12, 0.075, 6), mat));
+  g.add(new THREE.Mesh(vine(path, [0.12, 0.05], { nv: 20, nu: 7 }), mat));
+  // a second one climbs it, and lets go near the top
+  const round = Array.from({ length: 13 }, (_, k) => {
+    const t = k / 14,
+      p = path.getPoint(t),
+      a = t * 17;
+    return [p.x + 0.13 * Math.cos(a), p.y + 0.05 * Math.sin(a * 0.5), 0.13 * Math.sin(a)];
+  });
+  g.add(new THREE.Mesh(vine([...round, [0.62, 0.34, 0.2], [0.78, 0.42, 0.3], [0.84, 0.3, 0.34]], [0.045, 0.012], { nv: 40, nu: 5 }), mat));
+  for (const [t, turn, k] of [
+    [0.3, 0.5, 1],
+    [0.5, 2.6, 0.8],
+    [0.72, -0.9, 0.7],
+  ]) {
+    const leaf = new THREE.Mesh(leafGeo([[0, 0], [0.2, 0.12], [0.42, 0.08], [0.6, -0.16]], 0.13), mat); // prettier-ignore
+    leaf.position.copy(path.getPoint(t));
+    leaf.rotation.y = turn;
+    leaf.scale.setScalar(k);
+    g.add(leaf);
+  }
   for (let i = 0; i < 5; i++) {
     const p = path.getPoint(0.12 + i * 0.16),
       thorn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 5), mat);
@@ -308,25 +322,58 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
     hang = new THREE.Group(), // what trembles
     body = new THREE.Group(), // what is gone once it is open
     { skin, torn, dark } = (mats[q.look] ??= {
-      skin: lam({ map: tex, color: S.skin, emissive: S.emissive, vertexColors: true }),
-      torn: lam({ map: tex, color: new THREE.Color(S.skin).multiplyScalar(0.62), emissive: S.emissive, side: THREE.DoubleSide }),
-      dark: lam({ map: tex, color: S.dark }),
+      skin: veined(lam({ map: tex, color: S.skin, emissive: S.emissive, vertexColors: true, side: THREE.DoubleSide }), S.glow, S.pale),
+      torn: veined(
+        lam({ map: tex, color: new THREE.Color(S.skin).multiplyScalar(0.8), emissive: S.emissive, vertexColors: true, side: THREE.DoubleSide }),
+        S.glow,
+      ),
+      dark: lam({ map: tex, color: S.dark, side: THREE.DoubleSide }),
     }),
-    glow = bas({ color: S.glow }), // its own: it breathes and dies with this pod
-    v = { look: q.look, group, still, hang, body, petals: [], sacs: [], glow, strings: null, pool: null, light: null, n: q.n, lightAt: 0.9, tear: null };
+    glow = bas({ color: S.glow, vertexColors: true }), // its own: it breathes and dies with this pod
+    v = {
+      look: q.look,
+      group,
+      still,
+      hang,
+      body,
+      petals: [],
+      sacs: [],
+      glow,
+      strings: null,
+      pool: null,
+      light: null,
+      n: q.n,
+      lightAt: 0.9,
+      tear: null,
+      mats: { torn, dark },
+      floor: q.stands || ['sacs', 'grave', 'float', 'spear'].includes(q.look) ? 0 : (q.under ?? q.floor) - q.top,
+    };
   group.add(hang);
   hang.add(body);
   if (q.look === 'sacs') return sacs(v, S, q, { skin, torn, dark, glow });
   if (q.look === 'grave') return grave(v, S, { skin, torn, dark, glow });
+  if (q.look === 'float') return float(v, S, q, { skin, torn, dark, glow });
+  if (q.look === 'spear') return spear(v, S, { skin, torn, dark, glow });
   const amber = q.look === 'amber',
     bound = q.look === 'heavy',
     prof = amber ? AMBER : bound ? BELL : HUSK,
     mid = -(q.top - q.y), // the middle of the body
     crown = mid + prof[prof.length - 1].y;
-  body.add(new THREE.Mesh(grown(new THREE.LatheGeometry(prof, bound ? 16 : amber ? 9 : 11), 0.45), skin));
-  if (amber) amberParts(body, dark, glow, tex);
+  for (const g of bud(prof, BUDS[amber ? 'amber' : bound ? 'heavy' : 'husk'])) body.add(new THREE.Mesh(g, skin));
+  // the leaves it came out of: they clasp its shoulders, and their tips have let go
+  if (!bound) {
+    const k = amber ? 0.72 : 1,
+      y = prof.at(-1).y;
+    const path = [[0.05, 0.02], [0.24, -0.1], [0.4, -0.34], [0.47, -0.52], [0.62, -0.58]].map(([a, b]) => [a * k, b * k]); // prettier-ignore
+    rosette(body, skin, amber ? 4 : 3, path, 0.2 * k, {
+      y,
+      turn: amber ? 1.185 : 1.047, // (over the creases: no leaf lies on a window)
+      tint: amber ? [0.5, 0.55, 0.35] : [0.42, 0.72, 0.66],
+    });
+  }
+  if (amber) amberParts(body, skin, dark, glow);
   else if (bound) boundParts(body, dark, glow);
-  else huskParts(body, dark, glow, (v.heads = []), shared, q.empty);
+  else huskParts(body, dark, glow, (v.heads = []), shared, q.empty, q.look !== 'kept');
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
   const cords = [
@@ -352,7 +399,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   v.lightAt = mid;
   v.tear = () => {
     const n = amber ? 4 : bound ? 7 : 5;
-    for (let i = 0; i < n; i++) v.petals.push(petal(prof, i, n, torn, crown));
+    for (let i = 0; i < n; i++) v.petals.push(petal(prof, i, n, torn, crown, v.look));
     v.strings = strings(v.look);
     v.strings.position.y = crown - 0.05;
     v.pool = puddle(S, (q.under ?? q.floor) - q.top + 0.03);
@@ -400,6 +447,8 @@ function sacs(v, S, q, { skin, torn, dark, glow }) {
     ];
   bed.scale.set(1.1, 0.2, 1);
   v.still.add(bed);
+  // they sit in a rosette of broad leaves, like something in a kitchen garden that nobody planted
+  rosette(v.still, dark, 7, [[0.3, 0.08], [0.6, 0.3], [0.95, 0.3], [1.2, 0.05]], 0.27, { vary: 0.2, cup: 0.4 }); // prettier-ignore
   // roots that crawl out over the floor and up between the sacs
   for (let i = 0; i < 9; i++) {
     const a = i * 0.698 + 0.3 * Math.sin(i * 5),
@@ -423,9 +472,12 @@ function sacs(v, S, q, { skin, torn, dark, glow }) {
   for (let k = 0; k < Math.min(q.n, at.length); k++) {
     const full = new THREE.Group();
     for (const [x, y, z, r] of at.filter((_, i) => i % q.n === k)) {
-      const sac = new THREE.Mesh(grown(new THREE.SphereGeometry(r, 12, 9)), skin),
-        core = new THREE.Mesh(new THREE.SphereGeometry(r * 0.62, 7, 5), glow);
-      sac.scale.y = 1.2;
+      const sac = new THREE.Group(),
+        core = new THREE.Mesh(lit(new THREE.SphereGeometry(r * 0.62, 12, 9), r * 0.62), glow);
+      for (const g of bud(SAC, { n: 5, turn: x * 9, pinch: 0.13, twist: 0.5, nu: 5, nv: 10, paint: [0.45, 1.1] })) sac.add(new THREE.Mesh(g, skin));
+      // the little crown a fruit keeps of its flower
+      rosette(sac, skin, 5, [[0.04, 0], [0.16, 0.12], [0.3, 0.2], [0.42, 0.16]], 0.11, { y: 0.94, tint: [0.8, 0.62, 0.36], nv: 5, nu: 2 }); // prettier-ignore
+      sac.scale.set(r, r * 1.2, r);
       sac.position.set(x, y, z);
       core.position.set(x * 1.25, y + r * 0.62, z * 1.25 + r * 0.3);
       full.add(sac, core);
@@ -465,7 +517,7 @@ function grave(v, S, { skin, torn, dark, glow }) {
   const stone = lam({ color: 0x8d8894 }),
     wood = lam({ color: 0x7a5636 }),
     iron = lam({ color: 0x4a4854 }),
-    rope = lam({ color: 0xa8875a }),
+    rope = (v.mats.rope = lam({ color: 0xa8875a })),
     put = (to, geo, m, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1]) => {
       const o = new THREE.Mesh(geo, m);
       o.position.set(...p);
@@ -510,19 +562,16 @@ function grave(v, S, { skin, torn, dark, glow }) {
   put(v.body, new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5), rope, [0.12, 0.5, 0.42], [0.08, 0, 0.1]); // its end, with the ringer's knot in it
   put(v.body, new THREE.SphereGeometry(0.075, 7, 6), rope, [0.14, 0.24, 0.44]);
   // the light: a slit over the face, and one down the breast where the sheet has parted
-  put(v.body, new THREE.SphereGeometry(0.13, 8, 7), glow, [0, 2.06, 0.185], [0, 0, 0], [0.95, 1.05, 0.6]);
-  put(v.body, new THREE.SphereGeometry(0.1, 7, 6), glow, [-0.05, 0.95, 0.3], [0.15, 0, 0.12], [0.5, 3.3, 0.7]);
-  put(v.body, new THREE.SphereGeometry(0.1, 7, 6), glow, [0.02, 1.62, -0.35], [-0.2, 0, -0.1], [0.55, 3.0, 0.5]);
+  put(v.body, lit(new THREE.SphereGeometry(0.13, 8, 7)), glow, [0, 2.06, 0.185], [0, 0, 0], [0.95, 1.05, 0.6]);
+  put(v.body, lit(new THREE.SphereGeometry(0.1, 7, 6)), glow, [-0.05, 0.95, 0.3], [0.15, 0, 0.12], [0.5, 3.3, 0.7]);
+  put(v.body, lit(new THREE.SphereGeometry(0.1, 7, 6)), glow, [0.02, 1.62, -0.35], [-0.2, 0, -0.1], [0.55, 3.0, 0.5]);
   fuse(v.body);
   v.body.add((v.halo = haloOf(0.86, 1.36, 1.2)));
   v.lightAt = 1.3;
   // open: the sheet falls away from him to all sides, and the hole glows
   v.tear = () => {
     for (let i = 0; i < 5; i++) {
-      const g = petal(SHROUD, i, 5, torn, 0);
-      g.children[0].geometry.translate(0, SHROUD[SHROUD.length - 1].y, 0);
-      g.userData.foot = true; // it hangs on by its feet
-      v.petals.push(g);
+      v.petals.push(petal(SHROUD, i, 5, torn, 0, 'grave', true)); // it hangs on by its feet
     }
     v.pool = puddle(S, 0.05);
     v.hang.add(...v.petals);
@@ -531,30 +580,131 @@ function grave(v, S, { skin, torn, dark, glow }) {
   return v;
 }
 
-/** ribs round it, slits of light between them, and a mouth like his bell */
-function amberParts(body, dark, glow, tex) {
+/** a float of the drowned weed (a Drone-Gill's): the only one that hangs from nothing. It strains up on a cord from its holdfast, fringed below, four gills alight */
+function float(v, S, q, { skin, torn, dark, glow }) {
+  const y = q.y - q.floor; // (over deep water: a long cord)
+  // the holdfast, and the cord it pulls tight
+  rosette(v.still, dark, 6, [[0.05, 0.16], [0.24, 0.12], [0.45, 0.02], [0.66, 0.03]], 0.09, { vary: 0.25 }); // prettier-ignore
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.09;
+    const at = (t) => [0.05 * Math.cos(a + t * 9) * (1 - t * 0.4), 0.05 + t * (y - 0.55), 0.05 * Math.sin(a + t * 9) * (1 - t * 0.4)];
+    (v.cord ??= new THREE.Group()).add(new THREE.Mesh(vine([0, 0.2, 0.4, 0.6, 0.8, 1].map(at), [0.035, 0.022], { nv: 18, nu: 5 }), dark));
+  }
+  v.hang.add(fuse(v.cord));
+  const up = new THREE.Group();
+  for (const g of bud(FLOAT, { n: 4, pinch: 0.16, eye: { y: 0.0, q: 0.34, h: 0.3, deep: 0.05, lip: 0.035 }, paint: [0.55, 1.15] }))
+    up.add(new THREE.Mesh(g, skin));
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.571;
+    // three slits in each side of it, like a gill
+    for (const s of [-1, 0, 1]) {
+      const slit = new THREE.Mesh(lit(new THREE.SphereGeometry(0.1, 9, 8), 0.1), glow);
+      slit.scale.set(0.42, 2.2 - 0.6 * Math.abs(s), 0.5);
+      slit.position.set(Math.sin(a + s * 0.17) * 0.47, 0.01, Math.cos(a + s * 0.17) * 0.47);
+      slit.rotation.set(0, a + s * 0.17, 0.16 * s);
+      up.add(slit);
+    }
+    // and a fin between two
+    const fin = new THREE.Mesh(leafGeo([[0.3, 0.36], [0.55, 0.3], [0.7, 0.06], [0.66, -0.24]], 0.13, { tint: [0.95, 0.75, 1.05], cup: 0.5 }), skin); // prettier-ignore
+    fin.rotation.y = a + 0.785;
+    up.add(fin);
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.628 + 0.2,
+      len = 0.42 + 0.34 * Math.abs(Math.sin(i * 2.1)),
+      at = (r, h) => [Math.sin(a) * r, h, Math.cos(a) * r];
+    up.add(new THREE.Mesh(vine([at(0.26, -0.36), at(0.34, -0.5), at(0.27, -0.42 - len * 0.6), at(0.36, -0.42 - len)], [0.03, 0.008], { nv: 8, nu: 4 }), dark));
+  }
+  up.position.y = y;
+  v.body.add(up);
+  fuse(v.body).add((v.halo = haloOf(0.72, 0.72, y)));
+  fuse(v.still);
+  v.lightAt = y;
+  v.tear = () => {
+    for (let i = 0; i < 6; i++) v.petals.push(petal(FLOAT, i, 6, torn, y + 0.5, 'husk'));
+    for (const p of v.petals) p.userData.top = y + 0.5;
+    v.strings = strings(v.look, 7);
+    v.strings.position.y = y + 0.4;
+    v.pool = puddle(S, 0.04);
+    v.hang.add(...v.petals, v.strings);
+    v.group.add(v.pool);
+  };
+  return v;
+}
+
+/** a flower stalk with swords for leaves (a Marksman's): taller than any man, as thin as he is, and split from top to bottom by one slit of light on each side */
+function spear(v, S, { skin, torn, dark, glow }) {
+  rosette(v.still, dark, 8, [[0.1, 0], [0.34, 0.5], [0.62, 0.86], [0.98, 0.72]], 0.1, { vary: 0.3, cup: 0.7, blunt: 0.3 }); // prettier-ignore
+  rosette(v.still, dark, 5, [[0.1, 0], [0.2, 0.7], [0.36, 1.25], [0.62, 1.5]], 0.085, { turn: 0.4, vary: 0.2, cup: 0.7, blunt: 0.3 }); // prettier-ignore
+  for (const g of bud(SPEAR, { n: 3, pinch: 0.2, twist: 0.9, eye: { y: 1.75, q: 0.2, h: 0.82, deep: 0.05, lip: 0.03 }, nv: 28, paint: [0.4, 1.2] }))
+    v.body.add(new THREE.Mesh(g, skin));
+  for (let i = 0; i < 3; i++)
+    for (let k = -4; k <= 4; k++) {
+      // (the slit goes round with the twist of it)
+      const y = 1.75 + k * 0.17,
+        a = i * 2.094 + (0.9 * (y - SPEAR[0].y)) / (SPEAR.at(-1).y - SPEAR[0].y),
+        r = wide(SPEAR, y) - 0.02,
+        bead = new THREE.Mesh(lit(new THREE.SphereGeometry(0.1, 8, 6), 0.1), glow);
+      bead.scale.set(0.5 * (1 - (Math.abs(k) / 5) ** 2), 1.15, 0.42);
+      bead.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+      bead.rotation.y = a;
+      v.body.add(bead);
+    }
+  // bracts up the stem, like the scales of a bud that has not made up its mind
+  const bracts = (r) => [[r * 0.7, 0], [r + 0.08, 0.16], [r + 0.1, 0.36], [r + 0.22, 0.52]]; // prettier-ignore
+  rosette(v.body, skin, 4, bracts(0.2), 0.09, { y: 0.5, turn: 0.5, tint: [0.75, 0.6, 0.62] });
+  rosette(v.body, skin, 3, bracts(0.2), 0.09, { y: 2.5, turn: 2.5, tint: [0.75, 0.6, 0.62] });
+  fuse(v.body).add((v.halo = haloOf(0.52, 1.75, 1.6)));
+  fuse(v.still);
+  v.lightAt = 1.75;
+  v.tear = () => {
+    for (let i = 0; i < 4; i++) v.petals.push(petal(SPEAR, i, 4, torn, 0, 'spear', true));
+    v.pool = puddle(S, 0.04);
+    v.hang.add(...v.petals);
+    v.group.add(v.pool);
+  };
+  return v;
+}
+
+/** ribs round it, slits of light between them, and a mouth like his bell: it flares, and its edge is a flower's */
+function amberParts(body, skin, dark, glow) {
   for (const [y, r] of [
     [0.6, 0.31],
-    [0.2, 0.32],
-    [-0.2, 0.38],
-    [-0.6, 0.34],
+    [-0.72, 0.31],
   ])
     body.add(new THREE.Mesh(new THREE.TorusGeometry(r, 0.035, 5, 12).rotateX(Math.PI / 2).translate(0, y, 0), dark));
   for (let i = 0; i < 4; i++) {
     const a = i * 1.571 + 0.4,
-      slit = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 6), glow);
+      slit = new THREE.Mesh(lit(new THREE.SphereGeometry(0.1, 10, 12), 0.1), glow);
     slit.scale.set(0.65, 4.6, 0.6);
     slit.position.set(Math.sin(a) * 0.3, -0.12, Math.cos(a) * 0.3);
     slit.rotation.y = a;
     body.add(slit);
   }
-  const horn = V2([
-    [0.09, -0.92],
-    [0.13, -1.12],
-    [0.3, -1.32],
-  ]);
-  body.add(new THREE.Mesh(new THREE.LatheGeometry(horn, 10), lam({ map: tex, color: 0xc08a3a, side: THREE.DoubleSide })));
+  const horn = sheet(
+    40,
+    7,
+    (u, k) => {
+      const a = u * Math.PI * 2,
+        r = 0.1 + 0.05 * k + 0.24 * k ** 3 * (1 + 0.16 * Math.cos(a * 8)),
+        s = 0.8 + 0.5 * k;
+      return [Math.sin(a) * r, -0.9 - 0.42 * k + 0.09 * k ** 4 * (1 + 0.6 * Math.cos(a * 8)), Math.cos(a) * r, [s, s * 0.9, s * 0.62]];
+    },
+    true,
+  );
+  for (let i = 0, t = horn.attributes.uv; i < t.count; i++) t.setX(i, t.getX(i) * 8);
+  body.add(new THREE.Mesh(horn, skin));
 }
+
+const SAC = V2([[0.01, -1], [0.55, -0.84], [0.93, -0.4], [1, 0.06], [0.85, 0.52], [0.5, 0.86], [0.05, 1]]), // prettier-ignore
+  FLOAT = V2([[0.06, -0.46], [0.3, -0.4], [0.5, -0.14], [0.52, 0.12], [0.38, 0.38], [0.14, 0.52], [0.01, 0.56]]), // prettier-ignore
+  SPEAR = V2([[0.13, 0], [0.12, 0.4], [0.2, 0.85], [0.3, 1.4], [0.31, 1.85], [0.22, 2.4], [0.11, 2.9], [0.01, 3.3]]); // prettier-ignore
+/** how each shut one is wound: the windows lie in the middle of its lobes, the sinews and straps in the creases */
+const BUDS = {
+  husk: { n: 3, pinch: 0.13, eye: { y: -0.05, q: 0.55, h: 0.58, deep: 0.07, lip: 0.045 } },
+  amber: { n: 4, turn: 0.4, pinch: 0.16, eye: { y: -0.12, q: 0.26, h: 0.5, deep: 0.03, lip: 0.035 }, nu: 10 },
+  heavy: { n: 4, pinch: 0.09, nv: 26, paint: [0.4, 1.15] },
+};
 
 /** the radius of a profile at a height */
 const wide = (prof, y) => {
@@ -610,7 +760,7 @@ function boundParts(body, dark, glow) {
       [-0.42, 0.33, 0.1],
       [0.36, 0.26, -0.08],
     ]) {
-      const slit = add(new THREE.SphereGeometry(0.16, 8, 7), glow, x * (wide(BELL, y) - 0.03), y, off);
+      const slit = add(lit(new THREE.SphereGeometry(0.16, 12, 10), 0.16), glow, x * (wide(BELL, y) - 0.03), y, off);
       slit.scale.set(0.5, (h / 0.16) * 0.9, 0.75);
       slit.rotation.x = 0.35 * Math.sign(off);
     }
@@ -620,7 +770,7 @@ function boundParts(body, dark, glow) {
 }
 
 /** three windows, and the sinews that hold it shut between them */
-function huskParts(body, dark, glow, heads, shared, empty) {
+function huskParts(body, dark, glow, heads, shared, empty, tail) {
   const shadow = empty ? null : bas({ color: 0x07110f });
   for (let i = 0; i < 3; i++) {
     body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads, shared));
@@ -634,7 +784,16 @@ function huskParts(body, dark, glow, heads, shared, empty) {
           [0.12, -1.1],
         ].map(([r, y], k) => new THREE.Vector3(Math.sin(a + 0.12 * k) * r, y, Math.cos(a + 0.12 * k) * r)),
       );
-    body.add(new THREE.Mesh(new THREE.TubeGeometry(path, 8, 0.045, 5), dark));
+    body.add(new THREE.Mesh(vine(path, [0.055, 0.03], { nv: 14, nu: 6 }), dark));
+    if (!tail) continue;
+    // the ends of them curl away under it
+    const at = (r, y, t = 0) => [Math.sin(a + 0.48 + t) * r, y, Math.cos(a + 0.48 + t) * r];
+    body.add(
+      new THREE.Mesh(
+        vine([at(0.1, -1.06), at(0.17, -1.2, 0.3), at(0.13, -1.34, 0.9), at(0.05, -1.3, 1.6), at(0.09, -1.22, 2.4)], [0.03, 0.008], { nv: 12, nu: 4 }),
+        dark,
+      ),
+    );
   }
 }
 

@@ -251,7 +251,8 @@ test('in the auction hall there is a place behind each rope from which he cuts i
   for (const [c, [x, z]] of Q.ties.entries()) {
     let good = 0;
     const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
-      him = w.enemies.find((e) => e.kind === 'marksman' && e.x > x);
+      spear = map.props.find((p) => p.kind === 'pod' && p.hatch === 'marksman'),
+      him = { x: spear.x, y: map.floor(Math.floor(spear.x / 2), Math.floor(spear.z / 2)), z: spear.z }; // (he stands where his pod opened)
     w.enemies.length = 0;
     for (let a = 0; a < 48; a++)
       for (const r of [0.7, 1, 1.4, 2]) {

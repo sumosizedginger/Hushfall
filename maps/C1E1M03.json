@@ -1084,6 +1084,13 @@
   {
    "type": "prop",
    "kind": "pod",
+   "at": [54, 12],
+   "torn": true,
+   "was": "marksman"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
    "at": [55, 8],
    "hatch": "gaunt",
    "n": 2
@@ -1547,10 +1554,10 @@
    "waits": "iron"
   },
   {
-   "type": "enemy",
-   "kind": "marksman",
+   "type": "prop",
+   "kind": "pod",
    "at": [66, 17],
-   "facing": "west"
+   "hatch": "marksman"
   },
   {
    "type": "enemy",

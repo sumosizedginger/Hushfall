@@ -133,6 +133,12 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - A secret is a stamp: which one, of how many.
 - The corner map is a chart: walked ground is old paper, walls are ink, and what nobody has drawn is the dark board under it. Creatures red, pods purple, an opened secret ochre.
 
+### The pods, and what stands beside the way (2026-12-27; held by `tests/pod-open.test.js` and `tests/beside.test.js`)
+- One silhouette for one monster (`design/PODS.md`): told apart by shape from across a yard, before colour.
+- An opening has three beats: it warns (sags, winds up, swells, peels), it breaks in a way no other pod does, and what it was lies there afterwards. Nothing of it stays between a knee and the top of a man's head, where the player shoots.
+- A bare wall off the route gets something somebody did there, or something that grew there. No two levels lean on the same thing: arches in the Customs House, nets in the market, ropes in the cellars, roots on the hill. It never covers a window, a sign, a picture or a secret.
+- Ferns under drain holes were tried and thrown out: at this resolution they are sunflowers.
+
 ### Hands, arms and found weapons (2026-12-27; held by `tests/hands.test.js` and `tests/arms.test.js`)
 - A hand is ONE skin, sculpted from its bones (`src/render/handshop.js`): never boxes, rings or a glove. A new grip is a new pose there. Fingers go round the thing held, the thumb comes from the other side.
 - The sleeve is stiff yellow oilskin: a few hard folds, deep in the elbow, bunched at a cuff with a brown strap and a brass buckle. Pale on the ridges, dark in the creases.

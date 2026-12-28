@@ -184,6 +184,7 @@ man('tollbearer', 31, 33, { job: 'scrub' });
 // THE MARKSMAN on the roof of the ice house: until he sees you he shoots at the fish
 // (back from the edge: from the deck you have the brim of his hat, and to be rid of him you come up)
 man('marksman', 53, 10, { facing: 'west', job: 'sport' });
+prop('pod', 54, 12, { torn: true, was: 'marksman' }); // (what he came out of, long dry)
 pod('gaunt', 55, 8, 2);
 prop('crate', 56, 11, { supply: true });
 pick('health_large', 46, 9); // at the end of the deck: the first real fight is over, and the next medkit is behind the ice yard
@@ -221,7 +222,7 @@ pod('tollbearer', 29, 39);
 pod('bellhand', 45, 34);
 // SOLD: buyers on the steps on both sides, and the lots in the middle, which are the iron key's
 for (const [k, x, z, own] of [['tollbearer', 55, 16], ['tollbearer', 61, 16], ['gaunt', 57, 18], ['tollbearer', 55, 32], ['tollbearer', 61, 32], ['gaunt', 57, 30], ['tollbearer', 59, 23, 1], ['tollbearer', 59, 25, 1], ['bellhand', 60, 15, 1], ['bellhand', 65, 31, 1], ['gaunt', 60, 22, 1], ['gaunt', 60, 26, 1]]) pod(k, x, z, k === 'gaunt' ? 2 : 1, own ? { waits: 'iron' } : {}); // prettier-ignore
-man('marksman', 66, 17, { facing: 'west' });
+pod('marksman', 66, 17); // it peels from the top: his barrel is over the box before he is
 // (four who have been bidding since before you came: the room is at you as you come in)
 for (const [k, x, z] of [['bellhand', 59, 16], ['tollbearer', 57, 15], ['bellhand', 59, 32], ['tollbearer', 57, 33]]) man(k, x, z, { job: 'count' }); // prettier-ignore
 prop('crate', 66, 30, { supply: true });

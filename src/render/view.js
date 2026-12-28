@@ -38,7 +38,7 @@ import {
 } from './feel.js';
 import { THROWN } from './deathpose.js';
 import { slimeOf } from './podmodels.js';
-import { updatePods, burstPod } from './podview.js';
+import { updatePods, burstPod, outOfPod } from './podview.js';
 import { heavyEvent, heavyPose, heavyTrail } from './heavyview.js';
 import { Castaway } from './castaway.js';
 import { Lineway } from './freightview.js';
@@ -647,6 +647,12 @@ export class GameView {
     this.lastLook = null;
     this._haze = this._hazeKey = null;
     this.beforeStep(world);
+  }
+  /** a body nobody simulates yet: whoever shows in a pod that is peeling (podview.js) */
+  bodyFor(kind) {
+    const v = ENEMY_MODELS[kind](this.tex, this.map);
+    markEntity(v.root, { hostile: true });
+    return v;
   }
   dropEnemy(id, v) {
     this.enemyViews.delete(id);
@@ -1426,7 +1432,7 @@ export class GameView {
       seen.add(e.id);
       let v = this.enemyViews.get(e.id);
       if (!v) {
-        v = ENEMY_MODELS[e.kind](this.tex, this.map);
+        v = outOfPod(this, e) ?? ENEMY_MODELS[e.kind](this.tex, this.map); // (one that was already to be seen in its pod is that one)
         if (e.variant && VARIANTS[e.variant]) this.tintRig(v.root, e.variant);
         if (e.kept) dressKept(v, e.kind, e.kept.gun);
         markEntity(v.root, { hostile: !ENEMIES[e.kind].peaceful });

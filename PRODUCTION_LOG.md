@@ -1,6 +1,15 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-27, night: **EVERY POD IS MADE NEW AND OPENS ITS OWN WAY, AND LEVELS 1 TO 5 ARE DRESSED BESIDE THE WAY (PT-133).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: they play levels 1 to 4 on Easy and look at the pods.
+  - THE OWNER: "improve the looks of the flower pods the enemies come out of, kinda everything around the game now not just the path you take"; then "Do all 5 levels while you're at it".
+  - THE PLAN: `design/PODS.md`, a pod for each of 29 monsters and the levels they go on (its table is written by `tools/dev/pod-map.mjs`). The last boss is the bell in the tower, number 29.
+  - THE PODS: `bloom.js` (what they are grown from), `podopen.js` (how each opens: it warns, it breaks, something is left lying there), `taker.js` (the flower that takes you). An opened pod is baked into one mesh after 4.5 s.
+  - NEW ON LEVELS: the Marksman's spear in the auction hall of level 3, which peels from the top so that his barrel is seen first; the Drone-Gill's float on level 4, five of them on the water, where all the Gills were awake before. A float lies on the water however deep it is, and its cord shows when the plug is pulled.
+  - BESIDE THE WAY: `beside.js`: a steamer hung up on roots in the harbour of level 1, their garden of lilies in the bay under level 5, a fish weir off level 3; on bare walls bricked-up arches, drying nets, coils of rope, rain pipes and roots. Drawn only. `tools/dev/blank-walls.mjs` finds bare walls with rays, `tools/dev/off-path.mjs` photographs what lies off the route.
+  - LEARNED: my eye and a loose ray test both called walls bare that had a window, a painted name or a picture on them. The ray test is strict to 4 mm now, and `tests/beside.test.js` holds every piece to it.
+  - DIFFICULTY (a robot that waits, Easy / Normal / Hard): level 3 51 / 72 / 93; level 4 29 / 56 / 82, which is 1 / 1.9 / 2.8 against the rule 1 / 1.5 / 2: Easy is low there. Not tuned before they have played it.
+  - WEAKEST: the pieces on the walls do not break when shot. The baked light of levels 1 and 2 is still out of date (needs their yes). The full suite has not run since `e01e802`.
 - 2026-12-27, evening: **THEIR F9 NOTES FROM LEVELS 1 AND 2, AND THE UPGRADE SYSTEM WRITTEN DOWN (PT-132).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: they play level 2 again on Easy.
   - THE OWNER: "in truth giving it ammo and reload changed the game quite a bit"; "holy shit Claude, we almost have a game, we just need to expand upon what you've already built".
   - THE BELL PUSHES HARDER: a toll opens up to three pods in the room on Easy, two on Normal, one on Hard (`podbell.js` `LAW.push`, `LAW.room`), less whoever is on you already; one if there are none near; none with a crowd on you. With more, the robots died on levels 1 to 3: a creature hits harder there. "In the room" is 18 m on foot, and whoever shoots at the player from up to 22 m counts as being on them. On level 1 the three pods by the ferry wait for the brass key (map version 25): the bell had spent them before anybody got there.

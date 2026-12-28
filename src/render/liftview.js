@@ -6,11 +6,11 @@ import { TICK } from '../engine/defs.js';
 import { lineAt } from '../engine/freight.js';
 import { LIFT } from '../engine/lift.js';
 import { mergeStatic } from './merge.js';
-import { makeHatchPod, SKIN } from './podmodels.js';
+import { SKIN } from './podmodels.js';
+import { Taker } from './taker.js';
 
 export const SHELL = Object.freeze({ shut: 1.1, high: 1.75, own: 2.35, up: 1.8, over: 0.9, wide: 2.3, ride: 2.3, wake: 1.4, heart: -0.5, rib: 0.3 });
-const UP = 1.95, // from a pod's hook to its middle
-  lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
+const lam = (c, more) => new THREE.MeshLambertMaterial({ color: c, ...more }),
   basic = (c, more) => new THREE.MeshBasicMaterial({ color: c, fog: false, ...more }),
   ease = (u) => u * u * (3 - 2 * u),
   clamp = (v) => Math.min(1, Math.max(0, v));
@@ -45,23 +45,8 @@ export class LiftView {
     for (const [s, ...foot] of L.ribs ?? []) still.add(rib(foot, lineAt(L.path, s), dark));
     mergeStatic(still);
     this.group.add(still);
-    this.own = makeHatchPod({ look: 'husk', top: UP, y: 0, floor: -9, open: false, n: 1, empty: true }, tex.pod_organic_a, {});
-    this.own.tear();
-    this.own.strings.visible = this.own.pool.visible = false;
-    this.cords = this.own.hang.children.filter((c) => c !== this.own.body && !this.own.petals.includes(c));
-    this.shell = new THREE.Group();
-    this.shell.add(this.own.group);
-    // the heart in its clean cup, drawn over the folds of the petals
-    const over = { depthFunc: THREE.AlwaysDepth, transparent: true, fog: false };
-    this.cup = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), basic(0x2a1440, { ...over, side: THREE.BackSide }));
-    this.core = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), basic(0xeafff2, over));
-    this.halo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.42, 24, 16),
-      basic(SKIN.husk.glow, { ...over, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }),
-    );
-    [this.cup, this.halo, this.core].forEach((m, i) => (m.renderOrder = 5 + i));
-    this.heart = new THREE.Group();
-    this.heart.add(this.halo, this.core);
+    const F = (this.flower = new Taker(tex));
+    Object.assign(this, { own: F.own, shell: F.shell, heart: F.heart, cup: F.cup, drips: F.drips, cords: F.cords });
     // the light it throws on the ground: stand here
     this.spot = new THREE.Mesh(
       new THREE.CircleGeometry(LIFT.r * 1.25, 28).rotateX(-Math.PI / 2),
@@ -73,10 +58,9 @@ export class LiftView {
     );
     this.spot.position.set(L.at[0], this.floor + 0.05, L.at[1]);
     this.ray.position.set(L.at[0], this.floor + LIFT.hook / 2, L.at[1]);
-    this.drips = [0, 1, 2, 3].map(() => new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 5), basic(0x9dffd0)));
-    this.group.add(this.shell, this.cup, this.heart, this.spot, this.ray, ...this.drips);
+    this.group.add(...F.parts, this.spot, this.ray);
     this.group.traverse((o) => o.isMesh && (o.userData.dressing = true));
-    for (const o of [this.cup, this.heart, this.shell]) o.traverse((m) => (m.frustumCulled = false));
+    for (const o of F.parts) o.traverse((m) => (m.frustumCulled = false));
     scene.add(this.group);
   }
   /** its own events; true = nobody else needs this one */
@@ -109,31 +93,20 @@ export class LiftView {
     this.shell.scale.setScalar(size);
     this.shell.rotation.set(sway, 0.5, sway * 0.7);
     this.own.body.visible = wake === 0;
-    for (const c of this.cords) c.visible = wake === 0 && !cut && c !== this.own.strings;
+    for (const c of this.cords) c.visible = wake === 0 && !cut;
     // shut round you as it takes you, then open: the town has to be seen between them
     const grip = ride && !cut ? 1 - clamp(Math.abs(t - 0.45) / 0.9) : 0,
       wide = cut ? 2.6 : ride ? SHELL.ride : SHELL.wide * wake;
-    this.own.petals.forEach((q, i) => {
-      q.visible = wake > 0;
-      q.rotation.x = -q.userData.wide * (wide * (1 - 0.8 * grip) - 0.35 * near) * (1 + 0.05 * Math.sin(now * 1.4 + i * 2));
-    });
+    if (wake > 0) this.flower.spread(wide * (1 - 0.8 * grip), now, near);
+    else this.flower.hide();
     const lit = wake > 0 && !cut,
       ripe = !ride || t > LIFT.heart ? 1 : 0.55, // (a shot counts from here on)
       beat = Math.max(0, Math.sin(now * (ride ? 4.4 : 3))) ** 3;
-    this.cup.visible = this.heart.visible = lit;
-    this.heart.position.set(at.x, at.y + SHELL.heart, at.z);
-    this.cup.position.set(at.x, at.y + SHELL.heart + 0.08, at.z);
-    this.heart.scale.setScalar(Math.max(0.01, wake) * ripe * (0.85 + 0.35 * beat + 0.4 * near));
+    this.cup.visible = this.heart.visible = this.flower.stamens.visible = lit;
+    this.flower.beat(at, now, beat, wake * ripe * (0.85 + 0.35 * beat + 0.4 * near), cut ? 0 : wake);
     this.spot.visible = this.ray.visible = lit && !ride;
     this.spot.material.opacity = wake * (0.32 + 0.12 * beat + 0.3 * near);
     this.ray.material.opacity = wake * (0.07 + 0.03 * beat + 0.1 * near);
-    this.drips.forEach((q, i) => {
-      const n = now / 1.7 + i / 4,
-        k = n % 1,
-        a = Math.floor(n) * 2.4 + i * 1.6; // each falls somewhere else round you
-      q.visible = lit;
-      q.position.set(at.x + 0.75 * Math.sin(a), at.y - 0.5 - 3 * k * k, at.z + 0.75 * Math.cos(a));
-      q.scale.set(1, 1.5 + 9 * k, 1);
-    });
+    this.flower.drip(at, now / 1.7, 3, lit);
   }
 }

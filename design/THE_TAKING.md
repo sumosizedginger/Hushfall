@@ -27,6 +27,8 @@ Never: a grab from behind, a grab with no way out, a last stand, waves. One per 
 | Campaign 2's end | The Root Bell takes you whole, and you get out the same way as on the first night | the first lesson is the last answer |
 
 ## Whose pod is whose (the owner, 2026-12-25: "should we be putting Sextons and all other mobs inside of their own pod types as we go?")
+(The whole cast, all 29 with the levels they go on, is `design/PODS.md`; where the two differ, that one holds.)
+
 Yes, for whoever changes how you fight: you should know from across a yard what is about to come out. The crowd shares.
 | Creature | Pod | Since |
 |---|---|---|
