@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, night: the rebuilt sounds, heard on a page, not in the game · OPEN (second round waits for their picks)
+
+Their words: "Level 4 feels off timing wise, and I'm not sure I like the updated song. Your new flare sound is terrible imo. Shotgun breaking open, terrible. I like none of your monster sounds, except the bell rolling to a stop. The bell and the pods also all terrible. Ice crack ice block burst false wall falls all need work. A shutter goes up and the radio need work. slide and out of breath need work, especially out of breath. its chain gives it comes down need work. A rope takes the strain and the gull sounds need work. EVERYTHING ELSE I WILL NEED TO HEAR IN GAME, for now work on the sounds named."
+- Level 4: TRUE and measured. Horn, monks and strings reached half their loudness 80 to 280 ms after the beat, each note differently, over drums that were on it. Fixed for that tune (`perform(..., tight)` in `src/audio/foundry/band.js`), held by `tests/foundry.test.js`.
+- 52 sounds made again, two takes each (`src/audio/foundry/second.js`; page `review/sound-preview-2/index.html`, on disk only). Nothing is wired into the game.
+- **Another AI cannot judge a sound for us.** Gemini had preferred most of the monster, bell and pod sounds they threw out, and it described "a wet slosh in shallow water" in a file that held only silence. Use it at most to name a sound blind, after checking that the file is not silent; whether it is good is for the owner's ear.
+
 ## 2026-12-28, evening: levels 1 and 2 on Easy a fourth time, two F9 notes, both about the bell
 
 Level 1: 209 s, 31 killed, 33 damage, lowest health 74. Level 2: 382 s, 94 killed, 73 damage, lowest health 79.
