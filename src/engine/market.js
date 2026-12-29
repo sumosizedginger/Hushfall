@@ -63,7 +63,8 @@ export function blastGear(w, x, y, z, def) {
 }
 
 const forces = new WeakMap(); // one for a world, not one for a tick
-const world = (w) => forces.get(w) ?? forces.set(w, forceOf(w)).get(w);
+/** what the sea, a falling load and a net can do to whoever is under them */
+export const world = (w) => forces.get(w) ?? forces.set(w, forceOf(w)).get(w);
 const forceOf = (w) => ({
   /** something heavy lands: on creatures, pods, props and you */
   crush(at, reach, dmg, you, what, _size, heavy = false) {

@@ -10,6 +10,7 @@ import { picture, pictureCells } from './pictures.js';
 import { ticketStrip } from './tickets.js';
 import { pierCells, trimSteps } from './trim.js';
 import { CUSTOMS, customsPieces } from './works_customs.js';
+import { FERRY, ferryPieces } from './works_ferry.js';
 import { MARKET, marketPieces } from './works_market.js';
 import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
 import { HILL, hillPieces } from './works_hill.js';
@@ -17,12 +18,13 @@ import { roofsOf, streetPlan } from './street.js';
 import { CELLAR, cellarPieces } from './works_cellar.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.42, -0.66] };
+const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.42, -0.66], east: [-0.88, -0.44, 0.16] };
 export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M03: MARKET, // (works_market.js)
   C1E1M04: CHANDLERY, // (works_chandlery.js)
   C1E1M05: HILL, // (works_hill.js)
+  C1E1M06: FERRY, // (works_ferry.js)
   C1E1S01: CELLAR, // (works_cellar.js)
   C1E1M01: {
     // [the wall's cell, the way into the room, which light]
@@ -889,6 +891,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
   if (W === CHANDLERY) chandleryPieces(W, map, still, T);
   if (W === HILL) hillPieces(W, map, still, T, fronts);
   if (W === CELLAR) cellarPieces(W, map, still, T);
+  if (W === FERRY) ferryPieces(W, map, still, T);
   yield;
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {

@@ -7,7 +7,16 @@ import { makeHatchPod } from '../src/render/podmodels.js';
 import { updatePods } from '../src/render/podview.js';
 import { podFrom } from '../src/engine/pods.js';
 
-const WHO = { husk: 'tollbearer', sacs: 'gaunt', amber: 'bellhand', heavy: 'bulwark', grave: 'sexton', spear: 'marksman', float: 'gill' },
+const WHO = {
+    husk: 'tollbearer',
+    sacs: 'gaunt',
+    amber: 'bellhand',
+    heavy: 'bulwark',
+    grave: 'sexton',
+    spear: 'marksman',
+    float: 'gill',
+    ribcage: 'wardengraft',
+  },
   HANGS = new Set(['husk', 'amber', 'heavy']);
 function level(kind) {
   const map = { cell: 2, floor: () => 0, kind: () => 'outdoor', ceilingAt: () => 4.2 },

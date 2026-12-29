@@ -3,7 +3,7 @@
 // query short-circuits to 0, so Gate 1 maps and frozen test fixtures behave exactly as before.
 import { STEP, FX, LOWG, TIDE, MOVE } from './defs.js';
 import { sporeOnAt } from './breath.js';
-import { waterAt, waterNow } from './tide.js';
+import { deepens, waterAt, waterNow } from './tide.js';
 import { carDeckY } from './cars.js';
 import { deckY } from './ferry.js';
 import { hutAt } from './huts.js';
@@ -103,12 +103,12 @@ export function tideWet(w, cx, cz) {
   );
 }
 /** the water level as the feet know it, in steps of a quarter of a metre: a field of nav.js is good for as long as this stands still */
-export const deepStep = (w) => (w.map.tide?.plug ? Math.round(waterNow(w) * 4) : 0);
+export const deepStep = (w) => (deepens(w.map) ? Math.round(waterNow(w) * 4) : 0);
 /** water nobody can wade (only on a map with a plug, tide.js): a wall for whoever walks, until it has gone */
 export function deepAt(w, cx, cz) {
   const m = w.map,
-    r = m.tide?.plug && m.tide.rect;
-  if (!m.tide?.plug || (r && (cx < r[0] || cx > r[2] || cz < r[1] || cz > r[3]))) return false;
+    r = m.tide?.rect;
+  if (!deepens(m) || (r && (cx < r[0] || cx > r[2] || cz < r[1] || cz > r[3]))) return false;
   const k = m.kind(cx, cz);
   return (k === 'floor' || k === 'outdoor') && cellFloor(w, cx, cz) < deepStep(w) / 4 - TIDE.deep;
 }

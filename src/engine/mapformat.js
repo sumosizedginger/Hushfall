@@ -218,6 +218,7 @@ export class MapData {
     this.tide = src.tide ? { levels: src.tide.levels.map((q) => [q[0], q[1]]), loop: src.tide.loop ?? null, rect: src.tide.rect ?? null } : null;
     if (src.tide?.plug) this.tide.plug = src.tide.plug;
     if (src.tide?.keep) this.tide.keep = src.tide.keep;
+    if (src.tide?.turn) this.tide.turn = src.tide.turn; // it starts by a deed and takes whoever it finds (springtide.js)
     // regions of vacuum while their seal doors are open (airlock.js)
     this.vacuum = (src.vacuum || []).map((v) => ({ rect: v.rect, seals: v.seals, and: v.and ?? [] }));
     this.pulses = (src.pulses || []).map((p) => ({
@@ -632,7 +633,9 @@ function validateMapChecks(src) {
 /** `time:N` seconds; `lamps:N`: so many street lamps are lit, `burns:N`: that one is (hill.js); `lift:open|up|down`: what the pod that carries you has done (lift.js) */
 function countWhen(src, wn, tag, err) {
   const n = Number(wn.slice(wn.indexOf(':') + 1));
-  if (wn.startsWith('lift:')) {
+  if (wn === 'horn') {
+    if (!src.tide?.turn) err(`${tag}: 'horn' needs a tide that turns`);
+  } else if (wn.startsWith('lift:')) {
     if (!src.lift || !LIFT_WHEN[wn.slice(5)]) err(`${tag}: '${wn}' must be lift:open, lift:up or lift:down, on a map with a pod that carries you`);
   } else if (wn.startsWith('time:')) {
     if (!(n >= 0)) err(`${tag}: bad time in '${wn}'`);
@@ -1156,7 +1159,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
       else if (wn === 'lamp:on' || wn.startsWith('lampheld:')) lampRules(src, tag, err, wn === 'lamp:on' || Number(wn.slice(9)) > 0 ? null : `bad seconds in '${wn}'`);
       else if (wn.startsWith('lit:')) {
         if (!(src.entities || []).some((q) => q.type === 'prop' && q.kind === 'receiver' && q.id === wn.slice(4))) err(`${tag}: unknown receiver in '${wn}'`);
-      } else if (/^(lamps|burns|time|lift|fell):/.test(wn)) countWhen(src, wn, tag, err);
+      } else if (/^(horn$|(lamps|burns|time|lift|fell):)/.test(wn)) countWhen(src, wn, tag, err);
       else if (wn.startsWith('rang:')) {
         if (!src.bell || !['taken', 'shot'].includes(wn.slice(5))) err(`${tag}: '${wn}' must be rang:taken or rang:shot, on a map with a bell`);
       } else if (wn.startsWith('after:')) {
@@ -1173,7 +1176,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
     for (const a of actionsOf(t.do)) checkAction(tag, a);
   }
   const cycling = new Set((src.sectors || []).filter((s) => s.cycle).map((s) => s.id));
-  for (const id of sectorIds) if (!drivenSectors.has(id) && !cycling.has(id)) err(`sector '${id}' is never moved by any switch or trigger`);
+  for (const id of sectorIds) if (!drivenSectors.has(id) && !cycling.has(id) && src.tide?.turn?.stage !== id) err(`sector '${id}' is never moved by any switch or trigger`);
   for (const id of cycling) if (drivenSectors.has(id)) err(`sector '${id}' has a cycle (it moves on a clock): no switch or trigger may move it too`);
   if (src.quality != null && (typeof src.quality !== 'object' || Array.isArray(src.quality))) err('quality must be an object');
   for (const d of src.doors || []) if (d.remote && !d.open && !opened.has(d.at.join(','))) err(`remote door ${d.at} is never opened by any switch or trigger`);

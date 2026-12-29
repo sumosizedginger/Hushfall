@@ -116,6 +116,7 @@ export const CAPTIONS = {
   sluice_open: T('The sluice gate rises: the sea is coming', { where: true, danger: true }),
   sluice_empty: T('A dull clank: the basin is still filling', { where: true }),
   sluice_full: T('A float knocks: the basin is full again', { where: true }),
+  tide_horn: T((e) => `A ship's horn: the sea is back in ${Math.round(e.left)} seconds`, { danger: true }),
   swept: T((e) => (e.you ? 'The sea has you' : 'The sea takes it'), { where: true }),
   washed_up: T('The sea puts you down'),
   thaw: T('The ice breaks: something in it draws a breath', { where: true, danger: true }),

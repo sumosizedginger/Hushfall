@@ -1,6 +1,19 @@
 // The sounds of the fish market (Fishmarket Rows): nets, sides of fish, ice, the sea in the drain, the auction clock. Same bricks as synth.js, which hands them
 // in and takes the recipes back. Two rules, both from the owner's ears: weight before brightness, and no bell that would be tiresome the tenth time.
 export const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
+  /** the ferry's own horn, ten seconds before the water: reeds in brass, as low as they go, and the harbour giving it back. Its low note is the key of the level's tune */
+  ship_horn(c, out, t, o) {
+    const d = drive(c, out, 2.2),
+      reed = (f, gain, detune) => tone(c, d, t, { type: 'sawtooth', f0: f * 0.97, f1: f, a: 0.16, d: 2.5, gain, lp: 520, detune });
+    const reeds = [[58.27, 0.17], [87.3, 0.1], [116.5, 0.11], [174.6, 0.04]]; // prettier-ignore
+    for (const [f, g] of reeds) for (const cents of [-5, 6]) reed(f, g, cents); // prettier-ignore
+    noise(c, d, t, { dur: 2, a: 0.12, gain: 0.07, type: 'lowpass', f0: 700, f1: 260, q: 0.6, off: o.r() }); // (the steam in it)
+    for (const f0 of [58.27, 116.5]) {
+      tone(c, out, t + 0.62, { type: 'triangle', f0, a: 0.3, d: 2.4, gain: 0.06, lp: 300 });
+      tone(c, out, t + 1.3, { type: 'triangle', f0, a: 0.3, d: 2.4, gain: 0.028, lp: 300 });
+    }
+    return 4.6;
+  },
   /** tarred mesh paying out over your head: a breath that opens, the floats knocking as they come */
   net_fall(c, out, t, o) {
     noise(c, out, t, { dur: 0.55, a: 0.12, gain: 0.6, type: 'bandpass', f0: 420, f1: 1500, q: 0.8, off: o.r() });
@@ -225,7 +238,8 @@ export const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
   hoist(c, out, t, o) {
     tone(c, out, t, { type: 'sawtooth', f0: 52, f1: 74, a: 0.12, d: 1.15, gain: 0.16, lp: 260 });
     noise(c, out, t, { dur: 1.2, a: 0.15, gain: 0.12, type: 'lowpass', f0: 420, f1: 240, q: 1, off: o.r() });
-    for (let i = 0; i < 9; i++) noise(c, out, t + 0.1 + i * 0.12, { dur: 0.02, gain: 0.16 + 0.05 * o.r(), type: 'bandpass', f0: 1100 + 260 * o.r(), q: 2, off: o.r() });
+    for (let i = 0; i < 9; i++)
+      noise(c, out, t + 0.1 + i * 0.12, { dur: 0.02, gain: 0.16 + 0.05 * o.r(), type: 'bandpass', f0: 1100 + 260 * o.r(), q: 2, off: o.r() });
     thump(c, out, t + 1.22, 120, 52, 0.18, 0.6);
     return 1.5;
   },

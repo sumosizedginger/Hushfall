@@ -3,7 +3,7 @@
 // is under it is wet for the sim (terrain.js fxAt); this is how the player sees which. The painted water texture is the level mesh's own (a clone, so
 // the view can drift it without touching the sea under the pier). Builds and updates in node (tests/render-pt45.test.js).
 import * as THREE from 'three';
-import { tideLevel, tideState } from '../engine/tide.js';
+import { tideClock, tideLevel, tideState } from '../engine/tide.js';
 
 /** { group, sea, update(w, dt, time) }: the sea is hidden while the level is under the lowest floor of the map (the dock is dry) */
 export function makeTideView(map, tex) {
@@ -39,8 +39,8 @@ export function makeTideView(map, tex) {
   return tv;
 }
 export function updateTideView(tv, w, dt, time = 0) {
-  const L = tideLevel(w.map, w.time),
-    s = tideState(w.map, w.time);
+  const L = tideLevel(w.map, tideClock(w)),
+    s = tideState(w.map, tideClock(w));
   tv.sea.visible = Number.isFinite(L) && L > -1.5;
   if (!tv.sea.visible) return;
   tv.sea.position.y = L;

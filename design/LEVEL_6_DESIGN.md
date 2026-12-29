@@ -1,6 +1,6 @@
 # LEVEL 6, FERRY TERMINAL
 
-**A DRAWING, 2026-12-29. Nothing of it is built.** The owner: "Go one level at a time, so work on ferry terminal. I want music and the page of drawings to give me an idea of the plan." The page they were shown is `review/ferry/ferry-terminal.html` (on disk, not in git; its scripts and the two tunes as notes lie in `review/ferry/source/`). It waits for their yes to the plan, to the two new rules, and for their pick of the tune.
+**BUILT 2026-12-29, not played.** The owner on the drawing and both new rules: "everything else is approved"; its tune is The Undertow (theme `undertow`). On the first cars: "all of that looks meh, your cars look like boxes"; they were made again as `motorcars.js`. The tide is `src/engine/springtide.js`, the look `src/render/works_ferry.js`, the two secret doors and the luggage racks `ferryrooms.js`. What follows is the drawing it was built from. The owner: "Go one level at a time, so work on ferry terminal. I want music and the page of drawings to give me an idea of the plan." The page they were shown is `review/ferry/ferry-terminal.html` (on disk, not in git; its scripts and the two tunes as notes lie in `review/ferry/source/`). It waits for their yes to the plan, to the two new rules, and for their pick of the tune.
 
 ## The idea in one breath
 The last boat never left. The quay in front of it lies dry. **You take the new gun and the tide starts coming in; from then on it takes whoever stands down there, them or you.** At the end you need the same water: it lifts you up to the ship.

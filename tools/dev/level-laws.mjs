@@ -22,7 +22,7 @@ import { inStrip, rowsOf } from '../../src/engine/topple.js';
 import { laneOf, ROLL } from '../../src/engine/rollers.js';
 import { SIDE } from '../../src/engine/fishrail.js';
 import { LOT } from '../../src/engine/lotclock.js';
-import { ENEMIES, PROPS, SMASH, STEP, TICK } from '../../src/engine/defs.js';
+import { ENEMIES, PROPS, SMASH, STEP, TICK, TIDE } from '../../src/engine/defs.js';
 import { deepAt } from '../../src/engine/terrain.js';
 import { drainTime } from '../../src/engine/plug.js';
 import { windowsOf } from '../../src/render/quayworks.js';
@@ -121,6 +121,10 @@ export function reached(map) {
   const got = new Set(),
     keys = new Set(),
     shut = new Set(map.props.filter((p) => PROPS[p.kind]?.blocksCell).map((p) => cellOf(map, p).join())),
+    // (a floor that moves is reached at the one end of its travel and left at the other, as in engine/reach.js)
+    lift = (x, z) => map.sectors[map.sectorAt(x, z)],
+    low = (x, z) => lift(x, z)?.low ?? map.floor(x, z),
+    top = (x, z) => lift(x, z)?.high ?? map.floor(x, z),
     may = (x, z) => {
       const k = map.kind(x, z);
       if (['wall', 'void', 'water'].includes(k) || shut.has(x + ',' + z)) return false;
@@ -139,7 +143,7 @@ export function reached(map) {
         [x, z + 1],
         [x, z - 1],
       ]) {
-        if (got.has(i + ',' + j) || i < 0 || j < 0 || i >= map.w || j >= map.h || !may(i, j) || map.floor(i, j) - map.floor(x, z) > STEP + 1e-6) continue; // prettier-ignore
+        if (got.has(i + ',' + j) || i < 0 || j < 0 || i >= map.w || j >= map.h || !may(i, j) || low(i, j) - top(x, z) > STEP + 1e-6) continue; // prettier-ignore
         got.add(i + ',' + j);
         todo.push([i, j]);
       }
@@ -178,6 +182,10 @@ function machine(map) {
   if (map.tide?.plug)
     for (const at of [middle(map), { x: map.tide.plug.hook[0], z: map.tide.plug.hook[2] - 2 }])
       all.push({ what: 'water', ...at, off: (b) => (wetAt(map, b.x, b.z) ? 0 : 99) });
+  if (map.tide?.turn) {
+    const R = map.tide.rect;
+    all.push({ what: 'tide', x: ((R[0] + R[2]) / 2) * map.cell, z: ((R[1] + R[3]) / 2) * map.cell, off: (b) => (drowns(map, b.x, b.z) ? 0 : 99) });
+  }
   if (M.lot) all.push({ what: 'clock', x: M.lot.hall[0], z: M.lot.hall[2], off: (b) => Math.hypot(b.x - M.lot.hall[0], b.z - M.lot.hall[2]) - LOT.hit });
   return all;
 }
@@ -296,9 +304,18 @@ export const TRICKS = {
       ).length >= 3,
   }, // on roofs over the street: up there with them, or hook them down
   beacon: { works: 'end', there: (c, room) => !!c.map.hill && inRoom(c, room, (x, z) => Math.hypot(x - c.map.hill.beacon[0], z - c.map.hill.beacon[2]) < 4) }, // lit, it ends whatever still hangs: the fire first, or the fight
+  // the ferry terminal (springtide.js; a plate in front, defs.js `plate`)
+  tide: { works: 'ebb', there: (c, room) => !!c.map.tide?.turn && inRoom(c, room, (x, z) => drowns(c.map, x, z)) }, // it takes whoever is down there, them or you
+  plate: { works: 'flank', there: podded((p) => ENEMIES[p.hatch]?.plate || p.hatch === 'wardengraft') }, // nothing goes in at the front: get behind him, or have the round that does
   clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
 const mid = ([a, b]) => (a + b) / 2;
+/** ground that is out of a man's depth when the tide is up */
+const drowns = (map, x, z) => {
+  const [i, j] = [Math.floor(x / map.cell), Math.floor(z / map.cell)],
+    R = map.tide.rect;
+  return i >= R[0] && i <= R[2] && j >= R[1] && j <= R[3] && !SHUT.includes(map.kind(i, j)) && map.floor(i, j) < Math.max(...map.tide.levels.map((q) => q[1])) - TIDE.deep; // prettier-ignore
+};
 /** does a cell stand two metres or more over one beside it */
 const perched = (map, [x, z]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => [1, 2].some((n) => !SHUT.includes(map.kind(x + i * n, z + j * n)) && map.floor(x, z) - map.floor(x + i * n, z + j * n) >= 2)); // prettier-ignore
 /** metres from somebody to the nearest place he can be pushed off and be hurt by it (a map with `edges`) */
@@ -943,6 +960,8 @@ export function safeSpots(c, every = 3) {
     if (dry) Object.assign(w, { plug: { at: 0 }, tick: Math.ceil(drainTime(map) / TICK) + 1 }); // whoever stands here has let the water out
     Object.assign(p, { x: (cx + 0.5) * S, z: (cz + 0.5) * S, y: map.floor(cx, cz), hp: 1e6 });
     const mine = (map.secrets ?? []).filter((s) => s.panel && s.cells.some(([x, z]) => x === cx && z === cz)).map((s) => s.panel.join()); // (and the wall of the secret he stands in)
+    const lift = map.sectorAt(cx, cz); // (whoever stands on a floor that moves came onto it at its lower end; up on the ferry's raised ramp nobody ever stands)
+    if (lift >= 0) (Object.assign(w.sectors[lift], { h: map.sectors[lift].low, target: map.sectors[lift].low }), (p.y = map.sectors[lift].low));
     for (const d of w.doors) if (!d.secret || mine.includes(d.cx + ',' + d.cz)) Object.assign(d, { key: null, open: 1, target: 1, hold: -1e6 }); // whoever stands here has opened them
     const shown = crowd(c, w);
     if (!shown) continue;

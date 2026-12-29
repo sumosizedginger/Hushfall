@@ -13,6 +13,7 @@ import { PROPS, STEP } from './defs.js';
 import { cellSolid } from './world.js';
 import { DOOR } from './defs.js';
 import { cellFloor, deepAt, deepStep } from './terrain.js';
+import { deepens } from './tide.js';
 import { EDGE } from './tumble.js';
 import { isGone } from './smash.js';
 
@@ -47,7 +48,7 @@ function navVersion(w) {
   w.sectors.forEach((s, i) => {
     if (!w.map.sectors[i].cycle) v += '|' + q(s.h);
   });
-  if (w.map.tide?.plug) v += '~' + deepStep(w); // (as the water sinks, the steps under it are a way again)
+  if (deepens(w.map)) v += '~' + deepStep(w); // (as the water sinks, the steps under it are a way again)
   return v;
 }
 

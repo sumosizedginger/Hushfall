@@ -14,6 +14,7 @@ export const SKIN = {
   heavy: { skin: 0xc25a44, dark: 0x2b2724, emissive: 0x2e0a05, glow: 0xff6a3c, light: 0xff7440 },
   float: { skin: 0x7fd0c4, dark: 0x3d5a66, emissive: 0x06302c, glow: 0x9dfff0, light: 0x62ffe0, pale: 0.8 },
   spear: { skin: 0xb9a0c8, dark: 0x4b3a55, emissive: 0x1c1030, glow: 0xffe9b0, light: 0xffdf9a },
+  ribcage: { skin: 0xc4453a, dark: 0xd8cdb4, emissive: 0x300806, glow: 0xff7a5a, light: 0xff5a44 },
   kept: { skin: 0xd6e2f4, dark: 0x8792a6, emissive: 0x141c2a, glow: 0xffcf86, light: 0xffc070 },
 };
 export const HUSK = V2([
@@ -346,7 +347,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
       lightAt: 0.9,
       tear: null,
       mats: { torn, dark },
-      floor: q.stands || ['sacs', 'grave', 'float', 'spear'].includes(q.look) ? 0 : (q.under ?? q.floor) - q.top,
+      floor: q.stands || ['sacs', 'grave', 'float', 'spear', 'ribcage'].includes(q.look) ? 0 : (q.under ?? q.floor) - q.top,
     };
   group.add(hang);
   hang.add(body);
@@ -354,6 +355,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   if (q.look === 'grave') return grave(v, S, { skin, torn, dark, glow });
   if (q.look === 'float') return float(v, S, q, { skin, torn, dark, glow });
   if (q.look === 'spear') return spear(v, S, { skin, torn, dark, glow });
+  if (q.look === 'ribcage') return ribcage(v, S, { skin, dark, glow });
   const amber = q.look === 'amber',
     bound = q.look === 'heavy',
     prof = amber ? AMBER : bound ? BELL : HUSK,
@@ -659,6 +661,55 @@ function spear(v, S, { skin, torn, dark, glow }) {
   v.lightAt = 1.75;
   v.tear = () => {
     for (let i = 0; i < 4; i++) v.petals.push(petal(SPEAR, i, 4, torn, 0, 'spear', true));
+    v.pool = puddle(S, 0.04);
+    v.hang.add(...v.petals);
+    v.group.add(v.pool);
+  };
+  return v;
+}
+
+/** the spine and seven pairs of ribs, each pair on its own hinge: children[0] is the spine, then left and right from the top down */
+function ribs(mat) {
+  const cage = new THREE.Group();
+  cage.add(new THREE.Mesh(vine([[0, 0, -0.4], [0, 0.9, -0.7], [0, 2.1, -0.76], [0, 3, -0.5], [0, 3.35, -0.05]], [0.15, 0.07], { nv: 30, knot: 0.3 }), mat)); // prettier-ignore
+  for (let i = 0; i < 7; i++) {
+    const y = 2.95 - i * 0.33,
+      r = 0.62 + 0.3 * Math.sin((i / 6) * 2.6);
+    for (const s of [-1, 1]) {
+      const bent = [[0, 0, 0], [s * r, 0.12, 0.27], [s * r * 1.08, -0.12, 0.87], [s * 0.14, -0.4, 1.34]], // prettier-ignore
+        rib = new THREE.Mesh(vine(bent, [0.09, 0.03], { nv: 14, knot: 0.05 }), mat);
+      rib.position.set(0, y, -0.64);
+      rib.userData = { side: s, i };
+      cage.add(rib);
+    }
+  }
+  return cage;
+}
+/** a ribcage that never had a man round it, with the red thing it guards (a Warden-Graft's). It stands on its own spine; its ribs open like the fingers of a hand */
+function ribcage(v, S, { skin, dark, glow }) {
+  rosette(v.still, dark, 6, [[0.05, 0.14], [0.3, 0.2], [0.58, 0.1], [0.85, 0.02]], 0.08, { vary: 0.3 }); // prettier-ignore
+  v.still.children.forEach((m) => (m.position.z -= 0.4));
+  v.body.add(ribs(dark));
+  const heart = new THREE.Group();
+  const inner = V2([[0.02, -0.95], [0.4, -0.7], [0.58, -0.1], [0.45, 0.5], [0.12, 0.95]]); // prettier-ignore
+  for (const g of bud(inner, { n: 5, pinch: 0.2, twist: 0.8 })) heart.add(new THREE.Mesh(g, skin));
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.257 + 0.6,
+      slit = new THREE.Mesh(lit(new THREE.SphereGeometry(0.1, 10, 10), 0.1), glow);
+    slit.position.set(Math.sin(a) * 0.5, -0.1, Math.cos(a) * 0.5);
+    slit.rotation.y = a;
+    slit.scale.set(0.5, 2.75, 0.5);
+    heart.add(slit);
+  }
+  // (it hangs in there from the top of the spine)
+  heart.add(new THREE.Mesh(lit(vine([[0, 0.9, 0], [0.05, 1.2, -0.05], [0, 1.52, -0.05]], [0.09, 0.05], { nv: 8, nu: 5 })), skin)); // prettier-ignore
+  heart.position.y = 1.8;
+  v.body.add(heart);
+  fuse(v.body).add((v.halo = haloOf(1.05, 1.5, 1.8)));
+  fuse(v.still);
+  v.lightAt = 1.8;
+  v.tear = () => {
+    v.petals.push(ribs(dark));
     v.pool = puddle(S, 0.04);
     v.hang.add(...v.petals);
     v.group.add(v.pool);

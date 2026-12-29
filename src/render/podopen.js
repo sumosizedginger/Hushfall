@@ -60,7 +60,7 @@ const roll =
 
 /**
  * the shut pod while it shakes: `k` 0..1 = how near it is to opening, `kick` = the beat. What it does is what its opening will be:
- * the husk sags under its man, the horn winds itself up, the grave heaves, the float swells, the spear is already peeling
+ * the husk sags under its man, the horn winds itself up, the grave heaves, the float swells, the ribcage draws breath, the spear is already peeling
  */
 export function warn(v, k, kick, t) {
   const b = v.body;
@@ -84,6 +84,10 @@ export function warn(v, k, kick, t) {
     const s = 1 + 0.3 * k + 0.12 * k * kick;
     b.scale.set(s, 0.5 + 0.5 * s, s);
     b.position.y -= v.lightAt * (b.scale.y - 1) - 0.12 * k; // (it swells about its middle, and strains up)
+  } else if (v.look === 'ribcage') {
+    // it draws breath: deeper with every beat
+    const s = 1 + 0.07 * k + 0.13 * k * kick;
+    b.scale.set(s, 1, s);
   } else if (v.look === 'heavy') b.scale.multiplyScalar(1 + 0.05 * k + 0.05 * kick * k);
 }
 /** the sac that goes next swells first; `u` = seconds until it bursts */
@@ -162,13 +166,34 @@ export function fall(v, u, wet, shot) {
       v.cord.scale.y = Math.max(0.05, drop / top);
       v.cord.rotation.z = 0.5 * Math.sin(u * 14) * Math.exp(-u * 3);
     }
+  } else if (v.look === 'ribcage') {
+    // finger after finger from the top down, and when the last has let go the whole hand goes over on its back
+    const cage = P[0],
+      over = clamp((u - 0.62) / 0.5) ** 2,
+      hit = Math.max(0, u - 1.12),
+      a = -(Math.PI / 2) * (over - 0.07 * Math.abs(Math.sin(hit * 9)) * Math.exp(-hit * 5));
+    for (const m of cage.children)
+      if (m.userData.side) m.rotation.y = m.userData.side * (0.7 * spring(u - 0.045 * m.userData.i, 0.16, 0.3) - 0.02 * m.userData.i * wet);
+    // (it turns over the foot of the spine, a hand behind it)
+    cage.rotation.x = a;
+    cage.position.set(0, 0.92 * Math.sin(-a) + 0.02, -0.92 * (1 - Math.cos(a)));
   } else if (v.look === 'spear') ribbons(v, (shot ? 0 : PEEL) + (shot ? 1 : 1 - PEEL) * out3(u / 0.3), u);
 }
 
 // ---- what is thrown off, and stays where it lands ----
 const G = 12;
 /** what each kind loses: how many leaves of skin, and how far they go */
-const LOSS = { husk: [5, 1], kept: [4, 0.8], amber: [4, 1.4], heavy: [0, 1], grave: [0, 1], float: [7, 1.3], spear: [3, 0.7], sacs: [0, 0.8] };
+const LOSS = {
+  husk: [5, 1],
+  kept: [4, 0.8],
+  amber: [4, 1.4],
+  heavy: [0, 1],
+  grave: [0, 1],
+  float: [7, 1.3],
+  ribcage: [5, 1.1],
+  spear: [3, 0.7],
+  sacs: [0, 0.8],
+};
 /** `y`: the height they come from, `floor`: where they land, both in the pod's own space */
 export function scraps(v, y, floor, mats) {
   const g = new THREE.Group(),

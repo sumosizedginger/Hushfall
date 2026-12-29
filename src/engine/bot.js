@@ -4,6 +4,7 @@
 // car's stop, step on while it dwells, ride it, step off at another stop).
 import { PLAYER, WEAPONS, ENEMIES, PROPS, PICKUPS, STEP, FX, LOADS } from './defs.js';
 import { hasLOS, moveClear } from './world.js';
+import { dryFor } from './springtide.js';
 import { cellFloor, deepAt, fxAt } from './terrain.js';
 import { gateRemaining, sporeState } from './breath.js';
 import { platformReady } from './platforms.js';
@@ -82,7 +83,7 @@ export class Bot {
     // stepping on a plate throws you: only a path that means to goes there
     if (m.ventCells.has(cx + ',' + cz) && !(goal && cx === goal[0] && cz === goal[1])) return false;
     if (goal && cx === goal[0] && cz === goal[1]) return true;
-    if (m.tide?.plug && deepAt(this.w, cx, cz)) return false; // (too deep to wade, until the plug is out)
+    if (deepAt(this.w, cx, cz)) return false; // (too deep to wade)
     if (this.avoidToxic && (FX[m.fx(cx, cz)]?.dps || inLane(m, cx, cz))) return false; // (nor up the aisle the fish come down: they carry you back)
     if (m.props.some((pr) => PROPS[pr.kind].radius > 0 && Math.floor(pr.at[0]) === cx && Math.floor(pr.at[1]) === cz)) return false;
     // a crate, barrel or sack the tuning-fork could lift: a walker without it is stopped by it
@@ -383,7 +384,8 @@ export class Bot {
       weave = shooter && ((w.tick / 36) | 0) % 2 === 0;
     // a plated BOSS (the Graft-Mother) is circled while the bot stands inside its plate: a person works round to the flank, the bot strafes one way
     // and keeps its sights on it; she turns slower than a strafing player walks round her
-    const A = ENEMIES[t.e.kind].boss && ENEMIES[t.e.kind].armor;
+    // (`flank` on a route's op: and any other creature with a plate, on a level whose point is to get behind him)
+    const A = (ENEMIES[t.e.kind].boss || this.route[this.i]?.flank) && ENEMIES[t.e.kind].armor;
     const flank = !!A && !((t.e.stunT || 0) > 0) && (DM.sin(t.e.yaw) * (p.x - t.e.x) + DM.cos(t.e.yaw) * (p.z - t.e.z)) / (t.d || 1) > A.cos - 0.15;
     // circling into a wall gets it nowhere: every second and a half it looks at how far it went, and goes the other way round if it barely moved
     if (flank) {
@@ -419,6 +421,12 @@ export class Bot {
   empty(id) {
     const p = this.w.player;
     return clipOf(p, id, this.w.upgrades) < (WEAPONS[id].cost ?? 1);
+  }
+  /** stand on the steps until the low floor is dry, with `min` seconds to cross it (springtide.js) */
+  waitEbb(min) {
+    this.setHeld('forward', false);
+    this.setHeld('sprint', false);
+    return dryFor(this.w) >= min;
   }
   /** the fight is over: fill the gun, as a person does without thinking about it (key R) */
   topUp() {
@@ -1348,7 +1356,7 @@ export class Bot {
         this.stillFor = 0;
         return;
       }
-      if (op.op !== 'wait' && op.op !== 'waitfor' && op.op !== 'waitsector' && op.op !== 'waitplatform') {
+      if (op.op !== 'wait' && op.op !== 'waitfor' && op.op !== 'waitsector' && op.op !== 'waitplatform' && (op.op !== 'ebb' || t.d < 6)) {
         // (six seconds, not four: a clip of flares after two Gaunts that run across, and every one of them a miss, is a fight)
         if (this.stillFor > 1.5 * this.stuckTicks && t.d > 6) this.failed = 'stuck in combat';
         return;
@@ -1498,7 +1506,8 @@ export class Bot {
         this.setHeld('sprint', false);
         done = platformReady(def, w.time, op.at ?? 'high', op.min ?? 3);
       }
-    } else if (op.op === 'waitsector') {
+    } else if (op.op === 'ebb') done = this.waitEbb(op.min ?? 12);
+    else if (op.op === 'waitsector') {
       const s = w.sectors.find((q) => q.id === op.id),
         def = w.map.sectors.find((q) => q.id === op.id),
         goal = op.to === 'high' ? def?.high : def?.low;
@@ -1511,6 +1520,7 @@ export class Bot {
       op.op !== 'waitfor' &&
       op.op !== 'waitsector' &&
       op.op !== 'waitplatform' &&
+      op.op !== 'ebb' &&
       op.op !== 'killboss' &&
       op.op !== 'ride' &&
       !done

@@ -1,6 +1,12 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29: **LEVEL 6, FERRY TERMINAL, IS BUILT (PT-136).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays level 6 on Easy.
+  - THE TIDE: `springtide.js`: it starts with the carbine, sweeps the low quay and whoever stands there, and lifts the stage to the ship. A horn ten seconds before. `tests/springtide.test.js`, `tests/tide-ferry.test.js`.
+  - THE LOOK: the first daylight (look `ferry`): `works_ferry.js` (the ship, the tide line, the sailings board), `motorcars.js` (three kinds of car), `ferryrooms.js` (the lit ticket window, the drain, racks of luggage).
+  - MUSIC: The Undertow plays here; Two Hundred Aboard is kept for a later level in `design/music/`. Level 4's own band had never played: it was filed under the tune's name and asked for under the level's (`bandroom.js` `bandOf`).
+  - LEARNED: a robot died of the sea with no way out while the water was just deep; the law that every cell of the quay reaches a stair in time is a test now. And a car made of boxes passes every test there is: a shape is judged by looking at it close, before it is shown.
+  - WEAKEST: robots that stand still finish Easy, and lose about half their runs on Normal and Hard. Seen only in node's own pictures, never in the running game. The horn has not been heard by the owner.
 - 2026-12-28: **THEIR NOTES FROM LEVELS 1 AND 2: the plant grows out of the wall, no cable through the petals, a smoother crane shadow, a bell that keeps its word (PT-135).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 1 and 2 on Easy with the new bell; then the light bake with their yes, the full suite.
   - THE BELL: `podbell.js` `nextPods` (what the next toll opens: in sight first) and `bell.dull` (a toll that opens nothing: faint, and nothing glows). `LAW.crowd` on Easy 5 -> 7. Measured with `tools/dev/bell-audit.mjs`; the robot that waits takes 25 damage on level 1 and 45 on level 2 (30 runs, Easy).
   - THE PLANT: `wallgrowth.js`, on levels 1 to 5, seen on 1, 2, 3 and 5. THE CABLE: `taker.js` `bowCable`. THE SHADOW: `SUN_SHADOW.live`.

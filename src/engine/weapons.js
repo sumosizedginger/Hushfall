@@ -25,8 +25,9 @@ import { sawStep } from './saw.js';
 import { blastBoats, boatAt, hurtBoat } from './hulks.js';
 import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
 import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
-import { updateMarket } from './market.js';
+import { updateMarket, world as handsOf } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
+import { updateSpring } from './springtide.js';
 import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
@@ -1291,5 +1292,6 @@ export function updateProjectiles(w, dt) {
   if (w.smash) updateFalls(w, explode, ignite);
   if (w.map.market) updateMarket(w);
   updatePlug(w);
+  if (w.map.tide?.turn) updateSpring(w, handsOf(w));
   updateHill(w);
 }

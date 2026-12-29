@@ -1,136 +1,330 @@
-// C1E1M06 FERRY TERMINAL: the evacuation that never left. A wide set piece and the first elite.
-// New ideas: the Warden-Graft (front-plated, charges in a straight line, stuns itself on a wall or a pillar: let it run into something), the bow ramp (a sector: a slab that stands 3.5 m tall until the winch drops it),
-//            waves that pour out of the ferry, a watchtower with Bellhands, cover pillars across the quay.
-// Route: hill road (west) -> concourse (colonnade, mezzanine, luggage) -> the quay -> winch cabin (north) -> pull the winch: the ramp crashes down, the hold empties, the Warden charges
-//        -> kill it (flares round the plate, or dodge and let it hit a pillar) -> reinforcements -> board the ferry, east end.
+// C1E1M06 FERRY TERMINAL (version 4, 2026-12-29, design/LEVEL_6_DESIGN.md): the last boat never left. The quay in front of it lies dry. Take the new gun at the far end of
+// it and the tide starts to come and go: whoever is down there when it is deep, it takes, them or you. At the end you want the same water: it lifts you up to the ship.
+// Route: the ticket hall -> down on the quay (carbine: the bell, and the sea) -> the luggage shed (iron key: the Warden comes out of his pod) -> over the quay if it is dry,
+//        or round by the hall, its gallery and the high wall -> the winch cabin -> the floating stage -> the car deck -> the ship's launch.
+// Heights in half metres: quay 0, hall, shed and deck 5, gallery, wall and cabin 11, the crane's platform 16. High water stands at 1.7 m (`tide`, src/engine/springtide.js).
 import { Level } from '../tools/mapkit/builder.mjs';
-import { Shape, laneOf } from '../tools/mapkit/shape.mjs';
-import { Encounters } from '../tools/mapkit/encounters.mjs';
-import { reroster } from '../tools/mapkit/roster.mjs';
 
-const L = new Level(68, 46);
-// concourse (interior, tall), the mezzanine along the north wall, its stairs at the east end
-L.room([3, 10, 26, 34], { floor: 'f', wall: 'B' }); L.ceiling([3, 10, 26, 34], 7);
-L.height([7, 10, 20, 12], 5); L.stairs([21, 10, 25, 12], 'x', 5, 1);
-L.rect([7, 13, 20, 13], 'f');
-// the arch to the quay (open), thick wall either side
-L.rect([27, 20, 27, 26], 'f'); L.height([27, 20, 27, 26], 0);
-// the quay: open air, planks over cobble, a wall of ferry hull on the east side with the bow ramp gap
-L.room([28, 8, 53, 40], { floor: ':', wall: 'B' });
-L.rect([28, 22, 53, 26], 'p');                                    // the loading lane: planks (the charge lane)
-// hull wall (east of the quay) with the ramp gap at z 22..26
-L.wall([54, 8, 55, 21], 'I'); L.wall([54, 27, 55, 40], 'I');
-L.rect([54, 22, 55, 26], 'p'); L.height([54, 22, 55, 26], 1);
-// the ferry hold (deck 0.5 m above the quay) and its rear bulkhead
-L.room([56, 18, 63, 30], { floor: 'p', wall: 'I', height: 1 });
-// the winch cabin on the north quay (interior), one door onto the quay
-L.room([40, 3, 46, 6], { floor: 't', wall: 'I' }); L.door(43, 7);
-// the watchtower (south quay): stairs east from the quay, a 3 m deck with a low parapet of crates
-L.stairs([41, 33, 45, 36], 'x', 1, 5); L.height([46, 33, 51, 36], 6);
-// pillars: solid stone blocks are props on the quay (the charge stops on them)
+const L = new Level(72, 46),
+  X = [],
+  E_ = Math.PI / 2,
+  prop = (kind, x, z, more = {}) => X.push({ type: 'prop', kind, at: [x, z], ...more }),
+  man = (kind, x, z, more = {}) => X.push({ type: 'enemy', kind, at: [x, z], ...more }),
+  pod = (hatch, x, z, n = 1, more = {}) => prop('pod', x, z, { hatch, ...(n > 1 ? { n } : {}), ...more }),
+  pick = (kind, x, z) => X.push({ type: 'pickup', kind, at: [x, z] }),
+  one = (x, z) => [x, z, x, z],
+  high = (h, ...rects) => rects.forEach((r) => L.height(r, h));
 
-// ---- objects -------------------------------------------------------------------------------------------------------------
-L.put(4, 22, '@');
-// concourse: lamps, colonnade, ticket counter, benches, luggage rows
-L.putAll('P', [[9, 17], [15, 17], [21, 17], [9, 28], [15, 28], [21, 28]]);
-L.wall([12, 21, 18, 22], 'W');                                               // the ticket counter (solid, chest-high look; blocks sight)
-L.putAll('f', [[6, 25], [8, 25], [6, 19], [8, 19], [22, 24], [24, 24], [22, 20], [24, 20]]);
-L.putAll('z', [[6, 31], [11, 31], [17, 31], [23, 31], [10, 14], [22, 14]]); L.putAll('C', [[5, 27], [5, 28], [12, 31], [18, 31], [24, 32], [11, 26], [19, 26], [8, 22]]); L.putAll('c', [[6, 27], [13, 32], [19, 32], [10, 26], [20, 26]]); L.putAll('y', [[7, 32], [14, 31], [22, 31], [11, 15], [23, 15]]);
-L.putAll('m', [[8, 11], [16, 11], [24, 11], [8, 33], [16, 33], [24, 33]]);
-L.putAll('t', [[14, 24], [20, 24], [18, 30], [23, 27], [12, 19]]); L.putAll('g', [[12, 27], [22, 22]]); L.putAll('b', [[10, 11], [18, 11]]);
-L.putAll('h', [[5, 24], [24, 30], [14, 13]]); L.putAll('e', [[7, 20], [21, 26], [16, 13]]); L.putAll('r', [[9, 24], [19, 21]]); L.put(6, 33, 'a'); L.put(24, 28, 'H');
-// the quay: cover pillars and luggage stacks scattered across the apron, tightest around the loading lane
-L.putAll('P', [[34, 12], [34, 20], [34, 28], [34, 36], [41, 17], [41, 31], [47, 18], [47, 30], [50, 24], [44, 36], [44, 15]]);
-L.putAll('C', [[31, 14], [31, 16], [31, 32], [31, 34], [37, 24], [38, 14], [38, 34], [45, 22], [45, 26], [48, 12], [48, 36]]); L.putAll('c', [[32, 15], [32, 33], [38, 15], [38, 35], [46, 22], [46, 26]]); L.putAll('o', [[36, 18], [36, 30], [42, 20], [42, 28]]); L.putAll('z', [[30, 38], [30, 10], [39, 26], [40, 22]]);
-L.putAll('n', [[30, 22], [30, 26], [52, 23], [52, 25], [36, 10], [36, 38]]);
-L.putAll('t', [[33, 18], [33, 30], [40, 12], [40, 38], [46, 14], [46, 34], [37, 19], [37, 29], [50, 20], [49, 34], [43, 33], [30, 32], [36, 32], [36, 16]]); L.putAll('g', [[35, 24], [43, 30], [48, 32], [39, 16], [44, 20]]); L.putAll('b', [[47, 34], [51, 34]]);                           // two Bellhands on the tower deck
-L.putAll('h', [[29, 12], [29, 36], [52, 10], [52, 38]]); L.putAll('e', [[32, 24], [42, 24], [49, 14]]); L.putAll('r', [[31, 20], [31, 28]]); L.putAll('a', [[33, 22], [33, 26], [45, 38]]); L.put(49, 35, 'H'); L.put(51, 36, 'v'); L.put(44, 22, 'H');
-// winch cabin
-L.put(43, 5, 'n'); L.putAll('H', [[41, 9], [45, 9], [52, 21], [52, 27]]); L.putAll('r', [[41, 5], [45, 5], [42, 6], [44, 6]]); L.putAll('e', [[41, 6], [45, 6], [51, 22], [51, 26]]); L.putAll('a', [[49, 22], [49, 26]]); L.putAll('h', [[41, 4], [45, 4]]);
-// the ferry hold: idle until the winch; the Warden at the back, the rest close behind the ramp; lanterns aboard
-L.put(61, 24, 'w'); L.putAll('t', [[58, 20], [58, 28], [60, 20], [60, 28], [62, 22], [62, 26]]); L.putAll('g', [[58, 22], [58, 26], [60, 22]]); L.putAll('n', [[57, 19], [57, 29], [63, 24]]); L.putAll('C', [[62, 20], [62, 28]]);
-L.put(62, 24, '>');
+// ---- the sea round it all ----
+L.rect([53, 12, 71, 45], '~');
+L.rect([53, 1, 71, 11], '~');
+// ---- the ticket hall, with the gallery along its north side and the stair up to it at the west end ----
+L.room([3, 9, 26, 34], { floor: 'f', wall: 'B', height: 5 });
+L.ceiling([3, 9, 26, 34], 10);
+high(11, [9, 9, 26, 12]);
+L.stairs([3, 9, 8, 12], 'x', 6, 11);
+// the ticket office: a box that stands in the gallery, one window of it still lit
+L.rect([16, 10, 20, 12], 'W');
+L.rect([17, 11, 19, 11], 'c');
+high(5, [17, 11, 19, 11]);
+L.ceiling([17, 11, 19, 11], 5.5);
+L.secretPanel(18, 12);
+high(5, one(18, 12));
+L.ceiling(one(18, 12), 5.5);
+// the porters' cage in the south-east corner: bars toward the hall, a cracked wall toward the shed
+L.rect([22, 30, 26, 34], 'I');
+L.rect([23, 31, 26, 34], '.');
+L.secretPanel(25, 35);
+high(5, one(25, 35));
+L.ceiling([23, 31, 26, 34], 6);
+L.ceiling(one(25, 35), 6);
 
-// ---- PT-052 R2 (the Director's Plan, the roster pass, design/ROADMAP.md 0.12): no kind over a third, over a quarter of the creatures shoot, a secret (the kit: tools/mapkit/roster.mjs and encounters.mjs; the rules: design/DIRECTOR_AUDIT.md) ----
-reroster(L, { id: 'C1E1M06', lane: laneOf('C1E1M06'), plan: [{ from: 't', to: 'b', n: 5, pick: 'range' }, { from: 't', to: 'g', n: 4, pick: 'spread' }] });          // eleven Bellhands killed the perfect bot on hard: nine is what it takes
-const E = new Encounters(L);
-// PT-083 L2: the level floors
-E.bypass({ from: [63, 23], to: [63, 26] }); // a service door behind the ticket hall
-E.secretRoom({ id: 'ticket-office', search: { region: [3, 3, 64, 42], prefer: [8, 36], lane: laneOf('C1E1M06') }, open: 'shoot', rewards: ['v', 'r', 'H'], message: { speaker: 'INES', text: 'A ticket office the tide got into. Somebody bricked it shut from this side.' } });          // PT-081: a second secret of another kind, a cracked wall
-E.secretRoom({ id: 'porters-cage', search: { region: [3, 3, 64, 42], prefer: [34, 23], lane: laneOf('C1E1M06') }, rewards: ['v', 'H', 'a'], message: { speaker: 'INES', text: "A porter's cage under the ramp. The ferry company locked its lost property in here and kept the key." } });
-// ---- end PT-052 ----
+// ---- the low quay, and three stairs out of it ----
+L.room([28, 12, 52, 34], { floor: ':', wall: 'B', height: 0 });
+// (three cells wide and no more, all three of the ways in: what is wider is no doorway, and the bell would open the pods of two rooms at once, podroom.js)
+L.rect([27, 21, 27, 23], 'f'); // the great arch of the hall
+high(5, [27, 21, 27, 23]);
+L.ceiling([27, 21, 27, 23], 7.5);
+L.stairs([28, 19, 31, 25], 'x', 4, 1);
+for (const x of [35, 41, 47]) for (const z of [17, 28]) L.rect(one(x, z), 'B'); // six pillars, with the green line on them
+L.rect([53, 12, 53, 19], '~');
+L.rect([53, 27, 53, 34], '~');
 
-// ---- PT-021, rooms that are not boxes (tools/mapkit/shape.mjs: only floor is added and corners are cut, away from every object and the routes' lane; props go into the new bays) ----
-const S = new Shape(L, { lane: laneOf('C1E1M06'), keep: [[43, 2]], foes: [[59, 23], [59, 25], [62, 22], [58, 19], [58, 29], [60, 22]] });                                                       // the winch lever's wall stays
-const t0 = S.bayLog.length;
-S.hall([3, 10, 26, 34], { sides: { w: { w: 3, gap: 3, d: 1, heart: 'alt' }, s: { w: 3, gap: 3, d: 2 }, n: { w: 3, gap: 3, d: 1 } }, cut: 3 });      // the concourse: ticket windows and waiting bays
-S.dressBays('lamp', t0, { tint: 'cool' });
-S.hall([28, 8, 53, 40], { sides: { n: { w: 3, gap: 4, d: 1 }, s: { w: 3, gap: 4, d: 2 } }, cut: 3 });                                          // the quay's sheds
-S.chamfer([56, 18, 63, 30], 'nw ne sw se', 2); S.chamfer([40, 3, 46, 6], 'nw ne sw se', 1);                                  // the hold, the winch cabin
-console.log('C1E1M06 shape:', S.report.bays, 'bays,', S.report.corners, 'corners,', S.report.nibs, 'nibs,', S.report.skipped.length, 'skipped,', S.dressing().length, 'props'); if (process.env.SHAPE_REPORT) console.log(S.report.skipped.join(String.fromCharCode(10)));
-// ---- end PT-021 shaping ----
+// ---- the luggage shed ----
+L.room([14, 36, 48, 42], { floor: '.', wall: 'W', height: 5 });
+L.ceiling([14, 36, 48, 42], 8);
+L.door(16, 35);
+high(5, one(16, 35));
+L.rect([43, 35, 45, 35], '.');
+high(5, [43, 35, 45, 35]);
+L.ceiling([43, 35, 45, 35], 6.5);
+L.stairs([43, 31, 45, 34], 'z', 1, 4);
 
-const layers = L.layers();
-const rampCells = [[54, 22], [55, 22], [54, 23], [55, 23], [54, 24], [55, 24], [54, 25], [55, 25], [54, 26], [55, 26]];
+// ---- the high wall, the winch cabin, the crane's platform, the east stair ----
+L.room([28, 8, 52, 11], { floor: ':', wall: 'B', height: 11 });
+L.rect([27, 9, 27, 11], ':');
+high(11, [27, 9, 27, 11]);
+L.stairs([50, 12, 52, 22], 'z', 10, 0);
+L.room([40, 3, 48, 6], { floor: '.', wall: 'W', height: 11 });
+L.ceiling([40, 3, 48, 6], 9);
+L.door(44, 7, { key: 'iron' });
+high(11, one(44, 7));
+L.ceiling(one(44, 7), 8);
+L.room([28, 3, 31, 6], { floor: ':', wall: 'B', height: 16 });
+L.rect([32, 5, 37, 6], ':');
+L.rect([37, 7, 37, 7], ':');
+L.stairs([32, 5, 37, 6], 'x', 16, 11);
+high(11, one(37, 7));
+
+// ---- the floating stage and the ferry ----
+L.rect([53, 20, 55, 26], 'p');
+high(0, [53, 20, 55, 26]);
+L.rect([56, 13, 68, 33], 'I');
+L.room([57, 14, 67, 32], { floor: '.', wall: 'I', height: 5 });
+L.ceiling([57, 14, 67, 32], 8.5);
+L.rect([56, 22, 56, 24], '.');
+high(5, [56, 22, 56, 24]);
+L.ceiling([56, 22, 56, 24], 8.5);
+
+// ---- the drain: its bars are in the south wall of the quay, and it climbs to a dry place over high water ----
+L.rect([49, 35, 54, 43], 'B');
+L.rect([51, 36, 51, 39], 'f');
+for (let i = 0; i < 4; i++) high(1 + i, one(51, 36 + i));
+L.rect([51, 40, 53, 41], 'f');
+high(4, [51, 40, 53, 41]);
+L.ceiling([51, 35, 53, 41], 5);
+L.secretPanel(51, 35);
+
+// ================================================================ things
+// THE HALL. Seven who were told to wait here, and do; between you and the way out, their luggage, stacked higher than the lamps
+for (let i = 0; i < 7; i++) man('tollbearer', 10 + i * 1.5 - (i % 2) * 0.5, 16 + (i % 2) * 0.4, { facing: 'east' });
+for (const z of [18, 20]) for (let x = 11; x < 19; x++) prop('stack', x, z, { row: z === 18 ? 'A' : 'B' }); // (shot from behind, a row goes over on the queue; and the second takes the first along)
+man('bellhand', 13, 11, { job: 'count', facing: 'south' }); // he counts them, from the gallery
+man('tollbearer', 7, 25, { job: 'scrub', facing: 'west' });
+pod('tollbearer', 8, 29);
+pod('gaunt', 5, 31, 2);
+pod('tollbearer', 14, 31);
+pod('tollbearer', 18, 25, 2);
+pod('gaunt', 22, 27, 2);
+pod('tollbearer', 23, 16);
+pod('gaunt', 21, 21, 2);
+pod('bellhand', 23, 11);
+for (const [x, z] of [[6, 27], [7, 27], [11, 27], [12, 27], [16, 28], [17, 28], [11, 23], [12, 23]]) prop('pew', x, z); // prettier-ignore
+for (const [x, z] of [[5, 15], [24, 23], [20, 33]]) prop('cart', x, z); // prettier-ignore
+prop('crate', 5, 33, { supply: true });
+prop('crate', 25, 10, { supply: true });
+prop('crate2', 4, 33);
+prop('crate2', 25, 28);
+pick('health_small', 9, 24);
+pick('health_large', 15, 22);
+pick('ammo_shell', 13, 22);
+pick('health_large', 24, 22);
+pick('armor_vest', 26, 22); // on the way down to the quay
+// the lit window: what shows in it, and what is behind it
+prop('lantern', 18.6, 11.2, { tint: 'warm' });
+pick('armor_vest', 17, 11);
+prop('crate', 19, 11, { supply: true });
+// the cage
+prop('lantern', 26, 32, { tint: 'teal' });
+pick('ld_pen_rivet', 25, 32);
+pick('ammo_rivet', 24, 33);
+prop('crate2', 26, 34);
+for (const x of [36, 37]) prop('solid', x, 9); // (the foot of the crane)
+
+// THE QUAY. Four cars that never got aboard, a fifth in the air over them
+for (const [x, z, i] of [[32, 28, 0], [38, 21, 1], [44, 25, 2], [48, 19, 3]]) for (const k of [0, 1]) prop('solid', x + (i % 2 ? 0 : k), z + (i % 2 ? k : 0)); // prettier-ignore
+man('tollbearer', 37, 24, { job: 'haul', facing: 'east' });
+man('tollbearer', 43, 21, { job: 'scrub', facing: 'east' });
+man('bellhand', 38, 15, { job: 'count', facing: 'west' }); // he guides the load in: he stands under it
+pod('tollbearer', 34, 14);
+pod('gaunt', 33, 22, 2);
+pod('gaunt', 38, 31, 2);
+pod('tollbearer', 40, 25);
+// what the new gun wakes: the bell rings, and they come up out of the wet between you and every stair
+pod('tollbearer', 44, 15, 2, { waits: 'carbine' });
+pod('gaunt', 46, 22, 2, { waits: 'carbine' });
+pod('tollbearer', 48, 31, 2, { waits: 'carbine' });
+pick('weapon_carbine', 49, 25);
+pick('ammo_round', 49, 28);
+pick('health_large', 46, 25);
+prop('crate', 33, 32, { supply: true });
+prop('crate', 48, 14, { supply: true });
+for (const [x, z] of [[30, 13], [40, 13], [30, 33], [46, 33]]) prop('barrel', x, z); // prettier-ignore
+for (const z of [14, 17, 29, 32]) prop('bollard', 52.3, z);
+
+// THE SHED. The key hangs over the desk at the far end, and he hangs between it and both doors
+man('tollbearer', 22, 39, { job: 'haul', facing: 'west' });
+man('tollbearer', 31, 38, { job: 'haul', facing: 'east' });
+man('tollbearer', 45, 41, { job: 'count', facing: 'west' });
+pod('gaunt', 19, 41, 2);
+pod('tollbearer', 27, 37, 2);
+pod('wardengraft', 33, 40, 1, { waits: 'iron' });
+pod('tollbearer', 39, 41, 1, { waits: 'iron' });
+pod('gaunt', 31, 37, 2, { waits: 'iron' });
+for (const [x, z] of [[20, 38], [20, 39], [28, 40], [28, 41], [36, 36], [37, 36]]) prop('crate2', x, z); // prettier-ignore
+for (const [x, z] of [
+  [30, 38],
+  [35, 41],
+  [22, 41],
+])
+  prop('barrel', x, z, { volatile: true }); // lamp oil, nobody's luggage: three of them among the pods
+for (const x of [24, 25, 38]) prop('shelf', x, 42);
+prop('shelf', 30, 36);
+pick('key_iron', 47, 39);
+prop('table', 47, 38);
+prop('crate', 47, 42, { supply: true });
+prop('crate', 15, 42, { supply: true });
+pick('health_large', 43, 36);
+pick('armor_vest', 46, 39); // beside the key: she knows what hangs behind her
+pick('ammo_round', 39, 42);
+pick('health_large', 38, 39);
+pick('health_small', 24, 39);
+
+prop('solid', 46, 3); // the drum of the winch, beside its lever
+// THE HIGH WALL. The crane driver still swings the last car in and out; the winch is behind him
+man('bellhand', 34, 9, { job: 'haul', facing: 'south' });
+pod('tollbearer', 31, 9, 1, { waits: 'iron' });
+pod('gaunt', 41, 10, 2, { waits: 'iron' });
+pick('health_large', 38, 9);
+pick('ammo_round', 46, 4);
+pick('health_small', 41, 5);
+prop('crate', 48, 3, { supply: true });
+prop('table', 41, 3);
+prop('barrel', 29, 11);
+prop('crate2', 49, 8);
+pick('armor_vest', 29, 4); // the crane's platform: over everything
+pick('ammo_shell', 30, 5);
+
+// THE CAR DECK. Two cords of them, one down each side, over the seats of the cars
+const DECK = [['tollbearer', 2], ['gaunt', 2], ['tollbearer', 1], ['bellhand', 1]]; // prettier-ignore
+DECK.forEach(([k, n], i) => {
+  pod(k, 58 + i * 2, 17, n, { strung: true });
+  pod(DECK[3 - i][0], 58 + i * 2, 29, DECK[3 - i][1], { strung: true });
+});
+// and those at the stern, who let nobody down to the launch: they know the key when they see it
+for (const [k, x, z, n] of [['gaunt', 66, 16, 2], ['tollbearer', 66, 19, 1], ['tollbearer', 66, 27, 1], ['gaunt', 66, 30, 2]]) pod(k, x, z, n, { waits: 'iron', guards: true }); // prettier-ignore
+man('tollbearer', 63, 23, { job: 'scrub', facing: 'east' });
+man('bellhand', 65, 20, { job: 'count', facing: 'east' });
+man('tollbearer', 65, 26, { job: 'count', facing: 'east' });
+for (const [x, z] of [[60, 21], [61, 21], [60, 25], [61, 25]]) prop('solid', x, z); // prettier-ignore
+for (const [x, z] of [
+  [59, 19],
+  [64, 18],
+  [59, 27],
+  [64, 28],
+])
+  prop('barrel', x, z, { volatile: true }); // what the cars run on, under the two cords
+prop('crate', 58, 14, { supply: true });
+prop('crate', 67, 32, { supply: true });
+pick('health_large', 58, 20);
+pick('ammo_round', 58, 26);
+X.push({ type: 'exit', dest: 'next', at: [67, 23] });
+// behind the grating
+pick('health_large', 53, 40);
+pick('health_large', 53, 41);
+pick('ammo_bolt', 52, 41);
+prop('lantern', 51.4, 38.4, { tint: 'teal' });
+
+// lamps
+for (const [x, z] of [[8, 15], [15, 24], [22, 24], [10, 32]]) prop('lamp', x, z, { tint: 'warm', wire: 3 }); // prettier-ignore
+for (const [x, z] of [[18, 40], [30, 39], [44, 38], [44, 5]]) prop('lamp', x, z, { tint: 'warm' }); // prettier-ignore
+for (const [x, z] of [[59, 23], [65, 23], [62, 17], [62, 29]]) prop('lamp', x, z, { tint: 'cool' }); // prettier-ignore
+X.push({
+  type: 'switch',
+  id: 'winch',
+  at: [44, 3],
+  wall: 'north',
+  once: true,
+  do: [{ shake: 1.4 }, { sector: { id: 'ramp', to: 'low' } }, { objective: 'The sea is coming in. Down the east stair, and stand on the floating stage' }],
+});
 
 const MAP = {
-  id: 'C1E1M06', name: 'Ferry Terminal', version: 3, ceilingHeight: 4.2, par: { time: 700 },
-  atmosphere: { fog: '#2a2c38', fogDensity: 0.01, sky: 'dusk', look: 'dusk' },
-  entryLoadout: { hp: 100, armor: 0, ammo: { flare: 10, shell: 24, rivet: 60 }, weapons: ['flare', 'scattergun', 'rivet'] },
+  id: 'C1E1M06',
+  name: 'Ferry Terminal',
+  version: 4,
+  smash: true,
+  bell: { first: [8, 29] },
+  // the quay bell, across the water behind the ferry's stern
+  targets: [{ id: 'bell', at: [60, 6], y: 17, r: 2.9 }],
+  // it does not run before the carbine is taken; the winch hurries it, and lets go of the stage (springtide.js)
+  tide: {
+    levels: [[0, -0.6], [50, -0.6], [62, 1.7], [77, 1.7], [90, -0.6]], // prettier-ignore
+    loop: 92,
+    rect: [28, 12, 55, 34],
+    turn: { by: 'weapon_carbine', from: 18, winch: 'winch', stage: 'stage', steps: [...[19, 20, 21, 22, 23, 24, 25].map((z) => [28, z]), ...[43, 44, 45].map((x) => [x, 34]), [50, 18], [51, 18], [52, 18]] }, // prettier-ignore
+  },
+  windows: [
+    ...[14, 28].map((z) => ({ at: [27, z], n: [-1, 0], w: 1.5, y: [4.1, 6.4] })), // the hall looks down on the quay
+    ...[31, 36, 39].map((x) => ({ at: [x, 35], n: [0, 1], w: 1.5, y: [3.7, 5.6] })), // and so does the shed
+    { at: [41, 7], n: [0, -1], w: 1.5, y: [6.6, 8.3] },
+    { at: [47, 7], n: [0, -1], w: 1.5, y: [6.6, 8.3] },
+    { at: [22, 32], n: [1, 0], w: 1.7, y: [3, 5.4], bare: true }, // the bars of the cage
+    { at: [24, 30], n: [0, 1], w: 1.7, y: [3, 5.4], bare: true },
+    ...[17, 29].map((z) => ({ at: [56, z], n: [1, 0], w: 1.5, y: [3.9, 5.6] })), // the ferry's side
+  ],
+  ceilingHeight: 4,
+  par: { time: 780 },
+  atmosphere: { fog: '#b8c49a', fogDensity: 0.0028, sky: 'bleach', look: 'ferry' },
   intro: { title: 'FERRY TERMINAL', lines: ['The last boat is still at the quay.', 'It never left. Nobody on it did either.'] },
   outro: 'Next: the Signal House. The antenna on the ridge still answers.',
-  objective: 'Cross the terminal. The winch is in the cabin on the north quay',
-  ...layers,
-  groups: [{ name: 'warden', rect: [61, 24, 61, 24] }, { name: 'hold', rect: [56, 18, 63, 30] }],
-  sectors: [{ id: 'ramp', cells: rampCells, low: 0.5, high: 4, speed: 4, start: 'high' }],
-  entities: [
-    { type: 'switch', id: 'winch', at: [43, 3], wall: 'north', do: [{ sector: { id: 'ramp', to: 'low' } }, { wake: 'hold' }, { wake: 'warden' }, { shake: 2 }, { objective: 'The ramp is down. Something plated is coming out: let it hit a pillar' }] },
+  startFacing: 'east',
+  objective: 'Through the ticket hall, down to the quay',
+  entryLoadout: {
+    hp: 100,
+    armor: 0,
+    ammo: { flare: 10, shell: 18, rivet: 60, cell: 10, bolt: 5 },
+    weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'boathook', 'arc', 'marlinspike', 'mallet'],
+  },
+  ...L.layers(),
+  sectors: [{ id: 'stage', cells: [20, 21, 22, 23, 24, 25, 26].flatMap((z) => [53, 54, 55].map((x) => [x, z])), low: 0, high: 2.4, speed: 1, start: 'low' }, { id: 'ramp', cells: [22, 23, 24].map((z) => [56, z]), low: 2.5, high: 5.5, speed: 3, start: 'high' }], // prettier-ignore
+  secrets: [
+    { id: 'window', panel: [18, 12], cells: [[18, 11], [17, 11], [19, 11]], open: 'shoot', look: 'ticket', tease: 'One ticket window still had its light on.' }, // prettier-ignore
+    { id: 'cage', panel: [25, 35], cells: [[25, 34], [23, 31], [24, 31], [25, 31], [26, 31], [23, 32], [24, 32], [25, 32], [26, 32], [23, 33], [24, 33], [25, 33], [26, 33], [23, 34], [24, 34], [26, 34]], open: 'shoot', tease: 'The porters locked something in their cage.' }, // prettier-ignore
+    { id: 'drain', panel: [51, 35], cells: [[51, 36], [51, 37], [51, 38], [51, 39], [51, 40], [52, 40], [53, 40], [51, 41], [52, 41], [53, 41]], open: 'shoot', look: 'drain', tease: 'A light burned behind the drain, at low water.' }, // prettier-ignore
+  ],
+  scenery: [
+    { kind: 'crane', at: [36.5, 9.2], y: 5.5, yaw: -Math.PI / 2, load: true, turn: [-2.3, -0.85, 15] },
+    { kind: 'tower', at: [55, 3], great: true },
+    { kind: 'boat', at: [69, 23], yaw: 1.4 },
+    { kind: 'town', at: [30, -16], yaw: 0, w: 110, rows: 3, seed: 17, rise: 6 },
+    { kind: 'lighthouse', at: [92, 40] },
   ],
   messages: [
-    { id: 'start', at: [4, 22], radius: 3, speaker: 'SIGNAL HOUSE', text: 'Calder, the bow ramp is winched up. The winch is in the control cabin on the north quay.' },
-    { id: 'board', at: [14, 23], radius: 3, speaker: 'TICKET BOARD', text: 'ALL SAILINGS CANCELLED. BOARDING BY WARDEN\'S ORDER ONLY. ALL PERSONS REMAIN IN THE HALL.' },
-    { id: 'quay', at: [30, 24], radius: 3, speaker: 'INES', text: 'It is a big open quay. Move between the pillars, and keep the crates between you and the tower.' },
-    { id: 'winch', at: [43, 5], radius: 2.5, speaker: 'WINCH PLACARD', text: 'BOW RAMP. RAISED FOR THE NIGHT. TWO HANDS, ONE CRANK. STAND CLEAR OF THE LANE.' },
-    { id: 'warden', at: [46, 24], radius: 6, speaker: 'INES', text: 'That\'s Tide-Warden plate. Somebody on the Board wore that, once. The front is nearly armour-proof: let it charge, and let it hit something.' },
-  ],
+    { id: 'start', at: [4, 22], radius: 2.6, speaker: 'SIGNAL HOUSE', text: "The town's lit, Calder, and I need you up here. The road's gone. There's a launch on the stern of the ferry." },
+    { id: 'board', at: [9, 21], radius: 2.4, speaker: 'TICKET BOARD', text: "ORRIN LINE. ALL SAILINGS CANCELLED. BOARDING BY WARDEN'S ORDER ONLY. REMAIN IN THE HALL." },
+    { id: 'quay', at: [29, 22], radius: 2, speaker: 'INES', text: "The quay's dry. I've piloted this harbour eleven years and I have never seen the bottom of those pillars." },
+    { id: 'found-carbine', at: [49, 25], radius: 1.4, speaker: 'HARBOUR GUARD', text: "One carbine, one clip in it. No spread: put the round where the head is. Horn means water. Don't be down here." },
+    { id: 'horn', at: [0, 0], radius: 0.1, speaker: 'INES', text: 'That horn. Ten seconds and this is the bottom of the harbour again. Up the steps, any steps.' },
+    { id: 'cage', at: [21, 31], radius: 2, speaker: 'PORTERS', text: 'LOST PROPERTY. The key is lost as well. Something with a long nose of a round in it, behind the bars.' },
+    { id: 'shed', at: [44, 37], radius: 2, speaker: 'SHED SLATE', text: 'WINCH: cabin on the high wall. KEY TO IT: on the desk. Do not take it past the Warden.' },
+    { id: 'warden', at: [0, 0], radius: 0.1, speaker: 'INES', text: "Tide-Warden's plate, grown on. Nothing I've got goes in at the front. His back is just a man's." },
+    { id: 'winch', at: [44, 5], radius: 1.8, speaker: 'WINCH PLACARD', text: 'FLOATING STAGE. LET GO THE CHAIN ONLY WITH THE TIDE. TWO HANDS. THE STAGE RISES. SO DO YOU.' },
+    { id: 'stage', at: [54, 23], radius: 1.4, speaker: 'INES', text: "It floats. All I have to do is stand here and let the sea do the climbing. And look at what's hung up on that deck." },
+    { id: 'deck', at: [58, 23], radius: 1.6, speaker: 'PURSER', text: 'Two hundred and six embarked. Two hundred and six counted. None of them would sit down.' },
+    { id: 'drain', at: [52, 40], radius: 1.4, speaker: 'INES', text: 'Somebody sat out a tide in here. Two blankets, a stub of candle, and the high-water mark scratched on the wall every day for nine days.' },
+    { id: 'office', at: [18, 11], radius: 1, speaker: 'INES', text: 'Forty tickets for the last boat, all stamped, none torn. The clerk left his vest on the hook and his lamp on.' },
+    { id: 'crane', at: [30, 5], radius: 1.4, speaker: 'INES', text: "You can see the lot from up here: the hill with its lamps lit, the boat, and the sea making up its mind." },
+  ], // prettier-ignore
   triggers: [
-    { id: 'ramp-down', when: 'sector:ramp:low', do: [{ spawn: { kind: 'gaunt', at: [59, 23], group: 'wave1', facing: 'west' } }, { spawn: { kind: 'gaunt', at: [59, 25], group: 'wave1', facing: 'west' } }, { spawn: { kind: 'tollbearer', at: [60, 22], group: 'wave1', facing: 'west' } }, { message: 'warden' }] },
-    { id: 'warden-down', when: 'dead:warden', do: [{ spawn: { kind: 'tollbearer', at: [58, 19], group: 'wave2', facing: 'west' } }, { spawn: { kind: 'tollbearer', at: [58, 29], group: 'wave2', facing: 'west' } }, { spawn: { kind: 'gaunt', at: [62, 22], group: 'wave2', facing: 'west' } }, { objective: 'The Warden is down. The ferry deck, east: the way out' }, { shake: 0.8 }] },
-  ],
-  quality: { enemies: [40, 66], botSeconds: [80, 600], mechanics: ['heights', 'switches', 'sectors', 'triggers'], skins: 6, enemyKinds: { wardengraft: 1, bellhand: 4 } },
+    { id: 'start', when: 'start', do: [{ objective: 'Through the ticket hall, down to the quay' }] },
+    { id: 'down', when: 'enter', at: [31, 22], radius: 2.4, do: [{ objective: 'The luggage shed, south of the quay, has the key to the winch' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { message: 'warden' }, { objective: 'Iron key. The winch cabin is up on the high wall, north of the quay' }] },
+    { id: 'horn', when: 'horn', do: [{ message: 'horn' }] },
+    { id: 'aboard', when: 'enter', at: [58, 23], radius: 2, do: [{ objective: "Through the car deck, to the launch at the stern" }] },
+  ], // prettier-ignore
+  quality: { enemies: [14, 90], botSeconds: [90, 520], mechanics: ['heights', 'switches', 'sectors', 'triggers'], skins: 5 },
 };
+MAP.entities = [{ type: 'player', at: [3, 22], facing: 'east' }, ...(MAP.entities ?? []), ...X];
+// ammunition comes from the dead (src/engine/drops.js); marked crates always hold some
+MAP.drops = { scale: 1, hard: 1.4 };
 
-// PT-021: the props set down in the new bays (after every other entity: no id shifts)
-MAP.entities = [...(MAP.entities ?? []), ...S.dressing()];
-// ---- PT-021 marks and growth (render-only data, validated by mapformat: what the place has been through, and where the Vael's growth started) ----
-MAP.decals = [{ kind: 'smear', at: [46, 24], rot: 0, size: 3.0, h: 1.2 }, { kind: 'bloodpool', at: [53, 24], size: 1.4 }, { kind: 'bloodpool', at: [58, 24], size: 1.4 }, { kind: 'scrape', at: [53, 20], wall: 'east', y: 1.2, size: 1.4 }, { kind: 'bloodpool', at: [14, 25], size: 1.2 }];   // the loading lane, the hull, the hall
-// ---- end PT-021 marks and growth ----
+// what the robot walks: [x, z] = go there and fight, [x, z, 0] = only go there
+const hall = [[7, 21], [9, 21], [15, 22], [20, 22], [22, 19], [22, 24], [25, 22], [29, 22]], // prettier-ignore
+  quay = [[33, 24], [38, 27], [40, 22], [43, 23], [46, 25], [49, 25], [45, 28, 0], [44, 32], [44, 34]], // prettier-ignore
+  key = [[44, 37], [46, 39], [47, 39, 0], [46, 38], [44, 37], { op: 'ebb', min: 15, flank: true }, [44, 34], { op: 'ebb', min: 12, flank: true }], // prettier-ignore
+  short = [[46, 27, 0], [50, 23, 0], [51, 20, 0], [51, 16], [51, 12, 0], [49, 10]], // over the wet stones
+  round = [[38, 39], [30, 38], [24, 39], [17, 38], [16, 36, 0], [16, 34, 0], [16, 32], [8, 24, 0], [4, 16, 0], [3, 12, 0], [8, 11], [12, 10], [15, 9, 0], [21, 9, 0], [25, 11], [29, 10], [36, 10], [42, 10]], // prettier-ignore
+  aboard = [[44, 9], [44, 7, 0], [44, 5], { op: 'switch', id: 'winch' }, [44, 8, 0], [49, 10], [51, 11, 0], [51, 18, 0], { op: 'ebb', min: 9 }, [51, 23, 0], [54, 23, 0], { op: 'kill' }, { op: 'waitsector', id: 'stage', to: 'high' }, [57, 23], [58, 23], [60, 23], [62, 20], [62, 26], [64, 23], [66, 23, 0], [67, 23, 0]]; // prettier-ignore
+export const waypoints = { main: [...hall, ...quay, ...key, ...short, ...aboard], secret: [...hall, ...quay, ...key.slice(0, -3), ...round, ...aboard] };
 
-// ---- PT-023 (owner, 2026-10-08: "update all the maps"): found here: the Harbour carbine, on a harbour guard's rack at the quay, before the first Warden's hall; ammunition for the carbine (rounds) and the line-thrower (rockets) ----
-// Every pickup is ON the lane the routes walk (tools/dev/place-near.mjs) and every movable prop OFF the traffic of every route, all appended after every other entity so no id shifts and no route moves.
-MAP.entities ??= [];
-MAP.entities.push(...[['weapon_carbine', 28, 23], ['ammo_round', 31, 21], ['ammo_round', 43, 9], ['ammo_round', 47, 23]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
-(MAP.messages ??= []).push({ id: 'found-carbine', at: [28, 23], radius: 1.5, speaker: 'HARBOUR GUARD', text: 'A harbour guard\'s carbine on the rack, a clip in it. No spread to it: put the round where the head is.' });
-MAP.quality.introduces += "; also found here: the Harbour carbine, on a harbour guard's rack at the quay, before the first Warden's hall";
-// ---- end PT-023 ----
-
-// ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----
-MAP.drops = { scale: 1 };
-
-// ---- FREEZE F7 (design/MECHANICS_RETURNING.md: the tide returns, combined with the quay): the south strip of the quay is under the harbour's own tide. Dry for 40 s, the water comes up over 12 s to the knee, stays for 20 s and drains over 12 s
-// (a loop of 90 s, a pure function of the clock: tide.js). Anyone in the strip wades while it is wet (a creature too), so the cache there is cheap at low tide and a slow, exposed fetch at high tide. The loading lane (z 22 to 26, where the Warden
-// charges) and every route are well north of it: no route, no sight line and no fight is touched. A pickup is a minor reward, appended after every other entity so no id shifts ----
-MAP.tide = { levels: [[0, -2], [40, -2], [52, 0.5], [72, 0.5], [84, -2]], loop: 90, rect: [28, 37, 53, 39] };
-MAP.entities.push(...[['health_large', 41, 38], ['armor_vest', 47, 38]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
-(MAP.messages ??= []).push({ id: 'tide', at: [41, 28], radius: 6, speaker: 'INES', text: 'Past the pillars the south quay is dry, and under water in a minute: the tide here still turns. Somebody chalked the hours on the shed.' });
-// ---- end F7 tide ----
-
-// ---- PT-052 R2: what the kit built (the secret, its message and its hint) joins the map ----
-E.apply(MAP);
-
-// ---- PT-076 (the brain, 2026-10-26): an armour vest and a large mend ON the lane, before the place the route bot died on Hard once the creatures had a brain. A PAIR, so the parity of every later id is unchanged.
-MAP.entities.push({ type: 'pickup', kind: 'armor_vest', at: [24, 27] }, { type: 'pickup', kind: 'health_large', at: [25, 28] });
-MAP.entities.push({ type: 'pickup', kind: 'armor_vest', at: [6, 23] }, { type: 'pickup', kind: 'armor_vest', at: [8, 24] });          // two more vests by the start: on Hard the first Bellhands' volley killed the bot at 17 s
-MAP.entities.push({ type: 'pickup', kind: 'armor_vest', at: [44, 9] }, { type: 'pickup', kind: 'health_large', at: [36, 23] });          // and a vest and a mend before the Warden-Graft's yard, where the secret route died on Hard
-// ---- end PT-076
 export default MAP;

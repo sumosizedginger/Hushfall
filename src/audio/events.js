@@ -9,6 +9,7 @@ export const SILENT_EVENTS = {
   pane_shot: 'the glass itself is heard (decor_break)',
   pane_break: 'the glass itself is heard (decor_break)',
   ride_over: 'shell-only: the ferry is out of reach and the results come up; the level was won long before',
+  tide_turn: 'the clock of the tide starts: the great bell answers the gun in that moment, and the sea speaks for itself with its horn (tide_horn)',
   enemy_alert_idle: 'reserved',
   cinematic: 'shell-only: a map trigger named a story scene; the shell plays it (cinematics.js) and its own cues carry the sounds',
   choice: 'shell-only: a remembered choice was made (a wing of the Undercantor Halls); the shell keeps it in progress.choices and nothing is heard',
@@ -256,6 +257,8 @@ export function soundsForEvent(e) {
       return [{ id: 'sluice_ready', pos: at(e) }];
     case 'flap':
       return [{ id: 'flap_bang', pos: at(e) }];
+    case 'tide_horn':
+      return [{ id: 'ship_horn', gain: 1.1 }]; // (from everywhere: it is for whoever is down there, wherever that is)
     case 'swept':
       return e.you ? [{ id: 'swept' }] : [{ id: 'swept', pos: at(e), gain: 0.8 }];
     case 'washed_up':

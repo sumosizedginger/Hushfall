@@ -968,7 +968,122 @@ const round = {
   },
 };
 
-export const E1_THEMES = { streets, count, haul, ebb, round, signal, chant, cantor };
+const octave = (s, k = 1) => s.replace(/([A-G][b#]?)(\d)/g, (_, n, o) => n + (Number(o) + k));
+// THE UNDERTOW: B flat minor. The tune is the riff: something very big that pulls twice, reaches, and is dragged back.
+const UR =
+  'Bb2 .5 Bb2 .5 F3 1 E3 .5 F3 .5 Db3 1 | Bb2 .5 Bb2 .5 Ab2 1 Bb2 2 | Gb2 .5 Gb2 .5 Db3 1 C3 .5 Db3 .5 Bb2 1 | Gb2 .5 Gb2 .5 F2 1 Gb2 2 | Eb3 .5 Eb3 .5 Bb3 1 A3 .5 Bb3 .5 Gb3 1 | Eb3 .5 Eb3 .5 Db3 1 Eb3 2 | F3 .5 F3 .5 C4 1 B3 .5 C4 .5 A3 1 | F3 1 Gb3 1 F3 2';
+const UT = 'F4 3 Eb4 .5 Db4 .5 | Db4 2 Bb3 2 | Bb3 1 Db4 1 Gb4 2 | F4 3 - 1 | Gb4 3 F4 .5 Eb4 .5 | Eb4 1 F4 1 Gb4 2 | A4 3 Gb4 1 | F4 3 - 1';
+const UL =
+  'Ab3 1 Db4 1 F4 2 | Eb4 1.5 F4 .5 Eb4 1 C4 1 | Db4 1 F4 1 Bb4 2 | Ab4 3 Gb4 1 | F4 2 Gb4 1 Ab4 1 | Gb4 1.5 F4 .5 Eb4 1 Db4 1 | C4 1 Eb4 1 Gb4 1 Eb4 1 | F4 2 A3 1 C4 1';
+const URc = chords('Bb1 F2 Bb2 | Bb1 F2 Bb2 | Gb1 Db2 Gb2 | Gb1 Db2 Gb2 | Eb2 Bb2 Eb3 | Eb2 Bb2 Eb3 | F1 C3 F3 | F1 C3 F3'),
+  UTc = chords('Bb1 F3 Bb3 Db4 | Bb1 F3 Bb3 Db4 | Gb1 Db3 Gb3 Bb3 | Gb1 Db3 Gb3 Bb3 | Eb2 Bb2 Eb3 Gb3 | Eb2 Bb2 Eb3 Gb3 | F1 C3 F3 A3 | F1 C3 F3 A3'),
+  ULc = chords('Db2 Ab2 Db3 F3 | Ab1 Eb3 Ab3 C4 | Bb1 F3 Bb3 Db4 | Gb1 Db3 Gb3 Bb3 | Db2 Ab2 Db3 F3 | Eb2 Bb2 Eb3 Gb3 | Ab1 Eb3 Ab3 C4 | F1 C3 F3 A3');
+const DRAG = { kick: 'x.x.x.......x...', stamp: 'x.x.x...........' };
+const undertow = {
+  name: 'undertow',
+  calm: {
+    bpm: 104,
+    meter: 4,
+    bell: null,
+    voices: { mel: 'monks', pad: 'cello', melGain: 0.2, padGain: 0.3 },
+    phrases: [
+      {
+        mel: tune(UR.split('|').slice(0, 2).join('|')),
+        chords: URc.slice(0, 2),
+        voices: { mel: 'cello', melGain: 0.24 },
+        lines: [{ voice: 'piano', gain: 0.2, pan: 0.2, mel: tune(UR.split('|').slice(0, 2).join('|')) }],
+        drums: { ...DRAG },
+        bass: 'x.x.x.......x...',
+        rest: 0,
+      },
+      {
+        mel: tune(UR),
+        chords: URc,
+        voices: { mel: 'cello', melGain: 0.22 },
+        lines: [
+          { voice: 'piano', gain: 0.16, pan: 0.2, mel: tune(UR) },
+          { voice: 'monks', gain: 0.16, pan: -0.2, mel: tune('- 4 | - 2 F3 1 Db3 1 | - 4 | - 2 Db3 1 Bb2 1 | - 4 | - 2 Bb3 1 Gb3 1 | - 4 | - 2 C4 1 A3 1') },
+        ],
+        drums: { ...DRAG, snap: '............x...', hat: '..o...o...o...o.' },
+        bass: 'x.x.x.......x...',
+        rest: 0,
+      },
+      {
+        mel: tune(octave(UT, -1)),
+        chords: UTc,
+        lines: [
+          { voice: 'cello', gain: 0.15, pan: 0.25, mel: tune(UR) },
+          { voice: 'horn', gain: 0.07, pan: -0.35, mel: tune(UT) },
+        ],
+        voices: { melGain: 0.23 },
+        drums: { kick: 'x.x.x...x.x.....', snap: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'x.x.x...x.x...x.',
+        rest: 0,
+      },
+      {
+        mel: tune(UL),
+        chords: ULc,
+        voices: { mel: 'strings', melGain: 0.12 },
+        lines: [{ voice: 'monks', gain: 0.14, pan: 0.2, mel: tune('Db3 4 | C3 4 | Db3 4 | Bb2 4 | Ab2 4 | Bb2 4 | C3 4 | A2 4') }],
+        drums: { kick: 'x.......x.x.....', snap: '....x.......x...', hat: 'o.o.o.o.o.o.o.o.' },
+        bass: 'x..x..x.x..x..x.',
+        rest: 0,
+      },
+    ],
+    order: [0, 1, 2, 3, 1, 2],
+    rest: 0,
+  },
+  battle: {
+    bpm: 146,
+    meter: 4,
+    roots: [
+      ...['Bb1', 'Bb1', 'Gb1', 'Gb1', 'Eb2', 'Eb2', 'F1', 'F1'],
+      ...['Bb1', 'Bb1', 'Gb1', 'Gb1', 'Eb2', 'Eb2', 'F1', 'F1'],
+      ...['Db2', 'Ab1', 'Bb1', 'Gb1', 'Db2', 'Eb2', 'Ab1', 'F1'],
+    ],
+    chords: {
+      Bb1: ['Bb2', 'Db3', 'F3'],
+      Gb1: ['Gb2', 'Bb2', 'Db3'],
+      Eb2: ['Eb3', 'Gb3', 'Bb3'],
+      F1: ['F2', 'A2', 'C3'],
+      Db2: ['Db3', 'F3', 'Ab3'],
+      Ab1: ['Ab2', 'C3', 'Eb3'],
+    },
+    lead: [...bars(UR), ...bars(UT), ...bars(UL)],
+    band: [
+      {
+        lead: 'rust',
+        gain: 0.22,
+        double: ['monks', 0, 0.19],
+        stabs: 'x.x.x...........',
+        drums: { taiko: 'X.X.X.......X.X.', kick: 'X.X.X...X.X.X...', snap: '....X.......X..o', hat: 'x.o.x.o.x.o.x.o.', clank: '..........x.....' },
+        bass: 'X.X.X.xxX.X.X.xx',
+      },
+      {
+        lead: 'horn',
+        gain: 0.15,
+        double: ['monks', -1, 0.18],
+        arp: ['spicc', '0120120120120121', 0.055],
+        drums: { taiko: 'X.X.X...X.X.X...', kick: 'X.x.X.x.X.x.X.x.', snap: '....X.......X...', hat: 'x.o.x.o.x.o.x.o.' },
+        bass: 'X.X.X.x.X.X.X.x.',
+      },
+      {
+        lead: 'strings',
+        gain: 0.15,
+        double: ['horn', -1, 0.12],
+        stabs: 'x.....x.....x...',
+        drums: { taiko: 'X.....X.....X...', kick: 'X..X..X..X..X.X.', snap: '....X..o....X.xx', hat: 'o.o.o.o.o.o.o.o.', clank: '..x...x...x...x.' },
+        bass: 'X..X..X..X..X.X.',
+      },
+    ],
+    bell: 'Bb1',
+    killBell: 'F2',
+    ringBell: 'Bb2',
+    clear: ['Bb1', 'F2', 'Bb2', 'Db3', 'F3'],
+  },
+};
+
+export const E1_THEMES = { streets, count, haul, ebb, round, undertow, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the
@@ -981,7 +1096,7 @@ export const E1_LEVELS = {
   C1E1M03: { tune: 'haul' },
   C1E1M04: { tune: 'ebb' }, // (`haul` and `ebb`: the owner listened and said yes, 2026-12-24)
   C1E1M05: { tune: 'round' }, // (the owner listened and said yes, 2026-12-25)
-  C1E1M06: { tune: 'harbour', key: -3, tempo: 1.08, lead: 'reed', from: 3 },
+  C1E1M06: { tune: 'undertow' }, // (the owner listened and said yes, 2026-12-29; the other one they liked waits in design/music/two-hundred-aboard.mjs)
   C1E1M07: { tune: 'signal' },
   C1E1M08: { tune: 'chant', boss: { cantor: 'cantor' } },
   C1E1S01: { tune: 'signal', key: -3, tempo: 0.94, lead: 'horn', from: 3 },

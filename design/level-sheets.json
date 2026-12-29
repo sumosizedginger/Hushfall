@@ -219,5 +219,44 @@
     "excused": {
       "11": "A secret level: whoever finds it gets a new part for a gun, not a new enemy."
     }
+  },
+  "C1E1M06": {
+    "rooms": [
+      [3, 9, 26, 34],
+      [28, 12, 55, 34],
+      [14, 36, 48, 42],
+      [28, 3, 52, 11],
+      [57, 14, 67, 32]
+    ],
+    "questions": [
+      {
+        "at": [15, 22],
+        "trick": "stack",
+        "ask": "Drop the luggage on the queue now, or save it for the ones who come in behind you?"
+      },
+      {
+        "at": [38, 24],
+        "trick": "tide",
+        "ask": "Run over the wet stones, or hold the top of the steps until the sea takes them?"
+      },
+      {
+        "at": [30, 38],
+        "trick": "plate",
+        "ask": "His front is plate. Get behind him, or have you found the round that goes through it?"
+      },
+      {
+        "at": [62, 23],
+        "trick": "strung",
+        "ask": "Cut the cord and fight the whole deck at once, or stay on the stage and thin them out while it rises?"
+      }
+    ],
+    "forward": "wardengraft",
+    "high": {
+      "at": [29, 4]
+    },
+    "signature": {
+      "field": "tide.turn",
+      "what": "Take the new gun and the tide starts to come and go. It drowns whoever is on the low quay, or carries you to the steps; at the end it lifts you up to the ship."
+    }
   }
 }

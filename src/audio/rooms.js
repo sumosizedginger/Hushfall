@@ -13,6 +13,7 @@ export const ROOMS = {
 export const ROOM_OF_LOOK = {
   harbour: 'town',
   lamplit: 'town',
+  ferry: 'town',
   dusk: 'town',
   customs: 'town',
   longroom: 'hall',

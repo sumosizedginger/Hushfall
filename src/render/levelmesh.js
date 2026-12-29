@@ -19,6 +19,7 @@ import { lampDoor, lampRoom, strokeDoor, watchRoom } from './hillrooms.js';
 import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from './deadletters.js';
 import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
+import { drainBars, drainRoom, luggageStack, ticketRoom, ticketWindow } from './ferryrooms.js';
 import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
 import { makeDavit, makeHut } from './quayhut.js';
@@ -250,6 +251,8 @@ const ROOMS = {
   pour: [pourHatch, pourRoom],
   lamplit: [lampDoor, lampRoom],
   strokes: [strokeDoor, watchRoom],
+  ticket: [ticketWindow, ticketRoom],
+  drain: [drainBars, drainRoom],
 };
 /** the wall round a door that anybody can see (deadletters.js): both its faces with the opening in them, and the opening's own sides and top */
 function openWall(q, S, s, { w, h }, y0, y1, sh) {
@@ -1206,7 +1209,7 @@ export function* levelSteps(map, tex, opts = {}) {
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'stack') {
-      m = customsStack(tex, nth, rowEnds(map, p));
+      m = WORKS[map.id]?.luggage ? luggageStack(tex, nth) : customsStack(tex, nth, rowEnds(map, p));
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'casks') {

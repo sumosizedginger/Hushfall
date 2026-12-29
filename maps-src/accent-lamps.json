@@ -167,17 +167,6 @@
    "tint": "blue"
   }
  ],
- "C1E1M06": [
-  {
-   "at": [
-    9,
-    21
-   ],
-   "kind": "lamp",
-   "tint": "amber",
-   "why": "opening"
-  }
- ],
  "C1E2M01": [
   {
    "at": [

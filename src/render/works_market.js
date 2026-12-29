@@ -158,7 +158,7 @@ const IRON = 0x4a4e54,
 const WOOD = [1.02, 0.84, 0.66],
   wood = (k) => () => WOOD.map((v) => v * k);
 /** a board with a word on it, carved deep and gilded, hung so that it is read from the way `n`; a shot takes it down (decor.js) */
-function wordBoard({ text, at, n, px }, tex) {
+export function wordBoard({ text, at, n, px }, tex) {
   const g = new THREE.Group(),
     wide = text.length * px * 5.9 + px * 5,
     tall = px * 9,

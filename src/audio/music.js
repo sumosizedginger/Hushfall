@@ -6,7 +6,7 @@
 //  * the older GENERATIVE score (a drone, sparse bells, a combat pulse; `intensity` 0..1) for every place that has no theme yet.
 // Scheduled against audio time with a short look-ahead; after a stall (a background tab) what was missed is skipped, never played at once.
 import { seededRandom } from './synth.js';
-import { Band, BANDS, CLEAR } from './bandroom.js';
+import { Band, bandOf, CLEAR } from './bandroom.js';
 import { THEMES, VOICES, scoreBar, harmonics, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from './score.js';
 
 const EPS = 0.0001;
@@ -54,7 +54,7 @@ export class Music {
     this._cutAll(this.ctx.currentTime + 0.02);
     this.theme = want;
     this.band?.leave();
-    this.band = BANDS[want] ? new Band(this.ctx, want) : null;
+    this.band = bandOf(want) ? new Band(this.ctx, want) : null;
     if (this.tOut || this.band) this._seat();
     this.tStarted = false;
     this.queue = [];

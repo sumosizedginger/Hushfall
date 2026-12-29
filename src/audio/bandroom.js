@@ -7,7 +7,12 @@ import { impulseOf } from './foundry/space.js';
 import { THEMES, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from './score.js';
 
 /** calm: how loud the calm tune is against the fight; tune: the old voices against the band; level: brings the whole to the loudness of the old mix */
-export const BANDS = { ebb: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 2.2, wet: 0.58, room: 'hall' } };
+export const BANDS = {
+  ebb: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 2.2, wet: 0.58, room: 'hall' },
+  undertow: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 1.55, wet: 0.58, room: 'hall' }, // (level: measured, so its fight is as loud as the other's)
+};
+/** the band of a theme, or none. A level's own arrangement (score.js: 'C1E1M04') has the band of its tune ('ebb') */
+export const bandOf = (theme) => BANDS[THEMES[theme]?.name] ?? null;
 const TRIM = { kick: 0.5, snare: 0.8, hat: 0.55, bass: 1.35, anvil: 0.8, taiko: 1.15, boom: 1.3, bell: 0.55, crash: 0.7 };
 const PLAYED = new Set(['bass', 'rust', 'piano', 'pluck', 'musicbox']);
 /** the hall answering a fight that is over */
@@ -48,7 +53,7 @@ export function notesOf(name) {
 export class Band {
   constructor(ctx, name, later = (fn) => setTimeout(fn, 12)) {
     this.ctx = ctx;
-    this.mix = BANDS[name];
+    this.mix = bandOf(name);
     this.ready = new Map();
     this.done = false;
     const todo = [...notesOf(name)],

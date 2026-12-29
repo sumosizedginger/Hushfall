@@ -4,6 +4,7 @@ import { createWorld, carryOver } from './world.js';
 import { smashErrors } from './smash.js';
 import { marketErrors } from './market.js';
 import { plugErrors } from './plug.js';
+import { springErrors } from './springtide.js';
 import { hillErrors } from './hill.js';
 import { liftErrors } from './lift.js';
 import { ENEMIES, WEAPONS, KEYS, PICKUPS, DIFFICULTY, PLAYER, AMMO_MAX, AMMO_LOADS, MODS } from './defs.js';
@@ -303,7 +304,13 @@ export function worldValueErrors(snap, map = null) {
         bad.push('enemy ' + e.id + ' is outside the map or has absurd hit points');
         break;
       }
-  if (map) bad.push(...smashErrors(map, snap.smash, snap.tick), ...marketErrors(map, snap.market, snap.tick), ...plugErrors(map, snap.plug, snap.tick));
+  if (map)
+    bad.push(
+      ...smashErrors(map, snap.smash, snap.tick),
+      ...marketErrors(map, snap.market, snap.tick),
+      ...plugErrors(map, snap.plug, snap.tick),
+      ...springErrors(map, snap.turn, snap.tick),
+    );
   if (map) bad.push(...hillErrors(map, snap.hill, snap.tick), ...liftErrors(map, snap.lift, snap.tick));
   if (snap.broken !== undefined && (!snap.broken || typeof snap.broken !== 'object')) bad.push('broken is not a list of windows'); // (glass.js)
   bad.push(...targetErrors(map, snap.targets), ...podErrors(snap));

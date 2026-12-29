@@ -463,6 +463,17 @@ test("Episode 1's music: every bar adds up, every root has its chord, neighbours
   assert.deepEqual([boss(900), boss(400), boss(100)].map((b) => b.phase), [0, 1, 2]); // prettier-ignore
   assert.ok(THEMES[boss(900).theme] && !boss(900, 'sleep') && !boss(0) && !bossPiece('C1E1M02', [{ kind: 'cantor', state: 'chase', hp: 1 }], true));
 });
+test('a level whose tune the owner chose with the band has the band, asked for as the game asks', () => {
+  // (2026-12-29: the band was filed under the tune and the game asks by the level, so level 4 played its old instruments for a day and nobody was told)
+  for (const id of ['C1E1M04', 'C1E1M06']) {
+    const ctx = strictCtx(),
+      m = new Music(ctx, ctx.createGain());
+    m.setTheme(themeFor(id, {}));
+    assert.ok(m.band, id + ' plays without its band');
+    m.setTheme('harbour');
+    assert.equal(m.band, null, 'and the harbour has none');
+  }
+});
 test('the player performs every version, calm and at every level of a fight, and a boss piece moves through its phases', () => {
   for (const id of [...Object.keys(E1_LEVELS), 'C1E1M08:cantor']) {
     const ctx = strictCtx(),

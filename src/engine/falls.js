@@ -24,6 +24,7 @@ import { tearPods } from './podbell.js';
 import { breakBy } from './cracks.js';
 import { blastGear, gearAt, hurtGear, marketRules } from './market.js';
 import { hookAt, plugRules, pullPlug } from './plug.js';
+import { springRules } from './springtide.js';
 import { hillRules } from './hill.js';
 import { liftRules } from './lift.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
@@ -317,7 +318,7 @@ export function toyErrors(src) {
   for (const q of src.bones ?? [])
     if (!q?.id || !Array.isArray(q.at) || q.at.length !== 3 || !q.at.every(Number.isFinite) || !(q.long > 0) || !src.smash)
       bad.push(`bones ${q?.id}: { id, at: [x, y, z], long } on a map with smash`);
-  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src), ...hillRules(src), ...liftRules(src));
+  bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src), ...springRules(src), ...hillRules(src), ...liftRules(src));
   return bad;
 }
 /** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a

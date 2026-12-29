@@ -202,6 +202,7 @@ export function conditionMet(w, t) {
   if (c.startsWith('burns:')) return w.hill?.lit?.[c.slice(6)] !== undefined; // this one of them, by its place in the map's list
   if (c.startsWith('rang:')) return !!w.bell?.[c.slice(5)]; // the great bell rang for this reason (podbell.js): taken, shot
   if (c.startsWith('did:')) return !!w.did?.[c.slice(4)] || !!w.switchState?.[c.slice(4)]?.used; // the training yard saw it (training.js), or a switch was thrown
+  if (c === 'horn') return w.turn?.horn !== undefined; // the ship's horn has blown: the tide is coming (springtide.js)
   if (c === 'lamp:on') return !!w.player.lamp?.on; // the hand lantern is lit
   if (c.startsWith('hp:')) return !!hpCondition(w, c); // a group is under a share of its hit points (phases.js)
   // the hand lantern has been held lit for N seconds without going out (the Gate at the end of the game pushes back while it is held)

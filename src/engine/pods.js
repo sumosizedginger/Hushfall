@@ -7,13 +7,23 @@ export const podKey = (cx, cz) => Math.floor(cx) + ',' + Math.floor(cz);
 
 /** what a creature grows in, told apart by SHAPE first (a green room eats a colour): small sacs on the floor, a man-sized husk, a long amber one */
 /** (`heavy`: heavy.js; `grave`: whoever digs the dead up comes out of the ground himself, 2026-12-25). A creature that changes a fight has a pod you know from across a yard */
-export const POD_LOOK = { gaunt: 'sacs', tollbearer: 'husk', bellhand: 'amber', bulwark: 'heavy', sexton: 'grave', gill: 'float', marksman: 'spear' };
+export const POD_LOOK = {
+  gaunt: 'sacs',
+  tollbearer: 'husk',
+  bellhand: 'amber',
+  bulwark: 'heavy',
+  sexton: 'grave',
+  gill: 'float',
+  marksman: 'spear',
+  wardengraft: 'ribcage',
+};
 /** the height of the middle over the floor (a hanging one: under what it hangs from), the radius a shot has to find, and how tall it is against that */
 const VOLUME = {
   sacs: { up: 0.5, r: 0.8, tall: 1 },
   grave: { up: 1.15, r: 0.72, tall: 1.6 }, // (it stands in a hole of its own)
   float: { up: 1.95, r: 0.56, tall: 1.05 }, // (it rises on a cord from the floor)
   spear: { up: 1.6, r: 0.4, tall: 3.9 },
+  ribcage: { up: 1.75, r: 0.82, tall: 1.9 }, // (it stands on its own spine)
   husk: { down: 1.9, r: 0.62, tall: 1.6 },
   amber: { down: 1.75, r: 0.5, tall: 2.3 },
   kept: { down: 1.9, r: 0.62, tall: 1.6 },

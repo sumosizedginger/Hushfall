@@ -12,13 +12,20 @@
 import { TICK } from './defs.js';
 
 /** the water level of a world right now */
-export const waterNow = (w) => tideLevel(w.map, w.map.tide?.plug ? drained(w) : w.time);
+export const waterNow = (w) => tideLevel(w.map, tideClock(w));
+/** what a map's water goes by: the sim clock, the time since its plug was pulled, or a clock that a deed set going (springtide.js) */
+export const tideClock = (w) => (w.map.tide?.plug ? drained(w) : w.map.tide?.turn ? turned(w) : w.time);
+/** water one can be out of one's depth in: a wall for whoever walks (terrain.js deepAt) */
+export const deepens = (map) => !!(map.tide?.plug || map.tide?.turn);
 /** the hollow that keeps its water at a cell, or undefined */
 export const keptAt = (map, cx, cz) => map.tide?.keep?.find(({ rect: r }) => cx >= r[0] && cx <= r[2] && cz >= r[1] && cz <= r[3]);
 /** the same at one cell: a hollow that keeps its water never stands lower than that */
 export const waterAt = (w, cx, cz) => Math.max(waterNow(w), keptAt(w.map, cx, cz)?.y ?? -Infinity);
 /** seconds since the plug was pulled, 0 before it */
 export const drained = (w) => (w.plug ? (w.tick - w.plug.at) * TICK : 0);
+
+/** seconds on the clock of a tide that turns, 0 before it runs */
+export const turned = (w) => (w.turn ? (w.tick - w.turn.at) * TICK : 0);
 
 /** the water level in metres at time t (-Infinity for a map with no tide: nothing is ever under it) */
 export function tideLevel(map, t) {

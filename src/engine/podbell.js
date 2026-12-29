@@ -392,7 +392,7 @@ export function shootPod(w, q, weak = litK(w, q) > 0) {
       });
 }
 /** (a float lies on it) it hangs under water nobody can wade (the cistern, before its plug is pulled): out of reach of everything */
-const sunk = (w, q) => q.look !== 'float' && !!w.map.tide?.plug && deepAt(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell));
+const sunk = (w, q) => q.look !== 'float' && deepAt(w, Math.floor(q.x / w.map.cell), Math.floor(q.z / w.map.cell));
 /** the shut pod a point is inside of, or null (nothing at all on a map without a bell) */
 export function podAt(w, x, y, z) {
   if (w.freight) return linePod(w, x, y, z);

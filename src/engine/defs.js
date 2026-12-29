@@ -358,6 +358,16 @@ export const LOOKS = {
     grade: GR([0.86, 0.9, 1.18], [1.18, 0.98, 0.86], 1.12),
     shade: { foot: 0.3, ao: 0.4, patch: 0.1 },
   },
+  // the Ferry Terminal (2026-12-29): the first daylight of the game. A sea-green morning after a week of night; the sun stands low in the east, behind the ship
+  ferry: {
+    hemi: [0xa8ccc0, 0x5a5040, 2.1],
+    sun: [0xffbe70, 2.7, [14, 6.4, -3]],
+    lamp: 1.7,
+    haze: { out: { near: 34, far: 150, max: 0.24 }, color: '#9fb08c' }, // (the ship has to stand there, dark, at the end of the quay)
+    exposure: 1.02,
+    grade: GR([0.86, 1.04, 1.06], [1.12, 1.03, 0.84], 1.06),
+    shade: { foot: 0.3, ao: 0.42, patch: 0.1 },
+  },
   signal: {
     hemi: [0x5c6c88, 0x14182a, 1.2],
     sun: [0x9aa8c8, 0.3, [-6, 14, -6]],

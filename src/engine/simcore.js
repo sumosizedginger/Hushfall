@@ -8,7 +8,7 @@ import { inPane } from './panes.js';
 import { physBlocks } from './gravity.js';
 import { nextRandom } from './rng.js';
 import { deepAt, floorAt, fxAt, fxSpeed, groundAt, tooHigh } from './terrain.js';
-import { waterNow } from './tide.js';
+import { deepens, waterNow } from './tide.js';
 import { moveMult } from './weapons.js';
 import { isGone, standing } from './smash.js';
 import { EDGE, lose } from './tumble.js';
@@ -49,7 +49,7 @@ export function restY(w, o, r) {
     if (!o.tum && o.y - g > EDGE.min && !ENEMIES[o.kind]?.flying) lose(o); // (tumble.js)
     if (o.tum) return o.y;
   }
-  return w.map.tide?.plug && ENEMIES[o.kind]?.flying ? Math.max(g, waterNow(w)) : g;
+  return deepens(w.map) && ENEMIES[o.kind]?.flying ? Math.max(g, waterNow(w)) : g;
 }
 
 /** blocks walking: walls, closed doors, and water. (Sight and projectiles use cellSolid, so they pass over water.) */
