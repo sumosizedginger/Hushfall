@@ -5,6 +5,7 @@ import { TICK } from '../engine/defs.js';
 import { MOTOR, burnt, motorState } from '../engine/motors.js';
 import { waterNow } from '../engine/tide.js';
 import { makeFire } from './fire.js';
+import { chance } from './props_quay.js';
 
 export const WRECK = Object.freeze({ up: 7.2, g: 19, roll: 0.5, lies: 0.07, burns: 24, fades: 5 });
 const AIR = (2 * WRECK.up) / WRECK.g;
@@ -48,13 +49,19 @@ export function wreck(geo) {
   geo.computeBoundingSphere();
 }
 
+/** the tongues of the fire of car `i`: always the same ones, or a loaded save burns otherwise than the one that was saved */
+const tongues = (i) => {
+  let n = 0;
+  return () => chance(++n, 71 + i);
+};
+
 export class MotorView {
   /** `cars` = levelmesh's [{ i, group }]; `fx`: { impacts, marks, rnd } */
   constructor(scene, cars, fx) {
     this.scene = scene;
     this.fx = fx;
     this.cars = cars.map(({ i, group }) => {
-      const fire = makeFire({ r: 0.55, rnd: fx.rnd });
+      const fire = makeFire({ r: 0.55, rnd: tongues(i) });
       fire.group.visible = false; // (made at the start: its shader is ready before the first tank goes)
       scene.add(fire.group);
       return { i, group, fire, home: group.position.clone(), rot: group.rotation.clone(), side: i % 2 ? 1 : -1, smoke: 0 };

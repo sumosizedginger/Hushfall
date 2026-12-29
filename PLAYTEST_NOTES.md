@@ -8,6 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: level 6 (C1E1M06), second play, Easy
+
+"Ok Claude, getting there, but you may want to loop in AGY and attack this thing, not quite up to the John Carmack Tim Sweeney Shigeru Miyamota or Hideo Kojima levels wer are looking for." No F9 note. The record of the run: 363 s, 72 of 72 killed, 3 of 3 secrets, 120 damage, lowest health 28. MAJOR, FIXED-IN-CODE (awaiting the owner).
+
+- What the record says: **no kill from 165 s to 310 s.** They walked back from the shed, over the wall, to the winch and the ship through a level they had emptied. The tide never touched them and drowned nobody; the carbine first killed at 310 s, on the ferry.
+- What was done: the key wakes a crowd on the quay, in the hall and on the wall, and brings the sea; the winch no longer makes anybody wait; the carbine has long shots over open stone. `tests/quiet.test.js` guards it on every rebuilt level.
+- Why my checks missed it: none of them asked how long nothing happens.
+
 ## 2026-12-29: level 6 (C1E1M06), first play, Easy (map version 5 as built that morning)
 
 Finished: 550 s, 72 of 72 killed, 3 of 3 secrets, 66 damage taken, lowest health 67. Status of all: FIXED-IN-CODE (awaiting the owner).

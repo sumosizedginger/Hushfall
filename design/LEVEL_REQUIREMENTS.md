@@ -29,7 +29,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | 6 | Nothing heavy hangs for nobody, or comes down by accident | a skeleton hung there for nothing; a load fell on nobody | the map itself, `finished-levels` |
 | 7 | No waves and no last stand: nobody appears out of thin air | "Trying to do the last stand again? You need a better idea than just standing waves!" | the map itself |
 | 8 | A creature hits the same as on every other level | "makes balancing the game more difficult doesn't it?" | `finished-levels` (the whole game at once) |
-| 9 | Easy bites and never kills: no bursts, no walk in the park (the owner’s own runs have the last word) | "I'm your baseline for EASY"; Normal 1.5 times, Hard 2 | the map itself, `finished-levels` |
+| 9 | Easy bites and never kills: no bursts, no walk in the park (the owner’s own runs have the last word) | "I'm your baseline for EASY"; Normal 1.5 times, Hard 2; and no stretch of more than 15 robot seconds with nobody to shoot (level 6, 2026-12-29: 145 empty seconds in their own run) | the map itself, `finished-levels`, `quiet` |
 | 10 | Easy has every creature that Normal has | "Easy keeps every creature" | the map itself |
 | 11 | One creature steps forward that the level before did not have | "look at all the different mob types we have" *(toy)* | the map itself |
 | 12 | Three creatures or more are at their old jobs, in two places or more | they stop the moment they notice you *(toy)* | the map itself |

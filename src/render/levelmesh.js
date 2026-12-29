@@ -20,6 +20,7 @@ import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from 
 import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
 import { ferryMotors } from './works_ferry.js';
+import { winchWall } from './shipwake.js';
 import { drainBars, drainRoom, luggageStack, ticketRoom, ticketWindow } from './ferryrooms.js';
 import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
@@ -461,6 +462,9 @@ export function* levelSteps(map, tex, opts = {}) {
   const fl = (cx, cz) => map.floor(cx, cz),
     ce = (cx, cz) => map.ceilingAt(cx, cz);
   const sectorOf = (cx, cz) => map.sectorAt(cx, cz);
+  // (a puddle does not hang down a stair, where a level says so)
+  const dryStep = (cx, cz) =>
+    WORKS[map.id]?.dryStair && DIRS.some(([a, b]) => map.kind(cx + a, cz + b) !== 'wall' && Math.abs(Math.abs(fl(cx + a, cz + b) - fl(cx, cz)) - 0.5) < 0.05);
   const floorSkinAt = (cx, cz) => {
     const c = map.skin(cx, cz);
     if (FLOOR_SKINS[c]) return c;
@@ -599,7 +603,7 @@ export function* levelSteps(map, tex, opts = {}) {
         for (const [dx, dz] of DIRS) face(bucket(sectorQ[si].skirt, fs), S, cx, cz, dx, dz, -depth, 0);
       } else
         flatQuad(
-          bucket(inlayOf.has(cx + ',' + cz) ? inlays : floors, inlayOf.get(cx + ',' + cz) ?? fs),
+          bucket(inlayOf.has(cx + ',' + cz) ? inlays : floors, inlayOf.get(cx + ',' + cz) ?? fs + (dryStep(cx, cz) ? '/' : '')),
           S,
           cx,
           cz,
@@ -723,6 +727,7 @@ export function* levelSteps(map, tex, opts = {}) {
   const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall', wet = null) => {
     if (q.empty) return null;
     const mesh = new THREE.Mesh(q.geometry(), patchSurface(new THREE.MeshLambertMaterial({ map: m, color, emissive, vertexColors: true }), surf, S, { wet }));
+    if (surf === 'floor') mesh.material.userData.dry = !wet; // (the pictures of tools/dev/rast-scene.mjs ask)
     parent.add(mesh);
     if (parent === group) lit.push({ geometry: mesh.geometry, surf }); // a moving floor is not baked: it is not where it was built
     return mesh;
@@ -734,7 +739,8 @@ export function* levelSteps(map, tex, opts = {}) {
   }
   const wetSky = wetColours(map.atmosphere?.sky ?? 'dusk'); // what a puddle holds
   yield;
-  for (const [c, q] of floors) {
+  for (const [key, q] of floors) {
+    const c = key[0];
     yield;
     const [t, tint] = skinTex(c);
     const outdoor = FLOOR_SKINS[c]?.kind === 'outdoor';
@@ -745,7 +751,7 @@ export function* levelSteps(map, tex, opts = {}) {
       outdoor && !baked ? (c === ':' ? 0x1c222b : c === 'p' ? 0x0e1116 : 0x101418) : 0x000000,
       group,
       'floor',
-      FLOOR_SKINS[c]?.wet ? wetSky : null,
+      FLOOR_SKINS[c]?.wet && !key[1] ? wetSky : null,
     );
   }
   // the inlays under the bays (ceilings.js INLAY)
@@ -1001,7 +1007,7 @@ export function* levelSteps(map, tex, opts = {}) {
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
   yield;
   for (const sw of map.switches) {
-    const r = makeSwitchPanel();
+    const r = WORKS[map.id]?.wake?.winch === sw.id ? winchWall() : makeSwitchPanel();
     const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[sw.wallDir] || [0, -1];
     r.group.position.set(sw.px, sw.fy + 1.35, sw.pz);
     r.group.rotation.y = Math.atan2(-dir[0], -dir[1]); // faces away from the wall (local +z)

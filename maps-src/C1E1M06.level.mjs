@@ -1,4 +1,4 @@
-// C1E1M06 FERRY TERMINAL (version 4, 2026-12-29, design/LEVEL_6_DESIGN.md): the last boat never left. The quay in front of it lies dry. Take the new gun at the far end of
+// C1E1M06 FERRY TERMINAL (version 7, 2026-12-29, design/LEVEL_6_DESIGN.md): the last boat never left. The quay in front of it lies dry. Take the new gun at the far end of
 // it and the tide starts to come and go: whoever is down there when it is deep, it takes, them or you. At the end you want the same water: it lifts you up to the ship.
 // Route: the ticket hall -> down on the quay (carbine: the bell, and the sea) -> the luggage shed (iron key: the Warden comes out of his pod) -> over the quay if it is dry,
 //        or round by the hall, its gallery and the high wall -> the winch cabin -> the floating stage -> the car deck -> the ship's launch.
@@ -47,7 +47,7 @@ high(5, [27, 21, 27, 23]);
 L.ceiling([27, 21, 27, 23], 7.5);
 L.stairs([28, 19, 31, 25], 'x', 4, 1);
 for (const x of [35, 41, 47]) for (const z of [17, 28]) L.rect(one(x, z), 'B'); // six pillars, with the green line on them
-L.rect([53, 12, 53, 19], '~');
+L.rect([53, 12, 53, 16], '~');
 L.rect([53, 27, 53, 34], '~');
 
 // ---- the luggage shed ----
@@ -62,8 +62,9 @@ L.stairs([43, 31, 45, 34], 'z', 1, 4);
 
 // ---- the high wall, the winch cabin, the crane's platform, the east stair ----
 L.room([28, 8, 52, 11], { floor: ':', wall: 'B', height: 11 });
-L.rect([27, 9, 27, 11], ':');
+L.rect([27, 9, 27, 11], 'f');
 high(11, [27, 9, 27, 11]);
+L.ceiling([27, 9, 27, 11], 9); // (a way through a wall, and not a slot up to the roof)
 L.stairs([50, 12, 52, 22], 'z', 10, 0);
 L.room([40, 3, 48, 6], { floor: '.', wall: 'W', height: 11 });
 L.ceiling([40, 3, 48, 6], 9);
@@ -77,8 +78,9 @@ L.stairs([32, 5, 37, 6], 'x', 16, 11);
 high(11, one(37, 7));
 
 // ---- the floating stage and the ferry ----
-L.rect([53, 20, 55, 26], 'p');
-high(0, [53, 20, 55, 26]);
+// (it begins beside the step that is as high as the sea ever lifts it: at whatever height it floats, one step of the east stair is level with it)
+L.rect([53, 17, 55, 26], 'p');
+high(0, [53, 17, 55, 26]);
 L.rect([56, 13, 68, 33], 'I');
 L.room([57, 14, 67, 32], { floor: '.', wall: 'I', height: 5 });
 L.ceiling([57, 14, 67, 32], 8.5);
@@ -140,17 +142,17 @@ pod('tollbearer', 34, 14);
 pod('gaunt', 33, 22, 2);
 pod('gaunt', 38, 31, 2);
 pod('tollbearer', 40, 25);
-// what the new gun wakes: the bell rings, and they come up out of the wet between you and every stair
+// what the new gun wakes: the bell rings, and they come at you over twenty-five metres of open stone, which is what it is for
 pod('tollbearer', 44, 15, 2, { waits: 'carbine' });
-pod('gaunt', 46, 22, 2, { waits: 'carbine' });
-pod('tollbearer', 48, 31, 2, { waits: 'carbine' });
+pod('gaunt', 37, 26, 2, { waits: 'carbine' });
+pod('tollbearer', 42, 32, 2, { waits: 'carbine' });
 pick('weapon_carbine', 49, 25);
 pick('ammo_round', 49, 28);
 pick('health_large', 46, 25);
 prop('crate', 33, 32, { supply: true });
 prop('crate', 48, 14, { supply: true });
 for (const [x, z] of [[30, 13], [40, 13], [30, 33], [46, 33]]) prop('barrel', x, z); // prettier-ignore
-for (const z of [14, 17, 29, 32]) prop('bollard', 52.3, z);
+for (const z of [29, 32]) prop('bollard', 52.3, z);
 
 // THE SHED. The key hangs over the desk at the far end, and he hangs between it and both doors
 man('tollbearer', 22, 39, { job: 'haul', facing: 'west' });
@@ -169,20 +171,32 @@ for (const [x, z] of [
 ])
   prop('barrel', x, z, { volatile: true }); // lamp oil, nobody's luggage: three of them among the pods
 for (const x of [24, 25, 38]) prop('shelf', x, 42);
+for (const z of [37, 38, 39, 40, 41]) prop('solid', 14, z); // everything two hundred and six people were told they could fetch later, up to the beams (luggageHill)
 prop('shelf', 30, 36);
 pick('key_iron', 47, 39);
 prop('table', 47, 38);
 prop('crate', 47, 42, { supply: true });
-prop('crate', 15, 42, { supply: true });
+prop('crate', 16, 42, { supply: true });
 pick('health_large', 43, 36);
 pick('armor_vest', 46, 39); // beside the key: she knows what hangs behind her
 pick('ammo_round', 39, 42);
 pick('health_large', 38, 39);
 pick('health_small', 24, 39);
 
+// what the iron key wakes: they stand between the shed and every other stair, and so does the sea (turn.key: it comes when she steps down with the key)
+pod('tollbearer', 40, 30, 2, { waits: 'iron' });
+pod('gaunt', 44, 19, 2, { waits: 'iron' });
+pod('tollbearer', 48, 27, 2, { waits: 'iron' });
+pod('bellhand', 37, 19, 1, { waits: 'iron' });
+pod('tollbearer', 34, 32, 1, { waits: 'iron' });
+// and for whoever goes the dry way round: the hall is not empty the second time
+pod('tollbearer', 20, 29, 2, { waits: 'iron' });
+pod('gaunt', 13, 10, 2, { waits: 'iron' });
+pod('bellhand', 5, 18, 1, { waits: 'iron' });
 prop('solid', 46, 3); // the drum of the winch, beside its lever
 // THE HIGH WALL. The crane driver still swings the last car in and out; the winch is behind him
 man('bellhand', 34, 9, { job: 'haul', facing: 'south' });
+pod('tollbearer', 46, 9, 2, { waits: 'iron' });
 pod('tollbearer', 31, 9, 1, { waits: 'iron' });
 pod('gaunt', 41, 10, 2, { waits: 'iron' });
 pick('health_large', 38, 9);
@@ -191,6 +205,8 @@ pick('health_small', 41, 5);
 prop('crate', 48, 3, { supply: true });
 prop('table', 41, 3);
 prop('barrel', 29, 11);
+prop('barrel', 43, 10, { volatile: true }); // for the winch: beside the pods, and so are you
+prop('barrel', 48, 10, { volatile: true });
 prop('crate2', 49, 8);
 pick('armor_vest', 29, 4); // the crane's platform: over everything
 pick('ammo_shell', 30, 5);
@@ -235,14 +251,15 @@ X.push({
   at: [44, 3],
   wall: 'north',
   once: true,
-  do: [{ shake: 1.4 }, { sector: { id: 'ramp', to: 'low' } }, { objective: 'The sea is coming in. Down the east stair, and stand on the floating stage' }],
+  do: [{ shake: 1.4 }, { sector: { id: 'ramp', to: 'low' } }, { objective: 'The sea is coming in, and the stage with it. Down the east stair, and step on' }],
 });
 
 const MAP = {
   id: 'C1E1M06',
   name: 'Ferry Terminal',
-  version: 5,
+  version: 7,
   smash: true,
+  peak: 3.5, // (so many come at once here that the full band played half the level: it waits for more than that)
   bell: { first: [8, 29] },
   // the quay bell, across the water behind the ferry's stern
   targets: [{ id: 'bell', at: [55, 3], y: 19, r: 2.9 }], // (where the tower stands: tests/false-walls.test.js)
@@ -260,7 +277,7 @@ const MAP = {
     levels: [[0, -0.6], [50, -0.6], [62, 1.7], [77, 1.7], [90, -0.6]], // prettier-ignore
     loop: 92,
     rect: [28, 12, 55, 34],
-    turn: { by: 'weapon_carbine', from: 18, winch: 'winch', stage: 'stage', steps: [...[19, 20, 21, 22, 23, 24, 25].map((z) => [28, z]), ...[43, 44, 45].map((x) => [x, 34]), [50, 18], [51, 18], [52, 18]] }, // prettier-ignore
+    turn: { by: 'weapon_carbine', from: 34, winch: 'winch', stage: 'stage', key: 'iron', aboard: [56, 13, 68, 33], steps: [...[19, 20, 21, 22, 23, 24, 25].map((z) => [28, z]), ...[43, 44, 45].map((x) => [x, 34]), [50, 18], [51, 18], [52, 18]] }, // prettier-ignore
   },
   windows: [
     ...[14, 28].map((z) => ({ at: [27, z], n: [-1, 0], w: 1.5, y: [4.1, 6.4] })), // the hall looks down on the quay
@@ -269,10 +286,10 @@ const MAP = {
     { at: [47, 7], n: [0, -1], w: 1.5, y: [6.6, 8.3] },
     { at: [22, 32], n: [1, 0], w: 1.7, y: [3, 5.4], bare: true }, // the bars of the cage
     { at: [24, 30], n: [0, 1], w: 1.7, y: [3, 5.4], bare: true },
-    ...[17, 29].map((z) => ({ at: [56, z], n: [1, 0], w: 1.5, y: [3.9, 5.6] })), // the ferry's side
+    ...[20, 26].map((z) => ({ at: [56, z], n: [1, 0], w: 1.7, y: [3.2, 5.5] })), // the ferry's side: before the stage, so whoever rides it sees in, and shoots in
   ],
   ceilingHeight: 4,
-  par: { time: 780 },
+  par: { time: 560 },
   atmosphere: { fog: '#b8c49a', fogDensity: 0.0028, sky: 'bleach', look: 'ferry' },
   intro: { title: 'FERRY TERMINAL', lines: ['The last boat is still at the quay.', 'It never left. Nobody on it did either.'] },
   outro: 'Next: the Signal House. The antenna on the ridge still answers.',
@@ -285,7 +302,7 @@ const MAP = {
     weapons: ['flare', 'scattergun', 'rivet', 'harpoon', 'boathook', 'arc', 'marlinspike', 'mallet'],
   },
   ...L.layers(),
-  sectors: [{ id: 'stage', cells: [20, 21, 22, 23, 24, 25, 26].flatMap((z) => [53, 54, 55].map((x) => [x, z])), low: 0, high: 2.4, speed: 1, start: 'low' }, { id: 'ramp', cells: [22, 23, 24].map((z) => [56, z]), low: 2.5, high: 5.5, speed: 3, start: 'high' }], // prettier-ignore
+  sectors: [{ id: 'stage', cells: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26].flatMap((z) => [53, 54, 55].map((x) => [x, z])), low: 0, high: 2.4, speed: 1, start: 'low' }, { id: 'ramp', cells: [22, 23, 24].map((z) => [56, z]), low: 2.5, high: 5.5, speed: 3, start: 'high' }], // prettier-ignore
   secrets: [
     { id: 'window', panel: [18, 12], cells: [[18, 11], [17, 11], [19, 11]], open: 'shoot', look: 'ticket', tease: 'One ticket window still had its light on.' }, // prettier-ignore
     { id: 'cage', panel: [25, 35], cells: [[25, 34], [23, 31], [24, 31], [25, 31], [26, 31], [23, 32], [24, 32], [25, 32], [26, 32], [23, 33], [24, 33], [25, 33], [26, 33], [23, 34], [24, 34], [26, 34]], open: 'shoot', tease: 'The porters locked something in their cage.' }, // prettier-ignore
@@ -293,6 +310,7 @@ const MAP = {
   ],
   scenery: [
     { kind: 'crane', at: [36.5, 9.2], y: 5.5, yaw: -Math.PI / 2, load: true, turn: [-2.3, -0.85, 15] },
+    { kind: 'hoist', at: [22, 40], y: 2.5, yaw: 0, scale: 0.44, load: true, slide: [3, 14.5, 16] }, // in the shed: cases on a rail, over the one whose front is plate
     { kind: 'tower', at: [55, 3], great: true },
     { kind: 'boat', at: [69.4, 23], yaw: 1.4, roll: 1 },
     { kind: 'town', at: [30, -16], yaw: 0, w: 110, rows: 3, seed: 17, rise: 6 },
@@ -316,7 +334,7 @@ const MAP = {
   ], // prettier-ignore
   triggers: [
     { id: 'start', when: 'start', do: [{ objective: 'Through the ticket hall, down to the quay' }] },
-    { id: 'down', when: 'enter', at: [31, 22], radius: 2.4, do: [{ objective: 'The luggage shed, south of the quay, has the key to the winch' }] },
+    { id: 'down', when: 'enter', at: [31, 22], radius: 2.4, do: [{ objective: 'A gun by the water. Then the luggage shed, south: the key to the winch' }] },
     { id: 'iron', when: 'key:iron', do: [{ shake: 1.2 }, { message: 'warden' }, { objective: 'Iron key. The winch cabin is up on the high wall, north of the quay' }] },
     { id: 'horn', when: 'horn', do: [{ message: 'horn' }] },
     { id: 'aboard', when: 'enter', at: [58, 23], radius: 2, do: [{ objective: "Through the car deck, to the launch at the stern" }] },
@@ -330,10 +348,10 @@ MAP.drops = { scale: 1, hard: 1.4 };
 // what the robot walks: [x, z] = go there and fight, [x, z, 0] = only go there
 const hall = [[7, 21], [9, 21], [15, 22], [20, 22], [22, 19], [22, 24], [25, 22], [29, 22]], // prettier-ignore
   quay = [[33, 24], [38, 27], [40, 22], [43, 23], [46, 25], [49, 25], [45, 28, 0], [44, 32], [44, 34]], // prettier-ignore
-  key = [[44, 37], [46, 39], [47, 39, 0], [46, 38], [44, 37], { op: 'ebb', min: 15, flank: true }, [44, 34], { op: 'ebb', min: 12, flank: true }], // prettier-ignore
+  key = [[44, 37], [46, 39], [47, 39, 0], [46, 38], [44, 37], { op: 'ebb', min: 12, flank: true }, [44, 34, 0]], // prettier-ignore
   short = [[46, 27, 0], [50, 23, 0], [51, 20, 0], [51, 16], [51, 12, 0], [49, 10]], // over the wet stones
-  round = [[38, 39], [30, 38], [24, 39], [17, 38], [16, 36, 0], [16, 34, 0], [16, 32], [8, 24, 0], [4, 16, 0], [3, 12, 0], [8, 11], [12, 10], [15, 9, 0], [21, 9, 0], [25, 11], [29, 10], [36, 10], [42, 10]], // prettier-ignore
-  aboard = [[44, 9], [44, 7, 0], [44, 5], { op: 'switch', id: 'winch' }, [44, 8, 0], [49, 10], [51, 11, 0], [51, 18, 0], { op: 'ebb', min: 9 }, [51, 23, 0], [54, 23, 0], { op: 'kill' }, { op: 'waitsector', id: 'stage', to: 'high' }, [57, 23], [58, 23], [60, 23], [62, 20], [62, 26], [64, 23], [66, 23, 0], [67, 23, 0]]; // prettier-ignore
-export const waypoints = { main: [...hall, ...quay, ...key, ...short, ...aboard], secret: [...hall, ...quay, ...key.slice(0, -3), ...round, ...aboard] };
+  round = [[38, 39], [31, 39], [26, 38], [23, 39], [17, 38], [16, 36, 0], [16, 34, 0], [16, 32], [8, 24, 0], [4, 16, 0], [3, 12, 0], [8, 11], [12, 10], [15, 9, 0], [21, 9, 0], [25, 11], [29, 10], [36, 10], [42, 10]], // prettier-ignore
+  aboard = [[44, 9], [44, 7, 0], [44, 5], { op: 'switch', id: 'winch' }, [44, 8, 0], [49, 10], [51, 11, 0], [51, 16, 0], { op: 'waitsector', id: 'stage', to: 'high' }, [54, 18, 0], [54, 22], { op: 'kill' }, [57, 23], [58, 23], [60, 23], [62, 20], [62, 26], [64, 23], [66, 23, 0], [67, 23, 0]]; // prettier-ignore
+export const waypoints = { main: [...hall, ...quay, ...key, ...short, ...aboard], secret: [...hall, ...quay, ...key.slice(0, -2), ...round, ...aboard] };
 
 export default MAP;

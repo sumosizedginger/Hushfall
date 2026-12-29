@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M06",
- "version": 6,
+ "version": 8,
  "name": "Ferry Terminal",
  "ceilingHeight": 4,
  "atmosphere": {
@@ -20,17 +20,17 @@
   "###########################B::::::::::#W.........W###~~~~~~~~~~~~~~~~~~~",
   "###########################BBBBBBBBBB:BWWWWWDWWWWWBBB~~~~~~~~~~~~~~~~~~~",
   "##BBBBBBBBBBBBBBBBBBBBBBBBBB:::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
-  "##Bffffffffffffffffffffffff::::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
-  "##BfffffffffffffWWWWWffffff::::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
-  "##BfffffffffffffWcccWffffff::::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
+  "##Bfffffffffffffffffffffffff:::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
+  "##BfffffffffffffWWWWWfffffff:::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
+  "##BfffffffffffffWcccWfffffff:::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
   "##BfffffffffffffWWSWWffffffB:::::::::::::::::::::::::~~~~~~~~~~~~~~~~~~~",
   "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~IIIIIIIIIIIII~~~",
   "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~I...........I~~~",
   "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~I...........I~~~",
   "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~I...........I~~~",
-  "##BffffffffffffffffffffffffB:::::::B:::::B:::::B:::::~~~I...........I~~~",
-  "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~I...........I~~~",
-  "##BffffffffffffffffffffffffB:::::::::::::::::::::::::~~~I...........I~~~",
+  "##BffffffffffffffffffffffffB:::::::B:::::B:::::B:::::pppI...........I~~~",
+  "##BffffffffffffffffffffffffB:::::::::::::::::::::::::pppI...........I~~~",
+  "##BffffffffffffffffffffffffB:::::::::::::::::::::::::pppI...........I~~~",
   "##BffffffffffffffffffffffffB:::::::::::::::::::::::::pppI...........I~~~",
   "##Bfffffffffffffffffffffffff:::::::::::::::::::::::::pppI...........I~~~",
   "##Bfffffffffffffffffffffffff:::::::::::::::::::::::::ppp............I~~~",
@@ -116,9 +116,9 @@
   "........................................iiiiiiiii.......................",
   "............................................g...........................",
   "........................................................................",
-  "...kkkkkkkkkkkkkkkkkkkkkkkk.............................................",
-  "...kkkkkkkkkkkkkkkkkkkkkkkk.............................................",
-  "...kkkkkkkkkkkkkkbbbkkkkkkk.............................................",
+  "...kkkkkkkkkkkkkkkkkkkkkkkki............................................",
+  "...kkkkkkkkkkkkkkkkkkkkkkkki............................................",
+  "...kkkkkkkkkkkkkkbbbkkkkkkki............................................",
   "...kkkkkkkkkkkkkkkbkkkkkkkk.............................................",
   "...kkkkkkkkkkkkkkkkkkkkkkkk.............................................",
   "...kkkkkkkkkkkkkkkkkkkkkkkk..............................hhhhhhhhhhh....",
@@ -224,6 +224,15 @@
   {
    "id": "stage",
    "cells": [
+    [53, 17],
+    [54, 17],
+    [55, 17],
+    [53, 18],
+    [54, 18],
+    [55, 18],
+    [53, 19],
+    [54, 19],
+    [55, 19],
     [53, 20],
     [54, 20],
     [55, 20],
@@ -281,7 +290,7 @@
    "radius": 2.4,
    "do": [
     {
-     "objective": "The luggage shed, south of the quay, has the key to the winch"
+     "objective": "A gun by the water. Then the luggage shed, south: the key to the winch"
     }
    ]
   },
@@ -774,7 +783,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [46, 22],
+   "at": [37, 26],
    "hatch": "gaunt",
    "n": 2,
    "waits": "carbine"
@@ -782,7 +791,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [48, 31],
+   "at": [42, 32],
    "hatch": "tollbearer",
    "n": 2,
    "waits": "carbine"
@@ -828,16 +837,6 @@
    "type": "prop",
    "kind": "barrel",
    "at": [46, 33]
-  },
-  {
-   "type": "prop",
-   "kind": "bollard",
-   "at": [52.3, 14]
-  },
-  {
-   "type": "prop",
-   "kind": "bollard",
-   "at": [52.3, 17]
   },
   {
    "type": "prop",
@@ -971,6 +970,31 @@
   },
   {
    "type": "prop",
+   "kind": "solid",
+   "at": [14, 37]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [14, 38]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [14, 39]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [14, 40]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [14, 41]
+  },
+  {
+   "type": "prop",
    "kind": "shelf",
    "at": [30, 36]
   },
@@ -993,7 +1017,7 @@
   {
    "type": "prop",
    "kind": "crate",
-   "at": [15, 42],
+   "at": [16, 42],
    "supply": true
   },
   {
@@ -1018,6 +1042,67 @@
   },
   {
    "type": "prop",
+   "kind": "pod",
+   "at": [40, 30],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [44, 19],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [48, 27],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [37, 19],
+   "hatch": "bellhand",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [34, 32],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 29],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [13, 10],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [5, 18],
+   "hatch": "bellhand",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
    "kind": "solid",
    "at": [46, 3]
   },
@@ -1027,6 +1112,14 @@
    "at": [34, 9],
    "job": "haul",
    "facing": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [46, 9],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "iron"
   },
   {
    "type": "prop",
@@ -1068,6 +1161,18 @@
    "type": "prop",
    "kind": "barrel",
    "at": [29, 11]
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [43, 10],
+   "volatile": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [48, 10],
+   "volatile": true
   },
   {
    "type": "prop",
@@ -1374,7 +1479,7 @@
      }
     },
     {
-     "objective": "The sea is coming in. Down the east stair, and stand on the floating stage"
+     "objective": "The sea is coming in, and the stage with it. Down the east stair, and step on"
     }
    ]
   }
@@ -1390,6 +1495,19 @@
     -2.3,
     -0.85,
     15
+   ]
+  },
+  {
+   "kind": "hoist",
+   "at": [22, 40],
+   "y": 2.5,
+   "yaw": 0,
+   "scale": 0.44,
+   "load": true,
+   "slide": [
+    3,
+    14.5,
+    16
    ]
   },
   {
@@ -1418,7 +1536,7 @@
   }
  ],
  "par": {
-  "time": 780
+  "time": 560
  },
  "intro": {
   "title": "FERRY TERMINAL",
@@ -1545,9 +1663,16 @@
   ],
   "turn": {
    "by": "weapon_carbine",
-   "from": 18,
+   "from": 34,
    "winch": "winch",
    "stage": "stage",
+   "key": "iron",
+   "aboard": [
+    56,
+    13,
+    68,
+    33
+   ],
    "steps": [
     [28, 19],
     [28, 20],
@@ -1655,6 +1780,7 @@
   "skins": 5
  },
  "smash": true,
+ "peak": 3.5,
  "bell": {
   "first": [8, 29]
  },
@@ -1724,16 +1850,16 @@
    "bare": true
   },
   {
-   "at": [56, 17],
+   "at": [56, 20],
    "n": [1, 0],
-   "w": 1.5,
-   "y": [3.9, 5.6]
+   "w": 1.7,
+   "y": [3.2, 5.5]
   },
   {
-   "at": [56, 29],
+   "at": [56, 26],
    "n": [1, 0],
-   "w": 1.5,
-   "y": [3.9, 5.6]
+   "w": 1.7,
+   "y": [3.2, 5.5]
   }
  ],
  "drops": {

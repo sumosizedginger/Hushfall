@@ -6,7 +6,7 @@ import { parseMap, validateMap } from '../src/engine/mapformat.js';
 import { createWorld, spawnEnemy, step, drainEvents } from '../src/engine/world.js';
 import { deepAt, floorAt } from '../src/engine/terrain.js';
 import { waterNow } from '../src/engine/tide.js';
-import { SPRING, dryFor, wayOut, wetFor } from '../src/engine/springtide.js';
+import { SPRING, dryFor, wayOut } from '../src/engine/springtide.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 import { TICK } from '../src/engine/defs.js';
 
@@ -34,7 +34,7 @@ const quay = (over = {}) => {
     sectors: [{ id: 'stage', cells: [21, 22].flatMap((x) => [1, 2, 3, 4, 5, 6, 7].map((z) => [x, z])), low: 0, high: 2.5, speed: 1, start: 'low' }],
     tide: {
       levels: [[0, -0.6], [50, -0.6], [62, 1.7], [77, 1.7], [90, -0.6]], loop: 92, rect: [5, 0, 22, 8],
-      turn: { by: 'weapon_carbine', from: 25, steps: [[6, 4]], winch: 'winch', stage: 'stage' },
+      turn: { by: 'weapon_carbine', from: 25, steps: [[6, 4]], winch: 'winch', stage: 'stage', aboard: [23, 0, 27, 8] },
     },
     entities: [
       { type: 'player', at: [2, 4] },
@@ -167,20 +167,19 @@ test('the stage lies on the bottom until the winch is pulled, and then rides up 
   pull(w);
   run(w, 5);
   assert.ok(w.sectors[0].h > 1, 'let go it comes up: ' + w.sectors[0].h);
-  // and the next round with somebody on it
-  while (wetFor(w) > 0) run(w, 0.5);
-  run(w, 3);
-  assert.equal(w.sectors[0].h, 0.1 > w.sectors[0].h ? w.sectors[0].h : 0, 'down again at low water');
-  put(w, 21, 4);
-  w.player.hp = 100;
-  const wave = run(w, SPRING.hurry + 14);
+  // and at low water, with somebody on it
+  const v = world();
+  take(v);
+  put(v, 21, 4);
+  pull(v);
+  const wave = run(v, SPRING.hurry + 14);
   assert.equal(of(wave, 'tide_horn').length, 1, 'the horn blows in a hurried round too');
-  assert.ok(w.player.y > 2.2, 'she stands at ' + w.player.y.toFixed(2));
-  assert.equal(w.player.hp, 100, 'and is dry');
+  assert.ok(v.player.y > 2.2, 'she stands at ' + v.player.y.toFixed(2));
+  assert.equal(v.player.hp, 100, 'and is dry');
 });
 
-test('the winch never makes anybody wait: at whatever second it is pulled, the stage is up within 34', () => {
-  for (let t = 1; t < 90; t += 11) {
+test('the winch never makes anybody wait: at whatever second it is pulled, the stage is up within 24 and stays up until she is aboard', () => {
+  for (let t = 1; t < 90; t += 7) {
     const w = world();
     take(w);
     put(w, 2, 4);
@@ -189,12 +188,40 @@ test('the winch never makes anybody wait: at whatever second it is pulled, the s
     pull(w);
     step(w, idle());
     assert.ok(Math.abs(waterNow(w) - before) < 0.05, 'no jump of the water at ' + t);
-    let s = 0;
-    // the stage has to be reached dry first: count until it lies at the bottom and then until it is up
-    while (!(w.sectors[0].h < 0.15 && dryFor(w) > 0) && s < 60) (run(w, 0.5), (s += 0.5)); // prettier-ignore
-    let up = 0;
-    while (w.sectors[0].h < 2.2 && up < 60) (run(w, 0.5), (up += 0.5)); // prettier-ignore
-    assert.ok(s <= 30 && up <= 34, `pulled at ${t}: ${s} s to low water, ${up} s to the top`);
+    run(w, 24);
+    assert.ok(w.sectors[0].h > 2.2, `pulled at ${t}: after 24 s the stage lies at ${w.sectors[0].h}`);
+    for (let i = 0; i < 12; i++) (run(w, 10), assert.ok(w.sectors[0].h > 2.2, 'it waits for her')); // prettier-ignore
+    put(w, 25, 4);
+    run(w, 40);
+    assert.ok(waterNow(w) < 0, 'and once she is aboard the sea goes out again: what lies on the low floor is not lost');
+  }
+});
+
+test('with the key in her hand the sea waits for her, and comes when she sets foot on the low floor', () => {
+  const src = quay();
+  src.tide.turn.key = 'iron';
+  src.entities.push({ type: 'pickup', kind: 'key_iron', at: [3, 6] });
+  for (const t of [2, 20, 30, 45, 60, 75, 88]) {
+    const w = world(src);
+    take(w);
+    put(w, 2, 4);
+    run(w, t);
+    const before = waterNow(w);
+    w.player.keys.push('iron');
+    step(w, idle());
+    assert.ok(Math.abs(waterNow(w) - before) < 0.05, 'no jump at ' + t);
+    run(w, 60);
+    assert.ok(dryFor(w) > SPRING.horn, `taken at ${t}: it lies dry and quiet, ${dryFor(w)}`);
+    run(w, 100);
+    assert.ok(dryFor(w) > SPRING.horn, 'for as long as she likes');
+    put(w, 12, 4);
+    const ev = run(w, SPRING.step + 0.5);
+    assert.equal(of(ev, 'tide_horn').length, 1, 'then the horn');
+    put(w, 2, 4);
+    run(w, SPRING.horn + 13);
+    assert.ok(waterNow(w) > 1.6, 'and the sea');
+    run(w, 40);
+    assert.ok(waterNow(w) < 0, 'and after that its own clock');
   }
 });
 

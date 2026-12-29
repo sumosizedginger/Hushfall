@@ -262,6 +262,11 @@ export function soundsForEvent(e) {
       return [{ id: 'sluice_ready', pos: at(e) }];
     case 'flap':
       return [{ id: 'flap_bang', pos: at(e) }];
+    case 'ship_wakes':
+      return [
+        { id: 'lot_crash', gain: 0.7 },
+        { id: 'ship_horn', gain: 0.9, delay: 1.1 },
+      ]; // (the chain goes, and she answers)
     case 'tide_horn':
       return [{ id: 'ship_horn', gain: 1.1 }]; // (from everywhere: it is for whoever is down there, wherever that is)
     case 'swept':

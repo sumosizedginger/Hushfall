@@ -468,6 +468,17 @@ export function updateBell(w) {
     delete b.held;
     return ringBell(w, 'taken', key);
   }
+  // she has stepped down with the key the sea was waiting for (springtide.js `meet`): whoever waits for that key in this room comes now, the nearest first, and so does it
+  if (w.turn?.key === 2 && !b.sea) {
+    b.sea = true;
+    const here = hereOf(w),
+      p = w.player,
+      all = podsOf(w)
+        .filter((q) => q.waits === w.map.tide.turn.key && !q.guards && still(w, q) && isIn(w, here, q))
+        .sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z) || (a.key < c.key ? -1 : 1));
+    if (all.length) tell(w);
+    all.forEach((q, i) => stirPod(w, q, w.time, w.time + (LAW.tremble + i * 0.6) * LAW.beat));
+  }
   if (b.owed && !got && w.tick % 12 === 0 && w.time >= b.last + LAW.spare && nextPods(w).length) return ringBell(w, 'taken', b.owed);
   // (a bell that is quiet can be shot awake; one that is about to strike of itself waits for that)
   const shot = (b.rings > 0 || w.map.bell.quiet) && w.time - b.rang >= LAW.rest && w.events.some((e) => e.tick === w.tick && e.type === 'bell_clank');

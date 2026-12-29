@@ -94,7 +94,7 @@ export function drainRoom(map, s, tex) {
 
 const LEATHER = [0x7a4a2c, 0x4e3226, 0x8a6a3e, 0x3e4a44, 0x6a2e2a, 0x9a8a68, 0x34384a];
 /** one case standing or lying on a shelf, its straps, its corners, its handle to the front */
-function valise(k, x, y, w, h, d, f, s) {
+export function valise(k, x, y, w, h, d, f, s) {
   const c = LEATHER[Math.floor(chance(s, 1) * LEATHER.length)],
     z = f * (0.27 - d / 2),
     face = f * (0.27 + 0.006);
@@ -123,9 +123,9 @@ export function luggageStack(tex, seed = 0) {
           w = Math.min(0.94 - x, 0.3 + 0.42 * chance(s, 7)),
           h = 0.26 + 0.2 * chance(s, 8);
         if (chance(s, 11) > 0.14) {
-          valise(k, x + w / 2, y, w - 0.03, h, 0.25, f, s);
-          if (h < 0.36 && chance(s, 9) < 0.7) valise(k, x + w / 2, y + h, w * 0.8, 0.2, 0.22, f, s + 50);
-        } else k.add('plain', new THREE.CylinderGeometry(0.13, 0.13, 0.2, 14), [0xc8a0a0, 0x8aa8a0][n % 2], [x + w / 2, y + 0.1, f * 0.13]); // a hat box
+          valise(k, x + w / 2, y + 0.012, w - 0.03, h, 0.25, f, s);
+          if (h < 0.36 && chance(s, 9) < 0.7) valise(k, x + w / 2, y + h + 0.02, w * 0.8, 0.2, 0.22, f, s + 50);
+        } else k.add('plain', new THREE.CylinderGeometry(0.13, 0.13, 0.2, 14), [0xc8a0a0, 0x8aa8a0][n % 2], [x + w / 2, y + 0.112, f * 0.13]); // a hat box
         x += w;
       }
     }

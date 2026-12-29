@@ -96,3 +96,26 @@ test('ten seconds from the horn are enough to walk out, from every cell of the q
   const late = stand.filter((c) => !(far.get(c.join()) / PLAYER.speed < SPRING.horn));
   assert.deepEqual(late, [], 'too far to walk');
 });
+
+test('no puddle hangs down a stair: every tread of the level is drawn with dry stone, and the open quay is not', async () => {
+  const { buildLevel } = await import('../src/render/levelmesh.js'),
+    { nodeTextures } = await import('../tools/dev/raytrace.mjs'),
+    m = map,
+    { group } = buildLevel(m, nodeTextures(), { field: false, lampBake: false }),
+    wet = new Set();
+  group.updateMatrixWorld(true);
+  group.traverse((o) => {
+    if (!o.isMesh || o.material.userData?.surface !== 'floor' || o.material.userData.dry) return;
+    const p = o.geometry.attributes.position,
+      at = o.geometry.index?.array ?? Array.from({ length: p.count }, (_, i) => i);
+    for (let i = 0; i + 2 < at.length; i += 3) {
+      const mid = (g) => (g(at[i]) + g(at[i + 1]) + g(at[i + 2])) / 3;
+      wet.add([mid((k) => p.getX(k)), mid((k) => p.getZ(k))].map((v) => Math.floor(v / m.cell)).join());
+    }
+  });
+  const stair = [];
+  for (let z = 12; z <= 21; z++) for (let x = 50; x <= 52; x++) stair.push(x + ',' + z);
+  for (let z = 19; z <= 25; z++) for (let x = 28; x <= 31; x++) stair.push(x + ',' + z);
+  assert.deepEqual(stair.filter((c) => wet.has(c)), []); // prettier-ignore
+  assert.ok(wet.size > 200, `the quay has its puddles (${wet.size} cells)`);
+});

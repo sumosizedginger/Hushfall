@@ -9,6 +9,7 @@ import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { MotorView } from './motorview.js';
+import { ShipWake } from './shipwake.js';
 import { makeSpringSea } from './springsea.js';
 import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
@@ -401,6 +402,7 @@ export class GameView {
         )
       : null;
     this.motors = lvl.motors?.length ? new MotorView(scene, lvl.motors, { impacts: this.impacts, marks: this.marks, rnd: () => this.rnd() }) : null;
+    this.wake = WORKS[map.id]?.wake ? new ShipWake(scene, WORKS[map.id].ship, WORKS[map.id].wake.winch) : null;
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
@@ -2142,7 +2144,8 @@ export class GameView {
       const used = w.switchState?.[sw.id]?.used;
       r.lamp.material.color.setHex(used ? 0x4aff7a : 0xff4a3a);
       if (r.light) r.light.color.setHex(used ? 0x4aff7a : 0xff4a3a);
-      r.lever.rotation.x = used ? 0.62 : -0.62;
+      if (r.turn) r.turn(used, dt);
+      else r.lever.rotation.x = used ? 0.62 : -0.62;
       r.group.position.y = floorAt(w, sw.x, sw.z) + 1.35;
     } // a panel on a moving floor rides with it
     // a sealed gate glows dull red
@@ -2180,6 +2183,7 @@ export class GameView {
       if (o.it) this.decor.said.push({ type: 'decor_break', kind: o.it.kind, gone: false, kick: true, x: o.c.x, y: o.c.y, z: o.c.z });
     this.sinking?.update(w, alpha);
     this.motors?.update(w, this.time, dt, alpha);
+    this.wake?.update(w, this.time);
     this.away?.update(w, alpha, dt);
     this.line?.update(w, alpha, dt);
     this.lift?.update(w, alpha);
@@ -2705,7 +2709,20 @@ export class GameView {
     for (const m of this.tintCache?.values() ?? []) m.dispose();
     for (const o of this.own()) o.dispose();
     this.post.dispose();
-    for (const v of [this.tells, this.hiveView, this.creatureFx, this.motors, this.tideView, this.plug, this.hill, this.chimeView, this.beamView, this.sweepView, this.lvl])
+    this.wake?.dispose();
+    for (const v of [
+      this.tells,
+      this.hiveView,
+      this.creatureFx,
+      this.motors,
+      this.tideView,
+      this.plug,
+      this.hill,
+      this.chimeView,
+      this.beamView,
+      this.sweepView,
+      this.lvl,
+    ])
       v?.dispose?.();
     this.scene.clear();
     this.weaponScene.clear();

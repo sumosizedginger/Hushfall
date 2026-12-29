@@ -1,6 +1,14 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29, afternoon: **LEVEL 6 TAKEN APART AFTER THEIR SECOND PLAY, WITH AGY (PT-138).** Branch `quay-bell`; the owner asked for it to be pushed to GitHub as a backup. NEVER `main`. EXACT NEXT TASK: the owner plays level 6 on Easy again.
+  - THE HOLE: their run had 145 seconds of 363 without a kill, from the shed to the ship. Now the iron key wakes eighteen or so on the quay, the hall and the wall, and the sea comes when she steps down with it (`springtide.js` `turn.key`, `meet`); the winch never makes anybody wait (`turn.aboard`, `hurry`).
+  - NEW: `shipwake.js` (the winch is a machine; the ship lights up and answers), the hill of unclaimed luggage, a load on a rail over the brute in the shed, caps and lanterns on the pillars, posters under the gallery.
+  - NEW TOOL AND LAW: `tools/dev/beat-sheet.mjs` and `tests/quiet.test.js`: no stretch of more than 15 robot seconds with nobody to shoot, on every rebuilt level. It fails on level 6 as it was.
+  - LEARNED: every law was green on a level with a hole in its middle, because no law asked about time. And `level-card.mjs <ID>` skips the slow laws: `--all` found flickering racks, hollow pillars, a ship one could look into from above, and music at its top half the time. A new level gets `--all` BEFORE the owner sees it.
+  - LEARNED: a test picture can lie. `rast-scene.mjs` painted puddles down a stair by a rule of its own after the game had stopped doing it; it now asks the material.
+  - EACH LESSON IS A TEST, and each was seen to fail on the old mistake: `quiet.test.js` (empty stretches), `tide-ferry.test.js` (no puddle on a stair), `roofs.test.js` (a pillar one can look down on has a head). `level-card.mjs` prints NOT READY TO SHOW until `--all` was asked; that one is a notice, not a gate.
+  - WEAKEST: nothing of this was seen in the running game (the ship's lamps, the spinning wheel and the sea are checked by numbers and by node's pictures). Two robots of twelve die on Easy, about half on Normal.
 - 2026-12-29, midday: **THEIR FIRST PLAY OF LEVEL 6: the wall that was none, cars that blow up, a sea one can see, the bell where it hangs (PT-137).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays level 6 on Easy again.
   - `motors.js` + `motorview.js` (a map's `motors`; the look of each in `FERRY.cars`, same order), `springsea.js`, `gable` in `quayworks.js`, `tests/false-walls.test.js`, `tests/motors.test.js`. A map's boat may say which way it rolls (`roll`).
   - LEARNED: two things that must stand in one place (a tower and its target) were written in two places, and moving one broke the other in silence. Every test was green. Where a thing is said twice, a test compares the two.

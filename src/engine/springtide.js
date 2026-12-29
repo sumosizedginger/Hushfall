@@ -5,8 +5,9 @@
 //   by      the pickup that starts it       from   the second of the clock it starts at (so the first dry time is a short one)
 //   steps   cells just over high water, where the sea puts the player down
 //   winch   the id of a switch               stage  the id of the sector that floats once the winch has been pulled
-// Plain data: w.turn = { at: the tick the clock says 0, horn?: the last round it blew in, n: how many it has taken, winch?: true, skip?: the round it was pulled in
-//   when the water was up, you?: [[x, z], ...] what is left of the way }.
+//   aboard  [x0, z0, x1, z1], cells: once pulled for, the sea stays in until she stands there         key    a key that calls it (optional)
+// Plain data: w.turn = { at: the tick the clock says 0, horn?: the last round it blew in, n: how many it has taken, winch?: true, aboard?: true, key?: 1 | 2,
+//   you?: [[x, z], ...] what is left of the way }.
 // How high the water stands is tide.js (a pure function of the clock), what is too deep to stand in is terrain.js deepAt. No RNG.
 import { ENEMIES, STEP, TICK } from './defs.js';
 import { emit } from './simcore.js';
@@ -15,7 +16,9 @@ import { turned, waterNow } from './tide.js';
 
 export const SPRING = Object.freeze({
   horn: 10, // seconds from the horn to the first wet stone
-  hurry: 16, // once the winch is pulled a dry time is never longer than this
+  hurry: 11, // once the winch is pulled the dry time that is left is never longer than this
+  step: 3, // seconds between her first step down with the key and the horn
+  stay: 3, // seconds high water lasts when she has the key
   gulp: 0.7, // seconds a creature goes over and over before it is gone
   speed: 9, // metres a second she is carried
   you: 16, // what it costs her, before the difficulty
@@ -47,18 +50,52 @@ function start(w, t) {
   emit(w, 'tide_turn', {});
 }
 
-/** the winch: the sea is on its way at once. Never a jump of the water: only dry time is left out, and of the round it was pulled in the time it stands at its height */
+/**
+ * the winch: the sea is on its way at once, and it stays in until she is aboard (the owner's second play, 2026-12-29: 145 of 363 seconds with nobody to shoot, most of
+ * them at the top of a stair waiting for the water). Never a jump of the water: only dry time is left out, and a sea that is going out turns round where it stands
+ */
 function hurry(w) {
   const L = w.map.tide.levels,
     t = roundOf(w),
-    n = Math.floor(turned(w) / w.map.tide.loop);
-  if (!w.turn.winch) {
-    w.turn.winch = true;
-    if (t >= L[1][0]) w.turn.skip = n;
-  }
-  if (t < L[1][0] - SPRING.hurry) setClock(w, L[1][0] - SPRING.hurry);
-  else if (t >= L[2][0] && t < L[3][0] && w.turn.skip === n) setClock(w, L[3][0]);
+    level = waterNow(w);
+  if (!w.turn.winch) emit(w, 'ship_wakes', {});
+  w.turn.winch = true;
+  if (w.turn.aboard) return;
+  if (within(w, turnOf(w.map).aboard)) w.turn.aboard = true;
+  else if (t < L[1][0] - SPRING.hurry) setClock(w, L[1][0] - SPRING.hurry);
+  else if (t > L[2][0] + 1 && t <= L[3][0]) setClock(w, L[2][0] + 1);
+  else if (t > L[3][0] && level > L[0][1] + 0.01) setClock(w, L[1][0] + ((level - L[1][1]) / (L[2][1] - L[1][1])) * (L[2][0] - L[1][0]));
 }
+/**
+ * the key: from the moment she has it the sea goes out and waits for her; the first time she sets foot on the low floor with it, it comes. Whoever crosses with that key
+ * crosses with the horn in her ears and everybody it woke behind her. w.turn.key: 1 = it waits for her, 2 = it has come
+ */
+function meet(w) {
+  const T = turnOf(w.map),
+    L = w.map.tide.levels,
+    t = roundOf(w),
+    soon = L[1][0] - SPRING.horn - SPRING.step;
+  if (!T.key || !w.player.keys.includes(T.key)) return;
+  // (it has come: it does not stand there long, for whoever was put back on the steps by it has nothing to do but look at it)
+  if (w.turn.key === 2) return void (t > L[2][0] + SPRING.stay && t < L[3][0] && setClock(w, L[3][0]));
+  w.turn.key ??= 1;
+  if (t > L[2][0] && t < L[3][0]) return setClock(w, L[3][0]);
+  // (coming in: it turns round where it stands, and goes out)
+  if (t > L[1][0] && t <= L[2][0]) return setClock(w, L[4][0] - ((waterNow(w) - L[4][1]) / (L[3][1] - L[4][1])) * (L[4][0] - L[3][0]));
+  if (t >= L[1][0] || t < soon || w.turn.horn === Math.floor(turned(w) / w.map.tide.loop)) {
+    // (not yet dry, or dry for a good while: if she is down there already, now is the time)
+    if (!(t < soon) || !low(w)) return;
+  }
+  setClock(w, soon);
+  if (low(w)) w.turn.key = 2;
+}
+const cellOf = (w) => [Math.floor(w.player.x / w.map.cell), Math.floor(w.player.z / w.map.cell)];
+const within = (w, r) => {
+  const [x, z] = cellOf(w);
+  return x >= r[0] && z >= r[1] && x <= r[2] && z <= r[3];
+};
+/** is she on ground the sea will cover? */
+const low = (w) => within(w, w.map.tide.rect) && cellFloor(w, ...cellOf(w)) < w.map.tide.levels[2][1];
 
 /** the way the sea takes her: over the drowned floor to the nearest steps, cell by cell, as metres [[x, z], ...] */
 export function wayOut(w, x, z) {
@@ -102,6 +139,7 @@ export function updateSpring(w, by) {
     else return;
   }
   if (pulled) hurry(w);
+  else meet(w);
   const round = Math.floor(turned(w) / w.map.tide.loop),
     dry = dryFor(w);
   if (dry > 0 && dry <= SPRING.horn && w.turn.horn !== round) {
@@ -189,6 +227,9 @@ export function springRules(src) {
   if (ents.filter((e) => e.kind === T.by).length !== 1) bad.push(`tide.turn: one '${T.by}' starts it`);
   if (!ents.some((e) => e.type === 'switch' && e.id === T.winch)) bad.push(`tide.turn: there is no switch '${T.winch}'`);
   if (!(src.sectors ?? []).some((s) => s.id === T.stage)) bad.push(`tide.turn: there is no sector '${T.stage}'`);
+  if (!Array.isArray(T.aboard) || T.aboard.length !== 4 || !T.aboard.every(Number.isInteger))
+    bad.push('tide.turn: aboard = the cells of the ship, [x0, z0, x1, z1]');
+  if (T.key !== undefined && !ents.some((e) => e.kind === 'key_' + T.key)) bad.push(`tide.turn: there is no key '${T.key}'`);
   if (!Array.isArray(T.steps) || !T.steps.length || !T.steps.every(ints)) bad.push('tide.turn: steps = the cells where the sea puts the player down');
   if (T.from !== undefined && !(T.from >= 0 && T.from <= (L[1]?.[0] ?? 0))) bad.push('tide.turn: from = a second of the dry time');
   return bad;
@@ -199,7 +240,7 @@ export function springErrors(map, s, tick) {
   const ok =
     turnOf(map) && s && typeof s === 'object' && Number.isInteger(s.at) && s.at <= tick &&
     Number.isInteger(s.n) && s.n >= 0 && (s.horn === undefined || Number.isInteger(s.horn)) && (s.winch === undefined || s.winch === true) &&
-    (s.skip === undefined || Number.isInteger(s.skip)) &&
+    (s.aboard === undefined || s.aboard === true) && (s.key === undefined || s.key === 1 || s.key === 2) &&
     (s.you === undefined || (Array.isArray(s.you) && s.you.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)))); // prettier-ignore
   return ok ? [] : ['the clock of the tide is damaged'];
 }

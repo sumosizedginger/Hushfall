@@ -282,7 +282,7 @@ export function motorcar(k, { at, turn, kind = 'saloon', paint: hex, sunk = fals
     else k.ball('plain', 0.12, 0x100e0e, [1.545, 0.96, s * 0.45], [0.2, 1, 1], 12); // (put out)
     k.bar('plain', [1.36, 0.7, s * 0.47], [1.36, 0.86, s * 0.45], 0.045, CHROME);
     k.box('plain', 0.12, 0.025, 0.02, CHROME, [-0.22, 0.98, s * (body.side(-0.22, 0.98) + 0.03)]); // a door handle
-    k.ball('plain', 0.04, 0x8a2018, [-1.76, 0.72, s * 0.6], [0.8, 1, 1], 8);
+    k.ball('plain', 0.055, 0x8a2018, [-1.73, 0.72, s * 0.6], [0.8, 1, 1], 8);
   }
   // doors: cut lines down the side; one may hang open
   for (const s of [-1, 1])
@@ -305,6 +305,7 @@ export function motorcar(k, { at, turn, kind = 'saloon', paint: hex, sunk = fals
       (u, v) => leaf(u * 0.58, 0.42 + 0.72 * v, 0.05 * Math.sin(Math.PI * v)),
       (u, v) => skin()(u, 0.42 + 0.72 * v, 1),
     );
+    for (const y of [0.56, 0.98]) k.bar('plain', leaf(0.04, y), [0.33, y, body.side(0.33, y) - 0.03], 0.035, 0x2a2a2c); // its hinges
     k.tube(
       'plain',
       [

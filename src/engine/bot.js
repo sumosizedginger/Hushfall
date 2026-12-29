@@ -4,7 +4,7 @@
 // car's stop, step on while it dwells, ride it, step off at another stop).
 import { PLAYER, WEAPONS, ENEMIES, PROPS, PICKUPS, STEP, FX, LOADS } from './defs.js';
 import { hasLOS, moveClear } from './world.js';
-import { dryFor } from './springtide.js';
+import { dryFor, wetFor } from './springtide.js';
 import { cellFloor, deepAt, fxAt } from './terrain.js';
 import { gateRemaining, sporeState } from './breath.js';
 import { platformReady } from './platforms.js';
@@ -424,6 +424,7 @@ export class Bot {
   }
   /** stand on the steps until the low floor is dry, with `min` seconds to cross it (springtide.js) */
   waitEbb(min) {
+    if (this.w.turn?.winch) return true;
     this.setHeld('forward', false);
     this.setHeld('sprint', false);
     return dryFor(this.w) >= min;
@@ -954,6 +955,12 @@ export class Bot {
       this.pathKey = key;
     }
     if (!this.path) {
+      // (the sea is in the way: it goes out again, and a person knows that)
+      if (wetFor(this.w) > 0) {
+        this.setHeld('forward', false);
+        this.stillFor = 0;
+        return false;
+      }
       this.failed = `no path to ${key}`;
       return false;
     }

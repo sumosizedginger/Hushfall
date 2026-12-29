@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadMapFile } from '../src/engine/harness.js';
 import * as THREE from 'three';
-import { holes, skyFrom } from '../tools/dev/hole-hunt.mjs';
+import { fromAbove, headless, holes, skyFrom } from '../tools/dev/hole-hunt.mjs';
 import { buildWorks, gable, WORKS } from '../src/render/quayworks.js';
 import { hutAt } from '../src/engine/huts.js';
 import { FINISHED } from './helpers.js';
@@ -31,9 +31,22 @@ for (const id of FINISHED.filter((q) => !WORKS[q].under))
         const px = (x + 0.5) * map.cell,
           pz = (z + 0.5) * map.cell;
         if (!roofs.some((R) => !R.open && px > R.box[0] && px < R.box[2] && pz > R.box[1] && pz < R.box[3] && R.y + 1e-6 >= map.ceilingAt(x, z)))
-          bare.push(`${x},${z}`);
+          bare.push([x, z]);
       }
-    assert.deepEqual(bare, []);
+    // (a doorway under a wall, the deck of a ship under the deck above it: no roof of the list, so it is looked at from over it)
+    if (!bare.length) return;
+    assert.deepEqual(fromAbove(id, bare).map(String), []);
+    const off = (g) => g.traverse((o) => o.isMesh && (o.visible = false));
+    assert.equal(fromAbove(id, bare, off).length, bare.length, '(with nothing drawn it would be seen)');
+  });
+
+// (level 6, 2026-12-29: its six pillars were chimneys to whoever stood on the high wall, and no test looked down)
+for (const id of FINISHED.filter((q) => !WORKS[q].under))
+  test(`${id}: a pillar one can look down on has a head`, () => {
+    const r = headless(id);
+    assert.deepEqual(r.open, []);
+    const off = (g) => g.traverse((o) => o.isMesh && (o.visible = false));
+    if (r.seen) assert.equal(headless(id, off).open.length, r.seen, '(with nothing drawn it would be seen)');
   });
 
 const skins = new Proxy({}, { get: (o, k) => (o[k] ??= new THREE.MeshBasicMaterial({ name: String(k) })) });
@@ -150,6 +163,7 @@ test('nothing is drawn across a way through: from any cell to the next, at the h
         ]) {
           // prettier-ignore
           if (!open(x, z) || !open(x + dx, z + dz)) continue;
+          if (map.kind(x, z) === 'water' && map.kind(x + dx, z + dz) === 'water') continue; // (the bow of a ship lies there, and nobody walks on the sea)
           const y = Math.max(map.floor(x, z), map.floor(x + dx, z + dz)) + 1.6,
             [ax, az, bx, bz] = [(x + 0.5) * S, (z + 0.5) * S, (x + dx + 0.5) * S, (z + dz + 0.5) * S],
             near = tris.filter(

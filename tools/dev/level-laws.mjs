@@ -542,7 +542,7 @@ export const LAWS = [
   {
     n: 9,
     title: 'Easy bites and never kills: no bursts, no walk in the park (the owner’s own runs have the last word)',
-    files: ['finished-levels'], // (Normal about 1.5 times and Hard about 2 times Easy: its FULL_AUDIT half)
+    files: ['finished-levels', 'quiet'], // (`quiet`: no stretch over 15 s with nobody to shoot. Normal about 1.5 times and Hard about 2 times Easy: its FULL_AUDIT half)
     slow: true,
     check: (c) => {
       const avg = (l) => l.reduce((n, r) => n + r.damage, 0) / l.length;

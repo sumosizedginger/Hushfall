@@ -224,7 +224,8 @@ if (map.market) {
   view.update(w, 1 / 60, 0);
 }
 // --wreck=0,2: these motor cars have been blown up
-for (const i of (flag.wreck ?? '').split(',').filter(Boolean)) lvl.motors[i].group.traverse((o) => o.isMesh && (o.geometry.attributes.color ? wreck(o.geometry) : (o.visible = false)));
+for (const i of (flag.wreck ?? '').split(',').filter(Boolean))
+  lvl.motors[i].group.traverse((o) => o.isMesh && (o.geometry.attributes.color ? wreck(o.geometry) : (o.visible = false)));
 let falls = new FallsView(scene, lvl, map, { impacts: hush, rnd: () => 0.5 });
 falls.update({ tick: 0, projectiles: [], map, sectors: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
 falls.haul({ enemies: folk }, bodies);
@@ -481,7 +482,7 @@ for (const o of solids) {
     png = t && pngOf(t),
     rep = m.map?.repeat ?? { x: 1, y: 1 },
     sea = m.customProgramCacheKey?.() === 'sea',
-    wet = m.userData.surface === 'floor' && wetTex.includes(t);
+    wet = m.userData.surface === 'floor' && !m.userData.dry && wetTex.includes(t);
   draw(
     o,
     o.geometry,

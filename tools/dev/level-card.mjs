@@ -73,4 +73,9 @@ for (const l of LAWS) {
   );
 }
 console.log('\n' + Object.entries(sum).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')); // prettier-ignore
+// (level 6 went to the owner with four faults that only the long questions find, and the short card had said 0 FAIL: 2026-12-29)
+const ready = all && !sum.FAIL;
+console.log(
+  ready ? 'READY TO SHOW: every question was asked' : `NOT READY TO SHOW${all ? '' : `: ${sum['not asked']} questions were not asked, run it with --all`}`,
+);
 process.exitCode = sum.FAIL ? 1 : 0;

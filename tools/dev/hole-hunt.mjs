@@ -79,16 +79,78 @@ export function skyFrom(id, eye, spoil = () => {}, rays = 160) {
 }
 
 /** [{ n: rays that met it, sky: how many of them then see nothing at all, at, from, who, normal }], worst first */
+/** of these indoor cells ([x, z]), the ones a gull looks into: straight down on them, the first drawn surface lies under their ceiling. `spoil` = a test takes a roof away */
+export function fromAbove(id, cells, spoil = () => {}) {
+  const map = loadMapFile(`maps/${id}.json`),
+    lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false });
+  spoil(lvl.group);
+  const { P, both } = surfaces(lvl.group),
+    hit = tracer(buildTree(P)),
+    S = map.cell;
+  return cells.filter(([x, z]) => {
+    let y = 90;
+    for (let guard = 0; guard < 60; guard++) {
+      const t = hit((x + 0.53) * S, y, (z + 0.47) * S, 0, -1, 0, 200, false);
+      if (t < 0) return true;
+      const k = hit.tri * 9,
+        up = (P[k + 5] - P[k + 2]) * (P[k + 6] - P[k]) - (P[k + 3] - P[k]) * (P[k + 8] - P[k + 2]);
+      y -= t;
+      if (both[hit.tri] || up > 0) return y < map.ceilingAt(x, z) - 0.05;
+      y -= 0.001;
+    }
+    return true;
+  });
+}
+/** the blocks that stand free (a pillar: open ground on all four sides) and have no head: from over them one looks into a chimney. ['x,z', ...] of `seen` blocks */
+export function headless(id, spoil = () => {}) {
+  const map = loadMapFile(`maps/${id}.json`),
+    lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false });
+  spoil(lvl.group);
+  const { P, both } = surfaces(lvl.group),
+    hit = tracer(buildTree(P)),
+    S = map.cell,
+    out = { seen: 0, open: [] };
+  // (only what somebody can look down on: her eyes on the highest floor there is)
+  let eyes = 0;
+  for (let z = 0; z < map.h; z++) for (let x = 0; x < map.w; x++) if (map.kind(x, z) === 'outdoor') eyes = Math.max(eyes, map.floor(x, z) + EYE);
+  for (let z = 1; z < map.h - 1; z++)
+    for (let x = 1; x < map.w - 1; x++) {
+      const round = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, z + b]); // prettier-ignore
+      if (map.kind(x, z) !== 'wall' || !round.every(([a, b]) => map.kind(a, b) === 'outdoor')) continue;
+      const foot = Math.max(...round.map(([a, b]) => map.floor(a, b)));
+      if (foot + map.ceiling >= eyes) continue;
+      out.seen++;
+      let y = 90,
+        head = false;
+      for (let guard = 0; guard < 60; guard++) {
+        const t = hit((x + 0.53) * S, y, (z + 0.27) * S, 0, -1, 0, 200, false);
+        if (t < 0) break;
+        const k = hit.tri * 9,
+          up = (P[k + 5] - P[k + 2]) * (P[k + 6] - P[k]) - (P[k + 3] - P[k]) * (P[k + 8] - P[k + 2]);
+        y -= t;
+        if (both[hit.tri] || up > 0) {
+          head = y > foot + 1;
+          break;
+        }
+        y -= 0.001;
+      }
+      if (!head) out.open.push(x + ',' + z);
+    }
+  return out;
+}
 export function holes(id, rays = 400) {
   const map = loadMapFile(`maps/${id}.json`),
     lvl = buildLevel(map, nodeTextures(), { field: false, lampBake: false }),
     { P, both, who } = surfaces(lvl.group),
     hit = tracer(buildTree(P)),
     S = map.cell,
+    // (a floor that moves is drawn where it starts: nobody stands inside a ramp that is up)
+    starts = new Map(map.sectors.filter((s) => s.start === 'high').flatMap((s) => s.cells.map((c) => [c.join(), s.high]))),
     eyes = [];
   for (let z = 0; z < map.h; z++)
     for (let x = 0; x < map.w; x++)
-      if (!['wall', 'water', 'void', 'door', 'secret'].includes(map.kind(x, z))) eyes.push([(x + 0.5) * S, map.floor(x, z) + EYE, (z + 0.5) * S]);
+      if (!['wall', 'water', 'void', 'door', 'secret'].includes(map.kind(x, z)))
+        eyes.push([(x + 0.5) * S, (starts.get(x + ',' + z) ?? map.floor(x, z)) + EYE, (z + 0.5) * S]);
   if (map.freight)
     for (let t = LINE.out; t < LINE.tight; t += 0.5) {
       const p = lineAt(map.freight.path, t);

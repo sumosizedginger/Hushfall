@@ -7,18 +7,25 @@ import { wordBoard } from './works_market.js';
 import { lettering } from './models_quay.js';
 import { bas } from './models.js';
 import { motorcar } from './motorcars.js';
+import { valise } from './ferryrooms.js';
 import { mergeStatic } from './merge.js';
 
 const HALL = { w: 1.5, h: 2.3, sill: 4.1, bars: [3, 4], far: 24 },
   SHED = { w: 1.5, h: 1.9, sill: 3.7, bars: [3, 3], far: 16 },
   CABIN = { w: 1.5, h: 1.7, sill: 6.6, bars: [3, 3], far: 8 },
   SHIP = { w: 1.5, h: 1.7, sill: 3.9, bars: [2, 2], far: 12 };
+const POSTERS = [['orrin', 22], ['light', 24.6], ['home', 27.2], ['orrin', 44], ['home', 46.6], ['light', 49.2]]; // prettier-ignore
+// cases that never got as far as a shelf: [x, y, z, how it lies, which]
+const DROPPED = [
+  [13, 2.5, 47.6, 0.4, 3], [14.1, 2.5, 48.6, 2.1, 9], [12.2, 2.5, 49.3, 1.2, 14], [21, 2.5, 46.8, 2.7, 22], [30.5, 2.5, 45, 0.2, 31],
+  [41.6, 2.5, 46.9, 1.7, 5], [46.8, 2.5, 41.2, 0.8, 17], [51.2, 2.5, 47.8, 2.4, 28], [33.2, 2.5, 74.6, 1.1, 40], [34.4, 2.5, 83, 0.3, 44],
+]; // prettier-ignore
 export const FERRY = {
   windows: [
     ...[14, 28].map((z) => [[27, z], [-1, 0], 'east', HALL]), // the hall looks down on the quay, and the sun looks into the hall
     ...[31, 36, 39].map((x) => [[x, 35], [0, 1], 'quay', SHED]),
     ...[41, 47].map((x) => [[x, 7], [0, -1], 'dawn', CABIN]),
-    ...[17, 29].map((z) => [[56, z], [1, 0], 'west', SHIP]),
+    ...[20, 26].map((z) => [[56, z], [1, 0], 'west', { w: 1.7, h: 2.3, sill: 3.2, bars: [2, 2], far: 12 }]),
     ...[17, 23, 29].map((z) => [[68, z], [-1, 0], 'east', SHIP]),
   ], // prettier-ignore
   sun: { color: [1, 0.74, 0.36], power: 9, sky: [0.62, 0.78, 0.6], glow: 2.2 },
@@ -29,21 +36,26 @@ export const FERRY = {
   ],
   roofs: [
     { box: [5.7, 17.7, 54.3, 70.3], y: 10, loft: true, rise: 5.4, axis: 'z', chimney: [14, 30], vane: true, over: 0.5 }, // the hall
-    { box: [27.7, 71.7, 98.3, 86.3], y: 8, loft: true, rise: 3.6, axis: 'x', chimney: [40, 82], over: 0.5 }, // the shed
-    { box: [79.7, 5.7, 98.3, 14.3], y: 9, loft: true, rise: 1.8, axis: 'x', over: 0.4 }, // the winch cabin
+    { box: [27.7, 70.35, 98.3, 86.3], y: 8, loft: true, rise: 3.6, axis: 'x', chimney: [40, 82], over: 0.5 }, // the shed
+    { box: [79.7, 5.7, 98.3, 16], y: 9, loft: true, rise: 1.8, axis: 'x', over: 0.4 }, // the winch cabin
+    { box: [101.7, 69.8, 108.3, 84.3], y: 5, rise: 1.1, axis: 'z', over: 0.3 }, // the lean-to over the drain, behind the quay wall
   ],
   dawn: { dir: [0.96, -0.24], wide: 1.1, high: 52 }, // (morning by the ship: orange low on the water behind her)
   lampPower: 1.7,
   // (only in the baked picture: the morning that falls through the glass along the roof of the hall)
   glows: [
-    { at: [16, 7.4, 36], color: 0xd8e4c4, power: 300, reach: 26 },
-    { at: [44, 7.4, 34], color: 0xffdca8, power: 300, reach: 26 },
-    { at: [30, 7.4, 56], color: 0xe4e0b8, power: 340, reach: 28 },
+    { at: [16, 7.4, 36], color: 0xb8d8d0, power: 130, reach: 26 },
+    { at: [44, 7.4, 34], color: 0xffc888, power: 190, reach: 26 },
+    { at: [30, 7.4, 56], color: 0xffd8a0, power: 150, reach: 28 },
   ],
   luggage: true, // the racks that go over are full of cases, not of ledgers
   heroes: [{ kind: 'clock', at: [37, 8.4, 26.1], r: 1.05, yaw: 0 }],
   pictures: [
     { kind: 'chart', at: [6, 4.4, 40], n: [1, 0], w: 6.6, lamp: 26 }, // where the line goes: read by everybody who waited
+    // under the gallery, along the whole of the queue: what the line promised
+    ...POSTERS.map(([kind, x]) => ({ kind, at: [x, 3.95, 26], n: [0, 1], w: 1.5, lamp: 26 })),
+    ...[['light', 21], ['orrin', 24], ['home', 40]].map(([kind, x]) => ({ kind, at: [x, 4.5, 70], n: [0, -1], w: 1.6, lamp: 26 })), // prettier-ignore
+    { kind: 'ghost', at: [28, 7.05, 79], n: [1, 0], w: 9, text: 'UNCLAIMED', lamp: 0, color: 0xe8dcc0, seed: 9 },
     { kind: 'storm', at: [6, 4.2, 58], n: [1, 0], w: 4.6, lamp: 26 },
     { kind: 'ghost', at: [56, 7.6, 36.2], n: [1, 0], w: 7.5, text: 'ORRIN', lamp: 0, color: 0xf0e2c4, seed: 3 }, // painted on the hall for whoever came in from the sea
   ],
@@ -75,8 +87,8 @@ export const FERRY = {
   words: [
     { text: 'TICKETS', at: [37, 6.4, 26.1], n: [0, 1], px: 0.1 },
     { text: 'BOARDING', at: [53.86, 8.3, 45], n: [-1, 0], px: 0.13 },
-    { text: 'LUGGAGE', at: [89, 7.15, 69.86], n: [0, -1], px: 0.1 },
-    { text: 'WINCH', at: [89, 9.6, 16.1], n: [0, 1], px: 0.085 },
+    { text: 'LUGGAGE', at: [89, 7.15, 69.94], n: [0, -1], px: 0.1 },
+    { text: 'WINCH', at: [89, 8.4, 16.1], n: [0, 1], px: 0.085 },
   ],
   shafts: false, // (a slab of lit air in every arch hid the sea behind it: springsea.js)
   // how the motor cars look (motorcars.js), in the order of the map's `motors`, which says where they stand; on the cells the map calls `solid`
@@ -90,9 +102,16 @@ export const FERRY = {
   ],
   ship: { west: 112, x: [113, 137], z: [27, 67], deck: 2.5, roof: 8.5, gap: [44, 50] },
   winch: [93, 5.5, 7],
+  wake: { winch: 'winch' }, // (shipwake.js)
+  hill: { x: 28, y: 2.5, z: [73.6, 84.2], high: 3.1 },
+  pillars: [35, 41, 47].flatMap((x) => [17, 28].map((z) => [x, z, 4])),
+  even: [35, 41, 47].flatMap((x) => [17, 28].map((z) => [x, z, x, z])), // (as high as each other: a lantern stands on every one)
+  dropped: DROPPED, // in the hall and on the way down to the boat
+  dryStair: true, // no puddle hangs down a stair
 };
 
-const IRON = 0x3a3c42,
+const BRICK = 0x8a5a48,
+  IRON = 0x3a3c42,
   CREAM = 0xe8dcc0,
   RUST = 0x8a4a2c,
   tint = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k).toArray(),
@@ -280,10 +299,16 @@ function ship(k, g, Q) {
   };
   house(x0 + 1.6, x1 - 1.6, z0 + 3, z1 - 3, Q.roof + 0.5, Q.roof + 3.3, true);
   house(x0 + 4, x1 - 4, z0 + 4, z0 + 12, Q.roof + 3.4, Q.roof + 6, false); // the bridge
+  // the upper deck under both, from her side to her far side and from the bow to the stern: from the crane one looks down on it
+  k.box('plain', x1 - Q.west + 0.2, 0.1, z1 - z0 + 0.6, (x) => tint(0x9a7a58, 0.62 + 0.16 * (Math.abs(x * 3 - Math.round(x * 3)) < 0.1 ? 0 : 1)), [
+    (x1 + Q.west) / 2,
+    Q.roof + 0.09,
+    (z0 + z1) / 2,
+  ]);
   // rails round the edge of the roof
   for (const x of [x0 - 0.6, x1 + 0.6]) {
     for (const y of [0.95, 1.35]) k.bar('plain', [x, Q.roof + y, z0 - 0.5], [x, Q.roof + y, z1 + 0.5], 0.05, CREAM);
-    for (let z = z0; z <= z1; z += 2.5) k.bar('plain', [x, Q.roof + 0.4, z], [x, Q.roof + 1.4, z], 0.05, CREAM);
+    for (let z = z0; z <= z1; z += 2.5) k.bar('plain', [x, Q.roof - 0.1, z], [x, Q.roof + 1.4, z], 0.05, CREAM);
   }
   // the funnel, raked back; the band of the line on it
   const at = [(x0 + x1) / 2, Q.roof + 3.3, 50];
@@ -343,7 +368,7 @@ function ship(k, g, Q) {
   }
   const name = new THREE.Group();
   lettering(name, 'ORRIN LINE', bas({ color: 0xf0e2bc }), 0, 0, 0.17);
-  name.position.set(Q.west - 0.16, 5.7, 63);
+  name.position.set(Q.west - 0.1, 5.7, 63);
   name.rotation.y = Math.PI / 2;
   g.add(name);
 }
@@ -390,6 +415,50 @@ export function ferryMotors(W, map, T) {
   });
 }
 
+/** the hill of cases at the end of the shed, against the wall at x, from z0 to z1: steep, thrown, the big ones at its foot; and a few that never got so far */
+function luggageHill(k, W) {
+  const { x, y, z: [z0, z1], high } = W.hill; // prettier-ignore
+  for (let row = 0, up = 0; up < high; row++) {
+    const lift = 0.52 - 0.02 * row,
+      back = 1.62 * (1 - up / high) + 0.12,
+      slack = 0.5 * (up / high) ** 2 * ((z1 - z0) / 2);
+    for (let z = z0 + slack + 0.2 * chance(row, 3), n = 0; z < z1 - slack - 0.3; n++) {
+      const s = row * 41 + n * 7,
+        w = 0.75 + 0.7 * chance(s, 7) * (1 - 0.3 * (up / high));
+      k.place(
+        [x + back - 0.27 + 0.16 * (chance(s, 12) - 0.5), y + up - 0.02, z + w / 2],
+        [0.16 * (chance(s, 13) - 0.5), Math.PI / 2 + 0.5 * (chance(s, 14) - 0.5), 0.16 * (chance(s, 15) - 0.5)],
+      );
+      valise(k, 0, 0, w, lift * (0.85 + 0.35 * chance(s, 8)), 0.5, 1, s);
+      z += w * 0.92;
+    }
+    up += lift * 0.9;
+  }
+  for (const [px, py, pz, turn, s] of W.dropped) {
+    k.place([px, py, pz], [-Math.PI / 2, 0, turn]);
+    valise(k, 0, -0.2, 0.6 + 0.2 * chance(s, 1), 0.42, 0.22, 1, s);
+  }
+  k.place();
+}
+
+/** harbour lanterns on the heads of the six pillars, an iron cage each: the mark one steers by between the car and the stairs */
+function pillarLamps(k, map, W) {
+  for (const [cx, cz, y] of W.pillars) {
+    const [x, z] = [(cx + 0.5) * map.cell, (cz + 0.5) * map.cell];
+    // (its head is seen from the high wall: two courses of stone, and not a hole)
+    k.box('plain', 2.34, 0.2, 2.34, (_x, h) => tint(0x8c8478, 0.72 + 0.8 * (h + 0.1)), [x, y - 0.06, z]);
+    k.box('plain', 1.7, 0.14, 1.7, (_x, h) => tint(0x8c8478, 0.8 + 0.9 * (h + 0.07)), [x, y + 0.1, z]);
+    k.box('plain', 0.5, 0.24, 0.5, IRON, [x, y + 0.2, z]);
+    k.add('glow', new THREE.CylinderGeometry(0.15, 0.19, 0.42, 12), 0xffca70, [x, y + 0.36, z]);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2 + Math.PI / 4;
+      k.bar('plain', [x + Math.cos(a) * 0.24, y + 0.1, z + Math.sin(a) * 0.24], [x + Math.cos(a) * 0.2, y + 0.62, z + Math.sin(a) * 0.2], 0.035, IRON);
+    }
+    k.add('plain', new THREE.ConeGeometry(0.34, 0.24, 12), 0x4a2c22, [x, y + 0.73, z]);
+    k.ball('plain', 0.05, 0xa8803c, [x, y + 0.88, z], [1, 1, 1], 8);
+  }
+}
+
 /** what only this level has, into `still` */
 export function ferryPieces(W, map, still, T) {
   const tex = { crate_wood_a: T('crate_wood_a'), awning_stripe_a: T('awning_stripe_a') },
@@ -398,6 +467,11 @@ export function ferryPieces(W, map, still, T) {
   if (map.tide) greenLine(k, map);
   ship(k, still, W.ship);
   winch(k, W.winch);
+  luggageHill(k, W);
+  // the heads of the two ways through the hall's east wall, and the irons the sign of the shed hangs on
+  for (const [z, d, y] of [[45, 6, 10], [21, 6, 10]]) k.box('plain', 2.1, 0.12, d + 0.1, tint(BRICK, 0.8), [55, y, z]); // prettier-ignore
+  for (const x of [87.2, 90.8]) k.bar('plain', [x, 7.3, 69.95], [x, 7.3, 70.6], 0.07, IRON);
+  pillarLamps(k, map, W);
   board(k, still, W.board);
   still.add(k.group());
 }

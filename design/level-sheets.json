@@ -242,7 +242,12 @@
       {
         "at": [30, 38],
         "trick": "plate",
-        "ask": "His front is plate. Get behind him, or have you found the round that goes through it?"
+        "ask": "His front is plate. Get behind him, wait for the cases on the rail to pass over him, or have you found the round that goes through?"
+      },
+      {
+        "at": [34, 9],
+        "trick": "tar",
+        "ask": "Barrels among the pods by the winch, on a wall with no railing: burn them where they hang, or keep the barrels for whoever climbs down?"
       },
       {
         "at": [62, 23],

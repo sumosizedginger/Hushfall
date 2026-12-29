@@ -22,7 +22,7 @@ Cells of 2 m. Heights in metres: low quay 0, hall, shed and car deck 2.4, high w
 
 **The way:** hall, quay, carbine (bell, tide), shed (key, Warden-Graft), then a choice: the short way over the quay if it is dry, or the long way round through the hall and over the gallery. Then the winch, the stage, the ship. The quay is the short cut to everything, about 50 seconds out of every 90.
 
-**The clock:** dry 50 s, rising 12, high 15, falling 13. A ship's horn ten seconds before it comes. It does not run until the carbine is taken, and **the winch sets it to "coming in"**, so nobody ever stands and waits.
+**The clock:** dry 50 s, rising 12, high 15, falling 13. A ship's horn ten seconds before it comes. It does not run until the carbine is taken, and **the winch sets it to "coming in"**, so nobody ever stands and waits. (Since their second play, 2026-12-29: with the iron key in hand the sea waits, and comes the first time she steps down on the quay with it, together with everybody the key wakes; high water is then short. After the winch it stays in until she is aboard: `springtide.js` `turn.key`, `turn.aboard`.)
 
 ## Four fights, and what each asks
 | Where | The question | Trick |
