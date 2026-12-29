@@ -40,6 +40,7 @@ import { makeHeavy } from './heavy.js';
 import { isRiding } from './lift.js';
 import { inPod, mapPods, podFrom, podKey } from './pods.js';
 import { roomAt } from './podroom.js';
+import { seesPod } from './podsight.js';
 import * as DM from './dmath.js';
 import { dropFrom } from './tumble.js';
 
@@ -65,6 +66,8 @@ export const LAW = {
   view: 30, // but for one in sight and so near as the crow flies (the galleries of level 4: he takes the long way round, and he comes),
   shakes: { easy: 6, normal: 5, hard: 4 }, // and the beats each shakes first. It glows all that time, so a shot at a shaking one is always the good shot
   spare: 2, // seconds between a strike of the clock and one for a single pod: never two on top of each other
+  wait: 6, // seconds the clock holds its strike back while no pod it would open is in sight: it strikes as one comes into view, or then, seen or not,
+  unseen: 20, // but for the unseen only if one is this near on foot, and round the corner at once. Further off it waits until she sees one, however long that takes
   lead: 1.8, // seconds it leans back before a toll: whoever looks up sees it coming
   ring: { start: 14, speed: 30 }, // its light rolls out from the tower (bellring.js): a pod stirs when the light touches it, and opens after that
   strung: 4.6, // metres along the line that a shot shakes
@@ -174,13 +177,16 @@ export function nextPods(w) {
   if (w.freight || w.ride || isRiding(w)) return [];
   const here = roomPods(w, LAW.reach, true),
     far = roomPods(w, Infinity, true).filter((q) => !here.includes(q) && Math.hypot(q.x - w.player.x, q.z - w.player.z) < LAW.view),
-    seen = [...here, ...far].filter((q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z)),
+    seen = [...here, ...far].filter((q) => seesPod(w, q)),
     has = (q) => w.player.keys.includes(q.waits) || w.player.weapons.includes(q.waits), // (what it waited for has been taken: it waits no longer)
-    free = [...seen, ...here.filter((q) => !seen.includes(q))].filter((q) => !q.waits || (has(q) && !q.guards)),
+    round = roomPods(w, LAW.unseen, true).filter((q) => !seen.includes(q)), // (not in sight, but round the corner at once)
+    free = [...seen, ...round].filter((q) => !q.waits || (has(q) && !q.guards)),
     list = [free, seen.filter((q) => q.waits && !q.guards), seen.filter((q) => q.guards)].find((l) => l.length) ?? [];
   // (with the key in her hand those at its door come to meet her as well, `guard`: one of them a strike is enough)
   return list.slice(0, list[0]?.guards && has(list[0]) ? 1 : LAW.push[w.difficulty]);
 }
+/** is there one in this room that a toll will open as soon as she sees it? Then the clock waits for that, and has not struck for nothing */
+const laterPods = (w) => !w.freight && !w.ride && !isRiding(w) && roomPods(w, LAW.reach).length > 0;
 /**
  * the toll: its light goes over the pods, and the nearest shakes and opens. Not while something carries the player: there is nobody to walk to.
  * ONE THAT OPENS NOTHING IS NONE (`dull`; "I felt like there were times it was going off and pods were not opening": the owner, 2026-12-28): the clock counts it, and
@@ -501,8 +507,17 @@ export function updateBell(w) {
   if (shot) return ringBell(w, 'shot');
   // the last of them is dead and there is nothing left to open: the music is over (the audio engine reads `hushed`), the bell goes on
   if (!w.hushed && w.stats.kills > 0 && w.enemies.every((e) => e.state === 'dead') && podsOf(w).every((q) => !shut(w, q))) w.hushed = true;
-  if (b.lean === null && w.tick % 6 === 0 && w.time >= b.last + LAW.toll - LAW.lead && nextPods(w).length) b.lean = w.time;
-  if (w.time >= b.last + LAW.toll) toll(w);
+  const due = b.last + LAW.toll;
+  if (b.lean === null && w.tick % 6 === 0 && w.time >= due - LAW.lead) {
+    const next = nextPods(w);
+    if (!next.length && !laterPods(w)) return void (w.time >= due && toll(w));
+    // (heard and not seen it is a noise: it waits for her to come round the corner, and for those round it not for ever)
+    if (next.length && (w.time >= due + LAW.wait - LAW.lead || next.some((q) => seesPod(w, q)))) b.lean = w.time;
+  }
+  if (b.lean !== null && w.time >= due && w.time >= b.lean + LAW.lead - 0.1) {
+    if (nextPods(w).length || !laterPods(w)) toll(w);
+    else b.lean = null; // she turned back: it waits
+  }
 }
 
 // ---- the kept ----

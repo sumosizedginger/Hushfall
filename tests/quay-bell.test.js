@@ -8,6 +8,7 @@ import { makeSave, parseSave, loadWorld } from '../src/engine/save.js';
 import { mapPods, podKey } from '../src/engine/pods.js';
 import { LAW, KEPT, bodyOf, hangBody, litK, nearPods, nextPods, podsOf, reaches, ringBell, roomPods, shootPod } from '../src/engine/podbell.js';
 import { doorwaysOf, roomAt } from '../src/engine/podroom.js';
+import { seesPod } from '../src/engine/podsight.js';
 import { cellSolid, hasLOS } from '../src/engine/simcore.js';
 import { soundsForEvent } from '../src/audio/events.js';
 import { DIFFICULTY, ENEMIES } from '../src/engine/defs.js';
@@ -263,7 +264,8 @@ test('what is a room: walls and doorways end it, a window is a wall, a row of pi
 
 test('a toll takes the pods in sight first, and never leaves a shut one hanging in plain sight for one round the corner', () => {
   // (the owner, 2026-12-28: "I felt like there were times it was going off and pods were not opening")
-  let corner = 0;
+  let corner = 0,
+    later = 0;
   for (const difficulty of ['easy', 'normal', 'hard'])
     for (const id of ['C1E1M01', 'C1E1M02'])
       for (let x = 4; x < 60; x += 3)
@@ -272,10 +274,13 @@ test('a toll takes the pods in sight first, and never leaves a shut one hanging 
           if (x >= w.map.w || z >= w.map.h || cellSolid(w, x, z)) continue;
           Object.assign(w.player, { x: (x + 0.5) * S, z: (z + 0.5) * S });
           w.enemies = [];
-          const sees = (q) => hasLOS(w, w.player.x, w.player.z, q.x, q.z),
+          const sees = (q) => seesPod(w, q), // (from her eye to the pod: podsight.js)
             room = roomPods(w, LAW.reach),
             next = nextPods(w);
-          if (room.length) assert.ok(next.length > 0 && next.every((q) => !q.waits), 'the free ones before those that wait for a key');
+          // (2026-12-29: one that is neither in sight nor near waits until she sees it, and so does the bell: `later`)
+          const now = room.some(sees) || roomPods(w, LAW.unseen).length > 0;
+          if (now) assert.ok(next.length > 0 && next.every((q) => !q.waits), 'the free ones before those that wait for a key');
+          if (room.length && !now) later++;
           if (next.some((q) => !sees(q)))
             assert.ok(
               room.filter(sees).every((q) => next.includes(q)),
@@ -283,7 +288,7 @@ test('a toll takes the pods in sight first, and never leaves a shut one hanging 
             );
           if (room.length > next.length && !sees(room[0]) && sees(next[0])) corner++; // (the nearest on foot is round the corner: it used to be the one)
         }
-  assert.ok(corner > 0, 'and it matters somewhere');
+  assert.ok(corner > 0 && later > 0, 'and it matters somewhere');
 });
 
 test('THE BELL YOU HEAR IS PODS OPENING: every pod that opens by itself has the bell with it, loud enough for a fight, and the bell never strikes for none', () => {
@@ -355,7 +360,7 @@ test('ONLY THE ROOM YOU ARE IN, on all five levels: clock, key, guards, a neighb
     for (let z = 1; z < m.h; z += 3)
       for (let x = 1; x < m.w; x += 3)
         if (['floor', 'outdoor'].includes(m.kind(x, z)))
-          for (const keys of [[], all]) go((x + 0.5) * s, (z + 0.5) * s, keys, 'toll', (w) => (w.bell.last = -LAW.toll));
+          for (const keys of [[], all]) go((x + 0.5) * s, (z + 0.5) * s, keys, 'toll', (w) => Object.assign(w.bell, { last: -LAW.toll, lean: -LAW.lead }));
     for (const e of prizes) go(e.x, e.z, [], 'key', () => {}, 1);
     for (const q of podsOf(createWorld(m, { seed: 1 }))) {
       const w0 = createWorld(m, { seed: 1 });
@@ -396,7 +401,7 @@ test('ONLY THE ROOM YOU ARE IN, on all five levels: clock, key, guards, a neighb
             [0, -1],
           ])
             if (['floor', 'outdoor'].includes(m.kind(x + dx, z + dz)))
-              go((x + dx + 0.5) * s, (z + dz + 0.5) * s, [], 'locked', (w) => (w.bell.last = -LAW.toll));
+              go((x + dx + 0.5) * s, (z + dz + 0.5) * s, [], 'locked', (w) => Object.assign(w.bell, { last: -LAW.toll, lean: -LAW.lead }));
   }
   for (const [why, n] of Object.entries(seen)) assert.ok(n > 5, why + ': only ' + n + ' looked at');
 });
