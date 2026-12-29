@@ -30,6 +30,7 @@ import {
   WEAPONS,
 } from './defs.js';
 import { patchAt } from './enemies.js';
+import { setReeling } from './weapons.js';
 import { formsAt } from './forms.js';
 import { notYet } from './lotclock.js';
 import { turnMirror } from './place.js';
@@ -153,6 +154,7 @@ export function strikePlayer(w, e, dmg, heavy = false) {
         const def = ENEMIES[e.kind],
           poise = def.poise ?? 1;
         e.stunT = Math.max(e.stunT || 0, def.boss ? 0.5 : GUARD.parryStun / (poise >= 3 ? 2 : 1));
+        setReeling(w, e); // (the next shot at him too, not the next blow only)
         e.attackT = -1;
         e.chargeT = -1;
         e.lungeT = -1;
@@ -160,6 +162,7 @@ export function strikePlayer(w, e, dmg, heavy = false) {
         e.struck = false;
         e.cd = Math.max(e.cd || 0, 0.4);
         p.riposteT = GUARD.riposteT;
+        p.parries = (p.parries ?? 0) + 1;
         p.parryCd = 0;
         emit(w, 'parry', { x: e.x, z: e.z, id: e.id });
         return 'parry';

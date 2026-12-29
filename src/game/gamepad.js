@@ -312,6 +312,8 @@ export function rumbleFor(e) {
       return { strong: Math.min(1, 0.3 + (e.amount ?? 10) / 40), weak: 0.4, ms: 160 };
     case 'melee_hit':
       return { strong: e.kind === 'heavy' || e.kind === 'axe' || e.kind === 'mallet' ? 0.8 : 0.45, weak: 0.3, ms: 110 };
+    case 'slam':
+      return { strong: 1, weak: 0.4, ms: 170 };
     case 'parry':
       return { strong: 0.2, weak: 0.9, ms: 140 };
     case 'block':

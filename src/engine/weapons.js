@@ -10,7 +10,7 @@ import { overRoofs, strikeTarget, targetAt, targetOnRay } from './bells.js';
 import { blastPods, keptFell, podAt, shootPod, swingPod } from './podbell.js';
 import { activeLoad, applyLoadHit, loadedDef, spendLoad } from './ammoloads.js';
 import { strikeChime } from './chimes.js';
-import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, eyeY, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
+import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, PUNISH, SLAM, eyeY, SUPPRESS, TICK, WEAPONS, DIFFICULTY } from './defs.js';
 import { maybeDrop } from './drops.js';
 import { noise, wakeEnemy, wardOf } from './enemies.js';
 import { frighten } from './folk.js';
@@ -35,6 +35,46 @@ import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import { waterAt } from './tide.js';
 import * as DM from './dmath.js';
+
+/** a blow has left it reeling: the next shot at it counts for more (PUNISH) */
+export function setReeling(w, e) {
+  const def = ENEMIES[e.kind];
+  if (def.node || def.boss || e.state === 'dead') return;
+  e.reelT = w.time + PUNISH.t;
+  e.reelTick = null;
+}
+/** what a shot at a reeling creature is worth; it is spent by one shot, and every pellet of a volley lands on one tick */
+function punished(w, e, def, opts) {
+  if (opts.burn || opts.melee || !opts.by?.weapon || WEAPONS[opts.by.weapon]?.kind === 'melee' || opts.by.weapon === 'fork') return 1;
+  if (w.time > e.reelT || (e.reelTick != null && e.reelTick !== w.tick)) {
+    e.reelT = e.reelTick = null;
+    return 1;
+  }
+  if (e.reelTick == null) emit(w, 'punish', { id: e.id, kind: e.kind, x: e.x, z: e.z });
+  e.reelTick = w.tick;
+  return (def.poise ?? 1) >= 3 ? PUNISH.elite : PUNISH.mult;
+}
+/** the mallet has landed on a body: everybody round it is off his feet for a moment (SLAM) */
+function slam(w, hit) {
+  let n = 0;
+  for (const e of w.enemies) {
+    const def = ENEMIES[e.kind];
+    if (e === hit || e.state === 'dead' || def.node || def.boss || def.flying || def.peaceful || w.time < (e.slamAt ?? -1)) continue;
+    const dx = e.x - hit.x,
+      dz = e.z - hit.z,
+      d = Math.hypot(dx, dz);
+    if (d - def.radius > SLAM.r || Math.abs((e.y ?? 0) - (hit.y ?? 0)) > 0.7 || !rayClear(w, hit.x, (hit.y ?? 0) + 0.9, hit.z, e.x, (e.y ?? 0) + 0.9, e.z))
+      continue;
+    const poise = Math.max(1, def.poise ?? 1);
+    e.slamAt = w.time + SLAM.rest;
+    if (e.state === 'idle') wakeEnemy(w, e);
+    shove(w, e, ((dx / (d || 1)) * SLAM.knock) / poise, ((dz / (d || 1)) * SLAM.knock) / poise, 'melee');
+    hitEffects(w, e, SLAM);
+    setReeling(w, e);
+    n++;
+  }
+  emit(w, 'slam', { x: hit.x, y: hit.y ?? 0, z: hit.z, n });
+}
 
 /** apply damage to an enemy; returns true if this killed it (and emits the death). Callers emit enemy_hit for survivors. */
 export function damageEnemy(w, e, dmg, opts = {}) {
@@ -126,6 +166,7 @@ export function damageEnemy(w, e, dmg, opts = {}) {
     // a chilled creature takes the next BLOW harder, once (every pellet of that volley: they land on one tick) // the Root Bell's heart is open in the
     // Last Note
   }
+  if (e.reelT != null) dmg *= punished(w, e, def, opts);
   if ((e.channelT ?? -1) >= 0 && dmg > 0 && !opts.burn) {
     e.channelT = -1;
     e.supCd = Math.max(e.supCd || 0, 1.8);
@@ -988,8 +1029,8 @@ function resolveSwing(w, S) {
       const tx = p.x - e.x,
         tz = p.z - e.z,
         tl = Math.hypot(tx, tz) || 1;
-      if (e.state === 'idle' || (DM.sin(e.yaw) * tx + DM.cos(e.yaw) * tz) / tl < -0.2) dmg *= S.backstab;
-    } // asleep, or turned away
+      if (e.state === 'idle' || (e.stunT || 0) > 0 || (DM.sin(e.yaw) * tx + DM.cos(e.yaw) * tz) / tl < -0.2) dmg *= S.backstab;
+    } // asleep, stunned, or turned away
     landed = true;
     const killed = damageEnemy(w, e, dmg, { melee: true, pierceArmor: !!S.ignorePlate, by: { weapon: swingWeapon(p.swingKind), atk: p.swingAtk ?? null } });
     if (S.knock && (!killed || w.map.edges)) shove(w, e, (ux * S.knock) / poise, (uz * S.knock) / poise, 'melee');
@@ -999,8 +1040,10 @@ function resolveSwing(w, S) {
         if (pl > 0) tryMove(w, e, -ux * pl, -uz * pl, def.radius);
       }
       hitEffects(w, e, S, d);
+      if (S.opens) setReeling(w, e);
       emit(w, 'enemy_hit', { id: e.id, kind: e.kind, x: e.x, z: e.z });
     }
+    if (S.slam) slam(w, e);
     emit(w, 'melee_hit', { x: e.x, z: e.z, kind: p.swingKind, killed, riposte: ripo });
   }
   if (!landed && (swingPod(w, S.reach, S.arc) || swingHook(w, S.reach))) landed = true;

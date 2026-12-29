@@ -12,7 +12,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
-- **Newest (2026-12-29, afternoon): level 6, Ferry Terminal, was played twice on Easy and reworked after both** (`PLAYTEST_NOTES.md`, PT-137 and PT-138 in `PRODUCTION_LOG.md`); it waits for a third play. Run `level-card.mjs <ID> --all` before the owner sees a level.
+- **Newest (2026-12-29, evening): melee is a way to play, blocking is taught in the fight, and a brute out of a pod is no longer three rounds (PT-139).** Next: the owner's Easy play of levels 5 and 6 with the hammer.
+- **Before that (2026-12-29, afternoon): level 6, Ferry Terminal, was played twice on Easy and reworked after both** (`PLAYTEST_NOTES.md`, PT-137 and PT-138 in `PRODUCTION_LOG.md`); it waits for a third play. Run `level-card.mjs <ID> --all` before the owner sees a level.
 - **Before that (2026-12-29): the owner on levels 1 to 5: "First five levels feel fun as hell!"** They asked for a plan for all the others: `design/THE_REST.md`, a drawing, nothing of it built. Their word: "Go one level at a time, so work on ferry terminal." It is drawn (`design/LEVEL_6_DESIGN.md`, the page `review/ferry/ferry-terminal.html`) and has two tunes to choose from. Next: their yes to the drawing and their pick of the tune; only then is it built.
 - **Before that (2026-12-28, night): the owner calls levels 1 and 2 DONE.** Levels 3, 4 and 5 had their round the same night, layouts untouched at the owner's word (the bell waits until there is a pod to see, checkpoints after a long fight, dressing, light): the list is at the top of `PLAYTEST_NOTES.md`. NOT PLAYED. Next: their Easy play of 3, 4 and 5.
 - **Before that (2026-12-26, evening): every gun has a clip and is reloaded by hand, all eight guns are recut, the Locker sells clips and quicker hands (PT-126). Not played.** Next: their Easy play of levels 1 to 3.

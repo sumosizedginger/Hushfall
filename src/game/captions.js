@@ -161,6 +161,8 @@ export const NO_CAPTION = {
     'charge_full',
     'swing',
     'melee_hit',
+    'slam',
+    'punish',
     'parry',
     'guard_up',
     'block',

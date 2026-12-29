@@ -885,10 +885,23 @@ function showHint(events) {
   // one lesson at a time: at least 20 s of play between two (a hint the player already knows is marked without a word, at any time)
   const t = g.world.time,
     spaced = !(t - (g.hintAt ?? -99) < 20 && t >= (g.hintAt ?? -99));
-  const h = nextHint({ world: g.world, events, firing: g.input.down.has('fire'), down: g.input.down, seen: settings.hintsSeen, keyOf: keyNamer(naming()) });
+  const h = nextHint({
+    world: g.world,
+    events,
+    firing: g.input.down.has('fire'),
+    down: g.input.down,
+    seen: settings.hintsSeen,
+    last: (g.hintLast ??= {}),
+    blockHelp: settings.blockHelp !== false,
+    keyOf: keyNamer(naming()),
+  });
   if (!h || (!h.silent && !spaced)) return;
-  settings.hintsSeen = { ...settings.hintsSeen, [h.id]: true };
-  saveSettings(storage, settings);
+  if (h.again)
+    g.hintLast[h.id] = t; // (this one comes back until they have done it once)
+  else {
+    settings.hintsSeen = { ...settings.hintsSeen, [h.id]: true };
+    saveSettings(storage, settings);
+  }
   if (h.silent) return;
   g.hintAt = t;
   ui.tip(h.text, 0, 8000);
@@ -1801,9 +1814,11 @@ function lockDenied(error) {
   if (g.lockClick) g.lockDenials = (g.lockDenials || 0) + 1;
   if (error?.name === 'NotSupportedError' || (g.lockDenials || 0) >= 2) {
     g.lockFailed = true; // not final: a later click asks again (retryLock), and a granted lock clears it
-    ui.setPointerHint(error?.name === 'NotSupportedError'
-      ? 'This browser cannot capture the mouse. Hold a button and drag to look.'
-      : 'The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment');
+    ui.setPointerHint(
+      error?.name === 'NotSupportedError'
+        ? 'This browser cannot capture the mouse. Hold a button and drag to look.'
+        : 'The browser refused to capture the mouse: hold a button and drag to look, or click again in a moment',
+    );
   } else ui.setPointerHint('Click the game to capture the mouse');
 }
 function requestLock(fromClick = false, retry = false) {
@@ -2018,8 +2033,8 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   // the drag still works on this click; if the browser now grants the lock, the mouse look takes over
-  if (!g.locked && supportsPointerLock(canvas) &&
-      retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt })) requestLock(true, true);
+  if (!g.locked && supportsPointerLock(canvas) && retryLock({ failed: g.lockFailed, automated: automated(), now: performance.now(), deniedAt: g.lockDeniedAt }))
+    requestLock(true, true);
   if (g.wheel.open) return; // the wheel owns the mouse while it is open
   g.padActive = false;
   dragging = true;

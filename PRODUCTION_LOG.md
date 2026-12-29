@@ -1,6 +1,13 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29, evening: **A HAMMER IS A WAY TO PLAY, AND A BRUTE IS A BRUTE (PT-139).** Branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 5 and 6 on Easy with the hammer. Then the marketing pictures, when they say the card is free.
+  - MELEE: the mallet is 44, and its slam (`SLAM`) knocks down everyone within 2.5 m, each at most once in 3.5 s; whoever reels takes double from the next shot (`PUNISH`; an elite a quarter more); the marlinspike's triple works on the stunned. Level 5: three Tollbearers in one bunch in front of the mallet (same number of monsters; two used to come up the road). Its light was baked again.
+  - THE BLOCK, TAUGHT: a white star at the moment to raise it, only with a melee weapon in hand, and a hint in fight after fight until one parry. Settings, Gameplay, "Block help" turns both off.
+  - THE BRUTE: `LAW.big` in `podbell.js`: an elite shot out of a glowing pod keeps three quarters of his life and his plate.
+  - BALANCE (`tools/dev/melee-balance.mjs`, new; Easy, 12 runs, health lost in a whole run): level 5 hammer 146, guns 181; level 6 hammer 107, guns 89. A robot kept alive: only the comparison means anything.
+  - LEARNED: check the yardstick against something known before believing it. The first robot spun on the spot (a command's yaw is a TURN, not a heading) and said every melee number was hopeless; two rules were built on that and taken out again. A shotgun in the same robot's hands failed as well, and that gave it away.
+  - WEAKEST: hammer first and then a shell costs the robot more than the hammer alone (changing weapons takes too long), so the follow-up may be more a treat than a tactic. Nothing of this was seen in the running game.
 - 2026-12-29, afternoon: **LEVEL 6 TAKEN APART AFTER THEIR SECOND PLAY, WITH AGY (PT-138).** Branch `quay-bell`; the owner asked for it to be pushed to GitHub as a backup. NEVER `main`. EXACT NEXT TASK: the owner plays level 6 on Easy again.
   - THE HOLE: their run had 145 seconds of 363 without a kill, from the shed to the ship. Now the iron key wakes eighteen or so on the quay, the hall and the wall, and the sea comes when she steps down with it (`springtide.js` `turn.key`, `meet`); the winch never makes anybody wait (`turn.aboard`, `hurry`).
   - NEW: `shipwake.js` (the winch is a machine; the ship lights up and answers), the hill of unclaimed luggage, a load on a rail over the brute in the shed, caps and lanterns on the pillars, posters under the gallery.

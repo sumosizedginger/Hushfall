@@ -5,7 +5,7 @@ import { Level } from '../tools/mapkit/builder.mjs';
 import { compile } from '../tools/mapkit/compile.mjs';
 import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, drainEvents, spawnEnemy, step } from '../src/engine/world.js';
-import { ENEMIES } from '../src/engine/defs.js';
+import { ENEMIES, WEAPONS } from '../src/engine/defs.js';
 import { EDGE, fallHurt } from '../src/engine/tumble.js';
 import { mapPods } from '../src/engine/pods.js';
 import { ringBell, shootPod } from '../src/engine/podbell.js';
@@ -91,7 +91,8 @@ test('the mallet sends a body over the lip; he falls for about as long as a ston
   assert.ok(air / 60 > 0.55 && air / 60 < 0.95, `${air / 60} s in the air`);
   assert.ok(top > 15, 'and he is seen on the way down');
   assert.ok(Math.abs(e.y) < 1e-6 && e.x > EDGE_X, 'he lies below');
-  assert.ok(Math.abs(1000 - 30 - e.hp - fallHurt(6, ENEMIES.tollbearer.hp)) < 1, `it cost him ${1000 - 30 - e.hp}`);
+  const blow = WEAPONS.mallet.swing.damage;
+  assert.ok(Math.abs(1000 - blow - e.hp - fallHurt(6, ENEMIES.tollbearer.hp)) < 1, `it cost him ${1000 - blow - e.hp}`);
 });
 
 test('without `edges` the same blow does what it always did', () => {
@@ -100,7 +101,7 @@ test('without `edges` the same blow does what it always did', () => {
   e.stunT = 9;
   strike(w, e, 'mallet');
   const seen = run(w, 1.5, { ...idle, fire: true }, () => (w.player.cooldown = 99));
-  assert.ok(!seen.some((s) => s.type === 'fell') && e.hp === 970 && !e.tum && !e.shv, JSON.stringify([e.hp, e.y]));
+  assert.ok(!seen.some((s) => s.type === 'fell') && e.hp === 1000 - WEAPONS.mallet.swing.damage && !e.tum && !e.shv, JSON.stringify([e.hp, e.y]));
 });
 
 test('a body killed by the blow goes over as well, and a Sexton above cannot reach him there', () => {

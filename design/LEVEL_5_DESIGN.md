@@ -41,7 +41,7 @@ The road runs along the sea at the bottom (0 m). The way goes up the west side, 
 | Weapon | Its moment |
 |---|---|
 | **Harpoon rifle** (moved up from episode 2) | the star: through two in a line, over an edge, and ropes at ninety metres |
-| **Lamplighter's mallet** | over the wall with them. It stuns, and plate does not turn it |
+| **Lamplighter's mallet** | over the wall with them. It stuns, plate does not turn it, and its slam knocks down whoever stands round (2.5 m). Three Tollbearers in one bunch wait in front of it |
 | **Flare cannon** | lights the lamps, one flare each; the beacon takes one too |
 | **Boat hook** | pulls a Bellhand off a roof |
 | **Scattergun** | close, on the edge, it pushes |

@@ -783,14 +783,6 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [11, 36],
-   "hatch": "tollbearer",
-   "n": 2,
-   "waits": "mallet"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
    "at": [14, 38],
    "hatch": "gaunt",
    "n": 2,
@@ -858,6 +850,7 @@
    "kind": "pod",
    "at": [19, 21],
    "hatch": "tollbearer",
+   "n": 3,
    "waits": "mallet"
   },
   {

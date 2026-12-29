@@ -182,7 +182,7 @@ for (const x of [11, 12, 13, 14]) prop('casks', x, 23, { row: 'oil' });
 for (const [k, x, z, n] of [['tollbearer', 13, 33], ['gaunt', 11, 30, 2], ['gaunt', 13, 28, 2], ['bellhand', 11, 25], ['gaunt', 16, 29], ['tollbearer', 8, 26]]) pod(k, x, z, n ?? 1); // prettier-ignore
 pick('weapon_mallet', 17, 24);
 // whoever comes up it behind you, when you have taken the mallet
-for (const [k, x, z, n] of [['tollbearer', 11, 36, 2], ['gaunt', 14, 38, 2], ['gaunt', 16, 33], ['bellhand', 12, 33]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
+for (const [k, x, z, n] of [['gaunt', 14, 38, 2], ['gaunt', 16, 33], ['bellhand', 12, 33]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
 // the churchyard
 pod('sexton', 25, 18, 1, { waits: 'mallet' }); // one grave opens when you take his mallet, the other when you come near it
 pod('sexton', 8, 10, 1, { waits: 'mallet', guards: true });
@@ -190,7 +190,8 @@ man('tollbearer', 15, 16, { job: 'haul', facing: 'south' });
 man('tollbearer', 8, 18, { job: 'haul', facing: 'east' });
 pod('gaunt', 26, 14, 2);
 // (and in front of you as well: the lamplighter's oil stands about among them)
-for (const [k, x, z] of [['bellhand', 23, 21], ['tollbearer', 19, 21]]) pod(k, x, z, 1, { waits: 'mallet' }); // prettier-ignore
+// three of them in one bunch, right in front of the hammer: its first blow shows what it is for (2026-12-29; two of the three used to come up the road)
+for (const [k, x, z, n] of [['bellhand', 23, 21], ['tollbearer', 19, 21, 3]]) pod(k, x, z, n ?? 1, { waits: 'mallet' }); // prettier-ignore
 // and the far half of it lets you come: they open one after the other as you get to them, not all twelve on the doorstep
 for (const [k, x, z, n] of [['tollbearer', 8, 13, 2], ['gaunt', 16, 9, 2], ['gaunt', 24, 12, 2]]) pod(k, x, z, n, { waits: 'mallet', guards: true }); // prettier-ignore
 for (const [x, z] of [

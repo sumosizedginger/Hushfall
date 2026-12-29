@@ -22,8 +22,28 @@ export const DIFFICULTY = {
     rank: 0,
     drop: { chance: 1.3, pity: 3, magnet: 1.4 },
   },
-  normal: { name: 'Normal', enemyHp: 0.9, enemyDamage: 0.68, press: 0.95, ammoPickup: 1, reload: 0.92, reaction: 1.1, rank: 1, drop: { chance: 1, pity: 5, magnet: 1 } },
-  hard: { name: 'Hard', enemyHp: 0.95, enemyDamage: 0.74, press: 1, ammoPickup: 0.7, reload: 0.92, reaction: 1.05, rank: 2, drop: { chance: 0.75, pity: 8, magnet: 0.85 } },
+  normal: {
+    name: 'Normal',
+    enemyHp: 0.9,
+    enemyDamage: 0.68,
+    press: 0.95,
+    ammoPickup: 1,
+    reload: 0.92,
+    reaction: 1.1,
+    rank: 1,
+    drop: { chance: 1, pity: 5, magnet: 1 },
+  },
+  hard: {
+    name: 'Hard',
+    enemyHp: 0.95,
+    enemyDamage: 0.74,
+    press: 1,
+    ammoPickup: 0.7,
+    reload: 0.92,
+    reaction: 1.05,
+    rank: 2,
+    drop: { chance: 0.75, pity: 8, magnet: 0.85 },
+  },
 };
 /** does this entity stand on this difficulty? An entity may say skill: 'normal' (not on Easy) or 'hard' (only on Hard) */
 export const inSkill = (e, difficulty) => !e.skill || DIFFICULTY[e.skill].rank <= DIFFICULTY[difficulty].rank;
@@ -231,6 +251,14 @@ export const ALL_WEAPONS = [...WEAPON_ORDER, ...MELEE_ORDER];
  * costs `whiffCd` s before a new one can open (no spamming the key). Only attackers in front of the player (`cos`) can be guarded against. Ranged
  * toll-shots are not guarded (a deliberate limit).
  */
+/**
+ * MELEE HOLDS THE CROWD, GUNS KILL IT (the owner, 2026-12-29: "why is a shotgun more effective than a hammer to the head?"; and "some people will just prefer to
+ * play that way ... as long as it is balanced we are good"). SLAM: a mallet that lands on a body throws whoever stands within `r` m of it off his feet for `stun` s,
+ * no harm done, and the same creature not again for `rest` s: a hammer holds a crowd, it does not lock one. PUNISH: whoever a mallet, an axe or a parry has left
+ * reeling takes the next SHOT (every pellet of it) `mult` times harder, within `t` s, once; the elites `elite` times, bosses and nodes not at all.
+ */
+export const SLAM = { r: 2.5, stun: 1.2, knock: 0.6, rest: 3.5 };
+export const PUNISH = { t: 2, mult: 2, elite: 1.25 };
 export const GUARD = { raise: 0.1, window: 0.2, whiffCd: 0.6, block: 0.3, cos: 0.3, parryStun: 1.0, riposteT: 2.0, riposteMult: 2, brokenT: 0.8 };
 /** a quick bash with whatever is in hand (key V): a free, weak strike that does not need ammunition. It blocks the gun for its own duration. */
 /*
@@ -1419,13 +1447,14 @@ export const WEAPONS = {
     name: "Lamplighter's mallet",
     kind: 'melee',
     switchTime: 0.5,
-    swing: { reach: 2.1, arc: 1.1, damage: 30, windup: 0.3, recover: 0.65, knock: 1.0, stun: 1.5, ignorePlate: true, flinch: 0.6 },
+    // (44: a Tollbearer in one on every difficulty; 30 left him standing with 4, the owner 2026-12-29. And the floor feels it: SLAM)
+    swing: { reach: 2.1, arc: 1.1, damage: 44, windup: 0.3, recover: 0.65, knock: 1.0, stun: 1.5, ignorePlate: true, flinch: 0.6, slam: true, opens: true },
   },
   axe: {
     name: 'Fire axe',
     kind: 'melee',
     switchTime: 0.55,
-    swing: { reach: 2.3, arc: 1.75, damage: 55, windup: 0.35, recover: 0.75, knock: 0.8, cleave: true, flinch: 0.6 },
+    swing: { reach: 2.3, arc: 1.75, damage: 55, windup: 0.35, recover: 0.75, knock: 0.8, cleave: true, flinch: 0.6, opens: true },
   },
   // the chainsaw: HOLD FIRE to rev (`spinUp` s), then it cuts every body in front of you every `every` s for `damage` (cleaves the lot, a flinch each
   // time), drags you forward `drag` m/s into what it is cutting and slows you `slow` while it runs;

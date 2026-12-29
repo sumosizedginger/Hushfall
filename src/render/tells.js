@@ -18,6 +18,9 @@ export const TELL = Object.freeze({
   up: 0.82,
   fwd: 0.22,
   max: 24,
+  // NOW: with a melee weapon in hand the star of a blow turns white and doubles this many seconds before it lands: whoever raises the guard on seeing it has the
+  // quarter of a second a person needs, and is inside the parry's window (GUARD.window) when the blow comes (the owner, 2026-12-29: "nothing else really teaches it")
+  now: { t: 0.4, color: 0xffffff, size: 2.1, near: 4.5 },
   near: 7,
   grow: 3,
   glow: { far: [8, 16], opacity: 0.16, at: 0.6, size: 0.42 },
@@ -35,14 +38,19 @@ export function tellReach(dist) {
  * how far into a windup creature `e` is: { k: 0..1, ranged } or null when it is not winding up (pure: the sim's attackT / lungeT / chargeT against
  * the creature's own numbers)
  */
-export function tellOf(e, distToPlayer = 99) {
+export function tellOf(e, distToPlayer = 99, guards = false) {
+  const t = windupOf(e, distToPlayer);
+  if (t && guards && !t.ranged && t.left <= TELL.now.t && distToPlayer < TELL.now.near) t.now = true;
+  return t;
+}
+function windupOf(e, distToPlayer) {
   const d = ENEMIES[e.kind];
   if (!d || e.state === 'dead' || (e.stunT || 0) > 0) return null;
   if (e.attackT >= 0 && d.attack) {
     const wu = d.attack.duration * d.attack.windup;
-    if (wu > 0 && e.attackT < wu) return { k: e.attackT / wu, ranged: !!d.ranged && distToPlayer >= d.ranged.minRange };
+    if (wu > 0 && e.attackT < wu) return { k: e.attackT / wu, left: wu - e.attackT, ranged: !!d.ranged && distToPlayer >= d.ranged.minRange };
   }
-  if (d.lunge && (e.lungeT ?? -1) >= 0 && e.lungeT < d.lunge.windup) return { k: e.lungeT / d.lunge.windup, ranged: false };
+  if (d.lunge && (e.lungeT ?? -1) >= 0 && e.lungeT < d.lunge.windup) return { k: e.lungeT / d.lunge.windup, left: d.lunge.windup - e.lungeT, ranged: false };
   if (d.vault && e.vault && e.vault.t < d.vault.crouch) return { k: e.vault.t / d.vault.crouch, ranged: false };
   const C = e.chargeC ?? d.charge;
   if (C && (e.chargeT ?? -1) >= 0 && e.chargeT < C.windup) return { k: e.chargeT / C.windup, ranged: false };
@@ -60,6 +68,7 @@ export class Tells {
     const mat = (c, op) =>
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     this.mats = { melee: [mat(TELL.melee, 0.9), mat(TELL.melee, 0.35)], ranged: [mat(TELL.ranged, 0.9), mat(TELL.ranged, 0.35)] };
+    this.mats.now = [mat(TELL.now.color, 1), mat(TELL.now.color, 0.6)];
     this.ring = new THREE.RingGeometry(0.2, 0.235, 24);
     this.star = new THREE.PlaneGeometry(0.62, 0.07);
     this.core = new THREE.SphereGeometry(0.075, 10, 6);
@@ -110,13 +119,13 @@ export class Tells {
     const s = this.pool[this.n] ?? (this.pool[this.n] = this.make());
     this.n++;
     const k = Math.min(1, Math.max(0, t.k)),
-      m = this.mats[t.ranged ? 'ranged' : 'melee'],
+      m = this.mats[t.now ? 'now' : t.ranged ? 'ranged' : 'melee'],
       gx = x + Math.sin(yaw) * TELL.fwd,
       gy = y + height * TELL.up,
       gz = z + Math.cos(yaw) * TELL.fwd,
       dist = Math.hypot(gx - cam.position.x, gy - cam.position.y, gz - cam.position.z),
       { far, grow } = tellReach(dist),
-      sc = (TELL.size[0] + (TELL.size[1] - TELL.size[0]) * k * k) * grow;
+      sc = (TELL.size[0] + (TELL.size[1] - TELL.size[0]) * k * k) * grow * (t.now ? TELL.now.size : 1);
     s.a.material = s.b.material = m[0];
     s.c.material = m[1];
     s.d.visible = !!t.ranged;

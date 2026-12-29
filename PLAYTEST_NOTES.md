@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: level 6 (C1E1M06), third play, Easy (map version 8)
+
+364 s, 87 of 87 killed, 3 of 3 secrets, 86 damage, lowest health 47. The carbine killed from 175 s on (310 s before). Longest stretches without a kill: 29 s and 37 s, and 59 s after the last kill. Both FIXED-IN-CODE (PT-139), awaiting the owner. Their words on the way: "SOme people will just prefer to play that way Claude, as long as it is balanced we are good." On blocking: "it's in the tutorial, but nothing else really teaches it." On the block help: "Include a way to click that on or off in the settings".
+
+- "I shot this big guy 1 time with the carbine and he died?" MAJOR, DIAGNOSED. The Warden-Graft was shot out of a glowing pod: half his life (`LAW.hurt`: 195 -> 97.5 on Easy), dazed 1.6 s, and a dazed one has no plate and takes 1.6 times. Two rounds in the head (42.24 each) and one in the body (17.6) are 102.08, and his health in their save is -4.58: three rounds, about a quarter of a second. NOW an elite shot out of a glowing pod loses a quarter of his life, is slowed instead of dazed, and keeps his plate.
+- "Ok, playing melee really feels like you're handi-capping yourself. Cool for some people, but why is a shotgun more effective than a hammer to the head? Should these do more AOE damage, stuns, things that make it worth using melee? **DISCUSS**" The mallet: 16 swings, 14 hits, 10 kills in 22 s, and 47 of the run's 86 damage. A blow is 30 and a Tollbearer on Easy has 34; it strikes one body only. NOW a blow is 44 (a Tollbearer in one on every difficulty) and the slam knocks down whoever stands within 2.5 m; one who reels takes double from the next shot; blocking is taught in the fight itself, with a switch in the settings.
+
 ## 2026-12-29: level 6 (C1E1M06), second play, Easy
 
 "Ok Claude, getting there, but you may want to loop in AGY and attack this thing, not quite up to the John Carmack Tim Sweeney Shigeru Miyamota or Hideo Kojima levels wer are looking for." No F9 note. The record of the run: 363 s, 72 of 72 killed, 3 of 3 secrets, 120 damage, lowest health 28. MAJOR, FIXED-IN-CODE (awaiting the owner).

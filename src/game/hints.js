@@ -97,9 +97,14 @@ export const HINTS = [
     text: (k) => `The gun is down while you run. Let go of ${k('sprint')} and it comes back up.`,
   },
   {
-    id: 'guard',
-    when: ({ world }) => world.player.weapon === 'fists' || world.player.meleeWeapon !== 'fists',
-    text: (k) => `With a melee weapon in hand, ${k('aim')} is the guard. Raise it just as a blow lands and it is a parry.`,
+    id: 'parry', // said when a blow is on its way to somebody with a melee weapon in hand, in fight after fight, until one has been parried
+    again: 45,
+    known: ({ world }) => (world.player.parries ?? 0) > 0,
+    when: ({ world }) => {
+      const W = WEAPONS[world.player.weapon];
+      return W?.kind === 'melee' && !W.noGuard && facing(world, 4).some((e) => e.attackT >= 0 && !e.struck && !ENEMIES[e.kind].ranged);
+    },
+    text: (k) => `Block: press ${k('aim')} when the white star flashes on it. It staggers, and your next hit or shot does double.`,
   },
   {
     id: 'arc',
@@ -167,10 +172,11 @@ export const HINTS = [
  * the first hint due now that has not been shown: its id and its words; else { id, silent: true } for a hint the player plainly already knows
  * (the shell marks it seen without a word); else null
  */
-export function nextHint({ world, events = [], firing = false, down = new Set(), seen = {}, keyOf }) {
+export function nextHint({ world, events = [], firing = false, down = new Set(), seen = {}, last = {}, blockHelp = true, keyOf }) {
   if (!world?.player) return null;
   let known = null;
   for (const h of HINTS) {
+    if (h.id === 'parry' && !blockHelp) continue; // (the setting Block help, off)
     if (seen[h.id]) continue;
     try {
       if (h.known?.({ world, events, firing, down })) {
@@ -186,7 +192,8 @@ export function nextHint({ world, events = [], firing = false, down = new Set(),
     } catch {
       due = false;
     }
-    if (due) return { id: h.id, text: h.text(keyOf) };
+    if (due && h.again && world.time - (last[h.id] ?? -999) < h.again && world.time >= (last[h.id] ?? -999)) continue;
+    if (due) return { id: h.id, text: h.text(keyOf), ...(h.again ? { again: true } : {}) };
   }
   return known;
 }

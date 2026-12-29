@@ -25,6 +25,7 @@ export const defaultSettings = (prefersReducedMotion = false) => ({
   wheelSlow: true,
   autoReload: true, // an empty gun is loaded again without being asked (off: it clicks, and R loads it)
   wheelToggle: false, // the weapon wheel: slow/freeze time while open (owner decision D7); toggle-to-open instead of hold
+  blockHelp: true, // the white star that says NOW to somebody with a melee weapon in hand, and the hint that goes with it (the owner, 2026-12-29)
   journalPause: true, // Tab opens the Journal and pauses (off: the old live map over the running game)
   minimap: 'small', // the corner map (minimap.js): off | small | large
   coldOpenSeen: false, // the cold open has been shown (it plays before the first level of a new game, once)
@@ -144,6 +145,7 @@ export function sanitizeSettings(raw0, prefersReducedMotion = false) {
     }
   }
   s.wheelSlow = raw.wheelSlow !== false;
+  s.blockHelp = raw.blockHelp !== false;
   s.journalPause = raw.journalPause !== false;
   s.wheelToggle = raw.wheelToggle === true;
   s.autoReload = raw.autoReload !== false;
@@ -228,5 +230,5 @@ export const SETTINGS_TABS = {
   video: { label: 'Video', keys: ['fov', 'headBob', 'brightness', 'internalWidth', 'autoQuality', 'outline', 'paint', 'gore'] },
   audio: { label: 'Audio', keys: ['masterVolume', 'sfxVolume', 'musicVolume', 'hitMarks'] },
   access: { label: 'Accessibility', keys: ['crosshair', 'textSize', 'reducedMotion', 'reduceFlashes', 'palette', 'captions', 'captionSize', 'captionPlate'] },
-  gameplay: { label: 'Gameplay', keys: ['hints', 'journalPause', 'minimap', 'cinematics', 'checkpoints', 'playLog'] },
+  gameplay: { label: 'Gameplay', keys: ['hints', 'blockHelp', 'journalPause', 'minimap', 'cinematics', 'checkpoints', 'playLog'] },
 };

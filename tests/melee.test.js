@@ -17,7 +17,7 @@ const mid = (w) => {
   s.carry.hp = Math.min(s.carry.hp ?? 100, 100);
   return s;
 };
-import { WEAPONS, GUARD, BASH, MELEE_ORDER, WEAPON_ORDER, PICKUPS, ENEMIES } from '../src/engine/defs.js';
+import { WEAPONS, GUARD, BASH, MELEE_ORDER, WEAPON_ORDER, PICKUPS, ENEMIES, DIFFICULTY, PUNISH, SLAM } from '../src/engine/defs.js';
 import { onNormal } from './helpers.js';
 
 const idle = (o = {}) => ({
@@ -275,7 +275,7 @@ test("the found weapons: the axe cleaves everything in its arc, the others strik
       if (asleep) {
         t.state = 'idle';
         t.stunT = 0;
-      }
+      } else t.stunT = 0; // (one who is stunned is as open as one who sleeps)
       if (turned) t.yaw = Math.PI / 2;
       tap(s);
       settle(s);
@@ -300,7 +300,7 @@ test("the found weapons: the axe cleaves everything in its arc, the others strik
   };
   const ma = plated('mallet'),
     ax = plated('axe');
-  assert.equal(lost(ma), WEAPONS.mallet.swing.damage, "the mallet's full 30 through the plate");
+  assert.equal(lost(ma), WEAPONS.mallet.swing.damage, "the mallet's full 44 through the plate");
   assert.ok(lost(ax) < WEAPONS.axe.swing.damage * 0.5, "the axe's 55 is turned by it: " + lost(ax));
   assert.ok(ma.stunT > 0 || ma.hp < 1000, 'and the Warden staggers');
 });
@@ -509,4 +509,71 @@ test('the boat hook: whoever it pulls in cannot hit you before its second blow, 
   assert.deepEqual(fight('tollbearer', 'easy'), { dead: true, blows: 1, hp: 100 });
   assert.deepEqual(fight('bellhand', 'normal'), { dead: true, blows: 1, hp: 100 });
   for (const d of ['normal', 'hard']) assert.deepEqual(fight('tollbearer', d), { dead: true, blows: 2, hp: 100 }, d);
+});
+
+// ------------------------------------------------------------------------------------------ the crowd (the owner, 2026-12-29: "why is a shotgun more effective than a hammer to the head?")
+test('the mallet: a Tollbearer in one blow on every difficulty; whoever stands round it is off his feet, unhurt, and not again for a while', () => {
+  for (const d of ['easy', 'normal', 'hard']) assert.ok(WEAPONS.mallet.swing.damage >= ENEMIES.tollbearer.hp * DIFFICULTY[d].enemyHp, d);
+  const w = room({ weapon: 'mallet', weapons: ['flare', 'mallet'] }),
+    [hit, near, far] = [put(w, 'tollbearer', 2), put(w, 'tollbearer', 2.4, 1.9), put(w, 'tollbearer', 8, 0)];
+  for (const e of [hit, near, far]) Object.assign(e, { stunT: 0, state: 'chase' });
+  hit.hp = ENEMIES.tollbearer.hp * DIFFICULTY.hard.enemyHp;
+  tap(w);
+  const ev = run(w, 24);
+  assert.equal(hit.state, 'dead');
+  assert.ok(near.stunT > 0.5 && lost(near) === 0, 'the one beside him lies there, unhurt');
+  assert.ok(!(far.stunT > 0), 'the one across the room does not');
+  assert.ok(ev.some((e) => e.type === 'slam' && e.n === 1));
+  // no lock: a second blow inside the rest does not put him down again
+  near.stunT = 0;
+  const third = put(w, 'tollbearer', 2);
+  third.stunT = 0;
+  settle(w);
+  near.stunT = 0;
+  Object.assign(near, { x: 7.2, z: 6.9 });
+  Object.assign(third, { x: 7, z: 5 });
+  tap(w);
+  run(w, 24);
+  assert.ok(!(near.stunT > 0), 'he has his rest of ' + SLAM.rest + ' s');
+});
+
+test('PUNISH: the next shot at one who reels does double, every pellet of it, once; an elite takes a quarter more, a second blow of the hammer nothing', () => {
+  const shot = (kind, reels) => {
+    const w = room({ weapon: 'scattergun', weapons: ['flare', 'scattergun'], ammo: { flare: 8, shell: 8 } }),
+      e = put(w, kind, 2.2);
+    Object.assign(e, { hp: 5000, stunT: 9, state: 'chase' });
+    const says = (n) => {
+      const hp = e.hp;
+      const ev = [...tap(w), ...run(w, 40)];
+      return [hp - e.hp, ev.filter((q) => q.type === 'punish').length, n];
+    };
+    if (reels) Object.assign(e, { reelT: w.time + PUNISH.t, reelTick: null });
+    return [says(1), says(2)];
+  };
+  const [plain] = shot('tollbearer', false),
+    [first, second] = shot('tollbearer', true);
+  assert.ok(Math.abs(first[0] / plain[0] - PUNISH.mult) < 0.35, first[0] + ' against ' + plain[0]);
+  assert.deepEqual([first[1], second[1]], [1, 0], 'said once, spent once');
+  assert.ok(second[0] < first[0] * 0.75);
+  const [big] = shot('wardengraft', true),
+    [bigPlain] = shot('wardengraft', false);
+  assert.ok(big[0] / bigPlain[0] < 1.5, 'an elite is not undone by it');
+});
+
+test('a parry opens him to the next shot as well, and a spike goes as deep in one who is stunned as in a turned back', () => {
+  const w = room();
+  windup(w, 5);
+  const e = w.enemies[0];
+  const ev = run(w, 8, () => idle({ aim: true }));
+  assert.ok(ev.some((q) => q.type === 'parry') && e.reelT > w.time);
+  assert.equal(w.player.parries, 1);
+  const s = room({ weapon: 'marlinspike', weapons: ['flare', 'marlinspike'] }),
+    t = put(s, 'tollbearer', 1.9);
+  Object.assign(t, { hp: 1000, stunT: 3, state: 'chase' });
+  const hp = t.hp;
+  tap(s);
+  settle(s);
+  assert.equal(hp - t.hp, WEAPONS.marlinspike.swing.damage * WEAPONS.marlinspike.swing.backstab);
+  const back = loadWorld(parseSave(JSON.stringify(mid(w))).save ?? mid(w), w.map);
+  assert.ok(back, 'and a save made while he reels loads');
 });

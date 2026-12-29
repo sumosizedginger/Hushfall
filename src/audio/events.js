@@ -142,6 +142,10 @@ export function soundsForEvent(e) {
         { id: e.kind === 'heavy' || HEAVY_SWING.has(e.kind) ? 'melee_hit_heavy' : 'melee_hit', pos: at(e) },
         ...(e.riposte ? [{ id: 'parry', gain: 0.6, delay: 0.02 }] : []),
       ];
+    case 'slam':
+      return [{ id: 'cargo_crash', pos: at(e), gain: 0.4 }];
+    case 'punish':
+      return [{ id: 'parry', pos: at(e), gain: 0.5 }];
     case 'parry':
       return [{ id: 'parry' }];
     case 'guard_up':

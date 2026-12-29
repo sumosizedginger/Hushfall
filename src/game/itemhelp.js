@@ -40,9 +40,15 @@ export const WEAPON_USE = Object.freeze({
   },
   fists: { role: 'Always with you', use: 'Hold the strike to charge a heavy blow. The quick melee key works with every gun in your hands.' },
   boathook: { role: 'Reach', use: 'Long reach, and it pulls them in: hook the shooters that keep their distance.' },
-  marlinspike: { role: 'The back', use: 'Fast, and three times as deadly in the back: walk round a creature and strike from behind.' },
-  mallet: { role: 'Staggering', use: 'It staggers, and plate does not turn it: take it to the armoured ones.' },
-  axe: { role: 'Cleaving', use: 'Slow, and it cleaves everything in front of you: wait for them to bunch, then swing.' },
+  marlinspike: { role: 'The back', use: 'Fast, and three times as deadly in the back: walk round a creature and strike from behind, or stun it first.' },
+  mallet: {
+    role: 'Staggering',
+    use: 'It throws whoever stands round the blow off his feet, and plate does not turn it. A shot at one that reels does double.',
+  },
+  axe: {
+    role: 'Cleaving',
+    use: 'Slow, and it cleaves everything in front of you: wait for them to bunch, then swing. A shot at whoever still stands does double.',
+  },
   chainsaw: { role: 'Hold fire', use: 'Hold fire against something close. It never runs out of fuel, but it is loud and it stalls.' },
 });
 

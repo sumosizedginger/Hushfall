@@ -102,7 +102,7 @@ import { BRAIN } from '../engine/brain.js';
 import { decalsForEvent, decalsAtLoad, stainSpecs, onPane, inOpening } from './decalplace.js';
 import { floorMarks, FLOORMARKS } from './floorscatter.js';
 import { gunFactor, gunTint, desaturateHex } from './gunlight.js';
-import { PLAYER, ENEMIES, WEAPONS, PHYS, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS, SECRET_TELL } from '../engine/defs.js';
+import { PLAYER, ENEMIES, WEAPONS, PHYS, SLAM, TICK, VIEW, FLOW, VARIANTS, HIVE, LOOKS, lookOf, PITCH_LIMIT, DECALS, SECRET_TELL } from '../engine/defs.js';
 import { floorAt } from '../engine/terrain.js';
 import { sporeState } from '../engine/breath.js';
 import { makeVentView, updateVentView, makeLoadView, updateLoadView } from './airfx.js';
@@ -719,7 +719,9 @@ export class GameView {
     gore = 'full',
     palette = 'standard',
     reduceFlashes = false,
+    blockHelp = true,
   }) {
+    this.blockHelp = blockHelp;
     this.gore = gore;
     {
       const P = paletteOf(palette);
@@ -889,6 +891,14 @@ export class GameView {
             life: 0.25 + this.rnd() * 0.2,
           });
         }
+      } else if (e.type === 'slam') {
+        // the floor jumps: dust in a ring as wide as it reaches
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          for (const r of [0.55, 1]) this.impacts.burst('soft', e.x + Math.cos(a) * SLAM.r * r, e.y + 0.08, e.z + Math.sin(a) * SLAM.r * r, 1.6);
+        }
+        this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.8);
+        this.shakeT = Math.max(this.shakeT || 0, 0.3);
       } else if (e.type === 'parry') {
         this.parryT = 0;
         this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.5);
@@ -1525,7 +1535,11 @@ export class GameView {
         v.root.position.z,
         v.root.rotation.y,
         def.height ?? 1.8,
-        tellOf(e, Math.hypot(w.player.x - e.x, w.player.z - e.z)),
+        tellOf(
+          e,
+          Math.hypot(w.player.x - e.x, w.player.z - e.z),
+          this.blockHelp !== false && !!WEAPONS[w.player.weapon] && WEAPONS[w.player.weapon].kind === 'melee' && !WEAPONS[w.player.weapon].noGuard,
+        ),
         this.cam,
       ); // ENEMY ACTIONS: the windup's glint (tells.js) // asleep dim, awake teal, hunting amber-white, striking white
       const look = live && e.state !== 'idle' ? wrapA(Math.atan2(w.player.x - v.root.position.x, w.player.z - v.root.position.z) - yawNow) : 0,
@@ -1547,7 +1561,7 @@ export class GameView {
         if (live && !swingOn && (e.lungeT ?? -1) < 0 && (e.chargeT ?? -1) < 0) reel = reelAt(v.reelT);
         if (v.reelT > REEL.fall) v.reelT = null;
       }
-      const stag = live && !def.node && (e.stunT ?? 0) > 0 ? 0.14 * Math.min(1, e.stunT * 4) * (1 + 0.3 * Math.sin(t * 9)) : 0;
+      const stag = live && !def.node && (e.stunT ?? 0) > 0 ? (e.reelT != null ? 0.34 : 0.14) * Math.min(1, e.stunT * 4) * (1 + 0.3 * Math.sin(t * 9)) : 0;
       const over = (e.washed && live) || e.tum; // (one the sea has taken goes over and over, sluice.js; so does one who falls off a hill, tumble.js)
       v.pose({
         t,

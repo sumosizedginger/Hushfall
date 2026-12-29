@@ -190,6 +190,7 @@ export class UI {
     $('btn-offer-skip').onclick = () => {
       this.h.newGame(this._offerFor, { skipOffer: true, fresh: true }); // (whoever has a game to lose was asked before this page)
     };
+    $('set-blockhelp').onchange = (e) => this.h.setSetting('blockHelp', e.target.checked);
     $('set-hints').onchange = (e) => this.h.setSetting('hints', e.target.checked);
     $('set-firetoggle').onchange = (e) => this.h.setSetting('fireToggle', e.target.checked);
     $('set-guardtoggle').onchange = (e) => this.h.setSetting('guardToggle', e.target.checked);
@@ -463,6 +464,7 @@ export class UI {
     $('set-rawmouse').checked = s.rawMouse !== false;
     $('set-headbob').value = s.headBob ?? 'full';
     $('set-hitmarks').checked = s.hitMarks !== false;
+    $('set-blockhelp').checked = s.blockHelp !== false;
     $('set-hints').checked = s.hints !== false;
     $('set-firetoggle').checked = !!s.fireToggle;
     $('set-guardtoggle').checked = !!s.guardToggle;

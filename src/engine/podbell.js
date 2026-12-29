@@ -76,6 +76,9 @@ export const LAW = {
   pop: 0.6, // beats between the creatures of one cluster
   hurt: 0.5, // the share of its life a creature shot out of a glowing pod has
   daze: 1.6, // and the seconds it does not know where it is
+  // an elite (poise 3 and over) keeps more of it, and is slow instead of dazed: a dazed one has no plate, and three rounds of a carbine did for a Warden-Graft the
+  // moment he was out (the owner, 2026-12-29: "I shot this big guy 1 time with the carbine and he died?")
+  big: { hurt: 0.75, slow: 0.5, t: 0.9 },
 };
 /**
  * THE FLASH (the owner, 2026-12-26: "have the room light up with a pulse and all the pods open, make it a scramble"). On a map that says so (`bell.flash`: a key -> the
@@ -347,8 +350,10 @@ function hatch(w, q, i, weak, shot = false) {
     e.stunT = Math.max(e.stunT || 0, FLASH.daze[w.difficulty]);
   }
   if (weak) {
-    e.hp *= LAW.hurt;
-    e.stunT = Math.max(e.stunT || 0, LAW.daze);
+    const big = (ENEMIES[e.kind].poise ?? 1) >= 3;
+    e.hp *= big ? LAW.big.hurt : LAW.hurt;
+    if (big) Object.assign(e, { slowK: LAW.big.slow, slowT: LAW.big.t });
+    else e.stunT = Math.max(e.stunT || 0, LAW.daze);
   }
 }
 function open(w, q, shot = false) {

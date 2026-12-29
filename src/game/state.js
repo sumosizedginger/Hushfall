@@ -74,6 +74,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     mapOpen: false,
     unread: new Set(),
     journalTab: 'map',
+    hintLast: undefined, // when each lesson that comes back (hints.js `again`) was last said, by its id
     hintAt: undefined, // the world time the last lesson (hints.js) was shown: the next waits 20 s of play
     keysAsked: new Set(), // the keys whose locked doors have been tried in this attempt (keymarks.js)
     finds: { quiet: false, forms: false }, // what the map may ring: nobody is left, the steel door was asked (finds.js)

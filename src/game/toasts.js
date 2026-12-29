@@ -64,7 +64,7 @@ export const WEAPON_CARDS = Object.freeze({
   weapon_arc: ['Charge-arc lamp', 'Tap for an arc that picks its targets; hold to charge a forked bolt. It lights the dark.'],
   weapon_boathook: ['Boat hook', 'Long reach, and it pulls them in.'],
   weapon_marlinspike: ['Marlinspike', 'Fast, and three times as deadly in the back.'],
-  weapon_mallet: ["Lamplighter's mallet", 'It staggers, and plate does not turn it.'],
+  weapon_mallet: ["Lamplighter's mallet", 'It knocks down everyone round the blow. Then shoot: a stunned one takes double.'],
   weapon_axe: ['Fire axe', 'Slow. It cleaves everything in front of you.'],
   weapon_carbine: ['Harbour carbine', 'Every round goes where you point it. In the head it does 2.4 times the damage.'],
   weapon_linethrower: ['Rocket line-thrower', 'A wide blast, and it hurts you too.'],
