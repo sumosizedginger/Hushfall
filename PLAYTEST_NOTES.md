@@ -8,6 +8,13 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, later: the second round of sounds · OPEN (their decision on real recordings)
+
+Their words: "All truthfully seem off, maybe you should do some research before you respond, come back and tell me if it changes anything, because right now none of these sounds are it, but if forced to choose I have chosen." Level 4's tune: take b, "definitely".
+- Forced picks, not a yes. OLD: toll_alert toll_soft great_toll great_clank bell_strike pod_land slide_scrape. A: snipe_shot flare_fire flare_boom rl_break lot_crash. B: strike bell_alert bell_charge toll_shot shot_impact bulwark_open warden_crash marksman_alert snipe_tell shot_whiz marksman_die enemy_hit body_land far_toll pod_hum room_charge lines_part ice_crack ice_burst wall_fall shutter_up radio sprint_breath lot_groan creak.
+- NONE: wheeze_windup gaunt_screech gaunt_lunge warden_roar enemy_die ringer_die gull_cry gull_shot (throats), pod_stir pod_burst pod_hurl sky_pop room_flash (flesh and pods), bell_shiver small_bell.
+- Research: Dead Space's creatures were layers of up to five or six animal recordings, DOOM's dying Imp was a camel from a bought library, and Randy Thom says creature voices start from a microphone. Sonniss's free bundles forbid supplying the sounds as files, so they do not fit a public repository; CC0 and public domain do.
+
 ## 2026-12-28, night: the rebuilt sounds, heard on a page, not in the game · OPEN (second round waits for their picks)
 
 Their words: "Level 4 feels off timing wise, and I'm not sure I like the updated song. Your new flare sound is terrible imo. Shotgun breaking open, terrible. I like none of your monster sounds, except the bell rolling to a stop. The bell and the pods also all terrible. Ice crack ice block burst false wall falls all need work. A shutter goes up and the radio need work. slide and out of breath need work, especially out of breath. its chain gives it comes down need work. A rope takes the strain and the gull sounds need work. EVERYTHING ELSE I WILL NEED TO HEAR IN GAME, for now work on the sounds named."
