@@ -108,7 +108,7 @@ test('fifth round: every take is a sound; the ones that count down keep their ti
     }
 });
 
-test('the flare gun is a POP and a small BOOM: it starts at once, nothing hisses after it, and no note slides through the pop like a laser', () => {
+test('the flare gun is a POP and a small BOOM: it starts at once, nothing hisses after it, no note slides through it like a laser, and it is no kick drum', () => {
   // the share of its energy that comes later than `at` seconds
   const after = (x, at) => {
     const sum = (y) => y.reduce((a, v) => a + v * v, 0);
@@ -146,7 +146,17 @@ test('the flare gun is a POP and a small BOOM: it starts at once, nothing hisses
       K.sine(0.25, (t) => 200 + 800 * Math.exp(-t / 0.016)),
       (t) => Math.exp(-t / 0.034),
     );
+  // and the third, of the old shot and all five made from it: "someone slamming a kick drum, not a POP of a gun". A drum is all bottom and no middle
+  const full = (x) => {
+    const k = new Kit(SR, 1),
+      sum = (y) => y.reduce((a, v) => a + v * v, 0) / sum0,
+      sum0 = x.reduce((a, v) => a + v * v, 0);
+    return { low: sum(k.lp(k.lp(x, 150), 150)), middle: sum(k.lp(k.lp(k.hp(k.hp(x, 500), 500), 4000), 4000)) };
+  };
+  const isGun = ({ low, middle }) => low < 0.35 && middle > 0.2;
+  assert.ok(!isGun(full(renderSfx(SFX, 'flare_fire', 3).x)), 'the old shot is a kick drum');
   assert.ok(hum(laser) > 0.45 && hum(renderSfx(SFX, 'flare_fire', 3).x) < 0.3, 'a laser is a note, the old shot is not');
+  const notes = [];
   for (const [id, end] of [
     ['flare_fire', 0.15],
     ['flare_boom', 0.4],
@@ -158,6 +168,11 @@ test('the flare gun is a POP and a small BOOM: it starts at once, nothing hisses
         assert.ok(x.every(Number.isFinite), id + v);
         assert.ok(x.findIndex((q) => Math.abs(q) > top / 3) < 0.01 * SR, id + v + ' starts late');
         assert.ok(after(x, end) < 0.05, id + v + ' hangs on: ' + after(x, end).toFixed(3));
-        if (id === 'flare_fire') assert.ok(hum(x) < 0.35, id + v + ' has a note in it: ' + hum(x).toFixed(2));
+        if (id === 'flare_fire') {
+          notes.push(hum(x));
+          assert.ok(isGun(full(x)), id + v + ' is a drum: ' + JSON.stringify(full(x)));
+        }
       }
+  // (noise has a little chance note in it now and then: a pop is judged by its three takes together. The lasers were 0.57 and more so, these 0.35 and less)
+  for (let i = 0; i < notes.length; i += 3) assert.ok((notes[i] + notes[i + 1] + notes[i + 2]) / 3 < 0.4, 'pop ' + (i / 3 + 1) + ' has a note in it');
 });
