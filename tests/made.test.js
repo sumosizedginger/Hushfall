@@ -6,6 +6,7 @@ import { BANDS, Band, isBand, notesOf } from '../src/audio/bandroom.js';
 import { loudOf } from '../src/audio/foundry/dsp.js';
 import { FOURTH } from '../src/audio/foundry/fourth.js';
 import { FIFTH } from '../src/audio/foundry/fifth.js';
+import { FLARE } from '../src/audio/foundry/flare.js';
 import { Kit } from '../src/audio/foundry/dsp.js';
 import { SFX, seededRandom } from '../src/audio/synth.js';
 import { THEMES, calmPhrase, battleBeat, battleBar, beatSeconds } from '../src/audio/score.js';
@@ -105,4 +106,31 @@ test('fifth round: every take is a sound; the ones that count down keep their ti
       if (id === 'room_charge') assert.ok(late(x) > charge - 0.35 && late(x) < charge + 0.15, id + v + ' ends at ' + late(x) + ', the pods open at ' + charge);
       if (id === 'enemy_hit') assert.ok(x.length / SR < 0.35, id + v);
     }
+});
+
+test('the flare gun is a POP and a small BOOM: it starts at once, it is over at once, and nothing hisses after it', () => {
+  // the share of its energy that comes later than `at` seconds
+  const after = (x, at) => {
+    let a = 0,
+      b = 0;
+    for (let i = 0; i < x.length; i++) {
+      a += x[i] * x[i];
+      if (i > at * SR) b += x[i] * x[i];
+    }
+    return b / a;
+  };
+  const hated = FIFTH.flare_fire[3][1](new Kit(SR, 10));
+  assert.ok(after(hated, 0.15) > 0.05, 'the shot the owner called annoying must fail this, or it measures nothing');
+  for (const [id, end] of [
+    ['flare_fire', 0.15],
+    ['flare_boom', 0.4],
+  ])
+    for (const v of [1, 2, 3, 4, 5])
+      for (const seed of [v, 7 + v, 14 + v]) {
+        const x = FLARE[id][v][1](new Kit(SR, seed)),
+          top = Math.max(...x.map(Math.abs));
+        assert.ok(x.every(Number.isFinite), id + v);
+        assert.ok(x.findIndex((q) => Math.abs(q) > top / 3) < 0.01 * SR, id + v + ' starts late');
+        assert.ok(after(x, end) < 0.05, id + v + ' hangs on: ' + after(x, end).toFixed(3));
+      }
 });
