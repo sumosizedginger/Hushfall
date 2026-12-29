@@ -8,12 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
-## 2026-12-28, later: the second round of sounds · OPEN (their decision on real recordings)
+## 2026-12-28, later: the second round of sounds · DECIDED: code only
 
 Their words: "All truthfully seem off, maybe you should do some research before you respond, come back and tell me if it changes anything, because right now none of these sounds are it, but if forced to choose I have chosen." Level 4's tune: take b, "definitely".
 - Forced picks, not a yes. OLD: toll_alert toll_soft great_toll great_clank bell_strike pod_land slide_scrape. A: snipe_shot flare_fire flare_boom rl_break lot_crash. B: strike bell_alert bell_charge toll_shot shot_impact bulwark_open warden_crash marksman_alert snipe_tell shot_whiz marksman_die enemy_hit body_land far_toll pod_hum room_charge lines_part ice_crack ice_burst wall_fall shutter_up radio sprint_breath lot_groan creak.
 - NONE: wheeze_windup gaunt_screech gaunt_lunge warden_roar enemy_die ringer_die gull_cry gull_shot (throats), pod_stir pod_burst pod_hurl sky_pop room_flash (flesh and pods), bell_shiver small_bell.
 - Research: Dead Space's creatures were layers of up to five or six animal recordings, DOOM's dying Imp was a camel from a bought library, and Randy Thom says creature voices start from a microphone. Sonniss's free bundles forbid supplying the sounds as files, so they do not fit a public repository; CC0 and public domain do.
+- Their decision: "No, I do not want that, I want 100% code generated assets, I do not want to rely on outside files that I do not control." So the method changes, not the rule: bodies are simulated instead of recipes that imitate the result.
+- Then, on hearing that a throat was being simulated: "Part of it is you are simulating voices, no, we need noises that do what is needed." So no sound in the game imitates a voice: each starts from what it must tell the player in a fight. Third round, three sounds, three takes each (`src/audio/foundry/third.js`): the Gaunt spots you, a Tollbearer goes down, a pod bursts. Waits for their picks.
 
 ## 2026-12-28, night: the rebuilt sounds, heard on a page, not in the game · OPEN (second round waits for their picks)
 

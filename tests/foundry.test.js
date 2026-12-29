@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Kit, loudOf } from '../src/audio/foundry/dsp.js';
 import { SECOND } from '../src/audio/foundry/second.js';
+import { THIRD, drag } from '../src/audio/foundry/third.js';
+import { modesOf } from '../src/audio/foundry/matter.js';
 import { perform } from '../src/audio/foundry/band.js';
 
 const SR = 44100;
@@ -61,4 +63,28 @@ test('on level 4 every player speaks on the beat, however long the note; left al
       assert.ok(at <= 0.045, `${voice} ${sec} s speaks ${Math.round(at * 1000)} ms after the beat`);
     }
   assert.ok(speaks(perform(new Kit(SR, 3), { voice: 'monks', f: 165, gain: 0.2 }, 1.25)) > 0.1);
+});
+
+test('third round: every take is a sound, and none is only a thud (small speakers and gunfire swallow those)', () => {
+  const share = (x) => {
+    const K = new Kit(SR, 1),
+      e = (y) => y.reduce((s, v) => s + v * v, 0);
+    return e(K.hp(K.hp(x, 400), 400)) / e(x);
+  };
+  const K = new Kit(SR, 1);
+  assert.ok(share(K.hit(K.sine(0.4, 70), 0.002, 0.3)) < 0.05, 'the measure must know a bare thud');
+  for (const [id, takes] of Object.entries(THIRD))
+    for (const v of [1, 2, 3]) {
+      const x = takes[v][1](new Kit(SR, 7));
+      assert.ok(x.every(Number.isFinite) && loudOf(x, SR) > 0.005, id + v);
+      assert.ok(share(x) > 0.12, id + v + ' is all thud: ' + share(x).toFixed(2));
+    }
+});
+
+test('dragged metal goes on shrieking for as long as it is dragged (the first try clanked once and died)', () => {
+  const K = new Kit(SR, 3),
+    plate = modesOf(K, 'sheet', 330, { n: 12, long: 0.7 }).filter((m) => m[0] < 4200),
+    late = (x) => loudOf(x.slice(SR * 0.35), SR) / loudOf(x.slice(0, SR * 0.15), SR);
+  assert.ok(late(K.ring(K.tap(1), plate, 0.5)) < 0.3, 'one clank on the same plate must fail, or this test sees nothing');
+  assert.ok(late(drag(K, 0.5, plate, { speed: () => 0.4, force: () => 3.2 })) > 0.6);
 });
