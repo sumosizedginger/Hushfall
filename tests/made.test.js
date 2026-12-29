@@ -108,29 +108,56 @@ test('fifth round: every take is a sound; the ones that count down keep their ti
     }
 });
 
-test('the flare gun is a POP and a small BOOM: it starts at once, it is over at once, and nothing hisses after it', () => {
+test('the flare gun is a POP and a small BOOM: it starts at once, nothing hisses after it, and no note slides through the pop like a laser', () => {
   // the share of its energy that comes later than `at` seconds
   const after = (x, at) => {
-    let a = 0,
-      b = 0;
-    for (let i = 0; i < x.length; i++) {
-      a += x[i] * x[i];
-      if (i > at * SR) b += x[i] * x[i];
-    }
-    return b / a;
+    const sum = (y) => y.reduce((a, v) => a + v * v, 0);
+    return sum(x.slice(Math.floor(at * SR))) / sum(x);
   };
-  const hated = FIFTH.flare_fire[3][1](new Kit(SR, 10));
-  assert.ok(after(hated, 0.15) > 0.05, 'the shot the owner called annoying must fail this, or it measures nothing');
+  // how much of a note there is in the first 75 ms, where a voice could hum it: 0 = torn air, 1 = a whistle (each moment laid over itself a wave later)
+  const hum = (x) => {
+    const K = new Kit(SR, 1),
+      y = K.lp(K.hp(K.hp(x, 250), 250), 2500),
+      w = Math.round(0.012 * SR);
+    let num = 0,
+      den = 0;
+    for (let s = 0; s + 2 * w < Math.min(y.length, 0.075 * SR); s += w >> 1) {
+      let best = 0,
+        e = 0;
+      for (let i = s; i < s + w; i++) e += y[i] * y[i];
+      for (let l = Math.round(SR / 1500); l <= SR / 250; l++) {
+        let ab = 0,
+          bb = 0;
+        for (let i = s; i < s + w; i++) {
+          ab += y[i] * y[i + l];
+          bb += y[i + l] * y[i + l];
+        }
+        best = Math.max(best, ab / Math.sqrt(e * bb + 1e-12));
+      }
+      num += best * e;
+      den += e;
+    }
+    return num / den;
+  };
+  // both faults the owner heard must be caught here, or this measures nothing: the hiss of the fifth round, and a falling note ("a laser beam")
+  assert.ok(after(FIFTH.flare_fire[3][1](new Kit(SR, 10)), 0.15) > 0.05);
+  const K = new Kit(SR, 1),
+    laser = K.env(
+      K.sine(0.25, (t) => 200 + 800 * Math.exp(-t / 0.016)),
+      (t) => Math.exp(-t / 0.034),
+    );
+  assert.ok(hum(laser) > 0.45 && hum(renderSfx(SFX, 'flare_fire', 3).x) < 0.3, 'a laser is a note, the old shot is not');
   for (const [id, end] of [
     ['flare_fire', 0.15],
     ['flare_boom', 0.4],
   ])
-    for (const v of [1, 2, 3, 4, 5])
-      for (const seed of [v, 7 + v, 14 + v]) {
-        const x = FLARE[id][v][1](new Kit(SR, seed)),
+    for (const v of Object.keys(FLARE[id]).filter(Number))
+      for (const k of [0, 1, 2]) {
+        const x = FLARE[id][v][1](new Kit(SR, k * 7 + Number(v))),
           top = Math.max(...x.map(Math.abs));
         assert.ok(x.every(Number.isFinite), id + v);
         assert.ok(x.findIndex((q) => Math.abs(q) > top / 3) < 0.01 * SR, id + v + ' starts late');
         assert.ok(after(x, end) < 0.05, id + v + ' hangs on: ' + after(x, end).toFixed(3));
+        if (id === 'flare_fire') assert.ok(hum(x) < 0.35, id + v + ' has a note in it: ' + hum(x).toFixed(2));
       }
 });

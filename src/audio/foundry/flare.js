@@ -1,32 +1,36 @@
-// THE FOUNDRY, the flare pistol again (2026-12-28). The owner, after the fifth round's shot and the sixth's burst had been in a real fight: "Like a flare
-// gun shooting and a small explosion. So a POP then a small BOOM". So: a pop is SHORT, hollow and has a pitch that drops; nothing hisses after it (that
-// was the annoying part, half a second of it on every shot). A small boom is a hard front, one falling low note, and it is over before the next shot.
-import { knock, blast, push } from './matter.js';
+// THE FOUNDRY, the flare pistol (2026-12-28). The owner: "Like a flare gun shooting and a small explosion. So a POP then a small BOOM". The first five
+// pops were each built on a note sliding down, and a note sliding down is a laser: "Pop more like the original, your others sound like a laser beam. 5 is
+// a win for the boom." So a pop has NO note in it that anybody could hum. It is the old recipe (synth.js flare_fire): a wall of torn air over a thump
+// you feel, without the half second of hiss after it; each take here adds one thing to that.
+import { knock, push } from './matter.js';
 import { mix } from './third.js';
-import { tear } from './flesh.js';
 
-/** the pop itself: a note that falls from `hi` to `lo` in `fall` seconds and dies in `die` */
-const drop = (K, hi, lo, fall, die, drive = 1.6) =>
-  K.sat(
-    K.env(
-      K.sine(die * 7, (t) => lo + (hi - lo) * Math.exp(-t / fall), 0.18),
-      (t) => Math.exp(-t / die),
-    ),
-    drive,
-  );
-/** a barrel shut at one end: air slapped in it sings its own note and the odd ones above it, and stops */
-const barrel = (K, f, die, ms = 0.8) => {
-  const x = K.add(K.tap(ms, 1, 0.6), K.hit(K.white(0.006), 0.0002, 0.006, 0.02));
-  return K.ring(
-    x,
-    [1, 3.02, 5.05, 7.1].map((m, i) => [K.j(f, 0.015) * m, die / (1 + i * 0.7), 1 / (1 + i * 1.1)]),
-    die * 1.4,
-  );
+/** torn air through a door that closes: `from` to `to` hertz in `sec`, as the old recipe's noises do it */
+const gust = (K, type, sec, from, to, q = 0.6) => {
+  const x = K.svf(K.white(sec), type, (t) => from * (to / from) ** Math.min(1, t / sec), q);
+  return K.env(x, (t) => Math.min(1, t / 0.002) * Math.exp((-7.5 * t) / sec));
 };
-/** the front of it: two or three thousandths of a second of torn air */
-const snap = (K, top = 7000, sec = 0.03) => K.hit(K.lp(K.white(sec), top), 0.0002, sec, 1);
-/** the powder: torn air, wide open and shut again in `body` seconds. Without it a pop is a bubble, not a gun */
-const bark = (K, body, top) => K.hp(blast(K, body * 4, { T: 0.35, body, top, low: 500, k: 2.4 }), 260);
+/** the push in the chest: far too low to be a note */
+const chest = (K, from, to, sec) =>
+  K.env(
+    K.sine(sec, (t) => from * (to / from) ** Math.min(1, t / sec)),
+    (t) => Math.min(1, t / 0.003) * Math.exp((-7.5 * t) / sec),
+  );
+/** the front: a few thousandths of a second of everything */
+const crack = (K, ms = 5) => K.hit(K.hp(K.white(ms / 1000), 500), 0.0003, ms / 1000);
+/** the old shot, dry: how much of its front, its bark, its body and its two pushes. Heights are the old recipe's own; `k` = how hard it is driven */
+const shot = (
+  K,
+  { front = 0.7, bark = 0.75, body = 0.55, low = 0.55, deep = 0.3, from = 2100, to = 900, barkSec = 0.07, bodySec = 0.24, top = 2600, k = 2.6 } = {},
+) => {
+  const y = K.buf(0.42);
+  K.add(y, crack(K), 0, front);
+  K.add(y, gust(K, 'bp', barkSec, K.j(from), to), 0, bark);
+  K.add(y, gust(K, 'lp', bodySec, K.j(top), 240), 0, body);
+  K.add(y, chest(K, K.j(170, 0.03), 44, 0.2), 0, low);
+  K.add(y, chest(K, 72, 34, 0.3), 0, deep);
+  return K.sat(y, k);
+};
 /** air that was pushed out of the way, closing again: dull, and gone in `sec` */
 const air = (K, sec, from, to) =>
   K.env(
@@ -41,104 +45,33 @@ const bits = (K, sec, n, make) => {
   for (let i = 0; i < n; i++) K.add(y, make(), sec * K.r() ** 1.3, K.u(0.2, 1));
   return y;
 };
+
 export const FLARE = {
   flare_fire: {
     why: 'POP.',
-    1: [
-      'Clean pop',
-      (K) =>
-        mix(
-          K,
-          0.3,
-          [drop(K, K.j(980), 190, 0.016, 0.032), 0, 0.8],
-          [bark(K, 0.045, 7000), 0, 0.6],
-          [snap(K, 7500, 0.06), 0, 0.95],
-          [push(K, 150, 55, 0.18), 0, 0.75],
-        ),
-    ],
-    2: [
-      'Cork from a cannon',
-      (K) =>
-        mix(
-          K,
-          0.36,
-          [barrel(K, 330, 0.12), 0, 0.85],
-          [drop(K, K.j(620), 150, 0.02, 0.045), 0, 0.6],
-          [bark(K, 0.05, 4500), 0, 0.6],
-          [snap(K, 5000, 0.05), 0, 0.8],
-          [push(K, 125, 50, 0.22), 0, 0.8],
-        ),
-    ],
+    1: ['The original, cleaned up', (K) => shot(K, { front: 0.8, bark: 0.9 })],
+    2: ['More crack', (K) => shot(K, { front: 1.2, bark: 1.35, body: 0.45, low: 0.5, deep: 0.2, from: 2900, to: 1000, barkSec: 0.09, k: 3 })],
     3: [
-      'Pop with teeth',
+      'More POP',
+      // the hollow of a fat short barrel: torn air again, squeezed round one height that never moves
       (K) =>
-        mix(
-          K,
-          0.36,
-          [K.sat(mix(K, 0.2, [bark(K, 0.075, 9500), 0, 0.8], [snap(K, 9500, 0.08), 0, 0.7], [drop(K, K.j(1250), 220, 0.012, 0.03), 0, 0.75]), 2), 0, 1],
-          [push(K, 175, 55, 0.22), 0, 0.85],
-        ),
+        mix(K, 0.42, [shot(K, { body: 0.45, deep: 0.2, bodySec: 0.18 }), 0, 1], [K.hit(K.bp(K.bp(K.white(0.11), 480, 0.7), 800, 0.7), 0.0008, 0.11), 0, 0.8]),
     ],
-    4: [
-      'Fat brass pistol',
-      (K) =>
-        mix(
-          K,
-          0.42,
-          [drop(K, K.j(760), 140, 0.022, 0.045, 2.4), 0, 0.75],
-          [bark(K, 0.08, 6000), 0, 0.6],
-          [snap(K, 6500, 0.09), 0, 1],
-          [push(K, 130, 44, 0.3), 0, 1],
-          [knock(K, 'brass', K.j(690, 0.02), { ms: 0.5, sec: 0.16, long: 0.25 }), 0.006, 0.16],
-        ),
-    ],
+    4: ['More kick', (K) => shot(K, { front: 0.8, bark: 0.85, body: 0.75, low: 0.8, deep: 0.6, bodySec: 0.32, top: 2200, k: 3 })],
     5: [
-      'Pop, and it rips away',
+      'Hear the gun in it',
       (K) =>
         mix(
           K,
           0.42,
-          [drop(K, K.j(1050), 190, 0.016, 0.034), 0, 0.8],
-          [bark(K, 0.05, 7500), 0, 0.6],
-          [snap(K, 8000, 0.06), 0, 0.9],
-          [push(K, 145, 52, 0.2), 0, 0.75],
-          [K.env(K.lp(tear(K, 0.17, { fibres: 420, f: 1500, to: 0.35, wet: 0 }), 3600), (t) => Math.min(1, t / 0.02) * Math.exp(-t * 11)), 0.03, 0.4],
+          [shot(K, { front: 0.9, bark: 0.9 }), 0, 1],
+          [knock(K, 'iron', K.j(410, 0.03), { ms: 0.7, sec: 0.09, long: 0.1 }), 0.001, 0.3],
+          [knock(K, 'steel', K.j(900, 0.04), { ms: 0.5, sec: 0.05, long: 0.12 }), 0.085, 0.13],
         ),
     ],
   },
   flare_boom: {
     why: 'And a small BOOM.',
-    1: [
-      'Small charge',
-      (K) =>
-        mix(
-          K,
-          0.75,
-          [K.sat(mix(K, 0.7, [push(K, 130, 44, 0.42), 0, 0.9], [air(K, 0.5, 3200, 160), 0, 0.8]), 1.8), 0, 1],
-          [blast(K, 0.1, { T: 0.6, body: 0.06, top: 6000 }), 0, 0.6],
-        ),
-    ],
-    2: [
-      'Firework shell',
-      (K) =>
-        mix(
-          K,
-          0.9,
-          [blast(K, 0.12, { T: 0.4, body: 0.07, top: 8500 }), 0, 0.85],
-          [push(K, 160, 50, 0.4), 0.004, 0.9],
-          [air(K, 0.55, 2400, 140), 0.004, 0.75],
-          [bits(K, 0.45, 16, () => K.hit(K.bp(K.white(0.02), K.u(1500, 3000), 1.2), 0.0003, 0.02)), 0.14, 0.14],
-        ),
-    ],
-    3: [
-      'Short and dry',
-      (K) => mix(K, 0.42, [K.sat(mix(K, 0.4, [push(K, 170, 58, 0.24), 0, 1], [air(K, 0.2, 4200, 220), 0, 0.85]), 2.4), 0, 1], [snap(K, 6000, 0.03), 0, 0.5]),
-    ],
-    4: [
-      'Fat and round',
-      (K) =>
-        mix(K, 1, [K.sat(push(K, 105, 36, 0.6), 2.6), 0, 0.85], [air(K, 0.75, 1900, 130), 0, 1], [blast(K, 0.12, { T: 1.1, body: 0.08, top: 3500 }), 0, 0.5]),
-    ],
     5: [
       'Boom, and the dirt lands',
       (K) =>
@@ -146,7 +79,7 @@ export const FLARE = {
           K,
           0.95,
           [K.sat(mix(K, 0.6, [push(K, 135, 42, 0.42), 0, 0.95], [air(K, 0.45, 2800, 150), 0, 0.85]), 2), 0, 1],
-          [snap(K, 5500, 0.035), 0, 0.5],
+          [K.hit(K.lp(K.white(0.035), 5500), 0.0002, 0.035), 0, 0.5],
           [bits(K, 0.4, 13, () => knock(K, 'stone', K.u(420, 1300), { ms: 0.8, sec: 0.06 })), 0.2, 0.2],
         ),
     ],
