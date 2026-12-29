@@ -42,6 +42,7 @@ export function makeShellState({ storage, settings, firstMap }) {
     profile: undefined, // the best on every map, across every campaign run (profile.js)
     afterTraining: null, // the difficulty a new game waits on while the training yard is walked
     checkAt: undefined,
+    checkKills: 0, // how many were dead at that moment (checkpoints.js earnedByFighting)
     checkPending: undefined,
 
     // input: the keyboard, the mouse and the pad all reach the simulation through `input`

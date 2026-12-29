@@ -221,8 +221,8 @@ man('tollbearer', 36, 39, { job: 'haul' });
 pod('bellhand', 39, 40);
 pod('tollbearer', 29, 39);
 pod('bellhand', 45, 34);
-// SOLD: buyers on the steps on both sides, and the lots in the middle, which are the iron key's
-for (const [k, x, z, own] of [['tollbearer', 55, 16], ['tollbearer', 61, 16], ['gaunt', 57, 18], ['tollbearer', 55, 32], ['tollbearer', 61, 32], ['gaunt', 57, 30], ['tollbearer', 59, 23, 1], ['tollbearer', 59, 25, 1], ['bellhand', 60, 15, 1], ['bellhand', 65, 31, 1], ['gaunt', 60, 22, 1], ['gaunt', 60, 26, 1]]) pod(k, x, z, k === 'gaunt' ? 2 : 1, own ? { waits: 'iron' } : {}); // prettier-ignore
+// SOLD: buyers on the steps on both sides, and the lots in the middle, which are the iron key's (2: those by the door, who come when she brings it there: the walk out was a coin toss, nobody at all in three runs of twenty)
+for (const [k, x, z, own] of [['tollbearer', 55, 16], ['tollbearer', 61, 16], ['gaunt', 57, 18], ['tollbearer', 55, 32], ['tollbearer', 61, 32], ['gaunt', 57, 30], ['tollbearer', 59, 23, 1], ['tollbearer', 59, 25, 1], ['bellhand', 60, 15, 1], ['bellhand', 65, 31, 2], ['gaunt', 60, 22, 2], ['gaunt', 60, 26, 2]]) pod(k, x, z, k === 'gaunt' ? 2 : 1, own ? { waits: 'iron', ...(own === 2 && { guards: true }) } : {}); // prettier-ignore
 pod('marksman', 66, 17); // it peels from the top: his barrel is over the box before he is
 // (four who have been bidding since before you came: the room is at you as you come in)
 for (const [k, x, z] of [['bellhand', 59, 16], ['tollbearer', 57, 15], ['bellhand', 59, 32], ['tollbearer', 57, 33]]) man(k, x, z, { job: 'count' }); // prettier-ignore

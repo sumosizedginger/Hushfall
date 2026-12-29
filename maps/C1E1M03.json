@@ -1537,7 +1537,8 @@
    "kind": "pod",
    "at": [65, 31],
    "hatch": "bellhand",
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
@@ -1545,7 +1546,8 @@
    "at": [60, 22],
    "hatch": "gaunt",
    "n": 2,
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",
@@ -1553,7 +1555,8 @@
    "at": [60, 26],
    "hatch": "gaunt",
    "n": 2,
-   "waits": "iron"
+   "waits": "iron",
+   "guards": true
   },
   {
    "type": "prop",

@@ -11,7 +11,18 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 ## 2026-12-28, night: LEVELS 1 AND 2 ARE DONE (the owner, after an Easy run of both with the new sounds)
 "That was pretty fuckin' fun! I think 1 and 2 are done!" No F9 note. Easy: level 1 in 158 s, 31 killed, 44 damage; level 2 in 325 s, 94 killed, 74 damage. They ask next for levels 3, 4 and 5 "up to snuff". Nothing published: that needs their word.
 
-What levels 3 to 5 lack, measured the same night (they pass every law that 1 and 2 pass, so the laws do not see it). Tolls that open a pod the player can SEE, robot on Easy, six runs (`tools/dev/bell-audit.mjs`): level 1 23 of 24, level 2 44 of 44, level 3 33 of 70, level 4 30 of 55, level 5 18 of 79. Damage a minute in the owner's own last finished runs: 17, 14, 12, 11, 7 (those of 3 to 5 are from 2026-12-26, before the bell was made faster and kept to the room).
+Then: "One other thing, I LIKE the current layouts, do not change them! Otherwise, the computer is yours for the night." No wall, floor, door, route, key or exit of levels 3 to 5 was moved (a fingerprint of all of them, taken before and checked after).
+
+What levels 3 to 5 lacked, measured the same night (they pass every law that 1 and 2 pass, so the laws did not see it). BUILT, NOT PLAYED:
+- **The bell struck for pods nobody could see.** Pods in sight by the time they open, robot on Easy, six runs: before, level 1 23 of 24, level 2 44 of 44, level 3 68 of 70, level 4 38 of 55, level 5 53 of 79; now 23 of 23, 45 of 45, 68 of 69, 47 of 48, 69 of 72. (My first count said 33, 30 and 18 for levels 3 to 5: WRONG, it looked along the floor from head to head, and a pod over an edge or down the hill failed it in plain sight.) The clock waits, silent, until she sees one (`podsight.js`, `podbell.js`); held by `tests/pod-sight.test.js`.
+- **The iron-bound guard at the last gate of level 5 could stay shut for good** beside a player with his key: from twenty places. My own doing, an hour old, found by AGY reading the code. He wakes from all of them.
+- **Whoever died on levels 3 to 5 before the first door or key lost some fifty kills.** A new gun, or 45 seconds and ten kills, keeps a checkpoint too, on every level (`checkpoints.js`): never more than 75 s or 30 kills lost on levels 1 to 5.
+- Level 3 has a medkit half way along the fish deck (a player who never dodges died there 17 times in 40, now 10), and the auctioneer's two boxes are joinery and no longer bare slabs. Eleven bare walls of levels 4 and 5 are dressed. Level 4 draws its mirror only when water is in view. Level 5's shade is lighter: you see the steps and the bricks.
+- The way out of level 3 was a coin toss: anything from nobody to nine creatures in the last 25 seconds. The three pods by SOLD now guard it, as those at the last doors of levels 4 and 5 do: two at the least, five on average (20 runs, Easy, no death).
+- The lamp in level 4's water does what it promises: one held shot ended four that stood apart, eight cells; tapping took three to five times as many.
+- AGY saw 29 pictures blind and gave level 1 a 7, level 3 a 4, level 4 a 6, level 5 a 5. Most of its complaints were not so (the ice of the market "is glass", the candles afloat "hang in the air": the camera stood under the water).
+
+ Damage a minute in the owner's own last finished runs: 17, 14, 12, 11, 7 (those of 3 to 5 are from 2026-12-26, before the bell was made faster and kept to the room).
 
 ## 2026-12-28, later: the second round of sounds · DECIDED: code only
 
