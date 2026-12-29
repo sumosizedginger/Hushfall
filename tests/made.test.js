@@ -39,14 +39,34 @@ test('a sound asked for before it is made is the old one; after that it is the n
   while (wait.length) wait.shift()();
   for (const id of Object.keys(MADE)) {
     c.played.length = 0;
-    for (let i = 0; i < 40; i++) assert.ok(S[id](c, {}, 0, o) > 0.2, id);
+    for (let i = 0; i < 40; i++) assert.ok(S[id](c, {}, 0, o) > 0.12, id); // (the shortest, the flare's pop, is 0.15 s)
     assert.equal(new Set(c.played).size, TAKES, id + ': every take is heard');
     for (let i = 1; i < 40; i++) assert.notEqual(c.played[i], c.played[i - 1], id);
   }
 });
 
 test('the game plays them, and each is as loud as the sound it took the place of', () => {
+  // how loud it is to an ear, which hears little of the bass: the loudest eighth of a second, in dB
+  const ear = (x) => {
+    const K = new Kit(SR, 1),
+      y = K.hp(x, 500, 0.6),
+      w = SR >> 3;
+    let e = 0,
+      top = 0;
+    for (let i = 0; i < y.length; i++) {
+      e += y[i] * y[i] - (i >= w ? y[i - w] * y[i - w] : 0);
+      top = Math.max(top, e);
+    }
+    return 10 * Math.log10(top / w);
+  };
   for (const [id, [, loud]] of Object.entries(MADE)) {
+    if (id === 'flare_fire') {
+      // the old shot was nearly all bass, so the two cannot be set level by the same measure: louder to the ear than it, never louder than the shotgun
+      const [old, gun] = [id, 'scatter_fire'].map((q) => ear(renderSfx(SFX, q, 3).x));
+      for (let k = 0; k < TAKES; k++)
+        assert.ok(ear(make(id, k)) > old && ear(make(id, k)) < gun - 1, id + k + ': ' + [old, ear(make(id, k)), gun].map((q) => q.toFixed(1)));
+      continue;
+    }
     const before = loudOf([renderSfx(SFX, id, 3).x], SR); // (nothing is made for that context, so this is the old recipe)
     assert.ok(Math.abs(20 * Math.log10(before / loud)) < 1, id + ' was ' + before.toFixed(3));
     for (let k = 0; k < TAKES; k++) assert.ok(Math.abs(20 * Math.log10(loudOf([make(id, k)], SR) / loud)) < 1.5, id + k);

@@ -53,7 +53,8 @@ export const MADE = {
   sprint_breath: [2, 0.011], // "Pulse in the ears"
   radio: [2, 0.021], // "Two taps on the key"
   flare_boom: [5, 0.276], // "Boom, and the dirt lands"
-  // kept as they were, the owner's word: the great bell's four, bell_charge, slide_scrape, pod_land; and flare_fire until they pick one of foundry/flare.js
+  flare_fire: [5, 0.191], // "Burst paper bag"; not the old one's 0.248: that was all bass, and this one full in the middle, so it is set by ear (foundry/flare.js)
+  // kept as they were, the owner's word: the great bell's four, bell_charge, slide_scrape, pod_land
 };
 const TAKES_OF = { ...THIRD, ...FOURTH, ...FIFTH, ...FLARE };
 /** one take as plain samples, at the loudness it is played at */
