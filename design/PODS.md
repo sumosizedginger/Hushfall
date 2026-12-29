@@ -19,7 +19,7 @@ The quay bell is a flower (`design/THE_LAST_BELL.md`), so every pod is its fruit
 | 7 | Drone-Gill | Float | the only one that hangs from nothing: it strains UP on a cord | bursts like a bladder |
 | 8 | Mender | Snowdrops | three white nodding bells; the only kind-looking one | the big bell lifts |
 | 9 | Chorister | Pipes | a rank of pitcher plants, lids up, like an organ | the tallest splits; the rest sound |
-| 10 | Warden-Graft | Ribcage (BUILT, first on level 6) | bone ribs round a red heart | the ribs open like fingers |
+| 10 | Warden-Graft | Ribcage | bone ribs round a red heart | the ribs open like fingers |
 | 11 | Cantor Acolyte | Censer | gold bowl and lid on three chains, violet inside | the lid comes off |
 | 12 | Weeping Mother | Willow | a tree bowed over like somebody at a grave, its hair to the ground; through the parting she stands with the light behind her | the hair lifts and she walks out of it |
 | 13 | Zealot | Candle | tight gold scales with a flame at the tip | the scales flick out from below |
