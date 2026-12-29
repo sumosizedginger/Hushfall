@@ -45,7 +45,7 @@ export const CAPTIONS = {
   spike_strike: T('Spikes strike', { where: true }),
   bell_toll: T((e) => (e.pods ? 'The great bell rings: pods stir' : 'The great bell rings'), { danger: true }),
   bell_clank: T('Your shot clanks off the great bell'),
-  bell_beat: T((e) => (e.n <= 3 && e.pods ? 'The bell tolls far off: the pods glow, and the nearest one shakes' : null)), // (three times, then the player knows)
+  bell_beat: T((e) => (e.n <= 3 && e.pods ? 'The bell tolls: pods glow, shake, and open' : null)), // (three times, then the player knows)
   kept_rise: T('Your own body steps out of a pod', { danger: true, where: true }),
   lamp_lit: T('A street lamp catches fire. Far off, a window lights'),
   beacon_lit: T('The beacon burns'),

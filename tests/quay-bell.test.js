@@ -116,21 +116,32 @@ test('a shot at it rings it, at once and never twice in its rest; it only lets t
   assert.ok(rings.every((r) => r.pods <= LAW.shot.normal));
 });
 
-test('it tolls every ten seconds, no matter what: it leans back first, and goes on when every pod is gone', () => {
-  const w = createWorld(map, { seed: 3 });
+test('the clock strikes every ten seconds; it leans back first; and with nothing left to open it is not heard, not seen, and does not stop counting', () => {
+  // ("Or does the bell only ring if there are pods available? That works if that is the case": the owner, 2026-12-28)
+  const w = createWorld(map, { seed: 3, difficulty: 'easy' });
   Object.assign(w.player, { x: 21 * S, z: 18 * S });
-  const ev = run(w, 125, { peace: true }),
-    tolls = of(ev, 'bell_beat').map(secs);
-  assert.ok(tolls.length >= 11, tolls.length + ' tolls in two minutes');
-  tolls.slice(1).forEach((t, i) => assert.ok(Math.abs(t - tolls[i] - 10) < 0.05, t - tolls[i] + ' s'));
+  const ev = run(w, 24, { peace: true }),
+    tolls = of(ev, 'bell_beat')
+      .filter((e) => e.n)
+      .map(secs);
+  assert.ok(tolls.length >= 2 && Math.abs(tolls[1] - tolls[0] - 10) < 0.05, tolls.join(' '));
   assert.equal(of(ev, 'bell_toll').length, 1, 'the only ring is the one of the arrival');
-  // it draws back before each, and that is on the world for the view to draw
-  while (w.time < w.bell.last + LAW.toll - LAW.lead / 2) step(w, cmd());
-  assert.ok(w.bell.lean > 0 && w.time - w.bell.lean < LAW.lead);
-  // nothing left to open, nobody left to fight: it is a signal, not a summons
+  // it draws back before a strike, and that is on the world for the view to draw
+  const lean = at(20, 18);
+  lean.bell = rung();
+  lean.enemies = [];
+  while (lean.time < LAW.toll - LAW.lead / 2) (step(lean, cmd()), (lean.bell.felt = lean.time), (lean.player.hp = 100));
+  assert.ok(lean.bell.lean > 0 && lean.time - lean.bell.lean < LAW.lead);
+  // nothing left to open: silence, and the bronze hangs still
   w.pods = Object.fromEntries(podsOf(w).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }]));
   calm(w);
-  assert.ok(of(run(w, 31), 'bell_beat').length >= 3);
+  run(w, 1);
+  const n = w.bell.tolls,
+    struck = w.targets[T.id].toll,
+    quiet = run(w, 31);
+  assert.equal(quiet.filter((e) => /^bell_(beat|toll)$/.test(e.type)).length, 0);
+  assert.deepEqual([w.targets[T.id].toll, w.bell.lean], [struck, null]);
+  assert.ok(w.bell.tolls >= n + 3, 'the clock goes on');
 });
 
 test('IT PUSHES: each toll opens the nearest pods in the room, three at once on every difficulty; each shakes and glows until it opens', () => {
@@ -159,7 +170,7 @@ test('IT PUSHES: each toll opens the nearest pods in the room, three at once on 
         if (s && s.open === null) assert.ok(s.due - s.stir >= LAW.shakes[difficulty] * LAW.beat - 0.02, 'a warning first');
       }
     }
-    assert.ok(order.length >= 7);
+    assert.ok(order.length >= 2 && order.every((o) => o.pods > 0));
     for (const o of order) assert.deepEqual([o.stirred, o.pods], [o.next, o.next.length], difficulty);
     assert.equal(order[0].pods, 3, 'the nearest ones at once');
     assert.equal(roomPods(w, LAW.reach).length, 0, 'and it goes on until there is nobody left to come');
@@ -223,13 +234,16 @@ test('the two places they stood in on 2026-12-28, in front of pods that let ever
   }
 });
 
-test('whoever guards a door comes for a toll while you have no key for it; with the key in your hand they wait for you at the door', () => {
+test('whoever guards a door comes for a toll when nothing else in sight is left, whether you have the key for it or not', () => {
   const w = at(40, 23, { difficulty: 'easy' });
   w.pods = Object.fromEntries(podsOf(w).filter((q) => !q.guards).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }])); // prettier-ignore
   const without = nextPods(w);
   assert.ok(without.length > 0 && without.every((q) => q.guards));
   w.player.keys.push('brass');
-  assert.deepEqual(nextPods(w), []);
+  assert.deepEqual(
+    nextPods(w).map((q) => q.key),
+    [without[0].key],
+  ); // one at a time then: the others come as she walks up. (Until 2026-12-28 they all hung there in plain sight and let the bell strike)
 });
 
 test('what is a room: walls and doorways end it, a window is a wall, a row of pillars is not', () => {
@@ -272,29 +286,119 @@ test('a toll takes the pods in sight first, and never leaves a shut one hanging 
   assert.ok(corner > 0, 'and it matters somewhere');
 });
 
-test('a toll that opens nothing is a faint one: no pod glows for it, and the next one that does is whole again', () => {
-  const beat = (left) => {
-    const w = at(20, 18, { difficulty: 'easy' });
-    w.bell = rung();
-    w.enemies = [];
-    // (all that could come has come: what is left waits for a key)
-    if (!left) w.pods = Object.fromEntries(nearPods(w).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }]));
-    let e = null,
-      glows = 0;
-    for (let i = 0; i < 60 * 13; i++) {
-      step(w, cmd());
-      w.player.hp = 100;
-      w.bell.felt = w.time;
-      e ??= drainEvents(w).find((q) => q.type === 'bell_beat') ?? null;
-      if (e) glows = Math.max(glows, podsOf(w).filter((q) => litK(w, q) > 0).length);
+test('THE BELL YOU HEAR IS PODS OPENING: every pod that opens by itself has the bell with it, loud enough for a fight, and the bell never strikes for none', () => {
+  // (the owner, 2026-12-28: "No bell making the ring to start the pods opening", "your bell seems very inconsistent")
+  const loud = (e) =>
+    Math.max(
+      0,
+      ...soundsForEvent(e)
+        .filter((q) => q.id === 'great_toll')
+        .map((q) => q.gain),
+    );
+  let alone = 0;
+  for (const id of ['C1E1M01', 'C1E1M02'])
+    for (const q of mapPods(shippedMap(id)).filter((o) => !o.sealed)) {
+      const w = createWorld(shippedMap(id), { seed: 1, difficulty: 'easy' });
+      w.bell = rung();
+      Object.assign(w.player, { x: (q.home?.[0] ?? q.x) + 1, z: q.home?.[1] ?? q.z, keys: ['brass', 'iron', 'bell'] });
+      const ev = [];
+      for (let i = 0; i < 60 * 24; i++) {
+        w.enemies = [];
+        w.player.hp = 100;
+        step(w, cmd());
+        ev.push(...drainEvents(w));
+      }
+      const bells = ev.filter((e) => /^bell_(beat|toll)$/.test(e.type));
+      for (const e of bells) assert.ok(e.pods > 0 && loud(e) >= 0.5, id + ' ' + q.key + ': a bell for ' + e.pods);
+      // (the guards of a door come one after another: one strike for all of them)
+      for (const e of of(ev, 'pod_stir'))
+        assert.ok(
+          bells.some((b) => b.tick <= e.tick && e.tick - b.tick < LAW.feels * 60),
+          id + ' ' + q.key + ' stirs in silence',
+        );
+      alone += of(ev, 'bell_beat').filter((e) => !e.n).length;
+      bells.slice(1).forEach((b, i) => assert.ok(secs(b) - secs(bells[i]) >= LAW.spare - 0.05, 'never two on top of each other'));
     }
-    return { pods: e.pods, glows, dull: w.targets[T.id].dull, loud: soundsForEvent(e)[0].gain };
-  };
-  const none = beat(false),
-    some = beat(true);
-  assert.deepEqual([none.pods, none.glows, none.dull], [0, 0, true]);
-  assert.deepEqual([some.pods, some.dull], [3, false]);
-  assert.ok(some.glows > 1 && none.loud < some.loud / 2);
+  assert.ok(alone > 5, alone + ' woken by whoever walked under them');
+  assert.deepEqual(soundsForEvent({ type: 'bell_beat', pods: 0 }), []);
+});
+
+test('ONLY THE ROOM YOU ARE IN, on all five levels: clock, key, guards, a neighbour of one you shot; and never through a door, locked or not', () => {
+  // (the owner, 2026-12-28: "as long as there is a pod in the room with you, and only the pods in that room. I don't want pods behind locked doors opening")
+  const seen = { toll: 0, key: 0, guard: 0, shot: 0, locked: 0 };
+  for (const id of ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E1M04', 'C1E1M05']) {
+    const m = shippedMap(id),
+      s = m.cell,
+      cell = (q) => [Math.floor((q.home?.[0] ?? q.x) / s), Math.floor((q.home?.[1] ?? q.z) / s)],
+      prizes = m.entities.filter((e) => e.type === 'pickup' && /^(key|weapon)_/.test(e.kind)),
+      all = prizes.filter((e) => e.kind.startsWith('key_')).map((e) => e.kind.slice(4));
+    const go = (x, z, keys, why, act, secsLong = 0.4) => {
+      const w = createWorld(m, { seed: 1, difficulty: 'easy' });
+      w.enemies = [];
+      w.bell = { ...rung(), last: -5 };
+      Object.assign(w.player, { x, z, keys: [...keys] });
+      const room = roomAt(w.map, Math.floor(x / s), Math.floor(z / s));
+      act(w);
+      for (let i = 0; i < 60 * secsLong; i++) {
+        step(w, cmd());
+        w.enemies = [];
+        Object.assign(w.player, { x, z, hp: 100 });
+      }
+      for (const q of podsOf(w))
+        if (w.pods?.[q.key]) {
+          const [cx, cz] = cell(q);
+          if (why === 'shot' && w.pods[q.key].shot) continue;
+          assert.equal(room[cz * m.w + cx], 1, id + ' ' + why + ': from ' + (x / s).toFixed(1) + ',' + (z / s).toFixed(1) + ' opens ' + q.key);
+          seen[why]++;
+        }
+    };
+    for (let z = 1; z < m.h; z += 3)
+      for (let x = 1; x < m.w; x += 3)
+        if (['floor', 'outdoor'].includes(m.kind(x, z)))
+          for (const keys of [[], all]) go((x + 0.5) * s, (z + 0.5) * s, keys, 'toll', (w) => (w.bell.last = -LAW.toll));
+    for (const e of prizes) go(e.x, e.z, [], 'key', () => {}, 1);
+    for (const q of podsOf(createWorld(m, { seed: 1 }))) {
+      const w0 = createWorld(m, { seed: 1 });
+      for (const [dx, dz] of [
+        [3, 0],
+        [-3, 0],
+        [0, 3],
+        [0, -3],
+      ]) {
+        const [cx, cz] = cell(q).map((v, i) => v + [dx, dz][i]);
+        if (cx < 0 || cz < 0 || cx >= m.w || cz >= m.h || !['floor', 'outdoor', 'door'].includes(m.kind(cx, cz))) continue;
+        const [x, z] = [(cx + 0.5) * s, (cz + 0.5) * s];
+        if (q.guards) go(x, z, all, 'guard', () => {});
+        if (hasLOS(w0, x, z, q.x, q.z))
+          go(
+            x,
+            z,
+            [],
+            'shot',
+            (w) =>
+              shootPod(
+                w,
+                podsOf(w).find((o) => o.key === q.key),
+                false,
+              ),
+            0.1,
+          );
+      }
+    }
+    // in front of every locked door, on both sides: nothing behind it stirs
+    for (let z = 1; z < m.h - 1; z++)
+      for (let x = 1; x < m.w - 1; x++)
+        if (m.kind(x, z) === 'door')
+          for (const [dx, dz] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ])
+            if (['floor', 'outdoor'].includes(m.kind(x + dx, z + dz)))
+              go((x + dx + 0.5) * s, (z + dz + 0.5) * s, [], 'locked', (w) => (w.bell.last = -LAW.toll));
+  }
+  for (const [why, n] of Object.entries(seen)) assert.ok(n > 5, why + ': only ' + n + ' looked at');
 });
 
 test('IT DOES NOT COUNT WHO IS ON YOU: a toll opens as many with twelve at your heels as with nobody, and none that is a long way off', () => {
@@ -348,7 +452,7 @@ test('walk right under a pod and it wakes, shaking first; not from across the ro
   const q = podsOf(at(20, 18)).find((x) => !x.waits && x.look === 'husk'),
     stand = (dx, who = q) => {
       const w = at(20, 18);
-      w.bell = rung();
+      w.bell = { ...rung(), last: -LAW.spare };
       w.enemies = [];
       Object.assign(w.player, { x: who.x + dx, z: who.z });
       return of(run(w, 2.5), 'pod_burst')
@@ -434,7 +538,7 @@ test('walking under several wakes them one at a time, seconds apart', () => {
   for (const q of spots.filter((o) => o.apart < 2 * LAW.feel - 0.4 && m.kind(Math.floor(o.x / S), Math.floor(o.z / S)) === 'floor')) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' });
     w.enemies = [];
-    w.bell = rung();
+    w.bell = { ...rung(), last: -LAW.spare };
     const when = [];
     for (let i = 0; i < LAW.feels * 60 * 1.5; i++) {
       Object.assign(w.player, { x: q.x, z: q.z, hp: 100 });
@@ -454,7 +558,7 @@ test('whoever walks under a pod wakes it, in a fight as well', () => {
     q = mapPods(m).find((x) => x.key === '25,42'); // over the way into the Long Room
   for (const many of [0, 6]) {
     const w = createWorld(m, { seed: 1, difficulty: 'hard' });
-    w.bell = rung();
+    w.bell = { ...rung(), last: -LAW.spare };
     w.enemies = w.enemies.slice(0, many);
     let stirred = 0;
     for (let i = 0; i < 60; i++) {
@@ -643,7 +747,9 @@ test('a save in the middle of a ring, with a body hanging, loads and goes on exa
   old.world.bell = { calm: 3, wait: 9, last: 1, rings: 2, fought: true, dark: null };
   const o = loadWorld(parseSave(JSON.stringify(old)).save, () => map);
   assert.equal(o.ok, true, o.detail);
-  assert.ok(of(run(o.world, 11), 'bell_beat').length >= 1);
+  const struck = o.world.bell.tolls ?? 0;
+  run(o.world, 11);
+  assert.ok(o.world.bell.tolls > struck);
   for (const hurt of [
     (x) => (x.pods = { '1,1': { stir: 'a' } }),
     (x) => (x.bell.last = 'a'),
@@ -766,4 +872,23 @@ test('a level may have its bell open more pods on a difficulty, and only there',
     return drainEvents(w).find((e) => e.type === 'bell_toll').pods;
   };
   assert.deepEqual(['easy', 'normal', 'hard'].map(rung), [LAW.taken.easy, LAW.taken.normal + 1, LAW.taken.hard]);
+});
+
+test('a gun taken where nothing is left to open: no ring for nothing; it rings when you step into a room that has pods, and a save keeps what it owes', () => {
+  // (the owner's run of 2026-12-28: the shotgun in the emptied shed rang the whole bell, and not one pod opened)
+  const w = at(22, 6, { difficulty: 'easy' }),
+    here = roomAt(w.map, 22, 6);
+  w.bell = rung();
+  w.enemies = [];
+  w.pods = Object.fromEntries(podsOf(w).filter((q) => here[Math.floor(q.z / S) * w.map.w + Math.floor(q.x / S)]).map((q) => [q.key, { stir: 0, due: 0, open: 0, out: q.n }])); // prettier-ignore
+  ringBell(w, 'taken', 'scattergun');
+  assert.equal(of(run(w, 12), 'bell_toll').length, 0);
+  const l = loadWorld(parseSave(JSON.stringify(makeSave(w, 'mid-level'))).save, () => map);
+  assert.equal(l.ok, true, l.detail);
+  Object.assign(l.world.player, { x: 20.5 * S, z: 18.5 * S });
+  const ev = run(l.world, 2.5),
+    ring = of(ev, 'bell_toll');
+  assert.equal(ring.length, 1);
+  assert.ok(ring[0].pods > 0 && of(ev, 'pod_stir').length > 0);
+  assert.equal(l.world.bell.owed, undefined);
 });

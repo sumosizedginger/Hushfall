@@ -82,7 +82,7 @@ test('the lamp burns: the bell says nothing for a whole minute, and no pod opens
   assert.equal(w.bell?.tolls ?? 0, 0);
   assert.equal(Object.values(w.pods ?? {}).filter((p) => p.open != null).length, 0);
 });
-test('the part for the gun rings nothing; the key does, and all that waited for it wake', () => {
+test('the part for the gun rings nothing; the key does, as you step into the tower with it, and all that waited there wake', () => {
   const w = world(),
     waits = mapPods(map).filter((q) => q.waits === 'brass');
   assert.ok(waits.length >= 5);
@@ -90,9 +90,14 @@ test('the part for the gun rings nothing; the key does, and all that waited for 
   run(w, 3);
   assert.equal(w.bell?.rings ?? 0, 0, 'a mod is no gun and no key');
   take(w, 'key_brass');
-  run(w, 1);
-  assert.equal(w.bell.rings, 1);
+  run(w, 5);
   assert.ok(w.bell.taken, 'and that is what the lamp goes by');
+  // (they hang in the tower, next door: "only the pods in that room", the owner, 2026-12-28)
+  assert.equal(w.bell.rings, 0);
+  assert.equal(waits.filter((q) => w.pods?.[q.key]).length, 0);
+  Object.assign(w.player, { x: 17.5 * map.cell, z: 14.5 * map.cell, y: map.floor(17, 14) });
+  run(w, 1);
+  assert.equal(w.bell.rings, 1, 'one step into the tower');
   run(w, 14);
   assert.equal(waits.filter((q) => w.pods[q.key]?.open != null).length, waits.length);
 });

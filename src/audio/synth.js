@@ -705,15 +705,6 @@ export const SFX = {
   title_easy: (c, out, t, o) => titleToll(c, out, t, o, 1.26),
   title_normal: (c, out, t, o) => titleToll(c, out, t, o, 1),
   title_hard: (c, out, t, o) => titleToll(c, out, t, o, 0.75),
-  // the same bell as it tolls every ten seconds: heard across water, no strike and no edge, only the hum of it and one round note on top
-  far_toll(c, out, t, o) {
-    tone(c, out, t, { f0: 58.3, a: 0.05, d: 3.6, gain: 0.2 });
-    tone(c, out, t + 0.05, { f0: 43.7, a: 0.5, d: 3.4, gain: 0.12 });
-    tone(c, out, t, { f0: 116.5, a: 0.03, d: 2.8, gain: 0.1, lp: 500 });
-    tone(c, out, t, { f0: 139, a: 0.04, d: 2, gain: 0.045, lp: 500 });
-    noise(c, out, t, { dur: 0.25, a: 0.03, gain: 0.03, type: 'lowpass', f0: 300, f1: 120, off: o.r() });
-    return 4.4;
-  },
   // a shot off it: a small dull clank a long way up
   great_clank(c, out, t, o) {
     bell(c, out, t, 233, { decay: 0.6, gain: 0.12, ratio: 1.41, index: 1.6 });

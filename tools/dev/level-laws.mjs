@@ -9,7 +9,7 @@
 //   eyes    only a person can say
 // What a map cannot say about itself stands in design/level-sheets.json (which trick each fight is about, the high place, the thing no other level has), and is
 // checked against the map. A `toy` row may be excused there, in a sentence; fairness, honesty, speed and wholeness may not.
-import { ANSWER } from '../../src/engine/podbell.js';
+import { podsOf } from '../../src/engine/podbell.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseMap } from '../../src/engine/mapformat.js';
@@ -404,7 +404,8 @@ export const LAWS = [
   },
   {
     n: 2,
-    title: 'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, ONLY IN THE ROOM THE PLAYER IS IN (a door, an arch or a window ends a room: podroom.js), those in sight first; one that waits for a key comes too when nothing else is left and it can be seen, so no pod hangs shut in plain sight while the bell strikes; HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); a toll that opens nothing is faint and has no light: where the light goes, pods open',
+    title:
+      'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, ONLY IN THE ROOM THE PLAYER IS IN (a door, an arch or a window ends a room: podroom.js), those in sight first; one that waits for a key comes too when nothing else is left and it can be seen, so no pod hangs shut in plain sight while the bell strikes; HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); the bell you hear is pods opening: a beat with none to open is silent, and no pod opens by itself without the bell',
     toy: true,
     whole: ['quay-bell'],
     check: (c) => {
@@ -416,15 +417,24 @@ export const LAWS = [
         w.enemies.length = 0;
         Object.assign(w.player, { x: (e.at[0] + 0.5) * c.map.cell, z: (e.at[1] + 0.5) * c.map.cell, weapons: ['flare'] });
         w.bell = { last: 0, rang: -99, rings: 1, tolls: 0, dark: null, lean: null };
-        // (a level may hold its breath over a key, `bell.late`: it rings all the same, and no later than podbell.js ANSWER.wait)
-        const late = c.src.bell.late?.[e.kind.replace(/^(key|weapon)_/, '')],
-          heard = listen(w, late ? ANSWER.wait + 1.5 : 1.5);
+        // (where nothing is left to open, or a level holds its breath over a key, `bell.late`: it rings when the player steps into the next room that has a pod)
+        const heard = listen(w, 1.5),
+          own = podsOf(w).find((q) => q.waits === e.kind.replace(/^(key|weapon)_/, '')) ?? podsOf(w).find((q) => !q.waits && !q.sealed);
+        if (!heard.some((q) => q.type === 'bell_toll')) {
+          if (own) Object.assign(w.player, { x: own.x, z: own.z });
+          heard.push(...listen(w, 3));
+        }
         if (!heard.some((q) => q.type === 'bell_toll' && q.why === 'taken')) faults.push(`${e.kind} at ${e.at} is taken in silence`);
       }
       const w = createWorld(c.map, { seed: 1, difficulty: 'easy' });
       w.player.hp = 1e6;
       if (c.src.bell.quiet) w.bell = { last: 0, rang: 0, rings: 1, tolls: 0, dark: null, lean: null }; // (it keeps quiet until something is taken: from then on)
-      if (!listen(w, 14).some((q) => q.type === 'bell_beat')) faults.push('no toll in fourteen seconds');
+      listen(w, 3); // (the ring of the arrival)
+      const free = podsOf(w)
+        .filter((q) => !q.waits && !q.sealed && !w.pods?.[q.key])
+        .at(-1); // (it strikes where there is a pod to open, and nowhere else)
+      if (free) Object.assign(w.player, { x: free.x, z: free.z });
+      if (free && !listen(w, 14).some((q) => q.type === 'bell_beat' && q.pods)) faults.push('no toll in fourteen seconds');
       return { seen: news.length, faults };
     },
     spoil: (c) => delete c.src.bell,
@@ -617,7 +627,8 @@ export const LAWS = [
   },
   {
     n: 18,
-    title: 'a window is a hole, for eyes, shots, Gaunts and Tollbearers, both ways: whoever is shut in a room the player shoots into can walk to a window and climb out',
+    title:
+      'a window is a hole, for eyes, shots, Gaunts and Tollbearers, both ways: whoever is shut in a room the player shoots into can walk to a window and climb out',
     toy: true,
     check: (c) => ({ seen: windowsOf(c.map).length, faults: blind(c.map).map((q) => `the window at ${q} is only painted on`) }),
     spoil: (c) => c.src.windows.shift(), // (one that is painted on a wall; the last is the hut's, which has bars and no painting)

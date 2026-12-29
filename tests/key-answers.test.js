@@ -49,13 +49,15 @@ test('level 3: the bell says nothing to the brass key, until you step out of the
   assert.ok(Math.abs((w.ambient ?? light) - light) < 1e-9, 'the light is back');
 });
 
-test('level 3: whoever stays in there with the key hears it all the same, and a save in the silence keeps it', () => {
+test('level 3: whoever stays in there with the key hears nothing (the pods hang in the next room), and a save in the silence keeps it', () => {
   const w = onKey('C1E1M03', 'brass');
   run(w, 4);
   const b = loadWorld(parseSave(JSON.stringify(makeSave(w, 'mid-level'))).save, () => w.map).world;
   assert.ok(b.bell.held, 'still held back after loading');
-  assert.equal(tolls(run(b, ANSWER.wait - 5)).length, 0);
-  assert.equal(tolls(run(b, 2)).length, 1);
+  assert.equal(tolls(run(b, 30)).length, 0);
+  assert.equal(stirred(b), 0);
+  move(b, 15, 35);
+  assert.equal(tolls(run(b, 0.1)).length, 1);
   assert.equal(b.bell.held, undefined);
 });
 

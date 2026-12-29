@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { createWorld, step } from '../src/engine/world.js';
 import { loadMapFile } from '../src/engine/harness.js';
 import { mapPods } from '../src/engine/pods.js';
-import { ANSWER, nearPods, ringBell, shootPod } from '../src/engine/podbell.js';
+import { nearPods, ringBell, shootPod } from '../src/engine/podbell.js';
 import { pullPlug } from '../src/engine/plug.js';
 
 const map = loadMapFile('maps/C1E1M02.json'),
@@ -140,7 +140,9 @@ for (const id of fs
       run(w, 3); // (the first ring, two seconds in, comes before anybody has a key)
       const before = mapPods(m).filter((q) => w.pods[q.key]).length;
       take(w, kind);
-      run(w, 8 + (m.bell.late?.[kind.slice(4)] ? ANSWER.wait : 0)); // (one key of level 3 is answered late: tests/key-answers.test.js)
+      const own = !mapPods(m).some((q) => w.pods[q.key] && q.waits) && mapPods(m).find((q) => q.waits === kind.slice(4));
+      if (own) Object.assign(w.player, { x: own.x, z: own.z }); // (into the room they hang in)
+      run(w, 8); // (a key whose pods hang in the next room is answered there: podbell.js `owed`, `late`)
       assert.ok(mapPods(m).filter((q) => w.pods[q.key]?.open != null).length >= before + 2, kind);
     }
   });

@@ -550,7 +550,7 @@ export function soundsForEvent(e) {
     case 'bell_clank':
       return [{ id: 'great_clank' }]; // a shot off it: with the toll on top when it answers
     case 'bell_beat':
-      return [{ id: 'far_toll', gain: e.pods ? 1 : 0.35 }]; // every ten seconds: a sign from a long way off, under the music (faint: it opens nothing)
+      return e.pods === 0 ? [] : [{ id: 'great_toll', gain: 0.6 }]; // pods are opening: the same bell as when it rings, and one that is heard in a fight
     case 'cue':
       return [{ id: e.name ?? 'bell_strike' }]; // a map's `{ sound: name }` action (script.js)
     case 'tremor':

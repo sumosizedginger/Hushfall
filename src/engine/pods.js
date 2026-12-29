@@ -128,7 +128,8 @@ export function podErrors(snap) {
   // (a save from before the ten-second toll has fewer fields: podbell.js fills them in)
   if (b != null && ![b.last, b.rang, b.rings, b.tolls, b.dark, b.lean, b.felt, b.met, b.dusk].every((v) => v == null || num(v)))
     bad.push('the bell has a bad value');
-  if (b?.held != null && (typeof b.held.key !== 'string' || !num(b.held.until) || !snap.pods)) bad.push('what the bell holds back has a bad value');
+  if (b?.owed != null && typeof b.owed !== 'string') bad.push('what the bell owes has a bad value');
+  if (b?.held != null && (typeof b.held.key !== 'string' || !snap.pods)) bad.push('what the bell holds back has a bad value');
   if (b?.flash != null && ![b.flash.from, b.flash.at, b.flash.x, b.flash.y, b.flash.z].every(num)) bad.push('the flash has a bad value');
   if (k != null && (!num(k.x) || !num(k.z) || typeof k.gun !== 'string' || !k.ammo || typeof k.ammo !== 'object')) bad.push('the kept body has a bad value');
   return bad;
