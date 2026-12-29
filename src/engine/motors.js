@@ -38,6 +38,18 @@ function gap(m, x, y, z) {
 export function motorAt(w, x, y, z, slack = 0) {
   return w.map.motors.findIndex((m, i) => Math.abs(x - m.at[0]) < 3 && Math.abs(z - m.at[2]) < 3 && gap(m, x, y, z) <= slack && whole(w, i));
 }
+/** the car a blow in this direction meets within `reach`: { i, x, y, z }, or null (whoever stands before a car means the car, not its bonnet's exact height) */
+export function motorInReach(w, reach) {
+  const p = w.player;
+  if (!w.map.motors.length) return null;
+  for (let d = 0.3; d <= reach + 0.3; d += 0.15) {
+    const x = p.x - DM.sin(p.yaw) * d,
+      z = p.z - DM.cos(p.yaw) * d,
+      i = motorAt(w, x, p.y + 0.8, z);
+    if (i >= 0) return { i, x, y: p.y + 0.8, z };
+  }
+  return null;
+}
 export function hurtMotor(w, i, dmg, how, x, y, z) {
   if (!(dmg > 0) || !whole(w, i)) return;
   const all = ((w.smash ??= { hp: {}, gone: [] }).motors ??= {}),

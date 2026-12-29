@@ -8,6 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: level 6 (C1E1M06), fourth play, Easy, HAMMER ONLY (map version 8)
+
+389 s, 87 of 87 killed, 3 of 3 secrets, 202 damage, lowest health 36 (86 damage the play before, with guns). 150 swings, 85 landed. What hurt: Gaunts 72, Tollbearers 70, Bellhands' shots 48, their own blasts 12.
+
+- "melee still feels like a handicap when you get surrounded and are being shot by ranged, but that may just be a trade off of the playstyle." OPEN, being discussed. The robot that said "even" used guns beyond 6 m; nobody had measured a hammer and nothing else, and that costs more than twice as much.
+- "Not gonna lie Claude, that swing is AWKWARD as hell" / "Improve the look of the swing itself" MAJOR, FIXED-IN-CODE. The head left the top of the screen and landed small at one's feet, never crossing the crosshair. Now: cocked over the right shoulder in sight, through the crosshair as it lands, on to the lower left, with a streak behind it.
+- "Hammer doesn't hurt the cars?" / "Same with shock gun" MAJOR, FIXED-IN-CODE. Only bullets and blasts asked for a car. Every melee swing and the arc lamp do now: two blows of the hammer.
+
 ## 2026-12-29: level 6 (C1E1M06), third play, Easy (map version 8)
 
 364 s, 87 of 87 killed, 3 of 3 secrets, 86 damage, lowest health 47. The carbine killed from 175 s on (310 s before). Longest stretches without a kill: 29 s and 37 s, and 59 s after the last kill. Both FIXED-IN-CODE (PT-139), awaiting the owner. Their words on the way: "SOme people will just prefer to play that way Claude, as long as it is balanced we are good." On blocking: "it's in the tutorial, but nothing else really teaches it." On the block help: "Include a way to click that on or off in the settings".

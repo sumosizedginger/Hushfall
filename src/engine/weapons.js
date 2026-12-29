@@ -25,7 +25,7 @@ import { sawStep } from './saw.js';
 import { blastBoats, boatAt, hurtBoat } from './hulks.js';
 import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
 import { OURS, blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
-import { blastMotors, hurtMotor, motorAt, updateMotors } from './motors.js';
+import { blastMotors, hurtMotor, motorAt, motorInReach, updateMotors } from './motors.js';
 import { updateMarket, world as handsOf } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
 import { updateSpring } from './springtide.js';
@@ -798,6 +798,43 @@ function arcWall(w, at, dir, range) {
     if (cellSolid(w, Math.floor(x / S), Math.floor(z / S))) return crackCell(w, Math.floor(x / S), Math.floor(z / S));
   }
 }
+/** the arc finds nobody: it goes along the eye to the first thing that can be broken, lit or opened, and hits that. Returns where it ends */
+function arcMiss(w, [ex, ey, ez], dir, range, base) {
+  let x = ex,
+    y = ey,
+    z = ez;
+  for (let s = 0.25; s <= range; s += 0.25) {
+    const nx = ex + dir[0] * s,
+      ny = ey + dir[1] * s,
+      nz = ez + dir[2] * s,
+      clear = rayClear(w, x, y, z, nx, ny, nz),
+      car = w.map.motors.length ? motorAt(w, nx, ny, nz, clear ? 0 : 0.5) : -1;
+    if (car >= 0) {
+      hurtMotor(w, car, base, 'shot', nx, ny, nz);
+      return [nx, ny, nz];
+    }
+    if (!clear) break;
+    const pr = standing(w).find((q) => inProp(w, q, nx, ny, nz));
+    if (pr) {
+      hurtProp(w, pr, base, 'shot', dir[0], dir[2]);
+      break;
+    }
+    const pod = podAt(w, nx, ny, nz);
+    if (pod) {
+      shootPod(w, pod);
+      break;
+    }
+    const over = hungAt(w, nx, ny, nz);
+    if (over) {
+      hurtHung(w, over, base);
+      break;
+    }
+    x = nx;
+    y = ny;
+    z = nz;
+  }
+  return [x, y, z];
+}
 /**
  * The charge-arc lamp: lock onto the best body inside a cone around the view ray (the sights narrow it), then jump the arc from body to body. `f`
  * (0..1) is how far it was charged: 0 is the short tap arc;
@@ -911,34 +948,8 @@ function fireArc(w, def, f = 0) {
   if (!cands.length && w.map.targets.length) ringRay(w, dir);
   let end = null;
   if (!cands.length) {
-    let x = ex,
-      y = ey,
-      z = ez;
-    for (let s = 0.25; s <= range; s += 0.25) {
-      const nx = ex + dir[0] * s,
-        ny = ey + dir[1] * s,
-        nz = ez + dir[2] * s;
-      if (!rayClear(w, x, y, z, nx, ny, nz)) break;
-      const pr = standing(w).find((q) => inProp(w, q, nx, ny, nz));
-      if (pr) {
-        hurtProp(w, pr, base, 'shot', dir[0], dir[2]);
-        break;
-      }
-      const pod = podAt(w, nx, ny, nz);
-      if (pod) {
-        shootPod(w, pod);
-        break;
-      }
-      const over = hungAt(w, nx, ny, nz);
-      if (over) {
-        hurtHung(w, over, base);
-        break;
-      }
-      x = nx;
-      y = ny;
-      z = nz;
-    }
-    end = [x, y, z];
+    end = arcMiss(w, [ex, ey, ez], dir, range, base);
+    const [x, y, z] = end;
     // the water itself, with nobody in the way: it goes to whoever stands in it (what they get is drawn by the water, not by the beam)
     const top = w.map.tide ? waterAt(w, Math.floor(x / w.map.cell), Math.floor(z / w.map.cell)) : -99;
     if (y < p.y + 0.4 && inWater(w, x, z) && y < Math.max(floorAt(w, x, z) + 0.45, top)) conduct(x, z, null);
@@ -1047,6 +1058,12 @@ function resolveSwing(w, S) {
     emit(w, 'melee_hit', { x: e.x, z: e.z, kind: p.swingKind, killed, riposte: ripo });
   }
   if (!landed && (swingPod(w, S.reach, S.arc) || swingHook(w, S.reach))) landed = true;
+  const car = landed ? null : motorInReach(w, S.reach);
+  if (car) {
+    landed = true;
+    hurtMotor(w, car.i, S.damage * (ripo ? GUARD.riposteMult : 1), 'shot', car.x, car.y, car.z);
+    emit(w, 'melee_hit', { x: car.x, z: car.z, kind: p.swingKind, killed: false, riposte: ripo });
+  }
   const near = landed ? null : propInReach(w, S.reach, S.arc);
   if (near) {
     const { p: q } = near;

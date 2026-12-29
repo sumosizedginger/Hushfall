@@ -125,7 +125,7 @@ export const FEEL = {
   bash: { stop: 0.04, pitch: [0.006, -0.014], roll: [0.0, 0.01], over: 0.06 },
   boathook: { stop: 0.05, pitch: [0.006, -0.015], roll: [0.008, -0.01], over: 0.06 },
   marlinspike: { stop: 0.03, pitch: [0.003, -0.01], roll: [0.0, -0.006], over: 0.04 },
-  mallet: { stop: 0.09, pitch: [0.028, -0.04], roll: [0.0, 0.0], over: 0.09 },
+  mallet: { stop: 0.1, pitch: [0.028, -0.048], roll: [-0.018, 0.035], over: 0.09 }, // (it falls from the right shoulder to the left foot, and she leans with it)
   axe: { stop: 0.085, pitch: [0.014, -0.032], roll: [-0.03, 0.045], over: 0.08 },
 };
 /**

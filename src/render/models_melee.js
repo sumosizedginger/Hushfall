@@ -132,15 +132,70 @@ export function makeFists(tex, gunTex) {
 const quatOf = (r) =>
   new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'XYZ')).multiply(new THREE.Quaternion().setFromAxisAngle(UP, r[3] ?? 0));
 const V = new THREE.Vector3();
+/**
+ * THE STREAK a heavy head leaves in the air behind it (K.streak = { y, z, w }: the middle of the head in the weapon's own terms, how far behind it, half its width).
+ * It is worked out from the pose itself, a little earlier in the same blow, so it cannot trail anywhere the head has not been.
+ */
+const STREAK = Object.freeze({ n: 14, back: 0.62, color: [0.5, 0.42, 0.28] });
+function makeStreak(g, F) {
+  const geo = new THREE.BufferGeometry(),
+    at = new THREE.BufferAttribute(new Float32Array((STREAK.n + 1) * 6), 3),
+    color = new THREE.BufferAttribute(new Float32Array((STREAK.n + 1) * 6), 3),
+    index = [];
+  for (let i = 0; i < STREAK.n; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  geo.setAttribute('position', at);
+  geo.setAttribute('color', color);
+  geo.setIndex(index);
+  const m = new THREE.Mesh(
+    geo,
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 5;
+  m.visible = false;
+  m.name = 'streak';
+  g.add(m);
+  const v = new THREE.Vector3();
+  /** `far`: how far the blow has gone (1 = it lands, up to 2 = it has come to rest); poseAt(far, q) = where the weapon was then */
+  return (far, poseAt, q) => {
+    m.visible = far > 0.05 && far < 2;
+    if (!m.visible) return;
+    const strong = Math.min(1, far * 1.6) * Math.min(1, 2 - far);
+    for (let i = 0; i <= STREAK.n; i++) {
+      const p = poseAt(Math.max(0, far - (STREAK.back * i) / STREAK.n), q),
+        k = strong * (1 - i / STREAK.n) ** 1.5;
+      for (const [j, s] of [
+        [0, -1],
+        [1, 1],
+      ]) {
+        v.set(s * F.w * (1 - (0.5 * i) / STREAK.n), F.y, F.z).applyQuaternion(q);
+        at.setXYZ(i * 2 + j, v.x + p[0], v.y + p[1], v.z + p[2]);
+        color.setXYZ(i * 2 + j, ...STREAK.color.map((c) => c * k));
+      }
+    }
+    at.needsUpdate = color.needsUpdate = true;
+  };
+}
 function holdAnim(g, hold, K, arms, hands) {
   const tmp = new THREE.Vector3(),
     lunge = K.lunge ?? [0, -0.03, -0.05],
     arc = K.arc ?? [0, 0, 0],
     antic = K.antic ?? [0, -0.03, -0.03],
-    Q = { ready: quatOf(K.ready.r), wind: quatOf(K.wind.r), hit: quatOf(K.hit.r), guard: quatOf(K.guard.r) },
+    Q = { ready: quatOf(K.ready.r), wind: quatOf(K.wind.r), hit: quatOf(K.hit.r), guard: quatOf(K.guard.r), through: K.through && quatOf(K.through.r) },
     q = new THREE.Quaternion(),
     qo = new THREE.Quaternion(); // the turn between two key poses is a slerp: a lerp of Euler angles swings a weapon through poses nobody authored
+  const streak = K.streak && makeStreak(g, K.streak),
+    qs = new THREE.Quaternion(),
+    // where the weapon was when the blow had gone this far (the same path as below, without the breathing)
+    poseAt = (far, to) => {
+      const b = Math.min(1, far) ** 2,
+        k = Math.sin((Math.PI / 2) * Math.max(0, far - 1)),
+        bow = Math.sin(Math.PI * b);
+      to.copy(Q.wind).slerp(Q.hit, b).slerp(Q.through, k);
+      return lerp3(lerp3(K.wind.p, K.hit.p, b), K.through.p, k).map((x, i) => x + arc[i] * bow + lunge[i] * b);
+    };
   return function anim(st) {
+    if (streak) streak(st.b > 0 && !(st.c > 0) ? Math.sqrt(st.b) + (st.b >= 1 ? (st.h ?? 0) : 0) : 0, poseAt, qs);
     let p = K.ready.p;
     q.copy(Q.ready);
     p = [p[0], p[1] + Math.sin((st.t ?? 0) * 1.5) * 0.004, p[2]];
@@ -157,14 +212,21 @@ function holdAnim(g, hold, K, arms, hands) {
       p = lerp3(p, K.hit.p, st.b);
       q.slerp(Q.hit, st.b);
       // OVERSHOOT: after the contact the weapon sinks past its hit pose and settles
-      const ov = (FEEL[st.kind]?.over ?? 0.06) * Math.sin(Math.PI * (st.h ?? 0));
+      if (Q.through && st.b >= 1) {
+        // a heavy head is not stopped by what it meets: it goes on through to where it ends
+        const k = Math.sin((Math.PI / 2) * (st.h ?? 0));
+        p = lerp3(p, K.through.p, k);
+        q.slerp(Q.through, k);
+      }
+      const ov = Q.through ? 0 : (FEEL[st.kind]?.over ?? 0.06) * Math.sin(Math.PI * (st.h ?? 0));
       if (ov > 0) {
         for (let i = 0; i < 3; i++) p[i] += (K.hit.p[i] - K.wind.p[i]) * ov;
         qo.copy(Q.wind).slerp(Q.hit, 1 + ov);
         q.copy(qo);
       }
-      p = lerp3(p, K.ready.p, st.c);
-      q.slerp(Q.ready, st.c);
+      const c = Q.through ? st.c ** 1.7 : st.c; // (a heavy head hangs where it fell, then comes up)
+      p = lerp3(p, K.ready.p, c);
+      q.slerp(Q.ready, c);
     }
     const strike = st.a > 0 || st.b > 0 ? st.b * (1 - st.c) : 0,
       // the body goes into the blow; the hand takes an arc, not a straight line
@@ -601,14 +663,17 @@ export function makeMallet(tex, gunTex) {
     );
     return {
       K: {
-        // held up and back, brought DOWN over the top
+        // cocked over the right shoulder with its head still in sight, brought down THROUGH the crosshair, and carried on to the lower left (the owner, F9 of
+        // 2026-12-29: "that swing is AWKWARD as hell": it used to leave the screen and land small at one's own feet; tests/melee-pose.test.js holds it)
         ready: { p: [0.28, -0.15, -0.52], r: [-0.95, 0.0, 0.14, 0.5] },
-        wind: { p: [0.36, -0.12, -0.56], r: [0.2, 0.0, -0.25, 0.2] },
-        hit: { p: [0.1, -0.22, -0.62], r: [-1.9, 0.0, 0.1] },
+        wind: { p: [0.44, -0.27, -0.3], r: [-0.6, 0.0, -0.16, 0.3] },
+        hit: { p: [0.19, -0.28, -0.36], r: [-1.27, 0.0, 0.22, 0.1] },
+        through: { p: [0.05, -0.3, -0.42], r: [-1.72, 0.0, 0.62, 0.1] },
+        streak: { y: 0.93, z: 0.12, w: 0.13 },
         guard: { p: [0.02, -0.09, -0.5], r: [-0.35, 0.0, 1.2, 0.4] },
-        arc: [0.04, 0.14, 0.0],
-        lunge: [0.0, -0.06, -0.06],
-        antic: [0.0, -0.08, -0.06],
+        arc: [0.04, 0.1, 0.0],
+        lunge: [0.0, 0.0, -0.04],
+        antic: [0.0, -0.04, -0.05],
       },
       hands: [{ at: [0, 0, 0], yaw: 1.4 }, { at: [0, 0.27, 0] }],
     };

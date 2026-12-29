@@ -50,6 +50,25 @@ test('one flare, one volley of shot or a few rounds light a car, and it blows up
   }
 });
 
+test('every way she has of hitting a thing hits a car: the hammer (two blows) and the arc lamp too (the owner: "Hammer doesn\'t hurt the cars?" "Same with shock gun")', () => {
+  for (const [gun, off, blows] of [
+    ['mallet', 3.6, 2],
+    ['axe', 3.6, 1],
+    ['arc', 5, 0],
+  ]) {
+    const w = before(0, gun, off);
+    w.player.meleeWeapon = gun;
+    let ev = [];
+    for (let i = 0; i < 300 && !types(ev, 'motor_lit').length; i++) ev = ev.concat(run(w, 1, gun === 'arc' ? i % 10 < 5 : true));
+    assert.ok(types(ev, 'motor_lit').length, gun + ' lights it');
+    if (blows) assert.equal(types(ev, 'motor_hit').length, blows, gun);
+    w.player.x -= 6; // (she runs)
+    assert.equal(types(run(w, 200), 'motor_blow').length, 1, gun + ' blows it up');
+  }
+  const w = before(0, 'mallet', 8);
+  assert.equal(types(run(w, 60, true), 'motor_hit').length, 0, 'not from out of reach');
+});
+
 test('it takes whoever stands beside it along, and the next car; the ones far off stay whole', () => {
   const w = before(4, 'flare', 9),
     e = spawnEnemy(w, 'tollbearer', 122, 46.6, 0);

@@ -3,6 +3,7 @@
 // comes within 6 m, with a shotgun, with the mallet, with the mallet and a guard (six blows in ten), and with all of that and a shell for whoever it leaves reeling.
 // `guns` = the plain robot, who keeps his distance. All are kept alive (so ammunition and health never decide it) and the health they lose is counted: look at
 // one row against another, never at a number alone. (Checked against a person: the mallet as it was cost the owner 4.7 a kill on level 6, and costs him 4 to 6.)
+// WHAT IT DOES NOT SAY: how a hammer and nothing else does. All of these shoot whoever is farther than 6 m; the owner did not, and paid 202 for 86.
 //   node tools/dev/melee-balance.mjs [--runs=9] [--on=easy] [--old] [C1E1M05 C1E1M06]     about a minute      --old = the mallet as it was (30, no slam, no opening)
 import { spawn } from 'node:child_process';
 

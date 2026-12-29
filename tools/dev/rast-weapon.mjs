@@ -198,7 +198,7 @@ function render(name, at = Number(flags.t ?? 0)) {
     const verts = [];
     for (let i = 0; i < pos.count; i++) {
       const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mw);
-      const n = new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize();
+      const n = nrm ? new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize() : new THREE.Vector3(0, 0, 1);
       verts.push({ p: v, n, u: uv ? uv.getX(i) : 0, v: uv ? uv.getY(i) : 0, k: rub ? [rub.getX(i), rub.getY(i), rub.getZ(i)] : [1, 1, 1] });
     }
     const count = idx ? idx.count : pos.count,
@@ -265,7 +265,8 @@ function render(name, at = Number(flags.t ?? 0)) {
         }));
       const [p0, p1, p2] = pts,
         area = (p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y);
-      if (ink ? area <= 0 : area >= 0) continue; // back-facing (screen y is down, so front faces are negative here)
+      const glow = mat.isMeshBasicMaterial && mat.vertexColors && mat.blending === THREE.AdditiveBlending; // (the streak of a swing: light laid over the rest)
+      if (glow ? !area : ink ? area <= 0 : area >= 0) continue; // back-facing (screen y is down, so front faces are negative here)
       const minx = Math.max(0, Math.floor(Math.min(p0.x, p1.x, p2.x))),
         maxx = Math.min(W - 1, Math.ceil(Math.max(p0.x, p1.x, p2.x))),
         miny = Math.max(0, Math.floor(Math.min(p0.y, p1.y, p2.y))),
@@ -297,6 +298,14 @@ function render(name, at = Number(flags.t ?? 0)) {
                   P.k.map((v, i) => b0 * v + b1 * Q.k[i] + b2 * Rr.k[i]),
                 ),
             o = (y * W + x) * 4;
+          if (glow) {
+            for (let c = 0; c < 3; c++) {
+              const was = (img.data[o + c] / 255) ** 2.2,
+                add = b0 * P.k[c] + b1 * Q.k[c] + b2 * Rr.k[c];
+              img.data[o + c] = Math.round(255 * Math.min(1, was + add) ** (1 / 2.2));
+            }
+            continue;
+          }
           zbuf[y * W + x] = z;
           img.data[o] = linToSrgb(col[0]) * 255;
           img.data[o + 1] = linToSrgb(col[1]) * 255;

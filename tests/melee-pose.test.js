@@ -90,6 +90,7 @@ test('the rig is at its "hit" key pose when the damage lands (not later)', () =>
     const mid = MELEE_MAKERS[id](null);
     mid.anim({ ...swingPhase(id, T.windup - 0.03), kind: id, t: 0 });
     assert.ok(mid.hold.position.distanceTo(hp) > 0.01, id + ': 30 ms before the hit the weapon is still on its way');
+    if (id === 'mallet') continue; // (its head goes on through what it hits: the next test)
     const hold = 0.2 * T.recover,
       sink = MELEE_MAKERS[id](null),
       end = MELEE_MAKERS[id](null),
@@ -252,4 +253,26 @@ test('a blow ACCELERATES into the contact (the fastest the weapon moves is in th
     const after = speeds.filter((s) => s[0] > T.windup + 0.012 && s[0] < T.windup + 0.06).map((s) => s[1]);
     assert.ok(Math.max(...after) < peak[1] * 0.35, `${id}: it does not carry on at speed after the contact`);
   }
+});
+
+test('the mallet: cocked in sight, down THROUGH the crosshair as it lands, on to the lower left, with a streak behind it (the owner: "that swing is AWKWARD as hell")', () => {
+  const T = swingTimes('mallet'),
+    at = (t) => {
+      const rig = posed('mallet', swingPhase('mallet', t));
+      return { rig, head: ndc(rig.hold.localToWorld(new THREE.Vector3(0, 0.93, 0))), streak: rig.group.getObjectByName('streak') };
+    },
+    cocked = at(T.windup - strikeTime(T)),
+    lands = at(T.windup),
+    rest = at(T.windup + 0.2 * T.recover);
+  assert.ok(
+    cocked.head.y > 0.6 && cocked.head.y < 1.15 && cocked.head.x > 0.2,
+    `up on the right, and part of it still seen (${cocked.head.x.toFixed(2)}, ${cocked.head.y.toFixed(2)})`,
+  );
+  assert.ok(Math.hypot(lands.head.x, lands.head.y) < 0.15, `it lands on the crosshair (${lands.head.x.toFixed(2)}, ${lands.head.y.toFixed(2)})`);
+  assert.ok(rest.head.y < -0.35 && rest.head.y > -1 && rest.head.x < -0.15, 'and goes on, down to the left, still in the picture');
+  assert.ok(!cocked.streak.visible && lands.streak.visible && !at(T.windup + T.recover * 0.6).streak.visible, 'the streak is there for the blow alone');
+  // the streak starts at the head itself
+  const p = lands.streak.geometry.attributes.position,
+    mid = new THREE.Vector3().fromBufferAttribute(p, 0).add(new THREE.Vector3().fromBufferAttribute(p, 1)).multiplyScalar(0.5);
+  assert.ok(mid.distanceTo(lands.rig.hold.position.clone().add(new THREE.Vector3(0, 0.93, 0.12).applyQuaternion(lands.rig.hold.quaternion))) < 0.02);
 });
