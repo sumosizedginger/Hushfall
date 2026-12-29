@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadMapFile } from '../src/engine/harness.js';
-import { createWorld, step, drainEvents, wakeEnemy } from '../src/engine/world.js';
+import { createWorld, spawnEnemy, step, drainEvents, wakeEnemy } from '../src/engine/world.js';
 import { ringsOf, quiet } from '../src/game/finds.js';
 import { formsLeft } from '../src/game/ui.js';
 import { formsOf } from '../src/engine/forms.js';
@@ -79,7 +79,7 @@ test('level 4: one shot at any rack of candles brings it down, and it does not k
 test('a Marksman does not aim through whole glass; break it and he does', () => {
   const shots = (broken) => {
     const w = world('C1E1M03'),
-      m = w.enemies.find((e) => e.kind === 'marksman' && Math.abs(e.x - 133) < 2);
+      m = spawnEnemy(w, 'marksman', 112.2, 36.2); // (his own hangs in a pod since 2026-12-27)
     for (const e of w.enemies) if (e !== m) Object.assign(e, { hp: 0, state: 'dead' });
     for (const q of w.map.props) if (q.hatch) q.hatch = undefined;
     // where the two of them stood in the owner's report

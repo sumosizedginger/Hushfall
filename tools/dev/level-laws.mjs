@@ -405,7 +405,7 @@ export const LAWS = [
   {
     n: 2,
     title:
-      'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, ONLY IN THE ROOM THE PLAYER IS IN (a door, an arch or a window ends a room: podroom.js), those in sight first; one that waits for a key comes too when nothing else is left and it can be seen, so no pod hangs shut in plain sight while the bell strikes; HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); the bell you hear is pods opening: a beat with none to open is silent, and no pod opens by itself without the bell',
+      'the bell rings for a key or a new gun, and tolls every ten seconds; each toll opens three pods on every difficulty, ONLY IN THE ROOM THE PLAYER IS IN (a door, an arch or a window ends a room: podroom.js), those in sight first; one that waits for a key comes too when nothing else is left and it can be seen, so no pod hangs shut in plain sight while the bell strikes; HOWEVER MANY ARE ON THE PLAYER ALREADY (whoever wants to run and gather them all may: the owner, 2026-12-28); the bell you hear is pods opening: a beat with none to open is silent, and no pod opens by itself without the bell; WHILE THE ONLY ONES LEFT ARE FAR OFF AND OUT OF SIGHT THE CLOCK WAITS, silent, until the player sees one (podsight.js)',
     toy: true,
     whole: ['quay-bell'],
     check: (c) => {

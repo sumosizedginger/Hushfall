@@ -587,7 +587,7 @@ function float(v, S, q, { skin, torn, dark, glow }) {
   rosette(v.still, dark, 6, [[0.05, 0.16], [0.24, 0.12], [0.45, 0.02], [0.66, 0.03]], 0.09, { vary: 0.25 }); // prettier-ignore
   for (let i = 0; i < 3; i++) {
     const a = i * 2.09;
-    const at = (t) => [0.05 * Math.cos(a + t * 9) * (1 - t * 0.4), 0.05 + t * (y - 0.55), 0.05 * Math.sin(a + t * 9) * (1 - t * 0.4)];
+    const at = (t) => [0.05 * Math.cos(a + t * 9) * (1 - t * 0.4), 0.05 + t * (y - 0.3), 0.05 * Math.sin(a + t * 9) * (1 - t * 0.4)];
     (v.cord ??= new THREE.Group()).add(new THREE.Mesh(vine([0, 0.2, 0.4, 0.6, 0.8, 1].map(at), [0.035, 0.022], { nv: 18, nu: 5 }), dark));
   }
   v.hang.add(fuse(v.cord));

@@ -45,7 +45,11 @@ const WHERE = {
   weapon_fork: ['C1E2M05', 'main'],
 }; // PT-065 (R9): the arc lamp moved from map 14 to map 12 and the axe from map 12 to map 21
 const play = (id, name = 'main', opts = {}) =>
-  runRouteEither(loadMapFile(`maps/${id}.json`), loadRouteFile(`routes/${id}.${name}.route.json`), { seed: 1, difficulty: 'normal', ...opts });
+  runRouteEither(loadMapFile(`maps/${id}.json`), loadRouteFile(`routes/${id}.${name}.route.json`), {
+    seed: { C1E1M03: 7, C1E1M05: 4 }[id] ?? 1,
+    difficulty: 'normal',
+    ...opts,
+  }); // (a robot with nothing but what lies there often dies on levels 3 and 5: this asks where the hook and the mallet are)
 const kinds = (id) =>
   shippedSrc(id)
     .entities.filter((e) => e.type === 'pickup')

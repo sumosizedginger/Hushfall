@@ -411,6 +411,7 @@ const SEA = {
         },
         (u, v) => LEAF.map((c) => c * (1.1 + 1.2 * v)),
       );
+      k.bar('flesh', [x, 0.12, z], [x * 0.8, -1.2, z * 0.8], 0.09, tint(0x8a4a9a, 0.7)); // (its stalk: without one they hovered a hand over the water)
     }
     for (let i = 0; i < 9; i++)
       k.add(
@@ -466,7 +467,10 @@ const SEA = {
           s = 2 - 0.22 * ring;
         k.at = own.clone().multiply(new THREE.Matrix4().makeTranslation(d * Math.cos(a), 0, d * Math.sin(a)).scale(new THREE.Vector3(s, s, s)));
         if ((i + ring) % 2 === 0) SEA.lily(k, i + ring);
-        else knob(k, [0, 0.9, 0], [0, a, 0.1], 2, i);
+        else {
+          knob(k, [0, 0.9, 0], [0, a, 0.1], 2, i);
+          k.bar('flesh', [0, 0.1, 0], [0, -1.2, 0], 0.12, tint(0x8a4a9a, 0.7));
+        }
       }
     k.at = own;
   },

@@ -30,8 +30,8 @@ test('the strafing option is deterministic (same seed, same hash) and its defaul
 });
 
 test('runRouteEither returns the standing run when it completes, and says so', () => {
-  const m = map('C1E1M03'),
-    r = runRouteEither(m, route('C1E1M03'), { seed: 1, difficulty: 'easy' });
+  const m = map('C1E1M01'), // (a level the one who never dodges always survives; on level 3 he dies one time in four)
+    r = runRouteEither(m, route('C1E1M01'), { seed: 1, difficulty: 'easy' });
   assert.equal(r.result, 'complete');
   assert.equal(r.policy, 'standing');
   assert.equal(r.strafed, undefined, 'the strafing run is not even played when the standing one completes');

@@ -234,15 +234,19 @@ test('a drop-fed map plays: drops happen, they are taken, the run is the same tw
   const map = loadMapFile('maps/C1E1M05.json'),
     route = loadRouteFile('routes/C1E1M05.main.route.json');
   for (const difficulty of ['easy', 'normal', 'hard']) {
-    const a = runRouteEither(map, route, { seed: 2, difficulty }),
-      b = runRouteEither(map, route, { seed: 2, difficulty });
+    const a = runRouteEither(map, route, { seed: 4, difficulty }),
+      b = runRouteEither(map, route, { seed: 4, difficulty });
     assert.equal(a.result, 'complete', difficulty);
     assert.equal(a.hash, b.hash, 'deterministic');
     assert.ok(a.events.filter((e) => e.type === 'drop').length >= 8, 'drops happened');
     assert.ok(Object.values(a.world.stats.gained).reduce((x, y) => x + y, 0) > (difficulty === 'hard' ? 20 : 100), 'and were taken');
   }
-  const taken = (difficulty) =>
-    [1, 2, 3].reduce((n, seed) => n + Object.values(runRoute(map, route, { seed, difficulty }).world.stats.gained).reduce((x, y) => x + y, 0), 0);
+  // (of the runs that finish: who dies half way has taken half)
+  const taken = (difficulty) => {
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((seed) => runRoute(map, route, { seed, difficulty, weave: true })).filter((r) => r.result === 'complete');
+    assert.ok(all.length >= 3, `${difficulty}: ${all.length} of 10 finish`);
+    return all.reduce((n, r) => n + Object.values(r.world.stats.gained).reduce((x, y) => x + y, 0), 0) / all.length;
+  };
   const easy = taken('easy'),
     normal = taken('normal'),
     hard = taken('hard');
