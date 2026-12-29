@@ -12,7 +12,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
-- **Newest (2026-12-26, evening): every gun has a clip and is reloaded by hand, all eight guns are recut, the Locker sells clips and quicker hands (PT-126). Not played.** Next: their Easy play of levels 1 to 3.
+- **Newest (2026-12-28, night): the owner calls levels 1 and 2 DONE.** The work moves to levels 3, 4 and 5, one at a time; what they lack is measured at the top of `PLAYTEST_NOTES.md` (the bell opens pods out of sight).
+- **Before that (2026-12-26, evening): every gun has a clip and is reloaded by hand, all eight guns are recut, the Locker sells clips and quicker hands (PT-126). Not played.** Next: their Easy play of levels 1 to 3.
 - **Before that (2026-12-26, afternoon): the owner played levels 1 to 5 on Easy and found 13 of 21 secrets, none of five on level 5; now E or any gun opens every one (PT-123). The HUD is rebuilt to belong to the harbour (PT-124, `ART_BIBLE.md` "The HUD").** Next: their play of level 5 on Easy with the new HUD on.
 - **Before that (2026-12-26, morning): levels 3, 4 and 5 have their secrets too (21 over five levels) and their weak spots mended (PT-122). Not played.** Next: the owner's Easy play of levels 1 to 5. A sealed door answers when it is pressed (`says`).
 - **Before that (2026-12-25, night): the secrets of levels 1 and 2 are BUILT, nine of them, and not played (PT-121).** Next: the owner's Easy play of both; then the secrets of levels 3 to 5 (`design/SECRETS_1_TO_5.md`, their yes is there). The laws are 45 now: every secret says what you missed, holds something, and nobody walks into it by accident. Eyes and blows stop at the whole of a shelf, not at a circle in its middle (levels 2 to 5).

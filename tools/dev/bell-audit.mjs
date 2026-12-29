@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { loadMapFile, loadRouteFile, runRoute } from '../../src/engine/harness.js';
 import { createWorld } from '../../src/engine/world.js';
-import { isShut, LAW, litK, nearPods, podsOf, shootPod } from '../../src/engine/podbell.js';
+import { isShut, LAW, litK, nearPods, roomPods, podsOf, shootPod } from '../../src/engine/podbell.js';
 import { hasLOS } from '../../src/engine/simcore.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..'),
@@ -42,7 +42,7 @@ for (const id of ids.length ? ids : ['C1E1M01', 'C1E1M02']) {
           if (!woken.length) {
             sees.none++;
             if (show.length) sees.left++;
-            r = !shut.length ? 'no pod left on the level' : nearPods(w, LAW.reach).length ? 'A BUG: one is near enough' : shut.every((q) => q.waits) ? 'all that is left waits for a key' : nearPods(w).length ? 'the nearest is over 44 m on foot' : 'the rest are behind a shut door'; // prettier-ignore
+            r = !shut.length ? 'no pod left on the level' : roomPods(w, LAW.reach).length ? 'A BUG: one is near enough, in this room' : nearPods(w, LAW.reach).length ? 'the near ones are in another room' : shut.every((q) => q.waits) ? 'all that is left waits for a key' : nearPods(w).length ? 'the nearest is over 44 m on foot' : 'the rest are behind a shut door'; // prettier-ignore
             why[r] = (why[r] ?? 0) + 1;
           }
           if (args.includes('--list') && (seed === 1 || (!woken.length && show.length)))

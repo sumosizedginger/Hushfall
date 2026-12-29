@@ -8,6 +8,11 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-28, night: LEVELS 1 AND 2 ARE DONE (the owner, after an Easy run of both with the new sounds)
+"That was pretty fuckin' fun! I think 1 and 2 are done!" No F9 note. Easy: level 1 in 158 s, 31 killed, 44 damage; level 2 in 325 s, 94 killed, 74 damage. They ask next for levels 3, 4 and 5 "up to snuff". Nothing published: that needs their word.
+
+What levels 3 to 5 lack, measured the same night (they pass every law that 1 and 2 pass, so the laws do not see it). Tolls that open a pod the player can SEE, robot on Easy, six runs (`tools/dev/bell-audit.mjs`): level 1 23 of 24, level 2 44 of 44, level 3 33 of 70, level 4 30 of 55, level 5 18 of 79. Damage a minute in the owner's own last finished runs: 17, 14, 12, 11, 7 (those of 3 to 5 are from 2026-12-26, before the bell was made faster and kept to the room).
+
 ## 2026-12-28, later: the second round of sounds · DECIDED: code only
 
 Their words: "All truthfully seem off, maybe you should do some research before you respond, come back and tell me if it changes anything, because right now none of these sounds are it, but if forced to choose I have chosen." Level 4's tune: take b, "definitely".
