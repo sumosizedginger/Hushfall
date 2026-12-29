@@ -6,6 +6,7 @@ import { BANDS, Band, isBand, notesOf } from '../src/audio/bandroom.js';
 import { loudOf } from '../src/audio/foundry/dsp.js';
 import { FOURTH } from '../src/audio/foundry/fourth.js';
 import { FIFTH } from '../src/audio/foundry/fifth.js';
+import { SIXTH } from '../src/audio/foundry/sixth.js';
 import { Kit } from '../src/audio/foundry/dsp.js';
 import { SFX, seededRandom } from '../src/audio/synth.js';
 import { THEMES, calmPhrase, battleBeat, battleBar, beatSeconds } from '../src/audio/score.js';
@@ -104,5 +105,20 @@ test('fifth round: every take is a sound; the ones that count down keep their ti
       if (id === 'snipe_tell') assert.ok(late(x) > track - 0.1 && late(x) < track + lock, id + v + ' ends at ' + late(x));
       if (id === 'room_charge') assert.ok(late(x) > charge - 0.35 && late(x) < charge + 0.15, id + v + ' ends at ' + late(x) + ', the pods open at ' + charge);
       if (id === 'enemy_hit') assert.ok(x.length / SR < 0.35, id + v);
+    }
+});
+
+test('sixth round: a burst and a landing have weight, and something on top of it a small speaker can say', () => {
+  const lows = (x) => {
+    const K = new Kit(SR, 1),
+      sum = (y) => y.reduce((a, v) => a + v * v, 0);
+    return sum(K.lp(K.lp(x, 150), 150)) / sum(x);
+  };
+  for (const [id, takes] of Object.entries(SIXTH))
+    for (const v of [1, 2, 3, 4]) {
+      const x = takes[v][1](new Kit(SR, 7)),
+        l = lows(x);
+      assert.ok(x.every(Number.isFinite) && loudOf([x], SR) > 0.005, id + v);
+      assert.ok(l > 0.3 && l < 0.8, id + v + ' is ' + Math.round(l * 100) + '% bass');
     }
 });

@@ -4,6 +4,7 @@
 import { Kit, level, trim } from './foundry/dsp.js';
 import { THIRD } from './foundry/third.js';
 import { FOURTH } from './foundry/fourth.js';
+import { FIFTH } from './foundry/fifth.js';
 
 export const TAKES = 3;
 /** id -> [the take the owner picked, how loud: the loudness of the recipe it replaces, measured, so the mix stays as it was] */
@@ -22,8 +23,38 @@ export const MADE = {
   bell_shiver: [2, 0.012], // "Hanging chains"
   small_bell: [2, 0.062], // "Cracked in half"
   gull_shot: [3, 0.059], // "Out like a pillow" (gull_cry: they kept the old one)
+  toll_alert: [1, 0.233], // "One knock"
+  toll_soft: [3, 0.054], // "Clapper on cloth"
+  bell_alert: [1, 0.227], // "Three fast"
+  toll_shot: [1, 0.228], // "Thrown bronze"
+  shot_impact: [3, 0.087], // "Dull ring"
+  strike: [2, 0.144], // "Hook and cloth"
+  enemy_hit: [3, 0.211], // "Thock"
+  body_land: [2, 0.149], // "Knee, shoulder, head"
+  bulwark_open: [1, 0.054], // "Bolts and plate"
+  warden_crash: [2, 0.263], // "Everything on him rattles"
+  marksman_alert: [3, 0.05], // "Round goes in"
+  snipe_tell: [3, 0.049], // "Clicks, each one closer"
+  snipe_shot: [2, 0.081], // "Cable parts"
+  shot_whiz: [1, 0.016], // "Crack past the ear"
+  marksman_die: [2, 0.08], // "String cut"
+  pod_hum: [2, 0.062], // "Bell inside a bag"
+  room_charge: [3, 0.141], // "The plates begin to shake"
+  lines_part: [1, 0.103], // "One, two, three"
+  flare_fire: [3, 0.249], // "Spits fire"
+  rl_break: [1, 0.051], // "Latch, hinge, stop"
+  ice_crack: [3, 0.07], // "A tooth"
+  ice_burst: [3, 0.216], // "Wet and heavy"
+  wall_fall: [2, 0.269], // "It had iron in it"
+  shutter_up: [1, 0.139], // "Slats over the drum"
+  lot_groan: [2, 0.186], // "Links stretching"
+  lot_crash: [1, 0.211], // "Bell, brass, wheels"
+  creak: [2, 0.02], // "Rusted ring"
+  sprint_breath: [2, 0.011], // "Pulse in the ears"
+  radio: [2, 0.021], // "Two taps on the key"
+  // kept as they were: the great bell's four, bell_charge, slide_scrape
 };
-const TAKES_OF = { ...THIRD, ...FOURTH };
+const TAKES_OF = { ...THIRD, ...FOURTH, ...FIFTH };
 /** one take as plain samples, at the loudness it is played at */
 export function make(id, take, rate = 44100) {
   const [v, loud] = MADE[id],
