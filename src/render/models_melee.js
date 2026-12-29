@@ -666,16 +666,16 @@ export function makeMallet(tex, gunTex) {
         // cocked over the right shoulder with its head still in sight, brought down THROUGH the crosshair, and carried on to the lower left (the owner, F9 of
         // 2026-12-29: "that swing is AWKWARD as hell": it used to leave the screen and land small at one's own feet; tests/melee-pose.test.js holds it)
         ready: { p: [0.28, -0.15, -0.52], r: [-0.95, 0.0, 0.14, 0.5] },
-        wind: { p: [0.44, -0.27, -0.3], r: [-0.6, 0.0, -0.16, 0.3] },
-        hit: { p: [0.19, -0.28, -0.36], r: [-1.27, 0.0, 0.22, 0.1] },
-        through: { p: [0.05, -0.3, -0.42], r: [-1.72, 0.0, 0.62, 0.1] },
+        wind: { p: [0.27, -0.21, -0.44], r: [-0.57, 0.0, -0.24, 0.3] },
+        hit: { p: [0.17, -0.21, -0.46], r: [-1.35, 0.0, 0.19, 0.1] },
+        through: { p: [0.07, -0.24, -0.5], r: [-1.76, 0.0, 0.55, 0.1] },
         streak: { y: 0.93, z: 0.12, w: 0.13 },
-        guard: { p: [0.02, -0.09, -0.5], r: [-0.35, 0.0, 1.2, 0.4] },
+        guard: { p: [-0.2, -0.14, -0.5], r: [-0.35, 0.0, -1.15, 0.4] },
         arc: [0.04, 0.1, 0.0],
         lunge: [0.0, 0.0, -0.04],
         antic: [0.0, -0.04, -0.05],
       },
-      hands: [{ at: [0, 0, 0], yaw: 1.4 }, { at: [0, 0.27, 0] }],
+      hands: [{ at: [0, 0.27, 0] }, { at: [0, 0, 0] }], // the RIGHT hand by the head, the left at the end: it falls from the right shoulder (the owner: "Switch the hands")
     };
   });
 }
@@ -829,12 +829,12 @@ export function makeAxe(tex, gunTex) {
         ready: { p: [0.28, -0.15, -0.52], r: [-1.0, 0.0, 0.14, 0.75] },
         wind: { p: [0.4, -0.16, -0.58], r: [-0.05, 0.0, -0.3, 0.5] },
         hit: { p: [0.1, -0.2, -0.68], r: [-1.5, 0.0, 0.85, 0.3] },
-        guard: { p: [0.02, -0.09, -0.52], r: [-0.35, 0.0, 1.2, 0.7] },
+        guard: { p: [-0.2, -0.14, -0.52], r: [-0.35, 0.0, -1.15, 0.7] },
         arc: [0.06, 0.12, 0.0],
         lunge: [-0.02, -0.05, -0.08],
         antic: [0.03, -0.07, -0.05],
       },
-      hands: [{ at: [0, 0, 0], yaw: 1.15 }, { at: [0, 0.3, 0] }],
+      hands: [{ at: [0, 0.3, 0], yaw: 0.9 }, { at: [0, 0, 0] }], // (as the mallet: the right hand by the head)
     };
   });
 }

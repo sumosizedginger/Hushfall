@@ -276,3 +276,19 @@ test('the mallet: cocked in sight, down THROUGH the crosshair as it lands, on to
     mid = new THREE.Vector3().fromBufferAttribute(p, 0).add(new THREE.Vector3().fromBufferAttribute(p, 1)).multiplyScalar(0.5);
   assert.ok(mid.distanceTo(lands.rig.hold.position.clone().add(new THREE.Vector3(0, 0.93, 0.12).applyQuaternion(lands.rig.hold.quaternion))) < 0.02);
 });
+
+test('what is swung from the right shoulder is held right-handed: the right hand by the head, the left at the end (the owner: "Switch the hands")', () => {
+  for (const id of ['mallet', 'axe']) {
+    const [right, left] = MELEE_MAKERS[id](null).hands; // (in the order of the shoulders: right, left)
+    assert.ok(right.at[1] > left.at[1] + 0.2, id);
+  }
+  const [rear, front] = MELEE_MAKERS.boathook(null).hands;
+  assert.ok(front.at[1] > rear.at[1], 'the boat hook is thrust like a spear: the right hand drives it from behind');
+  // both arms are seen doing the work, cocked and as it lands
+  const T = swingTimes('mallet');
+  for (const t of [T.windup - strikeTime(T), T.windup])
+    for (const gl of posed('mallet', swingPhase('mallet', t)).gloves) {
+      const p = ndc(gl.getWorldPosition(new THREE.Vector3()));
+      assert.ok(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `a hand is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+    }
+});

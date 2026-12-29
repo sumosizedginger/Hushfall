@@ -3,6 +3,7 @@
 ## CURRENT STATE (read first)
 - 2026-12-29, night: **THE HAMMER'S SWING DRAWN ANEW, AND CARS THAT MIND IT (PT-140).** Branch `quay-bell`. EXACT NEXT TASK: the owner's answer on batting shots back; their play of level 5 with the hammer.
   - THE SWING: `models_melee.js`: a `through` pose (a heavy head goes on past what it hits) and a `streak` worked out from the pose itself; any held weapon may have them. `tests/melee-pose.test.js` holds it to the crosshair. CARS: `motors.js` `motorInReach`, and the arc lamp's beam.
+  - THE HANDS: the owner saw what no test asked: mallet and axe were held left-handed. Right hand by the head now (a test holds it); a blow from the right shoulder needs it. The boat hook is a spear and stays.
   - LEARNED: they played level 6 with the hammer alone: 202 damage against 86. `melee-balance.mjs` had said "even", because its hammer man shoots whoever is farther than 6 m. It answers "is a hammer in the crowd fair", not "can one play with nothing else".
   - WEAKEST: the swing was seen in node's pictures, not in the running game.
 - 2026-12-29, evening: **A HAMMER IS A WAY TO PLAY, AND A BRUTE IS A BRUTE (PT-139).** Branch `quay-bell`. EXACT NEXT TASK: the owner plays levels 5 and 6 on Easy with the hammer. Then the marketing pictures, when they say the card is free.

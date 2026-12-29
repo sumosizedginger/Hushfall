@@ -14,6 +14,7 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 - "melee still feels like a handicap when you get surrounded and are being shot by ranged, but that may just be a trade off of the playstyle." OPEN, being discussed. The robot that said "even" used guns beyond 6 m; nobody had measured a hammer and nothing else, and that costs more than twice as much.
 - "Not gonna lie Claude, that swing is AWKWARD as hell" / "Improve the look of the swing itself" MAJOR, FIXED-IN-CODE. The head left the top of the screen and landed small at one's feet, never crossing the crosshair. Now: cocked over the right shoulder in sight, through the crosshair as it lands, on to the lower left, with a streak behind it.
+- "I KNOW MY PROBLEM! Switch the hands Claude, put the other one low and the low one high" MAJOR, FIXED-IN-CODE. They were right: the mallet and the fire axe were held left-handed and swung from the right shoulder. The right hand is by the head now, the block is turned round to match, and the blow is drawn nearer the middle so both arms are seen.
 - "Hammer doesn't hurt the cars?" / "Same with shock gun" MAJOR, FIXED-IN-CODE. Only bullets and blasts asked for a car. Every melee swing and the arc lamp do now: two blows of the hammer.
 
 ## 2026-12-29: level 6 (C1E1M06), third play, Easy (map version 8)
