@@ -5,6 +5,7 @@ import { Kit, level, trim } from './foundry/dsp.js';
 import { THIRD } from './foundry/third.js';
 import { FOURTH } from './foundry/fourth.js';
 import { FIFTH } from './foundry/fifth.js';
+import { SIXTH } from './foundry/sixth.js';
 
 export const TAKES = 3;
 /** id -> [the take the owner picked, how loud: the loudness of the recipe it replaces, measured, so the mix stays as it was] */
@@ -52,9 +53,10 @@ export const MADE = {
   creak: [2, 0.02], // "Rusted ring"
   sprint_breath: [2, 0.011], // "Pulse in the ears"
   radio: [2, 0.021], // "Two taps on the key"
-  // kept as they were: the great bell's four, bell_charge, slide_scrape
+  flare_boom: [2, 0.276], // "Crack, then boom"
+  // kept as they were, the owner's word: the great bell's four, bell_charge, slide_scrape, pod_land
 };
-const TAKES_OF = { ...THIRD, ...FOURTH, ...FIFTH };
+const TAKES_OF = { ...THIRD, ...FOURTH, ...FIFTH, ...SIXTH };
 /** one take as plain samples, at the loudness it is played at */
 export function make(id, take, rate = 44100) {
   const [v, loud] = MADE[id],
