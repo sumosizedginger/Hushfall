@@ -5,10 +5,11 @@ import { MADE, TAKES, make, warm, madeSfx } from '../src/audio/made.js';
 import { BANDS, Band, isBand, notesOf } from '../src/audio/bandroom.js';
 import { loudOf } from '../src/audio/foundry/dsp.js';
 import { FOURTH } from '../src/audio/foundry/fourth.js';
+import { FIFTH } from '../src/audio/foundry/fifth.js';
 import { Kit } from '../src/audio/foundry/dsp.js';
 import { SFX, seededRandom } from '../src/audio/synth.js';
 import { THEMES, calmPhrase, battleBeat, battleBar, beatSeconds } from '../src/audio/score.js';
-import { LAW } from '../src/engine/podbell.js';
+import { FLASH, LAW } from '../src/engine/podbell.js';
 import { ENEMIES } from '../src/engine/defs.js';
 import { renderSfx } from '../tools/dev/sfx-render.mjs';
 
@@ -86,5 +87,22 @@ test('fourth round: every take is a sound; a stirring pod keeps the beat it open
       assert.ok(x.every(Number.isFinite) && loudOf([x], SR) > 0.005, id + v);
       if (id === 'pod_stir') assert.ok(Math.abs(x.length / SR - LAW.tremble * LAW.beat) < 0.2, id + v);
       if (id === 'wheeze_windup') assert.ok(swell(x) < ENEMIES.tollbearer.attack.windup, id + v + ' peaks at ' + swell(x));
+    }
+});
+
+test('fifth round: every take is a sound; the ones that count down keep their time; a hit is short', () => {
+  const late = (x) => {
+    const top = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+    return x.findLastIndex((v) => Math.abs(v) > top * 0.35) / SR;
+  };
+  const { track, lock } = ENEMIES.marksman.snipe,
+    charge = FLASH.charge * LAW.beat;
+  for (const [id, takes] of Object.entries(FIFTH))
+    for (const v of [1, 2, 3]) {
+      const x = takes[v][1](new Kit(SR, 7));
+      assert.ok(x.every(Number.isFinite) && loudOf([x], SR) > 0.005, id + v);
+      if (id === 'snipe_tell') assert.ok(late(x) > track - 0.1 && late(x) < track + lock, id + v + ' ends at ' + late(x));
+      if (id === 'room_charge') assert.ok(late(x) > charge - 0.35 && late(x) < charge + 0.15, id + v + ' ends at ' + late(x) + ', the pods open at ' + charge);
+      if (id === 'enemy_hit') assert.ok(x.length / SR < 0.35, id + v);
     }
 });

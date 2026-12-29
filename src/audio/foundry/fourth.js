@@ -8,9 +8,9 @@ import { mix, drag, rattle, choke, thud } from './third.js';
 import { LAW } from '../../engine/podbell.js';
 
 /** a soft weight landing, with the part of it only a big speaker hears taken off (a thud beside it does that job, once) */
-const smack = (K, o) => K.hp(slap(K, o), 190);
+export const smack = (K, o) => K.hp(slap(K, o), 190);
 /** something long going past fast: the air it cuts. The pitch climbs to `peak` at `at` (0..1) and falls away */
-const whip = (K, sec, [from, peak, to], at = 0.45, sharp = 2.2, q = 1.6) =>
+export const whip = (K, sec, [from, peak, to], at = 0.45, sharp = 2.2, q = 1.6) =>
   K.env(
     K.bp(
       K.pink(sec),
@@ -38,14 +38,14 @@ const tumble = (K, sec, rate, f = 900) => {
   return y;
 };
 /** a taut wire or rope let go: its own string of notes, a little out of tune with each other */
-const wire = (K, f, T = 0.6, soft = 0.4) =>
+export const wire = (K, f, T = 0.6, soft = 0.4) =>
   K.ring(
     K.tap(soft, 1, 0.4),
     Array.from({ length: 16 }, (_, i) => [f * (i + 1) * Math.sqrt(1 + 0.004 * (i + 1) ** 2), T / (1 + i * 0.16), 1 / (1 + i * 0.09)]),
     T * 1.2,
   );
 /** chain: links that knock each other, crowded where `when(u)` puts them */
-const chain = (K, sec, n, when, [lo, hi] = [500, 1500], long = 0.3) => {
+export const chain = (K, sec, n, when, [lo, hi] = [500, 1500], long = 0.3) => {
   const y = K.buf(sec + 0.2);
   for (let i = 0; i < n; i++) {
     const f = K.u(lo, hi);
@@ -54,7 +54,7 @@ const chain = (K, sec, n, when, [lo, hi] = [500, 1500], long = 0.3) => {
   return y;
 };
 /** wood or rope under a load, giving a little at a time; tight(u) 0..1 is how near it is to the end */
-const strain = (K, sec, f, tight, stuff = 'oak') =>
+export const strain = (K, sec, f, tight, stuff = 'oak') =>
   K.lp(
     drag(
       K,
@@ -79,7 +79,7 @@ const wings = (K, n, rate, g = 1) => {
   return y;
 };
 /** panes in dry putty, or cups on a shelf: many small things shaking for the same reason */
-const shake = (K, sec, stuff, [lo, hi], rate, n) => {
+export const shake = (K, sec, stuff, [lo, hi], rate, n) => {
   const y = K.buf(sec + 0.2);
   for (let i = 0; i < n; i++) {
     const f = K.u(lo, hi),

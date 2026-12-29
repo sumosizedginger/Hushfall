@@ -3,6 +3,7 @@
 // memory after that. Asked for before it is ready, the old recipe plays instead: a sound may be the old one, it is never missing and never a stutter.
 import { Kit, level, trim } from './foundry/dsp.js';
 import { THIRD } from './foundry/third.js';
+import { FOURTH } from './foundry/fourth.js';
 
 export const TAKES = 3;
 /** id -> [the take the owner picked, how loud: the loudness of the recipe it replaces, measured, so the mix stays as it was] */
@@ -10,11 +11,23 @@ export const MADE = {
   gaunt_screech: [3, 0.086], // "Cable snap", 2026-12-28
   ringer_die: [1, 0.13], // "Dropped"
   pod_burst: [2, 0.174], // "The rip"
+  wheeze_windup: [2, 0.049], // "Bell hauled up"
+  gaunt_lunge: [2, 0.058], // "Sprung trap"
+  enemy_die: [2, 0.143], // "The iron comes off him"
+  warden_roar: [1, 0.107], // "Anchor let go"
+  pod_stir: [2, 0.091], // "Skin stretched"
+  room_flash: [3, 0.398], // "Every wire in the room"
+  pod_hurl: [3, 0.045], // "Out of a mortar"
+  sky_pop: [3, 0.135], // "Struck like a target"
+  bell_shiver: [2, 0.012], // "Hanging chains"
+  small_bell: [2, 0.062], // "Cracked in half"
+  gull_shot: [3, 0.059], // "Out like a pillow" (gull_cry: they kept the old one)
 };
+const TAKES_OF = { ...THIRD, ...FOURTH };
 /** one take as plain samples, at the loudness it is played at */
 export function make(id, take, rate = 44100) {
   const [v, loud] = MADE[id],
-    x = THIRD[id][v][1](new Kit(rate, take * 7 + v));
+    x = TAKES_OF[id][v][1](new Kit(rate, take * 7 + v));
   return level(trim(x, rate), rate, loud);
 }
 
