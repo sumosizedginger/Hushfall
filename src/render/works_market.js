@@ -197,6 +197,8 @@ export function marketPieces(W, map, still, T, houses) {
   if (Q.hole) guttingRoom(k, { ...Q.hole.room, hole: Q.hole });
   sluiceFrame(k, Q.sluice);
   booms(k, Q.nets);
+  // the auctioneer's box and his clerk's, over against it: their sides were bare slabs four metres high
+  for (const [z0, z1, end] of [[32, 38, 38], [60, 66, 60]]) panelled(k, [130, 134], [z0, z1], end); // prettier-ignore
   still.add(k.group());
   hallFront(Q.lot, still);
   // the chain of the shutter: along the front of the hall in plain sight, up over a wheel at the corner of the ice house, and to its winch on that roof
@@ -217,6 +219,29 @@ export function marketPieces(W, map, still, T, houses) {
     c.bar('wood', [drum[0] + s * 1, drum[1], drum[2] + 0.05], [drum[0] + s * 1, drum[1] - 0.1, 8.02], 0.2, wood(0.5));
   }
   still.add(c.group());
+}
+/** joiner's work on two sides of a high box, the one to the hall (x0) and the one at `end`: nowhere more than a hand out from it. From the floor of the hall to its top */
+function panelled(k, [x0, x1], [z0, z1], end) {
+  const foot = 0.5,
+    top = 4,
+    out = Math.sign(end - (z0 + z1) / 2);
+  const side = (long, n, put) => {
+    const w = long / n,
+      slab = (u, y, wide, high, thick, col) => put(u, y, wide, high, thick, col);
+    slab(long / 2, foot + 0.17, long + 0.1, 0.34, 0.09, wood(0.5));
+    slab(long / 2, top - 0.09, long + 0.12, 0.18, 0.12, wood(0.95));
+    slab(long / 2, top - 0.24, long + 0.04, 0.05, 0.07, 0xc8923a);
+    slab(long / 2, 1.62, long, 0.14, 0.07, wood(0.72));
+    for (let i = 0; i <= n; i++) slab(Math.min(long - 0.1, Math.max(0.1, i * w)), (foot + top) / 2, 0.2, top - foot, 0.08, wood(0.78));
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) * w;
+      slab(u, 1.2, w - 0.42, 0.5, 0.05, wood(0.62));
+      slab(u, 2.72, w - 0.42, 1.7, 0.03, wood(0.58));
+      slab(u, 2.72, w - 0.74, 1.38, 0.06, wood(0.86 + 0.08 * (i % 2)));
+    }
+  };
+  side(z1 - z0, 3, (u, y, wide, high, thick, col) => k.box('wood', thick, high, wide, col, [x0 - thick / 2, y, z0 + u]));
+  side(x1 - x0, 2, (u, y, wide, high, thick, col) => k.box('wood', wide, high, thick, col, [x0 + u, y, end + (out * thick) / 2]));
 }
 /** the rail over the deck, its arms, and the two hatches the fish come out of and go into */
 function rail(k, R) {

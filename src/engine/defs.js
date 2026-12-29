@@ -351,10 +351,10 @@ export const LOOKS = {
   },
   // Lamplighter Hill (2026-12-25): the end of the night. The shade is violet, and the first sun comes in flat and red over the sea: it finds the tops of things first
   lamplit: {
-    hemi: [0x7f7cc0, 0x2a1c34, 1.7],
+    hemi: [0x7f7cc0, 0x3a2a4a, 2.3], // (2026-12-29: its shade was darker by a third than any other level of the first five, and hid who stood in it)
     sun: [0xff7048, 1.9, [14, 4.2, 2.5]],
     lamp: 1.9,
-    exposure: 1,
+    exposure: 1.12,
     grade: GR([0.86, 0.9, 1.18], [1.18, 0.98, 0.86], 1.12),
     shade: { foot: 0.3, ao: 0.4, patch: 0.1 },
   },

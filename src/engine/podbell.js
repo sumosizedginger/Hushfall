@@ -143,7 +143,7 @@ export function nearPods(w, within = Infinity, all = false) {
     d = distanceField(w, Math.floor(w.player.x / S), Math.floor(w.player.z / S)),
     // (one that hangs out over an edge is climbed out of at the edge, `home`: the walk starts there and not in the air)
     // (who flies out of a float does not walk: he comes when he sees you)
-    fly = (q) => (hasLOS(w, w.player.x, w.player.z, q.x, q.z) ? Math.hypot(q.x - w.player.x, q.z - w.player.z) / S : -1),
+    fly = (q) => (seesPod(w, q) ? Math.hypot(q.x - w.player.x, q.z - w.player.z) / S : -1),
     far = (q) => (q.look === 'float' ? fly(q) : d[Math.floor((q.home?.[1] ?? q.z) / S) * W + Math.floor((q.home?.[0] ?? q.x) / S)]);
   return podsOf(w)
     .filter((q) => (all ? !q.sealed : !q.waits) && still(w, q) && !sunk(w, q) && far(q) >= 0 && far(q) * S <= within)
@@ -302,6 +302,7 @@ export function ringBell(w, why, key = null) {
     const lit = reaches(t, q.x, q.y, q.z), // the light touches it, it shakes for a beat at least, and it opens on a beat
       beats = Math.max(LAW.tremble + i * (near.length >= LAW.many[0] ? LAW.many[1] : 1), Math.ceil(lit / LAW.beat) + 1);
     stirPod(w, q, w.time + lit, w.time + beats * LAW.beat);
+    w.pods[q.key].lit = true; // (the sixth of a crowd opens long after the light of the ring has gone: it glows until then)
   });
 }
 
@@ -476,10 +477,12 @@ export function updateBell(w) {
   }
   // whoever walks right under one wakes it (not while the bell has just struck, or is about to: that strike takes this pod first)
   const p = w.player;
-  const apart = w.time >= b.last + LAW.spare && w.time < b.last + LAW.toll - LAW.spare;
+  // (a clock that waits for her to see one is not about to strike: a guard at his door does not wait with it)
+  const waiting = b.lean === null && w.time >= b.last + LAW.toll;
+  const apart = w.time >= b.last + LAW.spare && (w.time < b.last + LAW.toll - LAW.spare || waiting);
   if (w.tick % 6 === 0 && apart && w.time >= (b.felt ?? -99) + LAW.feels) {
     const q = podsOf(w).find(
-      (o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && hasLOS(w, p.x, p.z, o.x, o.z) && isIn(w, hereOf(w), o),
+      (o) => !o.waits && Math.hypot(o.x - p.x, o.z - p.z) < LAW.feel && still(w, o) && !sunk(w, o) && hasLOS(w, p.x, p.z, o.x, o.z) && isIn(w, hereOf(w), o),
     );
     if (q) {
       b.felt = w.time;
@@ -492,7 +495,7 @@ export function updateBell(w) {
     const has = (o) => p.keys.includes(o.waits) || p.weapons.includes(o.waits),
       far = (o) => Math.hypot(o.x - p.x, o.z - p.z),
       q = podsOf(w)
-        .filter((o) => o.guards && still(w, o) && has(o) && far(o) < LAW.guard && !sunk(w, o) && hasLOS(w, p.x, p.z, o.x, o.z) && isIn(w, hereOf(w), o))
+        .filter((o) => o.guards && still(w, o) && has(o) && far(o) < LAW.guard && !sunk(w, o) && seesPod(w, o) && isIn(w, hereOf(w), o))
         .sort((a, c) => far(a) - far(c))[0];
     if (q) {
       if (first) tell(w);

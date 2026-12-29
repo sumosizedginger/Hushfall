@@ -1,6 +1,6 @@
 // HUSHFALL runtime: state machine (title / playing / paused / dying / ending) around the headless engine + Three.js view.
 import { loadProfile, saveProfile, recordFinish, keepFinds, finishedBefore, challengesOf, markName, keepForAgain, againCarry } from './profile.js';
-import { earnsCheckpoint, safeToSave } from './checkpoints.js';
+import { earnedByFighting, earnsCheckpoint, safeToSave } from './checkpoints.js';
 import { nextHint, keyNamer } from './hints.js';
 import trainingSrc from '../../maps-dev/TRAINING.json';
 import * as THREE from 'three';
@@ -867,10 +867,11 @@ const way = (w) => w?.ride ?? w?.freight ?? null;
 const saveHere = () => makeSave(g.world, 'mid-level', { now: Date.now(), progress: g.progress, decor: g.view?.decor?.state() ?? null });
 function keepCheckpoint(events) {
   if (settings.checkpoints === false || g.replay || way(g.world)) return;
-  if (earnsCheckpoint(events)) g.checkPending = true;
+  if (earnsCheckpoint(events) || earnedByFighting(g.world, { at: g.checkAt ?? -99, kills: g.checkKills })) g.checkPending = true;
   if (!g.checkPending || !safeToSave(g.world, g.checkAt ?? -99)) return;
   g.checkPending = false;
   g.checkAt = g.world.time;
+  g.checkKills = g.world.stats.kills;
   if (!storeSave(store, 'check', () => saveHere())) ui.toast('Checkpoint');
 }
 const checkpointSave = () => {
@@ -939,6 +940,7 @@ function applySave(save, slot) {
     const kept = check?.world && check.campaign.mapId === g.mapId && check.campaign.seed === g.seed && check.world.tick <= g.world.tick;
     if (check && !kept) store.clear('check');
     g.checkAt = kept ? check.world.time : -99;
+    g.checkKills = kept ? check.world.stats.kills : 0;
     g.checkPending = false;
   }
   if (save.kind === 'mid-level' && !r.degraded) g.view?.decor?.restore(g.world, save.decor);
@@ -1159,6 +1161,7 @@ function startLevel({
   if (atStart) {
     if (!g.replay && !replaceCampaign) store.clear('check'); // a checkpoint belongs to one attempt at one map
     g.checkAt = -99;
+    g.checkKills = 0;
     g.checkPending = false;
   }
   if (!world && !map.range && !g.replay) {

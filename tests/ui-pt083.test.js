@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SETTINGS_TABS, defaultSettings } from '../src/game/settings.js';
-import { earnsCheckpoint, safeToSave, CHECKPOINT } from '../src/game/checkpoints.js';
+import { loadMapFile, loadRouteFile, runRoute } from '../src/engine/harness.js';
+import { createWorld } from '../src/engine/world.js';
+import { earnedByFighting, earnsCheckpoint, safeToSave, CHECKPOINT } from '../src/game/checkpoints.js';
 import { defaultProfile, recordFinish, challengesOf, sanitizeProfile, mapRows, CHALLENGES } from '../src/game/profile.js';
 import { GUN_SHAPES } from '../src/game/gunshapes.js';
 import { WEAPONS, SLOT_KEYS, MELEE_ORDER } from '../src/engine/defs.js';
@@ -32,6 +34,8 @@ test('U5: a gate, a key, a silenced bell or a secret earns a checkpoint; a shut 
   assert.ok(earnsCheckpoint([{ type: 'pickup', kind: 'key_brass' }]));
   assert.ok(earnsCheckpoint([{ type: 'node_severed' }]));
   assert.ok(earnsCheckpoint([{ type: 'secret', id: 's' }]));
+  assert.ok(earnsCheckpoint([{ type: 'weapon_pickup', kind: 'weapon_harpoon' }]), 'a new gun does too');
+  assert.ok(!earnsCheckpoint([{ type: 'weapon_pickup', kind: 'mod_ram' }]));
   assert.ok(!earnsCheckpoint([{ type: 'door_open', breath: true }]));
   assert.ok(!earnsCheckpoint([{ type: 'door_open', secret: true }]));
   assert.ok(!earnsCheckpoint([{ type: 'pickup', kind: 'ammo_shell' }]));
@@ -172,4 +176,36 @@ test('U7: no screen of the game says anything meant for its makers', () => {
   const bad = [/\bTODO\b/, /\bFIXME\b/, /\bXXX\b/, /\bPT-\d{3}\b/, /\blorem\b/i, /\bplaceholder text\b/i, /\bTBD\b/];
   for (const t of texts)
     for (const r of bad) assert.ok(!r.test(t), String(r) + ': ' + (t.match(r)?.input ?? '').slice(Math.max(0, t.search(r) - 40), t.search(r) + 60));
+});
+
+test('nobody who dies on levels 1 to 5 loses more than a long minute or thirty kills: a stretch fought through earns a checkpoint', () => {
+  // (levels 3 to 5 kept their first one after some fifty kills, at the first door or key; levels 1 and 2 after a few seconds)
+  for (const id of ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E1M04', 'C1E1M05']) {
+    const map = loadMapFile('maps/' + id + '.json'),
+      route = loadRouteFile('routes/' + id + '.main.route.json'),
+      run = (onTick) => {
+        const world = createWorld(map, { seed: 2, difficulty: 'easy' });
+        return { world, events: runRoute(map, route, { world, seed: 2, difficulty: 'easy', weave: 2, onTick: () => onTick?.(world) }).events };
+      };
+    const earned = new Set(
+      run()
+        .events.filter((e) => earnsCheckpoint([e]))
+        .map((e) => e.tick),
+    );
+    let last = { at: -99, kills: 0 },
+      pending = false,
+      tick = -1,
+      far = 0,
+      kills = 0;
+    const { world } = run((w) => {
+      for (; tick < w.tick; tick++) if (earned.has(tick + 1)) pending = true;
+      if (earnedByFighting(w, last)) pending = true;
+      far = Math.max(far, w.time - Math.max(0, last.at));
+      kills = Math.max(kills, w.stats.kills - last.kills);
+      if (!pending || !safeToSave(w, last.at)) return;
+      pending = false;
+      last = { at: w.time, kills: w.stats.kills };
+    });
+    assert.ok(world.stats.kills > 25 && far <= 75 && kills <= 30, `${id}: ${far.toFixed(0)} s and ${kills} kills without one`);
+  }
 });
