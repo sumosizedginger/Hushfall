@@ -18,7 +18,14 @@ import { roofsOf, streetPlan } from './street.js';
 import { CELLAR, cellarPieces } from './works_cellar.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
-const DUSK = { quay: [0.3, -0.5, 0.8], ferry: [0.9, -0.46, 0.26], west: [0.9, -0.37, 0.24], yard: [0.88, -0.52, 0.2], dawn: [0.62, -0.42, -0.66], east: [-0.88, -0.44, 0.16] };
+const DUSK = {
+  quay: [0.3, -0.5, 0.8],
+  ferry: [0.9, -0.46, 0.26],
+  west: [0.9, -0.37, 0.24],
+  yard: [0.88, -0.52, 0.2],
+  dawn: [0.62, -0.42, -0.66],
+  east: [-0.88, -0.44, 0.16],
+};
 export const WORKS = Object.freeze({
   C1E1M02: CUSTOMS, // (works_customs.js)
   C1E1M03: MARKET, // (works_market.js)
@@ -350,7 +357,7 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
       ]
     : [[0, len]];
   for (const [a, b] of parts) for (const s of [1, -1]) strip(a, b, s);
-  const V = (l0, l1, side) => [P(l0, side, low - 0.06), P(l1, side, low - 0.06), P(l1, side, R.y + 0.06), P(l0, side, R.y + 0.06)],
+  const V = (l0, l1, side, foot = low - 0.06) => [P(l0, side, foot), P(l1, side, foot), P(l1, side, R.y + 0.06), P(l0, side, R.y + 0.06)],
     quad = (q, turn, mat) => {
       if (turn) q.reverse();
       g.add(tri([q[0], q[1], q[2], q[0], q[2], q[3]], mat));
@@ -368,7 +375,25 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
       if (b >= len) for (const k of R.above ? [1, 0] : [1]) verge(l1, (s > 0 !== alongX) === !!k);
     }
   // (two fingers proud of the bricks: on the very same plane the two fought for every pixel, a strip of noise along the whole terminal)
-  if (low < R.y - 0.05) for (const s of [1, -1]) quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);
+  // (and where there is a way through under it, the boards begin over the way: the owner, F9, 2026-12-29: "I just walked through a wall...")
+  const through = (l, side) => Math.min(...[-0.5, 0.5].map((d) => over(...P(l, side + Math.sign(side) * d, 0).filter((_, i) => i !== 1)) || 0));
+  if (low < R.y - 0.05)
+    for (const s of [1, -1]) {
+      const cells = Math.ceil(len / 2),
+        foots = Array.from({ length: cells }, (_, i) => through(Math.min(len - 0.1, ((i + 0.5) * len) / cells), s * half));
+      if (!foots.some((f) => f > low)) {
+        quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);
+        continue;
+      }
+      // cut at the lines of the cells, not of the roof
+      const start = alongX ? x0 : z0;
+      for (let l = 0; l < len - 0.01;) {
+        const e = Math.min(len, (Math.floor((start + l) / 2 + 1e-6) + 1) * 2 - start),
+          foot = Math.max(low - 0.06, through((l + e) / 2, s * half));
+        if (foot < R.y - 0.05) quad(V(l, e, s * (half + 0.025), foot), s > 0 !== alongX, M.timber);
+        l = e;
+      }
+    }
   if (loft < R.y - 0.05)
     for (const [a, b] of parts)
       for (const turn of R.above ? [alongX, !alongX] : [alongX]) quad([P(a, -half, loft), P(b, -half, loft), P(b, half, loft), P(a, half, loft)], turn, M.dark);

@@ -241,11 +241,20 @@ X.push({
 const MAP = {
   id: 'C1E1M06',
   name: 'Ferry Terminal',
-  version: 4,
+  version: 5,
   smash: true,
   bell: { first: [8, 29] },
   // the quay bell, across the water behind the ferry's stern
-  targets: [{ id: 'bell', at: [60, 6], y: 17, r: 2.9 }],
+  targets: [{ id: 'bell', at: [55, 3], y: 19, r: 2.9 }], // (where the tower stands: tests/false-walls.test.js)
+  // the motor cars that can be blown up (motors.js); how each looks: FERRY.cars in works_ferry.js, in the same order
+  motors: [
+    { at: [66, 0, 57], turn: 0, kind: 'saloon' },
+    { at: [77, 0, 44], turn: Math.PI / 2, kind: 'van' },
+    { at: [90, 0, 51], turn: Math.PI, kind: 'tourer' },
+    { at: [97, 0, 40], turn: -Math.PI / 2, kind: 'saloon' },
+    { at: [122, 2.5, 43], turn: 0, kind: 'saloon' },
+    { at: [122, 2.5, 51], turn: 0, kind: 'tourer' },
+  ],
   // it does not run before the carbine is taken; the winch hurries it, and lets go of the stage (springtide.js)
   tide: {
     levels: [[0, -0.6], [50, -0.6], [62, 1.7], [77, 1.7], [90, -0.6]], // prettier-ignore
@@ -285,7 +294,7 @@ const MAP = {
   scenery: [
     { kind: 'crane', at: [36.5, 9.2], y: 5.5, yaw: -Math.PI / 2, load: true, turn: [-2.3, -0.85, 15] },
     { kind: 'tower', at: [55, 3], great: true },
-    { kind: 'boat', at: [69, 23], yaw: 1.4 },
+    { kind: 'boat', at: [69.4, 23], yaw: 1.4, roll: 1 },
     { kind: 'town', at: [30, -16], yaw: 0, w: 110, rows: 3, seed: 17, rise: 6 },
     { kind: 'lighthouse', at: [92, 40] },
   ],

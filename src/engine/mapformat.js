@@ -258,6 +258,7 @@ export class MapData {
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.huts = src.huts?.length ? src.huts : null; // low houses a shot flies over (huts.js)
     this.forms = src.forms ?? null; // the documents a steel door asks for (forms.js)
+    this.motors = src.motors ?? []; // the motor cars a shot can set off (motors.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
     // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.bell = src.bell ?? null;

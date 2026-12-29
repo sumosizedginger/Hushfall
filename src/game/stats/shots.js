@@ -3,7 +3,7 @@
 // a bad shot), or it met nothing (a miss). A level come back to from a save goes on counting; one begun again starts at nothing.
 import { WEAPONS } from '../../engine/defs.js';
 
-const BROKE = new Set(['prop_hurt', 'prop_break', 'prop_lit', 'hung_hurt', 'hung_cut', 'side_hit', 'side_cut', 'lamp_lit', 'thaw']),
+const BROKE = new Set(['prop_hurt', 'prop_break', 'prop_lit', 'hung_hurt', 'hung_cut', 'side_hit', 'side_cut', 'lamp_lit', 'motor_hit', 'thaw']),
   POD = new Set(['pod_burst', 'pod_clank']),
   MISS = 0,
   THING = 1,

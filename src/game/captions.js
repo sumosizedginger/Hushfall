@@ -88,6 +88,8 @@ export const CAPTIONS = {
   song_broken: T('The song breaks off: the Cantor staggers', { where: true }),
   seal_shatter: T('A seal shatters', { where: true }),
   prop_lit: T('Burning tar hisses', { where: true, danger: true }),
+  motor_lit: T('A fuel tank hisses', { where: true, danger: true }),
+  motor_blow: T('A motor car blows up', { where: true }),
   hung_cut: T(
     (e) =>
       ({
@@ -224,6 +226,7 @@ export const NO_CAPTION = {
     'prop_break',
     'decor_break',
     'boat_sink',
+    'motor_hit',
     'hung_hurt',
     'side_hit',
     'side_land',

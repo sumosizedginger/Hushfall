@@ -8,6 +8,8 @@ import { ShotMarks } from './shotmarks.js';
 import { SmashFx } from './smashfx.js';
 import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
+import { MotorView } from './motorview.js';
+import { makeSpringSea } from './springsea.js';
 import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
@@ -328,7 +330,7 @@ export class GameView {
       }); // the falling loads
       this.carView = map.cars.length ? makeCarView(map) : null;
       if (this.carView) scene.add(this.carView.group); // the cars that ride the loop
-      this.tideView = map.tide && !WORKS[map.id]?.plug ? makeTideView(map, tex) : null;
+      this.tideView = map.tide && !WORKS[map.id]?.plug ? (map.tide.turn ? makeSpringSea(map) : makeTideView(map, tex)) : null;
       if (this.tideView) scene.add(this.tideView.group); // the sea that rises and falls on the clock
       this.beltView = map.belts.length ? makeBeltView(map) : null;
       if (this.beltView) scene.add(this.beltView.group); // the conveyors on a clock
@@ -398,6 +400,7 @@ export class GameView {
           WATER_Y,
         )
       : null;
+    this.motors = lvl.motors?.length ? new MotorView(scene, lvl.motors, { impacts: this.impacts, marks: this.marks, rnd: () => this.rnd() }) : null;
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
     this.away = lvl.ship ? new Castaway(this, lvl.ship, WATER_Y) : null; // the ferry the tide takes (engine/castoff.js)
@@ -1052,6 +1055,13 @@ export class GameView {
         if (k > 0) {
           this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.8 * k);
           this.shakeT = Math.max(this.shakeT || 0, 0.4);
+        }
+      } else if (e.type === 'motor_hit' || e.type === 'motor_blow') {
+        this.motors?.event(e);
+        const near = e.type === 'motor_blow' ? Math.max(0, 1 - Math.hypot(e.x - this.cam.position.x, e.z - this.cam.position.z) / 30) : 0;
+        if (near > 0) {
+          this.shakeAmp = Math.max(this.shakeT > 0 ? this.shakeAmp : 0, 0.8 * near);
+          this.shakeT = Math.max(this.shakeT || 0, 0.45);
         }
       } else if (e.type === 'boat_sink') {
         this.impacts.burst('wood', e.x, e.y, e.z, 5);
@@ -2169,6 +2179,7 @@ export class GameView {
     for (const o of this.smash?.kick(w, w.player, dt) ?? [])
       if (o.it) this.decor.said.push({ type: 'decor_break', kind: o.it.kind, gone: false, kick: true, x: o.c.x, y: o.c.y, z: o.c.z });
     this.sinking?.update(w, alpha);
+    this.motors?.update(w, this.time, dt, alpha);
     this.away?.update(w, alpha, dt);
     this.line?.update(w, alpha, dt);
     this.lift?.update(w, alpha);
@@ -2694,7 +2705,7 @@ export class GameView {
     for (const m of this.tintCache?.values() ?? []) m.dispose();
     for (const o of this.own()) o.dispose();
     this.post.dispose();
-    for (const v of [this.tells, this.hiveView, this.creatureFx, this.tideView, this.plug, this.hill, this.chimeView, this.beamView, this.sweepView, this.lvl])
+    for (const v of [this.tells, this.hiveView, this.creatureFx, this.motors, this.tideView, this.plug, this.hill, this.chimeView, this.beamView, this.sweepView, this.lvl])
       v?.dispose?.();
     this.scene.clear();
     this.weaponScene.clear();

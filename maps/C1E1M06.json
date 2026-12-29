@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M06",
- "version": 5,
+ "version": 6,
  "name": "Ferry Terminal",
  "ceilingHeight": 4,
  "atmosphere": {
@@ -1399,8 +1399,9 @@
   },
   {
    "kind": "boat",
-   "at": [69, 23],
-   "yaw": 1.4
+   "at": [69.4, 23],
+   "yaw": 1.4,
+   "roll": 1
   },
   {
    "kind": "town",
@@ -1564,6 +1565,62 @@
    ]
   }
  },
+ "motors": [
+  {
+   "at": [
+    66,
+    0,
+    57
+   ],
+   "turn": 0,
+   "kind": "saloon"
+  },
+  {
+   "at": [
+    77,
+    0,
+    44
+   ],
+   "turn": 1.5707963267948966,
+   "kind": "van"
+  },
+  {
+   "at": [
+    90,
+    0,
+    51
+   ],
+   "turn": 3.141592653589793,
+   "kind": "tourer"
+  },
+  {
+   "at": [
+    97,
+    0,
+    40
+   ],
+   "turn": -1.5707963267948966,
+   "kind": "saloon"
+  },
+  {
+   "at": [
+    122,
+    2.5,
+    43
+   ],
+   "turn": 0,
+   "kind": "saloon"
+  },
+  {
+   "at": [
+    122,
+    2.5,
+    51
+   ],
+   "turn": 0,
+   "kind": "tourer"
+  }
+ ],
  "objective": "Through the ticket hall, down to the quay",
  "entryLoadout": {
   "hp": 100,
@@ -1604,8 +1661,8 @@
  "targets": [
   {
    "id": "bell",
-   "at": [60, 6],
-   "y": 17,
+   "at": [55, 3],
+   "y": 19,
    "r": 2.9
   }
  ],

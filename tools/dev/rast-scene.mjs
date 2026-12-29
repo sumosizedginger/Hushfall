@@ -23,6 +23,7 @@ import { SmashFx } from '../../src/render/smashfx.js';
 import { Decor } from '../../src/render/decor.js';
 import { TORN, poseHatchPod, watch } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
+import { wreck } from '../../src/render/motorview.js';
 import { FallsView } from '../../src/render/fallsview.js';
 import { MarketView } from '../../src/render/marketview.js';
 import { HillView } from '../../src/render/hillview.js';
@@ -222,6 +223,8 @@ if (map.market) {
   }
   view.update(w, 1 / 60, 0);
 }
+// --wreck=0,2: these motor cars have been blown up
+for (const i of (flag.wreck ?? '').split(',').filter(Boolean)) lvl.motors[i].group.traverse((o) => o.isMesh && (o.geometry.attributes.color ? wreck(o.geometry) : (o.visible = false)));
 let falls = new FallsView(scene, lvl, map, { impacts: hush, rnd: () => 0.5 });
 falls.update({ tick: 0, projectiles: [], map, sectors: [] }, TIME, 1 / 60, 0, Number(flag.toll ?? 99));
 falls.haul({ enemies: folk }, bodies);

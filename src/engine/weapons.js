@@ -24,7 +24,8 @@ import { hurtPlayer } from './player.js';
 import { sawStep } from './saw.js';
 import { blastBoats, boatAt, hurtBoat } from './hulks.js';
 import { hurtProp, inProp, propInReach, smashBlast, standing } from './smash.js';
-import { blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
+import { OURS, blastHung, hungAt, hurtHung, updateFalls } from './falls.js';
+import { blastMotors, hurtMotor, motorAt, updateMotors } from './motors.js';
 import { updateMarket, world as handsOf } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
 import { updateSpring } from './springtide.js';
@@ -356,6 +357,7 @@ function explode(w, x, y, z, ownerIsPlayer, def, struck = null, by = null) {
     blastPods(w, x, y, z, def.splash);
     smashBlast(w, x, y, z, def);
     blastBoats(w, x, y, z, def);
+    if (w.map.motors.length) blastMotors(w, x, y, z, def, !by);
     blastHung(w, x, y, z, def);
   }
   const p = w.player,
@@ -421,6 +423,7 @@ function fireHitscan(w, def, cone) {
     pods = new Set(),
     struckChimes = new Set(),
     holed = new Map(), // the boats it struck
+    motors = new Map(), // and the cars
     hung = new Map(), // what hangs overhead that it struck
     wood = new Map(), // the props this volley struck: { damage, along x, along z }
     marks = [],
@@ -436,6 +439,7 @@ function fireHitscan(w, def, cone) {
       prop = /** @type {any} */ (null),
       soft = false,
       planks = false,
+      iron = false,
       dist = 0;
     if (map.targets.length) ringRay(w, f);
     const march = (skipE) => {
@@ -461,6 +465,12 @@ function fireHitscan(w, def, cone) {
         if (hull) {
           stop = planks = true;
           holed.set(hull, { dmg: (holed.get(hull)?.dmg ?? 0) + def.damage, at: [x, y, z] });
+        }
+        // (a shot at a car stops at the round post the simulation keeps in its cell, a little before the paint)
+        const car = map.motors.length && !(stop && prop?.kind !== 'solid') ? motorAt(w, x, y, z, stop ? 0.5 : 0) : -1;
+        if (car >= 0) {
+          stop = iron = true;
+          motors.set(car, { dmg: (motors.get(car)?.dmg ?? 0) + def.damage, at: [x, y, z] });
         }
         const over = stop ? null : hungAt(w, x, y, z);
         if (over) {
@@ -518,13 +528,14 @@ function fireHitscan(w, def, cone) {
     if (!target && stop && !soft) marks.push([x, y, z]);
     else if (!target && !stop && map.smash) air.push([x, y, z]);
     if (!target && stop && impacts < 3 && i % 3 === 0) {
-      emit(w, 'impact', { x, y, z, surface: planks ? 'wood' : knock(w, x, y, z, prop) });
+      emit(w, 'impact', { x, y, z, surface: iron ? 'metal' : planks ? 'wood' : knock(w, x, y, z, prop) });
       impacts++;
     }
   }
   if (marks.length || air.length) emit(w, 'shot_marks', { pts: marks, weapon: p.weapon, ...(air.length ? { air } : {}) });
   for (const [q, s] of wood) hurtProp(w, q, s.dmg, 'shot', s.x, s.z);
   for (const [b, s] of holed) hurtBoat(w, b, s.dmg, ...s.at);
+  for (const [i, s] of motors) hurtMotor(w, i, s.dmg, 'shot', ...s.at);
   for (const s of hung.values()) hurtHung(w, s.over, s.dmg);
   for (const q of pods) shootPod(w, q); // after the volley: what falls out has not been shot yet
   for (const pr of struckChimes) strikeChime(w, pr, emit); // a shot that stopped on a chime struck it (once a volley)
@@ -560,6 +571,7 @@ function fireBolt(w, def, cone) {
     prop = /** @type {any} */ (null),
     over = /** @type {any} */ (null),
     stop = false,
+    car = -1,
     dist = 0;
   if (map.targets.length) ringRay(w, f);
   for (dist = 0.25; dist <= def.range && !stop && hit.length <= def.pierce; dist += 0.25) {
@@ -579,6 +591,7 @@ function fireBolt(w, def, cone) {
     if (!stop && w.phys && physAt(w, x, y, z)) stop = true;
     if (!stop && (pod = podAt(w, x, y, z))) stop = true;
     if (!stop && (over = hungAt(w, x, y, z))) stop = true;
+    if (map.motors.length && !(stop && prop?.kind !== 'solid') && (car = motorAt(w, x, y, z, stop ? 0.5 : 0)) >= 0) stop = true;
     if (stop) break;
     for (const e of w.enemies)
       if (e.state !== 'dead' && !hit.includes(e) && insideHit(e, x, y, z, 0.05)) {
@@ -605,7 +618,8 @@ function fireBolt(w, def, cone) {
   if (over) hurtHung(w, over, def.damage);
   if (pod) shootPod(w, pod);
   else if (stop) {
-    emit(w, 'impact', { x, y, z, surface: over ? 'wood' : knock(w, x, y, z, prop) });
+    emit(w, 'impact', { x, y, z, surface: car >= 0 ? 'metal' : over ? 'wood' : knock(w, x, y, z, prop) });
+    if (car >= 0) hurtMotor(w, car, def.damage, 'shot', x, y, z);
     emit(w, 'shot_marks', { pts: [[x, y, z]], weapon: p.weapon });
     if (prop) hurtProp(w, prop, def.damage, 'shot', f[0], f[2]);
   }
@@ -1272,7 +1286,7 @@ export function updateProjectiles(w, dt) {
       for (const pr of standing(w)) if (inProp(w, pr, q.x, q.y, q.z)) hit = true;
       if (w.phys && physAt(w, q.x, q.y, q.z)) hit = true;
       if (map.hill && (q.weapon ?? 'flare') === 'flare' && wickAt(w, q.x, q.y, q.z)) hit = true; // (a lamp that wants lighting, hill.js)
-      if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z)) hit = true; // (its blast opens it, or holes her)
+      if (podAt(w, q.x, q.y, q.z) || boatAt(w, q.x, q.y, q.z) || hungAt(w, q.x, q.y, q.z) || motorAt(w, q.x, q.y, q.z) >= 0) hit = true; // (its blast opens it, or holes her)
       for (const e of w.enemies)
         if (e.state !== 'dead' && insideFuse(e, q.x, q.y, q.z)) {
           hit = true;
@@ -1289,7 +1303,10 @@ export function updateProjectiles(w, dt) {
       });
     }
   }
-  if (w.smash) updateFalls(w, explode, ignite);
+  if (w.smash) {
+    updateFalls(w, explode, ignite);
+    updateMotors(w, (x, y, z, def) => explode(w, x, y, z, true, { ...def, selfDamage: def.selfDamage * OURS[w.difficulty] }));
+  }
   if (w.map.market) updateMarket(w);
   updatePlug(w);
   if (w.map.tide?.turn) updateSpring(w, handsOf(w));

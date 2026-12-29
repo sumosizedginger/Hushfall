@@ -7,6 +7,7 @@ import { wordBoard } from './works_market.js';
 import { lettering } from './models_quay.js';
 import { bas } from './models.js';
 import { motorcar } from './motorcars.js';
+import { mergeStatic } from './merge.js';
 
 const HALL = { w: 1.5, h: 2.3, sill: 4.1, bars: [3, 4], far: 24 },
   SHED = { w: 1.5, h: 1.9, sill: 3.7, bars: [3, 3], far: 16 },
@@ -77,14 +78,15 @@ export const FERRY = {
     { text: 'LUGGAGE', at: [89, 7.15, 69.86], n: [0, -1], px: 0.1 },
     { text: 'WINCH', at: [89, 9.6, 16.1], n: [0, 1], px: 0.085 },
   ],
-  // the motor cars (motorcars.js): they stand on the cells the map calls `solid`
+  shafts: false, // (a slab of lit air in every arch hid the sea behind it: springsea.js)
+  // how the motor cars look (motorcars.js), in the order of the map's `motors`, which says where they stand; on the cells the map calls `solid`
   cars: [
-    { at: [66, 0, 57], turn: 0, paint: 0x8a3a30, sunk: true, tilt: [0.03, -0.05], load: true },
-    { at: [77, 0, 44], turn: Math.PI / 2, kind: 'van', paint: 0x3f6a66, sunk: true, tilt: [-0.03, 0.04], flat: true },
-    { at: [90, 0, 51], turn: Math.PI, kind: 'tourer', paint: 0xb8923e, sunk: true, tilt: [0.02, 0.06], flat: true },
-    { at: [97, 0, 40], turn: -Math.PI / 2, paint: 0x4a5478, sunk: true, tilt: [-0.02, -0.04], door: true },
-    { at: [122, 2.5, 43], turn: 0, paint: 0x9a4632, load: true },
-    { at: [122, 2.5, 51], turn: 0, kind: 'tourer', paint: 0x4e6a52 },
+    { paint: 0x8a3a30, sunk: true, tilt: [0.03, -0.05], load: true },
+    { paint: 0x3f6a66, sunk: true, tilt: [-0.03, 0.04], flat: true },
+    { paint: 0xb8923e, sunk: true, tilt: [0.02, 0.06], flat: true },
+    { paint: 0x4a5478, sunk: true, tilt: [-0.02, -0.04], door: true },
+    { paint: 0x9a4632, load: true },
+    { paint: 0x4e6a52 },
   ],
   ship: { west: 112, x: [113, 137], z: [27, 67], deck: 2.5, roof: 8.5, gap: [44, 50] },
   winch: [93, 5.5, 7],
@@ -363,28 +365,39 @@ function winch(k, [x, y, z]) {
   }
 }
 
+/** the motor cars, each a body of its own that can go up (engine/motors.js, motorview.js): [{ i, group }], every group in its own space */
+export function ferryMotors(W, map, T) {
+  return map.motors.map(({ at, turn, kind }, i) => {
+    const look = W.cars[i],
+      tilt = look.tilt ?? [0, 0],
+      k = new Kit({ crate_wood_a: T('crate_wood_a') });
+    motorcar(k, { ...look, tilt: [0, 0], at: [0, 0, 0], turn: 0, kind }, i);
+    const group = k.group();
+    // the van's own name, on both its flanks
+    if (kind === 'van')
+      for (const s of [-1, 1]) {
+        const b = new THREE.Group();
+        lettering(b, 'BREAD', bas({ color: 0x7a3420 }), 0, 0, 0.034);
+        b.position.set(-0.98, 1.44, s * 0.745);
+        b.rotation.y = s > 0 ? Math.PI : 0;
+        group.add(b);
+      }
+    group.traverse((o) => o.isMesh && ((o.userData.prop = 'motor:' + i), (o.userData.dressing = true)));
+    mergeStatic(group, { cull: true });
+    group.position.set(...at);
+    group.rotation.set(tilt[1], turn, tilt[0]);
+    return { i, group };
+  });
+}
+
 /** what only this level has, into `still` */
 export function ferryPieces(W, map, still, T) {
   const tex = { crate_wood_a: T('crate_wood_a'), awning_stripe_a: T('awning_stripe_a') },
     k = new Kit(tex);
   for (const w of W.words) still.add(wordBoard(w, tex));
-  W.cars.forEach((c, i) => motorcar(k, c, i));
   if (map.tide) greenLine(k, map);
   ship(k, still, W.ship);
   winch(k, W.winch);
   board(k, still, W.board);
-  // the van's own name, on both its flanks
-  for (const { at, turn } of W.cars.filter((c) => c.kind === 'van'))
-    for (const s of [-1, 1]) {
-      const o = new THREE.Group(),
-        b = new THREE.Group();
-      lettering(b, 'BREAD', bas({ color: 0x7a3420 }), 0, 0, 0.034);
-      b.position.set(-0.98, 1.44, s * 0.745);
-      b.rotation.y = s > 0 ? Math.PI : 0;
-      o.position.set(...at);
-      o.rotation.set(0.04, turn, -0.03);
-      o.add(b);
-      still.add(o);
-    }
   still.add(k.group());
 }

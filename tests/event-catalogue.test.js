@@ -37,7 +37,7 @@ enemy_call_windup enemy_cower enemy_died enemy_dodge enemy_hit enemy_lunge enemy
 exit_lock exit_locked exit_unlock explode fell ferry_adrift fire flap folk_fear fork_struck form freight_cut freight_up graft grav_catch grav_drop grav_grab
 grav_punt grav_punt_prop grav_throw guard_break guard_up headshot heavy_crack hung_cut hung_hurt hung_land hurt impact innocent jump kept_fell kept_rise lamp
 lamp_dry lamp_lit lamp_out level_complete lift_cut lift_open lift_shiver lift_up lights line_freed load_cycle load_empty load_hit load_land load_none
-load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold melee_hit mender_start mender_stop message mirror_turn net_cut net_land node_severed
+load_warn lot_bell lot_chain lot_clank lot_cut lot_dull lot_land lot_sold melee_hit motor_blow motor_hit motor_lit mender_start mender_stop message mirror_turn net_cut net_land node_severed
 reload_done reload_start reload_step reload_stop
 objective open_hit pane_break pane_shot parry phys_break phys_hit phys_respawn pickup pin player_died plug_dry plug_pull pod_burst pod_clank pod_hurl pod_land
 pod_stir pool_dry prop_break prop_hurt prop_lit pulse pulse_back pulse_hit receiver_dark receiver_lit resonant_ring room_charge room_flash resonator_ring ride_over saw_hit saw_kick
@@ -45,7 +45,7 @@ saw_restart saw_rev saw_stall saw_start saw_stop seal_shatter secret sector_star
 shop_open shot_reflect shove_impact side_cut side_hit side_land silence sky_pop slide sluice_empty sluice_full sluice_open snipe_shot snipe_tell song_broken
 spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swept swing switch switch_dead switch_need tear_land
 tear_lob tear_windup thaw tremor trigger vacuum_enter vacuum_leave vat_birth vat_swell vent_launch void_fall wade ward_hit warden_crash washed_up
-weapon_pickup weapon_switch
+tide_horn tide_turn weapon_pickup weapon_switch
 `
   .trim()
   .split(/\s+/);

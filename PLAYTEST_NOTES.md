@@ -8,6 +8,15 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: level 6 (C1E1M06), first play, Easy (map version 5 as built that morning)
+
+Finished: 550 s, 72 of 72 killed, 3 of 3 secrets, 66 damage taken, lowest health 67. Status of all: FIXED-IN-CODE (awaiting the owner).
+
+- "I just walked through a wall..." / "Into the first room" / "And it has no wall..." MAJOR. The boards under the eaves of the hall's roof began at the lowest ceiling anywhere under it (the ticket office, 5.5 m) and hung across the way out of the gallery, one-sided, and over the top of the great arch. Now they begin over the way (`quayworks.js` `gable`). `tests/false-walls.test.js` walks every open pair of cells of every finished level: it found these three cells and no others.
+- "Can't blow up cars..." The six motor cars were scenery. Now `src/engine/motors.js`: a flare, a volley of shot, a harpoon bolt or five rounds light one, 1.4 s later the tank goes (bigger than a tar barrel), one sets off another, the wreck stays.
+- "and the water doesn't look like it is there until you cross the threshold, so it can be confusing" MAJOR: this sea kills. The tide stood at its full 1.7 m in their picture and was a thin tint over the stones, with a slab of lit air in the arch laid over it. Now `src/render/springsea.js`: dark, green, it hides what it covers, white where it meets a wall or a step; no lit air in the arches of this level.
+- "Can't shoot the bell?" MAJOR. The tower had been moved off the ship's bow and the place the simulation tests had not: 12 m apart. `tests/false-walls.test.js` holds the two together on every level.
+
 ## 2026-12-29: levels 1 to 5, the owner's verdict
 
 "Well done Claude! First five levels feel fun as hell! Now, we need a plan, level by level, for the rest of the levels. We need to use all monsters, place all guns, make all "mods" and "ammo types" available through secrets". And: "Remember we have been redoing all maps and placement of weapons to make it something that helps finish the loops within loops." The plan is `design/THE_REST.md`.

@@ -214,6 +214,11 @@ export function soundsForEvent(e) {
       if (e.kind === 'ice') return [{ id: 'ice_burst', pos: at(e) }];
       if (e.kind === 'fishbox') return [{ id: 'crate_burst', pos: at(e) }, { id: 'side_thud', pos: at(e), gain: 0.5, delay: 0.06 }]; // prettier-ignore
       return [{ id: e.kind === 'sack' ? 'impact_soft' : e.kind === 'barrel' ? 'cask_burst' : 'crate_burst', pos: at(e) }];
+    case 'motor_hit':
+      return ['blast', 'chain'].includes(e.how) ? [] : [{ id: 'lot_clank', pos: at(e), gain: 0.6 }];
+    case 'motor_blow': // (the burst says itself: this is the iron coming down again)
+      return [{ id: 'lot_crash', pos: at(e), gain: 0.9, delay: 0.75 }];
+    case 'motor_lit':
     case 'prop_lit':
       return [{ id: 'tar_fizz', pos: at(e) }];
     case 'hung_hurt':

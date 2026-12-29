@@ -13,6 +13,7 @@ import { stopsShot } from './panes.js';
 import { inProp, standing } from './smash.js';
 import { podAt } from './podbell.js';
 import { boatAt } from './hulks.js';
+import { motorAt } from './motors.js';
 import { hungAt } from './falls.js';
 import { overRoofs } from './bells.js';
 import { insideFuse } from './hitvolume.js';
@@ -56,7 +57,7 @@ export function aimPoint(w, p, D, f = forwardVec(p)) {
         what = 'prop';
         break;
       }
-    if (!stop && (podAt(w, x, y, z) || boatAt(w, x, y, z) || hungAt(w, x, y, z))) {
+    if (!stop && (podAt(w, x, y, z) || boatAt(w, x, y, z) || hungAt(w, x, y, z) || motorAt(w, x, y, z) >= 0)) {
       stop = true;
       what = 'prop';
     }

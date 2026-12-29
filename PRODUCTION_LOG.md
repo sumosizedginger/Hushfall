@@ -1,6 +1,10 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29, midday: **THEIR FIRST PLAY OF LEVEL 6: the wall that was none, cars that blow up, a sea one can see, the bell where it hangs (PT-137).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays level 6 on Easy again.
+  - `motors.js` + `motorview.js` (a map's `motors`; the look of each in `FERRY.cars`, same order), `springsea.js`, `gable` in `quayworks.js`, `tests/false-walls.test.js`, `tests/motors.test.js`. A map's boat may say which way it rolls (`roll`).
+  - LEARNED: two things that must stand in one place (a tower and its target) were written in two places, and moving one broke the other in silence. Every test was green. Where a thing is said twice, a test compares the two.
+  - WEAKEST: the new water and the burning cars were compiled on this machine's card and worked out by numbers, not seen in the running game. The robot loses 5 of 6 runs on Hard and about half on Normal, standing still on the quay; no run hurt itself on a car.
 - 2026-12-29: **LEVEL 6, FERRY TERMINAL, IS BUILT (PT-136).** LOCAL ONLY ("No push"), branch `quay-bell`. EXACT NEXT TASK: the owner plays level 6 on Easy.
   - THE TIDE: `springtide.js`: it starts with the carbine, sweeps the low quay and whoever stands there, and lifts the stage to the ship. A horn ten seconds before. `tests/springtide.test.js`, `tests/tide-ferry.test.js`.
   - THE LOOK: the first daylight (look `ferry`): `works_ferry.js` (the ship, the tide line, the sailings board), `motorcars.js` (three kinds of car), `ferryrooms.js` (the lit ticket window, the drain, racks of luggage).

@@ -61,6 +61,7 @@ const TALL = new Set(['crane', 'gantry', 'ferry', 'tower', 'lighthouse', 'hoist'
   REACH = 9; // metres: farther off than this her mast cannot touch it
 /** which way she rolls: her mast goes down on the side away from the nearest tall thing (the owner, F9, 2026-12-24: "Ship goes through the crane when sunk") */
 export function rollSide(b, yaw, scenery) {
+  if (scenery[b.i]?.roll) return scenery[b.i].roll; // (the map says so: what stands beside her is a set piece, not scenery)
   let best = REACH,
     side = b.i % 2 ? 1 : -1;
   for (const s of scenery) {

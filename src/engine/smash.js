@@ -8,6 +8,7 @@ import { cellSolid, emit, forwardVec, hasLOS, hidden, inBox } from './simcore.js
 import { floorAt } from './terrain.js';
 import { openSupply } from './drops.js';
 import { boatErrors } from './hulks.js';
+import { motorErrors } from './motors.js';
 import { TAR, fallErrors, lightBarrel } from './falls.js';
 import { rowErrors, tip } from './topple.js';
 import { spawnEnemy, wakeEnemy } from './world.js';
@@ -153,5 +154,5 @@ export function smashErrors(map, s, tick = Infinity) {
   if (s.dice !== undefined && !(Number.isInteger(s.dice?.rngState) && Number.isInteger(s.dice.dry) && s.dice.dry >= 0))
     return ['the dice of the broken props are damaged'];
   const hung = [...fallErrors(map, s, tick), ...rowErrors(map, s, tick)];
-  return hung.length ? hung : boatErrors(map, s.boats, tick);
+  return hung.length ? hung : [...boatErrors(map, s.boats, tick), ...motorErrors(map, s.motors, tick)];
 }

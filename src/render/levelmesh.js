@@ -19,6 +19,7 @@ import { lampDoor, lampRoom, strokeDoor, watchRoom } from './hillrooms.js';
 import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from './deadletters.js';
 import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
+import { ferryMotors } from './works_ferry.js';
 import { drainBars, drainRoom, luggageStack, ticketRoom, ticketWindow } from './ferryrooms.js';
 import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
@@ -716,6 +717,7 @@ export function* levelSteps(map, tex, opts = {}) {
     crumbles = [], // the walls that come down (crumble.js)
     hatches = [], // what stands round the doors one sees (deadletters.js)
     glows = []; // the light round the secret doors: it flares as the bell's ring goes by (bellring.js)
+  let motors = []; // the cars that can go up (motorview.js)
   const lit = []; // the still surfaces of the level, for the lamp bake at the end (lampbake.js)
   const papers = map.forms ? formPapers(map, tex) : null; // the seven papers of the steel door (formdoor.js)
   const mk = (q, m, color = 0xffffff, emissive = 0x000000, parent = group, surf = 'wall', wet = null) => {
@@ -1327,6 +1329,7 @@ export function* levelSteps(map, tex, opts = {}) {
     }
     dressing.add(works.still);
     group.add(works.live);
+    if (map.motors.length) group.add(...(motors = ferryMotors(WORKS[map.id], map, T)).map((c) => c.group));
   }
   yield;
   if (standing.length && !baked) group.add(standingShadows(standing));
@@ -1544,7 +1547,8 @@ export function* levelSteps(map, tex, opts = {}) {
     if (gr) group.add(gr);
   } // the Vael's growth, thick where it started
   yield;
-  const shafts = WORKS[map.id]?.under ? null : buildShafts(map, look); // lit air where a roofed room opens onto the sun (design/VISUAL_AWE_PLAN.md A5, shafts.js)
+  // lit air where a roofed room opens onto the sun (design/VISUAL_AWE_PLAN.md A5, shafts.js)
+  const shafts = WORKS[map.id]?.under || WORKS[map.id]?.shafts === false ? null : buildShafts(map, look);
   yield;
   if (shafts) group.add(shafts);
   // darkness and pools of light: every lamp of the map, baked once into the still surfaces (design/VISUAL_AWE_PLAN.md A2, lampbake.js)
@@ -1619,6 +1623,7 @@ export function* levelSteps(map, tex, opts = {}) {
     swing,
     decor,
     sinkers,
+    motors,
     crumbles,
     loads,
     counter,

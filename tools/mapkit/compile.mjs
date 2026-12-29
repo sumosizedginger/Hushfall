@@ -148,6 +148,7 @@ function build(lv) {
     ...(lv.belts ? { belts: lv.belts } : {}),
     ...(lv.cars ? { cars: lv.cars } : {}),
     ...(lv.tide ? { tide: lv.tide } : {}),
+    ...(lv.motors ? { motors: lv.motors } : {}),
     ...(lv.vacuum ? { vacuum: lv.vacuum } : {}),
     ...(lv.objective ? { objective: lv.objective } : {}),
     ...(lv.entryLoadout ? { entryLoadout: lv.entryLoadout } : {}),
