@@ -8,6 +8,10 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: levels 1 to 5, the owner's verdict
+
+"Well done Claude! First five levels feel fun as hell! Now, we need a plan, level by level, for the rest of the levels. We need to use all monsters, place all guns, make all "mods" and "ammo types" available through secrets". And: "Remember we have been redoing all maps and placement of weapons to make it something that helps finish the loops within loops." The plan is `design/THE_REST.md`.
+
 ## 2026-12-28, night: LEVELS 1 AND 2 ARE DONE (the owner, after an Easy run of both with the new sounds)
 "That was pretty fuckin' fun! I think 1 and 2 are done!" No F9 note. Easy: level 1 in 158 s, 31 killed, 44 damage; level 2 in 325 s, 94 killed, 74 damage. They ask next for levels 3, 4 and 5 "up to snuff". Nothing published: that needs their word.
 

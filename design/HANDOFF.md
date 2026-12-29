@@ -12,7 +12,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
-- **Newest (2026-12-28, night): the owner calls levels 1 and 2 DONE.** Levels 3, 4 and 5 had their round the same night, layouts untouched at the owner's word (the bell waits until there is a pod to see, checkpoints after a long fight, dressing, light): the list is at the top of `PLAYTEST_NOTES.md`. NOT PLAYED. Next: their Easy play of 3, 4 and 5.
+- **Newest (2026-12-29): the owner on levels 1 to 5: "First five levels feel fun as hell!"** They asked for a plan for all the others: `design/THE_REST.md`, a drawing, nothing of it built. Next: their word on it, then Ferry Terminal, Signal House and the Bell Tower.
+- **Before that (2026-12-28, night): the owner calls levels 1 and 2 DONE.** Levels 3, 4 and 5 had their round the same night, layouts untouched at the owner's word (the bell waits until there is a pod to see, checkpoints after a long fight, dressing, light): the list is at the top of `PLAYTEST_NOTES.md`. NOT PLAYED. Next: their Easy play of 3, 4 and 5.
 - **Before that (2026-12-26, evening): every gun has a clip and is reloaded by hand, all eight guns are recut, the Locker sells clips and quicker hands (PT-126). Not played.** Next: their Easy play of levels 1 to 3.
 - **Before that (2026-12-26, afternoon): the owner played levels 1 to 5 on Easy and found 13 of 21 secrets, none of five on level 5; now E or any gun opens every one (PT-123). The HUD is rebuilt to belong to the harbour (PT-124, `ART_BIBLE.md` "The HUD").** Next: their play of level 5 on Easy with the new HUD on.
 - **Before that (2026-12-26, morning): levels 3, 4 and 5 have their secrets too (21 over five levels) and their weak spots mended (PT-122). Not played.** Next: the owner's Easy play of levels 1 to 5. A sealed door answers when it is pressed (`says`).
