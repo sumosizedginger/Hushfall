@@ -381,7 +381,8 @@ export function gable(R, M, low = R.y, loft = low, over = () => 0) {
     for (const s of [1, -1]) {
       const cells = Math.ceil(len / 2),
         foots = Array.from({ length: cells }, (_, i) => through(Math.min(len - 0.1, ((i + 0.5) * len) / cells), s * half));
-      if (!foots.some((f) => f > low)) {
+      if (!foots.some((f) => f > low + 0.5)) {
+        // (a hand or two of board over a door is its lintel: levels 3 and 5)
         quad(V(0, len, s * (half + 0.025)), s > 0 !== alongX, M.timber);
         continue;
       }
