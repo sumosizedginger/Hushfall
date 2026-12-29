@@ -313,6 +313,9 @@ export class PlugView {
     }
     return false;
   }
+  inView(sight) {
+    return this.water.inView(sight);
+  }
   /** before the picture: what the water shows. `size` null: no mirror */
   reflect(renderer, scene, cam, size) {
     return this.water.reflect(renderer, scene, cam, size, scene.fog);

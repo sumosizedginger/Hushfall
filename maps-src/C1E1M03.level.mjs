@@ -164,6 +164,7 @@ for (const [k, x, z, n] of [['tollbearer', 17, 18], ['gaunt', 21, 23, 2], ['toll
 // GUTTED
 for (const [x, z] of [[25, 8], [31, 10], [38, 8]]) man('bellhand', x, z, { job: 'count' }); // prettier-ignore
 for (const [k, x, z] of [['gaunt', 23, 8], ['tollbearer', 33, 7], ['gaunt', 42, 8]]) pod(k, x, z); // prettier-ignore
+pick('health_large', 35, 9); // half way along it: three rifles and no cover but the fish (a robot that never dodges died here in 17 runs of 40)
 man('tollbearer', 43, 10, { job: 'haul' });
 // (still at the knives where the fish come from: he shoots, and every three seconds a fish goes by between you)
 man('bellhand', 8, 11, { job: 'count' });

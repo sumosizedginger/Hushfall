@@ -12,7 +12,9 @@ import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
 import { ENEMIES, TICK, WEAPONS } from '../src/engine/defs.js';
 import { pullPlug, pumpAt, swingHook } from '../src/engine/plug.js';
 import { loadMapFile } from '../src/engine/harness.js';
+import * as THREE from 'three';
 import { BlackWater } from '../src/render/blackwater.js';
+import { Sight } from '../src/render/sight.js';
 import { noise, wakeEnemy } from '../src/engine/world.js';
 
 const idle = (o = {}) => ({
@@ -256,4 +258,48 @@ test('the Chandlery: one black puddle is left under the hoist, drawn as well as 
     two.every((e) => 1000 - e.hp >= WEAPONS.arc.charge.damage * WEAPONS.arc.water.mult),
     two.map((e) => e.hp).join(),
   );
+});
+
+test('the room is drawn a second time only when there is water to show it in: never with the eye on some of it, and not with every wall between', () => {
+  const w = shipped(),
+    b = new BlackWater(w.map, [124, 40]),
+    s = new Sight(w.map),
+    cam = new THREE.PerspectiveCamera(75, 16 / 9, 0.05, 200);
+  let dry = 0,
+    wet = 0;
+  for (const pulled of [false, true]) {
+    if (pulled) {
+      pullPlug(w);
+      w.tick += Math.ceil(30 / TICK);
+    }
+    b.update(w, 1 / 60, 1);
+    for (let z = 1; z < w.map.h; z += 2)
+      for (let x = 1; x < w.map.w; x += 2) {
+        if (w.map.kind(x, z) !== 'floor') continue;
+        for (const yaw of [0, 1.57, 3.14, 4.71]) {
+          cam.position.set(x * 2 + 1, w.map.floor(x, z) + 1.6, z * 2 + 1);
+          cam.rotation.set(0, yaw, 0, 'YXZ');
+          cam.updateMatrixWorld();
+          s.age = Infinity;
+          s.look(w, cam);
+          // some of it straight ahead of the eye, with nothing between
+          const [dx, dz] = [-Math.sin(yaw), -Math.cos(yaw)];
+          let ahead = false;
+          for (let d = 1; d < 12 && !ahead; d++) {
+            const q = [cam.position.x + dx * 2 * d, cam.position.z + dz * 2 * d];
+            if (
+              w.map.kind(Math.floor(q[0] / 2), Math.floor(q[1] / 2)) !== 'floor' ||
+              w.map.floor(Math.floor(q[0] / 2), Math.floor(q[1] / 2)) > cam.position.y - 1.6
+            )
+              break;
+            ahead = d > 2 && b.isWet(...q);
+          }
+          const drawn = b.inView(s);
+          if (ahead) assert.ok(drawn, `${x},${z} looking ${yaw}`);
+          if (ahead) wet++;
+          if (!drawn) dry++;
+        }
+      }
+  }
+  assert.ok(wet > 50 && dry > 100, `${wet} with water ahead, ${dry} without any`);
 });

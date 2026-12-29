@@ -976,6 +976,11 @@
    "hatch": "gaunt"
   },
   {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [35, 9]
+  },
+  {
    "type": "enemy",
    "kind": "tollbearer",
    "at": [43, 10],

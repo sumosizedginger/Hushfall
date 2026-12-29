@@ -261,6 +261,20 @@ export class BlackWater {
     if (bell) U.uToll.value.set(bell.x, bell.z, bell.r, bell.k);
     else U.uToll.value.w = 0;
   }
+  /** may the eye (a Sight that has just looked) see any of it? Without this the room was drawn twice in the dry shop too, with no water in the picture */
+  inView(sight) {
+    if (sight.all) return true;
+    const { map } = this,
+      S = map.cell;
+    this.squares ??= [];
+    if (!this.squares.length)
+      for (let z = 0; z < map.h; z++)
+        for (let x = 0; x < map.w; x++) {
+          const wet = ['floor', 'outdoor'].includes(map.kind(x, z)) && map.floor(x, z) < this.high && this.inside(x, z);
+          if (wet) this.squares.push([(x + 0.5) * S, (z + 0.5) * S]);
+        }
+    return this.squares.some(([x, z]) => this.isWet(x, z) && sight.near(x, z, 0, this.at(x, z) + 0.35));
+  }
   /** draw the room as the water sees it. `size` = [w, h] of the picture, null for no mirror */
   reflect(renderer, scene, cam, size, fog) {
     const all = this.uniforms;

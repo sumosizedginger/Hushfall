@@ -2403,7 +2403,8 @@ export class GameView {
     // look polish 1: the weapon into its own crisp target
     hideUnseen(this, w, this.sunShadow?.on && this.renderer.shadowMap.needsUpdate); // (what stands in rooms the eye cannot reach, sight.js)
     updateShown(this.scene);
-    this.plug?.reflect(this.renderer, this.scene, this.cam, this.mirrorSize());
+    const wet = this.plug && (this.cine || this.sightOff || this.plug.inView(this.sight)); // (a scene's camera goes where the sight has not looked)
+    this.plug?.reflect(this.renderer, this.scene, this.cam, wet ? this.mirrorSize() : null);
     this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
     showAll(this);
   }
