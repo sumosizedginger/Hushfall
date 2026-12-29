@@ -7,6 +7,7 @@ import { surfaceAt } from '../engine/surfaces.js';
 import { impulse, ROOMS, DUCKS, roomFor, STEP_OF_FAMILY } from './rooms.js';
 import { zoneBeat } from '../engine/hive.js';
 import { SFX, seededRandom } from './synth.js';
+import { warm } from './made.js';
 import { soundsForEvent } from './events.js';
 import { Music } from './music.js';
 import { IntensityTracker, weightOf } from './intensity.js'; // the smart music
@@ -107,6 +108,7 @@ export class AudioEngine {
     this.music = new Music(c, this.musicLP);
     this.ambience = new Ambience(c, this.ambBus);
     this.applySettings(this.settings);
+    warm(c);
   }
 
   /** after a change of output device a browser may have suspended the context */

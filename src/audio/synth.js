@@ -8,6 +8,7 @@ import { makeSawVoice } from './sawvoice.js'; // the chainsaw voice's QA excerpt
 import { marketSfx } from './synth_market.js';
 import { cellarSfx } from './synth_cellar.js';
 import { reloadSfx } from './synth_reload.js';
+import { madeSfx } from './made.js';
 const EPS = 0.0001;
 
 // ------------------------------------------------------------------ toolkit
@@ -2084,6 +2085,7 @@ Object.assign(SFX, {
 Object.assign(SFX, marketSfx({ tone, noise, bell, thump, crack, drive })); // Fishmarket Rows (synth_market.js)
 Object.assign(SFX, cellarSfx({ tone, noise, bell, thump, crack, drive })); // the Drowned Chandlery (synth_cellar.js)
 Object.assign(SFX, reloadSfx({ tone, noise, bell, thump })); // every step of every reload (synth_reload.js)
+Object.assign(SFX, madeSfx(SFX)); // the ones made in the foundry and approved (made.js); the recipes above play until those are ready
 
 // ------------------------------------------------------------------ helpers shared with the engine
 /** deterministic [0,1) source for offline renders */

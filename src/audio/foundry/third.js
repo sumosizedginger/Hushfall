@@ -6,7 +6,7 @@ import { knock, modesOf, push, blast } from './matter.js';
 import { tear, burst, slime, slap, suck } from './flesh.js';
 
 /** every part is brought to one height first, so the number beside it is really how loud it is in the mix */
-const mix = (K, sec, ...parts) => {
+export const mix = (K, sec, ...parts) => {
   const y = K.buf(sec);
   for (const [x, at = 0, g = 1] of parts) {
     let m = 1e-9;
@@ -55,7 +55,7 @@ export function drag(K, sec, modes, { speed, force, grip = 14 }) {
   return K.hp(out, 90);
 }
 /** a ratchet: knocks that come faster and faster until they are a growl */
-function rattle(K, sec, from, to, make, bend = 2) {
+export function rattle(K, sec, from, to, make, bend = 2) {
   const y = K.buf(sec + 0.15);
   let t = 0,
     i = 0;
@@ -67,8 +67,8 @@ function rattle(K, sec, from, to, make, bend = 2) {
   return y;
 }
 /** everything stops dead: what a body does to its own noise when it hits the floor */
-const choke = (K, x, at, over = 0.012) => K.env(x, (t) => (t < at ? 1 : Math.max(0, 1 - (t - at) / over)));
-const thud = (K, f = 95, g = 1) => push(K, f, f * 0.42, 0.22, g);
+export const choke = (K, x, at, over = 0.012) => K.env(x, (t) => (t < at ? 1 : Math.max(0, 1 - (t - at) / over)));
+export const thud = (K, f = 95, g = 1) => push(K, f, f * 0.42, 0.22, g);
 
 export const THIRD = {
   gaunt_screech: {

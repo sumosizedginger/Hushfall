@@ -6,6 +6,7 @@
 //  * the older GENERATIVE score (a drone, sparse bells, a combat pulse; `intensity` 0..1) for every place that has no theme yet.
 // Scheduled against audio time with a short look-ahead; after a stall (a background tab) what was missed is skipped, never played at once.
 import { seededRandom } from './synth.js';
+import { Band, BANDS, CLEAR } from './bandroom.js';
 import { THEMES, VOICES, scoreBar, harmonics, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from './score.js';
 
 const EPS = 0.0001;
@@ -52,6 +53,9 @@ export class Music {
     if (want === this.theme) return;
     this._cutAll(this.ctx.currentTime + 0.02);
     this.theme = want;
+    this.band?.leave();
+    this.band = BANDS[want] ? new Band(this.ctx, want) : null;
+    if (this.tOut || this.band) this._seat();
     this.tStarted = false;
     this.queue = [];
     this.cur = 0;
@@ -141,6 +145,31 @@ export class Music {
     for (let i = 0; i < nl; i++) nd[i] = this.r() * 2 - 1;
     this.noiseBuf = nb;
   }
+  /** the theme's room and loudness: the band's own, or the stone room every other theme has */
+  _seat() {
+    this._buses();
+    this.stone ??= this.verb.buffer;
+    const M = this.band?.mix;
+    this.verb.buffer = M ? this.band.hall() : this.stone;
+    this.verbWet.gain.value = M?.wet ?? REVERB_WET;
+    this.tOut.gain.value = THEMED_GAIN * (M?.level ?? 1);
+  }
+  /** one note of the foundry's band; false when it has not been made yet */
+  _byBand(ev, t0, beat, section) {
+    const calm = section !== 'battle',
+      n = this.band.find(ev, beat, calm);
+    if (!n) return false;
+    const c = this.ctx,
+      s = c.createBufferSource(),
+      g = c.createGain();
+    s.buffer = n.buffer;
+    g.gain.setValueAtTime(n.gain, t0);
+    s.connect(g);
+    g.connect(this._dest(ev, this.clean));
+    s.start(t0);
+    if (VOICES[ev.voice]) this.live.push({ g, oscs: [s], lfo: null, end: t0 + n.buffer.length / c.sampleRate, section });
+    return true;
+  }
   _wave(voice, f) {
     const key = voice + ':' + f.toFixed(2);
     let w = this.waves.get(key);
@@ -164,6 +193,10 @@ export class Music {
   /** play one event at absolute time t0 (`beat` seconds a beat); `section` marks notes that can be cut when the music changes */
   _play(ev, t0, beat, section) {
     if (!(t0 >= this.ctx.currentTime - 0.02)) return;
+    if (this.band) {
+      if (this._byBand(ev, t0, beat, section)) return;
+      ev = { ...ev, gain: ev.gain * this.band.oldGain(section !== 'battle') };
+    }
     if (VOICES[ev.voice]) return this._note(ev, t0, beat, section);
     if (ev.voice === 'bell') return this._bell(ev, t0);
     return this._drum(ev, t0);
@@ -487,6 +520,7 @@ export class Music {
   }
   _stinger(kind, t, beat) {
     for (const e of stinger(this.theme, kind)) this._play(e, t + e.at * beat, beat, kind === 'clear' ? 'clear' : 'battle');
+    if (this.band && kind === 'clear') for (const e of CLEAR) this._play(e, t + e.at, beat, 'battle');
   }
 
   // ------------------------------------------------------------------------------------------------ the generative score (no theme)
