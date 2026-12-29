@@ -507,8 +507,8 @@ The 45 laws of `design/LEVEL_REQUIREMENTS.md`, checked by machine. So: monsters 
 ## 11. The order, and what I would do
 
 1. **Finish Episode 1 first: Ferry Terminal, Signal House, Bell Tower.** Eight levels, a boss and an ending is a whole small game. That is what makes a stranger tell another one.
-2. **Then three levels at a time, in order.** I build three, the owner plays three, F9, repair, next three. Each trio ends in a play, never in a promise.
-3. **Before each trio: one page of drawings** and the new tunes as mp3, so that wrong ideas die on paper.
+2. **One level at a time** (the owner, 2026-12-29: "Go one level at a time"). I build one, the owner plays it, F9, repair, the next one.
+3. **Before each level: a page of drawings and its tune as mp3**, so that wrong ideas die on paper. Nothing is built before the owner has seen and heard them.
 4. **Bosses get their own turn**, with nothing else beside them.
 
 **The arithmetic nobody likes:** at one level a week, these 62 take 62 weeks: until March 2028. That is a fine rhythm for the public (a new level every week for a year is a reason to come back). It only works if building runs ahead of releasing.
