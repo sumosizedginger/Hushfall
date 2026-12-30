@@ -5,6 +5,7 @@
 // node tools/dev/rast-scene.mjs <out.png> <MAPID> --at=x,z --look=x,z [--w=960] [--eye=1.6] [--fire=x,z,r;...] [--time=1.3] [--body=kind,x,z[,degrees[,job]];...]
 // [--toll=s since the bell rang] [--count=s since the passenger counter turned] [--kept=x,z the pod with your body] [--pods=open]
 // [--pickups=1 what lies there] [--lay="kind,x,z[,height[,degrees]];..." things put there to be looked at] [--read=all the seven papers filed] [--opened="x,z;..." doors that stand open]
+// [--map=<file> another file than the level's own] [--air=0..1 the light of the sky] [--extra=<module> see below]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
 import * as THREE from 'three';
 import fs from 'node:fs';
@@ -97,7 +98,7 @@ const pngs = {},
     },
   ),
   pngOf = (n) => (pngs[n] ??= PNG.sync.read(fs.readFileSync(`assets/baked/${n}.png`)));
-const map = loadMapFile(`maps/${id}.json`),
+const map = loadMapFile(flag.map ?? `maps/${id}.json`),
   S = map.cell,
   look = lookOf(map.atmosphere),
   lightPng = `assets/baked/light_${id}.png`,
@@ -117,7 +118,7 @@ placeSun(sun, map, look.sun[2]);
 const SUN = sun.position.clone().sub(sun.target.position).normalize(),
   hemiS = new THREE.Color(look.hemi[0]),
   hemiG = new THREE.Color(look.hemi[1]),
-  hk = look.hemi[2] * 0.84;
+  hk = look.hemi[2] * 0.84 * Number(flag.air ?? 1); // (--air=0.4: a house without light)
 // the pods as they hang (--pods=open: every one of them split some time ago)
 for (const v of lvl.podViews?.values() ?? []) if (v.hang) poseHatchPod(v, v.torn || flag.pods === 'open' ? TORN : undefined, TIME);
 if (flag.count) lvl.counter?.update(Number(flag.count));
@@ -304,6 +305,11 @@ if (flag.shoot) {
   }
   scene.updateMatrixWorld(true);
   console.log('broken', w.smash?.gone.length ?? 0, 'holes', holes.next, 'boards in the air', smash.flying.length);
+}
+// --extra=<module>: things that are only being thought about, stood in the level to be looked at (its default export gets { scene, lvl, map, flag, tex })
+if (flag.extra) {
+  (await import(new URL('file:///' + fs.realpathSync(flag.extra).replaceAll('\\', '/')))).default({ scene, lvl, map, flag, tex });
+  scene.updateMatrixWorld(true);
 }
 const lamps = [];
 scene.traverse((o) => o.isPointLight && lamps.push({ p: o.getWorldPosition(new THREE.Vector3()), c: o.color, i: o.intensity * 1.32, d: o.distance }));

@@ -29,6 +29,10 @@ const awake = (e) => e.state !== 'dead' && e.state !== 'idle' && !ENEMIES[e.kind
 const CLIPS = {
   quay: { map: 'C1E1M01', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
   hall: { map: 'C1E1M02', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
+  market: { map: 'C1E1M03', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
+  cellars: { map: 'C1E1M04', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
+  hill: { map: 'C1E1M05', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
+  ferry: { map: 'C1E1M06', seconds: 9, kind: 'fight', range: 13, before: 1.0 },
   nave: { map: 'C1E3M04', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
   foundry: { map: 'C2M21', seconds: 9, kind: 'fight', range: 14, before: 1.0 },
   // (no route rides a vent: the player is put on the plate and the launch is the clip)

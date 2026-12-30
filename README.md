@@ -16,8 +16,17 @@ It is the first night of the Hush, and every soul in Port Marrow has stopped run
 
 | | | |
 |:--:|:--:|:--:|
-| ![A Bellhand on Marrow Quay](media/shot-fight.png) | ![A pack in the Customs Hall](media/shot-customs-hall.png) | ![The form you get at the end of a level](media/shot-form.png) |
+| ![A Tollbearer swings on Marrow Quay](media/shot-fight.png) | ![A close shot in the Customs Hall](media/shot-customs-hall.png) | ![The form you get at the end of a level](media/shot-form.png) |
 | Marrow Quay | The Customs Hall | What you get at the end of a level |
+
+**Being rebuilt, not open yet:**
+
+| | |
+|:--:|:--:|
+| ![A Gaunt on the ice blocks of the fish market](media/soon-3.png) | ![The flooded cellars, and something large in the roof](media/soon-4.png) |
+| Fishmarket Rows | The Drowned Chandlery |
+| ![The road up to the beacon at dusk](media/soon-5.png) | ![Unclaimed luggage, just after it came down](media/soon-6.png) |
+| Lamplighter Hill | Ferry Terminal |
 
 ## Controls
 
