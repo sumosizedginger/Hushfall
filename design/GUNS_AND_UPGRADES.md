@@ -60,7 +60,15 @@ A level gets a score from 0 to 1: kills count 40%, time 35%, secrets 25% (withou
 
 Secrets pay on top: up to 2 each, and 4 for all of a level's secrets together. So a level pays 7 at the very most.
 
-Playing a level again inside the campaign pays only what you did better than last time. A level replayed from the Levels page pays nothing. Nobody has to grind.
+Playing a level again pays only what you did better than last time, so nobody has to grind and nothing pays twice.
+
+**From the Levels page** (since 2026-12-29, `src/game/purse.js`, held by `tests/purse.test.js`):
+
+- You start with the guns and ammunition the level was built for, and with **your own upgrades and parts**. A gun from a later level stays behind; a part for a gun
+  the level does give you works the moment you pick that gun up.
+- A better run pays into your campaign, and the Locker is on the results page: what you buy there is in the level Continue opens.
+- Your campaign must have finished that level once. Before that it pays nothing, and the results page says so: the pay waits for the campaign.
+- The Levels page says how much of a level's salvage you have had ("Salvage 5 of 7").
 
 ## 3. The Locker: what you can buy
 

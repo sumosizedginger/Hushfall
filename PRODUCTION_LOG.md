@@ -1,6 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29, later still: **A LEVEL PLAYED AGAIN IS WORTH IT (PT-142).** Branch `quay-bell`. EXACT NEXT TASK: the riveter's Spin-up in a secret of level 2 (reachable early, before the biggest fight, layout unchanged; level 7 then needs another prize, `design/THE_REST.md`), then the ghost.
+  - `src/game/purse.js`: from the Levels page you bring your upgrades and parts (never a gun the level does not give), a better run pays into the campaign's saves, and the results page opens the campaign's Locker. Each save is paid against its own record, so nothing pays twice. The Levels page shows "Salvage 5 of 7".
+  - A level the campaign has not finished pays nothing yet and says so. Write-up: `design/GUNS_AND_UPGRADES.md` section 2; tests: `tests/purse.test.js`.
+  - LEARNED: the first version marked a part with `true` where saves want a number, so a quick save made in a replay would not have opened: always load back what a new way of starting a level can save.
+  - WEAKEST: the two pages were not seen in a browser; the ranks were tuned for a player without upgrades, so a replay with a full Locker finds S easier.
 - 2026-12-29, late night: **INES HAS A BODY (PT-141).** Branch `quay-bell`. THE OWNER SAYS SHE IS GOOD ENOUGH for the ghost. EXACT NEXT TASK, approved by them: replays keep upgrades and pay for what is done better; the riveter's Spin-up in a secret of level 2; then the ghost of your best run, which is her.
   - `src/render/ines.js` (her, and every pose: stand, walk, run, aim, crouch, slide, air) on `figurekit.js` (sculpting by code: soft shapes melted together, cloth with thickness). She is in NO level yet. Pictures: `node tools/dev/rast-ines.mjs`, and `rast-scene.mjs --body="ines,x,z,degrees,run"` stands her in a real level. Tests: `tests/ines.test.js`.
   - LEARNED: the owner saw raccoon eyes and a clown's nose in a level picture: `rast-scene.mjs` drew people with the thick ink of walls. It now uses post.js's own line for creatures, so older level pictures with monsters in them were harsher than the game.

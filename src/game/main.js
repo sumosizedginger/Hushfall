@@ -30,6 +30,7 @@ import { nextMapId, mapName } from './campaign.js';
 import { SOON, gate, shelf } from './release.js';
 import { FixedLoop } from '../engine/loop.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
+import { payReplay, purseOf, replayCarry, replayPayLine, spendReplay } from './purse.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
 import { newProgress, sanitizeProgress, earn, buy, buyMod, buyGunUp, rankAdvice, leanRun } from '../engine/progress.js';
 import { UI, escHtml } from './ui.js';
@@ -294,7 +295,7 @@ const ui = new UI({
   },
   openMaps: () => {
     if (g.mode !== 'title') return;
-    ui.mapsScreen(shelf(CAMPAIGN, levels.files, g.profile, isDocument, isOut));
+    ui.mapsScreen(shelf(CAMPAIGN, levels.files, g.profile, isDocument, isOut, purseOf(store, CONTINUE_SLOTS)?.progress.records));
     ui.show('maps');
   },
   closeMaps: () => {
@@ -303,10 +304,11 @@ const ui = new UI({
   replayMap: (id, difficulty) => {
     if (!isOut(id)) return;
     if (id === FIRST_MAP && !finishedBefore(g.profile, id) && !canContinue()) return ui.h.newGame(difficulty); // (the first level for the first time is the game)
-    g.progress = newProgress();
-    g.replay = true; // on its own: no Continue, no checkpoint, no next map
+    const purse = purseOf(store, CONTINUE_SLOTS);
+    g.progress = { ...newProgress(), ...(purse ? { upgrades: { ...purse.progress.upgrades } } : {}) };
+    g.replay = true; // on its own: no Continue, no checkpoint, no next map; what is done better pays into the campaign (purse.js)
     begin(
-      () => startLevel({ mapId: id, difficulty, seed: 1 + Math.floor(Math.random() * 1e6) }),
+      () => startLevel({ mapId: id, difficulty, seed: 1 + Math.floor(Math.random() * 1e6), carry: replayCarry(purse, MAPS[id]) }),
       () => id,
     )();
   },
@@ -1244,7 +1246,8 @@ function bankLevel() {
   g.banked = true;
   g.nextId = g.replay ? null : nextMapId(CAMPAIGN, g.mapId, g.world.endStats?.dest, (id) => !!levels.files[id]);
   g.lastEarn = earn(g.progress, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time);
-  g.progress = g.lastEarn.progress;
+  g.purse = g.replay && !g.world.map.range ? payReplay(store, CONTINUE_SLOTS, g.mapId, g.world.endStats, MAPS[g.mapId].par?.time) : null;
+  if (!g.replay) g.progress = g.lastEarn.progress;
   g.lockerNote = '';
   g.carrySaveFailed = false;
   g.bestBefore = g.profile.maps[g.mapId]?.byDiff[g.difficulty]?.time ?? 0;
@@ -1267,7 +1270,8 @@ function comingNext() {
 /** the intermission screen's data: the stats, the rank this run earned, the salvage it paid, the Locker */
 function completeData() {
   const m = MAPS[g.mapId],
-    e = g.lastEarn,
+    e = g.purse ?? g.lastEarn,
+    own = g.purse && purseOf(store, CONTINUE_SLOTS), // (a level played again: the Locker is the campaign's)
     pods = podCount(g.world);
   return {
     card: statsCard(),
@@ -1299,10 +1303,11 @@ function completeData() {
     lean: leanRun(g.world.endStats),
     gain: e.gain,
     record: e.record,
-    progress: g.progress,
+    pay: g.purse ? replayPayLine(g.purse) : null,
+    progress: own?.progress ?? g.progress,
     lockerNote: g.lockerNote || '',
-    mods: Object.keys(g.world?.player?.mods ?? {}),
-    guns: g.world?.player?.weapons ?? [],
+    mods: own?.mods ?? Object.keys(g.world?.player?.mods ?? {}),
+    guns: own?.guns ?? g.world?.player?.weapons ?? [],
   };
 }
 /**
@@ -1351,38 +1356,24 @@ function openSavePoint() {
 function closeSavePoint() {
   if (g.mode === 'complete' && ui.screen === 'saved') ui.show('complete', completeData());
 }
-function buyModTier(id) {
-  // tier two of a mod you carry, bought with salvage at the Locker
-  if (g.mode !== 'complete' || !g.lastEarn) return;
-  const r = buyMod(g.progress, id, Object.keys(g.world?.player?.mods ?? {}));
-  g.lockerNote = r.ok ? '' : r.reason === 'salvage' ? 'Not enough salvage.' : r.reason === 'bought' ? 'Already bought.' : '';
-  if (r.ok) {
+/** one purchase at the Locker: from what is in hand, or from the campaign's saves after a level played again (purse.js) */
+function shop(buyIn, done) {
+  if (g.mode !== 'complete' || !g.lastEarn || (g.replay && !g.purse)) return;
+  const p = g.world?.player,
+    r = g.replay ? spendReplay(store, CONTINUE_SLOTS, buyIn) : buyIn(g.progress, { guns: p?.weapons ?? [], mods: Object.keys(p?.mods ?? {}) });
+  const says = { salvage: 'Not enough salvage.', unsaved: 'That could not be saved, so nothing was bought.', maxed: done, bought: done };
+  g.lockerNote = r.ok ? '' : (says[r.reason] ?? '');
+  if (r.ok && !g.replay) {
     g.progress = r.progress;
     commitProgress();
   }
   ui.show('complete', completeData());
 }
+/** tier two of a mod you carry */
+const buyModTier = (id) => shop((progress, own) => buyMod(progress, id, own.mods), 'Already bought.');
 /** a bigger clip or quicker hands for one gun you carry */
-function buyGun(kind, gun) {
-  if (g.mode !== 'complete' || !g.lastEarn) return;
-  const r = buyGunUp(g.progress, kind, gun, g.world?.player?.weapons ?? []);
-  g.lockerNote = r.ok ? '' : r.reason === 'salvage' ? 'Not enough salvage.' : '';
-  if (r.ok) {
-    g.progress = r.progress;
-    commitProgress();
-  }
-  ui.show('complete', completeData());
-}
-function buyUpgrade(track) {
-  if (g.mode !== 'complete' || !g.lastEarn) return;
-  const r = buy(g.progress, track);
-  g.lockerNote = r.ok ? '' : r.reason === 'salvage' ? 'Not enough salvage.' : r.reason === 'maxed' ? 'Already fully upgraded.' : '';
-  if (r.ok) {
-    g.progress = r.progress;
-    commitProgress();
-  }
-  ui.show('complete', completeData());
-}
+const buyGun = (kind, gun) => shop((progress, own) => buyGunUp(progress, kind, gun, own.guns), 'Already fully upgraded.');
+const buyUpgrade = (track) => shop((progress) => buy(progress, track), 'Already fully upgraded.');
 /**
  * the end of a campaign: the finale's exit shows the epilogue (cards typed over the Gate's picture, then the tally of the whole campaign), THEN the
  * intermission (rank, Locker, next map) as for any map.

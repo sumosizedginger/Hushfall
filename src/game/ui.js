@@ -591,10 +591,11 @@ export class UI {
       $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
         stampHtml(data.rank) +
-        `<span class="said">${data.replay ? '' : `<b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>`}${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
+        `<span class="said">${data.replay ? (data.pay ? `<b>${data.pay}</b>` : '') : `<b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>`}${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
-      $('locker-box').hidden = !!data.replay;
-      if (!data.replay) this.locker(data.progress, data.lockerNote ?? '', data.mods ?? [], data.guns ?? []);
+      const till = !data.replay || !!data.pay; // (a level played again without a campaign has no Locker to go to)
+      $('locker-box').hidden = !till;
+      if (till) this.locker(data.progress, data.lockerNote ?? '', data.mods ?? [], data.guns ?? []);
       letter($('complete-title'), data.mapName + ', cleared');
       $('complete-watch').textContent = DIFFS[data.difficulty]?.name ?? '';
       $('complete-outro').textContent = data.outro || '';
@@ -1073,7 +1074,7 @@ export class UI {
       if (m.soon) return `<div class="m soon">${head}<small>${SOON}</small></div>`;
       return (
         `<div class="m">${head}${m.par ? ` <small class="par">par ${m.par} · gold ${m.gold}</small>` : ''}` +
-        `<div class="holds">${found('Secrets', m.secrets)}${found('Documents', m.docs)}</div>` +
+        `<div class="holds">${found('Secrets', m.secrets)}${found('Documents', m.docs)}${m.pay ? found('Salvage', m.pay) : ''}</div>` +
         `<div class="marks">${m.marks.map((k) => `<u class="mark${k.on ? ' on' : ''}" title="${esc(CHALLENGES[k.key])}">${esc(k.name)}${k.on ? `, ${NAME[k.on]}` : ''}</u>`).join('')}</div>` +
         `<div class="row">${DIFF.map(([d, name]) => `<button data-replay="${m.id}" data-diff="${d}">${name}<small>${best(m.diffs[d])}</small></button>`).join('')}</div></div>`
       );

@@ -4,6 +4,7 @@
 // On this computer (`npm run dev`) every level is open; http://localhost:5173/?public shows the page as a stranger gets it. Pure: no DOM, no storage.
 import { finishedBefore, mapRow } from './profile.js';
 import { sumOf } from './totals.js';
+import { salvageFor } from '../engine/progress.js';
 
 export const OUT = Object.freeze(['C1E1M01', 'C1E1M02']);
 export const SOON = 'Being refined and reworked, to be released soon';
@@ -25,8 +26,9 @@ export function gate(manifest, open = false) {
 /**
  * the levels page: every level of an episode that has one out, the locked ones too; an episode with none is one line. A secret level stays secret until found:
  * only that there is one is said (`hidden`). `sum` = what there is to find in the episode today, and how much of it this player has
+ * `records` = the campaign's own (progress.records): how much of a finished level's salvage it has been paid, which is what a better run can still earn
  */
-export function shelf(manifest, files, profile, isDocument, out) {
+export function shelf(manifest, files, profile, isDocument, out, records = {}) {
   const groups = new Map();
   for (const slot of manifest.maps) {
     const camp = manifest.campaigns?.find((c) => c.id === slot.campaign),
@@ -42,7 +44,14 @@ export function shelf(manifest, files, profile, isDocument, out) {
     g.count++;
     if (file && out(slot.id)) {
       g.open = true;
-      g.rows.push({ ...mapRow(slot, file, played, isDocument), n: g.count, finished: finishedBefore(profile, slot.id) });
+      const row = mapRow(slot, file, played, isDocument),
+        got = records[slot.id];
+      g.rows.push({
+        ...row,
+        n: g.count,
+        finished: finishedBefore(profile, slot.id),
+        ...(got ? { pay: { found: Math.min(got.paid, salvageFor('S', row.secrets.total)), total: salvageFor('S', row.secrets.total) } } : {}),
+      });
     } else g.rows.push({ id: slot.id, name: file?.name ?? slot.name, n: g.count, soon: true });
   }
   return [...groups.values()].map((g) => (g.open ? { ...g, sum: sumUp(g.rows.filter((r) => !r.soon)) } : { ...g, rows: [] }));
