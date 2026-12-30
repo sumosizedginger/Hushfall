@@ -268,3 +268,56 @@ export class Hose {
     pos.needsUpdate = nor.needsUpdate = true;
   }
 }
+
+/** the same shape with fewer corners: all that lie in one little box of `cell` become one, in the middle of them (paint and facing too) */
+export function coarse(geo, cell) {
+  const P = geo.attributes.position,
+    N = geo.attributes.normal,
+    C = geo.attributes.color,
+    box = new Map(),
+    to = [],
+    pos = [],
+    nor = [],
+    col = [],
+    many = [],
+    idx = [];
+  for (let i = 0; i < P.count; i++) {
+    // (which way it faces counts: the two sides of a thin thing are not one place)
+    const key =
+      [P.getX(i), P.getY(i), P.getZ(i)].map((v) => Math.floor(v / cell)).join() + [N.getX(i), N.getY(i), N.getZ(i)].map((v) => (v > 0 ? 1 : 0)).join('');
+    let at = box.get(key);
+    if (at === undefined) {
+      box.set(key, (at = many.length));
+      many.push(0);
+      for (const a of [pos, nor, col]) a.push(0, 0, 0);
+    }
+    to.push(at);
+    many[at]++;
+    [
+      [pos, P],
+      [nor, N],
+      [col, C],
+    ].forEach(([a, A]) => {
+      a[at * 3] += A.getX(i);
+      a[at * 3 + 1] += A.getY(i);
+      a[at * 3 + 2] += A.getZ(i);
+    });
+  }
+  many.forEach((n, at) => {
+    const l = Math.hypot(nor[at * 3], nor[at * 3 + 1], nor[at * 3 + 2]) || 1;
+    for (let e = at * 3; e < at * 3 + 3; e++) {
+      pos[e] /= n;
+      col[e] /= n;
+      nor[e] /= l;
+    }
+  });
+  const count = geo.index ? geo.index.count : P.count,
+    old = geo.index ? geo.index.array : [...new Array(count).keys()];
+  for (let q = 0; q < count; q += 3) {
+    const [a, b, c] = [to[old[q]], to[old[q + 1]], to[old[q + 2]]];
+    if (a !== b && b !== c && c !== a) idx.push(a, b, c);
+  }
+  const g = finish(pos, nor, col, idx);
+  g.userData = geo.userData;
+  return g;
+}

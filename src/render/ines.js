@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arm } from './arms.js';
 import { bodyPaint, handMesh, outOf, wristOf } from './handshop.js';
-import { ball, carve, egg, Hose, lin, melt, mixc, rod, sculpt, sheet, smooth, speck } from './figurekit.js';
+import { ball, carve, coarse, egg, Hose, lin, melt, mixc, rod, sculpt, sheet, smooth, speck } from './figurekit.js';
 
 const C = {
   skin: lin(212, 150, 120), // (the hands' own)
@@ -53,7 +53,7 @@ function skull(x, y, z) {
   const X = Math.abs(x);
   let d = egg(x, y, z, [0, 0.135, -0.012], [0.074, 0.088, 0.094]);
   d = melt(d, rod(X, y, z, [0.0445, 0.055, 0.008], [0.0095, 0.01, 0.067], 0.019, 0.0145), 0.05); // the jaw
-  d = melt(d, ball(x, y, z, [0, 0.0075, 0.0765], 0.0145), 0.02); // the chin
+  d = melt(d, ball(x, y, z, [0, 0.0085, 0.0785], 0.0145), 0.018); // the chin
   d = melt(d, ball(X, y, z, [0.0425, 0.0835, 0.048], 0.0245), 0.034); // cheekbones
   d = melt(d, ball(X, y, z, [0.0345, 0.054, 0.042], 0.0225), 0.05); // the cheek under them
   d = melt(d, egg(x, y, z, [0, 0.047, 0.0635], [0.035, 0.029, 0.0285]), 0.03); // the mouth's mound
@@ -61,17 +61,20 @@ function skull(x, y, z) {
   d = carve(d, ball(X, y, z, [EYE[0], 0.1035, 0.0945], 0.0185), 0.01); // the hollow of the eye
   d = melt(d, rod(x, y, z, [0, 0.121, 0.0795], [0, 0.0785, 0.0985], 0.0062, 0.0066), 0.016); // the nose: it starts between the brows and has a root in the cheeks
   d = melt(d, ball(X, y, z, [0.0082, 0.0742, 0.0905], 0.0056), 0.009);
-  d = melt(d, rod(X, y, z, [0, 0.0466, 0.0925], [0.0225, 0.0432, 0.0805], 0.0038, 0.0016), 0.005); // the lips
-  d = melt(d, rod(X, y, z, [0, 0.0375, 0.0905], [0.0205, 0.0414, 0.0805], 0.0046, 0.0016), 0.005);
-  d = carve(d, ball(x, y, z, [0, 0.0245, 0.1015], 0.0085), 0.01); // the dip under the lower lip
+  d = melt(d, rod(X, y, z, [0, 0.0466, 0.0945], [0.0225, 0.0432, 0.0805], 0.0042, 0.0016), 0.005); // the lips
+  d = melt(d, rod(X, y, z, [0, 0.0375, 0.0925], [0.0205, 0.0414, 0.0805], 0.005, 0.0016), 0.005);
+  d = carve(d, rod(X, y, z, [0, 0.0265, 0.1015], [0.012, 0.0275, 0.099], 0.0098), 0.008); // the dip under the lower lip
+  d = carve(d, ball(x, y, z, [0, 0.0605, 0.1035], 0.0085), 0.008); // and the one under the nose
   return d;
 }
 /** an ear; the left one has a piece out of it (her father's accident, design/LORE.md) */
 function ear(x, y, z) {
   const X = Math.abs(x);
-  let d = egg(X, y, z, [0.078, 0.093, -0.006], [0.0085, 0.031, 0.019]);
-  d = carve(d, egg(X, y, z, [0.0865, 0.096, -0.002], [0.006, 0.02, 0.011]), 0.004);
-  return x > 0 ? carve(d, ball(x, y, z, [0.079, 0.103, -0.029], 0.0115), 0.002) : d;
+  let d = melt(egg(X, y, z, [0.0785, 0.1, -0.009], [0.0085, 0.0215, 0.0175]), ball(X, y, z, [0.0765, 0.0735, -0.001], 0.0075), 0.014); // the shell and the lobe
+  d = carve(d, egg(X, y, z, [0.0875, 0.1, -0.0055], [0.0075, 0.0145, 0.0105]), 0.003); // the hollow inside its rim
+  d = carve(d, ball(X, y, z, [0.085, 0.0895, 0.002], 0.0062), 0.003); // the way in
+  d = melt(d, ball(X, y, z, [0.0775, 0.0905, 0.0085], 0.0042), 0.004); // the little flap before it
+  return x > 0 ? carve(d, ball(x, y, z, [0.081, 0.114, -0.0255], 0.0105), 0.002) : d;
 }
 const neck = (x, y, z) => rod(x, y, z, [0, -0.1, -0.026], [0, 0.05, -0.012], 0.047, 0.043);
 /** the hair: drawn back over the ears to the nape, a loose lock at each temple */
@@ -79,7 +82,7 @@ function hair(x, y, z) {
   const X = Math.abs(x),
     line = 0.17 - 0.055 * smooth(0.018, 0.08, X) - 0.9 * Math.max(0, 0.055 - z) * smooth(0.02, 0.07, X), // the hairline: high in front, down before the ear
     flow = Math.atan2(y - 0.09, -z + 0.03),
-    strand = 0.0016 * Math.sin(flow * 34 + X * 160) + 0.0011 * Math.sin(flow * 71 + X * 90 + 2);
+    strand = 0.001 * Math.sin(flow * 34 + X * 160) + 0.0006 * Math.sin(flow * 71 + X * 90 + 2);
   let d = egg(x, y, z, [0, 0.137, -0.018], [0.082, 0.092, 0.1]) + strand;
   d = melt(d, egg(x, y, z, [0, 0.062, -0.075], [0.054, 0.05, 0.042]) + strand, 0.03); // gathered at the nape
   d = Math.max(d, (line - y) * 0.8);
@@ -98,7 +101,7 @@ const paintHair = (x, y, z, n, shut) => {
 function paintSkin(x, y, z, n, shut) {
   const X = Math.abs(x);
   let c = mixc(C.skin, C.flush, 0.36 * smooth(0.032, 0.006, Math.hypot(X - 0.042, y - 0.074, z - 0.068))); // weather on the cheeks
-  c = mixc(c, C.flush, 0.4 * smooth(0.016, 0.005, Math.hypot(x, y - 0.076, z - 0.104)));
+  c = mixc(c, C.flush, 0.2 * smooth(0.016, 0.005, Math.hypot(x, y - 0.076, z - 0.104)));
   if (y > 0.068 && y < 0.093 && z > 0.05 && X < 0.05) c = mixc(c, C.deep, 0.34 * smooth(0.84, 0.94, speck(Math.round(x * 300), Math.round(y * 300), 1))); // freckles
   c = mixc(c, C.deep, 0.24 * smooth(0.024, 0.015, Math.hypot(X - 0.0315, y - 0.098, z - 0.078))); // tired round the eyes
   if (z > 0.045) {
@@ -122,8 +125,9 @@ function paintSkin(x, y, z, n, shut) {
     c = mixc(c, C.deep, 0.4 * crease([0.0215, 0.0855], [0.0405, 0.0865], 0.0026));
     c = mixc(c, C.deep, 0.34 * Math.max(crease([0.0515, 0.1035], [0.0595, 0.1075], 0.002), crease([0.0515, 0.099], [0.059, 0.0975], 0.002)));
   }
+  const under = 1 - 0.85 * smooth(0.03, 0.014, Math.hypot(x, y - 0.07, z - 0.095)); // (a shadow under the nose reads as a black blob from across a street)
   if (x > 0.05) c = mixc(c, C.scar, 0.85 * smooth(0.0052, 0.002, Math.abs(rod(x, y, z, [0.079, 0.106, -0.03], [0.068, 0.088, 0.03], 0.0015)))); // the scar
-  c = mixc(c, C.deep, Math.min(1, 0.55 * shut + 0.24 * smooth(-0.2, -0.9, n[1]) + 0.5 * smooth(0.0, -0.06, y)));
+  c = mixc(c, C.deep, Math.min(1, (0.55 * shut + 0.24 * smooth(-0.2, -0.9, n[1])) * under + 0.5 * smooth(0.0, -0.06, y)));
   const k = 0.96 + 0.08 * speck(x, y, z);
   return c.map((q) => q * k);
 }
@@ -212,8 +216,8 @@ function badgeOf() {
   badge.push(dye(new THREE.ConeGeometry(0.0072, 0.022, 5).rotateX(-Math.PI / 2).translate(0, 0.004, -0.001), C.brass)); // the Board's light on its tower
   return mergeGeometries(badge.map(bare))
     .rotateX(Math.PI / 2 - 0.1)
-    .rotateY(-0.72)
-    .translate(-0.106, 0.262, 0.099);
+    .rotateY(-0.86)
+    .translate(...trunk(0.262, TAU - 0.86, 0.031));
 }
 const bare = (g) => {
   if (g.attributes.uv) g.deleteAttribute('uv');
@@ -337,41 +341,25 @@ const collar = () =>
       inside ? mixc(C.lining, C.hideHi, 0.25) : v > 0.88 || u < 0.03 || u > 0.97 ? C.ridge : oiled(0.6 * Math.sin(u * 26), u * 5, v * 3),
   });
 /** the red neckerchief */
-const kerchief = () => {
-  const ring = sheet({
-    round: true,
-    lined: false,
-    nu: 28,
-    nv: 7,
-    at: (u, v) => {
-      const a = u * TAU,
-        b = -v * TAU,
-        r = 0.017 + 0.003 * Math.sin(a * 6 + b),
-        front = (1 + Math.cos(a)) / 2;
-      return [Math.sin(a) * (0.066 + Math.cos(b) * r), 0.418 - 0.022 * front + Math.sin(b) * r, Math.cos(a) * (0.068 + Math.cos(b) * r) - 0.012];
-    },
-    paint: (u, v) => mixc(C.red, C.redLo, 0.8 * smooth(0.1, -0.8, Math.sin(u * TAU * 6 - v * TAU))),
-  });
-  const point = sheet({
+const kerchief = () =>
+  sheet({
     nu: 36,
     nv: 22,
     thick: 0.005,
     at: (u, v) => {
       const w = (u - 0.5) * 2, // across, -1 .. 1
-        a = w * 1.25 * (0.12 + 0.88 * v),
-        y = 0.402 - 0.012 * (1 - Math.abs(w)) - (1 - v) * 0.15 * (1 - 0.35 * Math.abs(w)),
-        r = trunk(Math.min(y, 0.385), a < 0 ? a + TAU : a, 0.024 + 0.006 * Math.sin(w * 9 + v * 4) + 0.006 * (1 - v));
+        a = w * 0.66 * (0.1 + 0.9 * v), // (inside the coat's edges)
+        y = 0.392 - 0.012 * (1 - Math.abs(w)) - (1 - v) * 0.15 * (1 - 0.35 * Math.abs(w)),
+        r = trunk(Math.min(y, 0.385), a < 0 ? a + TAU : a, 0.011 + 0.003 * Math.sin(w * 9 + v * 4) + 0.007 * v);
       return [r[0], y, r[2] + 0.004];
     },
     paint: (u, v) => {
       const f = Math.sin((u - 0.5) * 18 + v * 4),
-        row = Math.floor(v * 7),
-        dot = Math.hypot((((u - 0.5) * (0.12 + 0.88 * v) * 11 + 50.5 + row * 0.5) % 1) - 0.5, ((v * 7) % 1) - 0.5) < 0.27 && v < 0.86 && v > 0.1;
-      return dot ? lin(222, 200, 170) : mixc(C.red, C.redLo, 0.75 * smooth(0.1, -0.9, f));
+        hem = Math.min(u, 1 - u) * 36; // how many threads in from its two free edges
+      if (hem > 1.5 && hem < 3.5) return lin(222, 200, 170); // one pale stripe along the hem
+      return mixc(C.red, C.redLo, 0.75 * smooth(0.1, -0.9, f));
     },
   });
-  return mergeGeometries([bare(ring), bare(point)]);
-};
 /** the braid over her left shoulder: two strands thrown over each other, tied off in red */
 const braid = () => {
   const path = [
@@ -460,9 +448,9 @@ function belt() {
   );
   // the tide tables: a fat little book at her left hip
   parts.push(
-    box(0.022, 0.1, 0.078, 0.163, -0.026, 0.03, 0.14, lin(44, 70, 72)),
-    box(0.016, 0.094, 0.074, 0.1625, -0.026, 0.031, 0.14, lin(216, 200, 164)),
-    box(0.026, 0.014, 0.084, 0.163, -0.01, 0.03, 0.14, C.hideLo),
+    box(0.022, 0.1, 0.078, 0.16, -0.026, -0.045, -0.3, lin(44, 70, 72)),
+    box(0.016, 0.094, 0.074, 0.1595, -0.026, -0.046, -0.3, lin(216, 200, 164)),
+    box(0.026, 0.014, 0.084, 0.16, -0.01, -0.045, -0.3, C.hideLo),
   );
   return mergeGeometries(parts.map(bare));
 }
@@ -641,15 +629,15 @@ const MADE = () =>
           hi: [0.095, 0.235, 0.12],
           cell: 0.0033,
           field: (x, y, z) => Math.min(melt(skull(x, y, z), neck(x, y, z), 0.022), ear(x, y, z)),
-          hidden: (x, y, z) => hair(x, y, z) < -0.003 || y > 0.186 + 0.2 * z || y < -0.075, // under hair, hat and collar
+          hidden: (x, y, z) => hair(x, y, z) < -0.009 || y > 0.186 + 0.2 * z || y < -0.075, // under hair, hat and collar
           paint: paintSkin,
         }),
         sculpt({
           lo: [-0.1, 0.0, -0.135],
           hi: [0.1, 0.24, 0.1],
-          cell: 0.0066,
+          cell: 0.0058,
           field: hair,
-          hidden: (x, y, z) => y > 0.19 + 0.2 * z || skull(x, y, z) < -0.004,
+          hidden: (x, y, z) => y > 0.19 + 0.2 * z || skull(x, y, z) < -0.009,
           paint: paintHair,
         }),
         ...eyeParts(1),
@@ -674,13 +662,27 @@ export function stance(p) {
     go = Math.max(walk, run) * (1 - slide) * (1 - air),
     sin = Math.sin(phase),
     breath = Math.sin(t * 1.6) * (1 - go),
+    ease = (1 - go) * (1 - Math.max(crouch, slide, air)), // standing about: her weight on her right leg
+    rest = ease * (1 - aim), // and nothing in her hands
     reach = (0.24 + 0.17 * run) * go,
     lift = (0.07 + 0.2 * run) * go;
   const S = {
-    hips: V(0.012 * Math.cos(phase) * go, 0.925 - 0.03 * go - 0.03 * run - 0.32 * crouch * (1 - slide) - 0.72 * slide + 0.018 * go * Math.cos(2 * phase), 0),
-    hipTurn: [0.06 * run + 0.1 * crouch - 0.5 * slide, 0.16 * sin * go, 0.03 * Math.cos(phase) * go],
-    chest: [0.03 + 0.05 * walk + 0.2 * run + 0.34 * crouch - 0.12 * slide + 0.08 * aim + 0.008 * breath, -0.24 * sin * go - 0.42 * aim, 0],
-    head: [-0.02 - 0.14 * run - 0.32 * crouch * (1 - slide) + 0.42 * slide - 0.06 * aim - up, look + 0.4 * aim + 0.08 * sin * go, 0],
+    hips: V(
+      0.012 * Math.cos(phase) * go - 0.034 * ease,
+      0.925 - 0.03 * go - 0.03 * run - 0.32 * crouch * (1 - slide) - 0.72 * slide + 0.018 * go * Math.cos(2 * phase) - 0.012 * ease,
+      0,
+    ),
+    hipTurn: [0.06 * run + 0.1 * crouch - 0.5 * slide, 0.16 * sin * go + 0.1 * rest, 0.03 * Math.cos(phase) * go - 0.06 * ease],
+    chest: [
+      0.03 + 0.05 * walk + 0.2 * run + 0.34 * crouch - 0.12 * slide + 0.08 * aim + 0.008 * breath,
+      -0.24 * sin * go - 0.42 * aim - 0.12 * rest,
+      0.1 * ease,
+    ],
+    head: [
+      -0.02 - 0.14 * run - 0.32 * crouch * (1 - slide) + 0.42 * slide - 0.06 * aim - up,
+      look + 0.4 * aim + 0.08 * sin * go + (0.1 + 0.05 * Math.sin(t * 0.43)) * rest,
+      -0.07 * rest,
+    ],
     feet: [],
     hands: [],
     wind: [0, 0.05 * run + 0.12 * air + 0.05 * slide, -0.06 * walk - 0.24 * run - 0.28 * slide],
@@ -696,6 +698,8 @@ export function stance(p) {
       ),
       pitch = go * (0.5 * smooth(0, -1, Math.sin(ph)) * (0.5 + run) - 0.3 * smooth(0.5, 1, Math.sin(ph)));
     let tip = pitch;
+    f.x += (s > 0 ? 0.035 : -0.012) * ease;
+    f.z += (s > 0 ? 0.015 : 0) * ease;
     if (crouch) f.z += s * 0.16 * crouch * (1 - go);
     if (air) {
       f.y += air * (s > 0 ? 0.36 : 0.16);
@@ -707,7 +711,7 @@ export function stance(p) {
       tip = s > 0 ? -0.75 * slide : 0.1;
     }
     for (const z of [-0.085, 0.2]) f.y = Math.max(f.y, ANKLE * Math.cos(tip) + z * Math.sin(tip)); // neither heel nor toe goes into the ground
-    S.feet.push({ s, at: f, tip, turn: s * 0.16 * (1 - go) + (s < 0 ? -0.7 * slide : 0), open: s < 0 ? slide : 0 });
+    S.feet.push({ s, at: f, tip, turn: s * 0.16 * (1 - go) + (s > 0 ? 0.24 * ease : 0) + (s < 0 ? -0.7 * slide : 0), open: s < 0 ? slide : 0 });
     // the hands: at rest beside the coat, pumping when she runs
     const back = -Math.sin(ph) * go;
     S.hands.push({
@@ -719,12 +723,15 @@ export function stance(p) {
       ),
       fingers: V(-s * 0.12 * run, -1 + 1.25 * run, 0.12 + 0.95 * run).normalize(),
       back: V(s, 0.05, 0.1),
+      hip: s > 0 && rest > 0.5, // the left fist on her hip
     });
   }
   return S;
 }
 
 /** the frame of a hand: where its fingers point and which way its back looks. A left hand is modelled fingers -z, back +y (handshop.js), a right one mirrored */
+/** her hands seen from outside need a third of the corners they have at the edge of the screen */
+const MITTS = {};
 function layHand(hand, at, fingers, back) {
   const z = fingers.clone().negate().normalize(),
     y = back.clone().addScaledVector(z, -back.dot(z)).normalize(),
@@ -762,7 +769,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
     hips = joint(rig),
     chest = joint(hips, 0, 0.135, 0),
     head = joint(chest, 0, 0.427, -0.004),
-    lamp = joint(hips, -0.212, 0.118, 0.035);
+    lamp = joint(hips, -0.2, 0.118, 0.098);
   mesh(head, G.head);
   mesh(chest, G.chest);
   mesh(lamp, G.lantern);
@@ -779,7 +786,12 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
     arms = [1, -1].map((s) => {
       const a = arm(mat, 0.041, 0.262, 0.242);
       rig.add(a.mesh);
-      const poses = { cup: handMesh(mat, 'cup', s < 0), fist: handMesh(mat, 'fist', s > 0), grip: handMesh(mat, s > 0 ? 'grip' : 'trigger') };
+      const own = (pose, mirror) => {
+          const h = handMesh(mat, pose, mirror);
+          h.geometry = MITTS[pose + mirror] ??= coarse(h.geometry, 0.0052);
+          return h;
+        },
+        poses = { cup: own('cup', s < 0), fist: own('fist', s > 0), grip: own(s > 0 ? 'grip' : 'trigger', false) };
       for (const h of Object.values(poses)) rig.add(h);
       return { s, a, poses };
     });
@@ -835,13 +847,15 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
           .toArray(),
         held = gun && aim > 0.5,
         running = (p.run ?? 0) > 0.45 && !p.slide,
-        name = held ? 'grip' : running ? 'fist' : 'cup',
+        name = held ? 'grip' : running || H.hip ? 'fist' : 'cup',
         hand = poses[name];
       for (const [k, h] of Object.entries(poses)) h.visible = k === name;
       if (held) {
         const g = grips[s < 0 ? 'right' : 'left'];
         hand.quaternion.setFromEuler(new THREE.Euler(...g.rot)).premultiply(hold.quaternion);
         hand.position.set(...g.at).applyMatrix4(hold.matrix);
+      } else if (H.hip) {
+        layHand(hand, V(0.186, 0.112, 0.038).applyMatrix4(hips.matrix), V(-0.45, -0.55, 0.7).normalize(), V(0.75, 0.25, 0.6));
       } else if (running) {
         const f = H.fingers;
         layHand(hand, H.at, f, V(s, 0.2, 0));
@@ -854,7 +868,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
         hand.position.add(V(shoulder[0] - w[0], shoulder[1] - w[1], shoulder[2] - w[2]).multiplyScalar(over / span));
         w = wristOf(hand);
       }
-      a.aim(shoulder, hand.position.toArray(), [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1], w, outOf(hand, w));
+      a.aim(shoulder, hand.position.toArray(), H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1], w, outOf(hand, w));
     });
   }
   function pose(p = {}) {
