@@ -1,6 +1,7 @@
 // Map format v1: ASCII grid for geometry + entity list for everything else. Pure data, no DOM/Three.
 // validateMap() never throws; it returns every problem it can find so authors can fix a map in one pass.
 import { podRules } from './pods.js';
+import { doorRules } from './doorrules.js';
 import { knownFall, toyErrors } from './falls.js';
 import { rideErrors } from './castoff.js';
 import { freightErrors } from './freight.js';
@@ -125,6 +126,7 @@ export class MapData {
           cz: d.at[1],
           key: d.key ?? null,
           remote: !!d.remote,
+          ...(d.says ? { says: d.says } : {}), // (what Use finds out while it is shut)
           breath: d.breath ? { period: d.breath.period, open: d.breath.open, phase: d.breath.phase ?? 0 } : null,
           soundlock: d.soundlock ? { quiet: d.soundlock.quiet ?? 4, radius: d.soundlock.radius ?? 40 } : null,
           interlock: d.interlock ?? null,
@@ -441,32 +443,7 @@ function validateMapChecks(src) {
     }
     doorKeys.add(d.at.join(','));
     if (d.key != null && !KEYS[d.key]) err(`door ${d.at} needs unknown key '${d.key}'`);
-    if (d.interlock != null) {
-      // an airlock: the partner is a door that says the same of this one
-      const pr = Array.isArray(d.interlock) ? doors.find((q) => Array.isArray(q.at) && q.at.join(',') === d.interlock.join(',')) : null;
-      if (!pr) err(`door ${d.at}: interlock must be the cell of another door`);
-      else if (!Array.isArray(pr.interlock) || pr.interlock.join(',') !== d.at.join(','))
-        err(`door ${d.at}: its interlock partner ${d.interlock} must name it back`);
-      if (d.breath != null || d.remote || d.soundlock != null) err(`door ${d.at}: a lock door is opened by Use: no breath, remote or sound-lock`);
-    }
-    if (d.open != null && (d.open !== true || !d.remote || d.breath != null))
-      err(`door ${d.at}: open: true (a hull door that starts open) must be a remote door with no breath`);
-    if (d.soundlock != null) {
-      // a sound-lock door only opens (by Use) when nothing loud has been heard near it for `quiet` s
-      const k = d.soundlock;
-      if (typeof k !== 'object' || !(k.quiet >= 2 && k.quiet <= 12) || (k.radius != null && !(k.radius >= 8)))
-        err(`door ${d.at}: soundlock needs { quiet between 2 and 12 s, radius >= 8 m }`);
-      if (d.breath != null || d.remote) err(`door ${d.at}: a sound-lock door is opened by Use: it has no breath and is not remote`);
-    }
-    if (d.breath != null) {
-      // a breathing gate opens on a clock and nothing else opens it
-      const b = d.breath;
-      if (typeof b !== 'object' || !(b.period >= 2) || !(b.open > 0 && b.open < 1) || (b.phase != null && typeof b.phase !== 'number'))
-        err(`door ${d.at}: breath needs { period >= 2, open between 0 and 1, phase }`);
-      else if (b.period * Math.min(b.open, 1 - b.open) < 2)
-        err(`door ${d.at}: a breathing gate must stay open and shut for at least 2 s (period ${b.period}, open ${b.open})`);
-      if (d.key != null || d.remote) err(`door ${d.at}: a breathing gate has no key and is not remote`);
-    }
+    doorRules(d, doors, err);
   }
   for (let cz = 0; cz < h; cz++)
     for (let cx = 0; cx < w; cx++) {

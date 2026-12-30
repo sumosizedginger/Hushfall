@@ -83,6 +83,12 @@ export function foundAdd(progress, mapId, kind, t, cx, cz) {
   while (list.length > FOUND_MAX) list.shift();
   return { ...progress, found: { ...(progress.found ?? {}), [mapId]: list } };
 }
+/** the level a weapon was taken on (the last one, when it was taken twice), or null: "when did I pick this up?" (the owner, 2026-12-30) */
+export const foundOn = (progress, weapon) =>
+  Object.keys(progress?.found ?? {})
+    .filter((id) => progress.found[id].some(([kind]) => kind === `weapon_${weapon}`))
+    .sort()
+    .at(-1) ?? null;
 /** a fresh start of a map: its ledger and the times of its messages belong to the attempt before */
 export function attemptReset(progress, mapId) {
   if (!progress?.found?.[mapId] && !progress?.recordAt?.[mapId]) return progress;

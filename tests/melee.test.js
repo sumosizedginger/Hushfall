@@ -136,6 +136,8 @@ test('picking up a found melee weapon adds it, equips it and counts as an item; 
   const w = room({ weapon: 'flare' });
   w.pickups.push({ id: 900, kind: 'weapon_mallet', x: 5, z: 5 });
   run(w, 2);
+  assert.deepEqual(w.player.weapons, ['flare'], 'standing on it is not enough: it is pulled out with Use (taking.test.js)');
+  run(w, 2, (i) => idle({ use: i === 0 }));
   assert.deepEqual([w.player.weapons, w.player.weapon, w.player.meleeWeapon, w.stats.items], [['flare', 'mallet'], 'mallet', 'mallet', 1]);
   w.pickups.push({ id: 901, kind: 'weapon_mallet', x: 5, z: 5 });
   run(w, 2);

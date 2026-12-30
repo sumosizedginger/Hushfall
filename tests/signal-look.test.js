@@ -69,20 +69,14 @@ test('a rack stays cheap: under 9,000 triangles', () => {
   }
 });
 
-test('somebody sits in the window over the porch until you are inside, then at the glass, and goes up when the set is alive', () => {
+test('somebody sits in the window over the porch until you are inside, then she is at the glass (when she leaves it: listening.test.js)', () => {
   const v = new SignalView(new THREE.Scene(), map, WORKS.C1E1M07, lvl),
     w = at({ tick: 0 });
   v.update(w, 0.016);
-  assert.ok(v.above.visible && v.behind.visible);
+  assert.ok(v.above.visible && !v.her.root.visible, 'one woman, in one place');
   w.player.x = WORKS.C1E1M07.porch.x + 6;
   v.update(w, 0.016);
-  assert.ok(!v.above.visible && v.behind.visible);
-  w.switchState['fuse-bell'].used = true;
-  v.update(w, 0.016);
-  assert.ok(v.behind.visible, 'she does not vanish at once');
-  w.tick += 60 * 5;
-  v.update(w, 0.016);
-  assert.ok(!v.behind.visible);
+  assert.ok(!v.above.visible && v.her.root.visible);
 });
 
 test('the breaker: the water is full of blue fire while it is live, and dark after', () => {

@@ -3,16 +3,23 @@
 // while; when the breaker goes in it labours, and the water under the cable is full of blue fire. Somebody sits in two windows. Placed from the simulation's own
 // ticks, so a loaded save finds the house as it was left. Render only.
 import * as THREE from 'three';
-import { TICK } from '../engine/defs.js';
+import { PLAYER, TICK } from '../engine/defs.js';
+import { doorAtCell } from '../engine/simcore.js';
 import { fallOf } from '../engine/falls.js';
 import { rowState } from '../engine/topple.js';
 import { liveFor, tripped, wingAt } from '../engine/wings.js';
 import { Kit, chance } from './props_quay.js';
-import { SHAFT, aerialWire, brushfire, dialsOf, filament, herShape, herStanding, rotor, valvesOf } from './signalkit.js';
+import { POST } from './listening.js';
+import { Operator } from './operator.js';
+import { SHAFT, aerialWire, brushfire, dialsOf, filament, herShape, rotor, valvesOf } from './signalkit.js';
 
 /** seconds: a lamp stutters this long before it holds, the next one is this much later; how much of a lamp comes back off the walls, and
  * how far that reaches; a lamp here is `power` times a common one (it has a whole dark hall to fill) */
 export const STRIKE = Object.freeze({ stutter: 0.55, apart: 0.3, bounce: 1.1, reach: 19, power: 1.7 });
+/** seconds her lamp stutters when she leaves the glass */
+const LEAVES = 0.9;
+/** metres from which she is drawn: across the hall */
+const SEES = 36;
 const AMBER = new THREE.Color(1.7, 0.72, 0.2),
   smooth = (x) => {
     const t = Math.min(1, Math.max(0, x));
@@ -141,9 +148,11 @@ export class SignalView {
     // her, in the window over the porch and behind the glass
     const P = W.porch;
     this.above = made((k) => herShape(k), [P.x - 0.1, P.y + P.window, P.z], [0, -Math.PI / 2, 0]);
-    this.behind = made((k) => herStanding(k), [W.glass[0] + 0.1, W.glass[1], W.glass[2]]); // (she has got up and come to the glass)
-    this.ink = new THREE.MeshBasicMaterial({ color: 0x1a0f10, transparent: true });
-    this.behind.traverse((o) => o.isMesh && (o.material = this.ink));
+    this.her = new Operator(); // (she has got up and come to the glass: operator.js)
+    this.her.root.position.set(...POST.her);
+    this.her.root.traverse((o) => (o.userData.keep = o.userData.dressing = true));
+    g.add(this.her.root);
+    this.desk = light(0xffc070, 7, [POST.lamp[0], POST.lamp[1] - 0.06, POST.lamp[2] + 0.1]);
     this.wire = made(aerialWire, W.aerial);
     this.hot = new THREE.MeshBasicMaterial({ color: 0x5a2c18 });
     this.wire.traverse((o) => o.isMesh && (o.material = this.hot));
@@ -209,16 +218,17 @@ export class SignalView {
       B.live = on;
       B.lamp.material.color.setHex(on ? 0xb8f4ff : tripped(w, { id: this.map.wings.live.switch }) ? 0x5a1812 : 0xffb040);
     }
-    // she sees you come; then she is at the glass; and when the set is alive she goes up the ladder
+    // she sees you come; then she is at the glass, and stays there till the big one is dead and her door opens: then her lamp stutters, and she has gone up the ladder
     const bell = since(w.switchState['fuse-bell']?.used ? (this.rung ??= this.first ? -1e6 : w.tick) : undefined),
-      gone = smooth((bell - 1.4) / 1.6);
+      left = since(doorAtCell(w, ...this.W.herDoor)?.open > 0 ? (this.went ??= this.first ? -1e6 : w.tick) : undefined),
+      out = left > 0 && left < LEAVES;
     this.first = false;
     this.met ||= w.player.x > this.W.porch.x + 2 || !!w.wings?.on;
     this.above.visible = !this.met;
-    this.behind.visible = gone < 1;
-    this.ink.opacity = 1 - gone;
-    for (const s of [this.above, this.behind]) s.rotation.z = 0.012 * Math.sin(t * 0.9) + 0.006 * Math.sin(t * 7) * (Math.sin(t * 0.7) > 0.3 ? 1 : 0);
-    this.behind.position.x = this.W.glass[0] + 0.1 - 1.1 * gone;
+    this.her.root.visible = this.met && left < LEAVES / 2 && Math.hypot(w.player.x - POST.her[0], w.player.z - POST.her[2]) < SEES; // (no wing but the hall looks on her)
+    if (this.her.root.visible) this.her.update(t, dt, [w.player.x, w.player.y + PLAYER.eye, w.player.z], still);
+    this.desk.userData.base = 58 * (out && !still ? (Math.floor(left * 18) % 3 === 0 ? 0.5 : 0) : 1);
+    this.above.rotation.z = 0.012 * Math.sin(t * 0.9) + 0.006 * Math.sin(t * 7) * (Math.sin(t * 0.7) > 0.3 ? 1 : 0);
     // the aerial talks: long, short, long
     const talk = bell > 0.8 ? (MORSE[Math.floor(t * 7) % MORSE.length] === 'x' ? 1 : 0.35) : 0;
     this.hot.color.setRGB(0.2 + 1.5 * talk, 0.09 + 0.62 * talk, 0.05 + 0.22 * talk);

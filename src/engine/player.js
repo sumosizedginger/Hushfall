@@ -39,6 +39,7 @@ import { activateSwitch, updateSectors } from './script.js';
 import { blockedCircle, perchTop, clamp, doorAtCell, emit, flowPush, isMelee, owns, tryMove } from './simcore.js';
 import { ceilingAt, floorAt, fxAt, fxSpeed, groundAt } from './terrain.js';
 import { standing } from './smash.js';
+import { atHand } from './taking.js';
 import * as DM from './dmath.js';
 
 // ---------------------------------------------------------------- damage
@@ -244,6 +245,8 @@ export function useTarget(w) {
     }
     if (bm) return { mirrorId: bm.id, rot: w.mirrors[bm.id], secret: false, target: 0, open: 0, key: null, remote: false, sealed: false };
   }
+  const loose = atHand(w);
+  if (loose) return { take: loose.id, kind: loose.kind, secret: false, target: 0, open: 0, key: null, remote: false, sealed: false };
   // wall switches: the nearest one within reach that the player is facing
   let best = null,
     bd = 1e9;
@@ -725,6 +728,8 @@ export function useAction(w, cmd) {
     } else if (hit?.lamp !== undefined) kindle(w, ...map.hill.lamps[hit.lamp]);
     else if (handAt(w, hit)) giveWay(w, hit);
     else if (hit?.mirrorId) turnMirror(w, hit.mirrorId);
+    else if (hit?.take !== undefined)
+      w._hand = hit.take; // (world.js takes it with the rest of what lies there, on this tick)
     else if (hit?.switchId)
       activateSwitch(
         w,

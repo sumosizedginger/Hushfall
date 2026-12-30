@@ -67,6 +67,10 @@ export function socketFor(w, sw) {
 }
 /** the breaker is still too hot to go in again (its lever is up, and stays up) */
 export const tripped = (w, sw) => sw.id === w.map.wings?.live?.switch && w.wings?.live !== undefined && (w.tick - w.wings.live) * TICK < LIVE.secs + LIVE.rest;
+/** the switch of the glare wing hangs on the house's own current: it does nothing until every other wing on the board has its light. (The owner, 2026-12-30: it hung
+ *  beside the loft's shut door, woke and blinded everybody behind it, and the door stayed shut: "here I am stuck") */
+export const noCurrent = (w, sw) =>
+  !!w.map.wings?.glare && sw.id === w.map.wings.by[w.map.wings.glare] && Object.entries(w.map.wings.by).some(([id, s]) => s !== sw.id && !litWing(w, id));
 /** seconds the water has been live, or -1 */
 export function liveFor(w) {
   const t = w.wings?.live === undefined ? Infinity : (w.tick - w.wings.live) * TICK;

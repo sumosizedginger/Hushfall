@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
 import { wordBoard } from './works_market.js';
+import { THROUGH, listeningPost, pane } from './listening.js';
 import { aerial, board, bed, dynamo, herWindow, insulators, knifeSwitch, lens, socket, yardWall } from './signalkit.js';
 
 const NIGHT = { w: 1.3, h: 1.2, sill: 2.5, bars: [2, 2], far: 12 },
@@ -41,7 +42,8 @@ export const SIGNAL = {
   lampPower: 1.9,
   // (only in the baked picture)
   glows: [
-    { at: [35, 2.1, 35.4], color: 0xffb648, power: 70, reach: 15 }, // her glass
+    { at: [35, 2.1, 35.4], color: 0xffb648, power: 45, reach: 15 }, // her glass
+    { at: [34.4, 2.34, 33.5], color: 0xffc070, power: 26, reach: 9 }, // the lamp over her desk, behind it
     { at: [13.6, 5.8, 47], color: 0xffb648, power: 90, reach: 16 }, // her window over the porch
     { at: [35, 2.4, 29.6], color: 0xffb648, power: 30, reach: 12 }, // her set, inside
     { at: [100, 4.4, 15.4], color: 0xffa040, power: 40, reach: 8 }, // the spare valves
@@ -115,7 +117,8 @@ export const SIGNAL = {
       [52, -1],
     ],
   },
-  glass: [35, 0.95, 34.1],
+  herDoor: [20, 16],
+  through: THROUGH, // the wall between the hall and her room is open to the eye
   dynamo: [16, 0, 21],
   lens: { at: [39, 1.88, 47], size: 0.75 },
   aerial: [101, 8.7, 47],
@@ -164,64 +167,6 @@ function front(k, P) {
   k.place();
 }
 
-/** her side of the glass: the hall is dark in it. Under it the set she talks through, its valves warm, the key, her headphones where she put them down; the ladder she took */
-function herRoom(k, [x, y]) {
-  k.place([x, y, 31.96], [0, Math.PI, 0]);
-  // what she has looked at all week: the hall, dim through old glass, and them hanging in it. The same arch as from the other side
-  const top = (u) => 1.4 + 0.5 * Math.sqrt(Math.max(0, 1 - (u / 2.2) ** 2)),
-    hang = [[-1.55, 0.4, 0.86], [0.1, 0.24, 1.06], [1.25, 0.32, 0.95]]; // prettier-ignore
-  k.sheet(
-    'plain',
-    150,
-    64,
-    (s, t) => [(s - 0.5) * 4.4, 0.04 + t * (top((s - 0.5) * 4.4) - 0.04), 0],
-    (s, t) => {
-      const u = (s - 0.5) * 4.4,
-        v = t * top(u),
-        c = v < 0.5 ? [0.36 + 0.3 * v, 0.24 + 0.2 * v, 0.13] : v < 1.25 ? [0.42, 0.29, 0.18] : [0.13, 0.09, 0.09];
-      if (v > 0.5 && v < 1.25 && Math.abs(((u + 9) * 3.2) % 1) < 0.12) for (let i = 0; i < 3; i++) c[i] *= 0.72;
-      for (const [x, r, y] of hang) {
-        // (a pod: narrow at both ends, its lit side turned away a little, somebody in it)
-        const a = (u - x) / r,
-          b = (v - y) / (r * 1.75),
-          body = Math.abs(a) < Math.max(0, 1 - b * b) ** 0.8,
-          e = ((a - 0.22) / 0.42) ** 2 + (b / 0.52) ** 2,
-          who = ((a - 0.24) / 0.15) ** 2 + ((b + 0.08) / 0.3) ** 2 < 1 || ((a - 0.24) / 0.12) ** 2 + ((b - 0.28) / 0.1) ** 2 < 1;
-        if (body) c.splice(0, 3, ...(who ? [0.03, 0.06, 0.08] : e < 1 ? [0.1, 0.42, 0.4] : [0.17 - 0.07 * a, 0.075, 0.2 - 0.06 * a]));
-        else if (v > y && Math.abs(u - x) < 0.035) c.splice(0, 3, 0.12, 0.06, 0.14);
-      }
-      // (the lamp of her own room, lying across the panes)
-      const g = Math.max(0, 1 - Math.abs(u - 0.5 * v + 0.75) * 5) + 0.6 * Math.max(0, 1 - Math.abs(u - 0.5 * v + 0.35) * 9);
-      return c.map((q) => 0.5 * q + 0.13 * g);
-    },
-  );
-  for (const u of [-2.2, -0.75, 0.75, 2.2]) k.box('plain', 0.09, top(u), 0.09, IRON, [u, top(u) / 2, 0.04]);
-  k.box('plain', 4.5, 0.09, 0.1, IRON, [0, 0, 0.04]);
-  k.tube(
-    'plain',
-    Array.from({ length: 13 }, (_, i) => [(i / 6 - 1) * 2.2, top((i / 6 - 1) * 2.2), 0.04]),
-    0.05,
-    IRON,
-    36,
-    6,
-  );
-  k.box('wood', 3.6, 0.07, 0.36, [0.72, 0.5, 0.32], [0, -0.12, 0.2]);
-  for (const u of [-1.7, 1.7]) k.box('wood', 0.09, 0.8, 0.3, [0.5, 0.35, 0.24], [u, -0.53, 0.18]);
-  k.box('plain', 1.1, 0.62, 0.3, 0x3a2620, [0.9, 0.23, 0.18]);
-  for (let i = 0; i < 5; i++) k.ball('glow', 0.045, [1.5, 0.75, 0.22], [0.5 + i * 0.2, 0.4, 0.34], [1, 1.5, 0.6], 8);
-  for (const u of [0.62, 1.18]) k.add('plain', new THREE.CylinderGeometry(0.1, 0.1, 0.05, 18), BRASS, [u, 0.12, 0.345], [Math.PI / 2, 0, 0]);
-  k.box('plain', 0.22, 0.05, 0.14, 0x20181a, [-0.2, -0.06, 0.24]);
-  k.bar('plain', [-0.28, 0, 0.24], [-0.08, 0.02, 0.24], 0.025, BRASS);
-  k.add('plain', new THREE.TorusGeometry(0.12, 0.014, 6, 18, Math.PI), DARK, [-0.62, 0, 0.2], [-1.1, 0, 0]);
-  for (const s of [-1, 1]) k.add('plain', new THREE.CylinderGeometry(0.055, 0.055, 0.05, 12), DARK, [-0.62 + s * 0.12, -0.05, 0.22]);
-  week(k);
-  // the kettle, and a cup
-  k.add('plain', new THREE.SphereGeometry(0.14, 14, 10), 0x8a4a34, [-1.35, 0.03, 0.2], [0, 0, 0], [1, 0.85, 1]);
-  k.tube('plain', [[-1.24, 0.02, 0.2], [-1.12, 0.08, 0.2], [-1.08, 0.16, 0.2]], 0.025, 0x8a4a34, 6, 6); // prettier-ignore
-  k.add('plain', new THREE.TorusGeometry(0.1, 0.014, 6, 16, Math.PI), DARK, [-1.35, 0.12, 0.2]);
-  k.add('plain', new THREE.CylinderGeometry(0.05, 0.04, 0.09, 12), 0xd8d0bc, [-0.95, -0.04, 0.24]);
-  k.place();
-}
 /** where the water in the cellar has been: a dark, uneven margin round it that dries outward, and a pale line of scum at its lip */
 function shore(map) {
   const S = map.cell,
@@ -263,44 +208,6 @@ function shore(map) {
   m.renderOrder = 2;
   m.userData.keep = true;
   return m;
-}
-/** a week of talking: the tape runs out of the set, down to the floor and on, and what mattered of it is pinned up round the glass, with thread from one to the next */
-function week(k) {
-  const tape = 0xe8dcb8;
-  for (let n = 0; n < 3; n++) {
-    const p = [[1.3, 0.2, 0.34], [1.45 + n * 0.1, 0.05, 0.44], [1.5 + n * 0.22, -0.5, 0.46 + n * 0.05]]; // prettier-ignore
-    for (let i = 0; i < 16; i++)
-      p.push([1.5 + n * 0.22 + 0.34 * Math.sin(i * 0.9 + n), -0.92 + 0.02 * (i % 3), 0.62 + n * 0.16 + 0.3 * Math.cos(i * 0.9 + n) + i * 0.02]);
-    k.sheet('plain', 60, 1, (u, v) => {
-      const f = Math.min(0.9999, u) * (p.length - 1),
-        i = Math.floor(f),
-        q = p[i].map((a, c) => a + (p[i + 1][c] - a) * (f - i));
-      return [q[0], q[1] + (v - 0.5) * 0.045, q[2]];
-    }, tape); // prettier-ignore
-  }
-  const pins = [];
-  for (let i = 0; i < 34; i++) {
-    const side = i % 2 ? 1 : -1,
-      x = side * (2.55 + (side < 0 ? 0.6 : 2.3) * chance(i, 21)), // (on the one side the big switch wants its wall)
-      y = -0.1 + 2.1 * chance(i, 22),
-      w = 0.18 + 0.2 * chance(i, 23);
-    k.box(
-      'plain',
-      w,
-      0.11 + 0.14 * chance(i, 24),
-      0.006,
-      [0xe8dcb8, 0xd8c89a, 0xc8d0c4][i % 3],
-      [x, y, 0.012 + 0.002 * i],
-      [0, 0, 0.24 * (chance(i, 25) - 0.5)],
-    );
-    for (let r = 0; r < 2; r++) k.box('plain', w * 0.7, 0.012, 0.004, 0x4a3a34, [x, y + 0.02 - r * 0.035, 0.018 + 0.002 * i]);
-    pins.push([x, y + 0.05, 0.13]);
-  }
-  for (const side of [0, 1]) {
-    const own = pins.filter((_, i) => i % 2 === side).sort((a, b) => a[0] - b[0]);
-    for (let i = 0; i + 2 < own.length; i += 2) k.bar('plain', own[i], own[i + 2], 0.012, RED);
-  }
-  for (const q of pins) k.ball('plain', 0.02, RED, q, [1, 1, 1], 6);
 }
 /** the corner she lives in: a camp bed, a rug, a stove with its door ajar */
 function corner(k) {
@@ -407,12 +314,11 @@ export function signalPieces(W, map, still, T) {
     k = new Kit(tex);
   for (const w of W.words) still.add(wordBoard(w, tex));
   front(k, W.porch);
-  k.place(W.glass);
-  herWindow(k, { w: 4.4, h: 2.3 });
+  listeningPost(k);
+  still.add(pane());
   k.place([W.switches.mid, 0, 34.1]);
   board(k);
   k.place();
-  herRoom(k, W.glass);
   k.place(W.dynamo);
   dynamo(k);
   k.place();

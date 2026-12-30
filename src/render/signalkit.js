@@ -616,55 +616,6 @@ export function herShape(k, faces = 1) {
 }
 
 /** the aerial: a coil on an eight-sided frame, 3.6 m, hung by its top (y = 0 there); and its wire, which glows when the set is alive */
-/** her on her feet, come to the glass, one palm flat on it; `k` stands at the sill, she faces whoever looks */
-export function herStanding(k) {
-  const at = (pts, z = 0.03, n = 90) => k.add('plain', flat(smoothClosed(pts, n)), INK, [0, 0, z]);
-  // coat, shoulders, neck, face, the knot of hair on top
-  at([
-    [-0.5, 0],
-    [-0.47, 0.42],
-    [-0.52, 0.78],
-    [-0.46, 0.98],
-    [-0.3, 1.07],
-    [-0.12, 1.12],
-    [-0.1, 1.2],
-    [-0.17, 1.3],
-    [-0.19, 1.44],
-    [-0.14, 1.56],
-    [-0.07, 1.61],
-    [-0.1, 1.68],
-    [-0.06, 1.76],
-    [0.03, 1.77],
-    [0.09, 1.7],
-    [0.07, 1.61],
-    [0.14, 1.56],
-    [0.19, 1.44],
-    [0.17, 1.3],
-    [0.1, 1.2],
-    [0.12, 1.12],
-    [0.3, 1.07],
-    [0.46, 0.96],
-    [0.5, 0.74],
-    [0.45, 0.42],
-    [0.48, 0],
-  ]);
-  // the arm that is up: elbow out, wrist, and the hand against the glass with its fingers spread
-  at([[0.36, 1.0], [0.5, 0.98], [0.66, 0.8], [0.74, 0.82], [0.79, 1.12], [0.7, 1.13], [0.66, 0.98], [0.5, 0.8], [0.36, 0.72]], 0.045, 50); // prettier-ignore
-  k.ball('plain', 0.075, INK, [0.745, 1.18, 0.055], [1, 1.15, 0.3], 12);
-  for (const [a, l] of [
-    [-0.62, 0.13],
-    [-0.27, 0.19],
-    [-0.02, 0.21],
-    [0.22, 0.19],
-    [0.75, 0.14],
-  ])
-    k.bar('plain', [0.745 + 0.05 * Math.sin(a), 1.2 + 0.05 * Math.cos(a), 0.06], [0.745 + l * Math.sin(a), 1.2 + l * Math.cos(a), 0.06], 0.036, INK);
-  // the headphones, pushed back off one ear, and their wire
-  k.add('plain', new THREE.TorusGeometry(0.2, 0.02, 6, 20, Math.PI), INK, [0, 1.44, 0.05]);
-  k.ball('plain', 0.06, INK, [-0.205, 1.41, 0.05], [0.8, 1.2, 0.4], 10);
-  k.ball('plain', 0.06, INK, [0.225, 1.33, 0.05], [0.8, 1.2, 0.4], 10);
-  k.tube('plain', [[-0.21, 1.36, 0.06], [-0.3, 1.1, 0.06], [-0.6, 0.8, 0.06], [-1.0, 0.62, 0.06], [-1.25, 0.7, 0.06]], 0.012, INK, 14, 4); // prettier-ignore
-}
 /** a wall in the open gets its coping, a rain pipe and what is nailed to it: `from` .. `to` along x, its face looking along `n` (+1 or -1 in z), `h` high */
 export function yardWall(k, from, to, z, n, h) {
   const L = to - from;

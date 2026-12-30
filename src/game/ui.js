@@ -8,6 +8,8 @@ import { missedHtml, resultRows, rowsHtml } from './stats/page.js';
 import { gunShape } from './wheel.js';
 import { withKeys } from './hints.js';
 import { objectiveShown } from './objectivetext.js';
+import { Goal, QUIET, goalShown } from './goal.js';
+export { QUIET, goalShown };
 import { KEYS, PLAYER, AMMO_MAX, WEAPONS, SLOT_KEYS, MELEE_ORDER, ENEMIES, AMMO_LOADS, DIFFICULTY as DIFFS } from '../engine/defs.js';
 import { killsShown } from '../engine/castoff.js';
 import { allFoes } from '../engine/podbell.js';
@@ -30,10 +32,6 @@ const AMMO_LABEL = { flare: 'Flares', shell: 'Shells', rivet: 'Rivets', bolt: 'B
 const AMMO_GLYPH = { shell: '▌▌▌ ', flare: '▬ ' };
 /** how long the HUD names a new line in the Log before it steps aside (the count stays for the Journal) */
 export const UNREAD_SHOW_MS = 8000;
-/** the HUD in a quiet moment (hud.css): how long the guns stay after a change (ms), how long the goal hangs there (s of play), and how often it is hung out again */
-export const QUIET = Object.freeze({ guns: 2600, goal: 12, again: 100, back: 7, letter: 22 });
-/** is the goal on the screen `t` seconds after it was given: when it is new, and for a moment every hundred seconds for whoever has lost the thread */
-export const goalShown = (t) => t < QUIET.goal || (t - QUIET.goal) % QUIET.again > QUIET.again - QUIET.back;
 /* * what the later weapons say when they are picked up (the older ones are in TOASTS below) */
 import { describeNext, RANK, TRACKS, modRows, gunRows, ammoCap } from '../engine/progress.js';
 import { CLIPS, clipOf, clipSize } from '../engine/clips.js';
@@ -900,7 +898,7 @@ export class UI {
     for (const e of events) {
       if (e.type === 'enemy_died') {
         if (!e.folk) mark = 'kill';
-      } else if (e.type === 'armor_hit') {
+      } else if (e.type === 'armor_hit' || e.type === 'shell_hit' || e.type === 'shell_break') {
         if (mark !== 'kill') mark = 'plate';
       } else if (e.type === 'headshot') {
         if (mark !== 'kill') mark = e.killed ? 'kill' : 'crit';
@@ -916,12 +914,13 @@ export class UI {
     if (mark) this.hitMark(mark === 'hit' ? '' : mark);
     for (const e of events) {
       if ((e.type === 'pickup' || e.type === 'weapon_pickup') && this.showPickupCard(e.kind)) continue;
+      this._goal?.heard(e);
       if (e.type === 'message') this.comms(e);
       else if (e.type === 'kept_rise') this.toast('They kept you.');
       else if (e.type === 'exit_locked') this.toast('The gate is sealed.');
       else if (e.type === 'door_open' && e.cracked && !e.hand) this.toast('That wall was hiding something. Look inside.');
       else if (e.type === 'door_remote')
-        this.toast(e.says ?? (e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : e.forms ? formsLeft(e.forms) : 'Opened from elsewhere.'));
+        this.toast(e.says ?? (e.sea ? 'Iron, rusted shut. Only the sea hits that hard.' : e.forms ? formsLeft(e.forms) : 'No handle on this side.'));
       else if (e.type === 'form')
         this.toast(
           e.where
@@ -934,7 +933,7 @@ export class UI {
       else if (e.type === 'door_listen') this.toast('The lock is listening. Be quiet.');
       else if (e.type === 'lamp_out') this.toast('The lantern has burned dry.');
       else if (e.type === 'lamp_dry') this.toast('No oil.');
-      else if (e.type === 'switch_dead') this.toast('Already used.');
+      else if (e.type === 'switch_dead') this.toast(e.says ?? 'Already used.');
       else if (e.type === 'dry_feed') this.toast('Out of ammunition: the cannon feed clanks a flare home');
       else if (e.type === 'node_severed') this.toast('A bell falls silent.');
       else if (e.type === 'enemy_revived') this.toast('A Sexton raised the fallen!');
@@ -1309,13 +1308,9 @@ export class UI {
       })
       .join('');
     if (keysHtml !== this._keysHtml) $('hud-keys').innerHTML = this._keysHtml = keysHtml;
-    if (w.objective !== this._objText || w !== this._objW) {
-      this._objW = w;
-      this._objText = w.objective;
-      this._objAt = w.time;
-    }
-    const objNow = objectiveShown(w.objective, w.time - (this._objAt ?? 0)); // whole when new, then its first sentence (objectivetext.js)
-    const hung = goalShown(w.time - (this._objAt ?? 0));
+    const goal = (this._goal ??= new Goal()),
+      hung = goal.update(w),
+      objNow = objectiveShown(w.objective, goal.since(w)); // whole when new, then its first sentence (objectivetext.js)
     $('objective').textContent = objNow;
     $('objective').classList.toggle('gone', !hung);
     const boss = w.enemies.find((e) => ENEMIES[e.kind].boss && e.state !== 'dead' && e.state !== 'idle' && !e.hold),

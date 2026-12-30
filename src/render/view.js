@@ -54,7 +54,7 @@ import { GhostView } from './ghostview.js';
 import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
-import { pickupMaker } from './pickups.js';
+import { pickupMaker, placePickup } from './pickups.js';
 import { freeMaterial, freeTree, keep } from './free.js';
 import { WATCH, updateQuayBell, lookUp } from './quaybell.js';
 import { makeHandLantern, makeLanternCrook } from './models_c2.js';
@@ -103,6 +103,7 @@ import { HurtFlash } from './hurtflash.js';
 import { HitMarkers } from './hitdir.js';
 import { Tells, tellOf } from './tells.js'; // ENEMY ACTIONS: the glint of a windup
 import { BRAIN } from '../engine/brain.js';
+import { shelled } from '../engine/shell.js';
 import { decalsForEvent, decalsAtLoad, stainSpecs, onPane, inOpening } from './decalplace.js';
 import { floorMarks, FLOORMARKS } from './floorscatter.js';
 import { gunFactor, gunTint, desaturateHex } from './gunlight.js';
@@ -237,9 +238,10 @@ export class GameView {
     scene.matrixWorldAutoUpdate = false; // (updateShown, sight.js)
     this.sight = new Sight(map);
     this.sunShadow = setupSunShadow(renderer, sun, lvl.group, map); // design/VISUAL_AWE_PLAN.md A3: the sun casts under open sky
-    this.creatureFx = map.entities.some(
-      (q) => q.type === 'enemy' && (ENEMIES[q.kind]?.snipe || ENEMIES[q.kind]?.heal || ENEMIES[q.kind]?.node || ENEMIES[q.kind]?.boss),
-    )
+    this.creatureFx = map.entities.some(({ type, kind, hatch }) => {
+      const d = ENEMIES[type === 'enemy' ? kind : hatch];
+      return d && (d.snipe || d.heal || d.node || d.boss); // (whoever hangs in a pod too: this brings a light, and a new light in a fight is a hitch)
+    })
       ? makeCreatureFx(scene)
       : null;
     // made with the view when the map has a conductor or a clapper (the clapper's light must not change the scene's light count in a fight)
@@ -846,7 +848,7 @@ export class GameView {
         // sim state
       }
       // a hit, a death, a blast: the room keeps it (a shot's hole is shotmarks.js's)
-      if (e.type !== 'impact') for (const spec of decalsForEvent(e, dctx)) this.stain(spec);
+      if (e.type !== 'impact' && !(e.type === 'enemy_hit' && shelled(this.world, e.id))) for (const spec of decalsForEvent(e, dctx)) this.stain(spec);
       if (e.type === 'fire') {
         const F = shotFeel(e.weapon, { charge: e.charge ?? 0, mod: e.mod ?? null, load: e.load ?? null });
         gunFired(this.gunMem, e.weapon);
@@ -1761,13 +1763,7 @@ export class GameView {
         this.scene.add(v);
         this.pickupViews.set(it.id, v);
       }
-      v.position.set(it.x, (it.y ?? 0) + 0.18 + Math.sin(this.time * 2.2 + it.id) * 0.05 + (it.kind.startsWith('key') ? 0.25 : 0), it.z);
-      v.rotation.y = this.time * 0.9 + it.id;
-      if (it.hung) {
-        // (on its nail: it stirs in the wind and no more)
-        v.position.y = it.y;
-        v.rotation.y = Math.PI / 2 + 0.12 * Math.sin(this.time * 1.3);
-      }
+      placePickup(v, it, this.time);
     }
     for (const [id, v] of this.pickupViews)
       if (!seen.has(id)) {

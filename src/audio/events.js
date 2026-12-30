@@ -529,6 +529,12 @@ export function soundsForEvent(e) {
       return [{ id: 'lamp_out', gain: 0.9 }];
     case 'lamp_dry':
       return [{ id: 'lamp_dry', gain: 0.7 }]; // a Zealot's lance landed and the graft took
+    case 'shell_on':
+      return [{ id: 'shell_on', pos: at(e), gain: 0.8 }];
+    case 'shell_hit':
+      return [{ id: 'shell_hit', pos: at(e) }];
+    case 'shell_break':
+      return e.all && !e.first ? [] : [{ id: 'shell_break', pos: at(e), gain: e.all ? 1.4 : 1 }]; // (all of a Mender's at once: one sound)
     case 'ward_hit':
       return [{ id: 'ward_ping', pos: at(e), gain: 0.5 }];
     case 'brood_swell':

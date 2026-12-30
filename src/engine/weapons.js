@@ -14,6 +14,8 @@ import { AMMO_LOADS, BASH, ENEMIES, FX, GUARD, NOISE, PLAYER, PROPS, PUNISH, SLA
 import { maybeDrop } from './drops.js';
 import { noise, wakeEnemy, wardOf } from './enemies.js';
 import { frighten } from './folk.js';
+import { ringFork } from './forks.js';
+import { dropShells, intoShell } from './shell.js';
 import { HEAVY, crackCheck } from './heavy.js';
 import { blastProps, gravDrop, gravInput, physAt, updatePhys, updateShoves } from './gravity.js';
 import { hitCylinder, insideFuse, insideHit } from './hitvolume.js';
@@ -79,22 +81,7 @@ function slam(w, hit) {
 /** apply damage to an enemy; returns true if this killed it (and emits the death). Callers emit enemy_hit for survivors. */
 export function damageEnemy(w, e, dmg, opts = {}) {
   const def = ENEMIES[e.kind];
-  // a FORK rings: it takes no harm, and every boss that listens stops to hear it (a fork that has just rung rests a while)
-  if (e.fork) {
-    if (dmg > 0 && !opts.burn && w.time >= (e.forkAt ?? 0)) {
-      let rest = 0;
-      for (const c of w.enemies)
-        if (ENEMIES[c.kind].listen && c.state !== 'dead') {
-          c.listenUntil = w.time + ENEMIES[c.kind].listen.t;
-          c.pulseT = -1;
-          rest = Math.max(rest, ENEMIES[c.kind].listen.rest);
-        }
-      e.forkAt = w.time + rest;
-      emit(w, 'fork_struck', { id: e.id, x: e.x, z: e.z });
-    }
-    e.flash = 1;
-    return false;
-  }
+  if (e.fork) return (ringFork(w, e, dmg, opts), false);
   let plated = false; // did the plate turn this blow? (the penetrator load doubles what a plated creature takes)
   if (def.armor && !opts.splash && !opts.pierceArmor && !(def.armor.opens && e.attackT >= 0)) {
     // (a Bulwark Shell's carapace is open while it bashes,) plate on the front arc: only the shooter's side counts, splash and a harpoon bolt ignore
@@ -172,6 +159,7 @@ export function damageEnemy(w, e, dmg, opts = {}) {
     e.supCd = Math.max(e.supCd || 0, 1.8);
   } // hurting a channelling Sexton breaks the rite, and it needs a moment to start again
   const wasAlive = e.state !== 'dead';
+  dmg = intoShell(w, e, dmg, opts);
   e.hp -= dmg;
   if (e.heavy) crackCheck(w, e, e.hp + dmg);
   e.flash = 1;
@@ -209,6 +197,7 @@ export function damageEnemy(w, e, dmg, opts = {}) {
     });
     if (e.kept) keptFell(w, e);
     else maybeDrop(w, e);
+    dropShells(w, e);
     if (def.node) {
       emit(w, 'node_severed', { id: e.id, kind: e.kind, x: e.x, z: e.z });
       for (const c of w.enemies)

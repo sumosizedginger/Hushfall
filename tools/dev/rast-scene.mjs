@@ -136,11 +136,10 @@ if (flag.kept) {
 }
 // what lies there to be taken (--pickups=1), the papers she has read (--read=all, or their names), the doors that stand open (--opened="x,z;x,z")
 if (flag.pickups) {
-  const { pickupMaker } = await import('../../src/render/pickups.js');
+  const { pickupMaker, placePickup } = await import('../../src/render/pickups.js');
   for (const it of createWorld(map, { seed: 1, difficulty: 'easy' }).pickups) {
     const v = pickupMaker(it.kind)(it.kind, tex.props_atlas, tex.flarecannon_atlas, tex.guns_atlas);
-    v.position.set(it.x, (it.y ?? 0) + (it.hung ? 0 : 0.2), it.z);
-    v.rotation.y = it.hung ? Math.PI / 2 : 0.7 + it.id;
+    placePickup(v, it, TIME);
     scene.add(v);
   }
 }

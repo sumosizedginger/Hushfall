@@ -31,6 +31,7 @@ import { makeDavit, makeHut } from './quayhut.js';
 import { hutAt } from '../engine/huts.js';
 import { armOf, hungOf } from '../engine/falls.js';
 import { LIP, baysOf, gapAt } from '../engine/panes.js';
+import { holesIn } from './holes.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
 import { doorIron, quayPillar } from './trim.js';
@@ -232,22 +233,6 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, holes) {
     }
     if (S / 2 - from > 1e-4) quad(from, S / 2, ya, yb);
   }
-}
-/** the holes that cut-away windows (panes.js) leave in the face (dx, dz) of a wall cell, from left to right; [] = none */
-function holesIn(map, cx, cz, dx, dz) {
-  const S = map.cell,
-    a = dz ? [dz, 0] : [0, -dx],
-    out = [];
-  for (const b of baysOf(map).get(cz * map.w + cx) ?? []) {
-    const inner = b.n[0] === dx && b.n[1] === dz;
-    if (!inner && (b.n[0] !== -dx || b.n[1] !== -dz)) continue;
-    const g = gapAt(b, inner ? S : 0),
-      turn = a[0] * b.t[0] + a[1] * b.t[1], // (which way the face's own left is)
-      off = (b.q.at[0] - cx) * S * a[0] + (b.q.at[1] - cz) * S * a[1],
-      u = [g[0] * turn + off, g[1] * turn + off].sort((m, n) => m - n).map((v) => Math.min(S / 2, Math.max(-S / 2, v)));
-    if (u[1] - u[0] > 1e-3) out.push([...u, g[2], g[3]]);
-  }
-  return out.sort((m, n) => m[0] - n[0]);
 }
 /** the doors one sees (a secret's `look`): the door, and what stands in the room behind it */
 const ROOMS = {
@@ -569,10 +554,10 @@ export function* levelSteps(map, tex, opts = {}) {
           // floor to band from
           const band = nk === 'water' || nk === 'void' ? 0 : top - vb;
           const win = openings.get(cx + ',' + cz);
-          const holes = map.panes ? holesIn(map, cx, cz, dx, dz) : [];
+          const holes = holesIn(map, cx, cz, dx, dz);
           if (holes.length) {
             faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, holes);
-            for (const b of baysOf(map).get(cz * map.w + cx)) if (b.cells[0] === cz * map.w + cx && b.n[0] === dx && b.n[1] === dz) embrasure(wq, b);
+            for (const b of baysOf(map).get(cz * map.w + cx) ?? []) if (b.cells[0] === cz * map.w + cx && b.n[0] === dx && b.n[1] === dz) embrasure(wq, b);
           } else if (win && !map.panes?.has(cz * map.w + cx) && Math.abs(dx * win.n[0] + dz * win.n[2]) === 1) {
             faceOpen(wq, S, cx, cz, dx, dz, base, top, vb, shaded ? sh : null, band, [[-win.w / 2, win.w / 2, win.p[1] - win.h / 2, win.p[1] + win.h / 2]]);
             // (the edge of the outer face hung in the air behind a broken one: the wall round it is only drawn from outside, where nobody can stand)

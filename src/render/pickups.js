@@ -9,7 +9,7 @@ import { makePickupMortar } from './models_mortar.js';
 import { makePickupRivet } from './models_rivet.js';
 import { makePickupHarpoon } from './models_harpoon.js';
 import { makePickupArc } from './models_arc.js';
-import { makePickupMelee } from './models_melee.js';
+import { makeStuckWeapon } from './stuckweapon.js';
 import { makePickupPart } from './models_parts.js';
 
 const MAKERS = {
@@ -28,7 +28,23 @@ const MAKERS = {
   weapon_fork: makePickupFork,
   weapon_mortar: makePickupMortar,
 };
-for (const id of ['boathook', 'marlinspike', 'mallet', 'axe', 'chainsaw']) MAKERS['weapon_' + id] = (k, props, flare, guns) => makePickupMelee(k, flare, guns);
+for (const id of ['boathook', 'marlinspike', 'mallet', 'axe', 'chainsaw']) MAKERS['weapon_' + id] = (k, props, flare, guns) => makeStuckWeapon(k, flare, guns);
 
 /** kind -> (kind, the props atlas, the flare cannon's, the guns') => a group */
 export const pickupMaker = (kind) => MAKERS[kind] ?? (/^(mod|ld)_/.test(kind) ? makePickupPart : makePickup);
+
+/** where it is and how it moves: it bobs and turns; what is stuck in the floor stands still until somebody pulls it out; what hangs on a nail stirs in the wind */
+export function placePickup(v, it, time) {
+  const y = it.y ?? 0;
+  if (v.userData.stands) {
+    v.position.set(it.x, y, it.z);
+    v.rotation.y = it.id;
+    v.userData.stands(time);
+  } else if (it.hung) {
+    v.position.set(it.x, y, it.z);
+    v.rotation.y = Math.PI / 2 + 0.12 * Math.sin(time * 1.3);
+  } else {
+    v.position.set(it.x, y + 0.18 + Math.sin(time * 2.2 + it.id) * 0.05 + (it.kind.startsWith('key') ? 0.25 : 0), it.z);
+    v.rotation.y = time * 0.9 + it.id;
+  }
+}

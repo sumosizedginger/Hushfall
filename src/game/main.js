@@ -54,7 +54,7 @@ import { bugReport } from './bugreport.js';
 import { guardedFrame, makeReport, appendReport, reportText, loadErrors, saveErrors } from './errorlog.js';
 import { journalLog, openTab, objectivesPage, itemsPage, tabAfter, journalPadStep, JOURNAL_TABS, placeOf } from './journal.js';
 import { pauseInfo } from './pauseinfo.js';
-import { keyMarks, keyObjective, lockedPrompt } from './keymarks.js';
+import { errandMarks, keyMarks, keyObjective, lockedPrompt } from './keymarks.js';
 import { SAVE_POINT_SLOT, continueLabel, readSavePoint } from './savepoint.js';
 import { referenceRows } from './stats/schema.js';
 import { statsHtml, deathLine } from './stats/page.js';
@@ -2761,7 +2761,7 @@ function frameBody(now) {
   mapCanvas.classList.toggle('hidden', !showMap);
   if (showMap) {
     const mdl = automapModel(g.world);
-    mdl.keyMarks = [...keyMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
+    mdl.keyMarks = [...errandMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
     mdl.marks = mapMarks.update(g.world);
     if (ui.screen === 'journal' && g.journalPins?.length) mdl.pins = g.journalPins;
     drawAutomap(mapCanvas, mdl);
@@ -2772,7 +2772,7 @@ function frameBody(now) {
     if (!showMap && g.world && g.mode === 'playing' && mm !== 'off' && !way(g.world)) {
       if (!g.miniModel || g.miniN++ % MINIMAP.every === 0) {
         g.miniModel = automapModel(g.world);
-        g.miniModel.keyMarks = [...keyMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
+        g.miniModel.keyMarks = [...errandMarks(g.world, g.keysAsked), ...ringsOf(g.world, g.finds)];
         g.miniModel.marks = mapMarks.update(g.world);
         g.miniModel.near = nearbyCells(g.world.map, g.world.player);
         g.miniModel.target = objectiveTarget(g.miniModel);

@@ -449,7 +449,7 @@ export const LAWS = [
         Object.assign(w.player, { x: (e.at[0] + 0.5) * c.map.cell, z: (e.at[1] + 0.5) * c.map.cell, weapons: ['flare'] });
         w.bell = { last: 0, rang: -99, rings: 1, tolls: 0, dark: null, lean: null };
         // (where nothing is left to open, or a level holds its breath over a key, `bell.late`: it rings when the player steps into the next room that has a pod)
-        const heard = listen(w, 1.5),
+        const heard = listen(w, 1.5, true),
           own = podsOf(w).find((q) => q.waits === e.kind.replace(/^(key|weapon)_/, '')) ?? podsOf(w).find((q) => !q.waits && !q.sealed);
         if (!heard.some((q) => q.type === 'bell_toll')) {
           if (own) Object.assign(w.player, { x: own.x, z: own.z });
@@ -911,10 +911,11 @@ export function verdict(l, c, { seen, faults }) {
   return seen ? { state: 'pass', why: '' } : { state: 'fail', why: 'there is nothing of the kind in this level' };
 }
 
-function listen(w, seconds) {
+/** (`use`: he reaches out once, for what is taken by hand) */
+function listen(w, seconds, use = false) {
   const heard = [];
   for (let i = 0; i < seconds * 60; i++) {
-    step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false });
+    step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: use && i === 0, weapon: null, weaponStep: 0, map: false });
     heard.push(...drainEvents(w));
   }
   return heard;

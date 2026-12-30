@@ -2,10 +2,11 @@
 // smaller footprint than the Acolyte's ward: it does not make anything take less, it undoes what you have done, `rate` hit points
 // a second to the most hurt creature within `range` (one at a time, a visible tether), until that creature is whole. It keeps `keepAway` from you,
 // stands behind the ones it tends and has nothing else to do: cornered it fights with its hands. It never mends a node, a boss, a spawner,
-// a peaceful creature, another Mender or a corpse. Pure: the world's own functions come in through `ctx`. Lazy fields on the creature: `healTarget`
+// a peaceful creature, another Mender or a corpse. Since 2026-12-30 it also puts shells on them (shell.js): that is what the player sees of it. Pure: the world's own functions come in through `ctx`. Lazy fields on the creature: `healTarget`
 // (an enemy id or null).
 import { ENEMIES } from './defs.js';
 import { runAway } from './reposition.js';
+import { castShells } from './shell.js';
 
 const mendable = (o) => {
   const d = ENEMIES[o.kind];
@@ -17,6 +18,7 @@ export function healStep(ctx) {
   const full = (o) => ENEMIES[o.kind].hp * diff.enemyHp,
     wounded = (o, lim) => mendable(o) && o.hp < full(o) * lim,
     within = (o, r) => Math.hypot(o.x - e.x, o.z - e.z) <= r;
+  castShells(w, e, dt);
   let t = e.healTarget != null ? w.enemies.find((o) => o.id === e.healTarget) : null;
   if (t && !(wounded(t, 0.999) && within(t, H.range * 1.3))) {
     e.healTarget = null;

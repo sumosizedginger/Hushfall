@@ -217,7 +217,8 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
       if (e.summons) en.summons = e.summons.map(([cx, cz]) => [(cx + 0.5) * map.cell, (cz + 0.5) * map.cell]);
       if (e.hold) holdTarget(en, e);
       else if (e.sight > 0) en.sightR = e.sight;
-    } else if (e.type === 'pickup') w.pickups.push({ id: w.nextId++, kind: e.kind, x: e.x, z: e.z, y: floorAt(w, e.x, e.z) + (e.hung ?? 0), ...(e.hung ? { hung: e.hung } : {}) });
+    } else if (e.type === 'pickup')
+      w.pickups.push({ id: w.nextId++, kind: e.kind, x: e.x, z: e.z, y: floorAt(w, e.x, e.z) + (e.hung ?? 0), ...(e.hung ? { hung: e.hung } : {}) });
   }
   w.player.y = groundAt(w, w.player.x, w.player.z, PLAYER.radius);
   if (carry?.fall && underSky(map)) dropIn(w.player);
@@ -235,6 +236,7 @@ export function createWorld(map, { seed = 1, difficulty = 'normal', carry = null
       remote: !!d.remote,
       closet: !!d.closet,
       sealed: false,
+      ...(d.says ? { says: d.says } : {}),
       ...(d.breath ? { breath: d.breath } : {}),
       ...(d.soundlock ? { soundlock: d.soundlock } : {}),
       ...(d.interlock ? { interlock: d.interlock, closedAt: -99 } : {}),
@@ -287,7 +289,8 @@ export function step(w, cmd) {
   updateProjectiles(w, dt);
   dryFeed(w, dt);
   updateAmmoDrops(w, dt);
-  takePickups(w, diff);
+  takePickups(w, diff, w._hand);
+  delete w._hand;
   noticePlace(w);
   updateScripts(w, dt);
   settleTick(w);

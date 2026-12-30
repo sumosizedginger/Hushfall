@@ -13,12 +13,14 @@
 // mended.
 import * as THREE from 'three';
 import { ENEMIES } from '../engine/defs.js';
+import { ShellFx } from './shellfx.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 
 export function makeCreatureFx(scene) {
   const group = new THREE.Group();
   scene.add(group);
+  const shells = new ShellFx(group);
   const bar = new THREE.CylinderGeometry(1, 1, 1, 5, 1, true),
     halo = new THREE.SphereGeometry(1, 8, 6);
   const mat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -59,8 +61,16 @@ export function makeCreatureFx(scene) {
     }
     return m;
   };
+  /** where the lantern of a Mender is */
+  const lampOf = (e, out, v) => {
+    const lamp = v?.J?.flame;
+    if (!lamp) return out.set(e.x, (e.y ?? 0) + 1.2, e.z);
+    v.root.updateMatrixWorld(true);
+    return lamp.getWorldPosition(out);
+  };
   /** `enemyViews` is GameView's map of rigs (so the line starts at the drawn muzzle, not at a guess), `time` the view clock */
   function update(w, enemyViews, time, dt) {
+    shells.update(w, dt, (e, out) => lampOf(e, out, enemyViews.get(e.id)));
     let star = null;
     for (const b of w.enemies)
       if (
@@ -120,11 +130,7 @@ export function makeCreatureFx(scene) {
       if (def.heal && e.healTarget != null) {
         const t = w.enemies.find((o) => o.id === e.healTarget);
         if (!t || t.state === 'dead') continue;
-        const lamp = v?.J?.flame;
-        if (lamp) {
-          v.root.updateMatrixWorld(true);
-          lamp.getWorldPosition(a);
-        } else a.set(e.x, (e.y ?? 0) + 1.2, e.z);
+        lampOf(e, a, v);
         b.set(t.x, (t.y ?? 0) + ENEMIES[t.kind].height * 0.55, t.z);
         const m = get(tethers, e.id, bar, tetherMat);
         liveT.add(e.id);
@@ -178,6 +184,7 @@ export function makeCreatureFx(scene) {
   }
   function dispose() {
     scene.remove(group);
+    shells.dispose();
     bar.dispose();
     halo.dispose();
     ringGeo.dispose();

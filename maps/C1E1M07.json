@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M07",
- "version": 5,
+ "version": 7,
  "name": "Signal House",
  "ceilingHeight": 4.2,
  "atmosphere": {
@@ -218,7 +218,8 @@
   },
   {
    "at": [20, 16],
-   "remote": true
+   "remote": true,
+   "says": "Shut tight, till the set is alive."
   },
   {
    "at": [8, 23]
@@ -228,7 +229,8 @@
   },
   {
    "at": [43, 23],
-   "remote": true
+   "remote": true,
+   "says": "No current. The board in the hall wants both fuses."
   },
   {
    "at": [18, 30]
@@ -295,7 +297,7 @@
      "shake": 0.8
     },
     {
-     "objective": "Brass fuse. Back to the board in the hall, beside her window"
+     "objective": "Brass fuse. Take it to the board in the hall: marked on your map"
     }
    ]
   },
@@ -310,7 +312,19 @@
      "message": "white"
     },
     {
-     "objective": "Iron fuse. Back to the board in the hall, beside her window"
+     "objective": "Iron fuse. Take it to the board in the hall: marked on your map"
+    }
+   ]
+  },
+  {
+   "id": "both",
+   "when": [
+    "key:brass",
+    "key:iron"
+   ],
+   "do": [
+    {
+     "objective": "Both fuses in hand. The board is marked on your map"
     }
    ]
   },
@@ -1227,12 +1241,6 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [53, 28],
-   "hatch": "bellhand"
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
    "at": [47, 29],
    "hatch": "gaunt",
    "waits": "bell"
@@ -1240,13 +1248,19 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [50, 35],
+   "at": [53, 28],
    "hatch": "bellhand"
   },
   {
    "type": "prop",
    "kind": "pod",
    "at": [54, 35],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [54, 12],
    "hatch": "gaunt"
   },
   {
@@ -1721,7 +1735,7 @@
    "at": [0, 0],
    "radius": 0.1,
    "speaker": "INES",
-   "text": "A white one hangs at the far end. That one mends the others. It goes first."
+   "text": "A white one, at the far end. It puts glass on the others. Kill it and the glass goes, all of it."
   },
   {
    "id": "lamp-lit",

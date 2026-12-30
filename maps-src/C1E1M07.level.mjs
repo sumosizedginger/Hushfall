@@ -65,7 +65,9 @@ L.ceiling([39, 21, 42, 25], 9);
 L.stairs([37, 21, 42, 25], 'x', 1, 6);
 // doors: hers, and the loft's, are worked by the board
 for (const [x, z] of [[10, 16], [8, 23], [29, 23], [18, 30]]) L.door(x, z); // prettier-ignore
-for (const [x, z] of [[20, 16], [26, 15], [43, 23]]) L.door(x, z, { remote: true }); // prettier-ignore
+L.door(20, 16, { remote: true, says: 'Shut tight, till the set is alive.' });
+L.door(26, 15, { remote: true });
+L.door(43, 23, { remote: true, says: 'No current. The board in the hall wants both fuses.' });
 L.secretPanel(50, 9);
 L.secretPanel(31, 20);
 // the sea has come up through the cellar floor: dry by the door, dry at the far end, and between them a cable lies in it
@@ -189,10 +191,10 @@ man('tollbearer', 50, 28, { job: 'haul', facing: 'south' });
 man('tollbearer', 48, 34, { job: 'scrub', facing: 'east' });
 man('bellhand', 48, 14, { job: 'count', facing: 'south' });
 man('bellhand', 53, 15, { job: 'count', facing: 'south' });
-pod('bellhand', 53, 28);
 pod('gaunt', 47, 29, 1, { waits: 'bell' });
-pod('bellhand', 50, 35);
-pod('gaunt', 54, 35);
+pod('bellhand', 53, 28);
+pod('bellhand', 54, 35);
+pod('gaunt', 54, 12); // beside the fuse: the others run to the door, and she would walk there alone (quiet.test.js)
 pod('tollbearer', 45, 21, 2);
 pod('bellhand', 56, 26, 1, { waits: 'bell' });
 pod('gaunt', 50, 20, 1, { waits: 'bell', iron: true });
@@ -253,7 +255,7 @@ X.push({ type: 'switch', id: 'lamps', at: [42, 22], wall: 'east', once: true, do
 const MAP = {
   id: 'C1E1M07',
   name: 'Signal House',
-  version: 4,
+  version: 6,
   smash: true,
   peak: 3.5,
   bell: { first: [6, 25] },
@@ -305,7 +307,7 @@ const MAP = {
     { id: 'board', at: [23, 18], radius: 1.6, speaker: 'FUSE BOARD', text: 'BRASS: hall, cellar. IRON: dormitory, passage. BELL: the set. Loft door: wants the first two.', unless: ['did:fuse-brass', 'did:fuse-iron'] },
     { id: 'cable', at: [10, 13], radius: 1.8, speaker: 'CHALKED ON THE DOOR', text: "CABLE'S DOWN IN THE WET. THROW THE FAR BREAKER AND WHATEVER STANDS IN IT COOKS. SO DO YOU." },
     { id: 'dorm', at: [18, 32], radius: 2.4, speaker: 'INES', text: "Beds. All made. Whoever slept here got up in the night and didn't undo them." },
-    { id: 'white', at: [0, 0], radius: 0.1, speaker: 'INES', text: "A white one hangs at the far end. That one mends the others. It goes first." },
+    { id: 'white', at: [0, 0], radius: 0.1, speaker: 'INES', text: "A white one, at the far end. It puts glass on the others. Kill it and the glass goes, all of it." },
     { id: 'lamp-lit', at: [0, 0], radius: 0.1, speaker: 'SIGNAL HOUSE', text: 'The lighthouse lamp is lit, Calder. Your father wrote that a lit lamp holds the tone back. I cannot say it does. I keep it lit.' },
     { id: 'attic', at: [38, 23], radius: 2, speaker: 'SIGNAL HOUSE', text: "Last fuse is up by the aerial. Big switch by the door wakes the whole loft at once, and blinds it for a breath or three. Or go in dark, and never stand where you fired." },
     { id: 'alive', at: [0, 0], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "It's alive! And so is everything in iron. I'm not opening this door with him out there, Calder. Bring the lens down on him." },
@@ -319,8 +321,9 @@ const MAP = {
   triggers: [
     { id: 'start', when: 'start', do: [{ objective: 'Up to the house. One window is lit' }] },
     { id: 'in', when: 'enter', at: [11, 23], radius: 2.6, do: [{ objective: 'Two fuses to find: one behind the DYNAMO door, one behind BEDS' }] },
-    { id: 'brass', when: 'key:brass', do: [{ shake: 0.8 }, { objective: 'Brass fuse. Back to the board in the hall, beside her window' }] },
-    { id: 'iron', when: 'key:iron', do: [{ shake: 0.8 }, { message: 'white' }, { objective: 'Iron fuse. Back to the board in the hall, beside her window' }] },
+    { id: 'brass', when: 'key:brass', do: [{ shake: 0.8 }, { objective: 'Brass fuse. Take it to the board in the hall: marked on your map' }] },
+    { id: 'iron', when: 'key:iron', do: [{ shake: 0.8 }, { message: 'white' }, { objective: 'Iron fuse. Take it to the board in the hall: marked on your map' }] },
+    { id: 'both', when: ['key:brass', 'key:iron'], do: [{ objective: 'Both fuses in hand. The board is marked on your map' }] },
     { id: 'brass-in', when: ['did:fuse-brass', 'not:did:fuse-iron', 'not:key:iron'], do: [{ objective: 'The hall has light. The other fuse is behind the door marked BEDS' }] },
     { id: 'lit', when: 'did:fuse-iron', do: [{ message: 'lamp-lit' }] },
     { id: 'iron-in', when: ['did:fuse-iron', 'not:did:fuse-brass', 'not:key:brass'], do: [{ objective: 'The dormitory has light. The other fuse is behind the door marked DYNAMO' }] },

@@ -148,16 +148,17 @@ test('the wind-up and the blow keep both hands in the picture or leave it only u
     }
 });
 test('the pickup is the weapon alone: no forearm (sleeve material) and no glove (a linen-wrapped box)', async () => {
-  const { makePickupMelee } = await import('../src/render/models_melee.js');
+  const { makeStuckWeapon } = await import('../src/render/stuckweapon.js');
   for (const id of FOUND) {
-    const g = makePickupMelee('weapon_' + id, null);
+    const g = makeStuckWeapon('weapon_' + id, null);
     let sleeves = 0,
       faces = 0;
     g.traverse((m) => {
       if (m.isMesh) {
         faces += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3;
         assert.ok(!m.geometry.userData.hand, id + ': no hand in the pickup');
-        if (m.material.transparent && m.material.depthWrite === false) sleeves++;
+        // (the light on the floor and the glint are added to the picture, a sleeve is not)
+        if (m.material.transparent && m.material.depthWrite === false && m.material.blending !== THREE.AdditiveBlending) sleeves++;
       }
     });
     assert.equal(sleeves, 0, id + ': no sleeve in the pickup');

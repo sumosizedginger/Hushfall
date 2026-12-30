@@ -24,6 +24,7 @@ export class Level {
     this.doorSoundlock = {};
     this.doorInterlock = {};
     this.doorStartOpen = [];
+    this.doorSays = {};
     this.remoteDoors = [];
     this.overwrites = [];
     this.usedHeights = false;
@@ -126,9 +127,10 @@ export class Level {
    * a door; `breath: { period, open, phase }` makes it a BREATHING gate (src/engine/breath.js): it opens for `open` of every `period` seconds on its
    * own and nothing else opens it
    */
-  door(x, z, { key = null, remote = false, breath = null, soundlock = null, interlock = null, open = false } = {}) {
+  door(x, z, { key = null, remote = false, breath = null, soundlock = null, interlock = null, open = false, says = null } = {}) {
     this.g[z][x] = 'D';
     if (interlock) this.doorInterlock[x + ',' + z] = interlock;
+    if (says) this.doorSays[x + ',' + z] = says;
     if (open) this.doorStartOpen.push(x + ',' + z);
     if (key) this.doorKeys[x + ',' + z] = key;
     if (remote) this.remoteDoors.push(x + ',' + z);
@@ -193,6 +195,7 @@ export class Level {
       doorSoundlock: this.doorSoundlock,
       doorInterlock: this.doorInterlock,
       doorStartOpen: this.doorStartOpen,
+      doorSays: this.doorSays,
       remoteDoors: this.remoteDoors,
       placementWarnings: this.overwrites,
     };

@@ -16,5 +16,13 @@ export function keyMarks(world, asked) {
   return marks;
 }
 
+/** and the socket the fuse in her hand goes into, once she has it (the owner, 2026-12-30, on level 7 with two fuses in her hand at a shut door: "here I am stuck") */
+export const socketMarks = (world) =>
+  world.map.switches
+    .filter((s) => s.board && !world.switchState[s.id].used && s.needs.every((k) => world.player.keys.includes(k)))
+    .map((s) => ({ x: s.px, z: s.pz, key: s.needs[0], color: KEYS[s.needs[0]]?.color ?? '#c9a44c' }));
+/** everything the maps mark for whoever is on an errand */
+export const errandMarks = (world, asked) => [...keyMarks(world, asked), ...socketMarks(world)];
+
 export const lockedPrompt = (key, marked) => `Locked: needs the ${keyName(key)}${marked ? ' (marked on your map)' : ''}`;
 export const keyObjective = (key) => `Find the ${keyName(key)}: it is marked on your map`;

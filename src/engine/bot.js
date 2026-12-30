@@ -19,12 +19,10 @@ import { activeLoad, loadCount, loadCost } from './ammoloads.js';
 import { canFill, clipOf, clipSize } from './clips.js'; // what is in the gun, and when a person would fill it
 import { conditionMet } from './script.js'; // the waitfor op asks the same question a trigger does
 import { carState, carCovers } from './cars.js'; // the ride op
+import { atHand } from './taking.js';
 import * as DM from './dmath.js'; // the same bits on every engine (sin, cos, atan2, acos, exp)
 
-/*
- * the guns the route bot fights with; a weapon it does not use (a found melee weapon, the carbine, the line-thrower, the fork:) is switched away from
- * in a fight and its ammunition is not foraged
- */
+// the guns the route bot fights with; another (a found melee weapon, the carbine ...) is switched away from in a fight and its ammunition is not foraged
 export const BOT_GUNS = new Set(['flare', 'scattergun', 'rivet', 'harpoon', 'arc']);
 const norm = (a) => DM.atan2(DM.sin(a), DM.cos(a));
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -1297,6 +1295,7 @@ export class Bot {
       this.in.release('use');
     } // 1-tick press: released the tick after
     else if (this.usePressed) this.usePressed = false;
+    else if (atHand(w)) this.pressUse(); // (whoever comes by one takes it)
     if (p.lamp) {
       // in a dark place the bot carries its lantern lit, unless a route op says otherwise ({ op: 'lamp', on: false })
       if (this.lampPressed) {

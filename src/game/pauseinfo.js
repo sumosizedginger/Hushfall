@@ -7,6 +7,7 @@ import { tally } from './ending.js';
 import { clock, itemsPage, journalLog } from './journal.js';
 import { allFoes, podCount } from '../engine/podbell.js';
 import { CHALLENGES, DIFFS, marksOf } from './profile.js';
+import { foundOn } from './record.js';
 import { foundOf, holds, ofText } from './totals.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -36,6 +37,11 @@ export function placeInCampaign(manifest, mapId, out = null) {
   return { campaign: `Campaign ${camp.id}: ${camp.name}`, part: act ? `Act ${act[1]}: ${act[2]}` : '', place };
 }
 
+/** "Level 3", "Secret level", or '' for a level nobody knows */
+const placeName = (manifest, id) => {
+  const slot = id && manifest?.maps?.find((m) => m.id === id);
+  return !slot ? '' : slot.kind === 'secret' ? 'Secret level' : `Level ${slot.order}`;
+};
 /** everything the pause screen says. `world` is read, never written; `files` and `out` as in ending.js tally */
 export function pauseInfo({ world: w, map, manifest, mapId, profile = null, progress = null, unread = null, upgrades = null, files = {}, out = undefined }) {
   const p = w.player,
@@ -97,7 +103,7 @@ export function pauseInfo({ world: w, map, manifest, mapId, profile = null, prog
       mods: Object.entries(p.mods ?? {}).map(([id, tier]) => ({ name: MODS[id]?.name ?? id, tier })),
       upgrades: items.upgrades.filter((u) => u.tier > 0),
     },
-    arms: items.weapons.map((a) => ({ name: a.name, key: a.key, ammo: a.ammo, inHand: p.weapon === a.id })),
+    arms: items.weapons.map((a) => ({ name: a.name, key: a.key, ammo: a.ammo, inHand: p.weapon === a.id, from: placeName(manifest, foundOn(progress, a.id)) })),
     heard: log.entries.slice(0, RECENT).map((e) => ({ speaker: e.speaker || 'Unsigned', text: e.text, when: e.when ?? '', isNew: !!e.isNew })),
     heardMore: Math.max(0, log.entries.length - RECENT),
     unread: log.newCount,
@@ -157,7 +163,7 @@ export const armsHtml = (i) =>
         .map((a) =>
           row(
             `${a.key ? a.key + '  ' : ''}${a.name}${a.inHand ? ' (in hand)' : ''}`,
-            a.ammo ? `${esc(a.ammo.have)} / ${esc(a.ammo.cap)}` : '&mdash;',
+            (a.ammo ? `${esc(a.ammo.have)} / ${esc(a.ammo.cap)}` : a.from ? '' : '&mdash;') + (a.from ? `<small>found: ${esc(a.from)}</small>` : ''),
             a.inHand ? 'on' : '',
           ),
         )

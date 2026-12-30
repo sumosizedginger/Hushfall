@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { AIR, FIELD, SWING, fieldLayout, layerOf, roomBox } from '../src/render/lightfield.js';
 import { pictureLamps } from '../src/render/pictures.js';
 import { throughWindow, windowsOf, WORKS } from '../src/render/quayworks.js';
+import { throughOf } from '../src/render/holes.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { lookOf } from '../src/engine/defs.js';
 import { loadMapFile } from '../src/engine/harness.js';
@@ -78,9 +79,10 @@ function inputsOf(id, map, bare = false) {
     h: map.h,
     // (`thin`: bars of a few centimetres flat on a wall throw no shadow worth a ray)
     tris: gather(lvl.group, { skip: (o) => o.userData.swing || o.userData.thin || o.isInstancedMesh || pods.has(o) }),
-    grid: Int8Array.from(
-      { length: map.w * map.h },
-      (_, i) => ({ wall: 0, floor: 2, door: 2, secret: 2, water: 3 })[map.kind(i % map.w, Math.floor(i / map.w))] ?? 1,
+    grid: Int8Array.from({ length: map.w * map.h }, (_, i) =>
+      throughOf(map).some((t) => t.at[1] * map.w + t.at[0] === i)
+        ? 2
+        : ({ wall: 0, floor: 2, door: 2, secret: 2, water: 3 }[map.kind(i % map.w, Math.floor(i / map.w))] ?? 1),
     ),
     height: Float32Array.from({ length: map.w * map.h }, (_, i) => map.floor(i % map.w, Math.floor(i / map.w))),
     lamps: lamps.map((l) => ({ ...l, box: l.hung ? roomBox(map, l.p[0], l.p[2]) : null })),

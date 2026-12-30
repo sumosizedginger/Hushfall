@@ -91,12 +91,18 @@ test('a fuse goes into its own socket whichever of them she presses, and only it
   assert.deepEqual(ev.find((e) => e.type === 'switch_need')?.missing, ['iron']);
 });
 
+/** the fuses are in: the big switch is dead without them (tests/stuck-at-the-door.test.js) */
+const current = (w) => {
+  for (const [wing, id] of Object.entries(w.map.wings.by)) if (wing !== w.map.wings.glare) w.switchState[id].used = true;
+  run(w, 1, {});
+};
 test('the big switch: everybody in the loft wakes, and stands blind for three seconds; nobody in another wing', () => {
   const w = world(),
     a = spawnEnemy(w, 'tollbearer', 50, 9, 0),
     still = spawnEnemy(w, 'tollbearer', 62, 5, 0),
     other = spawnEnemy(w, 'tollbearer', 25, 9, 0);
   for (const e of [a, other]) Object.assign(e, { state: 'chase', hunt: true });
+  current(w);
   put(w, 18, 1, 0);
   const ev = run(w, 1, { use: true });
   assert.equal(ev.find((e) => e.type === 'wing_on')?.glare, 2);
@@ -135,6 +141,7 @@ test('the breaker: whatever stands in the water takes the current, she too; it t
 
 test('a save keeps all of it, and an impossible one is refused', () => {
   const w = world();
+  current(w);
   put(w, 18, 1, 0);
   run(w, 2, { use: true });
   put(w, 18, 7, Math.PI);
@@ -211,8 +218,9 @@ const house = (id) => {
   return w;
 };
 test('SIGNAL HOUSE: the switch at the loft door bursts the whole loft at once, and all of it stands blind', () => {
-  const w = house('lamps'),
-    ev = run(w, 1, { use: true }),
+  const w = house('lamps');
+  current(w);
+  const ev = run(w, 1, { use: true }),
     lit = ev.find((e) => e.type === 'wing_on' && e.wing === 'loft');
   assert.ok(lit?.glare >= 10, 'stunned: ' + lit?.glare);
   assert.ok(podsOf(w).filter((q) => !q.waits && q.x > 88 && isShut(w, q)).length === 0);

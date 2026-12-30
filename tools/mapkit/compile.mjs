@@ -111,6 +111,7 @@ function build(lv) {
           ...(lv.remoteDoors?.includes(x + ',' + z) ? { remote: true } : {}),
           ...(lv.doorInterlock?.[x + ',' + z] ? { interlock: lv.doorInterlock[x + ',' + z] } : {}),
           ...(lv.doorStartOpen?.includes(x + ',' + z) ? { open: true } : {}),
+          ...(lv.doorSays?.[x + ',' + z] ? { says: lv.doorSays[x + ',' + z] } : {}),
           ...(lv.doorBreath?.[x + ',' + z] ? { breath: lv.doorBreath[x + ',' + z] } : {}),
           ...(lv.doorSoundlock?.[x + ',' + z] ? { soundlock: lv.doorSoundlock[x + ',' + z] } : {}),
         });

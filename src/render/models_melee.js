@@ -1280,23 +1280,3 @@ export const MELEE_MAKERS = {
   axe: makeAxe,
   chainsaw: makeChainsaw,
 };
-
-/** a found weapon lying on the floor (the same model, small, lying flat, with a glint): for maps that place one */
-export function makePickupMelee(kind, tex, gunTex) {
-  const id = kind.replace(/^weapon_/, ''),
-    make = MELEE_MAKERS[id];
-  const g = new THREE.Group();
-  if (!make) return g;
-  const rig = make(tex, gunTex);
-  rig.anim({ a: 0, b: 0, c: 0, t: 0 });
-  const m = rig.hold ?? rig.group;
-  for (const gl of rig.gloves ?? []) gl.parent?.remove(gl);
-  m.position.set(0, 0.14, 0);
-  m.rotation.set(Math.PI / 2, 0, 0);
-  m.scale.setScalar(0.5);
-  g.add(m); // the weapon alone, lying flat: not the forearms and gloves of the first-person rig
-  const glow = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 0), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
-  glow.position.y = 0.62;
-  g.add(glow);
-  return g;
-}

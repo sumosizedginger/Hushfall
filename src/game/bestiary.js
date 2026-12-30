@@ -32,7 +32,7 @@ export const BESTIARY = Object.freeze({
   seal: "A ring of light round a diamond. It holds up the Gate Warden's shield.",
   vaelfolk: 'A Vael who never raised a hand. It will not fight, and hurting it costs you.',
   marksman: 'A Songkeeper with a reed-rifle that shoots from far off. A line of light follows you, then stops: move when it stops, or get behind stone.',
-  mender: 'An old woman under a fat amber pincushion, on six needles. She mends the others while you are not looking. Shoot her first.',
+  mender: 'An old woman under a fat amber pincushion, on six needles. She puts glass on the others: it takes the first blow whole. Shoot her, and all of it breaks.',
   zealot: 'A bronze soldier with a lance. It thrusts from far off and lunges: stay out of the line.',
   resonant: 'A starved man chained to a gong. He rings it with his skull, on the beat, and the ring comes along the floor. Keep moving and shoot from range.',
   hivecantor: "Conducts the Hive from above its choir. Its rings come on the Hive's beat. Break the unison, then shoot it.",

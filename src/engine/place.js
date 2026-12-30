@@ -20,6 +20,7 @@ import { rangePlayer } from './range.js';
 import { burstPods, updateBell, wakeHouse } from './podbell.js';
 import { choiceHolds, messageHeld, updateTriggers } from './script.js';
 import { doorAtCell, emit, isMelee } from './simcore.js';
+import { byHand } from './taking.js';
 import { floorAt } from './terrain.js';
 import { damageEnemy } from './weapons.js';
 import { wakeEnemy } from './enemies.js';
@@ -199,15 +200,15 @@ export function updateAmmoDrops(w, dt) {
   }
 }
 
-/** what the player walks over */
-export function takePickups(w, diff) {
+/** what the player walks over; and what Use has pulled out of the floor (`hand` = its id, taking.js) */
+export function takePickups(w, diff, hand = null) {
   const p = w.player,
     map = w.map;
   // pickups
   for (let i = w.pickups.length - 1; i >= 0; i--) {
     const it = w.pickups[i],
       def = PICKUPS[it.kind];
-    if (Math.hypot(p.x - it.x, p.z - it.z) > 0.9 || Math.abs((it.y ?? 0) - (it.hung ?? 0) - p.y) > 1.0) continue;
+    if (it.id !== hand && (byHand(it) || Math.hypot(p.x - it.x, p.z - it.z) > 0.9 || Math.abs((it.y ?? 0) - (it.hung ?? 0) - p.y) > 1.0)) continue;
     let took = false;
     const aCap = def.type === 'armor' ? armorCap(w.upgrades) : 0,
       mCap = def.ammo ? ammoCap(def.ammo, w.upgrades) : 0; // the caps rise with the persistent upgrades (progress.js)
