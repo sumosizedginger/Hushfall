@@ -8,10 +8,13 @@
 // [--cy=1.15]
 // views: front (facing the camera), three (a three-quarter turn), side, back, sing (the attack pose, front: 0.6 through the arm-raise tell), walk
 // (mid-stride, three-quarter), fear (running, afraid: the frill folded), calm (a slow step, the frill open), dead (the topple, three-quarter).
+// --kept=flare|scattergun: dressed as the player's own body out of the pod (keptview.js), its tint and all; kinds bellhand (a gun in the hand) or tollbearer.
 import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { FACTORIES } from '../../src/render/models_choir.js';
+import { dressKept } from '../../src/render/keptview.js';
+import { VARIANTS } from '../../src/engine/defs.js';
 import { RIM_EDGE } from '../../src/render/entityflag.js';
 import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 
@@ -87,6 +90,10 @@ function render(kind, view) {
   const spec = POSES[view],
     c = FACTORIES[kind](null, flags.stage ? { stage: Number(flags.stage) } : undefined); // --stage=0: the early graft of Episode 1
   c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
+  const body = new Set(); // the creature's own painted parts; what the kept body wears is plain colour
+  c.root.traverse((m) => m.isMesh && body.add(m.material));
+  if (flags.kept) dressKept(c, kind, flags.kept);
+  const tint = flags.kept ? new THREE.Color(VARIANTS.kept.tint) : new THREE.Color(1, 1, 1);
   if (spec.p.die) for (const j of ['bell', 'hb']) c.J[j]?.scale.setScalar(0.0001); // the bell is off him by then (feel.js BELL_DROP)
   if (spec.p.die) c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
   c.root.rotation.y = spec.yaw;
@@ -137,7 +144,7 @@ function render(kind, view) {
     tanH = Math.tan((FOV * Math.PI) / 360);
   const shade = (mat, n, u, v) => {
     if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b];
-    const tex = srgbToLin(sample(png, u, v)),
+    const tex = body.has(mat) ? srgbToLin(sample(png, u, v)).map((x, q) => x * [tint.r, tint.g, tint.b][q]) : [mat.color.r, mat.color.g, mat.color.b],
       up = 0.5 + 0.5 * n.y,
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.6),
       k = Math.max(0, n.dot(KEY)) * 1.7;

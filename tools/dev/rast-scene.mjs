@@ -36,6 +36,8 @@ import { hurtSide } from '../../src/engine/fishrail.js';
 import { openSluice } from '../../src/engine/sluice.js';
 import { hurtLot } from '../../src/engine/lotclock.js';
 import { FACTORIES as CHOIR } from '../../src/render/models_choir.js';
+import { makeInes } from '../../src/render/ines.js';
+import { makeFlareCannon } from '../../src/render/models.js';
 import { choirAtlasName } from '../../src/render/choir_cells.js';
 import { makeHatchPod } from '../../src/render/podmodels.js';
 import { podFrom } from '../../src/engine/pods.js';
@@ -146,7 +148,8 @@ const bodies = new Map(),
     .filter(Boolean)
     .map((b, i) => {
       const [kind, x, z, deg, job] = b.split(','),
-        v = CHOIR[kind](tex[choirAtlasName(kind)], {}),
+        // (kind `ines` = the player herself; her job: run, walk, aim, crouch, slide, air)
+        v = kind === 'ines' ? makeInes({ gun: makeFlareCannon(null, tex.guns_atlas, { hands: false }).group }) : CHOIR[kind](tex[choirAtlasName(kind)], {}),
         cx = Math.floor(+x),
         cz = Math.floor(+z);
       v.root.position.set(+x * S, map.floor(cx, cz), +z * S);
@@ -167,7 +170,7 @@ const bodies = new Map(),
           dead: 0,
           flash: 0,
           awake: false,
-          ...(job ? { job } : {}),
+          ...(kind === 'ines' ? { [job ?? 'walk']: job ? 1 : 0, phase: 1.35 } : job ? { job } : {}),
         });
       scene.add(v.root);
       bodies.set(i, v);
@@ -297,7 +300,10 @@ for (const [x, z] of fires)
   lamps.push({ p: new THREE.Vector3(x * S, map.floor(Math.floor(x), Math.floor(z)) + 0.9, z * S), c: new THREE.Color(0xff8a30), i: 20, d: 14 });
 
 const col = new Float32Array(W * H * 3),
-  zb = new Float32Array(W * H).fill(1e9);
+  zb = new Float32Array(W * H).fill(1e9),
+  who = new Uint8Array(W * H), // 1 = a creature or a person is seen here: post.js draws those with a lighter line than walls
+  people = new Set();
+for (const v of bodies.values()) v.root.traverse((o) => o.isMesh && people.add(o));
 // the sky: its own painting if it has one, turned to where the eye looks; else the hemisphere
 const sky = pngOf(
   fs.existsSync(`assets/baked/sky_${map.atmosphere?.sky ?? map.atmosphere?.look}.png`) ? `sky_${map.atmosphere?.sky ?? map.atmosphere?.look}` : 'sky_dusk',
@@ -394,7 +400,10 @@ function draw(mesh, geom, shade, { clear = false, both = false } = {}) {
           if (!r) continue;
           const al = r[3] ?? 1;
           for (let k = 0; k < 3; k++) col[o * 3 + k] = r[4] ? col[o * 3 + k] + r[k] * al : col[o * 3 + k] * (1 - al) + r[k] * al;
-          if (!clear) zb[o] = z;
+          if (!clear) {
+            zb[o] = z;
+            who[o] = people.has(mesh) ? 1 : 0;
+          }
         }
     }
   }
@@ -558,6 +567,11 @@ for (let y = 1; y < H - 1; y++)
     const o = y * W + x,
       c = 1 / zb[o],
       e = Math.max(Math.abs(1 / zb[o - 1] + 1 / zb[o + 1] - 2 * c), Math.abs(1 / zb[o - W] + 1 / zb[o + W] - 2 * c));
+    if (who[o] || who[o - 1] || who[o + 1] || who[o - W] || who[o + W]) {
+      const sum = Math.abs(1 / zb[o - 1] + 1 / zb[o + 1] - 2 * c) + Math.abs(1 / zb[o - W] + 1 / zb[o + W] - 2 * c);
+      ink[o] = smooth(0.1, 0.3, sum / c) * 0.94; // (post.js, `ent`)
+      continue;
+    }
     ink[o] = Math.max(smooth(0.05, 0.16, e / c), smooth((0.0007 * 480) / W, (0.0014 * 480) / W, e)) * 0.85;
   }
 for (const o of clears) {

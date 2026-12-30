@@ -1,6 +1,11 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-29, late night: **INES HAS A BODY (PT-141).** Branch `quay-bell`. EXACT NEXT TASK: the owner's word on how she looks. Then, approved by them: replays keep upgrades and pay for what is done better; the riveter's Spin-up in a secret of level 2; then the ghost of your best run, which is her.
+  - `src/render/ines.js` (her, and every pose: stand, walk, run, aim, crouch, slide, air) on `figurekit.js` (sculpting by code: soft shapes melted together, cloth with thickness). She is in NO level yet. Pictures: `node tools/dev/rast-ines.mjs`, and `rast-scene.mjs --body="ines,x,z,degrees,run"` stands her in a real level. Tests: `tests/ines.test.js`.
+  - LEARNED: the owner saw raccoon eyes and a clown's nose in a level picture: `rast-scene.mjs` drew people with the thick ink of walls. It now uses post.js's own line for creatures, so older level pictures with monsters in them were harsher than the game.
+  - WEAKEST: about fifty times the triangles of a monster (her paint is in her corners, not in a picture): fine for one of her, never for a crowd. Seen in node's pictures only, not in the running game.
+  - THEIR PLAY OF LEVEL 6 THAT EVENING: "full of pressure but fun and manageable, which is what we want." Open from it: the big luggage pile in the shed cannot be knocked over; swings at crates count as misses in the accuracy.
 - 2026-12-29, night: **THE HAMMER'S SWING DRAWN ANEW, AND CARS THAT MIND IT (PT-140).** Branch `quay-bell`. EXACT NEXT TASK: the owner's answer on batting shots back; their play of level 5 with the hammer.
   - THE SWING: `models_melee.js`: a `through` pose (a heavy head goes on past what it hits) and a `streak` worked out from the pose itself; any held weapon may have them. `tests/melee-pose.test.js` holds it to the crosshair. CARS: `motors.js` `motorInReach`, and the arc lamp's beam.
   - THE HANDS: the owner saw what no test asked: mallet and axe were held left-handed. Right hand by the head now (a test holds it); a blow from the right shoulder needs it. The boat hook is a spear and stays.
