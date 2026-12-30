@@ -288,6 +288,24 @@ test('the sledge and the axe are swung as a railroad worker drives a spike: acro
         assert.ok(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `${id} ${name}: a hand is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
     for (const gl of lands.rig.gloves) assert.equal(gl.userData.hand, 'haft', id + ': a fist shut round the haft, not a pistol grip');
   }
+  // (the owner, of the axe's upper hand: "just positioning": its wrist was behind the wood, so the fist did not seem to belong to the sleeve)
+  for (const id of ['mallet', 'axe'])
+    for (const [name, st] of Object.entries({ ready: swingPhase(id, -1), guard: { guard: 1 } })) {
+      const rig = posed(id, st),
+        gl = rig.gloves[0],
+        flat = (v) => {
+          const p = ndc(v);
+          return new THREE.Vector2(p.x * 1.98, p.y);
+        },
+        wrist = flat(gl.localToWorld(new THREE.Vector3(...gl.userData.wrist))),
+        up = rig.hands[0].at[1],
+        low = flat(rig.hold.localToWorld(new THREE.Vector3(0, up - 0.1, 0))),
+        way = flat(rig.hold.localToWorld(new THREE.Vector3(0, up + 0.1, 0)))
+          .sub(low)
+          .normalize(),
+        under = way.y * (wrist.x - low.x) - way.x * (wrist.y - low.y); // how far below the haft it is seen (1 = half the screen's height)
+      assert.ok(under > 0.17, `${id} ${name}: the upper hand's wrist is seen below the haft, not hidden by it (${under.toFixed(3)})`);
+    }
   // (the owner, of the axe at rest: "Turn the ax head towards the front")
   const edge = new THREE.Vector3(0, 0, -1).applyQuaternion(posed('axe', swingPhase('axe', -1)).hold.quaternion);
   assert.ok(edge.z < -0.6, 'the axe is carried with its blade to the front (' + edge.z.toFixed(2) + ')');

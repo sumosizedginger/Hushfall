@@ -693,7 +693,7 @@ export function makeMallet(tex, gunTex) {
         hit: { p: [0.05, -0.245, -0.46], r: lay([-0.05, 0.265, -0.96], [0, -1, -0.3]) },
         through: { p: [0.13, -0.28, -0.46], r: lay([-0.25, -0.22, -0.94], [0, -1, 0.4]) },
         slide: { ready: 0.62, wind: 0.36, hit: 0.13, through: 0.12, guard: 0.62 },
-        roll: { ready: 2.85, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 }, // and turns round it: under the head at rest, over the top as it lands
+        roll: { ready: 2.5, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.45 }, // and turns round it: under the head at rest, over the top as it lands
         streak: { y: 0.93, z: 0.12, w: 0.13 },
         guard: { p: [-0.31, -0.07, -0.42], r: lay([0.98, 0.1, -0.3], [0, 0, -1]) },
         arc: [0.0, 0.06, 0.0],
@@ -859,8 +859,8 @@ export function makeAxe(tex, gunTex) {
         wind: { p: [0.08, -0.17, -0.5], r: lay([0.3, 0.92, 0.12], [0.1, 0, -1]) },
         hit: { p: [0.05, -0.215, -0.46], r: lay([-0.05, 0.325, -0.94], [0, -1, -0.3]) },
         through: { p: [0.1, -0.235, -0.47], r: lay([-0.42, -0.16, -0.9], [-0.35, -1, 0.2]) },
-        slide: { ready: 0.42, wind: 0.32, hit: 0.13, through: 0.12, guard: 0.42 },
-        roll: { ready: 2.7, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 },
+        slide: { ready: 0.45, wind: 0.32, hit: 0.13, through: 0.12, guard: 0.45 },
+        roll: { ready: 2.15, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.45 },
         turn: { ready: 4.7, wind: 5.24, hit: 5.24, through: 5.24, guard: 5.6 }, // (the left hand stays as it is while the haft rolls in it)
         streak: { y: 0.66, z: -0.06, w: 0.035 },
         guard: { p: [-0.24, -0.07, -0.42], r: lay([0.98, 0.1, -0.3], [0, 0.2, -1]) },
