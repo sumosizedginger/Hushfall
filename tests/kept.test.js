@@ -148,9 +148,18 @@ test('in the game: she waits unseen while the level begins, comes out as herself
   assert.ok(fell.length === 1 && fell[0].g.children.length >= 1, 'the gun fell out of her hand');
   assert.ok(v.J.gun.scale.x < 0.01 && !v.gibbed);
   assert.ok(v.frozen, 'at rest she is one still thing (frozen like any other body)');
-  let corners = 0;
-  v.frozen.traverse((m) => m.isMesh && (corners += m.geometry.attributes.position.count));
-  assert.ok(corners > 20000, 'and all of her is in it: ' + corners);
+  const facets = (m) => (m.isMesh ? (m.geometry.index ?? m.geometry.attributes.position).count / 3 : 0);
+  let lying = 0;
+  v.frozen.traverse((m) => (lying += facets(m)));
+  let seen = 0;
+  v.root.children[0].traverseVisible((m) => (seen += facets(m)));
+  assert.ok(lying > 20000, 'and all of her is in it: ' + lying);
+  const lies = new THREE.Box3().setFromObject(v.frozen, true),
+    her = new THREE.Box3();
+  v.root.updateMatrixWorld(true);
+  v.root.children[0].traverseVisible((m) => m.isMesh && her.expandByObject(m, true));
+  assert.ok(lies.min.distanceTo(her.min) < 0.02 && lies.max.distanceTo(her.max) < 0.02, 'and nothing that was hidden ("hand floating after the kill")');
+  assert.equal(lying, seen, 'nothing hidden is in it');
   view.dispose();
 });
 

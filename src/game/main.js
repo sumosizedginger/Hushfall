@@ -30,7 +30,7 @@ import { nextMapId, mapName } from './campaign.js';
 import { SOON, gate, shelf } from './release.js';
 import { FixedLoop } from '../engine/loop.js';
 import { makeSave, loadWorld, SaveStore, storeSave } from '../engine/save.js';
-import { GhostRecorder, GhostRun, GhostShelf, beats, gapLine, raceLine } from './ghost.js';
+import { GhostRace } from './ghost.js';
 import { payReplay, purseOf, replayCarry, replayPayLine, spendReplay } from './purse.js';
 import { TICK, VIEW, WEAPONS, MELEE_ORDER, ENEMIES } from '../engine/defs.js';
 import { newProgress, sanitizeProgress, earn, buy, buyMod, buyGunUp, rankAdvice, leanRun } from '../engine/progress.js';
@@ -98,8 +98,7 @@ const storage = (() => {
   }
 })();
 const store = new SaveStore(storage),
-  film = new GhostRecorder(), // this run, written down as it is played (ghost.js)
-  ghosts = new GhostShelf(storage);
+  race = new GhostRace(storage, levels.files); // this run, written down as it is played, and the best one beside it (ghost.js)
 const observatory = new GameObservatory({
   storage,
   endpoint: import.meta.env.VITE_OBSERVATORY_URL || '',
@@ -1166,9 +1165,7 @@ function startLevel({
   resize();
   g.view.setLook(settings);
   g.view.setEffects(settings.autoQuality !== false ? g.governor.effects : 0);
-  if (g.world.tick === 0) film.begin(g.world);
-  else film.rejoin(g.world);
-  g.race = null;
+  race.begin(g.world);
   raceGhost();
   g.view.getReady(g.world, held);
   if (spare !== g.view) spare?.dispose();
@@ -1211,37 +1208,17 @@ function startLevel({
   audio.newLevel();
   requestLock();
 }
-/** a level played again: the best run of it is out there too, if there is one and the setting has not sent it away */
+/** the ghost goes with you, or stays away (a level played for the first time, the setting) */
+const ghostOn = () => g.replay && settings.ghost !== false;
 function raceGhost() {
-  const on = g.replay && settings.ghost !== false && !g.world.map.training;
-  if (on && !g.race) {
-    const best = ghosts.read(MAPS[g.mapId], g.difficulty);
-    g.race = best && new GhostRun(best);
-  }
-  g.view.race(on ? g.race : null);
-}
-/** the film goes on by a tick; where the best run passed a key or a door too, how far apart the two are */
-function filmStep(ev) {
-  for (const mark of film.tick(g.world, ev)) {
-    const gap = settings.ghost !== false && g.race ? g.race.gap(mark, g.world.tick / 60) : null;
-    if (gap !== null) ui.toast(gapLine(gap));
-  }
-}
-/** a finished run: is it the one to race from now on? What the results page says about it */
-function keepGhost() {
-  const mine = g.world.map.range ? null : film.finish(g.world, g.lastEarn.result.score, MAPS[g.mapId]);
-  film.stop();
-  if (!mine) return null;
-  const old = g.race?.g ?? ghosts.read(MAPS[g.mapId], g.difficulty),
-    kept = beats(mine, old) && ghosts.write(mine);
-  return settings.ghost === false ? null : raceLine(old, mine, kept);
+  g.view.race(race.runs(g.world, ghostOn()));
 }
 /** the level is on the screen: the loading page goes, and what the player is told at its start is said */
 function welcome(map, atStart, notes) {
   if (ui.screen === 'loading') ui.show(null);
   ui.dim(0);
   for (const n of notes) if (n) ui.toast(n);
-  if (g.race && atStart && settings.ghost !== false) ui.toast('Your best run is out there with you.');
+  if (race.run && atStart && ghostOn()) ui.toast('Your best run is out there with you.');
   if (atStart) {
     ui.card(map.intro);
     const first = !settings.firstRunSeen,
@@ -1293,8 +1270,8 @@ function bankLevel() {
     ...findsOf(g.world),
   });
   saveProfile(storage, g.profile);
-  g.raceLine = keepGhost();
   if (!g.replay) commitProgress();
+  g.raceLine = race.finish(g.world, g.lastEarn.result.score, settings.ghost !== false);
   logAttempt('complete');
 }
 /** the level after this one, if it is not out yet: { name, kept } (played on its own from the levels page, nothing is kept for it) */
@@ -1964,7 +1941,7 @@ function stepOnce() {
     if (met.length && met !== g.progress.bestiary) g.progress = { ...g.progress, bestiary: met };
   } // b: the Bestiary fills when a creature is first met
   const ev = drainEvents(g.world);
-  filmStep(ev);
+  for (const gap of race.step(g.world, ev, ghostOn())) ui.toast(gap);
   if (!g.finds.quiet && !way(g.world) && (ev.length || g.world.tick % 15 === 0) && quiet(g.world)) {
     g.finds.quiet = true;
     const n = ringsOf(g.world, { quiet: true }).length;

@@ -61,6 +61,48 @@ test('K2: no function of the simulation is over 150 lines but the few named here
   assert.ok(step.split('\n').length < 80, 'step() stays a list of calls');
 });
 
+// the files that were over 1,000 lines on 2026-12-29, by name ("we don't want them getting bigger, and we want to try to keep no monolithic files", the
+// owner). When this fails: move a piece that stands on its own into a new file with its own test (as GhostRace left main.js). Never raise a number here;
+// lower it when a piece has left, and take the name out when the file is under the line.
+const ROOMY = 1000;
+const BIG = {
+  'src/game/main.js': 2906,
+  'src/render/view.js': 2797,
+  'src/engine/defs.js': 2361,
+  'src/audio/synth.js': 2117,
+  'src/render/models_choir.js': 1829,
+  'src/render/levelmesh.js': 1673,
+  'src/audio/foundry/second.js': 1658,
+  'src/engine/bot.js': 1546,
+  'src/render/props_quay.js': 1528,
+  'src/render/models_great.js': 1450,
+  'src/engine/enemies.js': 1412,
+  'src/audio/score.js': 1387,
+  'src/engine/weapons.js': 1374,
+  'src/game/ui.js': 1367,
+  'src/render/models_melee.js': 1302,
+  'src/engine/mapformat.js': 1224,
+  'src/audio/foundry/work.js': 1184,
+  'src/render/ines.js': 1173,
+  'src/audio/themes_e1.js': 1105,
+  'src/render/models_kept.js': 1093,
+  'src/render/quayworks.js': 1088,
+  'src/audio/foundry/fifth.js': 1084,
+};
+const tooBig = (sizes) =>
+  Object.entries(sizes)
+    .filter(([f, n]) => n > (BIG[f] ?? ROOMY))
+    .map(([f, n]) => `${f}: ${n} lines, room for ${BIG[f] ?? ROOMY}`);
+
+test('K6: no file of the source is over 1,000 lines but the few named here, and none of those grows', () => {
+  const sizes = Object.fromEntries(SRC.map((f) => [f, read(f).split('\n').length - 1]));
+  assert.deepEqual(tooBig(sizes), [], 'move a piece into its own file');
+  const done = Object.keys(BIG).filter((f) => !(sizes[f] > ROOMY));
+  assert.deepEqual(done, [], 'under the line (or gone): take it off the list, so it cannot grow back');
+  // it can fail: one line more in the biggest file, and a new file that is too long
+  assert.equal(tooBig({ 'src/game/main.js': BIG['src/game/main.js'] + 1, 'src/new.js': ROOMY + 1, 'src/small.js': ROOMY }).length, 2);
+});
+
 test('K3: every field of the shell state main.js and the hook use is declared and described in state.js', () => {
   const state = read('src/game/state.js'),
     declared = new Set([...state.matchAll(/^\s{4}([a-zA-Z]+)[:,]/gm)].map((m) => m[1])),

@@ -40,7 +40,6 @@ export function makeShellState({ storage, settings, firstMap }) {
     holdSkip: undefined,
     commsHold: undefined,
     replay: false, // a finished map played again from the map select: no Continue, no checkpoint, no next map
-    race: null, // the ghost out there with you (ghost.js GhostRun), or null
     raceLine: null, // what the results page says about the race
     profile: undefined, // the best on every map, across every campaign run (profile.js)
     afterTraining: null, // the difficulty a new game waits on while the training yard is walked

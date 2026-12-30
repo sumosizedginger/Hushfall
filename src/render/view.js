@@ -1638,7 +1638,10 @@ export class GameView {
         }
       } else if (still && !v.frozen && steady) {
         v.root.updateMatrixWorld(true);
-        const f = v.root.clone(true);
+        const f = v.root.clone(true),
+          spare = []; // (what is hidden stays out of it: the hands she has for other weapons hung in the air over her body)
+        for (const c of f.children) c.traverse((o) => o.visible || spare.push(o));
+        for (const o of spare) o.removeFromParent();
         this.scene.add(f);
         f.updateMatrixWorld(true);
         mergeStatic(f, { disposeSources: false, cull: true });

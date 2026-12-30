@@ -21,6 +21,7 @@ const FIRES = 1,
 
 /** what a level is built like, as a short word: another floor or another door = another word. From the level's FILE: the map being played changes as walls open */
 export function shapeOf(src) {
+  if (!Array.isArray(src.grid)) throw new Error('not the file of a level');
   const text = JSON.stringify([src.grid, src.heights ?? null, (src.doors ?? []).map((d) => d.at)]);
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
@@ -280,4 +281,59 @@ export function raceLine(old, mine, kept) {
   if (!mine) return null;
   if (!old) return kept ? 'This run is your ghost now: play the level again from the Levels page and it runs with you.' : null;
   return `${gapLine(mine.time - old.time)}. ${kept ? 'This run is the ghost to beat now.' : `Your ghost stays: ${old.score} points, you had ${mine.score}.`}`;
+}
+
+/**
+ * the whole race, for the shell: `files` = the levels' FILES (levels.js), never the levels opened from them (the owner's first run with a ghost ended in an error
+ * over that, 2026-12-29). Nothing in here may stop a game: whatever goes wrong, there is no ghost, and the console says why
+ */
+export class GhostRace {
+  constructor(storage, files) {
+    this.film = new GhostRecorder();
+    this.shelf = new GhostShelf(storage);
+    this.files = files;
+    this.run = null; // the ghost that is out there
+  }
+  safely(what, instead) {
+    try {
+      return what();
+    } catch (e) {
+      console.error('the ghost:', e);
+      this.film.stop();
+      this.run = null;
+      return instead;
+    }
+  }
+  /** a level begins, or a save of it is loaded */
+  begin(w) {
+    this.run = null;
+    this.safely(() => (w.tick === 0 ? this.film.begin(w) : this.film.rejoin(w)));
+  }
+  /** who runs with you: the film of your best run, or nobody */
+  runs(w, on) {
+    return this.safely(() => {
+      if (!on || w.map.training || !this.files[w.mapId]) return null;
+      const best = this.run ? null : this.shelf.read(this.files[w.mapId], w.difficulty);
+      return (this.run ??= best && new GhostRun(best));
+    }, null);
+  }
+  /** a tick later: what there is to say about how far apart you are */
+  step(w, events, on) {
+    return this.safely(() => {
+      const gaps = this.film.tick(w, events).map((mark) => (on && this.run ? this.run.gap(mark, w.tick / 60) : null));
+      return gaps.filter((x) => x !== null).map(gapLine);
+    }, []);
+  }
+  /** the level is won: is this the run to race from now on? What the results page says about it */
+  finish(w, score, on) {
+    return this.safely(() => {
+      const src = this.files[w.mapId],
+        mine = w.map.range || !src ? null : this.film.finish(w, score, src);
+      this.film.stop();
+      if (!mine) return null;
+      const old = this.run?.g ?? this.shelf.read(src, w.difficulty),
+        kept = beats(mine, old) && this.shelf.write(mine);
+      return on ? raceLine(old, mine, kept) : null;
+    }, null);
+  }
 }

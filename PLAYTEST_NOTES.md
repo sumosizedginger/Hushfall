@@ -8,6 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: Marrow Quay (C1E1M01), Easy, F9 of 19:23 and 19:26, and an error report (PT-144)
+
+Died at 56 s (106 damage), then won in 149 s: 32 of 32 killed, 3 of 4 secrets, lowest health 58.
+
+- "(src.doors ?? []).map is not a function", as the level was won. BLOCKER, FIXED-IN-CODE. The ghost's recorder was given the wrong form of the level. My tests handed it the right one themselves, so they could not see it. That win was not saved.
+- "No ghost" MAJOR, FIXED-IN-CODE. The same error: no run was ever kept. (She also comes only when a level is played again from the Levels page.)
+- "hand floating after the kill" MAJOR, FIXED-IN-CODE. Ines's spare hands, hidden while she lives, showed again when her body was fused at rest.
+
 ## 2026-12-29: Marrow Quay (C1E1M01), F9 of 18:09, and the first pictures of the ghost (PT-143)
 
 - "That's not the model we just created...." MAJOR, FIXED-IN-CODE. The figure was the Kept, the player's own body after a death, still drawn as a Bellhand in a yellow hat. I first misread the note. The save said so all along: look at `w.kept` before naming a figure.

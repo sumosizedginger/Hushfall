@@ -11,8 +11,9 @@ import { parseMap } from '../src/engine/mapformat.js';
 import { createWorld, drainEvents, step } from '../src/engine/world.js';
 import { PLAYER } from '../src/engine/defs.js';
 import { loadWorld, makeSave } from '../src/engine/save.js';
-import { EVERY, GhostRecorder, GhostRun, GhostShelf, beats, gapLine, markOf, pack, raceLine, shapeOf, unpack } from '../src/game/ghost.js';
+import { EVERY, GhostRace, GhostRecorder, GhostRun, GhostShelf, beats, gapLine, markOf, pack, raceLine, shapeOf, unpack } from '../src/game/ghost.js';
 import { SETTINGS_TABS, defaultSettings, sanitizeSettings } from '../src/game/settings.js';
+import { Levels } from '../src/game/levels.js';
 import { GameView } from '../src/render/view.js';
 
 const file = (id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', id + '.json'), 'utf8')),
@@ -310,7 +311,56 @@ test('the setting: on unless turned off, on the Gameplay page; the shell films e
   assert.match(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), /id="set-ghost" type="checkbox"/);
   assert.match(flatSource('src/game/ui.js'), /setSetting\('ghost', e\.target\.checked\)/);
   const main = flatSource('src/game/main.js');
-  assert.match(main, /const on = g\.replay && settings\.ghost !== false/);
-  assert.match(main, /const ev = drainEvents\(g\.world\); filmStep\(ev\);/);
-  assert.match(main, /g\.raceLine = keepGhost\(\)/);
+  assert.match(main, /const ghostOn = \(\) => g\.replay && settings\.ghost !== false/);
+  assert.match(main, /new GhostRace\(storage, levels\.files\)/);
+  assert.match(main, /race\.begin\(g\.world\); raceGhost\(\)/);
+  assert.match(main, /race\.step\(g\.world, ev, ghostOn\(\)\)/);
+  assert.match(main, /if \(!g\.replay\) commitProgress\(\); g\.raceLine = race\.finish\(/, 'the progress is written down first');
+});
+
+test('the whole race as the game runs it, on the game\'s own shelf of levels: play, win, play again, and she is there ("No ghost", 2026-12-29)', () => {
+  const levels = new Levels([SRC]),
+    race = new GhostRace(memory(), levels.files),
+    begin = () => {
+      const w = createWorld(levels.shelf.C1E1M01, { seed: 5, difficulty: 'easy' });
+      race.begin(w);
+      return w;
+    },
+    play = (w, n, on, extra = []) => {
+      const said = [];
+      for (let i = 0; i < n; i++) {
+        step(w, cmd(w.tick));
+        said.push(...race.step(w, [...drainEvents(w), ...(i === 90 ? extra : [])], on));
+      }
+      return said;
+    },
+    door = [{ type: 'door_open', cx: 3, cz: 4 }];
+  let w = begin();
+  assert.equal(race.runs(w, true), null, 'nobody has run it yet');
+  assert.deepEqual(play(w, 300, true, door), []);
+  assert.match(race.finish(w, 0.5, true), /your ghost now/);
+  w = begin();
+  assert.equal(race.runs(w, false), null, 'not the first time through a campaign, nor with the setting off');
+  assert.ok(race.runs(w, true) instanceof GhostRun, 'she is there');
+  assert.deepEqual(play(w, 240, true, door), ['Level with your best run']);
+  assert.match(race.finish(w, 0.7, true), /1\.0 s ahead of your best run\. This run is the ghost to beat now/);
+  w = begin();
+  assert.equal(race.runs(w, true).g.time, 4);
+  // and whatever goes wrong with her, the game goes on
+  const said = console.error;
+  console.error = () => {};
+  try {
+    const bad = new GhostRace(memory(), levels.shelf);
+    w = createWorld(levels.shelf.C1E1M01, { seed: 5, difficulty: 'easy' });
+    bad.begin(w);
+    play(w, 60, true);
+    for (let i = 0; i < 60; i++) bad.step(w, [], true);
+    assert.equal(bad.runs(w, true), null);
+    bad.film.finish = () => {
+      throw new Error('broken');
+    };
+    assert.equal(bad.finish(w, 1, true), null);
+  } finally {
+    console.error = said;
+  }
 });
