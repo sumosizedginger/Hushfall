@@ -2,6 +2,7 @@
 // shoulder, ten painted value steps, paper tooth, tinted shadows and lights, the ink line) at the game's own 960 pixels, blown up without smoothing. A picture
 // of SHAPE and PAINT: the level's own light, haze and sun shadows are not in it.
 // node tools/dev/rast-ines.mjs <out.png> [--views=front,three,side,back,face,...] [--w=300] [--h=420] [--px=3] [--cols=5] [--ink=0]
+//   a view may be name@degrees[@distance[@height]]: that pose from any side, as near as you like (slide@60@0.9@0.7)
 //   --turn=N: N frames of a slow turn, into the folder <out>
 /* global process, console */
 import * as THREE from 'three';
@@ -79,10 +80,16 @@ const ines = makeInes({ gun: cannon });
 
 let DIST = 0;
 function draw(view, turn = 0) {
-  const [yaw, dist, eye, look, p] = VIEWS[view];
+  const [name, deg, near, high] = view.split('@'),
+    V0 = VIEWS[name],
+    yaw = deg === undefined ? V0[0] : (Number(deg) * Math.PI) / 180,
+    dist = Number(near ?? V0[1]),
+    look = Number(high ?? V0[3]),
+    eye = high === undefined ? V0[2] : look + 0.12 * dist,
+    p = V0[4];
   DIST = dist;
   ines.root.rotation.y = yaw + turn;
-  ines.pose(p);
+  ines.pose({ ...p, fresh: true });
   ines.root.updateMatrixWorld(true);
   const cam = new THREE.Object3D();
   cam.position.set(0, eye, dist);

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { makeInes, SHOULD } from '../src/render/ines.js';
-import { wristOf } from '../src/render/handshop.js';
+import { palmOf, wristOf } from '../src/render/handshop.js';
 import { rod } from '../src/render/figurekit.js';
 import { makeFlareCannon } from '../src/render/models.js';
 
@@ -59,21 +59,118 @@ test('a pose moves her body and never the place she stands (root is the world, r
   ines.root.position.set(0, 0, 0);
 });
 
-test('no leg comes through the cloth of her coat', () => {
+/** how deep the coat is inside a leg, looked at in its corners and in the middle of every patch between them (metres; 0 = nowhere) */
+const buried = () => {
+  const { net, nu, nv } = ines.skirt;
+  let worst = 0;
+  for (let j = 0; j < nv; j++)
+    for (let i = 0; i < nu; i++) {
+      const c = [net.at(i, j), net.at(i + 1, j), net.at(i, j + 1), net.at(i + 1, j + 1)],
+        mid = [0, 1, 2].map((e) => (c[0][e] + c[1][e] + c[2][e] + c[3][e]) / 4);
+      for (const L of ines.legs)
+        for (const [A, B, ra, rb] of [
+          [L.hip, L.knee, 0.092, 0.076],
+          [L.knee, L.ankle, 0.082, 0.07],
+        ])
+          for (const p of [c[0], mid]) worst = Math.max(worst, -rod(...p, A.toArray(), B.toArray(), ra, rb));
+    }
+  return worst;
+};
+test('no leg comes through the cloth of her coat, in any pose or on the way from one to the next', () => {
   for (const [name, p] of Object.entries(POSES)) {
-    ines.pose(p);
-    const pos = ines.cloth().geometry.attributes.position;
-    let worst = 1;
-    for (const L of ines.legs)
-      for (const [A, B, a, b] of [
-        [L.hip, L.knee, 0.094, 0.078],
-        [L.knee, L.ankle, 0.084, 0.07],
-      ])
-        for (let i = 0; i < pos.count; i++) {
-          if (pos.getY(i) < 0.05) continue; // (it lies on the floor, and she on it)
-          worst = Math.min(worst, rod(pos.getX(i), pos.getY(i), pos.getZ(i), A.toArray(), B.toArray(), a, b));
-        }
-    assert.ok(worst > -0.02, `${name}: the cloth is ${(-worst * 100).toFixed(1)} cm inside a leg`);
+    ines.pose({ ...p, fresh: true });
+    assert.ok(buried() < 0.012, `${name}: a leg is ${(buried() * 100).toFixed(1)} cm through the coat`);
+  }
+  // two seconds of running, then down into a slide, up and into the air
+  let worst = 0;
+  ines.pose({ run: 1, fresh: true });
+  for (let i = 0; i < 200; i++) {
+    const k = Math.min(1, Math.max(0, (i - 120) / 12)),
+      up = Math.min(1, Math.max(0, (i - 160) / 12));
+    ines.pose({ run: 1 - k, phase: i * 0.17, slide: k * (1 - up), air: up, aim: k });
+    worst = Math.max(worst, buried());
+  }
+  assert.ok(worst < 0.03, `moving: a leg is ${(worst * 100).toFixed(1)} cm through the coat`);
+});
+
+test('the coat is cloth: it does not stretch, and nothing holds up a corner of it (the pointed shelf over a raised knee)', () => {
+  const { net, nu, nv } = ines.skirt;
+  for (const [name, p] of Object.entries(POSES)) {
+    ines.pose({ ...p, fresh: true });
+    const w = nu + 1;
+    for (let j = 0; j < nv; j++)
+      for (let i = 0; i <= nu; i++) {
+        const at = net.at(i, j),
+          up = net.at(i, j + 1),
+          S = net.sewn,
+          [q, r] = [(j * w + i) * 3, ((j + 1) * w + i) * 3],
+          long = Math.hypot(at[0] - up[0], at[1] - up[1], at[2] - up[2]) / Math.hypot(S[q] - S[r], S[q + 1] - S[r + 1], S[q + 2] - S[r + 2]);
+        assert.ok(long < 1.35, `${name}: a thread is pulled to ${long.toFixed(2)} of its length`);
+        // (not in a run, where the air carries it, nor in a slide, where its tail lies out over the ground behind her)
+        // a point of cloth that lies on nothing has no business being level with the one above it
+        const lies =
+          at[1] < 0.05 ||
+          ines.legs.some(
+            (L) => rod(...at, L.hip.toArray(), L.knee.toArray(), 0.092, 0.076) < 0.05 || rod(...at, L.knee.toArray(), L.ankle.toArray(), 0.082, 0.07) < 0.05,
+          );
+        if (!lies && j < nv - 5 && !p.run && !p.slide) assert.ok(up[1] - at[1] > 0.004, `${name}: the cloth stands out by itself at ${i}, ${j}`);
+      }
+  }
+});
+
+test('the lantern hangs, and lies on the coat instead of in it', () => {
+  const down = new THREE.Vector3(),
+    q = new THREE.Quaternion();
+  for (const [name, p] of Object.entries(POSES)) {
+    ines.pose({ ...p, fresh: true });
+    ines.root.updateMatrixWorld(true);
+    down.set(0, -1, 0).applyQuaternion(ines.J.lamp.getWorldQuaternion(q));
+    const tilt = (Math.acos(-down.y) * 180) / Math.PI;
+    const foot = ines.J.lamp.localToWorld(new THREE.Vector3(0, -0.12, 0));
+    for (const L of ines.legs) {
+      const d = rod(...foot.toArray(), L.hip.toArray(), L.knee.toArray(), 0.086, 0.066);
+      assert.ok(d > 0.02, `${name}: it is ${((0.045 - d) * 100).toFixed(1)} cm into her thigh`);
+    }
+    assert.ok(tilt < (p.slide ? 60 : 42), `${name}: it stands out at ${tilt.toFixed(0)} degrees`);
+  }
+});
+
+test('her legs are joined to a body: behind the open end of each trouser leg there is a seat', () => {
+  const ray = new THREE.Raycaster(),
+    way = new THREE.Vector3(),
+    from = new THREE.Vector3(),
+    side = new THREE.Vector3();
+  for (const [name, p] of Object.entries(POSES)) {
+    ines.pose({ ...p, fresh: true });
+    ines.root.updateMatrixWorld(true);
+    for (const L of ines.legs) {
+      way.subVectors(L.knee, L.hip).normalize();
+      for (let k = 0; k < 8; k++) {
+        side
+          .set(Math.sin(k * 0.785), 0.01, Math.cos(k * 0.785))
+          .cross(way)
+          .normalize();
+        from.copy(L.hip).addScaledVector(side, 0.06).addScaledVector(way, -0.5);
+        ray.set(ines.root.localToWorld(from), way);
+        const hit = ray.intersectObject(ines.seat, false)[0];
+        assert.ok(hit && hit.distance < 0.5, `${name}: leg ${L.s} begins in the air`);
+      }
+    }
+  }
+});
+
+test('an empty hand goes on where its forearm points', () => {
+  for (const [name, p] of Object.entries(POSES)) {
+    if (p.aim) continue;
+    ines.pose({ ...p, fresh: true });
+    for (const { a, poses, s } of ines.arms) {
+      if (name === 'stand' && s > 0) continue; // (that fist is on her hip)
+      const hand = Object.values(poses).find((h) => h.visible),
+        { E, W } = a.last,
+        palm = palmOf(hand).at.clone().applyMatrix4(hand.matrix),
+        bend = (palm.sub(W).angleTo(new THREE.Vector3().subVectors(W, E)) * 180) / Math.PI;
+      assert.ok(bend < 45, `${name}: wrist ${s} is bent ${bend.toFixed(0)} degrees`);
+    }
   }
 });
 

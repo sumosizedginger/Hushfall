@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arm } from './arms.js';
-import { bodyPaint, handMesh, outOf, wristOf } from './handshop.js';
+import { bodyPaint, handMesh, outOf, palmOf, wristOf } from './handshop.js';
+import { Drape } from './drape.js';
 import { ball, carve, coarse, egg, Hose, lin, melt, mixc, rod, sculpt, sheet, smooth, speck } from './figurekit.js';
 
 const C = {
@@ -331,9 +332,9 @@ const collar = () =>
     nv: 7,
     thick: 0.008,
     at: (u, v) => {
-      const a = 0.62 + u * (TAU - 1.24),
+      const a = 0.74 + u * (TAU - 1.48),
         back = (1 - Math.cos(a)) / 2,
-        y = 0.362 + 0.026 * back + v * (0.062 + 0.03 * back),
+        y = 0.362 + 0.026 * back + v * (0.046 + 0.046 * back),
         r = 0.082 + 0.03 * v + 0.004 * Math.sin(a * 5) * v;
       return [Math.sin(a) * (r + 0.012), y, Math.cos(a) * r - 0.018];
     },
@@ -360,61 +361,84 @@ const kerchief = () =>
       return mixc(C.red, C.redLo, 0.75 * smooth(0.1, -0.9, f));
     },
   });
-/** the braid over her left shoulder: two strands thrown over each other, tied off in red */
+/** the braid over her left shoulder: three strands that really go over and under one another, tied off in red */
 const braid = () => {
-  const path = [
-      [0.028, 0.47, -0.098],
-      [0.086, 0.452, -0.075],
-      [0.119, 0.415, -0.008],
-      [0.112, 0.36, 0.078],
-      [0.096, 0.28, 0.13],
-      [0.083, 0.2, 0.146],
-      [0.084, 0.13, 0.138],
-    ].map((p) => new THREE.Vector3(...p)),
-    curve = new THREE.CatmullRomCurve3(path),
-    N = 12,
-    lumps = [];
-  for (let i = 0; i < N * 2; i++) {
-    const t = i / (N * 2 - 1),
-      p = curve.getPoint(t * 0.93),
-      T = curve.getTangent(t * 0.93),
-      side = new THREE.Vector3().crossVectors(T, new THREE.Vector3(p.x * 0.6, 0, p.z + 0.02).normalize()).normalize(),
-      s = i % 2 ? 1 : -1,
-      w = 0.0205 * (1 - 0.34 * t),
-      by = (k, along) =>
-        p
+  const curve = new THREE.CatmullRomCurve3(
+      [
+        [0.028, 0.47, -0.098],
+        [0.086, 0.452, -0.075],
+        [0.121, 0.415, -0.008],
+        [0.114, 0.36, 0.08],
+        [0.097, 0.28, 0.133],
+        [0.084, 0.2, 0.149],
+        [0.085, 0.13, 0.141],
+      ].map((p) => new THREE.Vector3(...p)),
+    ),
+    N = 66,
+    WEAVES = 6.5,
+    mid = [],
+    strands = [[], [], []];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N,
+      p = curve.getPointAt(t * 0.94),
+      T = curve.getTangentAt(t * 0.94),
+      out = V(p.x * 0.6, 0.02, p.z + 0.02).normalize(),
+      side = V().crossVectors(T, out).normalize(),
+      w = 0.0215 * (1 - 0.32 * t);
+    out.crossVectors(side, T).normalize();
+    mid.push(p);
+    strands.forEach((S, k) => {
+      const a = t * WEAVES * TAU + (k * TAU) / 3;
+      S.push([
+        ...p
           .clone()
-          .addScaledVector(side, s * w * k)
-          .addScaledVector(T, along)
-          .toArray();
-    lumps.push([by(0.72, -0.014), by(-0.12, 0.013), w * 0.66]); // from the outside down into the middle, left and right by turns
+          .addScaledVector(side, Math.sin(a) * w * 0.72)
+          .addScaledVector(out, Math.sin(2 * a) * w * 0.4)
+          .toArray(),
+        w * 0.6,
+      ]);
+    });
   }
-  const end = curve.getPoint(0.95).toArray(),
-    tip = [end[0] + 0.004, end[1] - 0.062, end[2] - 0.004];
-  const strand = (x, y, z) => {
-      let d = 9,
-        who = 0;
-      lumps.forEach(([a, b, r], i) => {
-        const q = rod(x, y, z, a, b, r, r * 0.86);
+  const end = curve.getPointAt(0.95).toArray(),
+    tip = [end[0] + 0.004, end[1] - 0.062, end[2] - 0.004],
+    /** [how far, which strand's middle, how far along it] */
+    strand = (x, y, z) => {
+      let near = 0,
+        d = 9;
+      mid.forEach((p, i) => {
+        const q = (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2;
         if (q < d) {
           d = q;
-          who = i;
+          near = i;
         }
       });
-      return [d, who];
+      if (d > 0.0025) return [Math.sqrt(d) - 0.03, 0];
+      d = 9;
+      let second = 9;
+      for (const S of strands) {
+        let one = 9;
+        for (let i = Math.max(0, near - 3); i < Math.min(N, near + 3); i++) {
+          const a = S[i],
+            b = S[i + 1];
+          one = Math.min(one, rod(x, y, z, a, b, a[3], b[3]));
+        }
+        if (one < d) [d, second] = [one, d];
+        else second = Math.min(second, one);
+      }
+      return [d, second - d];
     },
     tie = (x, y, z) => rod(x, y, z, [end[0], end[1] + 0.006, end[2]], [end[0], end[1] - 0.01, end[2]], 0.0165),
     tail = (x, y, z) => rod(x, y, z, end, tip, 0.0155, 0.005);
   return sculpt({
     lo: [-0.01, 0.02, -0.13],
     hi: [0.16, 0.51, 0.185],
-    cell: 0.0075,
+    cell: 0.0062,
     field: (x, y, z) => Math.min(strand(x, y, z)[0], tie(x, y, z), tail(x, y, z)),
-    paint: (x, y, z, n, shut) => {
-      const [d] = strand(x, y, z);
-      if (tie(x, y, z) < Math.min(d, tail(x, y, z))) return mixc(C.red, C.redLo, shut);
-      const s = Math.sin((x + z) * 420 + y * 260);
-      return mixc(mixc(C.hair, C.shine, 0.7 * smooth(0.2, 0.9, s) * (1 - shut)), C.dark, Math.min(1, 1.25 * shut + 0.3 * smooth(-0.2, -0.9, s)));
+    paint: (x, y, z) => {
+      const [d, gap] = strand(x, y, z);
+      if (tie(x, y, z) < Math.min(d, tail(x, y, z))) return C.red;
+      // pale on the round of a strand, dark where the next one goes over it
+      return mixc(mixc(C.hair, C.shine, 0.45 * smooth(0.008, 0.016, gap)), C.dark, 0.85 * smooth(0.006, 0.0005, gap));
     },
   });
 };
@@ -432,6 +456,8 @@ function belt() {
     }),
   );
   const box = (w, h, d, x, y, z, ry, c) => dye(new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), c);
+  /** a thing that lies flat against the belt at angle `a` round her, its middle `out` from the body */
+  const onBelt = (w, h, d, a, y, out, c) => box(w, h, d, ...trunk(y, a < 0 ? a + TAU : a, out), a, c);
   for (const [w, h, x, y] of [
     [0.068, 0.01, 0, 0.026],
     [0.068, 0.01, 0, -0.024],
@@ -442,15 +468,15 @@ function belt() {
   parts.push(box(0.045, 0.008, 0.014, 0.01, 0.001, 0.113, 0, C.brassLo));
   // the pouch, front right of her; the flap overhangs
   parts.push(
-    box(0.07, 0.066, 0.034, -0.112, -0.022, 0.092, -0.72, C.hide),
-    box(0.076, 0.034, 0.04, -0.113, 0.004, 0.094, -0.72, C.hideHi),
-    box(0.012, 0.012, 0.045, -0.114, -0.016, 0.095, -0.72, C.brass),
+    onBelt(0.07, 0.066, 0.034, -1.62, -0.022, 0.046, C.hide),
+    onBelt(0.076, 0.034, 0.04, -1.62, 0.004, 0.048, C.hideHi),
+    onBelt(0.012, 0.012, 0.006, -1.62, -0.016, 0.07, C.brass),
   );
   // the tide tables: a fat little book at her left hip
   parts.push(
-    box(0.022, 0.1, 0.078, 0.16, -0.026, -0.045, -0.3, lin(44, 70, 72)),
-    box(0.016, 0.094, 0.074, 0.1595, -0.026, -0.046, -0.3, lin(216, 200, 164)),
-    box(0.026, 0.014, 0.084, 0.16, -0.01, -0.045, -0.3, C.hideLo),
+    onBelt(0.074, 0.088, 0.026, 2.4, 0.002, 0.05, lin(44, 70, 72)),
+    onBelt(0.07, 0.082, 0.018, 2.35, 0.002, 0.051, lin(216, 200, 164)),
+    onBelt(0.08, 0.014, 0.031, 2.4, 0.006, 0.05, C.hideLo),
   );
   return mergeGeometries(parts.map(bare));
 }
@@ -462,22 +488,22 @@ const yoke = () =>
       lo: [s > 0 ? 0.06 : -0.25, 0.24, -0.1],
       hi: [s > 0 ? 0.25 : -0.06, 0.42, 0.08],
       cell: 0.011,
+      soft: [0, 0.24, -0.01, 0.6], // (set into the coat without a bright rim)
       field: (x, y, z) =>
-        melt(egg(x * s, y, z, [0.164, 0.316, -0.012], [0.058, 0.06, 0.058]), egg(x * s, y, z, [0.112, 0.342, -0.014], [0.07, 0.046, 0.064]), 0.03),
-      paint: (x, y) => {
-        const X = Math.abs(x),
-          seam = smooth(0.004, 0.0015, Math.abs(X - 0.186 + 0.25 * Math.abs(y - 0.33)));
-        return mixc(mixc(C.oil, C.ridge, 0.7 * smooth(0.3, 0.37, y)), C.crease, 0.8 * seam);
+        melt(egg(x * s, y, z, [0.166, 0.318, -0.012], [0.067, 0.066, 0.066]), egg(x * s, y, z, [0.112, 0.342, -0.014], [0.07, 0.046, 0.064]), 0.03),
+      paint: (x, y, z) => {
+        const a = (Math.atan2(x, z) + TAU) % TAU; // (the coat goes on over the shoulder: one cloth, one paint)
+        return oiled(coatFold(a, Math.min(y, 0.4)), a, y * 6);
       },
     }),
   );
 
 // ------------------------------------------------------------------------------------------------------------------------------------- below the belt
-/** the coat's skirt: hung from the belt, pushed out by the legs under it, dragged by the air (worked out for every picture) */
+/** the coat's skirt: real cloth (drape.js), held by the belt, lying on the legs under it, dragged by the air */
 class Skirt {
   constructor() {
-    this.nu = 56;
-    this.nv = 14;
+    this.nu = 52;
+    this.nv = 15;
     const paint = (u, v, inside) => {
       if (inside) return mixc(C.lining, C.crease, 0.35 * (1 - v));
       const edge = Math.min(u, 1 - u),
@@ -496,41 +522,40 @@ class Skirt {
   static fold(u) {
     return 0.75 * hard(u * 27 + 0.9 * Math.sin(u * 13)) + 0.4 * Math.sin(u * 11 + 1);
   }
-  hang(legs, wind) {
-    const at = (u, v) => {
-      const s = 1 - v, // 0 at the belt, 1 at the hem
-        gap = 0.17 + 0.3 * s,
-        a = gap + u * (TAU - 2 * gap),
-        ca = Math.cos(a),
-        sa = Math.sin(a),
-        f = 1 + 0.105 * Skirt.fold(u) * smooth(0, 0.35, s),
-        rx = 0.142 + 0.088 * s ** 0.8,
-        rz = (ca > 0 ? 0.106 : 0.116) + 0.085 * s;
-      let p = [sa * rx * f, 1.052 - (0.6 + 0.014 * Math.sin(u * 31) - 0.02 * ca) * s, ca * rz * f - 0.012];
-      p = legs.hipsAt(p); // (it hangs from the hips)
-      const drag = s * s;
-      p[0] += wind[0] * drag;
-      p[2] += wind[2] * drag * (ca > 0 ? 0.55 : 1);
-      p[1] += wind[1] * drag * (1 - 0.5 * ca);
-      // a leg under the cloth pushes it out, straight away from the bone: a few turns, for what one leg pushes may land in the other
-      for (let turn = 0; turn < 6; turn++) {
-        let free = true;
-        for (const [A, B, ra, rb] of legs.bones) {
-          const need = 0.026 - rod(p[0], p[1], p[2], A, B, ra, rb);
-          if (need <= 0.001) continue;
-          free = false;
-          const D = [B[0] - A[0], B[1] - A[1], B[2] - A[2]],
-            h = Math.min(1, Math.max(0, ((p[0] - A[0]) * D[0] + (p[1] - A[1]) * D[1] + (p[2] - A[2]) * D[2]) / (D[0] ** 2 + D[1] ** 2 + D[2] ** 2))),
-            n = [p[0] - A[0] - D[0] * h + sa * 0.04, p[1] - A[1] - D[1] * h, p[2] - A[2] - D[2] * h + ca * 0.06],
-            l = Math.hypot(...n) || 1;
-          for (let e = 0; e < 3; e++) p[e] += (n[e] / l) * need * 1.1;
-        }
-        if (free) break;
-      }
-      if (p[1] < 0.03) p[1] = 0.03 + 0.01 * (0.5 + 0.5 * Skirt.fold(u)); // it lies on the ground when she is down
-      return p;
-    };
-    const g = sheet({ at, nu: this.nu, nv: this.nv, thick: 0.007, paint: this.paint });
+  /** how it was cut: [x, y, z] in the space of somebody standing straight */
+  static cut(u, v) {
+    const s = 1 - v, // 0 at the belt, 1 at the hem
+      gap = 0.17 + 0.16 * s,
+      a = gap + u * (TAU - 2 * gap),
+      ca = Math.cos(a),
+      f = 1 + 0.13 * Skirt.fold(u) * smooth(0, 0.4, s),
+      rx = 0.142 + 0.1 * s ** 0.8,
+      rz = (ca > 0 ? 0.106 : 0.116) + 0.098 * s;
+    return [Math.sin(a) * rx * f, 1.052 - (0.6 + 0.012 * ca) * s, ca * rz * f - 0.012];
+  }
+  /** `belt(p)` = where a point of the belt line is now */
+  hang({ bones, calm, belt, wind, fresh }) {
+    const { nu, nv } = this;
+    this.net ??= new Drape({ nu, nv, cut: (i, j) => Skirt.cut(i / nu, j / nv) });
+    this.net.move({ bones, calm, wind, fresh, belt: (i) => belt(Skirt.cut(i / nu, 1)) });
+    const g = sheet({
+      at: (u, v) => this.net.at(Math.round(u * nu), Math.round(v * nv)),
+      nu,
+      nv,
+      thick: 0.007,
+      paint: this.geo ? () => C.oil : this.paint, // (the paint stays where it was put)
+    });
+    // the lining is shaded softer than it is folded: a sharp fold in the dark catches the rim light and reads as a scratch
+    const [P, N] = [g.attributes.position, g.attributes.normal],
+      mid = bones[0][0].map((v, e) => (v + bones[0][1][e]) / 2),
+      n = V();
+    for (let i = P.count / 2; i < P.count; i++) {
+      n.set(mid[0] - P.getX(i), 0, mid[2] - P.getZ(i))
+        .normalize()
+        .multiplyScalar(1.6);
+      n.add(V(N.getX(i), N.getY(i), N.getZ(i))).normalize();
+      N.setXYZ(i, n.x, n.y, n.z);
+    }
     if (!this.geo) this.geo = g;
     else {
       for (const k of ['position', 'normal']) this.geo.attributes[k].copyArray(g.attributes[k].array).needsUpdate = true;
@@ -545,6 +570,20 @@ const trousers = () =>
     fold: (t, a) =>
       hard(t * 26 + 1.2 * Math.sin(a) + 0.5) * Math.exp(-(((t - 0.5) / 0.16) ** 2)) + 0.45 * hard(t * 11 + a) * (1 - Math.exp(-(((t - 0.5) / 0.2) ** 2))),
     paint: (t, a, f) => mixc(mixc(C.cloth, C.clothHi, 0.8 * smooth(0.15, 0.8, f)), C.clothLo, 0.85 * smooth(-0.1, -0.8, f)),
+  });
+/** the seat of her trousers: what the two legs are joined to. Never seen while she stands, and the first thing anybody sees when she slides */
+const seat = () =>
+  sculpt({
+    lo: [-0.2, -0.13, -0.13],
+    hi: [0.2, 0.14, 0.13],
+    cell: 0.013,
+    field: (x, y, z) => {
+      const X = Math.abs(x);
+      let d = melt(ball(X, y, z, [0.086, -0.01, -0.006], 0.087), rod(x, y, z, [-0.06, 0, -0.01], [0.06, 0, -0.01], 0.088), 0.03);
+      d = melt(d, ball(X, y, z, [0.05, -0.012, -0.03], 0.082), 0.03);
+      return melt(d, egg(x, y, z, [0, 0.07, -0.008], [0.126, 0.075, 0.09]), 0.04);
+    },
+    paint: (x, y, z, n, shut) => mixc(C.cloth, C.clothLo, Math.min(1, shut + 0.8 * smooth(0.004, 0.001, Math.abs(x)))),
   });
 /** the leg of a sea boot, from the ankle (0) up: slack at the ankle, turned down below the knee */
 const shaft = () =>
@@ -620,6 +659,22 @@ function lantern() {
 }
 
 let made = null; // (one sculpture serves the session)
+/** half a wrist under its linen, y along it, round at the joint (0) and running 7 cm down: one half lies with the arm, one with the hand */
+function wristGeometry() {
+  return sheet({
+    round: true,
+    lined: false,
+    nu: 14,
+    nv: 11,
+    at: (u, v) => {
+      const a = u * TAU,
+        y = -0.07 + 0.0945 * v,
+        r = 0.0245 * Math.sqrt(Math.max(0.0004, 1 - Math.max(0, y / 0.0246) ** 2)) + (y < 0 ? 0.0011 * Math.sin(y * 260 + a) : 0);
+      return [Math.sin(a) * r, y, Math.cos(a) * r * 0.9];
+    },
+    paint: (u, v) => mixc(lin(214, 196, 166), lin(150, 128, 100), 0.8 * smooth(0.3, -0.7, Math.sin((-0.07 + 0.0945 * v) * 260 + u * TAU))),
+  });
+}
 const MADE = () =>
   (made ??= {
     head: mergeGeometries(
@@ -639,6 +694,7 @@ const MADE = () =>
           field: hair,
           hidden: (x, y, z) => y > 0.19 + 0.2 * z || skull(x, y, z) < -0.009,
           paint: paintHair,
+          soft: [0, 0.1, -0.02, 0.6], // (a groove between two locks turned to the sky is a grey scratch)
         }),
         ...eyeParts(1),
         ...eyeParts(-1),
@@ -649,13 +705,24 @@ const MADE = () =>
     shaft: shaft(),
     foot: foot(),
     lantern: lantern(),
+    wrist: wristGeometry(),
+    seat: seat(),
   });
 
 // ------------------------------------------------------------------------------------------------------------------------------------- how she moves
 const THIGH = 0.43,
   SHIN = 0.405,
   ANKLE = 0.088;
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
+  LAMP = TAU - 0.64, // where on the belt the lantern hangs: the right of her front
+  // the legs of somebody standing straight, for a coat that is hung up anew
+  CALM = [
+    [[0.05, 0.905, -0.012], [-0.05, 0.905, -0.012], 0.092, 0.092],
+    ...[1, -1].flatMap((s) => [
+      [[s * 0.086, 0.915, -0.006], [s * 0.095, 0.49, 0.02], 0.092, 0.076],
+      [[s * 0.095, 0.49, 0.02], [s * 0.1, 0.09, -0.02], 0.082, 0.07],
+    ]),
+  ];
 /** what a moment of hers is made of: hips, chest, head, feet (ankles) and hands, before the bones are solved */
 export function stance(p) {
   const { t = 0, walk = 0, run = 0, phase = 0, aim = 0, crouch = 0, slide = 0, air = 0, look = 0, up = 0 } = p,
@@ -685,7 +752,7 @@ export function stance(p) {
     ],
     feet: [],
     hands: [],
-    wind: [0, 0.05 * run + 0.12 * air + 0.05 * slide, -0.06 * walk - 0.24 * run - 0.28 * slide],
+    wind: [0, 0.05 * run + 0.12 * air + 0.1 * slide, -0.06 * walk - 0.24 * run - 0.62 * slide, 0.75 * slide],
   };
   for (const s of [1, -1]) {
     const ph = phase + (s > 0 ? 0 : Math.PI),
@@ -717,9 +784,9 @@ export function stance(p) {
     S.hands.push({
       s,
       at: V(
-        s * (0.262 - 0.05 * run),
-        0.86 + 0.16 * run + 0.1 * run * Math.max(0, back) - 0.2 * crouch - 0.3 * slide,
-        0.05 + back * (0.2 + 0.02 * run) + 0.1 * run + 0.1 * crouch,
+        s * (0.262 - 0.05 * run * smooth(-0.5, 0.5, back) + 0.03 * run * smooth(0, -1, back) + 0.1 * air),
+        0.86 + 0.12 * air + 0.16 * run + 0.1 * run * Math.max(0, back) - 0.2 * crouch - 0.3 * slide,
+        0.05 - 0.075 * rest + back * (0.2 + 0.02 * run) + 0.1 * run + 0.1 * crouch,
       ),
       fingers: V(-s * 0.12 * run, -1 + 1.25 * run, 0.12 + 0.95 * run).normalize(),
       back: V(s, 0.05, 0.1),
@@ -748,6 +815,16 @@ export const GUN_SIZE = 0.58;
 /** what she may cost: there is one of her on the screen, never a crowd (gun included) */
 export const SHOULD = { triangles: 135_000 };
 
+/** the first hand's breadth of a sleeve in the paint of the shoulder it is set into, with its seam */
+function dyeRoot(geo) {
+  const { rings, sides } = geo.userData,
+    c = geo.attributes.color;
+  for (let i = 0; i < rings; i++) {
+    const t = i / (rings - 1),
+      k = smooth(0.3, 0.12, t);
+    if (k > 0) for (let j = i * sides; j < (i + 1) * sides; j++) c.setXYZ(j, ...mixc([c.getX(j), c.getY(j), c.getZ(j)], C.oil, k));
+  }
+}
 /** Ines. `gun` = a gun's group (its maker called with { hands: false }) to hold when she aims */
 export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) {
   const G = MADE(),
@@ -769,9 +846,10 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
     hips = joint(rig),
     chest = joint(hips, 0, 0.135, 0),
     head = joint(chest, 0, 0.427, -0.004),
-    lamp = joint(hips, -0.2, 0.118, 0.098);
+    lamp = joint(chest, ...trunk(-0.03, LAMP, 0.062));
   mesh(head, G.head);
   mesh(chest, G.chest);
+  const pants = mesh(hips, G.seat);
   mesh(lamp, G.lantern);
   mesh(lamp, new THREE.CylinderGeometry(0.026, 0.03, 0.088, 10).translate(0, -0.113, 0), glow);
   const skirt = new Skirt(),
@@ -786,6 +864,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
     arms = [1, -1].map((s) => {
       const a = arm(mat, 0.041, 0.262, 0.242);
       rig.add(a.mesh);
+      dyeRoot(a.mesh.children[0].geometry);
       const own = (pose, mirror) => {
           const h = handMesh(mat, pose, mirror);
           h.geometry = MITTS[pose + mirror] ??= coarse(h.geometry, 0.0052);
@@ -793,8 +872,10 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
         },
         poses = { cup: own('cup', s < 0), fist: own('fist', s > 0), grip: own(s > 0 ? 'grip' : 'trigger', false) };
       for (const h of Object.values(poses)) rig.add(h);
-      return { s, a, poses };
+      const wrist = [mesh(rig, G.wrist), mesh(rig, G.wrist)];
+      return { s, a, poses, wrist };
     });
+  const along = V();
   let cloth = null;
   const hold = joint(rig);
   hold.scale.setScalar(GUN_SIZE);
@@ -840,7 +921,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
       hold.rotation.set(0.5 * (1 - aim) - (p.up ?? 0), Math.PI, 0);
       hold.updateMatrix();
     }
-    arms.forEach(({ s, a, poses }, i) => {
+    arms.forEach(({ s, a, poses, wrist }, i) => {
       const H = S.hands[i],
         shoulder = V(s * 0.17, 0.322, -0.012)
           .applyMatrix4(toRig)
@@ -856,20 +937,73 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
         hand.position.set(...g.at).applyMatrix4(hold.matrix);
       } else if (H.hip) {
         layHand(hand, V(0.186, 0.112, 0.038).applyMatrix4(hips.matrix), V(-0.45, -0.55, 0.7).normalize(), V(0.75, 0.25, 0.6));
-      } else if (running) {
-        const f = H.fingers;
-        layHand(hand, H.at, f, V(s, 0.2, 0));
-      } else layHand(hand, H.at, H.fingers, H.back);
-      let w = wristOf(hand);
-      // a hand can be no farther away than the arm is long
-      const span = Math.hypot(w[0] - shoulder[0], w[1] - shoulder[1], w[2] - shoulder[2]),
-        over = span - 0.488;
-      if (over > 0) {
-        hand.position.add(V(shoulder[0] - w[0], shoulder[1] - w[1], shoulder[2] - w[2]).multiplyScalar(over / span));
-        w = wristOf(hand);
-      }
-      a.aim(shoulder, hand.position.toArray(), H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1], w, outOf(hand, w));
+      } else layHand(hand, H.at, H.fingers, running ? V(s, 0.2, 0) : H.back);
+      const reach = () => {
+        let w = wristOf(hand);
+        // a hand can be no farther away than the arm is long
+        const span = Math.hypot(w[0] - shoulder[0], w[1] - shoulder[1], w[2] - shoulder[2]),
+          over = span - 0.488;
+        if (over > 0) {
+          hand.position.add(V(shoulder[0] - w[0], shoulder[1] - w[1], shoulder[2] - w[2]).multiplyScalar(over / span));
+          w = wristOf(hand);
+        }
+        const pole = H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1];
+        a.aim(shoulder, hand.position.toArray(), pole, w, outOf(hand, w));
+      };
+      reach();
+      if (!held && !H.hip)
+        for (let turn = 0; turn < 3; turn++) {
+          // an empty hand goes on where its forearm points: nobody runs with a broken wrist
+          along.subVectors(a.last.W, a.last.E).normalize().lerp(H.fingers, 0.2);
+          layHand(hand, H.at, along, running ? V(s, 0.2, 0) : H.back);
+          reach();
+        }
+      // her own wrist, wrapped, from inside the sleeve to inside the hand: no daylight between them
+      const { E, W } = a.last;
+      along.subVectors(W, E).normalize();
+      wrist[0].quaternion.setFromUnitVectors(V(0, 1, 0), along);
+      along.subVectors(W, palmOf(hand).at.clone().applyMatrix4(hand.matrix)).normalize();
+      wrist[1].quaternion.setFromUnitVectors(V(0, 1, 0), along);
+      for (const half of wrist) half.position.copy(W);
+      wrist[1].scale.set(1, 0.6, 1);
     });
+  }
+  /** a place for the lantern's middle that is not inside a thigh */
+  function offLegs(c) {
+    const near = V();
+    for (const L of legs) {
+      const d = V().subVectors(L.knee, L.hip),
+        h = Math.min(1, Math.max(0, near.subVectors(c, L.hip).dot(d) / d.lengthSq()));
+      near.copy(L.hip).addScaledVector(d, h).sub(c).negate();
+      const need = 0.132 - near.length();
+      if (need > 0) c.addScaledVector(near.normalize(), need);
+    }
+    return c;
+  }
+  /** the lantern hangs from the belt by its ring, straight down, unless the coat is in its way: then it lies on the coat */
+  function hangLamp(S, p, trunkAt) {
+    const hook = lamp.position.clone().applyMatrix4(trunkAt),
+      go = Math.max(p.walk ?? 0, p.run ?? 0),
+      way = V(0.02 * Math.cos(p.phase ?? 0) * go, -1, 1.1 * Math.max(-0.3, S.wind[2]) + 0.2 * go * Math.sin((p.phase ?? 0) * 2)).normalize(),
+      { net, nu, nv } = skirt,
+      col = Math.round(((LAMP - 0.17) / (TAU - 0.34)) * nu);
+    const out = V(hook.x - hips.position.x, 0, hook.z - hips.position.z).normalize();
+    // how far out must it swing, at its shoulder and at its foot, for the thickest cloth beside it to be behind it?
+    for (const deep of [0.09, 0.165]) {
+      const c = hook.clone().addScaledVector(way, deep);
+      let need = 0;
+      for (let j = nv - 9; j < nv; j++)
+        for (let i = col - 5; i <= Math.min(nu, col + 5); i++) {
+          const q = V(...net.at(i, j)).sub(c),
+            deepest = q.dot(out);
+          if (Math.abs(q.y) < 0.03 && q.addScaledVector(out, -deepest).length() < 0.045) need = Math.max(need, deepest + 0.037);
+        }
+      way
+        .copy(offLegs(c.addScaledVector(out, Math.min(need, deep * 0.8))))
+        .sub(hook)
+        .normalize();
+    }
+    lamp.quaternion.setFromUnitVectors(V(0, -1, 0), way).premultiply(new THREE.Quaternion().setFromRotationMatrix(trunkAt).invert());
   }
   function pose(p = {}) {
     const S = stance(p);
@@ -877,28 +1011,34 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
     hips.rotation.set(...S.hipTurn);
     chest.rotation.set(...S.chest);
     head.rotation.set(...S.head);
-    lamp.rotation.set(-S.hipTurn[0] - 1.4 * S.wind[2] * 0.6 + 0.25 * Math.sin((p.phase ?? 0) * 2) * Math.max(p.walk ?? 0, p.run ?? 0), 0, 0.06);
     hips.updateMatrix();
     legs.forEach((L, i) => solveLeg(L, S.feet[i]));
-    const q = V(),
-      shape = {
-        hipsAt: (c) =>
-          q
-            .set(c[0], c[1] - 0.925, c[2])
-            .applyMatrix4(hips.matrix)
-            .toArray(),
-        bones: legs.flatMap((L) => [
-          [L.hip.toArray(), L.knee.toArray(), 0.094, 0.078],
-          [L.knee.toArray(), L.ankle.toArray(), 0.084, 0.07],
+    chest.updateMatrix();
+    const trunkAt = M.clone().multiplyMatrices(hips.matrix, chest.matrix),
+      bonesNow = () => [
+        [V(0.05, -0.02, -0.012).applyMatrix4(hips.matrix).toArray(), V(-0.05, -0.02, -0.012).applyMatrix4(hips.matrix).toArray(), 0.092, 0.092],
+        ...legs.flatMap((L) => [
+          [L.hip.toArray(), L.knee.toArray(), 0.092, 0.076],
+          [L.knee.toArray(), L.ankle.toArray(), 0.082, 0.07],
         ]),
-      };
-    const g = skirt.hang(shape, S.wind);
+      ],
+      g = skirt.hang({
+        bones: bonesNow(),
+        calm: CALM,
+        belt: (c) =>
+          V(c[0], c[1] - 1.06, c[2])
+            .applyMatrix4(trunkAt)
+            .toArray(),
+        wind: S.wind,
+        fresh: !!p.fresh,
+      });
     if (!cloth) {
       cloth = mesh(rig, g);
       cloth.frustumCulled = false;
     }
+    hangLamp(S, p, trunkAt);
     solveArms(S, p);
   }
   pose();
-  return { root, rig, pose, mat, glow, cloth: () => cloth, J: { hips, chest, head, lamp }, legs, arms };
+  return { root, rig, pose, mat, glow, skirt, J: { hips, chest, head, lamp }, legs, arms, seat: pants };
 }

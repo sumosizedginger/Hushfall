@@ -56,7 +56,8 @@ const finish = (pos, nor, col, idx) => {
  * a shape becomes a surface. `field(x, y, z)` = metres to it (inside is less than nothing), `paint(x, y, z, n, shut)` = its colour there (`shut` 0..1: how closed
  * in the place is), `lo` `hi` the box it lies in, `cell` the grid, `hidden(x, y, z)` = nobody ever sees this place: no surface is made there
  */
-export function sculpt({ field, paint, lo, hi, cell, hidden = null }) {
+/** `soft` = [x, y, z, k]: the light sees it k of the way toward a round thing about that middle (paint and creases stay as they were cut) */
+export function sculpt({ field, paint, lo, hi, cell, hidden = null, soft = null }) {
   const B = 5,
     nb = lo.map((v, c) => Math.ceil((hi[c] - v) / (cell * B))),
     n = nb.map((v) => v * B + 1),
@@ -156,7 +157,13 @@ export function sculpt({ field, paint, lo, hi, cell, hidden = null }) {
       m = N.map((q) => q / l);
     let shut = 0;
     for (const h of [cell * 1.6, cell * 4]) shut += Math.min(1, Math.max(0, (h - field(x + m[0] * h, y + m[1] * h, z + m[2] * h)) / h)) * 0.5;
-    nor.push(...m);
+    if (soft) {
+      const o = [x - soft[0], y - soft[1], z - soft[2]],
+        r = Math.hypot(...o) || 1,
+        w = m.map((q, e) => q * (1 - soft[3]) + (o[e] / r) * soft[3]),
+        lw = Math.hypot(...w) || 1;
+      nor.push(...w.map((q) => q / lw));
+    } else nor.push(...m);
     col.push(...paint(x, y, z, m, shut));
   }
   return finish(pos, nor, col, idx);
