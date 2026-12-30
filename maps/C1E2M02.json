@@ -1513,6 +1513,11 @@
    "at": [72, 41]
   },
   {
+   "type": "pickup",
+   "kind": "weapon_linethrower",
+   "at": [43, 25]
+  },
+  {
    "type": "enemy",
    "kind": "bellhand",
    "at": [43, 28],
@@ -1642,6 +1647,13 @@
    "radius": 2.5,
    "speaker": "INES",
    "text": "Rails of cradles, all the way down. The hatch is under the last one."
+  },
+  {
+   "id": "found-linethrower",
+   "at": [43, 25],
+   "radius": 1.5,
+   "speaker": "PUMP LOG",
+   "text": "One line-thrower, for shooting a rope over to a stuck cart. The rocket does not care what it lands on. Stand well back."
   },
   {
    "id": "salt-office",

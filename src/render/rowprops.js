@@ -4,6 +4,7 @@ import { luggageStack } from './ferryrooms.js';
 import { luggageHill } from './luggagehill.js';
 import { customsCasks, customsStack } from './props_customs.js';
 import { WORKS } from './quayworks.js';
+import { rack } from './signalkit.js';
 
 /** at which ends of a stack its row ends, in its own space (-x, +x), and the letter the row goes by */
 function rowEnds(map, p) {
@@ -16,7 +17,9 @@ function rowEnds(map, p) {
 /** the piece for prop `p`, the `nth` of the map (from 1): to be put on its floor at its place */
 export function rowPiece(map, p, nth, tex) {
   if (p.kind === 'cases') return luggageHill(map, rowOf(map, p.row), nth - 1, rowOf(map, p.row).y);
-  const m = p.kind === 'casks' ? customsCasks(tex, nth, nth - 1) : WORKS[map.id]?.luggage ? luggageStack(tex, nth) : customsStack(tex, nth, rowEnds(map, p));
+  const W = WORKS[map.id],
+    stack = () => (W?.racks ? rack(tex, nth) : W?.luggage ? luggageStack(tex, nth) : customsStack(tex, nth, rowEnds(map, p))),
+    m = p.kind === 'casks' ? customsCasks(tex, nth, nth - 1) : stack();
   m.rotation.y = p.yaw ?? 0;
   return m;
 }

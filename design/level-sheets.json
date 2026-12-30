@@ -263,5 +263,37 @@
       "field": "tide.turn",
       "what": "Take the new gun and the tide starts to come and go. It drowns whoever is on the low quay, or carries you to the steps; at the end it lifts you up to the ship."
     }
+  },
+  "C1E1M07": {
+    "questions": [
+      {
+        "at": [19, 25],
+        "trick": "bones",
+        "ask": "Drop the great lens on the ones under it now, or keep it for the one in iron who hangs behind it?"
+      },
+      {
+        "at": [8, 13],
+        "trick": "breaker",
+        "ask": "The fuse lies in the water under three pods. Fight there, or run for the breaker and let them follow you in?"
+      },
+      {
+        "at": [19, 35],
+        "trick": "mend",
+        "ask": "The one that mends them is at the far end, away from the door. Cross the room for it, or kill the rest faster than it can?"
+      },
+      {
+        "at": [50, 24],
+        "trick": "dark",
+        "ask": "Go in dark and fire from where you are not, or throw the switch at the door and have all of them at once, blind for three seconds?"
+      }
+    ],
+    "forward": "mender",
+    "high": {
+      "at": [54, 13]
+    },
+    "signature": {
+      "field": "wings",
+      "what": "The house has no current: a fuse lights a wing, and in a dark one nobody sees you until you shoot."
+    }
   }
 }

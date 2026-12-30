@@ -2,7 +2,7 @@
 // tune. Notes only; score.js turns them into events. Every tune here is original.
 // The first set was a waltz, a radio tune and a boss's piece, all played by the harbour's band; the owner kept the waltz (Lamplighter Hill) and heard "the
 // first song reworked" in the others. So a piece now brings its own drums, bass, moving strings and second melody.
-
+import { goahead } from './theme_goahead.js';
 const LOW = 'cello';
 
 // THE STREETS (the Chandlery, Lamplighter Hill): a clerk's waltz in G minor on a wheezing reed. Every fourth bar is one beat
@@ -1083,7 +1083,7 @@ const undertow = {
   },
 };
 
-export const E1_THEMES = { streets, count, haul, ebb, round, undertow, signal, chant, cantor };
+export const E1_THEMES = { streets, count, haul, ebb, round, undertow, goahead, signal, chant, cantor };
 
 /**
  * What each level does with its tune: `key` in semitones, `tempo` as a factor, `lead` the instrument that carries it, `without` parts left out, `from` the
@@ -1097,8 +1097,8 @@ export const E1_LEVELS = {
   C1E1M04: { tune: 'ebb' }, // (`haul` and `ebb`: the owner listened and said yes, 2026-12-24)
   C1E1M05: { tune: 'round' }, // (the owner listened and said yes, 2026-12-25)
   C1E1M06: { tune: 'undertow' }, // (the owner listened and said yes, 2026-12-29; the other one they liked waits in design/music/two-hundred-aboard.mjs)
-  C1E1M07: { tune: 'signal' },
-  C1E1M08: { tune: 'chant', boss: { cantor: 'cantor' } },
+  C1E1M07: { tune: 'goahead' }, // (the owner listened and said yes, 2026-12-30)
+  C1E1M08: { tune: 'chant', lead: 'strings', boss: { cantor: 'cantor' } },
   C1E1S01: { tune: 'signal', key: -3, tempo: 0.94, lead: 'horn', from: 3 },
 };
 /** the owner listened and said yes (2026-12-23); false = the whole episode plays the harbour's tune, as before */

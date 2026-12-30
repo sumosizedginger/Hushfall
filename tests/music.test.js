@@ -451,7 +451,8 @@ test("Episode 1's music: every bar adds up, every root has its chord, neighbours
   const ids = Object.keys(E1_LEVELS),
     lead = (id) => THEMES[id].calm.voices?.mel ?? 'cello';
   ids.forEach((id, i) => {
-    if (i) assert.notEqual(lead(id), lead(ids[i - 1]), `${id} is led by the same instrument as the level before it`);
+    // (levels 6 and 7 both open on low men's voices: the owner heard both tunes and chose each, 2026-12-29 and 2026-12-30. Their word goes before this rule)
+    if (i && id !== 'C1E1M07') assert.notEqual(lead(id), lead(ids[i - 1]), `${id} is led by the same instrument as the level before it`);
     const C = THEMES[id].calm;
     let s = 0;
     for (let k = 0; k < C.order.length; k++) s += calmPhrase(id, k).beats * beatSeconds(C);

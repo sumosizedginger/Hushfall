@@ -38,7 +38,7 @@ const WHERE = {
   weapon_marlinspike: ['C1E1M04', 'main'],
   weapon_mallet: ['C1E1M05', 'main'],
   weapon_carbine: ['C1E1M06', 'main'],
-  weapon_linethrower: ['C1E1M07', 'main'],
+  weapon_linethrower: ['C1E2M02', 'main'],
   weapon_chainsaw: ['C1E2M03', 'secret'],
   weapon_axe: ['C1E3M05', 'main'],
   weapon_arc: ['C1E2M04', 'main'],
@@ -76,14 +76,14 @@ test("the chainsaw also hangs on the main road of Slurry Undercroft, for the pla
   assert.ok(!main.world.player.weapons.includes('chainsaw'), "the Rail Yard's main road does not: its copy is in the secret locker");
 });
 
-test('the guns arrive in a ladder: carbine at the Ferry Terminal, line-thrower at the Signal House; no map before holds their ammunition boxes, a secret one least of all (PT-025: from there on the dead feed them, to a player who fires them)', () => {
+test('the guns arrive in a ladder: carbine at the Ferry Terminal, line-thrower at the Evaporation Pans; no map before holds their ammunition boxes, a secret one least of all (PT-025: from there on the dead feed them, to a player who fires them)', () => {
   const idx = (id) => CAMPAIGN.indexOf(id);
   for (const id of CAMPAIGN) {
     const k = kinds(id),
       rounds = k.filter((x) => x === 'ammo_round').length,
       rockets = k.filter((x) => x === 'ammo_rocket').length;
     if (idx(id) < idx('C1E1M06')) assert.equal(rounds, 0, `${id}: no carbine rounds before the carbine`);
-    if (idx(id) < idx('C1E1M07')) assert.equal(rockets, 0, `${id}: no rockets before the line-thrower`);
+    if (idx(id) < idx('C1E2M02')) assert.equal(rockets, 0, `${id}: no rockets before the line-thrower`);
   }
   for (const id of SECRETS) {
     const k = kinds(id);

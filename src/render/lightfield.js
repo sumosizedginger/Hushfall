@@ -284,7 +284,7 @@ export function makeField(F, lamps = 0) {
         const f = (power * k * (1 - smooth(reach * 0.6, reach, Math.sqrt(d2)))) / (d2 + 0.5);
         for (let q = 0; q < 3; q++) {
           const e = (data[i + q] / 255) ** 2 * FIELD.max;
-          data[i + q] = Math.round(Math.sqrt(Math.max(e * least, e - f * more * c[q]) / FIELD.max) * 255);
+          data[i + q] = Math.min(255, Math.round(Math.sqrt(Math.max(e * least, e - f * more * c[q]) / FIELD.max) * 255)); // (`more` below 0: a lamp that comes on)
         }
       },
       span = (v, size, n) => [Math.max(0, Math.floor(((v - reach) / size) * n)), Math.min(n - 1, Math.ceil(((v + reach) / size) * n))],

@@ -5,6 +5,7 @@ import { platformState } from './platforms.js';
 import { hpCondition } from './phases.js';
 import { LIFT_WHEN } from './lift.js';
 import { stepOutOfProp } from './simcore.js';
+import { socketFor, tripped } from './wings.js';
 
 const cellPos = (w, cx, cz) => ({ x: (cx + 0.5) * w.map.cell, z: (cz + 0.5) * w.map.cell });
 
@@ -224,12 +225,13 @@ export function updateTriggers(w) {
 }
 
 export function activateSwitch(w, sw) {
+  sw = socketFor(w, sw); // (one board, three sockets)
   const st = w.switchState[sw.id];
   if (!st) return;
   // H-E3: a switch that SPAWNS creatures is single-use whatever the map says (C1E1M03's north hoist had no `once`: every flip of the lever added four
   // Gaunts to the kill total and to the ammunition drops)
   const single = sw.once || (Array.isArray(sw.do) && sw.do.some((a) => a && typeof a === 'object' && a.spawn));
-  if (single && st.used) {
+  if ((single && st.used) || tripped(w, sw)) {
     emit(w, 'switch_dead', { id: sw.id, x: sw.px, z: sw.pz });
     return;
   }

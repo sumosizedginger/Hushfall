@@ -1082,21 +1082,6 @@
    "at": [23, 29]
   },
   {
-   "type": "pickup",
-   "kind": "ammo_rocket",
-   "at": [13, 10]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rocket",
-   "at": [41, 32]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rocket",
-   "at": [21, 29]
-  },
-  {
    "type": "prop",
    "kind": "lamppost",
    "at": [27, 53],

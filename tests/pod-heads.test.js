@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { makeHatchPod, PodHeads } from '../src/render/podmodels.js';
+import { whoIs, makeHatchPod, PodHeads } from '../src/render/podmodels.js';
+import { loadMapFile } from '../src/engine/harness.js';
 import { watch } from '../src/render/podview.js';
 
 const pod = (x) => {
@@ -39,4 +40,19 @@ test('two draws for every head; each in its own pod; the eyes light only when it
   a.body.visible = false;
   H.update(() => false);
   for (let i = 0; i < 6; i++) assert.equal(at(skull, i).shown, i > 2);
+});
+
+test('the pods of a level do not all hold the same person: on every rebuilt level at least six different ways to hang, and none of them is half of all', () => {
+  for (const id of ['C1E1M01', 'C1E1M04', 'C1E1M07']) {
+    const n = {},
+      pods = loadMapFile('maps/' + id + '.json').props.filter((p) => p.kind === 'pod' && p.hatch);
+    for (const p of pods) {
+      const { legs, arms, side } = whoIs(p.x, p.z),
+        k = [legs, arms, side].join();
+      n[k] = (n[k] ?? 0) + 1;
+    }
+    assert.ok(Object.keys(n).length >= 6, `${id}: ${Object.keys(n).length} for ${pods.length} pods`);
+    assert.ok(Math.max(...Object.values(n)) < pods.length / 2, id);
+  }
+  assert.deepEqual(whoIs(12, 40), whoIs(12, 40));
 });

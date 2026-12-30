@@ -94,6 +94,7 @@ export const HAZARDS = [
   ['hazard:vacuum', 'environment', 'Vacuum'],
   ['hazard:load', 'environment', 'A falling container'],
   ['hazard:sea', 'environment', 'The sea, through the sluice'],
+  ['hazard:live', 'environment', 'Water with the current in it'],
   ['hazard:lamp', 'environment', 'A falling lamp'],
   ['hazard:resonator', 'environment', 'A ringing fork'],
   ['hazard:floor', 'environment', 'A floor that hurts'],

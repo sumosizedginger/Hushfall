@@ -73,6 +73,7 @@ A level names a tune and a few changes, so a version costs four lines and not a 
 
 1. **Episode 1.** ON since the owner's yes (`E1_ON`, 2026-12-23). First set 2026-12-23: they kept the waltz (`streets`: the Chandlery, Lamplighter Hill) and binned the rest ("town music for an RPG", "the first song reworked", "too slow"). Second set the same day: `count`, `signal`, `chant` and the Cantor's fight, each with a band of its own. **A new piece must bring its own drums, bass, moving figure, second melody and lead: new notes on the harbour's band sound like the harbour.** The owner said yes to the second set. **Their ear:** loves the fight beats and low voices, dislikes shrill leads and long slow openings.
    Level 6 has `undertow` (the owner's pick, 2026-12-29). `aboard` (Two Hundred Aboard) has their yes too and waits for a later level: `design/music/two-hundred-aboard.mjs`.
+   Level 7 has `goahead` (the owner's pick, 2026-12-30: "I like go ahead just a little bit better"); its riff is Morse, K then R: *go ahead*, *received*. `breaker` (The Breaker) is liked too and waits: `design/music/the-breaker.mjs`.
 2. The second pass on `works`, `choir` and `gate`, with `salt` and `graft`, and bosses two to four.
 3. Campaign 2, act by act.
 

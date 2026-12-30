@@ -114,7 +114,7 @@ MAP.growth = [{ at: [28, 25], r: 22, power: 0.8 }];                             
 // ---- PT-023 (owner, 2026-10-08: "update all the maps"): ammunition for the carbine (rounds) and the line-thrower (rockets) ----
 // Every pickup is ON the lane the routes walk (tools/dev/place-near.mjs) and every movable prop OFF the traffic of every route, all appended after every other entity so no id shifts and no route moves.
 MAP.entities ??= [];
-MAP.entities.push(...[['ammo_round', 30, 42], ['ammo_round', 33, 10], ['ammo_round', 23, 29], ['ammo_rocket', 13, 10], ['ammo_rocket', 41, 32], ['ammo_rocket', 21, 29]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
+MAP.entities.push(...[['ammo_round', 30, 42], ['ammo_round', 33, 10], ['ammo_round', 23, 29]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
 // ---- end PT-023 ----
 
 // ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----

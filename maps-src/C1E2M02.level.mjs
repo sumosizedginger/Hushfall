@@ -160,6 +160,9 @@ MAP.growth = [{ at: [67, 25], r: 14, power: 1.0 }];                             
 // Every pickup is ON the lane the routes walk (tools/dev/place-near.mjs) and every movable prop OFF the traffic of every route, all appended after every other entity so no id shifts and no route moves.
 MAP.entities ??= [];
 MAP.entities.push(...[['ammo_round', 12, 25], ['ammo_round', 27, 25], ['ammo_round', 36, 25], ['ammo_round', 52, 25], ['ammo_rocket', 15, 25], ['ammo_rocket', 46, 25]].map(([kind, x, z]) => ({ type: 'pickup', kind, at: [x, z] })));
+// the line-thrower lies here since 2026-12-30 (design/THE_REST.md: four new guns in four levels was a shopping list): on the road out of the station, before the open pan that wants it
+MAP.entities.push({ type: 'pickup', kind: 'weapon_linethrower', at: [43, 25] });
+(MAP.messages ??= []).push({ id: 'found-linethrower', at: [43, 25], radius: 1.5, speaker: 'PUMP LOG', text: 'One line-thrower, for shooting a rope over to a stuck cart. The rocket does not care what it lands on. Stand well back.' });
 // ---- end PT-023 ----
 
 // ---- PT-025 (owner, 2026-10-09: ammunition from the dead instead of boxes on the road): the compiler leaves out this map's ammunition boxes in its PUBLIC part (they stay in its secrets); src/engine/drops.js, DROPS in defs.js ----

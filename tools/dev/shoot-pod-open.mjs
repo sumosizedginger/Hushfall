@@ -10,7 +10,7 @@ import { refuseLock, reportLock } from './lockguard.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..'),
   [out, only] = process.argv.slice(2),
-  WHO = { husk: 'tollbearer', sacs: 'gaunt', amber: 'bellhand', heavy: 'bulwark', grave: 'sexton', spear: 'marksman', float: 'gill', ribcage: 'wardengraft' },
+  WHO = { husk: 'tollbearer', sacs: 'gaunt', amber: 'bellhand', heavy: 'bulwark', grave: 'sexton', spear: 'marksman', float: 'gill', ribcage: 'wardengraft', snowdrops: 'mender' },
   looks = only ? only.split(',') : Object.keys(WHO),
   AT = (process.env.AT ?? '-0.9,-0.25,0.06,0.16,0.32,0.6,1.1,5').split(',').map(Number);
 fs.mkdirSync(out, { recursive: true });

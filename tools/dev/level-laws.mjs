@@ -22,6 +22,7 @@ import { inStrip, rowsOf } from '../../src/engine/topple.js';
 import { laneOf, ROLL } from '../../src/engine/rollers.js';
 import { SIDE } from '../../src/engine/fishrail.js';
 import { LOT } from '../../src/engine/lotclock.js';
+import { wetAt as liveAt, wingAt } from '../../src/engine/wings.js';
 import { ENEMIES, PROPS, SMASH, STEP, TICK, TIDE } from '../../src/engine/defs.js';
 import { deepAt } from '../../src/engine/terrain.js';
 import { drainTime } from '../../src/engine/plug.js';
@@ -186,6 +187,10 @@ function machine(map) {
     const R = map.tide.rect;
     all.push({ what: 'tide', x: ((R[0] + R[2]) / 2) * map.cell, z: ((R[1] + R[3]) / 2) * map.cell, off: (b) => (drowns(map, b.x, b.z) ? 0 : 99) });
   }
+  if (map.wings?.live) {
+    const R = map.wings.live.rect;
+    all.push({ what: 'cable', x: ((R[0] + R[2]) / 2) * map.cell, z: ((R[1] + R[3]) / 2) * map.cell, off: (b) => (liveAt({ map }, b.x, b.z) ? 0 : 99) });
+  }
   if (M.lot) all.push({ what: 'clock', x: M.lot.hall[0], z: M.lot.hall[2], off: (b) => Math.hypot(b.x - M.lot.hall[0], b.z - M.lot.hall[2]) - LOT.hit });
   return all;
 }
@@ -307,6 +312,10 @@ export const TRICKS = {
   // the ferry terminal (springtide.js; a plate in front, defs.js `plate`)
   tide: { works: 'ebb', there: (c, room) => !!c.map.tide?.turn && inRoom(c, room, (x, z) => drowns(c.map, x, z)) }, // it takes whoever is down there, them or you
   plate: { works: 'flank', there: podded((p) => ENEMIES[p.hatch]?.plate || p.hatch === 'wardengraft') }, // nothing goes in at the front: get behind him, or have the round that does
+  // the house without current (wings.js)
+  dark: { works: 'dark', there: (c, room) => Object.keys(c.map.wings?.by ?? {}).some((id) => inRoom(c, room, (x, z) => wingAt(c.map, x, z) === id)) }, // they do not see you, and you do not see them: whose dark is it?
+  breaker: { works: 'current', there: (c, room) => !!c.map.wings?.live && inRoom(c, room, (x, z) => liveAt({ map: c.map }, x, z)) }, // who stands in the water when it goes in
+  mend: { works: 'mend', there: podded((p) => p.hatch === 'mender') }, // she undoes what you do to the others: first her, or first them
   clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
 const mid = ([a, b]) => (a + b) / 2;
@@ -346,7 +355,8 @@ function oneRun(map, route, seed) {
     keys = [];
   let was = 0,
     said = null,
-    had = 0;
+    had = 0,
+    fell = null; // when Big Bell Guy went down
   const { result, world, events } = runRoute(map, route, {
     seed,
     difficulty: 'easy',
@@ -357,10 +367,14 @@ function oneRun(map, route, seed) {
       if (w.objective !== said) says.push({ t: w.time, text: (said = w.objective) });
       if (w.player.keys.length > had) keys.push({ t: w.time, key: w.player.keys.at(-1), before: said });
       had = w.player.keys.length;
+      if (fell === null && w.enemies.some((e) => e.heavy && e.state === 'dead')) fell = w.time;
     },
   });
   const burst = Math.max(0, ...hurts.map((a) => hurts.filter((b) => b.t >= a.t && b.t < a.t + 3).reduce((n, b) => n + b.n, 0)));
-  const last = events.filter((e) => e.type === 'pod_burst' && e.tick * TICK > world.time - LAST.seconds).length;
+  // (level 7: her door stays shut until he is down. If he fell inside the last seconds, the fight he came with is the last one, from the ring that let them out)
+  const his = fell !== null && fell > world.time - LAST.seconds ? events.findLast((e) => e.type === 'bell_toll' && e.tick * TICK < fell) : null,
+    since = Math.min(world.time - LAST.seconds, his ? his.tick * TICK : Infinity),
+    last = events.filter((e) => e.type === 'pod_burst' && e.tick * TICK > since).length;
   return { seed, result, time: world.time, damage: was, hurts, burst, says, keys, last, secrets: [...world.secretsFound] };
 }
 
@@ -852,7 +866,7 @@ export const LAWS = [
   },
   {
     n: 44,
-    title: 'the way out is fought for: three pods or more open for you in the last twenty-five seconds',
+    title: 'the way out is fought for: three pods or more open for you in the last twenty-five seconds, or in the fight that unlocks it and ends in them',
     slow: true,
     check: (c) => {
       const mean = c.runs.reduce((n, r) => n + r.last, 0) / c.runs.length;

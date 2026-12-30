@@ -184,12 +184,14 @@ test('on every finished level two things (on a secret one, which is one fight, o
   for (const m of FINISHED.map((id) => loadMapFile(`maps/${id}.json`))) {
     const w = createWorld(m, { seed: 1, difficulty: 'easy' }),
       // (the rum on the davit of level 1 is not one of its two: it comes down on a wall, and hurts nobody much)
-      loads = hungOf(m).filter((h) => (h.kind === 'cargo' && h.s.kind !== 'davit') || ['wheel', 'weight'].includes(h.look)),
+      loads = hungOf(m).filter((h) => (h.kind === 'cargo' && h.s.kind !== 'davit') || ['wheel', 'weight', 'lens'].includes(h.look)),
       nets = m.market?.nets ?? [];
     // (the casks of level 5 lie at the top of a street with a crowd in it; the rum of level 2 is a third thing, over and above its two)
     const piles = rowsOf(m).filter((r) => r.kind === 'casks' && m.edges);
-    assert.equal(loads.length + nets.length + piles.length, /S\d\d$/.test(m.id) ? 1 : 2, m.id);
-    for (const r of piles)
+    // (level 7 is a house full of racks: two ends of the hall and four in the loft. They are one thing here, however many stand over somebody: who is under each is asked below)
+    const racks = m.wings ? rowsOf(m).filter((r) => r.kind === 'stack') : [];
+    assert.equal(loads.length + nets.length + piles.length + Math.min(1, racks.length), /S\d\d$/.test(m.id) ? 1 : 2, m.id);
+    for (const r of [...piles, ...racks])
       assert.ok(
         m.props.some((p) => p.hatch && Object.keys(r.ways).some((d) => inStrip(r, +d, 0, r.ways[d].room, p, 4))),
         `${m.id} ${r.id}: nobody below it`,

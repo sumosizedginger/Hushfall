@@ -5,7 +5,7 @@ import { LAW } from '../engine/podbell.js';
 import { BELL_PARTIALS } from './belldrop.js';
 import { BELL_DROP } from '../render/feel.js';
 import { makeSawVoice } from './sawvoice.js'; // the chainsaw voice's QA excerpt (saw_loop)
-import { marketSfx } from './synth_market.js';
+import { levelSfx } from './synth_market.js';
 import { cellarSfx } from './synth_cellar.js';
 import { reloadSfx } from './synth_reload.js';
 import { madeSfx } from './made.js';
@@ -2073,7 +2073,7 @@ Object.assign(SFX, {
   },
 });
 
-Object.assign(SFX, marketSfx({ tone, noise, bell, thump, crack, drive })); // Fishmarket Rows (synth_market.js)
+Object.assign(SFX, levelSfx({ tone, noise, bell, thump, crack, drive })); // what one level alone has (synth_market.js, synth_signal.js)
 Object.assign(SFX, cellarSfx({ tone, noise, bell, thump, crack, drive })); // the Drowned Chandlery (synth_cellar.js)
 Object.assign(SFX, reloadSfx({ tone, noise, bell, thump })); // every step of every reload (synth_reload.js)
 Object.assign(SFX, madeSfx(SFX)); // the ones made in the foundry and approved (made.js); the recipes above play until those are ready

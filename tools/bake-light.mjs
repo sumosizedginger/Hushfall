@@ -56,7 +56,7 @@ function inputsOf(id, map, bare = false) {
   if (bare) for (const v of lvl.podViews.values()) v.group.traverse((o) => pods.add(o));
   const hung = new Set(lvl.swing?.lamps.map((l) => l.light) ?? []),
     lamps = lvl.lights
-      .filter((l) => l.userData.flicker !== 'pod' && !l.userData.live)
+      .filter((l) => l.userData.flicker !== 'pod' && !l.userData.live && !l.userData.wing)
       .map((l) => {
         const p = l.getWorldPosition(new THREE.Vector3());
         return {
@@ -76,14 +76,15 @@ function inputsOf(id, map, bare = false) {
     S: map.cell,
     w: map.w,
     h: map.h,
-    tris: gather(lvl.group, { skip: (o) => o.userData.swing || o.isInstancedMesh || pods.has(o) }),
+    // (`thin`: bars of a few centimetres flat on a wall throw no shadow worth a ray)
+    tris: gather(lvl.group, { skip: (o) => o.userData.swing || o.userData.thin || o.isInstancedMesh || pods.has(o) }),
     grid: Int8Array.from(
       { length: map.w * map.h },
       (_, i) => ({ wall: 0, floor: 2, door: 2, secret: 2, water: 3 })[map.kind(i % map.w, Math.floor(i / map.w))] ?? 1,
     ),
     height: Float32Array.from({ length: map.w * map.h }, (_, i) => map.floor(i % map.w, Math.floor(i / map.w))),
     lamps: lamps.map((l) => ({ ...l, box: l.hung ? roomBox(map, l.p[0], l.p[2]) : null })),
-    windows: windowsOf(map),
+    windows: windowsOf(map).filter((q) => !q.inner),
     beam: WORKS[id].sun,
     sky: [col(look.hemi[0]), col(look.hemi[1])].map((c) => c.map((v, k) => (v * look.hemi[2] * 0.84 * AIR.sky[k]) / Math.PI)),
     sun: { dir: look.sun[2].map((v) => v / sl), c: col(look.sun[0]).map((v) => v * look.sun[1] * 0.88 * AIR.sun) },

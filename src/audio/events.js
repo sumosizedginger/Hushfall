@@ -272,6 +272,15 @@ export function soundsForEvent(e) {
         { id: 'lot_crash', gain: 0.7 },
         { id: 'ship_horn', gain: 0.9, delay: 1.1 },
       ]; // (the chain goes, and she answers)
+    // the house without current (level 7, engine/wings.js)
+    case 'wing_on':
+      return [{ id: e.glare === undefined ? 'wing_on' : 'glare' }];
+    case 'water_live':
+      return [{ id: 'breaker_out' }, { id: 'jolt', gain: 0.8, delay: 0.05 }]; // prettier-ignore
+    case 'water_dead':
+      return [{ id: 'breaker_out' }];
+    case 'jolt':
+      return [{ id: 'jolt', pos: at(e) }];
     case 'tide_horn':
       return [{ id: 'ship_horn', gain: 1.1 }]; // (from everywhere: it is for whoever is down there, wherever that is)
     case 'swept':

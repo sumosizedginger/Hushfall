@@ -1,6 +1,8 @@
 // The sounds of the fish market (Fishmarket Rows): nets, sides of fish, ice, the sea in the drain, the auction clock. Same bricks as synth.js, which hands them
 // in and takes the recipes back. Two rules, both from the owner's ears: weight before brightness, and no bell that would be tiresome the tenth time.
-export const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
+import { signalSfx } from './synth_signal.js';
+
+const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
   /** the ferry's own horn, ten seconds before the water: reeds in brass, as low as they go, and the harbour giving it back. Its low note is the key of the level's tune */
   ship_horn(c, out, t, o) {
     const d = drive(c, out, 2.2),
@@ -266,3 +268,6 @@ export const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
     return 3.8;
   },
 });
+
+/** what the levels with sounds of their own add to synth.js */
+export const levelSfx = (kit) => ({ ...marketSfx(kit), ...signalSfx(kit) });

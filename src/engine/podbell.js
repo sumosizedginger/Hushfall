@@ -38,7 +38,7 @@ import { flyingPod, popPod } from './castoff.js';
 import { freePod, linePod } from './freight.js';
 import { makeHeavy } from './heavy.js';
 import { isRiding } from './lift.js';
-import { inPod, mapPods, podFrom, podKey } from './pods.js';
+import { POD_LOOK, inPod, mapPods, podFrom, podKey } from './pods.js';
 import { roomAt } from './podroom.js';
 import { seesPod } from './podsight.js';
 import * as DM from './dmath.js';
@@ -334,8 +334,9 @@ function hatch(w, q, i, weak, shot = false) {
   if (i) tryMove(w, e, 0.8 * DM.cos(a), 0.8 * DM.sin(a), ENEMIES[e.kind].radius);
   stepOutOfProp(w, e);
   landClear(w, e);
-  e.group = q.sealed ? 'heavy' : 'pods';
-  if (q.sealed) makeHeavy(w, e);
+  const him = POD_LOOK[q.hatch] === 'heavy'; // (level 7 binds others in iron too)
+  e.group = him ? 'heavy' : 'pods';
+  if (him) makeHeavy(w, e);
   e.hunt = true;
   if (q.kept) {
     e.variant = 'kept';
@@ -417,6 +418,39 @@ export function blastPods(w, x, y, z, r) {
   if (w.ride) for (const q of w.ride.pods) if (!q.down && Math.hypot(x - q.x, y - q.y, z - q.z) < 1.2 + r * 0.5) popPod(w, q);
   if (w.map.bell)
     for (const q of podsOf(w)) if (shut(w, q) && !q.sealed && !sunk(w, q) && Math.hypot(x - q.x, (y - q.y) / q.tall, z - q.z) < q.r + r * 0.35) shootPod(w, q);
+}
+/** the light goes on over them (wings.js): every shut pod that `hit` says bursts, whole and awake */
+export function burstPods(w, hit) {
+  for (const q of podsOf(w))
+    if (shut(w, q) && !q.sealed && !sunk(w, q) && hit(q)) {
+      open(w, q);
+      for (const s = w.pods[q.key]; s.out < q.n; s.out++) hatch(w, q, s.out, false);
+    }
+}
+/**
+ * THE HOUSE ANSWERS (wings.js, the last fuse of level 7): the one ring that opens pods in every room, because the whole house hears it: she has put the station on the air.
+ * None of its doors is locked by then. The nearest first, two a beat, so that they come as a crowd and not as a wall
+ */
+export function wakeHouse(w) {
+  const p = w.player,
+    b = state(w),
+    t = w.map.targets[0],
+    far = (q) => Math.hypot(q.x - p.x, q.z - p.z),
+    all = podsOf(w).filter((q) => still(w, q) && !sunk(w, q));
+  all.sort((a, c) => far(a) - far(c) || (a.key < c.key ? -1 : 1));
+  b.last = b.rang = w.time;
+  b.dull = false;
+  b.rings++;
+  b.lean = null;
+  if (b.dark === null) b.was = w.ambient ?? null;
+  b.dark = w.time + LAW.darkFor;
+  w.ambient = LAW.dark * (b.was ?? w.map.atmosphere?.ambient ?? 1);
+  if (t) Object.assign(w.targets[t.id], { toll: w.time, soft: false, dull: false });
+  emit(w, 'bell_toll', { why: 'taken', pods: all.length, ...(t ? { id: t.id, x: t.x, y: t.y, z: t.z } : {}) });
+  all.forEach((q, i) => {
+    stirPod(w, q, w.time, w.time + (LAW.tremble + i * 0.5) * LAW.beat);
+    w.pods[q.key].lit = true;
+  });
 }
 /** something heavy comes down through them (falls.js, topple.js): every shut pod that `hit` says is torn open, and who was in it is out, awake and hurt */
 export function tearPods(w, hit) {

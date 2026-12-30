@@ -10,7 +10,7 @@ import { levelSteps } from '../render/levelmesh.js';
 import { Prebuild } from './prebuild.js';
 import { Levels } from './levels.js';
 import { createWorld, step, drainEvents, useTarget } from '../engine/world.js';
-import { handAt } from '../engine/cracks.js';
+import { handPrompt } from './handprompt.js';
 import { allFoes, bodyOf, hangBody, podCount } from '../engine/podbell.js';
 import { holds, inPlay, leftBehind } from './totals.js';
 import { ringsOf, quiet } from './finds.js';
@@ -2813,12 +2813,8 @@ function rangePanel() {
  */
 function doorPrompt(w) {
   const t = useTarget(w);
-  if (t?.lamp !== undefined) return `[${useName()}] light the lamp`;
-  if (handAt(w, t)) return `[${useName()}] ${handAt(w, t)}`;
-  if (t?.mirrorId) return `[${useName()}] turn the mirror`;
-  if (t?.chimeProp)
-    // a chime or the tree
-    return `[${useName()}] ${t.chimeProp.kind === 'chime' ? 'strike the chime' : 'hear the tree'}`;
+  const hand = handPrompt(w, t);
+  if (hand) return hand.use ? `[${useName()}] ${hand.text}` : hand.text;
   if (t?.interlock && t.target === 0 && t.open <= 0.05 && lockBusy(w, t))
     return t.want ? 'The airlock is cycling: it opens by itself' : `[${useName()}] the airlock is cycling: it opens by itself when the air has settled`;
   if (t?.breath && !t.secret) return t.open > 0.05 ? '' : 'It opens when the ship breathes in';

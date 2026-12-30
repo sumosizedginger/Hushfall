@@ -92,7 +92,7 @@ test('level 4: every note the band is asked for in a long fight has been made, a
       need(battleBar('ebb', bar, lv, 0).events, beatSeconds(T.battle), false);
     }
   assert.equal(B.hall().numberOfChannels, 2);
-  assert.deepEqual(Object.keys(BANDS), ['ebb', 'undertow'], 'no other tune changes before the owner has heard it');
+  assert.deepEqual(Object.keys(BANDS), ['ebb', 'undertow', 'goahead'], 'no other tune changes before the owner has heard it');
 });
 
 test('fourth round: every take is a sound; a stirring pod keeps the beat it opens on; a warning is over by the time the blow lands', () => {

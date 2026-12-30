@@ -49,7 +49,8 @@ for (const id of FINISHED) {
       };
     for (const change of [
       (m) => (prop(m, 'crate').at[0] += 0.5),
-      (m) => (prop(m, 'lamp').tint = prop(m, 'lamp').tint === 'cool' ? 'warm' : 'cool'),
+      // (every lamp: one that hangs on a fuse is dark as the level begins and not in the baked light, level 7)
+      (m) => m.entities.forEach((e) => e.kind === 'lamp' && (e.tint = e.tint === 'cool' ? 'warm' : 'cool')),
       wall,
       (m) => m.scenery.pop(),
     ])

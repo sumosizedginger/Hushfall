@@ -16,6 +16,7 @@ export const POD_LOOK = {
   gill: 'float',
   marksman: 'spear',
   wardengraft: 'ribcage',
+  mender: 'snowdrops',
 };
 /** the height of the middle over the floor (a hanging one: under what it hangs from), the radius a shot has to find, and how tall it is against that */
 const VOLUME = {
@@ -24,6 +25,7 @@ const VOLUME = {
   float: { up: 1.95, r: 0.56, tall: 1.05 }, // (it rises on a cord from the floor)
   spear: { up: 1.6, r: 0.4, tall: 3.9 },
   ribcage: { up: 1.75, r: 0.82, tall: 1.9 }, // (it stands on its own spine)
+  snowdrops: { up: 1.3, r: 0.6, tall: 1.75 },
   husk: { down: 1.9, r: 0.62, tall: 1.6 },
   amber: { down: 1.75, r: 0.5, tall: 2.3 },
   kept: { down: 1.9, r: 0.62, tall: 1.6 },
@@ -36,7 +38,7 @@ const LONGEST = 4.3; // metres from the floor to where a pod hangs from
  */
 export const OUT = Object.freeze({ far: 1.62, n: [0, -1, 's'], s: [0, 1, 'n'], e: [1, 0, 'w'], w: [-1, 0, 'e'] });
 /** (`was`: whose a torn one was, for whoever is awake at his work when you come: he came from somewhere too) */
-export const lookOfPod = (p) => (p.kept ? 'kept' : (POD_LOOK[p.hatch ?? p.was] ?? 'husk'));
+export const lookOfPod = (p) => (p.kept ? 'kept' : p.iron ? 'heavy' : (POD_LOOK[p.hatch ?? p.was] ?? 'husk'));
 /** a float lies on the water, however deep that is as the level begins: its cord goes down to the ground, and is seen when the water is let out (tide.js) */
 const afloat = (map, cx, cz, floor) => {
   const t = map.tide,
@@ -83,7 +85,7 @@ export function podFrom(map, p) {
     n: p.n ?? 1,
     waits: p.waits ?? null, // the key whose ring opens it, and no other ring
     guards: !!p.guards, // it hangs by the door of that key, and opens when the player brings it there
-    sealed: look === 'heavy', // bound in iron: nothing but its key opens it
+    sealed: look === 'heavy', // bound in iron: nothing but its key opens it (`iron: true`: whoever is in it, level 7)
     strung: !!p.strung, // it hangs on one line with its neighbours: a shot shakes them open too
     kept: p.kept ?? null,
   };
@@ -102,11 +104,12 @@ export function podRules(src, err) {
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
     if (p.was != null && !(p.torn && POD_LOOK[p.was])) err(`${tag}: was says whose a torn pod was`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
-    if (p.waits != null && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
+    const signal = p.waits === 'signal' && src.wings?.answer; // (level 7: the last fuse, wings.js)
+    if (p.waits != null && !signal && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
       err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
     if (p.guards && p.waits == null) err(`${tag}: it guards the door of a key: say which (waits)`);
-    if (POD_LOOK[p.hatch] === 'heavy' && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
-    if (p.out != null && (!OUT[p.out]?.length || !src.edges || POD_LOOK[p.hatch] === 'heavy' || VOLUME[POD_LOOK[p.hatch]]?.up != null))
+    if ((p.iron || POD_LOOK[p.hatch] === 'heavy') && p.waits == null) err(`${tag}: a sealed pod opens for its key alone: say which (waits)`);
+    if (p.out != null && (!OUT[p.out]?.length || !src.edges || lookOfPod(p) === 'heavy' || VOLUME[POD_LOOK[p.hatch]]?.up != null))
       err(`${tag}: out must be n, s, e or w, on a map with edges, for a pod that hangs`);
     if (p.hatch != null && !src.bell) err(`${tag}: a pod that hatches needs a map with a bell`);
     const k = podKey(...(p.at ?? [NaN, NaN]));

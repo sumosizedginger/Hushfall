@@ -51,7 +51,7 @@ test('things break here, some crates always give, Easy has every creature Normal
 
 test("a piece with a band of its own never falls back on the harbour's: its patterns are a bar long and no two pieces share a drum line", () => {
   const seen = new Set();
-  for (const id of ['count', 'signal', 'chant']) {
+  for (const id of ['count', 'signal', 'chant', 'goahead']) {
     const { calm, battle } = E1_THEMES[id];
     const rows = [
       ...calm.phrases.flatMap((P) => [...Object.values(P.drums ?? {}), P.bass, P.arp?.[1]]),

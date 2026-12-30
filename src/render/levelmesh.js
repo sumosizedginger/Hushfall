@@ -21,6 +21,9 @@ import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
 import { ferryMotors } from './works_ferry.js';
 import { winchWall } from './shipwake.js';
+import { bedAt, signalSwitch } from './works_signal.js';
+import { darken } from './signalview.js';
+import { hungLights } from './hunglights.js';
 import { drainBars, drainRoom, ticketRoom, ticketWindow } from './ferryrooms.js';
 import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
@@ -46,7 +49,7 @@ import { mapPods, OUT, podFrom, podKey } from '../engine/pods.js';
 import { LAW } from '../engine/podbell.js';
 import { makeHatchPod, podCords, PodHalos, PodHeads, podLight } from './podmodels.js';
 import { gateAt } from './passage.js';
-import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, PART_TINT } from './ceilings.js';
+import { CEIL, BAY, INLAY, inInlay, ceilingFamilies, buildCeilingStructure, lanternBays, bayPanes, bayFrames, PART_TINT } from './ceilings.js';
 import { bakeMeshes } from './lampbake.js';
 import { ACCENTS } from './accents.js';
 import { buildShafts } from './shafts.js';
@@ -520,7 +523,7 @@ export function* levelSteps(map, tex, opts = {}) {
     for (let z = b.z0; z < b.z1; z++)
       for (let x = b.x0; x < b.x1; x++) {
         inBay.add(x + ',' + z);
-        if (inInlay(b, x, z)) inlayOf.set(x + ',' + z, b.family);
+        if (!WORKS[map.id]?.plain && inInlay(b, x, z)) inlayOf.set(x + ',' + z, b.family);
       }
   const inlays = new Map();
   /** how far the drawn roof is over the sim's ceiling at (x, z) in metres: a lamp that hangs in a lantern bay hangs from the bay's roof */
@@ -817,6 +820,7 @@ export function* levelSteps(map, tex, opts = {}) {
     mk(roof, ft, F.tint, 0x000000, group, 'ceil');
     mk(sides, ft, F.tint, 0x000000, group, 'ceil');
     group.add(new THREE.Mesh(bayPanes(b, S), new THREE.MeshBasicMaterial({ color: map.atmosphere.bay ?? BAY.glow[b.family] ?? 0xe6d2b0 })));
+    group.add(Object.assign(new THREE.Mesh(bayFrames(b, S), new THREE.MeshLambertMaterial({ color: 0x2c2428 })), { userData: { thin: true } }));
   }
   mk(fascia, T('floor_planks_a'), 0x5a6068, 0x000000, group, 'riser');
   // sector meshes (lifts, ramps): a group per sector, moved along y by the view
@@ -1002,7 +1006,7 @@ export function* levelSteps(map, tex, opts = {}) {
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
   yield;
   for (const sw of map.switches) {
-    const r = WORKS[map.id]?.wake?.winch === sw.id ? winchWall() : makeSwitchPanel();
+    const r = WORKS[map.id]?.wake?.winch === sw.id ? winchWall() : (signalSwitch(WORKS[map.id], sw) ?? makeSwitchPanel());
     const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[sw.wallDir] || [0, -1];
     r.group.position.set(sw.px, sw.fy + 1.35, sw.pz);
     r.group.rotation.y = Math.atan2(-dir[0], -dir[1]); // faces away from the wall (local +z)
@@ -1204,7 +1208,7 @@ export function* levelSteps(map, tex, opts = {}) {
       m.traverse((o) => (o.userData.solid = true));
       decor?.tag(m, 'coil', { loose: true });
     } else if (p.kind === 'table') {
-      m = works ? customsDesk(tex, nth) : makeTable(tex.crate_wood_a);
+      m = works ? (bedAt(WORKS[map.id], map, p, nth, tex) ?? customsDesk(tex, nth)) : makeTable(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = (p.yaw ?? 0) + yaw * (works ? 0.06 : 0.3);
     } else if (p.kind === 'shelf') {
@@ -1464,25 +1468,7 @@ export function* levelSteps(map, tex, opts = {}) {
     lights.push(r.light);
     exitViews.set(e.id, r);
   }
-  // forty candles on one hoop are the light of the shop, until the rope goes (fallsview.js)
-  for (const q of map.bones ?? []) {
-    if (q.look !== 'wheel') continue;
-    const l = new THREE.PointLight(0xffa850, 190, 20, 2);
-    l.position.set(q.at[0], q.at[1] - 2.1, q.at[2]);
-    Object.assign(l.userData, { base: 190, bake: 1700, reach: 28, flicker: 'lamp', hangs: q.id }); // (`bake`, `reach`: how it counts in the baked picture)
-    group.add(l);
-    lights.push(l);
-  }
-  // the great lamp of the lighthouse (greatlamp.js): its light stands a little under its glass, which would throw a shadow on everything
-  let great = null;
-  if (WORKS[map.id]?.great) {
-    const G = WORKS[map.id].great;
-    great = new THREE.PointLight(0xffd890, 200, 26, 2);
-    great.position.set(G.x, G.y - 2.1, G.z);
-    Object.assign(great.userData, { base: 200, bake: 2600, reach: 30, flicker: 'lamp', gone: { more: 6, least: 0.1 } });
-    group.add(great);
-    lights.push(great);
-  }
+  const great = hungLights(map, WORKS[map.id]?.great, group, lights); // (what hangs and burns: the candle wheel, the great lamp)
   // (accents.js is generated: a lamp whose spill outshone the way on is softened HERE, by hand. Outside review 2026-11-27, the Unrung Gate: its blue
   // post lit the bare brick brighter than the door ahead; k scales its power, reach its range in metres)
   const ACCENT_DIM = { C2M30: { k: 0.4, reach: 9 } };
@@ -1581,6 +1567,7 @@ export function* levelSteps(map, tex, opts = {}) {
   yield;
   for (const l of lights) if (works && l.userData.flicker !== 'pod' && !l.userData.hangs) l.userData.base *= WORKS[map.id].lampPower ?? 1;
   const swing = works && swings.length ? makeSwing(map, swings, field) : null;
+  darken(map, swing);
   yield;
   if (swing) group.add(...swing.meshes);
   yield;

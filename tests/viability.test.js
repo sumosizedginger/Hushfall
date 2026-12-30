@@ -105,18 +105,13 @@ test('viabilityChecks: a healthy evidence object passes, and each gate turns red
 });
 
 test('gateSkip: an invulnerable bot is used, so dying on the way cannot pass a gate; scripted spawns count as threats; the shipped gates hold', () => {
-  const m6 = shipped('C1E1M06');
-  m6.sectors[0].start = 'low'; // the ferry ramp starts lowered: the quay's enemies kill a mortal bot, an invulnerable one walks aboard
-  // PT-025: the scenario is the swarm as it was with its ground ammunition; whether an invulnerable bot wins it is chaotic, and with the dead feeding
-  // it (and without the boxes) it only wins on some seeds
-  delete m6.drops;
-  // PT-023: this scenario is the swarm as it was; whether the invulnerable bot wins it is chaotic ("stuck in combat" after 240 still ticks) and the
-  // carbine on the quay's road moved it from 11 seeds in 12 to none, so the probe's SENSITIVITY is tested on the map without the carbine (the shipped
-  // map's gates are asserted below, and a gate the bot cannot pass is the safe direction)
-  m6.entities = m6.entities.filter((e) => !(e.type === 'pickup' && /^(weapon_carbine|ammo_round|ammo_rocket)$/.test(e.kind)));
+  // the probe can see an open gate on a real map: Kiln Row, whose exit has nothing but its lock (until 2026-12-30 this was the old Ferry Terminal with its
+  // ramp down; the rebuilt one has a tide in the way)
+  const open = shipped('C1E2M04');
+  for (const e of open.entities) if (e.type === 'exit') e.locked = false;
   assert.ok(
-    gateSkip(parseMap(m6)).some((g) => g.result === 'complete'),
-    'a ramp that starts open is caught even though a mortal bot dies on the quay',
+    gateSkip(parseMap(open)).some((g) => g.result === 'complete'),
+    'an exit whose lock does not lock is caught',
   );
   const tiny = {
     format: 1,

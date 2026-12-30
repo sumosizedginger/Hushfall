@@ -17,7 +17,7 @@ const scratch = () => {
   fs.mkdirSync(path.join(dir, 'tools/mapkit'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'tools/mapkit/builder.mjs'), path.join(dir, 'tools/mapkit/builder.mjs'));
   fs.mkdirSync(path.join(dir, 'src/engine'), { recursive: true });
-  fs.copyFileSync(path.join(ROOT, 'src/engine/defs.js'), path.join(dir, 'src/engine/defs.js'));
+  for (const f of ['defs.js', 'moddefs.js']) fs.copyFileSync(path.join(ROOT, 'src/engine', f), path.join(dir, 'src/engine', f));
   return dir;
 }; // the builder derives its floor characters from the skin table in defs.js
 const mapTool = (dir, ...args) => spawnSync(process.execPath, [MAP_TOOL, ...args], { env: { ...process.env, HUSHFALL_ROOT: dir }, encoding: 'utf8' });

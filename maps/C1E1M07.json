@@ -5,11 +5,11 @@
  "name": "Signal House",
  "ceilingHeight": 4.2,
  "atmosphere": {
-  "fog": "#0e1218",
-  "fogDensity": 0.03,
+  "fog": "#10182a",
+  "fogDensity": 0.008,
   "sky": "night",
-  "ambient": 0.3,
-  "look": "signal"
+  "look": "signal",
+  "bay": "#24386a"
  },
  "keyLabels": {
   "brass": "Brass fuse",
@@ -58,8 +58,8 @@
   "########PccccccccccccccccccccP##############################",
   "########PccccccccccccccccccccP##############################",
   "########PccccccccccccccccccccP##############################",
-  "########PPPPXPPPPPXPPPPPXPPPPP##############################",
-  "############.#####.#####.###################################",
+  "########PPPPPPPPPPPPPPPPPPPPPP##############################",
+  "############################################################",
   "############################################################",
   "############################################################",
   "############################################################"
@@ -134,11 +134,11 @@
   "............................................iiiiiiiiiiiii...",
   "............................................iiiiiiiiiiiii...",
   "............................................iiiiiiiiiiiii...",
-  "..............................ggggggggggggg.iiiiiiiiiiiii...",
-  "..............................ggggggggggggg.iiiiiiiiiiiiiii.",
-  "..............................ggggggggggggg.iiiiiiiiiiiiiii.",
-  "..............................ggggggggggggg.iiiiiiiiiiiiiii.",
-  "..............................ggggggggggggg.iiiiiiiiiiiii...",
+  "..............................gggggggggiiii.iiiiiiiiiiiii...",
+  "..............................gggggggggiiii.iiiiiiiiiiiiiii.",
+  "..............................gggggggggiiii.iiiiiiiiiiiiiii.",
+  "..............................gggggggggiiii.iiiiiiiiiiiiiii.",
+  "..............................gggggggggiiii.iiiiiiiiiiiii...",
   "............................................iiiiiiiiiiiii...",
   "............................................iiiiiiiiiiiii...",
   "............................................iiiiiiiiiiiii...",
@@ -160,12 +160,65 @@
   "............................................................",
   "............................................................"
  ],
+ "fx": [
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "....wwwwwwww................................................",
+  "....wwwwwwww................................................",
+  "....wwwwwwww................................................",
+  "....wwwwwwww................................................",
+  "....wwwwwwww................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................",
+  "............................................................"
+ ],
  "doors": [
+  {
+   "at": [26, 15],
+   "remote": true
+  },
   {
    "at": [10, 16]
   },
   {
-   "at": [20, 16]
+   "at": [20, 16],
+   "remote": true
   },
   {
    "at": [8, 23]
@@ -174,13 +227,11 @@
    "at": [29, 23]
   },
   {
-   "at": [43, 23]
+   "at": [43, 23],
+   "remote": true
   },
   {
    "at": [18, 30]
-  },
-  {
-   "at": [26, 15]
   }
  ],
  "secrets": [
@@ -189,750 +240,687 @@
    "panel": [50, 9],
    "cells": [
     [50, 8],
-    [50, 7]
+    [49, 8],
+    [51, 8],
+    [49, 7],
+    [50, 7],
+    [51, 7]
    ],
-   "open": "shoot"
+   "open": "shoot",
+   "look": "valves",
+   "tease": "Something glowed through a crack behind the aerial."
   },
   {
    "id": "relay-cupboard",
    "panel": [31, 20],
    "cells": [
     [31, 19],
-    [31, 18]
-   ]
-  }
- ],
- "closets": [
-  {
-   "at": [12, 41]
-  },
-  {
-   "at": [18, 41]
-  },
-  {
-   "at": [24, 41]
+    [30, 19],
+    [32, 19],
+    [30, 18],
+    [31, 18],
+    [32, 18]
+   ],
+   "open": "shoot",
+   "look": "bench",
+   "tease": "Sparks spat out of the corridor wall."
   }
  ],
  "triggers": [
   {
-   "id": "p1",
+   "id": "start",
+   "when": "start",
+   "do": [
+    {
+     "objective": "Up to the house. One window is lit"
+    }
+   ]
+  },
+  {
+   "id": "in",
+   "when": "enter",
+   "at": [11, 23],
+   "radius": 2.6,
+   "do": [
+    {
+     "objective": "Two fuses to find: one behind the DYNAMO door, one behind BEDS"
+    }
+   ]
+  },
+  {
+   "id": "brass",
    "when": "key:brass",
    "do": [
     {
-     "lights": 0.4
+     "shake": 0.8
     },
     {
-     "objective": "Brass fuse. Now the dormitory (south) and the attic (east)"
+     "objective": "Brass fuse. Back to the board in the hall, beside her window"
     }
    ]
   },
   {
-   "id": "p2",
+   "id": "iron",
    "when": "key:iron",
    "do": [
     {
-     "lights": 0.5
+     "shake": 0.8
     },
     {
-     "wake": "niche"
+     "message": "white"
     },
     {
-     "open": [12, 41]
-    },
-    {
-     "open": [18, 41]
-    },
-    {
-     "open": [24, 41]
-    },
-    {
-     "shake": 0.7
-    },
-    {
-     "objective": "Iron fuse. They were waiting in the walls. The attic is left (east)"
+     "objective": "Iron fuse. Back to the board in the hall, beside her window"
     }
    ]
   },
   {
-   "id": "p3",
+   "id": "brass-in",
+   "when": [
+    "did:fuse-brass",
+    "not:did:fuse-iron",
+    "not:key:iron"
+   ],
+   "do": [
+    {
+     "objective": "The hall has light. The other fuse is behind the door marked BEDS"
+    }
+   ]
+  },
+  {
+   "id": "lit",
+   "when": "did:fuse-iron",
+   "do": [
+    {
+     "message": "lamp-lit"
+    }
+   ]
+  },
+  {
+   "id": "iron-in",
+   "when": [
+    "did:fuse-iron",
+    "not:did:fuse-brass",
+    "not:key:brass"
+   ],
+   "do": [
+    {
+     "objective": "The dormitory has light. The other fuse is behind the door marked DYNAMO"
+    }
+   ]
+  },
+  {
+   "id": "loft",
+   "when": [
+    "did:fuse-brass",
+    "did:fuse-iron"
+   ],
+   "do": [
+    {
+     "open": [43, 23]
+    },
+    {
+     "objective": "Loft door is open, at the end of the passage. The bell fuse is by the aerial"
+    }
+   ]
+  },
+  {
+   "id": "alive",
+   "when": [
+    "did:fuse-bell",
+    "not:fell:bones:lens"
+   ],
+   "do": [
+    {
+     "message": "alive"
+    }
+   ]
+  },
+  {
+   "id": "alive2",
+   "when": [
+    "did:fuse-bell",
+    "fell:bones:lens",
+    "not:msg:alive"
+   ],
+   "do": [
+    {
+     "message": "alive2"
+    }
+   ]
+  },
+  {
+   "id": "after",
+   "when": [
+    "enter",
+    "did:send"
+   ],
+   "at": [21, 12],
+   "radius": 3.4,
+   "do": [
+    {
+     "message": "hatch"
+    }
+   ]
+  },
+  {
+   "id": "down",
+   "when": [
+    "did:fuse-bell",
+    "dead:heavy"
+   ],
+   "do": [
+    {
+     "open": [20, 16]
+    },
+    {
+     "open": [26, 15]
+    },
+    {
+     "message": "down"
+    },
+    {
+     "objective": "Her door is open. Throw the big switch by it over to SEND"
+    }
+   ]
+  },
+  {
+   "id": "bell",
    "when": "key:bell",
    "do": [
     {
-     "lights": 0.6
+     "shake": 1.2
     },
     {
-     "objective": "All three fuses. Back to the radio room, north of the atrium"
-    }
-   ]
-  },
-  {
-   "id": "amb-cage-1",
-   "when": "enter",
-   "at": [5, 8],
-   "radius": 1.5,
-   "do": [
-    {
-     "sound": "bell_strike"
-    },
-    {
-     "shake": 1
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [11, 8],
-      "group": "amb-cage-1",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [6, 14],
-      "group": "amb-cage-1",
-      "facing": "south",
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [10, 11],
-      "group": "amb-cage-1",
-      "facing": "south",
-      "hunt": true
-     }
-    }
-   ]
-  },
-  {
-   "id": "skill-0",
-   "when": "enter",
-   "at": [47, 11],
-   "radius": 3,
-   "do": [
-    {
-     "spawn": {
-      "kind": "bellhand",
-      "at": [42, 21],
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "gaunt",
-      "at": [39, 21],
-      "hunt": true
-     }
-    },
-    {
-     "spawn": {
-      "kind": "bellhand",
-      "at": [41, 24],
-      "hunt": true
-     }
+     "objective": "Bell fuse. Back down to the board"
     }
    ]
   }
  ],
  "entities": [
   {
+   "type": "player",
+   "at": [3, 23],
+   "facing": "east"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [6, 25],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [6, 21],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [7, 22],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [3, 25],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [4, 21]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_small",
+   "at": [5, 25]
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [19, 23],
+   "job": "scrub",
+   "facing": "east"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [15, 22],
+   "job": "count",
+   "facing": "north"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [25, 22],
+   "job": "count",
+   "facing": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [12, 20],
+   "row": "A"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [13, 20],
+   "row": "A"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [14, 20],
+   "row": "A"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [12, 26],
+   "row": "B"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [13, 26],
+   "row": "B"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [14, 26],
+   "row": "B"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [23, 20],
+   "row": "C"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [24, 20],
+   "row": "C"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [25, 20],
+   "row": "C"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [23, 26],
+   "row": "D"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [24, 26],
+   "row": "D"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [25, 26],
+   "row": "D"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [14, 22],
+   "hatch": "tollbearer",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 28],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [22, 23],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [28, 25],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [21, 27],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [11, 19],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "brass",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [18, 20],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "brass",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 20],
+   "hatch": "bellhand",
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [27, 23],
+   "hatch": "bellhand",
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 25],
+   "hatch": "tollbearer",
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [26, 19],
+   "hatch": "bellhand",
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [21, 24],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 22],
+   "hatch": "sexton",
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [14, 28],
+   "hatch": "gaunt",
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 19],
+   "hatch": "tollbearer",
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 26],
+   "hatch": "bulwark",
+   "waits": "signal",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [4, 25],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "signal"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [26, 21],
+   "hatch": "bellhand",
+   "waits": "bell",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [23, 22],
+   "hatch": "gaunt",
+   "waits": "bell",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [9, 28]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [28, 28]
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [11, 28]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [9, 18],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [27, 18],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [10, 22],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [28, 26],
+   "tint": "warm"
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [17, 17]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [18, 17]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_small",
+   "at": [10, 27]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [22, 22]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [26, 17]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [7, 10]
+  },
+  {
+   "type": "prop",
+   "kind": "solid",
+   "at": [8, 10]
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [10, 9],
+   "job": "scrub",
+   "facing": "west"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [5, 12],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [10, 12],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [10, 14],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "brass",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [5, 10],
+   "hatch": "tollbearer",
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [9, 8],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "brass"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [11, 13],
+   "hatch": "sexton",
+   "waits": "brass",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [3, 14]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [12, 6]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [6, 14]
+  },
+  {
+   "type": "prop",
+   "kind": "shelf",
+   "at": [11, 6]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [12, 14],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [8, 14],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [5, 6],
+   "tint": "teal"
+  },
+  {
    "type": "pickup",
    "kind": "key_brass",
-   "at": [4, 7]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [8, 7],
-   "facing": -0.303
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [11, 7]
+   "at": [6, 11]
   },
   {
    "type": "pickup",
    "kind": "health_large",
-   "at": [50, 7]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [51, 7]
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [4, 8]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [6, 8],
-   "facing": -0.197
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [10, 8]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [11, 9],
-   "facing": -0.519
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [17, 9]
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [23, 9]
-  },
-  {
-   "type": "enemy",
-   "kind": "sexton",
-   "at": [9, 10],
-   "facing": -0.432
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [5, 11],
-   "facing": -0.165
+   "at": [9, 7]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [18, 11]
+   "at": [11, 33]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [22, 11]
-  },
-  {
-   "type": "pickup",
-   "kind": "key_bell",
-   "at": [50, 11]
-  },
-  {
-   "type": "prop",
-   "kind": "pod",
-   "at": [6, 12]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [9, 12],
-   "facing": -0.499
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [19, 13],
-   "facing": -1.012
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [23, 13],
-   "facing": -1.107
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [48, 13],
-   "facing": -1.352
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [52, 13],
-   "facing": -1.369
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [5, 14]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [11, 14]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [20, 14]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [55, 15]
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [10, 18]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [16, 18],
-   "facing": -1.204
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [27, 18]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [30, 18]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [31, 18]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [32, 18]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [22, 19],
-   "facing": -1.363
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [12, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [13, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [14, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [23, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [24, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [25, 20]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [10, 21],
-   "facing": -1.292
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [33, 21]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [4, 22]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [6, 22]
+   "at": [13, 33]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [17, 22]
+   "at": [15, 33]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [18, 22]
+   "at": [21, 33]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [19, 22]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [55, 22]
-  },
-  {
-   "type": "player",
-   "at": [3, 23]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [14, 23],
-   "facing": -1.571
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [18, 23]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [26, 23],
-   "facing": -1.571
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [35, 23],
-   "facing": -1.571
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [46, 23]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [5, 24],
-   "facing": -2.034
+   "at": [23, 33]
   },
   {
    "type": "prop",
    "kind": "table",
-   "at": [17, 24]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [18, 24]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [19, 24]
-  },
-  {
-   "type": "enemy",
-   "kind": "sexton",
-   "at": [25, 24],
-   "facing": -1.616
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [45, 24]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [47, 24],
-   "facing": -1.594
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
-   "at": [50, 24]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [53, 24],
-   "facing": -1.591
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [55, 24]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [6, 25],
-   "facing": -2.159
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [33, 25]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [12, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [13, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [14, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [23, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [24, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "shelf",
-   "at": [25, 26]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [27, 26],
-   "facing": -1.695
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [48, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "crate",
-   "at": [49, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [52, 26]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [11, 27]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [22, 27],
-   "facing": -1.778
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [10, 28]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [12, 28],
-   "facing": -2.078
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [20, 28],
-   "facing": -1.857
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [27, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [50, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [48, 30]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [52, 30]
-  },
-  {
-   "type": "prop",
-   "kind": "crate",
-   "at": [53, 30]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [50, 31],
-   "facing": -1.739
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [10, 32]
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [27, 32]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [47, 32],
-   "facing": -1.773
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [53, 32],
-   "facing": -1.749
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [10, 33],
-   "facing": -2.531
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [46, 33]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [54, 33]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [11, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [12, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [14, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [15, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [17, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [18, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [20, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [21, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [23, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [24, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [26, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [27, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [45, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
-   "at": [50, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [55, 34]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [13, 36],
-   "facing": -2.486
-  },
-  {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [18, 36]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [19, 36],
-   "facing": -2.253
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [22, 36],
-   "facing": -2.171
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [25, 36],
-   "facing": -2.105
+   "at": [25, 33]
   },
   {
    "type": "prop",
@@ -942,28 +930,12 @@
   {
    "type": "prop",
    "kind": "table",
-   "at": [12, 38]
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [14, 38]
+   "at": [13, 38]
   },
   {
    "type": "prop",
    "kind": "table",
    "at": [15, 38]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [16, 38],
-   "facing": -2.428
-  },
-  {
-   "type": "prop",
-   "kind": "table",
-   "at": [20, 38]
   },
   {
    "type": "prop",
@@ -978,17 +950,127 @@
   {
    "type": "prop",
    "kind": "table",
-   "at": [24, 38]
+   "at": [25, 38]
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [27, 33]
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [13, 35],
+   "job": "scrub",
+   "facing": "west"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [24, 36],
+   "job": "count",
+   "facing": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [11, 36],
+   "hatch": "mender",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [14, 36],
+   "hatch": "tollbearer",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [10, 40],
+   "hatch": "gaunt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [22, 35],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [14, 38],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [24, 40],
+   "hatch": "gaunt",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [25, 35],
+   "hatch": "tollbearer",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [16, 32],
+   "hatch": "gaunt",
+   "waits": "iron",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [12, 37],
+   "volatile": true
+  },
+  {
+   "type": "prop",
+   "kind": "barrel",
+   "at": [9, 33],
+   "volatile": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [10, 32],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [28, 40],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [9, 32],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [28, 32],
+   "supply": true
   },
   {
    "type": "pickup",
    "kind": "key_iron",
-   "at": [27, 38]
+   "at": [28, 38]
   },
   {
-   "type": "prop",
-   "kind": "lamp",
-   "at": [10, 39]
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [27, 40]
   },
   {
    "type": "pickup",
@@ -997,34 +1079,357 @@
   },
   {
    "type": "pickup",
-   "kind": "health_large",
-   "at": [20, 39]
+   "kind": "armor_vest",
+   "at": [28, 35]
   },
   {
    "type": "prop",
-   "kind": "lamp",
-   "at": [27, 39]
+   "kind": "pod",
+   "at": [34, 22],
+   "hatch": "gaunt",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [40, 24],
+   "hatch": "bellhand",
+   "waits": "iron"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [38, 22],
+   "hatch": "gaunt",
+   "waits": "bell",
+   "guards": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [32, 24],
+   "hatch": "tollbearer",
+   "waits": "bell",
+   "guards": true,
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [33, 25],
+   "tint": "warm"
+  },
+  {
+   "type": "pickup",
+   "kind": "health_small",
+   "at": [35, 21]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [34, 25]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [36, 25]
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [47, 26],
+   "row": "E"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [48, 26],
+   "row": "E"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [52, 26],
+   "row": "F"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [53, 26],
+   "row": "F"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [47, 32],
+   "row": "G"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [48, 32],
+   "row": "G"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [52, 32],
+   "row": "H"
+  },
+  {
+   "type": "prop",
+   "kind": "stack",
+   "at": [53, 32],
+   "row": "H"
   },
   {
    "type": "enemy",
    "kind": "tollbearer",
-   "at": [12, 42],
-   "facing": -2.699,
-   "group": "niche"
+   "at": [47, 24],
+   "job": "scrub",
+   "facing": "west"
   },
   {
    "type": "enemy",
-   "kind": "gaunt",
-   "at": [18, 42],
-   "facing": -2.473,
-   "group": "niche"
+   "kind": "tollbearer",
+   "at": [53, 24],
+   "job": "count",
+   "facing": "south"
   },
   {
    "type": "enemy",
-   "kind": "gaunt",
-   "at": [24, 42],
-   "facing": -2.306,
-   "group": "niche"
+   "kind": "tollbearer",
+   "at": [50, 28],
+   "job": "haul",
+   "facing": "south"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [48, 34],
+   "job": "scrub",
+   "facing": "east"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [48, 14],
+   "job": "count",
+   "facing": "south"
+  },
+  {
+   "type": "enemy",
+   "kind": "bellhand",
+   "at": [53, 15],
+   "job": "count",
+   "facing": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [53, 28],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [47, 29],
+   "hatch": "gaunt",
+   "waits": "bell"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [50, 35],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [54, 35],
+   "hatch": "gaunt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [45, 21],
+   "hatch": "tollbearer",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [56, 26],
+   "hatch": "bellhand",
+   "waits": "bell"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [50, 20],
+   "hatch": "gaunt",
+   "waits": "bell",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [46, 21],
+   "hatch": "tollbearer",
+   "waits": "bell",
+   "iron": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [53, 21],
+   "hatch": "tollbearer",
+   "waits": "bell"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [56, 30],
+   "hatch": "gaunt",
+   "waits": "bell"
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [45, 33]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [55, 28]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [44, 12]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [56, 18]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [45, 36],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [55, 11],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [44, 26],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [42, 30],
+   "tint": "teal"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [58, 23],
+   "tint": "teal"
+  },
+  {
+   "type": "pickup",
+   "kind": "key_bell",
+   "at": [50, 12]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [54, 13]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [46, 23]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [55, 31]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_small",
+   "at": [51, 24]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [46, 13]
+  },
+  {
+   "type": "pickup",
+   "kind": "mod_longchain",
+   "at": [31, 18]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_cell",
+   "at": [30, 18]
+  },
+  {
+   "type": "pickup",
+   "kind": "ammo_cell",
+   "at": [32, 18]
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [30, 19],
+   "tint": "teal"
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [50, 7]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [49, 7],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [51, 7.4],
+   "tint": "teal"
+  },
+  {
+   "type": "prop",
+   "kind": "table",
+   "at": [17, 11]
+  },
+  {
+   "type": "prop",
+   "kind": "shelf",
+   "at": [16, 13]
+  },
+  {
+   "type": "prop",
+   "kind": "crate2",
+   "at": [23, 14]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [18, 13]
   },
   {
    "type": "exit",
@@ -1033,18 +1438,179 @@
    "dest": "next"
   },
   {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [13, 23],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [22, 19],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [25, 28],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [11, 18],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [18, 28],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [26, 23],
+   "tint": "warm",
+   "wire": 0.9
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [8, 7],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [14, 36],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [24, 36],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [19, 33],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [34, 23],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [20, 11],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [50, 22],
+   "tint": "cool"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [47, 30],
+   "tint": "cool"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [53, 30],
+   "tint": "cool"
+  },
+  {
+   "type": "prop",
+   "kind": "lamp",
+   "at": [50, 15],
+   "tint": "cool"
+  },
+  {
    "type": "switch",
-   "id": "radio",
-   "at": [20, 8],
+   "id": "fuse-brass",
+   "at": [22, 17],
    "wall": "north",
+   "board": true,
+   "once": true,
    "needs": [
-    "brass",
-    "iron",
+    "brass"
+   ],
+   "do": [
+    {
+     "shake": 0.5
+    }
+   ]
+  },
+  {
+   "type": "switch",
+   "id": "fuse-iron",
+   "at": [23, 17],
+   "wall": "north",
+   "board": true,
+   "once": true,
+   "needs": [
+    "iron"
+   ],
+   "do": [
+    {
+     "shake": 0.5
+    }
+   ]
+  },
+  {
+   "type": "switch",
+   "id": "fuse-bell",
+   "at": [24, 17],
+   "wall": "north",
+   "board": true,
+   "once": true,
+   "needs": [
     "bell"
    ],
    "do": [
     {
-     "lights": 1
+     "shake": 1.4
+    },
+    {
+     "objective": "Iron pods opening. Her door opens when the big one is down"
+    }
+   ]
+  },
+  {
+   "type": "switch",
+   "id": "breaker",
+   "at": [5, 6],
+   "wall": "north",
+   "once": false,
+   "do": [
+    {
+     "shake": 0.4
+    }
+   ]
+  },
+  {
+   "type": "switch",
+   "id": "send",
+   "at": [19, 15],
+   "wall": "south",
+   "once": true,
+   "do": [
+    {
+     "shake": 1.4
     },
     {
      "exit": {
@@ -1052,135 +1618,54 @@
      }
     },
     {
-     "shake": 1.4
-    },
-    {
      "message": "vael"
     },
     {
-     "objective": "The set is live. The hatch in the radio room is open"
+     "objective": "Port Marrow is on the air. The hatch is open, in the corner: up"
     }
    ]
   },
   {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [41, 16]
+   "type": "switch",
+   "id": "lamps",
+   "at": [42, 22],
+   "wall": "east",
+   "once": true,
+   "do": [
+    {
+     "shake": 0.6
+    }
+   ]
+  }
+ ],
+ "scenery": [
+  {
+   "kind": "tower",
+   "at": [-26, 34],
+   "great": true
   },
   {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [41, 30]
+   "kind": "town",
+   "at": [-34, 8],
+   "yaw": 1.2,
+   "w": 90,
+   "rows": 3,
+   "seed": 23,
+   "rise": 4
   },
   {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [58, 23]
-  },
-  {
-   "type": "pickup",
-   "kind": "weapon_linethrower",
-   "at": [5, 8]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [18, 29]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [18, 32]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [5, 23]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [7, 23]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [49, 19],
-   "facing": 1.571,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [31, 22],
-   "facing": 1.429,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [45, 19],
-   "facing": 3.142,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [25, 17],
-   "facing": 0.165,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [3, 14],
-   "facing": 1.571,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [7, 15],
-   "facing": 2.356,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [24, 28],
-   "facing": -1.736,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [28, 21],
-   "facing": -1.571,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [24, 32],
-   "facing": -1.03,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [8, 36],
-   "facing": 1.03,
-   "skill": "hard"
+   "kind": "lighthouse",
+   "at": [-14, -8]
   }
  ],
  "par": {
-  "time": 800
+  "time": 620
  },
  "intro": {
   "title": "SIGNAL HOUSE",
   "lines": [
-   "The lamps went out at dusk.",
-   "Somebody is still keying the set."
+   "Port Marrow has two lights tonight:",
+   "the one on the rock, and hers."
   ]
  },
  "outro": "Next: the Bell Tower of St. Orrin, on the ridge.",
@@ -1188,95 +1673,124 @@
   {
    "id": "start",
    "at": [3, 23],
-   "radius": 3,
+   "radius": 2.2,
    "speaker": "SIGNAL HOUSE",
-   "text": "The generator is down, Calder. Three fuses will bring it up: the cellar, the dormitory, the attic. Ammunition is short."
-  },
-  {
-   "id": "lamp-lit",
-   "at": [8, 23],
-   "radius": 2,
-   "speaker": "SIGNAL HOUSE",
-   "text": "The lighthouse lamp is lit, Calder. Your father wrote that a lit lamp holds the tone back. I cannot say it does. I keep it lit."
+   "text": "I see you on the path, Calder. Don't wave. The dynamo turns, but somebody pulled three fuses out of the board and took them for a walk."
   },
   {
    "id": "dark",
-   "at": [12, 23],
-   "radius": 3,
+   "at": [11, 23],
+   "radius": 2.4,
    "speaker": "INES",
-   "text": "It's dark on purpose. They cut the lamps so we can't see them. Stay near the lanterns."
+   "text": "Black in here. Five paces off they lose me, until I fire. Then they come to where I fired from. So: fire, and don't be there."
   },
   {
-   "id": "radio-locked",
-   "at": [20, 12],
-   "radius": 3,
-   "speaker": "RADIO SET",
-   "text": "The set is cold. Three fuse sockets, all empty: brass, iron, bell. The lever on the north wall waits for them.",
+   "id": "glass",
+   "at": [17, 18],
+   "radius": 1.8,
+   "speaker": "SIGNAL HOUSE",
+   "text": "That's close enough. I came down when I heard the door, but it stays shut till the set's alive. There's a vest in the hatch. Board's on your right."
+  },
+  {
+   "id": "board",
+   "at": [23, 18],
+   "radius": 1.6,
+   "speaker": "FUSE BOARD",
+   "text": "BRASS: hall, cellar. IRON: dormitory, passage. BELL: the set. Loft door: wants the first two.",
    "unless": [
-    "msg:vael"
+    "did:fuse-brass",
+    "did:fuse-iron"
    ]
   },
   {
-   "id": "cellar",
-   "at": [7, 10],
-   "radius": 3.5,
-   "speaker": "INES",
-   "text": "That bell-carrier is feeding the fallen back into the line. Kill it before it finishes."
+   "id": "cable",
+   "at": [10, 13],
+   "radius": 1.8,
+   "speaker": "CHALKED ON THE DOOR",
+   "text": "CABLE'S DOWN IN THE WET. THROW THE FAR BREAKER AND WHATEVER STANDS IN IT COOKS. SO DO YOU."
   },
   {
    "id": "dorm",
-   "at": [18, 33],
-   "radius": 4,
+   "at": [18, 32],
+   "radius": 2.4,
    "speaker": "INES",
    "text": "Beds. All made. Whoever slept here got up in the night and didn't undo them."
   },
   {
-   "id": "attic",
-   "at": [50, 30],
-   "radius": 4,
+   "id": "white",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "INES",
+   "text": "A white one hangs at the far end. That one mends the others. It goes first."
+  },
+  {
+   "id": "lamp-lit",
+   "at": [0, 0],
+   "radius": 0.1,
    "speaker": "SIGNAL HOUSE",
-   "text": "The last fuse is on the gantry above the antenna hatch. Two on the rails; take the high ground last."
+   "text": "The lighthouse lamp is lit, Calder. Your father wrote that a lit lamp holds the tone back. I cannot say it does. I keep it lit."
+  },
+  {
+   "id": "attic",
+   "at": [38, 23],
+   "radius": 2,
+   "speaker": "SIGNAL HOUSE",
+   "text": "Last fuse is up by the aerial. Big switch by the door wakes the whole loft at once, and blinds it for a breath or three. Or go in dark, and never stand where you fired."
+  },
+  {
+   "id": "alive",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "SIGNAL HOUSE",
+   "text": "It's alive! And so is everything in iron. I'm not opening this door with him out there, Calder. Bring the lens down on him."
+  },
+  {
+   "id": "alive2",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "SIGNAL HOUSE",
+   "text": "It's alive! And so is everything in iron. I'm not opening this door with him out there, Calder. Let him run at a wall. Then shoot what he hides."
+  },
+  {
+   "id": "down",
+   "at": [0, 0],
+   "radius": 0.1,
+   "speaker": "SIGNAL HOUSE",
+   "text": "Door's open. The big switch by my window: throw it over to SEND. Then the whole town has a voice."
   },
   {
    "id": "vael",
-   "at": [20, 12],
-   "radius": 6,
+   "at": [0, 0],
+   "radius": 0.1,
    "speaker": "UNKNOWN (VAEL)",
    "text": "TOLL RECEIVED. THE FIRST BELL HAS RUNG. PORT MARROW IS NOT THE END OF THE LINE. IT IS THE MIDDLE OF IT. SING WHEN THE BELL SINGS."
   },
   {
    "id": "hatch",
-   "at": [23, 10],
-   "radius": 2.5,
+   "at": [0, 0],
+   "radius": 0.1,
    "speaker": "SIGNAL HOUSE",
-   "text": "That wasn't a station. That was a summons. Go: the tower on the ridge is next, and it's already ringing."
+   "text": "That wasn't a station. That was a summons. I'm up the ladder, and I'm staying on the air. Go: the tower on the ridge is already ringing."
   },
   {
-   "id": "found-linethrower",
-   "at": [5, 8],
-   "radius": 1.5,
-   "speaker": "ROCKET APPARATUS",
-   "text": "The station's life-saving rocket, with a few rockets. It throws a line to a wreck; it throws this at a wall as well. Stand clear of it."
-  },
-  {
-   "id": "valve-store",
-   "at": [50, 8],
-   "radius": 2,
+   "id": "valves",
+   "at": [50, 7],
+   "radius": 1.4,
    "speaker": "INES",
-   "text": "Spare valves for the signal set, sealed behind the plaster. The House kept its own spares."
+   "text": "Spare valves, all of them warm. She's been hoarding her voice."
   },
   {
-   "id": "relay-cupboard",
-   "at": [31, 19],
-   "radius": 2,
+   "id": "bench",
+   "at": [31, 18],
+   "radius": 1.4,
    "speaker": "INES",
-   "text": "A relay cupboard behind the switch frames. Someone left the spare fuses and a flask."
+   "text": "Her workbench. She was winding a longer chain for an arc lamp, for somebody. It has my name on the tag."
   }
  ],
  "decals": [
   {
    "kind": "bloodpool",
-   "at": [14, 36],
+   "at": [14, 35],
    "size": 1.3
   },
   {
@@ -1288,62 +1802,196 @@
   },
   {
    "kind": "soot",
-   "at": [18, 8],
+   "at": [23, 17],
    "wall": "north",
-   "y": 1.6,
+   "y": 2.6,
    "size": 1.6
   },
   {
    "kind": "damp",
-   "at": [6, 10],
+   "at": [6, 13],
    "size": 1.6
+  }
+ ],
+ "wings": {
+  "rooms": {
+   "hall": [
+    [
+     9,
+     17,
+     28,
+     29
+    ],
+    [
+     3,
+     5,
+     12,
+     15
+    ],
+    [
+     2,
+     9,
+     2,
+     11
+    ]
+   ],
+   "dorm": [
+    [
+     8,
+     31,
+     29,
+     40
+    ],
+    [
+     30,
+     21,
+     42,
+     25
+    ]
+   ],
+   "loft": [
+    [
+     44,
+     10,
+     56,
+     36
+    ],
+    [
+     41,
+     15,
+     43,
+     17
+    ],
+    [
+     41,
+     29,
+     43,
+     31
+    ],
+    [
+     57,
+     22,
+     58,
+     24
+    ]
+   ]
   },
-  {
-   "kind": "scrape",
-   "at": [32, 21],
-   "wall": "north",
-   "y": 1,
-   "size": 1
+  "by": {
+   "hall": "fuse-brass",
+   "dorm": "fuse-iron",
+   "loft": "lamps"
+  },
+  "glare": "loft",
+  "answer": "fuse-bell",
+  "live": {
+   "switch": "breaker",
+   "rect": [
+    4,
+    8,
+    11,
+    12
+   ]
   }
- ],
- "growth": [
-  {
-   "at": [7, 10],
-   "r": 12,
-   "power": 0.7
-  }
- ],
- "objective": "The power is out. Find three fuses: generator cellar, dormitory, attic",
+ },
+ "objective": "Up to the house. One window is lit",
  "entryLoadout": {
   "hp": 100,
   "armor": 0,
   "ammo": {
-   "flare": 4,
-   "shell": 8,
-   "rivet": 40
+   "flare": 10,
+   "shell": 18,
+   "rivet": 60,
+   "cell": 20,
+   "bolt": 5,
+   "round": 45
   },
   "weapons": [
    "flare",
    "scattergun",
-   "rivet"
+   "rivet",
+   "harpoon",
+   "boathook",
+   "arc",
+   "carbine",
+   "marlinspike",
+   "mallet"
   ]
  },
  "quality": {
-  "enemies": [30, 60],
-  "botSeconds": [80, 600],
+  "enemies": [10, 90],
+  "botSeconds": [90, 620],
   "mechanics": [
    "heights",
    "switches",
-   "triggers",
-   "closets"
+   "triggers"
   ],
-  "skins": 6,
-  "enemyKinds": {
-   "sexton": 2
-  },
-  "introduces": "undefined; also found here: the Rocket line-thrower, in the station's rocket store in the cellar"
+  "skins": 6
  },
+ "smash": true,
+ "peak": 3.5,
+ "bell": {
+  "first": [6, 25]
+ },
+ "targets": [
+  {
+   "id": "bell",
+   "at": [-26, 34],
+   "y": 19,
+   "r": 2.9
+  }
+ ],
+ "windows": [
+  {
+   "at": [8, 21],
+   "n": [1, 0],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  },
+  {
+   "at": [8, 25],
+   "n": [1, 0],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  },
+  {
+   "at": [12, 16],
+   "n": [0, 1],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  },
+  {
+   "at": [12, 30],
+   "n": [0, 1],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  },
+  {
+   "at": [25, 30],
+   "n": [0, 1],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  },
+  {
+   "at": [29, 21],
+   "n": [1, 0],
+   "w": 1.5,
+   "y": [1.1, 2.9]
+  }
+ ],
+ "bones": [
+  {
+   "id": "lens",
+   "look": "lens",
+   "at": [
+    39,
+    2.95,
+    47
+   ],
+   "long": 1.4
+  }
+ ],
  "drops": {
-  "scale": 1
+  "scale": 1,
+  "hard": 1.4
  }
 }

@@ -6,6 +6,7 @@
 // [--toll=s since the bell rang] [--count=s since the passenger counter turned] [--kept=x,z the pod with your body] [--pods=open]
 // [--pickups=1 what lies there] [--lay="kind,x,z[,height[,degrees]];..." things put there to be looked at] [--read=all the seven papers filed] [--opened="x,z;..." doors that stand open]
 // [--map=<file> another file than the level's own] [--air=0..1 the light of the sky] [--extra=<module> see below]
+// [--power=hall,dorm,loft,bell the wings of the Signal House that have their fuse] [--live=1 its breaker is in]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
 import * as THREE from 'three';
 import fs from 'node:fs';
@@ -29,6 +30,7 @@ import { FallsView } from '../../src/render/fallsview.js';
 import { ToppleView } from '../../src/render/toppleview.js';
 import { MarketView } from '../../src/render/marketview.js';
 import { HillView } from '../../src/render/hillview.js';
+import { SignalView } from '../../src/render/signalview.js';
 import { GreatLamp } from '../../src/render/greatlamp.js';
 import { makeDawn } from '../../src/render/works_hill.js';
 import { WORKS } from '../../src/render/quayworks.js';
@@ -440,6 +442,23 @@ const eye = cam.position,
       z = eye.z - a[2];
     return (a[3] * x + a[4] * y + a[5] * z) / (Math.hypot(x, y, z) * (Math.hypot(a[3], a[4], a[5]) || 1));
   };
+if (map.wings) {
+  const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
+    on = (flag.power ?? '').split(',').filter(Boolean),
+    v = new SignalView(scene, map, WORKS[id], lvl);
+  w.tick = 6000;
+  w.player.x = cam.position.x;
+  w.wings =
+    !on.length && !flag.live ? undefined : { on: Object.fromEntries(on.filter((q) => q !== 'bell').map((q) => [q, 0])), ...(flag.live ? { live: 5950 } : {}) };
+  if (on.includes('bell')) w.switchState['fuse-bell'].used = true;
+  for (const q of on) if (map.wings.by[q]) w.switchState[map.wings.by[q]].used = true;
+  v.update(w, 0.3);
+  for (const [sw, r] of lvl.switchViews) for (let i = 0; i < 40; i++) r.turn?.(!!w.switchState[sw].used, 0.05);
+  scene.updateMatrixWorld(true);
+  for (const l of lvl.lights)
+    if (l.userData.live && l.userData.base > 0)
+      lamps.push({ p: l.getWorldPosition(new THREE.Vector3()), c: l.color, i: l.userData.base * 1.32, d: l.distance });
+}
 lvl.swing?.update(TIME, Number(flag.toll ?? 99));
 lvl.works?.update(TIME);
 const F = lvl.field?.F,
@@ -502,7 +521,7 @@ scene.traverse((o) => {
     for (let i = 0; i < o.count; i++) {
       const c = new THREE.Mesh(o.geometry, o.instanceColor ? o.material.clone() : o.material);
       o.getMatrixAt(i, c.matrixWorld);
-      if (o.instanceColor) o.getColorAt(i, c.material.color);
+      if (o.instanceColor) (o.getColorAt(i, c.material.color), c.material.color.multiply(o.material.color));
       (c.material.transparent ? clears : solids).push(c);
     }
     return;
@@ -619,6 +638,22 @@ for (const o of clears) {
       clear: true,
       both: true,
     });
+  else if (m.isMeshBasicMaterial) {
+    // still water, a flat shape
+    const t = m.map && Object.keys(tex).find((k) => tex[k].source === m.map.source),
+      png = t && pngOf(t);
+    draw(
+      o,
+      o.geometry,
+      (a) => {
+        const i = png ? (Math.floor((1 - fract(a[7])) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6]) * png.width)) * 4 : 0;
+        return [m.color.r, m.color.g, m.color.b]
+          .map((v, k) => 0.5 * v * (png ? LIN[png.data[i + k]] : 1))
+          .concat(m.opacity, m.blending === THREE.AdditiveBlending ? 1 : 0);
+      },
+      { clear: true, both: true },
+    );
+  }
 }
 if (holes)
   draw(

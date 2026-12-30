@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { hangFrom } from './models.js';
 import { mergeStatic } from './merge.js';
+import { snowdrops } from './snowdrops.js';
 import { bas, bud, lam, leafGeo, lit, petalGeo, rosette, sheet, V2, veined, vine } from './bloom.js';
 
 export const SKIN = {
@@ -15,6 +16,7 @@ export const SKIN = {
   float: { skin: 0x7fd0c4, dark: 0x3d5a66, emissive: 0x06302c, glow: 0x9dfff0, light: 0x62ffe0, pale: 0.8 },
   spear: { skin: 0xb9a0c8, dark: 0x4b3a55, emissive: 0x1c1030, glow: 0xffe9b0, light: 0xffdf9a },
   ribcage: { skin: 0xc4453a, dark: 0xd8cdb4, emissive: 0x300806, glow: 0xff7a5a, light: 0xff5a44 },
+  snowdrops: { skin: 0xf2f0ea, dark: 0x4d7a5a, emissive: 0x20281c, glow: 0xb8ffc8, light: 0xa8ffbc, pale: 0.9 },
   kept: { skin: 0xd6e2f4, dark: 0x8792a6, emissive: 0x141c2a, glow: 0xffcf86, light: 0xffc070 },
 };
 export const HUSK = V2([
@@ -147,15 +149,41 @@ export class PodHeads {
   }
 }
 
+/**
+ * how somebody hangs in there: [x, y, z, sx, sy, sz, turn] of each lump under the head. Until 2026-12-30 every pod of the game held the same man (whoIs)
+ */
+const FOLDED = [[-0.04, -0.27, 0.09, 1.5, 0.6, 0.5, 0.5], [0.06, -0.4, 0.07, 0.55, 1.2, 0.4, -0.2]], // prettier-ignore
+  HANGING = [[0.0, -0.32, 0.08, 0.62, 1.7, 0.5, 0.12], [0.1, -0.35, 0.08, 0.5, 1.6, 0.45, -0.1], [-0.03, -0.49, 0.06, 0.62, 0.35, 0.4, 0.2]], // prettier-ignore
+  KNEELING = [[-0.1, -0.3, 0.09, 0.6, 1.25, 0.5, 0.75], [0.06, -0.42, 0.07, 1.35, 0.4, 0.4, 0.15]], // prettier-ignore
+  PALM = [
+    [-0.13, 0.02, 0.1, 0.32, 1.5, 0.4, 0.5],
+    [-0.2, 0.14, 0.1, 0.42, 0.5, 0.35, 0],
+  ], // an arm, the hand flat on the skin
+  HUGGED = [
+    [-0.05, -0.04, 0.11, 1.35, 0.32, 0.4, 0.35],
+    [0.12, 0.02, 0.11, 0.4, 0.42, 0.35, 0],
+  ], // the arms round himself
+  LIMP = [
+    [-0.13, -0.14, 0.09, 0.3, 1.75, 0.4, 0.08],
+    [-0.14, -0.33, 0.09, 0.36, 0.42, 0.35, 0],
+  ]; // an arm that hangs
+const LEGS = [FOLDED, HANGING, KNEELING],
+  ARMS = [PALM, HUGGED, LIMP];
+/** who hangs at this place: the same on every load */
+export const whoIs = (x = 0, z = 0) => {
+  const n = Math.abs(Math.imul(Math.round(x * 2) + 37, 73856093) ^ Math.imul(Math.round(z * 2) + 11, 19349663)) >>> 3;
+  return { legs: n % 3, arms: (n >> 3) % 3, side: (n >> 6) % 2 ? 1 : -1, girth: 0.82 + 0.09 * ((n >> 8) % 5) };
+};
+
 /** somebody is in there: a pale window in the skin with a dark, folded shape against it */
-function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
+function windowOf(glow, dark, r, y, ang, hat, heads, shared, who = { legs: 0, arms: 0, side: 1, girth: 1 }) {
   const g = new THREE.Group(),
     put = (geo, x, py, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
       if (!dark) return; // (nobody in it: only the light)
       const m = new THREE.Mesh(geo, dark);
-      m.position.set(x, py, z);
+      m.position.set(x * who.side, py, z);
       m.scale.set(sx, sy, sz);
-      m.rotation.z = rz;
+      m.rotation.z = rz * who.side;
       g.add(m);
     };
   const pane = new THREE.Mesh(lit(new THREE.SphereGeometry(0.3, 16, 12), 0.3), glow);
@@ -164,12 +192,9 @@ function windowOf(glow, dark, r, y, ang, hat, heads, shared) {
   const ball = new THREE.SphereGeometry(0.1, 7, 5);
   if (!heads) put(ball, -0.02, 0.28, 0.09, 0.95, 1.25, 0.5, 0.2); // the head, bowed
   put(ball, 0.03, 0.15, 0.09, 0.6, 0.8, 0.5); // the neck
-  put(ball, 0.04, 0.0, 0.09, 1.5, 1.7, 0.5, -0.15); // the shoulders and back
-  put(ball, 0.05, -0.18, 0.08, 1.35, 1.3, 0.5); // the hips
-  put(ball, -0.04, -0.27, 0.09, 1.5, 0.6, 0.5, 0.5); // the knees drawn up
-  put(ball, 0.06, -0.4, 0.07, 0.55, 1.2, 0.4, -0.2); // the feet
-  put(ball, -0.13, 0.02, 0.1, 0.32, 1.5, 0.4, 0.5); // an arm, the hand flat on the skin
-  put(ball, -0.2, 0.14, 0.1, 0.42, 0.5, 0.35);
+  put(ball, 0.04, 0.0, 0.09, 1.5 * who.girth, 1.7, 0.5, -0.15); // the shoulders and back
+  put(ball, 0.05, -0.18, 0.08, 1.35 * who.girth, 1.3, 0.5); // the hips
+  for (const q of [...LEGS[who.legs], ...ARMS[who.arms]]) put(ball, ...q);
   if (heads && dark) heads.push({ ang, ...watching(g, dark, shared) });
   else if (hat) {
     put(ball, 0.02, 0.38, 0.1, 1.9, 0.18, 0.5, 0.12);
@@ -347,7 +372,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
       lightAt: 0.9,
       tear: null,
       mats: { torn, dark },
-      floor: q.stands || ['sacs', 'grave', 'float', 'spear', 'ribcage'].includes(q.look) ? 0 : (q.under ?? q.floor) - q.top,
+      floor: q.stands || ['sacs', 'grave', 'float', 'spear', 'ribcage', 'snowdrops'].includes(q.look) ? 0 : (q.under ?? q.floor) - q.top,
     };
   group.add(hang);
   hang.add(body);
@@ -356,6 +381,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   if (q.look === 'float') return float(v, S, q, { skin, torn, dark, glow });
   if (q.look === 'spear') return spear(v, S, { skin, torn, dark, glow });
   if (q.look === 'ribcage') return ribcage(v, S, { skin, dark, glow });
+  if (q.look === 'snowdrops') return snowdrops(v, S, { skin, torn, dark, glow }, { fuse, halo: haloOf, puddle });
   const amber = q.look === 'amber',
     bound = q.look === 'heavy',
     prof = amber ? AMBER : bound ? BELL : HUSK,
@@ -375,7 +401,7 @@ export function makeHatchPod(q, tex, { up = 0, dir = 'n', mats = {}, shared = fa
   }
   if (amber) amberParts(body, skin, dark, glow);
   else if (bound) boundParts(body, dark, glow);
-  else huskParts(body, dark, glow, (v.heads = []), shared, q.empty, q.look !== 'kept');
+  else huskParts(body, dark, glow, (v.heads = []), shared, q.empty, q.look !== 'kept', whoIs(q.x, q.z));
   if (q.look === 'kept') body.add(lantern(dark));
   fuse(body).position.y = mid;
   const cords = [
@@ -821,10 +847,10 @@ function boundParts(body, dark, glow) {
 }
 
 /** three windows, and the sinews that hold it shut between them */
-function huskParts(body, dark, glow, heads, shared, empty, tail) {
+function huskParts(body, dark, glow, heads, shared, empty, tail, who) {
   const shadow = empty ? null : bas({ color: 0x07110f });
   for (let i = 0; i < 3; i++) {
-    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads, shared));
+    body.add(windowOf(glow, shadow, 0.44, -0.05, i * 2.094, !!heads, heads, shared, who));
     const a = i * 2.094 + 1.047,
       path = new THREE.CatmullRomCurve3(
         [

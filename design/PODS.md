@@ -95,7 +95,7 @@ Read out of the level files. A level that is rebuilt changes its row by itself (
 | C1E1M04 The Drowned Chandlery | 1 Husk, 2 Clutch, 3 Trumpet, **7 Float** |
 | C1E1M05 Lamplighter Hill | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, **5 Grave** |
 | C1E1M06 Ferry Terminal | 1 Husk, 2 Clutch, 3 Trumpet, **10 Ribcage** |
-| C1E1M07 Signal House | 1 Husk, 2 Clutch, 3 Trumpet, 5 Grave |
+| C1E1M07 Signal House | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, 5 Grave, **8 Snowdrops** |
 | C1E1M08 Bell Tower of St. Orrin | 1 Husk, 2 Clutch, 3 Trumpet, 5 Grave, 10 Ribcage, **16 Bellflower**, **22 Chrysalis** |
 | C1E1S01 The Lighthouse Cellar | 1 Husk, 2 Clutch, 3 Trumpet |
 | C1E2M01 Brine Gate | 1 Husk, 2 Clutch, 3 Trumpet, 10 Ribcage |
@@ -121,7 +121,7 @@ Read out of the level files. A level that is rebuilt changes its row by itself (
 | C1E4M03 Cold Dock | 1 Husk, 2 Clutch, 3 Trumpet, 5 Grave, 7 Float, 9 Pipes, 10 Ribcage |
 | C1E4M04 Mirror Array | 1 Husk, 2 Clutch, 9 Pipes, 11 Censer |
 | C1E4M05 Drift Orchard | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, 5 Grave, 7 Float, 9 Pipes |
-| C1E4M06 Gatekeeper's Approach | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, 7 Float, **8 Snowdrops**, 9 Pipes, 10 Ribcage, 11 Censer, 12 Willow |
+| C1E4M06 Gatekeeper's Approach | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, 7 Float, 8 Snowdrops, 9 Pipes, 10 Ribcage, 11 Censer, 12 Willow |
 | C1E4M07 The Hollow Stair | 1 Husk, 2 Clutch, 3 Trumpet, 4 Strongbox, 5 Grave, 7 Float, 9 Pipes, 10 Ribcage, 11 Censer, 12 Willow |
 | C1E4M08 Gate Warden | 1 Husk, 2 Clutch, 3 Trumpet, 9 Pipes, **20 Shut eye**, **25 Walnut** |
 | C1E4S01 The Quiet Room | nobody |

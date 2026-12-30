@@ -16,6 +16,7 @@ import { atGlass, inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
 import { hurtPlayer, sightIn, strikePlayer } from './player.js';
+import { muffled, quarry } from './wings.js';
 import { holdUpkeep } from './range.js';
 import { resonatorsHear, updateResonators } from './resonator.js';
 import { bellMotion, bellStep, updateSpikes } from './rootbell.js';
@@ -77,7 +78,7 @@ export function noise(w, x, z, radius) {
       folkHears(w, e, x, z, radius);
       continue;
     } // a peaceful creature runs from it instead of waking
-    if (e.state !== 'idle' || e.job === 'bell') continue; // (one that passes for a bell sleeps till the map or a blow wakes it)
+    if (e.state !== 'idle' || e.job === 'bell' || muffled(w, x, z, e.x, e.z)) continue; // (one that passes for a bell sleeps till the map or a blow wakes it)
     const d = Math.hypot(e.x - x, e.z - z);
     if (d < radius && (d < NOISE.closeRange || hasLOS(w, x, z, e.x, e.z))) wakeEnemy(w, e, false);
   }
@@ -1138,8 +1139,7 @@ function updateEnemy(w, e, diff, dt) {
     else return e.job === 'sport' ? sportStep({ w, e, def, dt, emit, bulletStop }) : undefined;
   } else if (!sees) e.lost = (e.lost || 0) + dt;
   // hunt: head for the last place the player was seen; give up after a while (or on arrival) and go back to sleep
-  const tx = sees || e.hunt ? p.x : (e.lastX ?? p.x),
-    tz = sees || e.hunt ? p.z : (e.lastZ ?? p.z),
+  const [tx, tz] = sees ? [p.x, p.z] : e.hunt ? quarry(w) : [e.lastX ?? p.x, e.lastZ ?? p.z],
     // a `hunt` creature (a wave out of the dock's gates) always knows where you stand and never goes back to sleep
     tdist = Math.hypot(tx - e.x, tz - e.z);
   if (

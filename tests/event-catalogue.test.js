@@ -46,6 +46,7 @@ shop_open shot_reflect shove_impact side_cut side_hit side_land silence sky_pop 
 spike_strike spike_warn spore_bloom spore_fade spore_warn suppress sweep_end sweep_hit sweep_tell swept swing switch switch_dead switch_need tear_land
 tear_lob tear_windup thaw tremor trigger vacuum_enter vacuum_leave vat_birth vat_swell vent_launch void_fall wade ward_hit warden_crash washed_up
 ship_wakes slam punish tide_horn tide_turn weapon_pickup weapon_switch
+jolt water_dead water_live wing_on
 `
   .trim()
   .split(/\s+/);

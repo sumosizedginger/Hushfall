@@ -133,7 +133,7 @@ export function hunt(id, rays = 300, add = null) {
     const [x, y, z] = k.split(',').map((q) => q / 500);
     for (const [dx, dy, dz] of AX) touch(t, x - dx * 0.006, y - dy * 0.006, z - dz * 0.006, dx, dy, dz, REACH + 0.006);
   }
-  // the ground: the piece most triangles hang on
+  // the ground: the piece that is looked at most (until level 7: the one with most triangles; there the relays in the racks are more of them than the house has)
   const size = new Map();
   for (let t = 0; t < n; t++) size.set(U.of(t), (size.get(U.of(t)) ?? 0) + 1);
   const loose = new Map();
@@ -220,7 +220,7 @@ export function hunt(id, rays = 300, add = null) {
         }
       }
     }
-  const main = [...size].sort((a, b) => b[1] - a[1])[0][0];
+  const main = [...size].sort((a, b) => loose.get(b[0]).seen - loose.get(a[0]).seen)[0][0];
   loose.delete(main);
   // how far each loose thing is from the nearest other thing, looking along the axes from its corners (up to 3 m)
   for (const q of loose.values()) q.gap = 3;
@@ -246,7 +246,9 @@ export function hunt(id, rays = 300, add = null) {
   return {
     triangles: n,
     pieces: size.size,
-    floating: [...loose.values()].filter((q) => q.seen && !(q.kinds.size === 1 && q.kinds.has('thin'))).sort((a, b) => b.gap - a.gap || b.seen - a.seen),
+    floating: [...loose.values()]
+      .filter((q) => q.seen && q.hi[0] - q.lo[0] < 1000 && !(q.kinds.size === 1 && q.kinds.has('thin')))
+      .sort((a, b) => b.gap - a.gap || b.seen - a.seen),
     fights: [...fights.values()].sort((a, b) => b.n - a.n),
   };
 }

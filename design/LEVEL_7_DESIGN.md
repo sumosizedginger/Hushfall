@@ -1,6 +1,14 @@
 # LEVEL 7, SIGNAL HOUSE
 
-**A DRAWING, 2026-12-29. NOTHING IS BUILT.** The owner has not judged it. The page with pictures and both tunes: `review/signal/signal-house.html` (on disk only; made again with `review/signal/source/`). The plan it grew from: `design/THE_REST.md`.
+**BUILT 2026-12-30, not played yet.** The owner: "Alright, go ahead and build it, I like go ahead just a little bit better than the other song." So all three rules below stand and its tune is Go Ahead (`src/audio/theme_goahead.js`); The Breaker is kept in `design/music/`. The rules live in `src/engine/wings.js`, the things in `src/render/signalkit.js` (racks, dials, dynamo, lens, board), the rooms in `works_signal.js`, what lights up in `signalview.js` `litair.js` `hunglights.js`, the Mender's pod in `snowdrops.js`, the sounds in `src/audio/synth_signal.js`; tests `tests/wings.test.js` `tests/signal-look.test.js`.
+
+What differs from the drawing below:
+- **The last fight.** Five crowds and Big Bell Guy hang in the hall in iron from the first minute, padlocked, in plain sight. No bell and no shot opens iron (a shot clanks). The last fuse opens all of them. In a pod's line in the map this is `iron: true, waits: 'signal'`: any creature may be bound now, not only the Bulwark. Four more iron pods open for a fuse of their own (one in the cellar for the brass, one in the passage and two in the loft for the bell fuse), so no way back is empty.
+- **The dark** hides her past 4.5 m, not 6. A shot gives away where she fired FROM, and they walk to that spot: so fire and move. A robot that moved after each shot lost 84 health in the dark loft, one that stood still 217.
+- **SEND.** After the last fuse her door opens once he is down; the big switch by her window sends the signal, and only then does she open the hatch.
+- The last fuse is the one ring in the game that opens pods in other rooms: she has put the station on the air and the whole house hears it. None of its doors is locked by then.
+
+What follows is the drawing it was built from. The page with pictures and both tunes: `review/signal/signal-house.html` (on disk only; made again with `review/signal/source/`). The plan it grew from: `design/THE_REST.md`.
 
 ## The idea in one breath
 The voice of the first six levels lives here. **The house is dark, one window is lit, and a person's shape is in it: the shape of every pod, and this one is alive.** The player brings the light back wing by wing, and walks home from each trip through a changed place.

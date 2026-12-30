@@ -10,6 +10,8 @@ import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { MotorView } from './motorview.js';
 import { ShipWake } from './shipwake.js';
+import { SignalView } from './signalview.js';
+import { comfortFor } from './comfort.js'; // what the comfort settings calm
 import { makeSpringSea } from './springsea.js';
 import { ToppleView } from './toppleview.js';
 import { FallsView } from './fallsview.js';
@@ -145,18 +147,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // Its box ends at 82% of the screen height with the lamp out (tests/lamp-clear.test.js projects it); the readouts start at about 90%
 export const LAMP_Y = -0.17,
   LAMP_X = -0.44;
-/*
- * what the comfort settings make of every camera motion and flash (1 = as built): head bob, the shake, the view's own kicks (recoil, a swing), the
- * widening of the view (sprint, air, a parry, a hit), the weapon's sway, the hurt flash, the muzzle light. reduced motion stills all of them.
- */
-export function comfortFor({ reducedMotion = false, headBob = 'full', reduceFlashes = false } = {}) {
-  const bob = headBob === 'off' ? 0 : headBob === 'gentle' ? 0.5 : 1;
-  const c = reducedMotion
-    ? { bob: 0, shake: 0, kick: 0.25, fov: 0, sway: 0.25, hurt: 0.35, muzzle: 0.4, boom: 1, flashMesh: true }
-    : { bob, shake: 1, kick: 1, fov: 1, sway: 1, hurt: 1, muzzle: 1, boom: 1, flashMesh: true };
-  // a separate choice from motion: what flares brightly, whether or not the camera moves
-  return reduceFlashes ? { ...c, hurt: Math.min(c.hurt, 0.35), muzzle: Math.min(c.muzzle, 0.25), boom: 0.35, flashMesh: false } : c;
-}
+export { comfortFor };
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 /* * which builder draws a pickup (added the carbine, the rocket line-thrower, the tuning-fork and the chainsaw) */
 /**
@@ -383,6 +374,7 @@ export class GameView {
         )
       : null;
     this.motors = lvl.motors?.length ? new MotorView(scene, lvl.motors, { impacts: this.impacts, marks: this.marks, rnd: () => this.rnd() }) : null;
+    this.signal = map.wings && WORKS[map.id]?.switches ? new SignalView(scene, map, WORKS[map.id], lvl) : null; // (engine/wings.js)
     this.wake = WORKS[map.id]?.wake ? new ShipWake(scene, WORKS[map.id].ship, WORKS[map.id].wake.winch) : null;
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
@@ -1443,6 +1435,7 @@ export class GameView {
       this.lvl.tally?.update(w, dt, alpha);
       this.lvl.papers?.update(w.messagesSeen, (q) => q.id != null && !!this.marks.gone?.has(q.id));
       this.hill?.update(w, alpha);
+      this.signal?.update(w, dt, alpha, this.calm);
       this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
         g.m.color.setScalar(breath + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
@@ -2746,6 +2739,7 @@ export class GameView {
       this.tideView,
       this.plug,
       this.hill,
+      this.signal,
       this.chimeView,
       this.beamView,
       this.sweepView,

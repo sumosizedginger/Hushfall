@@ -586,7 +586,7 @@ test('exit validation: two exits on one cell, a lock nothing can open, and a swi
   bad(need, /needs 'iron' but the level has no such pickup/);
 });
 
-test('the gate-skip probe: the shipped Signal House and Bell Tower cannot be finished by walking to the exit, and the same map with its lock removed can', async () => {
+test('the gate-skip probe: the shipped Signal House and Bell Tower cannot be finished by walking to the exit, and a map with its lock removed can', async () => {
   const fs = await import('node:fs');
   const { gateSkip } = await import('../src/engine/viability.js');
   for (const id of ['C1E1M07', 'C1E1M08', 'C1E1M05']) {
@@ -601,7 +601,8 @@ test('the gate-skip probe: the shipped Signal House and Bell Tower cannot be fin
       id + ' declares a locked exit',
     );
   }
-  const open = JSON.parse(fs.readFileSync(new URL('../maps/C1E1M07.json', import.meta.url), 'utf8'));
+  // (Kiln Row: its exit has nothing but its lock. The Signal House has a door in front of it as well, and stays shut without the lock)
+  const open = JSON.parse(fs.readFileSync(new URL('../maps/C1E2M04.json', import.meta.url), 'utf8'));
   for (const e of open.entities) if (e.type === 'exit') e.locked = false;
   assert.ok(
     gateSkip(parseMap(open)).some((g) => g.result === 'complete'),

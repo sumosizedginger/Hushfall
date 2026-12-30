@@ -69,7 +69,7 @@ node tools/dev/level-card.mjs C1E1M03 --all
 | 42 | With everything broken and fallen, the keys and the way out can still be reached | you break what you were going to need | the map itself |
 | | **Added on 2026-12-25, from going over levels 3, 4 and 5 before the owner played them again** ("We need loops and all that other shit") | | |
 | 43 | Every big fight has something to run round: one thing, and two where ten or more are after you | six came for you in the churchyard, and it was an empty yard | the map itself |
-| 44 | The way out is fought for: three pods or more open for you in the last twenty-five seconds | you took the last key and walked out; on level 5 the final fight could be skipped in three seconds | the map itself |
+| 44 | The way out is fought for: three pods or more open for you in the last twenty-five seconds, or in the fight that unlocks it and ends in them | you took the last key and walked out; on level 5 the final fight could be skipped in three seconds | the map itself |
 | | **Added on 2026-12-25, from drawing and building the new secrets** ("modern players need a true tease", "make sure it's something I would notice") | | |
 | 45 | Every secret says what you missed, holds something, and nobody walks into it by accident | a results page that said "2 of 4" and nothing else; a counter that pays for walking past | the map itself |
 

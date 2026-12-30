@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { LAW } from '../engine/podbell.js';
 import { leafGeo } from './bloom.js';
+import { lift, ring } from './snowdrops.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x)),
   out3 = (x) => 1 - (1 - clamp(x)) ** 3,
@@ -67,6 +68,7 @@ export function warn(v, k, kick, t) {
   b.position.y = v.at0 ?? (v.at0 = b.position.y);
   b.rotation.y = 0;
   if (v.look === 'spear') return peel(v, k);
+  if (v.look === 'snowdrops') return ring(v, k, kick, t);
   if (!k) return;
   if (v.look === 'husk' || v.look === 'kept') {
     const s = 1 + 0.05 * k + 0.16 * k * kick;
@@ -177,7 +179,8 @@ export function fall(v, u, wet, shot) {
     // (it turns over the foot of the spine, a hand behind it)
     cage.rotation.x = a;
     cage.position.set(0, 0.92 * Math.sin(-a) + 0.02, -0.92 * (1 - Math.cos(a)));
-  } else if (v.look === 'spear') ribbons(v, (shot ? 0 : PEEL) + (shot ? 1 : 1 - PEEL) * out3(u / 0.3), u);
+  } else if (v.look === 'snowdrops') lift(v, u, wet);
+  else if (v.look === 'spear') ribbons(v, (shot ? 0 : PEEL) + (shot ? 1 : 1 - PEEL) * out3(u / 0.3), u);
 }
 
 // ---- what is thrown off, and stays where it lands ----
@@ -192,6 +195,7 @@ const LOSS = {
   float: [7, 1.3],
   ribcage: [5, 1.1],
   spear: [3, 0.7],
+  snowdrops: [4, 0.9],
   sacs: [0, 0.8],
 };
 /** `y`: the height they come from, `floor`: where they land, both in the pod's own space */

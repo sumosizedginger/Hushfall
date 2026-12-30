@@ -6,6 +6,7 @@ import { marketErrors } from './market.js';
 import { plugErrors } from './plug.js';
 import { springErrors } from './springtide.js';
 import { hillErrors } from './hill.js';
+import { wingErrors } from './wings.js';
 import { liftErrors } from './lift.js';
 import { ENEMIES, WEAPONS, KEYS, PICKUPS, DIFFICULTY, PLAYER, AMMO_MAX, AMMO_LOADS, MODS } from './defs.js';
 import { targetErrors } from './bells.js';
@@ -311,7 +312,7 @@ export function worldValueErrors(snap, map = null) {
       ...plugErrors(map, snap.plug, snap.tick),
       ...springErrors(map, snap.turn, snap.tick),
     );
-  if (map) bad.push(...hillErrors(map, snap.hill, snap.tick), ...liftErrors(map, snap.lift, snap.tick));
+  if (map) bad.push(...hillErrors(map, snap.hill, snap.tick), ...liftErrors(map, snap.lift, snap.tick), ...wingErrors(map, snap.wings, snap.tick));
   if (snap.broken !== undefined && (!snap.broken || typeof snap.broken !== 'object')) bad.push('broken is not a list of windows'); // (glass.js)
   bad.push(...targetErrors(map, snap.targets), ...podErrors(snap));
   if (!SAVE_STATUS.includes(snap.status)) bad.push('unknown status ' + String(snap.status));

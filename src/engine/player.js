@@ -5,6 +5,7 @@ import { cycleLoad } from './ammoloads.js';
 import { carCovers, carDeckY, carState } from './cars.js';
 import { giveWay, handAt } from './cracks.js';
 import { kindle, lampInReach } from './hill.js';
+import { SEEN, inDark } from './wings.js';
 import { chimeTarget, playTree, strikeChime } from './chimes.js';
 import { trimCorpses } from './corpses.js';
 import {
@@ -98,6 +99,7 @@ export function hurtPlayer(w, dmg, from = null, src = null) {
  * kinds ignore the light
  */
 export function sightIn(w, def) {
+  if (w.map.wings && inDark(w)) return Math.min(def.sight, SEEN.dark); // (a house without current: nobody in it sees far)
   if (!w.map.dark || def.hush) return def.sight;
   return Math.min(def.sight, w.lit ? LANTERN.sightLit : LANTERN.sightDark);
 }

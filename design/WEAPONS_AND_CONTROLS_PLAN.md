@@ -250,7 +250,7 @@ Read as the one PLACEMENT PASS section 12.4 kept for this word: the eight found 
 | C1E1M04 The Drowned Chandlery | **marlinspike**, on the hook at the head of the cellar stair (before the dark and the sleepers) | none |
 | C1E1M05 Lamplighter Hill | **lamplighter's mallet**, at the foot of the hill (before the first Warden of M06) | none |
 | C1E1M06 Ferry Terminal | **Harbour carbine** (key 7), on a harbour guard's rack at the quay, before the first Warden's hall; 60 rounds | 3 round boxes |
-| C1E1M07 Signal House | **Rocket line-thrower** (key 8), in the station's rocket store in the cellar; 4 rockets | 3 round, 1 rocket |
+| C1E2M02 Evaporation Pans (until 2026-12-30: C1E1M07) | **Rocket line-thrower** (key 8) | 3 round, 1 rocket |
 | C1E1M08 Bell Tower of St. Orrin | | 3 round, 3 rocket (a rocket does double to a bell node) |
 | C1E1S01 Lighthouse Cellar (secret) | | none since 2026-12-25 (the owner: no gun, and nothing for a gun you do not have yet, on a secret level; `tests/secret-levels.test.js`) |
 | C1E2M01 Brine Gate | | 4 round, 2 rocket |

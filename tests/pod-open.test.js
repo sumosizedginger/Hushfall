@@ -16,6 +16,7 @@ const WHO = {
     spear: 'marksman',
     float: 'gill',
     ribcage: 'wardengraft',
+    snowdrops: 'mender',
   },
   HANGS = new Set(['husk', 'amber', 'heavy']);
 function level(kind) {

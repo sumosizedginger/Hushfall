@@ -2,7 +2,6 @@
 // One lamp of the other temperature per map whose look had no warm-against-cool pair (blue in a warm place, amber in a cool one), a few metres
 // ahead of its hero view. levelmesh.js draws it and lights the walls with it; the simulation never sees it.
 export const ACCENTS = {
-  C1E1M07: [{ at: [48, 15], kind: 'lamp', tint: 'blue' }], // signal: 8 m ahead, 3 m aside
   C1E2M07: [{ at: [21, 24], kind: 'lamp', tint: 'blue' }], // pump: 8 m ahead, 3 m aside
   C1E2S01: [{ at: [14, 13], kind: 'lamp', tint: 'amber' }], // rime: 8 m ahead, 3 m aside
   C1E3M07: [{ at: [29, 27], kind: 'lamppost', tint: 'amber' }], // foundry: 13 m ahead, -3 m aside

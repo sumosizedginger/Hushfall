@@ -7,6 +7,7 @@ import { TOPPLE, groundOf, leanOf, rowState, rowsOf } from '../engine/topple.js'
 import { floorAt } from '../engine/terrain.js';
 import { HEAP } from './props_customs.js';
 import { LEFT, caseAt, casesOf } from './luggagehill.js';
+import { WORKS } from './quayworks.js';
 
 /** the sheets in the air: how many at most, how many one stack lets go, and how long one lies (seconds) */
 export const PAPERS = Object.freeze({ most: 260, stack: 16, lie: 14 });
@@ -25,6 +26,7 @@ export class ToppleView {
     this.sheets = [];
     this.bursting = []; // stacks that are down and have not come apart yet: one bursts each frame, along the row
     this.first = true;
+    this.racks = !!WORKS[map.id]?.racks; // (iron and glass, not boards)
     if (!this.rows.some((q) => q.r.kind !== 'casks')) return;
     this.mesh = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(0.21, 0.3),
@@ -208,7 +210,7 @@ export class ToppleView {
     const casks = e.kind === 'casks';
     if (e.type === 'hung_cut') this.impacts.burst(casks || e.kind === 'cases' ? 'soft' : 'wood', e.x, e.y + (casks ? 0.4 : 1.6), e.z, casks ? 2 : 4);
     if (e.type !== 'hung_land') return;
-    this.impacts.burst('wood', e.x, e.y + 0.6, e.z, 9);
+    this.impacts.burst(this.racks ? 'metal' : 'wood', e.x, e.y + 0.6, e.z, 9);
     if (casks) this.impacts.burst('water', e.x, e.y + 0.5, e.z, 7);
     else for (const s of [-2, 0, 2]) this.impacts.burst('soft', e.x + s * 0.5, e.y + 0.4, e.z + s, 7);
     this.dust?.(e.x, e.z);

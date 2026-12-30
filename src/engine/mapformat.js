@@ -1,7 +1,7 @@
 // Map format v1: ASCII grid for geometry + entity list for everything else. Pure data, no DOM/Three.
 // validateMap() never throws; it returns every problem it can find so authors can fix a map in one pass.
 import { podRules } from './pods.js';
-import { toyErrors } from './falls.js';
+import { knownFall, toyErrors } from './falls.js';
 import { rideErrors } from './castoff.js';
 import { freightErrors } from './freight.js';
 import { afterRules, targetRules } from './bells.js';
@@ -254,12 +254,11 @@ export class MapData {
     }
     this.par = src.par ?? null;
     this.scenery = (src.scenery || []).map((s) => ({ ...s, x: (s.at[0] + 0.5) * this.cell, z: (s.at[1] + 0.5) * this.cell }));
-    // landmarks every gun can hit (bells.js)
     this.panes = panesOf(src); // windows a shot goes through (panes.js)
     this.huts = src.huts?.length ? src.huts : null; // low houses a shot flies over (huts.js)
     this.forms = src.forms ?? null; // the documents a steel door asks for (forms.js)
     this.motors = src.motors ?? []; // the motor cars a shot can set off (motors.js)
-    this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell }));
+    this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell })); // landmarks (bells.js)
     // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
     this.bell = src.bell ?? null;
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
@@ -270,6 +269,7 @@ export class MapData {
     if (src.market) this.market = src.market; // the machine of the fish market: its nets, its rail, its sluice, its clock (market.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.hill = src.hill ?? null; // the lamps of the hill, and its beacon (hill.js)
+    this.wings = src.wings ?? null; // a house without current: which rooms a fuse lights (wings.js)
     this.lift = src.lift ?? null; // the pod that carries you (lift.js)
     this.peak = src.peak ?? 0; // how much higher than elsewhere the music's top lies (audio/intensity.js)
     this.edges = src.edges === true; // who goes over an edge falls, and it hurts (tumble.js)
@@ -641,7 +641,7 @@ function countWhen(src, wn, tag, err) {
   } else if (wn.startsWith('time:')) {
     if (!(n >= 0)) err(`${tag}: bad time in '${wn}'`);
   } else if (wn.startsWith('fell:')) {
-    if (!/^fell:cargo:\d+$/.test(wn) || !src.scenery?.[wn.slice(11)]?.load) err(`${tag}: '${wn}' must be fell:cargo:<the place in scenery of a crane with a load>`);
+    if (!knownFall(wn, src)) err(`${tag}: '${wn}' must be fell:cargo:<the place in scenery of a crane with a load> or fell:bones:<id>`);
   } else if (wn.startsWith('burns:')) {
     if (!src.hill?.lamps?.[n]) err(`${tag}: '${wn}' names a lamp the hill has not got`);
   } else if (!(n >= 1 && n <= (src.hill?.lamps?.length ?? 0))) err(`${tag}: '${wn}' asks for lamps the hill has not got`);

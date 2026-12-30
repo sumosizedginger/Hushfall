@@ -10,6 +10,7 @@ import { THEMES, calmPhrase, battleBeat, battleBar, stinger, beatSeconds } from 
 export const BANDS = {
   ebb: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 2.2, wet: 0.58, room: 'hall' },
   undertow: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 1.55, wet: 0.58, room: 'hall' }, // (level: measured, so its fight is as loud as the other's)
+  goahead: { calm: 0.6, tuneCalm: 0.72, tune: 1.05, level: 1.7, wet: 0.58, room: 'hall' },
 };
 /** the band of a theme, or none. A level's own arrangement (score.js: 'C1E1M04') has the band of its tune ('ebb') */
 export const bandOf = (theme) => BANDS[THEMES[theme]?.name] ?? null;

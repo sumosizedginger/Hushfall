@@ -378,6 +378,36 @@ export function bayPanes(b, S) {
   return merged;
 }
 
+/** their frames: a dark sash round each pane and a cross in it. Without one a row of night windows was a row of blue squares (an outside eye, 2026-12-30) */
+export function bayFrames(b, S) {
+  const { w } = BAY.pane,
+    h = BAY.band[1] - BAY.band[0],
+    panes = bayPanes(b, S),
+    p = panes.attributes.position,
+    n = panes.attributes.normal,
+    geos = [];
+  for (let i = 0; i < p.count; i += 4) {
+    const mid = [0, 1, 2].map((k) => [0, 1, 2, 3].reduce((a, j) => a + p.getComponent(i + j, k) / 4, 0));
+    for (const [bw, bh, x, y] of [
+      [w + 0.09, 0.08, 0, h / 2],
+      [w + 0.16, 0.1, 0, -h / 2],
+      [0.07, h, -w / 2, 0],
+      [0.07, h, w / 2, 0],
+      [0.035, h, 0, 0],
+      [w, 0.035, 0, 0.1],
+    ]) {
+      const g = new THREE.PlaneGeometry(bw, bh);
+      g.translate(x, y, 0.02);
+      g.rotateY(Math.atan2(n.getX(i), n.getZ(i)));
+      g.translate(...mid);
+      geos.push(g);
+    }
+  }
+  const merged = mergeGeometries(geos, false);
+  for (const g of [panes, ...geos]) g.dispose();
+  return merged;
+}
+
 // the floor under a bay (the room's centre, under its lifted roof): an inlay in a stone of the family, with a border of the room's own floor, so a
 // big room has a middle (drawn only: footsteps still sound the cell's own floor)
 export const INLAY = Object.freeze({

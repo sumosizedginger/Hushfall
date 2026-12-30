@@ -17,11 +17,14 @@ import { addMod } from './mods.js';
 import { hurtPlayer, lockQueued } from './player.js';
 import { ammoCap, armorCap } from './progress.js';
 import { rangePlayer } from './range.js';
-import { updateBell } from './podbell.js';
+import { burstPods, updateBell, wakeHouse } from './podbell.js';
 import { choiceHolds, messageHeld, updateTriggers } from './script.js';
 import { doorAtCell, emit, isMelee } from './simcore.js';
 import { floorAt } from './terrain.js';
 import { damageEnemy } from './weapons.js';
+import { wakeEnemy } from './enemies.js';
+import { world as handsOf } from './market.js';
+import { updateWings } from './wings.js';
 
 /* * trace the beams again; a receiver that becomes lit or dark says so (the view and the audio read the events, a trigger reads `w.beams.lit`) */
 export function updateBeams(w, silent = false) {
@@ -306,6 +309,11 @@ export function updateScripts(w, dt) {
   if (w.chimes) updateChimes(w, dt, emit); // the chime tree's phrase goes on
   if (w.beams) updateBeams(w); // the beams follow the mirrors and the doors
   if (map.training) noteDone(w);
+  if (map.wings) {
+    const shock = (e, dmg) => damageEnemy(w, e, dmg, { splash: true, by: null });
+    const wake = (e) => wakeEnemy(w, e, false, true);
+    updateWings(w, { wake, shock, her: (...a) => handsOf(w).her(...a), burst: (hit) => burstPods(w, hit), house: () => wakeHouse(w) });
+  } // (a house without current)
   updateTriggers(w);
   updateBell(w); // the bell and the pods it opens (podbell.js; nothing on a map without one)
   if (map.range) {

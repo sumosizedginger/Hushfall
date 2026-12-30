@@ -97,24 +97,24 @@
    "walk": 2360
   },
   "C1E1M06": {
-   "density": 24,
-   "rangedShare": 23,
+   "density": 47,
+   "rangedShare": 10,
    "ambushes": 3,
    "kinds": 4,
-   "loops": 0,
-   "topShare": 40,
-   "symmetry": 0.82,
-   "walk": 1635
+   "loops": 1,
+   "topShare": 54,
+   "symmetry": 0.78,
+   "walk": 1845
   },
   "C1E1M07": {
-   "density": 36,
-   "rangedShare": 34,
-   "ambushes": 3,
-   "kinds": 4,
+   "density": 65,
+   "rangedShare": 15,
+   "ambushes": 4,
+   "kinds": 6,
    "loops": 0,
-   "topShare": 34,
+   "topShare": 44,
    "symmetry": 0.64,
-   "walk": 1112
+   "walk": 1127
   },
   "C1E1M08": {
    "density": 27,
@@ -1148,6 +1148,20 @@
     "cap"
    ],
    "why": "Five kinds, but two of them are heroes and come in pairs (two Sextons, two Big Bell Guys): the other three carry the level, and the law's own cap for that is 40 to 45%. Its commonest kind is 39%"
+  },
+  "C1E1M06": {
+   "skip": [
+    "cap",
+    "shooters"
+   ],
+   "why": "The ferry terminal is a fight of crowds with a tide under it: its shooters are the few on the ship and the gallery, and the Warden-Graft counts as one body. The owner played it on 2026-12-29 (\"full of pressure but fun and manageable\")"
+  },
+  "C1E1M07": {
+   "skip": [
+    "cap",
+    "shooters"
+   ],
+   "why": "A dark house: whoever shoots there lights her up from across the room. With a fifth of them shooters the robot took 89 on Easy where 15% cost it 75 (tools/dev/pod-balance.mjs), and Hard was no longer twice Easy"
   }
  },
  "lowered": {
@@ -1155,6 +1169,8 @@
   "C2M17": "PT-083 D3: the opener of Act C was the peak of its stretch on Normal; four creatures now stand only on Hard",
   "C1E1M03": "PT-111: another level stands here since 2026-12-24 (design/LEVEL_3_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. It holds 85 creatures and not 40, most of them in pods. Its commonest kind is 44% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. It has three ways through, but they cross in one open market, which this count sees as one room without a loop",
   "C1E1M04": "PT-112: another level stands here since 2026-12-24 (design/LEVEL_4_DESIGN.md); the old numbers measured the map it replaced. Only one number got looser: its mirror overlap is 0.59 and not 0.48, because a round cistern and a vault on eight pillars are symmetrical by nature. The rest got tighter: 60 creatures for every thousand cells and not 28, four kinds and not three, two ways round and not none",
-  "C1E1M05": "PT-113: another level stands here since 2026-12-25 (design/LEVEL_5_DESIGN.md); the old numbers measured the map it replaced. It holds 93 creatures and not 45, and five kinds and not four. Its commonest kind is 39% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. No loops, because this count looks for blocks one can walk round on one floor: the hill is a horseshoe round a cut in the rock, and what closes it is the drop at every edge and the cage back up"
+  "C1E1M05": "PT-113: another level stands here since 2026-12-25 (design/LEVEL_5_DESIGN.md); the old numbers measured the map it replaced. It holds 93 creatures and not 45, and five kinds and not four. Its commonest kind is 39% (levels 1 and 2: 45 and 47), its shooters 20%, the law's own least. No loops, because this count looks for blocks one can walk round on one floor: the hill is a horseshoe round a cut in the rock, and what closes it is the drop at every edge and the cage back up",
+  "C1E1M06": "PT-137: another level stands here since 2026-12-29 (design/LEVEL_6_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. Fewer shooters, more of one kind, and a larger floor: the quay that the tide takes counts as ground",
+  "C1E1M07": "PT-140: another level stands here since 2026-12-30 (design/LEVEL_7_DESIGN.md, approved by the owner); the old numbers measured the map it replaced. It holds 73 creatures and not 40, six kinds and not four; fewer of them shoot, because it is dark. Its commonest kind is 44% (levels 1 and 2: 45 and 47)"
  }
 }

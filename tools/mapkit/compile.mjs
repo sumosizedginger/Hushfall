@@ -149,6 +149,7 @@ function build(lv) {
     ...(lv.cars ? { cars: lv.cars } : {}),
     ...(lv.tide ? { tide: lv.tide } : {}),
     ...(lv.motors ? { motors: lv.motors } : {}),
+    ...(lv.wings ? { wings: lv.wings } : {}), // the house without current (src/engine/wings.js)
     ...(lv.vacuum ? { vacuum: lv.vacuum } : {}),
     ...(lv.objective ? { objective: lv.objective } : {}),
     ...(lv.entryLoadout ? { entryLoadout: lv.entryLoadout } : {}),

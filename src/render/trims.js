@@ -450,13 +450,14 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
   // the levers' halos, and the pools of light under lamps
   const lc = new THREE.Color(TRIMS.lever.color);
   for (const sw of map.switches) {
+    if (sw.board) continue; // (a socket has a bulb of its own: signalkit.js)
     const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[sw.wallDir] || [0, -1];
     glow.disc([sw.px - dir[0] * 0.05, sw.fy + 1.35, sw.pz - dir[1] * 0.05], [-dir[1], 0, dir[0]], [0, 1, 0], TRIMS.lever.r, lc, TRIMS.lever.k);
     stats.levers++;
   }
   for (const p of map.props) {
     const pool = TRIMS.pool[p.kind];
-    if (!pool || p.out === true) continue; // (a dead street lamp lights nothing)
+    if (!pool || p.out === true || (map.wings && p.kind === 'lamp')) continue; // (a dead lamp lights nothing)
     const pcx = Math.floor(p.at[0]),
       pcz = Math.floor(p.at[1]);
     if (kind(pcx, pcz) === 'water' || kind(pcx, pcz) === 'void') continue;
@@ -464,12 +465,12 @@ export function buildTrims(map, { tex, wallTex, patch = null, skinNear = () => '
       [p.x, fl(pcx, pcz) + 0.05, p.z],
       [1, 0, 0],
       [0, 0, 1],
-      pool[0],
+      pool[0] * (map.wings ? 1.7 : 1),
       new THREE.Color(TRIMS.poolColor[p.kind === 'pod' ? 'pod' : p.tint] ?? TRIMS.poolColor.warm),
-      pool[1],
+      pool[1] * (map.wings ? 0.55 : 1),
     );
     stats.pools++;
-  } // the lamp's own tint (models.js LAMP_TINTS names)
+  } // (in a dark house a wide soft one) the lamp's own tint (models.js LAMP_TINTS names)
 
   const mat = (texture, tint, kindName) => {
     const m = new THREE.MeshLambertMaterial({ map: texture, color: tint });
