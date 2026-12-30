@@ -127,6 +127,8 @@ pick('health_small', 10, 27);
 pick('health_large', 22, 22);
 pick('health_large', 26, 17); // under the board's end: for the last fuse
 
+for (const z of [8, 9]) prop('solid', 16, z); // her camp bed
+
 // THE CELLAR. The dynamo still turns, and stands in the water; the breaker is at the far end, and so is the fuse
 for (const x of [7, 8]) prop('solid', x, 10);
 man('tollbearer', 10, 9, { job: 'scrub', facing: 'west' });
@@ -215,9 +217,10 @@ pick('health_small', 51, 24);
 pick('health_large', 46, 13);
 
 // the two secrets
-pick('mod_longchain', 31, 18); // her workbench
-pick('ammo_cell', 30, 18);
-pick('ammo_cell', 32, 18);
+for (const x of [30, 31, 32]) prop('solid', x, 18); // her workbench
+pick('mod_longchain', 31, 19);
+pick('ammo_cell', 30, 19);
+pick('ammo_cell', 32, 19);
 prop('lantern', 30, 19, { tint: 'teal' });
 pick('armor_vest', 50, 7); // the valve store
 prop('crate', 49, 7, { supply: true });
@@ -316,7 +319,7 @@ const MAP = {
     { id: 'vael', at: [0, 0], radius: 0.1, speaker: 'UNKNOWN (VAEL)', text: 'TOLL RECEIVED. THE FIRST BELL HAS RUNG. PORT MARROW IS NOT THE END OF THE LINE. IT IS THE MIDDLE OF IT. SING WHEN THE BELL SINGS.' },
     { id: 'hatch', at: [0, 0], radius: 0.1, speaker: 'SIGNAL HOUSE', text: "That wasn't a station. That was a summons. I'm up the ladder, and I'm staying on the air. Go: the tower on the ridge is already ringing." },
     { id: 'valves', at: [50, 7], radius: 1.4, speaker: 'INES', text: "Spare valves, all of them warm. She's been hoarding her voice." },
-    { id: 'bench', at: [31, 18], radius: 1.4, speaker: 'INES', text: 'Her workbench. She was winding a longer chain for an arc lamp, for somebody. It has my name on the tag.' },
+    { id: 'bench', at: [31, 19], radius: 1.4, speaker: 'INES', text: 'Her workbench. She was winding a longer chain for an arc lamp, for somebody. It has my name on the tag.' },
   ], // prettier-ignore
   triggers: [
     { id: 'start', when: 'start', do: [{ objective: 'Up to the house. One window is lit' }] },
@@ -353,7 +356,7 @@ const porch = [[5, 23], [7, 23], [10, 23], [16, 21], [21, 22]], // prettier-igno
   cellar = [[11, 18], [10, 17, 0], [10, 14], [9, 13], [9, 8], [6, 7], [6, 11, 0], [5, 7, 0], { op: 'wait', seconds: 1.5 }, { op: 'switch', id: 'breaker' }, [6, 7], [9, 7], [9, 13], [10, 14], [10, 17, 0], [15, 18]], // prettier-ignore
   dorm = [[20, 25], [18, 28], [18, 31, 0], [18, 34], [13, 36], [23, 36], [27, 36], [28, 38, 0], [26, 36], [20, 35], [18, 32], [18, 28, 0], [20, 24]], // prettier-ignore
   board2 = [[23, 18], { op: 'switch', id: 'fuse-iron' }],
-  secrets = [[31, 23, 0], { op: 'crack', at: [31, 20], from: [31, 23] }, [31, 19, 0], [31, 18, 0], [31, 19, 0], [31, 22, 0]],
+  secrets = [[31, 23, 0], { op: 'crack', at: [31, 20], from: [31, 23] }, [31, 19, 0], [30, 19, 0], [32, 19, 0], [31, 19, 0], [31, 22, 0]],
   store = [[50, 13, 0], [50, 11, 0], { op: 'crack', at: [50, 9], from: [50, 11] }, [50, 8, 0], [50, 7, 0], [50, 8, 0], [50, 11, 0], [45, 11, 0], [45, 19, 0]],
   up = [
     [27, 22],
