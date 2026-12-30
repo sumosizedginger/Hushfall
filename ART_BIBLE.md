@@ -146,6 +146,7 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - At rest an arm leaves the picture by the shortest way, downward; it never lies across the screen.
 - A found weapon is made of `src/render/forge.js`: a haft that swells where hands sit, cord wound turn by turn, an edge ground brighter than its cheek. Each has one silhouette and one colour of its own (red axe, bronze mallet, banded boathook, brass-guarded spike, red saw).
 - Skin and cloth never take the metal's shine; only the gun does.
+- Ask how a person holds the thing before drawing how it moves (the owner, 2026-12-29). A sledge and an axe are carried across the body, right hand under the head, and swung as a railroad worker drives a spike: up over the right shoulder, straight down, the right hand sliding down to the left.
 - Nothing she carries floats. If both hands are busy it hangs from something you can see.
 
 ### The guns and the hands (2026-12-26; held by `tests/gun-joined.test.js` and `tests/reload-look.test.js`)

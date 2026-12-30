@@ -90,7 +90,7 @@ test('the rig is at its "hit" key pose when the damage lands (not later)', () =>
     const mid = MELEE_MAKERS[id](null);
     mid.anim({ ...swingPhase(id, T.windup - 0.03), kind: id, t: 0 });
     assert.ok(mid.hold.position.distanceTo(hp) > 0.01, id + ': 30 ms before the hit the weapon is still on its way');
-    if (id === 'mallet') continue; // (its head goes on through what it hits: the next test)
+    if (id === 'mallet' || id === 'axe') continue; // (its head goes on through what it hits: the next test)
     const hold = 0.2 * T.recover,
       sink = MELEE_MAKERS[id](null),
       end = MELEE_MAKERS[id](null),
@@ -130,6 +130,7 @@ test("at rest and on guard: BOTH hands (one for the marlinspike) are on the scre
     const ready = axisNdc(posed(id, {}));
     for (const p of ready)
       assert.ok(Math.hypot(p.x * 1.98, p.y) > 0.16 || p.z > 1, `${id} ready: the weapon's axis passes the crosshair at (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+    if (id === 'mallet' || id === 'axe') continue; // (the owner wants these two carried ACROSS the body, under the crosshair: the railroad test below)
     assert.ok(Math.max(...ready.map((p) => p.x)) > 0.1 && ready.every((p) => p.x > -0.55), id + ': held at the right of the screen, not across it');
   }
 });
@@ -255,40 +256,38 @@ test('a blow ACCELERATES into the contact (the fastest the weapon moves is in th
   }
 });
 
-test('the mallet: cocked in sight, down THROUGH the crosshair as it lands, on to the lower left, with a streak behind it (the owner: "that swing is AWKWARD as hell")', () => {
-  const T = swingTimes('mallet'),
-    at = (t) => {
-      const rig = posed('mallet', swingPhase('mallet', t));
-      return { rig, head: ndc(rig.hold.localToWorld(new THREE.Vector3(0, 0.93, 0))), streak: rig.group.getObjectByName('streak') };
-    },
-    cocked = at(T.windup - strikeTime(T)),
-    lands = at(T.windup),
-    rest = at(T.windup + 0.2 * T.recover);
-  assert.ok(
-    cocked.head.y > 0.6 && cocked.head.y < 1.15 && cocked.head.x > 0.2,
-    `up on the right, and part of it still seen (${cocked.head.x.toFixed(2)}, ${cocked.head.y.toFixed(2)})`,
-  );
-  assert.ok(Math.hypot(lands.head.x, lands.head.y) < 0.15, `it lands on the crosshair (${lands.head.x.toFixed(2)}, ${lands.head.y.toFixed(2)})`);
-  assert.ok(rest.head.y < -0.35 && rest.head.y > -1 && rest.head.x < -0.15, 'and goes on, down to the left, still in the picture');
-  assert.ok(!cocked.streak.visible && lands.streak.visible && !at(T.windup + T.recover * 0.6).streak.visible, 'the streak is there for the blow alone');
-  // the streak starts at the head itself
-  const p = lands.streak.geometry.attributes.position,
-    mid = new THREE.Vector3().fromBufferAttribute(p, 0).add(new THREE.Vector3().fromBufferAttribute(p, 1)).multiplyScalar(0.5);
-  assert.ok(mid.distanceTo(lands.rig.hold.position.clone().add(new THREE.Vector3(0, 0.93, 0.12).applyQuaternion(lands.rig.hold.quaternion))) < 0.02);
-});
-
-test('what is swung from the right shoulder is held right-handed: the right hand by the head, the left at the end (the owner: "Switch the hands")', () => {
-  for (const id of ['mallet', 'axe']) {
-    const [right, left] = MELEE_MAKERS[id](null).hands; // (in the order of the shoulders: right, left)
-    assert.ok(right.at[1] > left.at[1] + 0.2, id);
+// (the owner, F9 of 2026-12-29: "left hand should be on the left side of the body, the head laying flat with the right hand under the head", and in chat:
+// "make your swing like what a railroad worker might do")
+test('the sledge and the axe are swung as a railroad worker drives a spike: across the body, up over the shoulder, straight down through the crosshair', () => {
+  for (const [id, Y] of [
+    ['mallet', 0.93],
+    ['axe', 0.66],
+  ]) {
+    const T = swingTimes(id),
+      at = (ph) => {
+        const rig = posed(id, ph),
+          hand = rig.gloves.map((gl) => ndc(gl.getWorldPosition(new THREE.Vector3())));
+        return { rig, hand, up: rig.hands[0].at[1], head: ndc(rig.hold.localToWorld(new THREE.Vector3(0, Y, 0))), streak: rig.group.getObjectByName('streak') };
+      },
+      ready = at(swingPhase(id, -1)),
+      raised = at(swingPhase(id, T.windup - strikeTime(T))),
+      lands = at(swingPhase(id, T.windup)),
+      rest = at(swingPhase(id, T.windup + 0.2 * T.recover));
+    // carried across her: the left hand on the left, the right one on the right, up by the head, the haft nearer level than upright
+    assert.ok(ready.hand[1].x < -0.2 && ready.hand[0].x > 0.2 && ready.head.x > ready.hand[0].x, id + ': carried across the body');
+    assert.ok(ready.up > 0.6 * Y, id + ': the right hand is up by the head');
+    const haft = new THREE.Vector3(0, 1, 0).applyQuaternion(raised.rig.hold.quaternion);
+    assert.ok(haft.y > 0.85 && haft.x > 0 && haft.z > 0, id + ': up and back over the RIGHT shoulder');
+    assert.ok(raised.up < ready.up - 0.08 && lands.up < 0.2, id + ': the right hand slides down the haft to the left one as it falls');
+    assert.ok(Math.hypot(lands.head.x, lands.head.y) < 0.15, id + `: it lands on the crosshair (${lands.head.x.toFixed(2)}, ${lands.head.y.toFixed(2)})`);
+    assert.ok(rest.head.y < -0.35 && rest.head.y > -1, id + ': goes on down, and is still in the picture');
+    assert.ok(!raised.streak.visible && lands.streak.visible, id);
+    assert.ok(!at(swingPhase(id, T.windup + T.recover * 0.6)).streak.visible, id + ': the streak is there for the blow alone');
+    for (const [name, k] of Object.entries({ ready, raised, lands }))
+      for (const p of k.hand)
+        assert.ok(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `${id} ${name}: a hand is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
+    for (const gl of lands.rig.gloves) assert.equal(gl.userData.hand, 'haft', id + ': a fist shut round the haft, not a pistol grip');
   }
   const [rear, front] = MELEE_MAKERS.boathook(null).hands;
   assert.ok(front.at[1] > rear.at[1], 'the boat hook is thrust like a spear: the right hand drives it from behind');
-  // both arms are seen doing the work, cocked and as it lands
-  const T = swingTimes('mallet');
-  for (const t of [T.windup - strikeTime(T), T.windup])
-    for (const gl of posed('mallet', swingPhase('mallet', t)).gloves) {
-      const p = ndc(gl.getWorldPosition(new THREE.Vector3()));
-      assert.ok(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `a hand is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
-    }
 });

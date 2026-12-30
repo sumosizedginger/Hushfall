@@ -87,6 +87,20 @@ export const POSES = {
     back: [0.12, 0, 1],
     along: [-0.8, -0.55, 0.15],
   },
+  // a fist shut round a haft: the fingers go all the way round it and the thumb comes the other way to meet them (the owner, of the hammer: "fix the fuckin' hands";
+  // the grip above is a pistol's, with its thumb up)
+  haft: {
+    fingers: [
+      round(0.033, [44, 92, 142, 190], [0.056, 0.053, 0.0445, 0.042], 0.001),
+      round(0.0105, [40, 92, 144, 194], [0.0575, 0.0545, 0.045, 0.042], 0.001),
+      round(-0.0125, [35, 88, 140, 188], [0.056, 0.053, 0.0445, 0.042], 0.001),
+      round(-0.034, [29, 78, 126, 170], [0.053, 0.05, 0.043, 0.041], 0.001),
+    ],
+    thumb: [[-0.026, 0.004, 0.045], polar(-72, 0.053, 0.03), polar(-112, 0.049, 0.046), polar(-152, 0.0455, 0.05)],
+    wrist: [-0.05, -0.018, 0.05],
+    back: [0.12, 0, 1],
+    along: [-0.9, -0.3, 0.2],
+  },
   // (the index finger lies along the frame, ready)
   trigger: {
     fingers: [

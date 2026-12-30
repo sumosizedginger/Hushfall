@@ -130,8 +130,17 @@ export function makeFists(tex, gunTex) {
  * head to show its flat side)
  */
 const quatOf = (r) =>
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'XYZ')).multiply(new THREE.Quaternion().setFromAxisAngle(UP, r[3] ?? 0));
+  r.isQuaternion
+    ? r.clone()
+    : new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'XYZ')).multiply(new THREE.Quaternion().setFromAxisAngle(UP, r[3] ?? 0));
 const V = new THREE.Vector3();
+/** a pose said as a person would: which way the weapon points from the lower hand, and which way its face looks */
+function lay(along, face) {
+  const y = new THREE.Vector3(...along).normalize(),
+    z = new THREE.Vector3(...face).negate();
+  z.addScaledVector(y, -z.dot(y)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+}
 /**
  * THE STREAK a heavy head leaves in the air behind it (K.streak = { y, z, w }: the middle of the head in the weapon's own terms, how far behind it, half its width).
  * It is worked out from the pose itself, a little earlier in the same blow, so it cannot trail anywhere the head has not been.
@@ -175,6 +184,13 @@ function makeStreak(g, F) {
     }
     at.needsUpdate = color.needsUpdate = true;
   };
+}
+/** one number of a pose (how far up the haft the loose hand is, how far round it) carried through a swing the way the poses are */
+function along(S, st) {
+  const x = lerp(S.ready, S.guard, st.guard ?? 0);
+  if (!(st.a > 0 || st.b > 0)) return x;
+  const blow = lerp(lerp(x, S.wind, st.a), S.hit, st.b);
+  return lerp(st.b >= 1 ? lerp(blow, S.through, Math.sin((Math.PI / 2) * (st.h ?? 0))) : blow, S.ready, st.c ** 1.7);
 }
 function holdAnim(g, hold, K, arms, hands) {
   const tmp = new THREE.Vector3(),
@@ -232,6 +248,11 @@ function holdAnim(g, hold, K, arms, hands) {
       // the body goes into the blow; the hand takes an arc, not a straight line
       bow = st.a > 0 || st.b > 0 ? Math.sin(Math.PI * st.b) * (1 - st.c) : 0;
     p = [p[0] + lunge[0] * strike + arc[0] * bow, p[1] + lunge[1] * strike + arc[1] * bow, p[2] + lunge[2] * strike + arc[2] * bow];
+    if (K.slide) {
+      hands[0].at[1] = hands[0].mesh.position.y = along(K.slide, st);
+      hands[0].mesh.quaternion.setFromAxisAngle(UP, along(K.roll, st));
+      if (K.turn) hands[1].mesh.quaternion.setFromAxisAngle(UP, along(K.turn, st));
+    }
     hold.position.set(...p);
     hold.quaternion.copy(q);
     hold.updateMatrix();
@@ -256,6 +277,7 @@ function turnOf(h, i, K, mesh) {
     at = new THREE.Vector3();
   let best = -9,
     yaw = 0;
+
   for (let y = 0; y < 2 * PI; y += PI / 36) {
     let score = 0;
     for (const [k, w] of [
@@ -284,7 +306,7 @@ function holdRig(tex, gunTex, build) {
   const spec = build(K, hold, (...m) => hold.add(...m.flat())); // { K, hands: [{ at, rot?, yaw?, shoulder?, pole? }], keep?, hip }
   weld(hold, K.gmat, new Set(spec.keep ?? []));
   const gloves = spec.hands.map((h, i) => {
-    const m = handMesh(K.handMat, 'grip', i === 1),
+    const m = handMesh(K.handMat, h.pose ?? 'grip', i === 1),
       q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(h.rot ?? [0, 0, 0])));
     m.position.set(...h.at);
     m.quaternion.copy(q.multiply(new THREE.Quaternion().setFromAxisAngle(UP, turnOf(h, i, spec.K, m)))); // `rot`: a grip that does not run along the weapon's own y
@@ -663,19 +685,25 @@ export function makeMallet(tex, gunTex) {
     );
     return {
       K: {
-        // cocked over the right shoulder with its head still in sight, brought down THROUGH the crosshair, and carried on to the lower left (the owner, F9 of
-        // 2026-12-29: "that swing is AWKWARD as hell": it used to leave the screen and land small at one's own feet; tests/melee-pose.test.js holds it)
-        ready: { p: [0.28, -0.15, -0.52], r: [-0.95, 0.0, 0.14, 0.5] },
-        wind: { p: [0.27, -0.21, -0.44], r: [-0.57, 0.0, -0.24, 0.3] },
-        hit: { p: [0.17, -0.21, -0.46], r: [-1.35, 0.0, 0.19, 0.1] },
-        through: { p: [0.07, -0.24, -0.5], r: [-1.76, 0.0, 0.55, 0.1] },
+        // AS A SLEDGE IS SWUNG (the owner, F9 of 2026-12-29: "left hand should be on the left side of the body, the head laying flat with the right hand under the
+        // head ... imagine yourself swinging an ax"): carried across the body; up over the right shoulder; down across to the left, and on. `slide`: the right hand
+        // runs down the haft to the left one as it falls. Each pose: where the left hand is, where the head lies from there, which way its face looks.
+        ready: { p: [-0.25, -0.185, -0.54], r: lay([0.9, 0.35, -0.26], [0, 0, -1]) },
+        wind: { p: [0.08, -0.17, -0.5], r: lay([0.3, 0.92, 0.12], [0.1, 0, -1]) },
+        hit: { p: [0.05, -0.245, -0.46], r: lay([-0.05, 0.265, -0.96], [0, -1, -0.3]) },
+        through: { p: [0.13, -0.28, -0.46], r: lay([-0.25, -0.22, -0.94], [0, -1, 0.4]) },
+        slide: { ready: 0.62, wind: 0.36, hit: 0.13, through: 0.12, guard: 0.62 },
+        roll: { ready: 2.85, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 }, // and turns round it: under the head at rest, over the top as it lands
         streak: { y: 0.93, z: 0.12, w: 0.13 },
-        guard: { p: [-0.2, -0.14, -0.5], r: [-0.35, 0.0, -1.15, 0.4] },
-        arc: [0.04, 0.1, 0.0],
+        guard: { p: [-0.31, -0.07, -0.42], r: lay([0.98, 0.1, -0.3], [0, 0, -1]) },
+        arc: [0.0, 0.06, 0.0],
         lunge: [0.0, 0.0, -0.04],
-        antic: [0.0, -0.04, -0.05],
+        antic: [0.0, -0.05, 0.0],
       },
-      hands: [{ at: [0, 0.27, 0] }, { at: [0, 0, 0] }], // the RIGHT hand by the head, the left at the end: it falls from the right shoulder (the owner: "Switch the hands")
+      hands: [
+        { at: [0, 0.62, 0], pose: 'haft', yaw: 0 },
+        { at: [0, 0, 0], pose: 'haft' },
+      ], // the RIGHT hand by the head, the left at the end: it falls from the right shoulder (the owner: "Switch the hands")
     };
   });
 }
@@ -826,15 +854,24 @@ export function makeAxe(tex, gunTex) {
     return {
       K: {
         // raised over the right shoulder, swung across and down: the cleave
-        ready: { p: [0.28, -0.15, -0.52], r: [-1.0, 0.0, 0.14, 0.75] },
-        wind: { p: [0.4, -0.16, -0.58], r: [-0.05, 0.0, -0.3, 0.5] },
-        hit: { p: [0.1, -0.2, -0.68], r: [-1.5, 0.0, 0.85, 0.3] },
-        guard: { p: [-0.2, -0.14, -0.52], r: [-0.35, 0.0, -1.15, 0.7] },
-        arc: [0.06, 0.12, 0.0],
-        lunge: [-0.02, -0.05, -0.08],
-        antic: [0.03, -0.07, -0.05],
+        // (as the sledge is; its blade leads)
+        ready: { p: [-0.17, -0.2, -0.5], r: lay([0.88, 0.4, -0.26], [0.35, -0.9, -0.35]) },
+        wind: { p: [0.08, -0.17, -0.5], r: lay([0.3, 0.92, 0.12], [0.1, 0, -1]) },
+        hit: { p: [0.05, -0.215, -0.46], r: lay([-0.05, 0.325, -0.94], [0, -1, -0.3]) },
+        through: { p: [0.1, -0.235, -0.47], r: lay([-0.42, -0.16, -0.9], [-0.35, -1, 0.2]) },
+        slide: { ready: 0.42, wind: 0.32, hit: 0.13, through: 0.12, guard: 0.42 },
+        roll: { ready: 3.6, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 },
+        turn: { ready: 6.2, wind: 5.24, hit: 5.24, through: 5.24, guard: 5.6 }, // (the left hand stays as it is while the haft rolls in it)
+        streak: { y: 0.66, z: -0.06, w: 0.035 },
+        guard: { p: [-0.24, -0.07, -0.42], r: lay([0.98, 0.1, -0.3], [0, 0.2, -1]) },
+        arc: [0.0, 0.06, 0.0],
+        lunge: [0.0, 0.0, -0.04],
+        antic: [0.0, -0.05, 0.0],
       },
-      hands: [{ at: [0, 0.3, 0], yaw: 0.9 }, { at: [0, 0, 0] }], // (as the mallet: the right hand by the head)
+      hands: [
+        { at: [0, 0.42, 0], pose: 'haft', yaw: 0 },
+        { at: [0, 0, 0], pose: 'haft' },
+      ], // (as the mallet: the right hand by the head)
     };
   });
 }
