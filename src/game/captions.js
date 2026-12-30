@@ -103,6 +103,7 @@ export const CAPTIONS = {
         drums: 'The counting wheels break loose',
         stack: 'A tall stack groans and leans',
         casks: 'A rope parts: the casks are rolling',
+        cases: 'The luggage is coming down',
       })[e.kind] ?? 'A lamp comes down',
     {
       where: true,

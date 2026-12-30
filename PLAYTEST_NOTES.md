@@ -8,6 +8,12 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## Loose ends (2026-12-29, night): FIXED-IN-CODE, awaiting the owner
+- Level 6, the luggage in the shed, "You can't knock these over?": it comes down now, from any side, and it crushes. Shoot it or hit it.
+- Swings at crates counted as misses in the statistics: they no longer do.
+- Level 2: the riveter's Spin-up lies in the Lost Property office.
+- Not reported by them, found on the way: gun parts and special ammunition had no model at all; one picked up thin air. Look at the double barrel at the top of the lighthouse (the secret level).
+
 ## 2026-12-29: Marrow Quay (C1E1M01), Easy, F9 of 19:23 and 19:26, and an error report (PT-144)
 
 Died at 56 s (106 damage), then won in 149 s: 32 of 32 killed, 3 of 4 secrets, lowest health 58.

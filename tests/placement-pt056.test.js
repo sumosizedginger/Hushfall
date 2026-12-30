@@ -9,7 +9,7 @@ import { analyseReach } from '../src/engine/reach.js';
 import { MOD_ORDER, PICKUPS } from '../src/engine/defs.js';
 
 const MODS_AT = {
-  mod_spinup: ['C1E3M06'],
+  mod_spinup: ['C1E1M02', 'C1E3M06'], // a room after the riveter itself; and much later, for whoever never found the way in
   mod_longchain: ['C1E4M05'],
   mod_doublebarrel: ['C1E1S01', 'C2M01'], // at the top of the lighthouse; and on the road much later, for whoever never found the way in
   mod_barbed: ['C2M09'],

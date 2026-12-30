@@ -7,9 +7,10 @@
 // so the run in progress is closed as 'reloaded' and a new run starts from the save; nothing is replayed by a load, so nothing is counted twice.
 // Accuracy (STATS_DATABASE.md 3.2): every shot and swing has a number (`atk`, world.js); an attack CONNECTS when any creature takes damage from it (a
 // flare that lands later carries its number);
+// an attack that only broke something (a crate, a window) is no attempt at a target and is left out, as on the page after the level (shots.js);
 // creatures hit counts each creature once per attack. A gun with no numbered attacks (the chainsaw's cut, the fork's throws) has damage and kills but
 // no accuracy.
-import { ShotCount } from './shots.js';
+import { ShotCount, spared } from './shots.js';
 
 export class StatsRecorder {
   /** `db` is a StatsDB; `now()` gives the time as text (ISO) for started_at */
@@ -77,6 +78,7 @@ export class StatsRecorder {
       this.tally(g).fired++;
       if (e.atk != null) R.atkWeapon.set(e.atk, g);
     }
+    for (const [weapon, n] of spared(this.shots.turned)) if (this.gun(weapon)) this.tally(weapon).fired -= n;
     for (const e of list) {
       if (e.type === 'dmg') {
         const g = this.gun(e.weapon);

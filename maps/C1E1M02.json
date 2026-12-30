@@ -1885,6 +1885,11 @@
   },
   {
    "type": "pickup",
+   "kind": "mod_spinup",
+   "at": [20, 34]
+  },
+  {
+   "type": "pickup",
    "kind": "ammo_rivet",
    "at": [1, 30]
   },
@@ -2143,6 +2148,13 @@
    "radius": 1.9,
    "speaker": "ARRIVAL FORM",
    "text": "No. 213. Name: Calder, Ines. Trade: Tide-Warden. Came by: the last ferry. Processed: tonight. The ink hasn't dried."
+  },
+  {
+   "id": "motor",
+   "at": [20, 35],
+   "radius": 1.4,
+   "speaker": "INES",
+   "text": "A motor, with a ticket on it. Somebody handed in half a riveter, and nobody came for it."
   },
   {
    "id": "vest",

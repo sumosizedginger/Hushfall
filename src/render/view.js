@@ -52,20 +52,21 @@ import { GhostView } from './ghostview.js';
 import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
+import { pickupMaker } from './pickups.js';
 import { freeMaterial, freeTree, keep } from './free.js';
 import { WATCH, updateQuayBell, lookUp } from './quaybell.js';
-import { makeHandLantern, makeLanternCrook, makePickupOil, makePickupCrate } from './models_c2.js';
-import { makeFlareCannon, makeScattergun, makePickup, makeCrate, makeBarrel } from './models.js';
+import { makeHandLantern, makeLanternCrook } from './models_c2.js';
+import { makeFlareCannon, makeScattergun, makeCrate, makeBarrel } from './models.js';
 import { makeSack } from './models_g2.js';
-import { makeCarbine, makePickupCarbine } from './models_carbine.js';
-import { makeLineThrower, makePickupRocket, makeRocketMesh } from './models_rocket.js';
-import { makeFork, makePickupFork } from './models_fork.js';
-import { makeMortar, makePickupMortar, makeBombMesh } from './models_mortar.js';
+import { makeCarbine } from './models_carbine.js';
+import { makeLineThrower, makeRocketMesh } from './models_rocket.js';
+import { makeFork } from './models_fork.js';
+import { makeMortar, makeBombMesh } from './models_mortar.js';
 import { designate } from '../engine/mortar.js';
-import { makeRivetDriver, makePickupRivet } from './models_rivet.js';
-import { makeHarpoonRifle, makePickupHarpoon } from './models_harpoon.js';
-import { makeArcLamp, makePickupArc } from './models_arc.js';
-import { MELEE_MAKERS, makePickupMelee } from './models_melee.js';
+import { makeRivetDriver } from './models_rivet.js';
+import { makeHarpoonRifle } from './models_harpoon.js';
+import { makeArcLamp } from './models_arc.js';
+import { MELEE_MAKERS } from './models_melee.js';
 import { handsBusy } from './reload-anim.js';
 import { clipOf } from '../engine/clips.js';
 import { weaponPose, meleePose, swingPhase, swingCamera, SwingClock, HIP_SCALE } from './weapon-pose.js';
@@ -172,29 +173,6 @@ const bellPose = (e, yaw) => {
     s = Math.sin(yaw);
   return { tiltX: (c * dx - s * dz) * phi, tiltZ: (s * dx + c * dz) * phi, last: rb.last ? 1 : 0 };
 };
-export const pickupMaker = (kind) =>
-  kind === 'oil'
-    ? () => makePickupOil()
-    : kind === 'ammo_crate'
-      ? () => makePickupCrate()
-      : /^weapon_(boathook|marlinspike|mallet|axe|chainsaw)$/.test(kind)
-        ? (k, pt, wt, gt) => makePickupMelee(k, wt, gt)
-        : kind === 'ammo_rivet' || kind === 'weapon_rivet'
-          ? makePickupRivet
-          : kind === 'ammo_bolt' || kind === 'weapon_harpoon'
-            ? makePickupHarpoon
-            : kind === 'ammo_cell' || kind === 'weapon_arc'
-              ? makePickupArc
-              : kind === 'ammo_round' || kind === 'weapon_carbine'
-                ? makePickupCarbine
-                : kind === 'ammo_rocket' || kind === 'weapon_linethrower'
-                  ? makePickupRocket
-                  : kind === 'weapon_fork'
-                    ? makePickupFork
-                    : kind === 'weapon_mortar'
-                      ? makePickupMortar
-                      : makePickup;
-
 /*
  * the share of the old weapon-scene light the held gun keeps in the darkest place (the rest of the range follows the place's own hemisphere); a probe
  * sets it live (`setup_weaponLight`)

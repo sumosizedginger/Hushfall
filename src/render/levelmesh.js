@@ -21,7 +21,7 @@ import { shopRoom, shopShutter } from './marketrooms.js';
 import { formPapers, steelDoor } from './formdoor.js';
 import { ferryMotors } from './works_ferry.js';
 import { winchWall } from './shipwake.js';
-import { drainBars, drainRoom, luggageStack, ticketRoom, ticketWindow } from './ferryrooms.js';
+import { drainBars, drainRoom, ticketRoom, ticketWindow } from './ferryrooms.js';
 import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
 import { makeDavit, makeHut } from './quayhut.js';
@@ -31,7 +31,9 @@ import { LIP, baysOf, gapAt } from '../engine/panes.js';
 import { hangCounter } from './paxcounter.js';
 import { hangTally } from './tally.js';
 import { doorIron, quayPillar } from './trim.js';
-import { customsCasks, customsDesk, customsShelf, customsStack, hallColumn, makeHoist } from './props_customs.js';
+import { customsDesk, customsShelf, hallColumn, makeHoist } from './props_customs.js';
+import { rowPiece } from './rowprops.js';
+import { ROWED } from '../engine/topple.js';
 import { buildTrims } from './trims.js';
 import { marketBoxes, marketIce, marketMast, marketRack } from './props_market.js';
 import { shipPump, tallowVat } from './props_chandlery.js';
@@ -408,13 +410,6 @@ function faceShaded(q, S, cx, cz, dx, dz, y0, y1, vBase, foot, patch, seed, band
 }
 
 /** under a baked low sun the open ground is a warmer stone: its blue paint swallowed the light */
-/** at which ends of a stack its row ends, in its own space (-x, +x), and the letter the row goes by */
-function rowEnds(map, p) {
-  const x = Math.round(Math.cos(p.yaw ?? 0)),
-    z = -Math.round(Math.sin(p.yaw ?? 0)),
-    on = (s) => map.props.some((q) => q.row === p.row && Math.abs(q.x - p.x - s * x * map.cell) < 0.1 && Math.abs(q.z - p.z - s * z * map.cell) < 0.1);
-  return { end: [!on(-1), !on(1)], mark: p.row.slice(0, 1).toUpperCase() };
-}
 const YARD = new THREE.Color(1.62, 1.3, 1.0);
 /** a prop as an upright drum, for the shadow a swinging lamp throws past it: radius, height */
 const DRUM = {
@@ -1216,14 +1211,9 @@ export function* levelSteps(map, tex, opts = {}) {
       m = works ? customsShelf(tex, nth, map.floor(pcx, pcz) < 2) : makeShelf(tex.crate_wood_a);
       m.position.set(p.x, fy, p.z);
       m.rotation.y = p.yaw ?? 0;
-    } else if (p.kind === 'stack') {
-      m = WORKS[map.id]?.luggage ? luggageStack(tex, nth) : customsStack(tex, nth, rowEnds(map, p));
+    } else if (ROWED.includes(p.kind)) {
+      m = rowPiece(map, p, nth, tex);
       m.position.set(p.x, fy, p.z);
-      m.rotation.y = p.yaw ?? 0;
-    } else if (p.kind === 'casks') {
-      m = customsCasks(tex, nth, nth - 1);
-      m.position.set(p.x, fy, p.z);
-      m.rotation.y = p.yaw ?? 0;
     } else if (p.kind === 'ice') {
       m = marketIce(nth, !!p.iced);
       m.position.set(p.x, fy, p.z);

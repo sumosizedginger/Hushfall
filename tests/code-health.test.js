@@ -67,11 +67,11 @@ test('K2: no function of the simulation is over 150 lines but the few named here
 const ROOMY = 1000;
 const BIG = {
   'src/game/main.js': 2906,
-  'src/render/view.js': 2797,
-  'src/engine/defs.js': 2361,
+  'src/render/view.js': 2775,
+  'src/engine/defs.js': 2299,
   'src/audio/synth.js': 2117,
   'src/render/models_choir.js': 1829,
-  'src/render/levelmesh.js': 1673,
+  'src/render/levelmesh.js': 1663,
   'src/audio/foundry/second.js': 1658,
   'src/engine/bot.js': 1546,
   'src/render/props_quay.js': 1528,

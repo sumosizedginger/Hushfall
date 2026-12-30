@@ -8,7 +8,7 @@ import { ENEMIES, WEAPONS, MODS, AMMO_LOADS } from '../../src/engine/defs.js';
 
 const DONE = ['C1E1M01', 'C1E1M02', 'C1E1M03', 'C1E1M04', 'C1E1M05', 'C1E1S01'];
 // what levels 1 to 5 already hold
-const BEFORE = { guns: ['flare', 'scattergun', 'rivet', 'arc', 'harpoon', 'fists', 'boathook', 'marlinspike', 'mallet'], mods: ['doublebarrel'], kinds: ['tollbearer', 'gaunt', 'bellhand', 'bulwark', 'marksman', 'gill', 'sexton'] }; // prettier-ignore
+const BEFORE = { guns: ['flare', 'scattergun', 'rivet', 'arc', 'harpoon', 'fists', 'boathook', 'marlinspike', 'mallet'], mods: ['doublebarrel', 'spinup'], kinds: ['tollbearer', 'gaunt', 'bellhand', 'bulwark', 'marksman', 'gill', 'sexton'] }; // prettier-ignore
 const GUN = { riveter: 'rivet', 'arc lamp': 'arc', harpoon: 'harpoon', carbine: 'carbine', scattergun: 'scattergun', 'flare cannon': 'flare', 'line-thrower': 'linethrower', chainsaw: 'chainsaw', 'tuning-fork': 'fork', 'fire axe': 'axe', mortar: 'mortar' }; // prettier-ignore
 const KIND = { 'warden-graft': 'wardengraft', 'drone-gill': 'gill', 'graft-mother': 'graftmother', 'sub-cantor': 'subcantor', 'cradle feeder': 'feeder', 'brood vat': 'vat', 'bell node': 'bellnode', 'weeping mother': 'weeping', 'cantor acolyte': 'acolyte', 'vael civilian': 'vaelfolk', 'root anchor': 'rootanchor', 'root bell': 'rootbell', 'grand cantor': 'grandcantor', 'gate warden': 'gatewarden', 'hive cantor': 'hivecantor' }; // prettier-ignore
 

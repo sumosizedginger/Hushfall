@@ -2,12 +2,14 @@
 // question of when to shoot, so what is held here is what the player has to be able to trust: which way it goes, that there is time to get out, whom it takes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { createWorld, drainEvents, hasLOS, spawnEnemy, step, wakeEnemy } from '../src/engine/world.js';
 import { PROPS, SMASH, TICK, WEAPONS } from '../src/engine/defs.js';
 import { MapData, validateMap } from '../src/engine/mapformat.js';
 import { CASKS, TOPPLE, leanOf, rowOf, rowState, rowsOf } from '../src/engine/topple.js';
 import { hurtProp, inProp, isGone } from '../src/engine/smash.js';
 import { loadWorld, makeSave, parseSave } from '../src/engine/save.js';
+import { LEFT, caseAt, casesOf } from '../src/render/luggagehill.js';
 import { FINISHED, shippedMap } from './helpers.js';
 
 const E = Math.PI / 2,
@@ -259,4 +261,98 @@ test('a blow does not go through a shelf, and does land when the shelf is not th
     };
   assert.equal(hurt(true), 0, 'the shelf took the blow');
   assert.equal(hurt(false), 1, '(without the shelf the same blow lands: this can fail)');
+});
+
+test('the hill of luggage in the shed comes down from any side ("You can\'t knock these over?"), into the room and never into its wall, on whoever stands in front', () => {
+  const map = shippedMap('C1E1M06'),
+    r = rowsOf(map).find((q) => q.kind === 'cases');
+  assert.ok(r && r.props.length === 5, 'it is there');
+  for (const [dx, dz] of [
+    [-1, 0],
+    [1, 0],
+    [0, 1],
+  ]) {
+    // prettier-ignore
+    const w = createWorld(map, { seed: 3, difficulty: 'easy' }),
+      seen = [],
+      near = put(w, r.x + 2.4, r.z),
+      far = put(w, r.x + 6.5, r.z);
+    hurtProp(w, map.props[r.props[2]], 3 * WEAPONS.scattergun.damage, 'blow', dx, dz);
+    assert.equal(rowState(w, r.id)?.dir, 1, 'away from the wall, shot from ' + [dx, dz]);
+    run(w, Math.ceil(1.6 / TICK), seen);
+    assert.ok(near.state === 'dead' && far.state !== 'dead', 'who stands under it, and nobody else');
+    assert.ok(
+      r.props.every((i) => isGone(w, map.props[i])),
+      'and the way to the wall is free',
+    );
+    assert.ok(seen.some((e) => e.type === 'hung_land' && e.kind === 'cases'));
+  }
+});
+
+test('every case of the hill starts where it was built, never sinks through the floor or the wall, and lies in the room when it is down', () => {
+  const map = shippedMap('C1E1M06'),
+    r = rowsOf(map).find((q) => q.kind === 'cases'),
+    list = casesOf(map, r),
+    wall = r.x - map.cell / 2,
+    m = new THREE.Matrix4(),
+    v = new THREE.Vector3(),
+    box = (c, t) => {
+      const b = new THREE.Box3(),
+        own = new THREE.Matrix4().compose(
+          new THREE.Vector3(...c.at),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(...c.turn)),
+          new THREE.Vector3(1, 1, 1),
+        );
+      caseAt(r, c, t, m).multiply(own);
+      for (const x of [-c.w / 2, c.w / 2]) for (const y of [0, c.h]) for (const z of [-0.23, 0.27]) b.expandByPoint(v.set(x, y, z).applyMatrix4(m)); // prettier-ignore
+      return b;
+    };
+  assert.ok(list.length > 40 && new Set(list.map((c) => c.id)).size === list.length);
+  // the picture says where the danger is: some lie as far out as the rules still crush, and the room between is not empty
+  const lie = list.map((c) => c.far + c.at[0] - r.x).sort((a, b) => b - a);
+  assert.ok(
+    lie[2] > TOPPLE.tall - 1.2 && lie[Math.floor(list.length / 2)] > 1,
+    'it spills into the room: ' + lie[2].toFixed(1) + ', ' + lie[Math.floor(list.length / 2)].toFixed(1),
+  );
+  assert.ok(
+    list.some((c) => c.s % LEFT === 0),
+    'and some of it stays there',
+  );
+  for (const c of list) {
+    const deep = Math.min(wall, box(c, 0).min.x) - 0.15; // (the topmost are half in the wall as they are built)
+    assert.ok(
+      caseAt(r, c, 0, m).elements.every((x, i) => Math.abs(x - (i % 5 ? 0 : 1)) < 1e-9),
+      'at rest',
+    );
+    for (let t = 0; t <= TOPPLE.secs + 0.01; t += 0.05) {
+      const b = box(c, t);
+      assert.ok(b.min.y > r.y - 0.12, `${c.id} in the floor at ${t.toFixed(2)}: ${b.min.y - r.y}`);
+      assert.ok(b.min.x > deep, c.id + ' in the wall');
+    }
+    const end = box(c, TOPPLE.secs);
+    assert.ok(end.min.y < r.y + 0.12, c.id + ' hangs in the air: ' + (end.min.y - r.y));
+    assert.ok(end.max.x < wall + 1 + TOPPLE.tall + 0.9, c.id + ' flew too far');
+  }
+});
+
+test('level 6: the luggage tears open the plant that hangs in front of it, and buries whoever stands there', () => {
+  const map = shippedMap('C1E1M06'),
+    r = rowsOf(map).find((q) => q.kind === 'cases');
+  assert.ok(r, 'the pile stands');
+  const run = (falls) => {
+    const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
+      seen = [];
+    step(w, {});
+    const e = spawnEnemy(w, 'gaunt', r.x + 2, r.z);
+    if (falls) hurtProp(w, map.props[r.props[2]], 99, 'blow', 1, 0);
+    assert.equal(!!rowState(w, r.id), falls, 'one blow is enough');
+    for (let i = 0; i < 2 / TICK; i++) {
+      step(w, {});
+      if (e.hp > 0 && !w.smash?.rows?.[r.id]?.down) [e.x, e.z] = [r.x + 2, r.z]; // (he stands there)
+      seen.push(...drainEvents(w).map((q) => q.type));
+    }
+    return { dead: !(e.hp > 0), burst: seen.includes('pod_burst') };
+  };
+  assert.deepEqual(run(true), { dead: true, burst: true });
+  assert.deepEqual(run(false), { dead: false, burst: false }, 'and neither happens by itself');
 });

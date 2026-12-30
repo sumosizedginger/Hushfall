@@ -4,6 +4,7 @@
 //                 The question: spend them now, or keep them for whoever comes out between them.
 //   kind 'casks'  the bonded rum, piled against a wall and held by one rope: the pile lets go and rolls down the room to the far wall, through the furniture.
 //                 The question: hold the shot until they are in the lane.
+//   kind 'cases'  luggage piled up against a wall (level 6): it comes down as a stack does, but only ever away from the wall, whoever shoots it from wherever.
 // Plain data in the world, made by the first hit: w.smash.rows = { name: { at: the tick it went, dir: 1 | -1, down?: the tick it was over, hit?: [ids] } }; its
 // props are `gone` from that tick on, so nothing stands in the way of a shot or a boot. Where everything is at a tick is a pure function of these
 // (the picture reads the same: render/toppleview.js), so a loaded save finds a row half way down. No RNG.
@@ -27,7 +28,7 @@ export const CASKS = Object.freeze({
   dmg: 260,
   you: 36,
 });
-export const ROWED = ['stack', 'casks'];
+export const ROWED = ['stack', 'casks', 'cases'];
 
 /** how far a stack leans `t` seconds after it was pushed, in radians: it hangs, then it goes */
 export function leanOf(t) {
@@ -119,7 +120,7 @@ export const rowState = (w, id) => w.smash?.rows?.[id];
 
 /** which way it goes: along the blow; a blow along the row itself pushes it away from the player. A pile has a wall behind it and one way to go */
 function wayFor(w, r, dx, dz) {
-  if (r.kind === 'casks') return r.ways[1].room > r.ways[-1].room ? 1 : -1;
+  if (r.kind !== 'stack') return r.ways[1].room > r.ways[-1].room ? 1 : -1;
   const [nx, nz] = r.n,
     d = dx * nx + dz * nz,
     l = Math.hypot(dx, dz) || 1;
@@ -223,7 +224,7 @@ export function rowRules(src) {
     const rowed = e.type === 'prop' && ROWED.includes(e.kind);
     if (e.row === undefined && !rowed) return;
     if (!rowed || typeof e.row !== 'string' || !e.row || e.supply || e.movable || !src.smash)
-      bad.push(`entity ${i}: row: 'name' is for a stack or casks, each of them needs one, on a map with smash`);
+      bad.push(`entity ${i}: row: 'name' is for a stack, casks or cases, each of them needs one, on a map with smash`);
     else (by[e.row] ??= []).push(e);
   });
   for (const [id, l] of Object.entries(by)) {

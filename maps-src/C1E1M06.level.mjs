@@ -158,7 +158,7 @@ for (const z of [29, 32]) prop('bollard', 52.3, z);
 man('tollbearer', 22, 39, { job: 'haul', facing: 'west' });
 man('tollbearer', 31, 38, { job: 'haul', facing: 'east' });
 man('tollbearer', 45, 41, { job: 'count', facing: 'west' });
-pod('gaunt', 19, 41, 2);
+pod('gaunt', 16, 40, 2); // (where the luggage comes down)
 pod('tollbearer', 27, 37, 2);
 pod('wardengraft', 33, 40, 1, { waits: 'iron' });
 pod('tollbearer', 39, 41, 1, { waits: 'iron' });
@@ -171,7 +171,7 @@ for (const [x, z] of [
 ])
   prop('barrel', x, z, { volatile: true }); // lamp oil, nobody's luggage: three of them among the pods
 for (const x of [24, 25, 38]) prop('shelf', x, 42);
-for (const z of [37, 38, 39, 40, 41]) prop('solid', 14, z); // everything two hundred and six people were told they could fetch later, up to the beams (luggageHill)
+for (const z of [37, 38, 39, 40, 41]) prop('cases', 14, z, { row: 'pile', yaw: Math.PI / 2 }); // everything two hundred and six people were told they could fetch later, up to the beams: one shot brings it down (luggagehill.js)
 prop('shelf', 30, 36);
 pick('key_iron', 47, 39);
 prop('table', 47, 38);

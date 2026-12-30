@@ -103,7 +103,6 @@ export const FERRY = {
   ship: { west: 112, x: [113, 137], z: [27, 67], deck: 2.5, roof: 8.5, gap: [44, 50] },
   winch: [93, 5.5, 7],
   wake: { winch: 'winch' }, // (shipwake.js)
-  hill: { x: 28, y: 2.5, z: [73.6, 84.2], high: 3.1 },
   pillars: [35, 41, 47].flatMap((x) => [17, 28].map((z) => [x, z, 4])),
   even: [35, 41, 47].flatMap((x) => [17, 28].map((z) => [x, z, x, z])), // (as high as each other: a lantern stands on every one)
   dropped: DROPPED, // in the hall and on the way down to the boat
@@ -415,25 +414,8 @@ export function ferryMotors(W, map, T) {
   });
 }
 
-/** the hill of cases at the end of the shed, against the wall at x, from z0 to z1: steep, thrown, the big ones at its foot; and a few that never got so far */
-function luggageHill(k, W) {
-  const { x, y, z: [z0, z1], high } = W.hill; // prettier-ignore
-  for (let row = 0, up = 0; up < high; row++) {
-    const lift = 0.52 - 0.02 * row,
-      back = 1.62 * (1 - up / high) + 0.12,
-      slack = 0.5 * (up / high) ** 2 * ((z1 - z0) / 2);
-    for (let z = z0 + slack + 0.2 * chance(row, 3), n = 0; z < z1 - slack - 0.3; n++) {
-      const s = row * 41 + n * 7,
-        w = 0.75 + 0.7 * chance(s, 7) * (1 - 0.3 * (up / high));
-      k.place(
-        [x + back - 0.27 + 0.16 * (chance(s, 12) - 0.5), y + up - 0.02, z + w / 2],
-        [0.16 * (chance(s, 13) - 0.5), Math.PI / 2 + 0.5 * (chance(s, 14) - 0.5), 0.16 * (chance(s, 15) - 0.5)],
-      );
-      valise(k, 0, 0, w, lift * (0.85 + 0.35 * chance(s, 8)), 0.5, 1, s);
-      z += w * 0.92;
-    }
-    up += lift * 0.9;
-  }
+/** a few cases that never got as far as the pile in the shed (luggagehill.js) */
+function droppedCases(k, W) {
   for (const [px, py, pz, turn, s] of W.dropped) {
     k.place([px, py, pz], [-Math.PI / 2, 0, turn]);
     valise(k, 0, -0.2, 0.6 + 0.2 * chance(s, 1), 0.42, 0.22, 1, s);
@@ -467,7 +449,7 @@ export function ferryPieces(W, map, still, T) {
   if (map.tide) greenLine(k, map);
   ship(k, still, W.ship);
   winch(k, W.winch);
-  luggageHill(k, W);
+  droppedCases(k, W);
   // the heads of the two ways through the hall's east wall, and the irons the sign of the shed hangs on
   for (const [z, d, y] of [[45, 6, 10], [21, 6, 10]]) k.box('plain', 2.1, 0.12, d + 0.1, tint(BRICK, 0.8), [55, y, z]); // prettier-ignore
   for (const x of [87.2, 90.8]) k.bar('plain', [x, 7.3, 69.95], [x, 7.3, 70.6], 0.07, IRON);

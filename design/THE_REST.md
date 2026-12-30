@@ -29,8 +29,8 @@ More rules:
 |---|---|---|---|---|
 | Flare cannon | the start | Rime: Bell Tower | Phosphor: Slurry Undercroft | Lantern Ossuary |
 | Scattergun | level 1 | Rime: Brine Gate · Slag: Kiln Row | Double barrel: Lighthouse Cellar | Threshold Beach |
-| Riveter | level 2 | Penetrator: Ferry Terminal · Slag: Grafting Floor | Spin-up: Signal House | Reliquary Road |
-| Charge-arc lamp | level 4 | none | Long chain: Pump Cathedral | Drowned Choir |
+| Riveter | level 2 | Penetrator: Ferry Terminal · Slag: Grafting Floor | Spin-up: Customs Hall, level 2 (built) | Reliquary Road |
+| Charge-arc lamp | level 4 | none | Long chain: Signal House | Drowned Choir |
 | Harpoon rifle | level 5 | Rime: Gill Gardens · Penetrator: Marrow Nave | Barbed bolt: Rail Yard | Sounding Deep Gate |
 | Carbine | Ferry Terminal | Penetrator: Landing Scar · Slag: Spore Foundry | ★ Kept brass: Mirror Array | none |
 | Line-thrower | Evaporation Pans | none | ★ Trip line: Hive-Song Approach | none |
@@ -67,7 +67,7 @@ The 45 laws of `design/LEVEL_REQUIREMENTS.md`, checked by machine. So: monsters 
 - **The one thing:** you put the lights back on, room by room, and somebody real is on the radio upstairs.
 - **Big fight** `dark`: the third fuse. Fight in the dark where they cannot see you either, or throw the switch and see all of them at once?
 - **Steps forward:** Mender, in the dormitory. The kind-looking pod is the one to shoot first.
-- **Road:** nothing. The level is a breath after the carbine. **Secret prize:** Spin-up, on the operator's workbench behind the relay cupboard: you hear a motor run up and down through the wall.
+- **Road:** nothing. The level is a breath after the carbine. **Secret prize:** Long chain for the arc lamp, on the operator's workbench behind the relay cupboard: you hear it spark through the wall. A house of fuses is where one learns what current can do, and you have it before the third fuse.
 - **Layout:** keep (played and liked).
 
 #### C1E1M08 Bell Tower of St. Orrin
@@ -118,7 +118,7 @@ The 45 laws of `design/LEVEL_REQUIREMENTS.md`, checked by machine. So: monsters 
 - **The one thing:** a church built round a pump, and the pump still beats. With each stroke the water in the nave rises and falls.
 - **Big fight** `conduct`: they wade when the water is up. One shot of the lamp takes everybody who stands in it. Wait for the stroke?
 - **Steps forward:** Drone-Gill, over your head and over the catwalks.
-- **Road:** nothing. **Secret prize:** Long chain for the arc lamp, in the engineer's office behind glass, seen from the first catwalk.
+- **Road:** nothing. **Secret prize:** a refill, charges for the arc lamp, in the engineer's office behind glass, seen from the first catwalk: enough to wait for the right stroke of the pump.
 - **Layout:** keep, and the two empty rooms get a job.
 
 #### C1E2M07 Slurry Undercroft

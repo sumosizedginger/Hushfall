@@ -3,6 +3,8 @@
 // a bad shot), or it met nothing (a miss). A level come back to from a save goes on counting; one begun again starts at nothing.
 import { WEAPONS } from '../../engine/defs.js';
 
+/** how many attempts at a target the shots of a tick are fewer (or, for one that broke a crate first and then met somebody, one more again) */
+export const spared = (turned) => turned.map(([weapon, was, is]) => [weapon, is === THING ? 1 : was === THING ? -1 : 0]).filter((q) => q[1]);
 const BROKE = new Set(['prop_hurt', 'prop_break', 'prop_lit', 'hung_hurt', 'hung_cut', 'side_hit', 'side_cut', 'lamp_lit', 'motor_hit', 'thaw']),
   POD = new Set(['pod_burst', 'pod_clank']),
   MISS = 0,
@@ -22,6 +24,7 @@ export class ShotCount {
     this.level = level;
     this.open = new Map(); // the number of a shot -> { weapon, met }
     this.glass = null;
+    this.turned = []; // what the last tick made of a shot that was a miss until then: [weapon, was, is]
   }
   gun(id) {
     if (!this.guns.has(id)) this.guns.set(id, { fired: 0, hit: 0, broke: 0 });
@@ -39,6 +42,7 @@ export class ShotCount {
   }
   /** the events of one tick. A gun that hits at once says what it hit BEFORE it says it fired; what a flare did comes after its blast */
   events(list, world) {
+    this.turned = [];
     let now = null;
     for (const e of list)
       if ((e.type === 'fire' || e.type === 'swing') && e.atk != null && e.weapon) {
@@ -48,7 +52,9 @@ export class ShotCount {
       }
     const meet = (atk, what) => {
       const s = this.open.get(atk);
-      if (s && s.met < what) s.met = what;
+      if (!s || s.met >= what) return;
+      this.turned.push([s.weapon, s.met, what]);
+      s.met = what;
     };
     let by = now;
     for (const e of list) {

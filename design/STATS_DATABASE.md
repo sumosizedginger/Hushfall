@@ -70,7 +70,7 @@ It is all kept in a small **SQL database** inside the game, and every line on th
 **1. Important things get a row each; frequent things get running counts.** A kill, a hit you take, a death and an attempt at a level each get their own row: a whole campaign has a few thousand, and keeping each lets us ask questions we have not thought of yet. Gunfire is tens of thousands of trigger pulls we never care about one by one, so each attempt keeps ONE row per gun with three counts (section 3.2). This is the trade-off between **raw events** (flexible, big) and **tallies** (small, but only the questions you planned for).
 
 **2. What "accuracy" means, exactly.** One scattergun blast can hit four creatures. If "hits divided by shots" counted all four, you could have 400% accuracy. So each gun keeps:
-- `attacks_fired`: trigger pulls that actually fired (or melee swings),
+- `attacks_fired`: trigger pulls that actually fired (or melee swings), without the ones that only broke a crate, a window or another thing (since 2026-12-29),
 - `attacks_connected`: attacks that hit AT LEAST ONE creature,
 - `targets_hit`: how many creatures were struck in total.
 

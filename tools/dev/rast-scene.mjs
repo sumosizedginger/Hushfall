@@ -4,7 +4,7 @@
 /* global process, console */
 // node tools/dev/rast-scene.mjs <out.png> <MAPID> --at=x,z --look=x,z [--w=960] [--eye=1.6] [--fire=x,z,r;...] [--time=1.3] [--body=kind,x,z[,degrees[,job]];...]
 // [--toll=s since the bell rang] [--count=s since the passenger counter turned] [--kept=x,z the pod with your body] [--pods=open]
-// [--pickups=1 what lies there] [--read=all the seven papers filed] [--opened="x,z;..." doors that stand open]
+// [--pickups=1 what lies there] [--lay="kind,x,z[,height[,degrees]];..." things put there to be looked at] [--read=all the seven papers filed] [--opened="x,z;..." doors that stand open]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
 import * as THREE from 'three';
 import fs from 'node:fs';
@@ -25,6 +25,7 @@ import { TORN, poseHatchPod, watch } from '../../src/render/podview.js';
 import { Sinking } from '../../src/render/sinking.js';
 import { wreck } from '../../src/render/motorview.js';
 import { FallsView } from '../../src/render/fallsview.js';
+import { ToppleView } from '../../src/render/toppleview.js';
 import { MarketView } from '../../src/render/marketview.js';
 import { HillView } from '../../src/render/hillview.js';
 import { GreatLamp } from '../../src/render/greatlamp.js';
@@ -132,13 +133,21 @@ if (flag.kept) {
 }
 // what lies there to be taken (--pickups=1), the papers she has read (--read=all, or their names), the doors that stand open (--opened="x,z;x,z")
 if (flag.pickups) {
-  const { pickupMaker } = await import('../../src/render/view.js');
+  const { pickupMaker } = await import('../../src/render/pickups.js');
   for (const it of createWorld(map, { seed: 1, difficulty: 'easy' }).pickups) {
     const v = pickupMaker(it.kind)(it.kind, tex.props_atlas, tex.flarecannon_atlas, tex.guns_atlas);
     v.position.set(it.x, (it.y ?? 0) + (it.hung ? 0 : 0.2), it.z);
     v.rotation.y = it.hung ? Math.PI / 2 : 0.7 + it.id;
     scene.add(v);
   }
+}
+for (const one of (flag.lay ?? '').split(';').filter(Boolean)) {
+  const { pickupMaker } = await import('../../src/render/pickups.js'),
+    [kind, x, z, y, deg] = one.split(','),
+    v = pickupMaker(kind)(kind, tex.props_atlas, tex.flarecannon_atlas, tex.guns_atlas);
+  v.position.set(+x * S, map.floor(Math.floor(+x), Math.floor(+z)) + Number(y ?? 0.2), +z * S);
+  v.rotation.y = (Number(deg ?? 25) * Math.PI) / 180;
+  scene.add(v);
 }
 if (flag.read) lvl.papers?.update(flag.read === 'all' ? map.forms.of.map((f) => f.id) : flag.read.split(','));
 for (const d of (flag.opened ?? '').split(';').filter(Boolean)) lvl.doorViews.get(d).visible = false;
@@ -247,6 +256,8 @@ if (flag.shoot) {
     sinking = new Sinking(lvl.sinkers ?? [], map.scenery ?? [], marks, () => {}, rnd, -0.55);
   if (decor) marks.lamps = (a, b) => decor.lampOn(a, b);
   falls = new FallsView(scene, lvl, map, { smash, decor, impacts: hush, rnd });
+  const rows = map.props.some((p) => p.row) ? new ToppleView(scene, map, { smash, marks, impacts: hush, rnd }) : null;
+  if (rows) rows.first = false; // (it goes over now, before our eyes)
   holes = marks.holes;
   w.enemies.length = 0;
   const cmd = { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: true, sprint: false, use: false, weapon: null, weaponStep: 0, map: false };
@@ -266,6 +277,7 @@ if (flag.shoot) {
       decor?.fly(w);
       market?.update(w, 1 / 60, 0);
       falls.update(w, TIME, 1 / 60);
+      rows?.update(w, 1 / 60);
       sinking.update(w);
       smash.update(w, 1 / 60);
       holes.update(1 / 60);
@@ -275,7 +287,14 @@ if (flag.shoot) {
     const [gun, where] = shot.split(':'),
       [x, z, h] = pair(where),
       d = [x * S - eyeAt.x, h - eyeAt.y, z * S - eyeAt.z];
-    Object.assign(w.player, { x: eyeAt.x, z: eyeAt.z, y: 0, yaw: Math.atan2(-d[0], -d[2]), pitch: Math.atan2(d[1], Math.hypot(d[0], d[2])), hp: 100 });
+    Object.assign(w.player, {
+      x: eyeAt.x,
+      z: eyeAt.z,
+      y: eyeAt.y - 1.6,
+      yaw: Math.atan2(-d[0], -d[2]),
+      pitch: Math.atan2(d[1], Math.hypot(d[0], d[2])),
+      hp: 100,
+    });
     Object.assign(w.player, { weapon: gun, weapons: [gun], ammo: { flare: 9, shell: 9, round: 90, bolt: 9 }, cooldown: 0, switchT: 0, ads: 1 });
     run(shot === flag.shoot.split(';').at(-1) ? Math.round(Number(flag.after ?? 3) * 60) : 70, true);
   }

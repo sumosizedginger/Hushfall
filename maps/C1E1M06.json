@@ -872,7 +872,7 @@
   {
    "type": "prop",
    "kind": "pod",
-   "at": [19, 41],
+   "at": [16, 40],
    "hatch": "gaunt",
    "n": 2
   },
@@ -970,28 +970,38 @@
   },
   {
    "type": "prop",
-   "kind": "solid",
-   "at": [14, 37]
+   "kind": "cases",
+   "at": [14, 37],
+   "row": "pile",
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
-   "kind": "solid",
-   "at": [14, 38]
+   "kind": "cases",
+   "at": [14, 38],
+   "row": "pile",
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
-   "kind": "solid",
-   "at": [14, 39]
+   "kind": "cases",
+   "at": [14, 39],
+   "row": "pile",
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
-   "kind": "solid",
-   "at": [14, 40]
+   "kind": "cases",
+   "at": [14, 40],
+   "row": "pile",
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",
-   "kind": "solid",
-   "at": [14, 41]
+   "kind": "cases",
+   "at": [14, 41],
+   "row": "pile",
+   "yaw": 1.5707963267948966
   },
   {
    "type": "prop",

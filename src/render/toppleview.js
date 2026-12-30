@@ -6,6 +6,7 @@ import { TICK } from '../engine/defs.js';
 import { TOPPLE, groundOf, leanOf, rowState, rowsOf } from '../engine/topple.js';
 import { floorAt } from '../engine/terrain.js';
 import { HEAP } from './props_customs.js';
+import { LEFT, caseAt, casesOf } from './luggagehill.js';
 
 /** the sheets in the air: how many at most, how many one stack lets go, and how long one lies (seconds) */
 export const PAPERS = Object.freeze({ most: 260, stack: 16, lie: 14 });
@@ -24,7 +25,7 @@ export class ToppleView {
     this.sheets = [];
     this.bursting = []; // stacks that are down and have not come apart yet: one bursts each frame, along the row
     this.first = true;
-    if (!this.rows.some((q) => q.r.kind === 'stack')) return;
+    if (!this.rows.some((q) => q.r.kind !== 'casks')) return;
     this.mesh = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(0.21, 0.3),
       new THREE.MeshLambertMaterial({ color: 0xf0e6c8, side: THREE.DoubleSide }),
@@ -36,6 +37,7 @@ export class ToppleView {
     scene.add(this.mesh);
   }
   ids(r) {
+    if (r.kind === 'cases') return casesOf(this.map, r).map((c) => c.id);
     return r.kind === 'stack' ? r.props : r.props.flatMap((i) => [i, ...HEAP.at.map((_, n) => `cask:${i}:${n}`)]);
   }
   update(w, dt, alpha = 0, wild = 1) {
@@ -55,10 +57,11 @@ export class ToppleView {
       }
       const t = ((f.down ?? w.tick) - f.at + (f.down == null ? alpha : 0)) * TICK;
       if (r.kind === 'stack') this.lean(w, r, f, t);
+      else if (r.kind === 'cases') for (const c of casesOf(this.map, r)) this.smash.carry(c.id, caseAt(r, c, t, M));
       else this.roll(w, r, f, t);
       if (f.down == null) continue;
       q.down = true;
-      if (r.kind === 'stack') this.bursting.push({ r, f, left: [...r.props] });
+      if (r.kind !== 'casks') this.bursting.push({ r, f, left: r.kind === 'stack' ? [...r.props] : [...casesOf(this.map, r)] });
       if (quiet) {
         while (this.bursting.length) this.burst(w, 0);
         this.smash.settle(w);
@@ -80,7 +83,8 @@ export class ToppleView {
   burst(w, wild) {
     const b = this.bursting[0];
     if (!b) return;
-    this.spill(w, b.r, b.f, b.left.shift(), wild);
+    if (b.r.kind === 'stack') this.spill(w, b.r, b.f, b.left.shift(), wild);
+    else for (const c of b.left.splice(0, 6)) this.open(w, b.r, c, wild);
     if (!b.left.length) this.bursting.shift();
   }
   /** a stack is down: its boards and its ledgers fly on the way it fell, and the loose sheets go up */
@@ -92,6 +96,16 @@ export class ToppleView {
     this.smash.throw(w, { i, kind: 'stack', x: p.x + dx * far * 0.4, y: r.y + 0.4, z: p.z + dz * far * 0.4, dx: dx * 0.5, dz: dz * 0.5, how: 'blow' }, 1);
     for (let k = 0; k < PAPERS.stack * wild; k++)
       this.sheet(p.x + dx * far * this.rnd(), r.y + 0.3, p.z + dz * far * this.rnd() + (this.rnd() - 0.5) * 1.6, dx, dz);
+  }
+  /** a case is down: it springs open, and what was in it goes up */
+  open(w, r, c, wild) {
+    if (c.s % LEFT === 0) return;
+    const at = P.set(c.at[0], c.at[1] + c.h / 2, c.at[2]).applyMatrix4(caseAt(r, c, TOPPLE.secs, M)),
+      [x, y, z] = [at.x, at.y, at.z],
+      dx = Math.sign(x - r.x) * Math.abs(r.n[0]),
+      dz = Math.sign(z - r.z) * Math.abs(r.n[1]);
+    this.smash.throw(w, { i: c.id, kind: 'rope', x, y, z, dx: dx * 0.4, dz: dz * 0.4, how: 'blow' }, 1);
+    for (let k = 0; k < 2 * wild; k++) this.sheet(x, y + 0.2, z, dx, dz);
   }
   sheet(x, y, z, dx, dz) {
     if (this.sheets.length >= PAPERS.most) this.sheets.shift();
@@ -192,7 +206,7 @@ export class ToppleView {
   }
   event(e) {
     const casks = e.kind === 'casks';
-    if (e.type === 'hung_cut') this.impacts.burst(casks ? 'soft' : 'wood', e.x, e.y + (casks ? 0.4 : 1.6), e.z, casks ? 2 : 4);
+    if (e.type === 'hung_cut') this.impacts.burst(casks || e.kind === 'cases' ? 'soft' : 'wood', e.x, e.y + (casks ? 0.4 : 1.6), e.z, casks ? 2 : 4);
     if (e.type !== 'hung_land') return;
     this.impacts.burst('wood', e.x, e.y + 0.6, e.z, 9);
     if (casks) this.impacts.burst('water', e.x, e.y + 0.5, e.z, 7);

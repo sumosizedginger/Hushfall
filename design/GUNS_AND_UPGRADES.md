@@ -89,7 +89,7 @@ A mod lies on a level and belongs to one gun. You have it for good from the mome
 | Mod | Gun | Found on | What it does | Second tier | Salvage |
 |---|---|---|---|---|---|
 | Double barrel | Tidewarden scattergun | C1E1S01 | Both barrels at once: twice the pellets for two shells, and a quicker reload. | A quicker reload still. | 8 |
-| Spin-up | Riveter | C1E3M06 | The rate climbs while you hold the trigger, and the spread tightens at full speed. | The spread no longer grows as you fire. | 12 |
+| Spin-up | Riveter | C1E1M02 | The rate climbs while you hold the trigger, and the spread tightens at full speed. | The spread no longer grows as you fire. | 12 |
 | Long chain | Charge-arc lamp | C1E4M05 | The arc chains two more jumps. | One more jump. | 12 |
 | Barbed bolt | Harpoon rifle | C2M09 | A bolt pins a lunging or charging creature for a moment and staggers a Bulwark. | A longer pin, and the wound bleeds. | 12 |
 | Phosphor | Flare cannon | C2M13 | The burning ground lasts twice as long, and its light reaches further. | A wider light. | 12 |

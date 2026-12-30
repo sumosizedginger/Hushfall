@@ -94,10 +94,8 @@ L.putAll('f', [
   [27, 9],
   [31, 9],
 ]);
-// lost property (secret): armour, rivets, a big health kit
-L.putAll('v', [
-  [18, 34],
-]);
+// lost property (secret): armour, rivets, a big health kit, the riveter's Spin-up
+L.putAll('v', [[18, 34]]);
 L.putAll('r', [
   [18, 36],
   [20, 36],
@@ -698,7 +696,13 @@ const MAP = {
     { id: 'again', at: [35, 31], radius: 1.6, speaker: 'INES', text: 'One of me came in. That board says different, and it is still going up.' },
     { id: 'registry', at: [35, 19], radius: 4, speaker: 'INES', text: 'They take people. Then they file them.' },
     // (hers, and no paper: the seven papers of the house are the seven the steel door asks for)
-    { id: 'dispatch', at: [50, 17], radius: 2.2, speaker: 'INES', text: 'Ten of them, checked and hung for the evening line. The key of the shutter is in the middle. Of course it is.' },
+    {
+      id: 'dispatch',
+      at: [50, 17],
+      radius: 2.2,
+      speaker: 'INES',
+      text: 'Ten of them, checked and hung for the evening line. The key of the shutter is in the middle. Of course it is.',
+    },
     { id: 'stacks', at: [32, 20], radius: 2.4, speaker: 'REGISTRY NOTICE', text: 'The stacks are not bolted down. Do not lean on the files.' },
     { id: 'ironkey', at: [24, 20], radius: 2, speaker: 'COUNTER-BOOK', text: "Final entry: 'Tone verified.' Then the ink stops, mid-word." },
     {
@@ -707,6 +711,13 @@ const MAP = {
       radius: 1.9,
       speaker: 'ARRIVAL FORM',
       text: "No. 213. Name: Calder, Ines. Trade: Tide-Warden. Came by: the last ferry. Processed: tonight. The ink hasn't dried.",
+    },
+    {
+      id: 'motor',
+      at: [20, 35],
+      radius: 1.4,
+      speaker: 'INES',
+      text: 'A motor, with a ticket on it. Somebody handed in half a riveter, and nobody came for it.',
     },
     { id: 'vest', at: [1, 31], radius: 1.4, speaker: 'INES', text: 'His own bit of quay. A chair, a bottle, and a vest he took off to be comfortable.' },
     { id: 'letters-up', at: [0, 0], radius: 0.1, speaker: 'INES', text: 'Something rolled up, down in the Long Room.' },
@@ -782,6 +793,7 @@ MAP.secrets.push(
 );
 const put = (type, kind, x, z, more = {}) => MAP.entities.push({ type, kind, at: [x, z], ...more });
 put('pickup', 'armor_vest', 1, 31, { hung: 1.02 }); // (on a nail in a post, dead behind the window, his cap on top of it: from the store somebody seems to stand there)
+put('pickup', 'mod_spinup', 20, 34); // in the lost property, a room after the riveter: what you find for a gun you can use for the rest of the level
 put('pickup', 'ammo_rivet', 1, 30);
 // the post room
 put('pickup', 'ammo_shell', 35, 50);

@@ -128,7 +128,9 @@ test("A REAL ROUTE, RECORDED: the stats agree with the game's own counts (kills,
           .join(',')})`,
         R,
       ).n;
-    assert.equal(guns, fires, id + ': every shot is one attack');
+    rec.shots.fold();
+    const spared = [...rec.shots.guns].reduce((n, [k, g]) => n + (WEAPONS[k]?.kind !== 'melee' ? g.broke : 0), 0);
+    assert.equal(guns + spared, fires, id + ': every shot is one attack, or it only broke something');
     assert.equal(fires, w.stats.shots, id + ': and the world counted the same shots');
     const dealt = events.filter((e) => e.type === 'dmg' && e.weapon).reduce((a, e) => a + e.amount, 0),
       stored = db.get('SELECT COALESCE(SUM(damage), 0) AS d FROM weapon_use WHERE run_id = :r', R).d;
@@ -247,6 +249,33 @@ test('a pellet spread is one attack, one connection and as many creatures hit as
   assert.deepEqual([u.attacks_fired, u.attacks_connected, u.targets_hit, u.damage], [1, 1, 3, 24]);
   assert.equal(db.get("SELECT attacks_connected AS c FROM weapon_use WHERE weapon = 'fists'").c, 0, 'a swing at the air');
   assert.equal(db.get('SELECT source FROM hits_taken').source, 'other:unknown', 'a source the database does not know is filed as unknown, never refused');
+});
+
+test('a swing or a shot that only broke something is no miss: seven bashes at crates are no 0 for 7 (the record of 2026-12-29)', () => {
+  const db = fresh(),
+    rec = new StatsRecorder(db, { now }),
+    W = { time: 1, player: { hp: 50 } },
+    of = (g) => db.get('SELECT attacks_fired AS f, attacks_connected AS c FROM weapon_use WHERE run_id = :r AND weapon = :w', { ':r': run, ':w': g }),
+    run = rec.startRun({ levelId: 'C1E1M01', difficulty: 'easy' });
+  for (let atk = 1; atk <= 7; atk++) {
+    rec.events([{ type: 'swing', weapon: 'bash', atk }], W);
+    rec.events([{ type: 'prop_break', how: 'blow' }], W);
+  }
+  rec.events([{ type: 'swing', weapon: 'bash', atk: 8 }], W); // at the air
+  rec.events([{ type: 'prop_hurt', how: 'shot' }, { type: 'dmg', id: 1, kind: 'gaunt', weapon: 'scattergun', atk: 9, amount: 6 }, { type: 'fire', weapon: 'scattergun', atk: 9 }], W); // prettier-ignore
+  rec.events([{ type: 'fire', weapon: 'flare', atk: 10 }], W); // (it lands later: on a crate, and on somebody after that)
+  rec.events(
+    [
+      { type: 'explode', atk: 10 },
+      { type: 'prop_break', how: 'blast' },
+    ],
+    W,
+  );
+  rec.events([{ type: 'dmg', id: 2, kind: 'gaunt', weapon: 'flare', atk: 10, amount: 6 }], W);
+  rec.endRun('quit', 2);
+  assert.deepEqual({ ...of('bash') }, { f: 1, c: 0 }, 'one real miss');
+  assert.deepEqual({ ...of('scattergun') }, { f: 1, c: 1 });
+  assert.deepEqual({ ...of('flare') }, { f: 1, c: 1 });
 });
 
 test('every source and weapon the ENGINE can name is in the reference tables (a new hazard or gun must be added to schema.js, or its hits would be filed as "something unseen")', () => {
