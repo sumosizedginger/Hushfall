@@ -206,3 +206,19 @@ test('she is one figure, not a crowd: under the budget of triangles, and quick t
   });
   assert.ok(n < SHOULD.triangles, Math.round(n) + ' triangles');
 });
+
+test('for a weak machine: a lighter Ines, and each sleeve is cut once a picture', () => {
+  const count = (o) => {
+    let n = 0;
+    o.root.traverseVisible((m) => m.geometry && (n += (m.geometry.index ?? m.geometry.attributes.position).count / 3));
+    return n;
+  };
+  const light = makeInes({ light: true });
+  assert.ok(count(light) < 70_000, `the light one has ${count(light)} triangles`);
+  let cut = 0;
+  const sleeve = light.arms[0].a.mesh.children[0].geometry,
+    cutting = sleeve.computeVertexNormals.bind(sleeve);
+  sleeve.computeVertexNormals = () => (cut++, cutting());
+  light.pose({ run: 1, phase: 1 });
+  assert.equal(cut, 1, `one picture cut the same sleeve ${cut} times`);
+});

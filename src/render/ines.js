@@ -9,8 +9,11 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arm } from './arms.js';
 import { bodyPaint, handMesh, outOf, palmOf, wristOf } from './handshop.js';
 import { Drape } from './drape.js';
-import { ball, carve, coarse, egg, Hose, lin, melt, mixc, rod, sculpt, sheet, smooth, speck } from './figurekit.js';
+import { ball, carve, coarse, egg, Hose, lin, melt, mixc, rod, sculpt as carveOut, sheet, smooth, speck } from './figurekit.js';
 
+let grain = 1; // (see LIGHT)
+const made = {},
+  sculpt = (o) => carveOut({ ...o, cell: o.cell * grain });
 const C = {
   skin: lin(212, 150, 120), // (the hands' own)
   flush: lin(200, 104, 84),
@@ -499,6 +502,7 @@ const yoke = () =>
   );
 
 // ------------------------------------------------------------------------------------------------------------------------------------- below the belt
+const THICK = 0.007;
 /** the coat's skirt: real cloth (drape.js), held by the belt, lying on the legs under it, dragged by the air */
 class Skirt {
   constructor() {
@@ -533,34 +537,61 @@ class Skirt {
       rz = (ca > 0 ? 0.106 : 0.116) + 0.098 * s;
     return [Math.sin(a) * rx * f, 1.052 - (0.6 + 0.012 * ca) * s, ca * rz * f - 0.012];
   }
+  /** the net's points as cloth with two sides: what `sheet` does, into the arrays that are there already (this runs for every picture) */
+  skin([a, b]) {
+    const { nu, nv, net } = this,
+      { x } = net,
+      w = nu + 1,
+      n = w * (nv + 1) * 3,
+      P = this.geo.attributes.position,
+      N = this.geo.attributes.normal,
+      p = P.array,
+      q = N.array,
+      mx = (a[0] + b[0]) / 2,
+      mz = (a[2] + b[2]) / 2;
+    for (let j = 0; j <= nv; j++)
+      for (let i = 0; i <= nu; i++) {
+        const o = (j * w + i) * 3,
+          l = i ? o - 3 : o,
+          r = i < nu ? o + 3 : o,
+          d = j ? o - w * 3 : o,
+          u = j < nv ? o + w * 3 : o,
+          [ux, uy, uz] = [x[r] - x[l], x[r + 1] - x[l + 1], x[r + 2] - x[l + 2]],
+          [vx, vy, vz] = [x[u] - x[d], x[u + 1] - x[d + 1], x[u + 2] - x[d + 2]];
+        let nx = uy * vz - uz * vy,
+          ny = uz * vx - ux * vz,
+          nz = ux * vy - uy * vx;
+        const len = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+        nx /= len;
+        ny /= len;
+        nz /= len;
+        p[o] = x[o];
+        p[o + 1] = x[o + 1];
+        p[o + 2] = x[o + 2];
+        q[o] = nx;
+        q[o + 1] = ny;
+        q[o + 2] = nz;
+        const ix = (p[n + o] = x[o] - nx * THICK),
+          iz = (p[n + o + 2] = x[o + 2] - nz * THICK);
+        p[n + o + 1] = x[o + 1] - ny * THICK;
+        // the lining is shaded softer than it is folded: a sharp fold in the dark catches the rim light and reads as a scratch
+        const far = Math.hypot(mx - ix, mz - iz) || 1,
+          sx = ((mx - ix) / far) * 1.6 - nx,
+          sz = ((mz - iz) / far) * 1.6 - nz,
+          sl = Math.sqrt(sx * sx + ny * ny + sz * sz) || 1;
+        q[n + o] = sx / sl;
+        q[n + o + 1] = -ny / sl;
+        q[n + o + 2] = sz / sl;
+      }
+    P.needsUpdate = N.needsUpdate = true;
+  }
   /** `belt(p)` = where a point of the belt line is now */
   hang({ bones, calm, belt, wind, fresh }) {
     const { nu, nv } = this;
     this.net ??= new Drape({ nu, nv, cut: (i, j) => Skirt.cut(i / nu, j / nv) });
     this.net.move({ bones, calm, wind, fresh, belt: (i) => belt(Skirt.cut(i / nu, 1)) });
-    const g = sheet({
-      at: (u, v) => this.net.at(Math.round(u * nu), Math.round(v * nv)),
-      nu,
-      nv,
-      thick: 0.007,
-      paint: this.geo ? () => C.oil : this.paint, // (the paint stays where it was put)
-    });
-    // the lining is shaded softer than it is folded: a sharp fold in the dark catches the rim light and reads as a scratch
-    const [P, N] = [g.attributes.position, g.attributes.normal],
-      mid = bones[0][0].map((v, e) => (v + bones[0][1][e]) / 2),
-      n = V();
-    for (let i = P.count / 2; i < P.count; i++) {
-      n.set(mid[0] - P.getX(i), 0, mid[2] - P.getZ(i))
-        .normalize()
-        .multiplyScalar(1.6);
-      n.add(V(N.getX(i), N.getY(i), N.getZ(i))).normalize();
-      N.setXYZ(i, n.x, n.y, n.z);
-    }
-    if (!this.geo) this.geo = g;
-    else {
-      for (const k of ['position', 'normal']) this.geo.attributes[k].copyArray(g.attributes[k].array).needsUpdate = true;
-      g.dispose();
-    }
+    this.geo ??= sheet({ at: (u, v) => this.net.at(Math.round(u * nu), Math.round(v * nv)), nu, nv, thick: THICK, paint: this.paint });
+    this.skin(bones[0]);
     return this.geo;
   }
 }
@@ -658,7 +689,6 @@ function lantern() {
   return mergeGeometries(parts.map(bare));
 }
 
-let made = null; // (one sculpture serves the session)
 /** half a wrist under its linen, y along it, round at the joint (0) and running 7 cm down: one half lies with the arm, one with the hand */
 function wristGeometry() {
   return sheet({
@@ -675,8 +705,9 @@ function wristGeometry() {
     paint: (u, v) => mixc(lin(214, 196, 166), lin(150, 128, 100), 0.8 * smooth(0.3, -0.7, Math.sin((-0.07 + 0.0945 * v) * 260 + u * TAU))),
   });
 }
-const MADE = () =>
-  (made ??= {
+const MADE = (g) => {
+  grain = g;
+  return (made[g] ??= {
     head: mergeGeometries(
       [
         sculpt({
@@ -708,11 +739,14 @@ const MADE = () =>
     wrist: wristGeometry(),
     seat: seat(),
   });
+};
 
 // ------------------------------------------------------------------------------------------------------------------------------------- how she moves
 const THIGH = 0.43,
   SHIN = 0.405,
   ANKLE = 0.088;
+/** how coarsely she is cut now: 1 = to be looked in the face; LIGHT = for a weak machine, or for somebody never seen close (the ghost of a run) */
+export const LIGHT = 1.7;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
   LAMP = TAU - 0.64, // where on the belt the lantern hangs: the right of her front
   // the legs of somebody standing straight, for a coat that is hung up anew
@@ -825,9 +859,9 @@ function dyeRoot(geo) {
     if (k > 0) for (let j = i * sides; j < (i + 1) * sides; j++) c.setXYZ(j, ...mixc([c.getX(j), c.getY(j), c.getZ(j)], C.oil, k));
   }
 }
-/** Ines. `gun` = a gun's group (its maker called with { hands: false }) to hold when she aims */
-export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) {
-  const G = MADE(),
+/** Ines. `gun` = a gun's group (its maker called with { hands: false }) to hold when she aims; `light` = cut coarser: 65,000 triangles for 106,000 and quicker to make; only her hair and braid show it, close up */
+export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light = false } = {}) {
+  const G = MADE(light ? LIGHT : 1),
     root = new THREE.Group(),
     rig = new THREE.Group(),
     joint = (parent, x = 0, y = 0, z = 0) => {
@@ -867,7 +901,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
       dyeRoot(a.mesh.children[0].geometry);
       const own = (pose, mirror) => {
           const h = handMesh(mat, pose, mirror);
-          h.geometry = MITTS[pose + mirror] ??= coarse(h.geometry, 0.0052);
+          h.geometry = MITTS[pose + mirror + grain] ??= coarse(h.geometry, 0.0052 * grain);
           return h;
         },
         poses = { cup: own('cup', s < 0), fist: own('fist', s > 0), grip: own(s > 0 ? 'grip' : 'trigger', false) };
@@ -938,7 +972,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
       } else if (H.hip) {
         layHand(hand, V(0.186, 0.112, 0.038).applyMatrix4(hips.matrix), V(-0.45, -0.55, 0.7).normalize(), V(0.75, 0.25, 0.6));
       } else layHand(hand, H.at, H.fingers, running ? V(s, 0.2, 0) : H.back);
-      const reach = () => {
+      const reach = (dress) => {
         let w = wristOf(hand);
         // a hand can be no farther away than the arm is long
         const span = Math.hypot(w[0] - shoulder[0], w[1] - shoulder[1], w[2] - shoulder[2]),
@@ -948,15 +982,16 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint() } = {}) 
           w = wristOf(hand);
         }
         const pole = H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1];
-        a.aim(shoulder, hand.position.toArray(), pole, w, outOf(hand, w));
+        a.aim(shoulder, hand.position.toArray(), pole, w, outOf(hand, w), 1, 9, dress);
       };
-      reach();
-      if (!held && !H.hip)
+      const free = !held && !H.hip;
+      reach(!free);
+      if (free)
         for (let turn = 0; turn < 3; turn++) {
           // an empty hand goes on where its forearm points: nobody runs with a broken wrist
           along.subVectors(a.last.W, a.last.E).normalize().lerp(H.fingers, 0.2);
           layHand(hand, H.at, along, running ? V(s, 0.2, 0) : H.back);
-          reach();
+          reach(turn === 2);
         }
       // her own wrist, wrapped, from inside the sleeve to inside the hand: no daylight between them
       const { E, W } = a.last;

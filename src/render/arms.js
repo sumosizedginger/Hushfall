@@ -205,9 +205,9 @@ export function arm(sleeve, r = 0.04, upper = 0.5, fore = 0.5) {
     last: { S, E, W },
     /**
      * `wrist` = where the hand's own wrist is (handshop.js wristOf); without it, a hand's length short of the hand's middle. `out` = the way the hand's bones point
-     * (outOf): where the wrist would have to bend further than one does, the elbow comes round to meet it
+     * (outOf): where the wrist would have to bend further than one does, the elbow comes round to meet it. `dress` = false: the bones only, the sleeve stays as it was
      */
-    aim(shoulder, hand, pole, wrist, out, pull = 1, dt = 9) {
+    aim(shoulder, hand, pole, wrist, out, pull = 1, dt = 9, dress = true) {
       S.set(...shoulder);
       if (wrist) W.set(...wrist);
       else {
@@ -255,6 +255,7 @@ export function arm(sleeve, r = 0.04, upper = 0.5, fore = 0.5) {
         }
       }
       was.copy(p);
+      if (!dress) return; // (only asked where the bones go: the cloth is the dear part)
       const cloth = 1 - (0.85 * r) / (2 * fore); // (the cloth ends under the cuff, short of the wrist)
       for (let i = 0; i <= RINGS; i++) {
         const u = i / RINGS,

@@ -76,7 +76,7 @@ const KEY = new THREE.Vector3(-0.75, 1.15, 1.1).normalize(),
   KEYC = [1, 0.85, 0.64].map((x) => x * 0.62);
 
 const cannon = makeFlareCannon(null, null, { hands: false }).group;
-const ines = makeInes({ gun: cannon });
+const ines = makeInes({ gun: cannon, light: process.argv.includes('--light') });
 
 let DIST = 0;
 function draw(view, turn = 0) {

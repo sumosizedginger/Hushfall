@@ -39,7 +39,9 @@ export class Drape {
           T.push([j * w + i, J * w + I, 0, k]);
         }
     for (const t of T) t[2] = far(t[0], t[1]);
-    this.threads = T;
+    // (flat numbers: this list is walked some hundred times a picture)
+    this.ends = Int32Array.from(T.flatMap(([a, b]) => [a * 3, b * 3]));
+    this.long = Float64Array.from(T.flatMap(([, , len, k]) => [len, k]));
     // no point can be farther from the belt than its own length of cloth
     this.drop = new Float64Array(n);
     for (let j = nv - 1; j >= 0; j--) for (let i = 0; i <= nu; i++) this.drop[j * w + i] = this.drop[(j + 1) * w + i] + far(j * w + i, (j + 1) * w + i);
@@ -95,19 +97,20 @@ export class Drape {
     }
   }
   pull() {
-    const { x, held } = this,
-      w = this.nu + 1;
-    for (const [a, b, len, k] of this.threads) {
-      const A = a * 3,
-        B = b * 3,
-        dx = x[B] - x[A],
+    const { x, held, ends, long } = this,
+      w = this.nu + 1,
+      pinned = held * 3;
+    for (let t = 0; t < ends.length; t += 2) {
+      const A = ends[t],
+        B = ends[t + 1],
+        ma = A >= pinned ? 0 : 1,
+        mb = B >= pinned ? 0 : 1;
+      if (!(ma + mb)) continue;
+      const dx = x[B] - x[A],
         dy = x[B + 1] - x[A + 1],
         dz = x[B + 2] - x[A + 2],
         l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9,
-        ma = a >= held ? 0 : 1,
-        mb = b >= held ? 0 : 1;
-      if (!(ma + mb)) continue;
-      const f = ((l - len) / l) * (k / (ma + mb));
+        f = ((l - long[t]) / l) * (long[t + 1] / (ma + mb));
       x[A] += dx * f * ma;
       x[A + 1] += dy * f * ma;
       x[A + 2] += dz * f * ma;
