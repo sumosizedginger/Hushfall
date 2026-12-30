@@ -88,6 +88,14 @@ async function main() {
   for (const r of Object.values(view.rigs)) for (const m of [r.sleeveMat, r.sleeveInk]) if (m) m.visible = true;
   renderer.render(view.weaponScene, view.weaponCam);
   if (!programs.some((p) => p.vert.includes('inkLine'))) throw new Error('the held weapons were not looked at');
+  // the ghost of the best run (ghostview.js), drawn the way the game draws her: alone, then laid over the picture
+  const { GhostRun } = await import('../../src/game/ghost.js');
+  view.race(new GhostRun({ rows: [0, 1, 2].map((i) => [0, 0, -i, 0, i, 0]), marks: [], time: 9 }));
+  view.ghost.ready = true;
+  view.ghost.update(0.1, { x: 9, z: 0 }, 0.016);
+  view.ghost.ines.root.traverse((o) => (o.frustumCulled = false));
+  view.ghost.draw(renderer, view.cam, view.post.rt);
+  if (programs.filter((p) => p.frag.includes('tGhost') || p.frag.includes('uFeet')).length !== 2) throw new Error('the ghost was not looked at');
   renderer.setRenderTarget(null);
   renderer.render(view.post.scene, view.post.cam);
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'glsl-')), 'programs.json');

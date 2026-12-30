@@ -9,12 +9,15 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { arm } from './arms.js';
 import { bodyPaint, handMesh, outOf, palmOf, wristOf } from './handshop.js';
 import { Drape } from './drape.js';
+import { keep } from './free.js';
 import { ball, carve, coarse, egg, Hose, lin, melt, mixc, rod, sculpt as carveOut, sheet, smooth, speck } from './figurekit.js';
 
-let grain = 1; // (see LIGHT)
+let grain = 1, // (see LIGHT)
+  other = null; // whose version of her is being cut now (makeInes `look`); null = herself
 const made = {},
   sculpt = (o) => carveOut({ ...o, cell: o.cell * grain });
-const C = {
+/** what she is painted with; another `look` lays its own colours over these while it is made */
+export const C = {
   skin: lin(212, 150, 120), // (the hands' own)
   flush: lin(200, 104, 84),
   deep: lin(116, 62, 48),
@@ -47,6 +50,10 @@ const C = {
   brass: lin(214, 164, 70),
   brassLo: lin(110, 72, 28),
   iron: lin(60, 66, 76),
+  white: lin(222, 214, 200), // of the eye
+  iris: lin(98, 142, 128), // grey-green, like the harbour
+  irisRim: lin(28, 50, 52),
+  pupil: lin(12, 12, 16),
 };
 const TAU = Math.PI * 2;
 
@@ -69,7 +76,7 @@ function skull(x, y, z) {
   d = melt(d, rod(X, y, z, [0, 0.0375, 0.0925], [0.0205, 0.0414, 0.0805], 0.005, 0.0016), 0.005);
   d = carve(d, rod(X, y, z, [0, 0.0265, 0.1015], [0.012, 0.0275, 0.099], 0.0098), 0.008); // the dip under the lower lip
   d = carve(d, ball(x, y, z, [0, 0.0605, 0.1035], 0.0085), 0.008); // and the one under the nose
-  return d;
+  return other?.skull?.(d, x, y, z) ?? d;
 }
 /** an ear; the left one has a piece out of it (her father's accident, design/LORE.md) */
 function ear(x, y, z) {
@@ -133,6 +140,7 @@ function paintSkin(x, y, z, n, shut) {
   if (x > 0.05) c = mixc(c, C.scar, 0.85 * smooth(0.0052, 0.002, Math.abs(rod(x, y, z, [0.079, 0.106, -0.03], [0.068, 0.088, 0.03], 0.0015)))); // the scar
   c = mixc(c, C.deep, Math.min(1, (0.55 * shut + 0.24 * smooth(-0.2, -0.9, n[1])) * under + 0.5 * smooth(0.0, -0.06, y)));
   const k = 0.96 + 0.08 * speck(x, y, z);
+  c = other?.skin?.(c, x, y, z) ?? c;
   return c.map((q) => q * k);
 }
 
@@ -152,11 +160,11 @@ function eyeParts(side) {
   parts.push(
     paint(new THREE.SphereGeometry(r, 26, 26).rotateX(Math.PI / 2), (x, y, z) => {
       const q = Math.hypot(x + side * 0.05, y),
-        white = mixc(lin(222, 214, 200), C.deep, 0.35 * smooth(0.5, 0.95, Math.abs(x)));
+        white = mixc(C.white, C.deep, 0.35 * smooth(0.5, 0.95, Math.abs(x)));
       if (z < 0) return white;
       if (Math.hypot(x + side * 0.05 + 0.2, y - 0.2) < 0.12) return [1.6, 1.6, 1.5]; // the light in it
-      if (q < 0.24) return lin(12, 12, 16);
-      if (q < 0.54) return q > 0.45 ? lin(28, 50, 52) : lin(98, 142, 128); // grey-green, like the harbour
+      if (q < 0.24) return C.pupil;
+      if (q < 0.54) return q > 0.45 ? C.irisRim : C.iris;
       return white;
     }),
   );
@@ -223,12 +231,12 @@ function badgeOf() {
     .rotateY(-0.86)
     .translate(...trunk(0.262, TAU - 0.86, 0.031));
 }
-const bare = (g) => {
+export const bare = (g) => {
   if (g.attributes.uv) g.deleteAttribute('uv');
   if (!g.index) g.setIndex([...new Array(g.attributes.position.count).keys()]);
   return g;
 };
-const dye = (g, c) => {
+export const dye = (g, c) => {
   const n = g.attributes.position.count,
     a = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) a.set(c, i * 3);
@@ -252,7 +260,7 @@ const TRUNK = [
   [0.39, 0.094, 0.062, 0.07],
   [0.42, 0.06, 0.052, 0.056],
 ];
-function trunk(y, a, out) {
+export function trunk(y, a, out) {
   let i = 0;
   while (i < TRUNK.length - 2 && y > TRUNK[i + 1][0]) i++;
   const [p, q, r, s] = [TRUNK[Math.max(0, i - 1)], TRUNK[i], TRUNK[i + 1], TRUNK[Math.min(TRUNK.length - 1, i + 2)]],
@@ -483,7 +491,7 @@ function belt() {
   );
   return mergeGeometries(parts.map(bare));
 }
-const chestParts = () => mergeGeometries([gansey(), coatTop(), collar(), kerchief(), braid(), belt(), badgeOf(), ...yoke()].map(bare));
+const chestParts = () => mergeGeometries([gansey(), coatTop(), collar(), kerchief(), ...(other ? [] : [braid()]), belt(), badgeOf(), ...yoke()].map(bare));
 /** the round of each shoulder, where the sleeve is set in */
 const yoke = () =>
   [1, -1].map((s) =>
@@ -705,9 +713,11 @@ function wristGeometry() {
     paint: (u, v) => mixc(lin(214, 196, 166), lin(150, 128, 100), 0.8 * smooth(0.3, -0.7, Math.sin((-0.07 + 0.0945 * v) * 260 + u * TAU))),
   });
 }
+const hatOf = () => souwester().rotateX(-0.27).translate(0, 0.158, -0.014);
+/** the shapes that every Ines of one cut shares; they are never given back (free.js) */
 const MADE = (g) => {
   grain = g;
-  return (made[g] ??= {
+  return (made[(other?.key ?? '') + g] ??= {
     head: mergeGeometries(
       [
         sculpt({
@@ -723,15 +733,16 @@ const MADE = (g) => {
           hi: [0.1, 0.24, 0.1],
           cell: 0.0058,
           field: hair,
-          hidden: (x, y, z) => y > 0.19 + 0.2 * z || skull(x, y, z) < -0.009,
+          hidden: (x, y, z) => (!other && y > 0.19 + 0.2 * z) || skull(x, y, z) < -0.009, // (under her hat, if it stays on)
           paint: paintHair,
           soft: [0, 0.1, -0.02, 0.6], // (a groove between two locks turned to the sky is a grey scratch)
         }),
         ...eyeParts(1),
         ...eyeParts(-1),
-        souwester().rotateX(-0.27).translate(0, 0.158, -0.014),
+        ...(other ? [] : [hatOf()]),
       ].map(bare),
     ),
+    hat: other ? hatOf() : null,
     chest: chestParts(),
     shaft: shaft(),
     foot: foot(),
@@ -830,6 +841,12 @@ export function stance(p) {
   return S;
 }
 
+/** other colours laid over a finished shape */
+function recolour(geo, f) {
+  const c = geo.attributes.color;
+  for (let i = 0; i < c.count; i++) c.setXYZ(i, ...f([c.getX(i), c.getY(i), c.getZ(i)]));
+  return geo;
+}
 /** the frame of a hand: where its fingers point and which way its back looks. A left hand is modelled fingers -z, back +y (handshop.js), a right one mirrored */
 /** her hands seen from outside need a third of the corners they have at the edge of the screen */
 const MITTS = {};
@@ -859,8 +876,23 @@ function dyeRoot(geo) {
     if (k > 0) for (let j = i * sides; j < (i + 1) * sides; j++) c.setXYZ(j, ...mixc([c.getX(j), c.getY(j), c.getZ(j)], C.oil, k));
   }
 }
-/** Ines. `gun` = a gun's group (its maker called with { hands: false }) to hold when she aims; `light` = cut coarser: 65,000 triangles for 106,000 and quicker to make; only her hair and braid show it, close up */
-export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light = false } = {}) {
+/** Ines. `gun` = a gun's group (its maker called with { hands: false }) to hold when she aims; `light` = cut coarser: 65,000 triangles for 106,000 and quicker to make; only her hair and braid show it, close up.
+ * `look` = somebody else's version of her (drowned.js): { key, colors, soak(c), skull, skin }; `moves` = how she carries herself, in place of `stance` */
+export function makeInes(o = {}) {
+  const own = {};
+  other = o.look ?? null;
+  for (const [k, c] of Object.entries(other?.colors ?? {})) {
+    own[k] = C[k];
+    C[k] = c;
+  }
+  try {
+    return build(o);
+  } finally {
+    Object.assign(C, own);
+    other = null;
+  }
+}
+function build({ gun = null, grips = GRIPS, size = GUN_SIZE, mat = bodyPaint(), light = false, look = null, moves = stance }) {
   const G = MADE(light ? LIGHT : 1),
     root = new THREE.Group(),
     rig = new THREE.Group(),
@@ -881,8 +913,10 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     chest = joint(hips, 0, 0.135, 0),
     head = joint(chest, 0, 0.427, -0.004),
     lamp = joint(chest, ...trunk(-0.03, LAMP, 0.062));
+  for (const g of Object.values(G)) if (g) keep(g);
   mesh(head, G.head);
   mesh(chest, G.chest);
+  const hat = G.hat && mesh(rig, G.hat); // (one that can come off)
   const pants = mesh(hips, G.seat);
   mesh(lamp, G.lantern);
   mesh(lamp, new THREE.CylinderGeometry(0.026, 0.03, 0.088, 10).translate(0, -0.113, 0), glow);
@@ -898,13 +932,16 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     arms = [1, -1].map((s) => {
       const a = arm(mat, 0.041, 0.262, 0.242);
       rig.add(a.mesh);
+      if (look?.soak) for (const o of [a.mesh, a.cuff]) o.traverse((m) => m.isMesh && recolour(m.geometry, look.soak));
       dyeRoot(a.mesh.children[0].geometry);
       const own = (pose, mirror) => {
           const h = handMesh(mat, pose, mirror);
-          h.geometry = MITTS[pose + mirror + grain] ??= coarse(h.geometry, 0.0052 * grain);
+          h.geometry = MITTS[pose + mirror + grain + (look?.key ?? '')] ??= keep(
+            look?.soak ? recolour(coarse(h.geometry, 0.0052 * grain), look.soak) : coarse(h.geometry, 0.0052 * grain),
+          );
           return h;
         },
-        poses = { cup: own('cup', s < 0), fist: own('fist', s > 0), grip: own(s > 0 ? 'grip' : 'trigger', false) };
+        poses = { cup: own('cup', s < 0), fist: own('fist', s > 0), grip: own(s > 0 ? 'grip' : 'trigger', false), haft: own('haft', s > 0) };
       for (const h of Object.values(poses)) rig.add(h);
       const wrist = [mesh(rig, G.wrist), mesh(rig, G.wrist)];
       return { s, a, poses, wrist };
@@ -912,7 +949,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
   const along = V();
   let cloth = null;
   const hold = joint(rig);
-  hold.scale.setScalar(GUN_SIZE);
+  hold.scale.setScalar(size);
   if (gun) hold.add(gun);
   const M = new THREE.Matrix4(),
     front = V();
@@ -943,11 +980,52 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     L.foot.position.copy(L.ankle);
     L.foot.rotation.set(F.tip, F.turn, 0, 'YXZ');
   }
+  /** a fist closed round a haft: `g` = where on the weapon and how the haft runs there; turned round it until the wrist looks at the elbow,
+   * which hangs low and a little out (looking at the shoulder it broke the wrist, and the arm put its elbow up to mend that: "LOOK AT THOSE ELBOWS!") */
+  function closeOn(hand, g, shoulder, elbow = null) {
+    hand.position.set(...g.at).applyMatrix4(hold.matrix);
+    hand.quaternion.setFromEuler(new THREE.Euler(...g.rot)).premultiply(hold.quaternion);
+    const back = (elbow?.clone() ?? V(shoulder[0] * 1.5, shoulder[1] - 0.24, shoulder[2] + 0.04))
+        .sub(hand.position)
+        .applyQuaternion(hand.quaternion.clone().invert()),
+      [x, , z] = hand.userData.wrist;
+    hand.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(back.x, back.z) - Math.atan2(x, z)));
+  }
+  /** a weapon in both hands goes where both arms can reach it */
+  function layHaft({ p, q, hands, pose: name }, shoulders) {
+    hold.visible = !!gun;
+    hold.position.copy(p);
+    hold.quaternion.copy(q);
+    for (let round = 0; round < 6; round++)
+      arms.forEach(({ poses }, i) => {
+        hold.updateMatrix();
+        closeOn(poses[name], hands[1 - i], shoulders[i]);
+        const far = V(...shoulders[i]).sub(V(...wristOf(poses[name]))),
+          over = far.length() - 0.484;
+        if (over > 0) hold.position.addScaledVector(far.normalize(), over);
+      });
+    hold.updateMatrix();
+  }
   function solveArms(S, p) {
     chest.updateMatrix();
     const toRig = M.clone().multiplyMatrices(hips.matrix, chest.matrix),
       aim = p.aim ?? 0;
-    if (gun) {
+    const shoulderOf = (s) =>
+      V(s * 0.17, 0.322, -0.012)
+        .applyMatrix4(toRig)
+        .toArray();
+    if (S.haft) layHaft(S.haft, [shoulderOf(1), shoulderOf(-1)]);
+    else if (S.gun) {
+      // carried in one hand: her right one is where the pose has it, and the weapon points where the pose says
+      hold.visible = !!gun;
+      hold.rotation.set(S.gun.pitch, Math.PI + (S.gun.yaw ?? 0), S.gun.roll ?? 0, 'YXZ');
+      hold.position
+        .set(...grips.right.at)
+        .multiplyScalar(-size)
+        .applyQuaternion(hold.quaternion)
+        .add(S.hands[1].at);
+      hold.updateMatrix();
+    } else if (gun) {
       hold.visible = aim > 0.02;
       hold.position.set(-0.1, 1.375 + 0.02 * Math.sin((p.t ?? 0) * 1.6), 0.34).lerp(V(-0.16, 1.0, 0.3), 1 - aim);
       hold.position.y += hips.position.y - 0.925 - 0.06 * (p.crouch ?? 0) * (1 - (p.slide ?? 0)) - 0.12 * (p.slide ?? 0);
@@ -957,15 +1035,14 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     }
     arms.forEach(({ s, a, poses, wrist }, i) => {
       const H = S.hands[i],
-        shoulder = V(s * 0.17, 0.322, -0.012)
-          .applyMatrix4(toRig)
-          .toArray(),
-        held = gun && aim > 0.5,
+        shoulder = shoulderOf(s),
+        held = S.haft ? !!gun : S.gun ? !!gun && s < 0 : gun && aim > 0.5,
         running = (p.run ?? 0) > 0.45 && !p.slide,
-        name = held ? 'grip' : running || H.hip ? 'fist' : 'cup',
+        name = held ? (S.haft?.pose ?? 'grip') : running || H.hip ? 'fist' : 'cup',
         hand = poses[name];
       for (const [k, h] of Object.entries(poses)) h.visible = k === name;
-      if (held) {
+      if (held && S.haft) closeOn(hand, S.haft.hands[1 - i], shoulder);
+      else if (held) {
         const g = grips[s < 0 ? 'right' : 'left'];
         hand.quaternion.setFromEuler(new THREE.Euler(...g.rot)).premultiply(hold.quaternion);
         hand.position.set(...g.at).applyMatrix4(hold.matrix);
@@ -978,13 +1055,20 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
         const span = Math.hypot(w[0] - shoulder[0], w[1] - shoulder[1], w[2] - shoulder[2]),
           over = span - 0.488;
         if (over > 0) {
-          hand.position.add(V(shoulder[0] - w[0], shoulder[1] - w[1], shoulder[2] - w[2]).multiplyScalar(over / span));
+          const back = V(shoulder[0] - w[0], shoulder[1] - w[1], shoulder[2] - w[2]).multiplyScalar(over / span);
+          hand.position.add(back);
+          if (held && S.gun) hold.position.add(back);
           w = wristOf(hand);
         }
-        const pole = H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1];
-        a.aim(shoulder, hand.position.toArray(), pole, w, outOf(hand, w), 1, 9, dress);
+        const pole = H.pole ?? (H.hip ? [1, -0.1, -0.55] : [s * (held ? 0.55 : 0.5), held ? -0.8 : -0.25, held ? 0.05 : -1]);
+        a.aim(shoulder, hand.position.toArray(), pole, w, outOf(hand, w), S.haft ? 0 : 1, 9, dress);
       };
       const free = !held && !H.hip;
+      if (held && S.haft)
+        for (let turn = 0; turn < 3; turn++) {
+          reach(false);
+          closeOn(hand, S.haft.hands[1 - i], shoulder, a.last.E);
+        }
       reach(!free);
       if (free)
         for (let turn = 0; turn < 3; turn++) {
@@ -1019,7 +1103,9 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
   function hangLamp(S, p, trunkAt) {
     const hook = lamp.position.clone().applyMatrix4(trunkAt),
       go = Math.max(p.walk ?? 0, p.run ?? 0),
-      way = V(0.02 * Math.cos(p.phase ?? 0) * go, -1, 1.1 * Math.max(-0.3, S.wind[2]) + 0.2 * go * Math.sin((p.phase ?? 0) * 2)).normalize(),
+      way = (
+        S.lamp ? V(...S.lamp) : V(0.02 * Math.cos(p.phase ?? 0) * go, -1, 1.1 * Math.max(-0.3, S.wind[2]) + 0.2 * go * Math.sin((p.phase ?? 0) * 2))
+      ).normalize(),
       { net, nu, nv } = skirt,
       col = Math.round(((LAMP - 0.17) / (TAU - 0.34)) * nu);
     const out = V(hook.x - hips.position.x, 0, hook.z - hips.position.z).normalize();
@@ -1041,7 +1127,7 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     lamp.quaternion.setFromUnitVectors(V(0, -1, 0), way).premultiply(new THREE.Quaternion().setFromRotationMatrix(trunkAt).invert());
   }
   function pose(p = {}) {
-    const S = stance(p);
+    const S = moves(p);
     hips.position.copy(S.hips);
     hips.rotation.set(...S.hipTurn);
     chest.rotation.set(...S.chest);
@@ -1073,7 +1159,15 @@ export function makeInes({ gun = null, grips = GRIPS, mat = bodyPaint(), light =
     }
     hangLamp(S, p, trunkAt);
     solveArms(S, p);
+    if (!hat) return;
+    // the hat: on her head, or on its way to where it lies
+    hat.position.copy(head.position).applyMatrix4(trunkAt);
+    hat.quaternion.setFromRotationMatrix(trunkAt).multiply(head.quaternion);
+    if (S.hat) {
+      hat.position.lerp(V(...S.hat.at), S.hat.k);
+      hat.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(...S.hat.turn)), S.hat.k);
+    }
   }
   pose();
-  return { root, rig, pose, mat, glow, skirt, J: { hips, chest, head, lamp }, legs, arms, seat: pants };
+  return { root, rig, pose, mat, glow, skirt, J: { hips, chest, head, lamp, hold }, legs, arms, seat: pants, hat };
 }

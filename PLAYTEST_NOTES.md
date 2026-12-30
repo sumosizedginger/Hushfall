@@ -8,6 +8,12 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-29: Marrow Quay (C1E1M01), F9 of 18:09, and the first pictures of the ghost (PT-143)
+
+- "That's not the model we just created...." MAJOR, FIXED-IN-CODE. The figure was the Kept, the player's own body after a death, still drawn as a Bellhand in a yellow hat. I first misread the note. The save said so all along: look at `w.kept` before naming a figure.
+- "LOL Holding that hammer DOES NOT look right" MAJOR, FIXED-IN-CODE. The mallet was in one fist. Both hands on every haft now.
+- "LOL LOOK AT THOSE ELBOWS! MISSION ACCOMPLISHED! LOL" MAJOR, FIXED-IN-CODE. Both elbows were up beside her ears as the blow landed.
+
 ## 2026-12-29: level 6 (C1E1M06), fourth play, Easy, HAMMER ONLY (map version 8)
 
 389 s, 87 of 87 killed, 3 of 3 secrets, 202 damage, lowest health 36 (86 damage the play before, with guns). 150 swings, 85 landed. What hurt: Gaunts 72, Tollbearers 70, Bellhands' shots 48, their own blasts 12.

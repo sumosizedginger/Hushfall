@@ -241,6 +241,9 @@ function keptPod(view, w) {
     key = podKey(w.kept.x / S, w.kept.z / S),
     views = view.lvl.podViews;
   if (views.has(key)) return watch(views.get(key), w.player, view.dt ?? 1 / 60);
+  // she is made now, while the level loads, and waits unseen: cutting her shapes takes too long for the moment the pod splits
+  if (view.keptBody && view.keptBody.gun !== w.kept.gun) view.dropEnemy(-1, view.keptBody);
+  if (view.keptBody?.gun !== w.kept.gun) view.keptBody = view.bodyOfYours(w.kept.gun);
   const q = podFrom(view.map, { x: w.kept.x, z: w.kept.z, kept: true }),
     v = makeHatchPod(q, view.tex.pod_organic_a, { up: q.open ? 0 : view.lvl.roofUp(q.x, q.z) + q.cord });
   v.group.add(v.still);

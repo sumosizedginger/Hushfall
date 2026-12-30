@@ -3,13 +3,19 @@
 // of SHAPE and PAINT: the level's own light, haze and sun shadows are not in it.
 // node tools/dev/rast-ines.mjs <out.png> [--views=front,three,side,back,face,...] [--w=300] [--h=420] [--px=3] [--cols=5] [--ink=0]
 //   a view may be name@degrees[@distance[@height]]: that pose from any side, as near as you like (slide@60@0.9@0.7)
+//   --kept=flare|scattergun|mallet|fists|...: the drowned one instead (keptview.js), with that weapon; her views are called k...
+//   --ghost: the ghost of your best run (ghostview.js), light laid over the picture; her views are called g...
 //   --turn=N: N frames of a slow turn, into the folder <out>
 /* global process, console */
 import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { makeInes } from '../../src/render/ines.js';
+import { makeKept } from '../../src/render/keptview.js';
 import { makeFlareCannon } from '../../src/render/models.js';
+import { GHOST, GhostView } from '../../src/render/ghostview.js';
+import { GhostRun } from '../../src/game/ghost.js';
+import { ALL_WEAPONS } from '../../src/engine/defs.js';
 import { GLINT, glintAt } from '../../src/render/glint.js';
 
 const args = process.argv.slice(2),
@@ -44,6 +50,41 @@ const VIEWS = {
   slide: [1.1, 2.1, 1.1, 0.55, { t: 0.7, slide: 1, aim: 1 }],
   air: [0.8, 1.95, 1.1, 1.0, { t: 0.7, air: 1 }],
 };
+const BLOW = { t: 0.7, awake: true, strike: 0.5, dur: 1.2 },
+  die = (style, dead) => [2.2, 2.9, 1.9, 0.35, { t: 0.7, dead, die: { style, side: 1, dist: 0 } }];
+Object.assign(VIEWS, {
+  kstand: [0, 2.6, 1.4, 1.12, { t: 0.7, awake: true }],
+  kwalk: [0.5, 2.6, 1.4, 1.12, { t: 1.7, awake: true, walk: 1, phase: 1.2 }],
+  kwalk2: [0.5, 2.6, 1.4, 1.12, { t: 2.2, awake: true, walk: 1, phase: 4.4 }],
+  kraise: [0.45, 2.6, 1.4, 1.12, { ...BLOW, attack: 0.36 }],
+  kfire: [0.45, 2.6, 1.4, 1.12, { ...BLOW, attack: 0.5 }],
+  kreel: [0.45, 2.6, 1.4, 1.12, { t: 0.7, awake: true, reel: 1 }],
+  kface: [0, 0.62, 1.55, 1.52, { t: 0.7, awake: true }],
+  kthrown2: die('thrown', 0.2),
+  kthrown: die('thrown', 1),
+  kcrumple3: die('crumple', 0.3),
+  kcrumple6: die('crumple', 0.55),
+  kcrumple: die('crumple', 1),
+  ktopple: die('topple', 1),
+});
+/** a ghost's view: [speed, weapon, what she does (ghost.js: 1 fires, 2 slides, 4 ducks, 8 flies), seconds into it] */
+const g = (speed, gun, does, t) => [0.75, 2.6, 1.4, 0.95, { speed, gun, does, t }];
+Object.assign(VIEWS, {
+  gstand: g(0, 'flare', 0, 1),
+  grun: g(9, 'flare', 0, 1.07),
+  grun2: g(9, 'flare', 0, 1.2),
+  gwalk: g(3.4, 'flare', 0, 1.1),
+  gfire: g(5, 'scattergun', 1, 1),
+  gswing: g(6, 'mallet', 1, 1.05),
+  gblow: g(6, 'mallet', 1, 1.24),
+  gcarry: g(6, 'mallet', 0, 1.07),
+  gaxe: g(0, 'axe', 0, 1),
+  gspear: g(0, 'boathook', 0, 1),
+  gsaw: g(0, 'chainsaw', 0, 1),
+  gup: g(0, 'mallet', 1, 0.95),
+  gslide: g(9, 'rivet', 3, 1),
+  gair: g(9, 'flare', 8, 1),
+});
 const png = (f) => PNG.sync.read(fs.readFileSync(new URL('../../assets/baked/' + f, import.meta.url))),
   atlases = { weapon: png('flarecannon_atlas.png'), guns: png('guns_atlas.png') };
 const toLin = (x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4),
@@ -76,7 +117,25 @@ const KEY = new THREE.Vector3(-0.75, 1.15, 1.1).normalize(),
   KEYC = [1, 0.85, 0.64].map((x) => x * 0.62);
 
 const cannon = makeFlareCannon(null, null, { hands: false }).group;
-const ines = makeInes({ gun: cannon, light: process.argv.includes('--light') });
+/** the ghost, shown in a film made for the view */
+function ghostly() {
+  const scene = new THREE.Scene(),
+    made = {};
+  let v = null;
+  return {
+    root: scene,
+    pose({ speed, gun, does, t }) {
+      const rows = Array.from({ length: 40 }, (_, i) => [0, 0, (-speed * i) / 10, Math.PI, ALL_WEAPONS.indexOf(gun), does & 1 && i !== 10 ? does - 1 : does]);
+      v?.ines.root.removeFromParent();
+      v = made[speed + gun + does] ??= new GhostView(new GhostRun({ rows, marks: [], time: 4 }), {});
+      scene.add(v.ines.root);
+      for (let i = 9; i >= 0; i--) v.update(t - i / 60, { x: 9, z: 0 }, 1 / 60);
+      v.ines.root.position.set(0, 0, 0);
+      v.ines.root.rotation.y = 0;
+    },
+  };
+}
+const ines = flags.ghost ? ghostly() : flags.kept ? makeKept({}, flags.kept) : makeInes({ gun: cannon, light: process.argv.includes('--light') });
 
 let DIST = 0;
 function draw(view, turn = 0) {
@@ -98,6 +157,8 @@ function draw(view, turn = 0) {
     u = new THREE.Vector3().crossVectors(r, f),
     zb = new Float32Array(W * H), // 1 / distance; 0 = nothing there
     col = new Float32Array(W * H * 3),
+    front = [],
+    veil = new Float32Array(W * H), // how much light lies over it
     A = new THREE.Vector3(),
     N = new THREE.Vector3(),
     NM = new THREE.Matrix3();
@@ -154,6 +215,21 @@ function draw(view, turn = 0) {
           if (w0 < 0 || w1 < 0 || w2 < 0) continue;
           const iw = w0 * aw + w1 * bw + w2 * dw,
             o = y * W + x;
+          if (mat.userData.ghost) {
+            if (iw <= zb[o] || iw <= (front[o] ?? 0)) continue;
+            front[o] = iw;
+            const [k0, k1, k2] = [(w0 * aw) / iw, (w1 * bw) / iw, (w2 * dw) / iw],
+              [nx, ny, nz] = [3, 4, 5].map((e) => k0 * S[a * 6 + e] + k1 * S[b * 6 + e] + k2 * S[d * 6 + e]),
+              ray = new THREE.Vector3()
+                .copy(f)
+                .addScaledVector(r, (X - W / 2) / FOCAL)
+                .addScaledVector(u, (H / 2 - Y) / FOCAL),
+              face = Math.abs(nx * ray.x + ny * ray.y + nz * ray.z) / (Math.hypot(nx, ny, nz) * ray.length()),
+              tall = cam.position.y + ray.y / iw,
+              lit = Math.max(0, nx * -0.45 + ny * 0.72 + nz * 0.53) / Math.hypot(nx, ny, nz);
+            veil[o] = 0.88 * sm(-0.05, 0.6, tall) * (GHOST.body + GHOST.lit * lit + GHOST.edge * (1 - face) ** GHOST.sharp);
+            continue;
+          }
           if (iw <= zb[o]) continue;
           zb[o] = iw;
           const [k0, k1, k2] = [(w0 * aw) / iw, (w1 * bw) / iw, (w2 * dw) / iw],
@@ -183,10 +259,10 @@ function draw(view, turn = 0) {
         }
     }
   });
-  return finish(zb, col, { f, u, eye });
+  return finish(zb, col, { f, u, eye }, veil);
 }
 /** post.js in node: what it does to a picture's colours, and its ink */
-function finish(zb, col, { f, u, eye }) {
+function finish(zb, col, { f, u, eye }, veil) {
   const img = new Float32Array(W * H * 3),
     z = (x, y) => zb[Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))] || 0.12;
   for (let y = 0; y < H; y++)
@@ -210,6 +286,7 @@ function finish(zb, col, { f, u, eye }) {
           c = c.map((v) => v * (1 - 0.62 * sm(0.62, 0.12, Math.hypot(X, Z * 1.1))));
         }
       }
+      c = c.map((v, e) => 1 - (1 - v) * (1 - veil[o] * GHOST.color[e]));
       c = c.map((v) => v * 2.2 * 0.55).map((v) => (v * 2) / (1 + v));
       c = c.map((v) => Math.max(0, v) ** (1 / 2.2) * (0.9 + 0.2 * p1));
       const l0 = luma(c),

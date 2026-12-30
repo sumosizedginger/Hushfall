@@ -191,6 +191,7 @@ export class UI {
       this.h.newGame(this._offerFor, { skipOffer: true, fresh: true }); // (whoever has a game to lose was asked before this page)
     };
     $('set-blockhelp').onchange = (e) => this.h.setSetting('blockHelp', e.target.checked);
+    $('set-ghost').onchange = (e) => this.h.setSetting('ghost', e.target.checked);
     $('set-hints').onchange = (e) => this.h.setSetting('hints', e.target.checked);
     $('set-firetoggle').onchange = (e) => this.h.setSetting('fireToggle', e.target.checked);
     $('set-guardtoggle').onchange = (e) => this.h.setSetting('guardToggle', e.target.checked);
@@ -465,6 +466,7 @@ export class UI {
     $('set-headbob').value = s.headBob ?? 'full';
     $('set-hitmarks').checked = s.hitMarks !== false;
     $('set-blockhelp').checked = s.blockHelp !== false;
+    $('set-ghost').checked = s.ghost !== false;
     $('set-hints').checked = s.hints !== false;
     $('set-firetoggle').checked = !!s.fireToggle;
     $('set-guardtoggle').checked = !!s.guardToggle;
@@ -591,7 +593,7 @@ export class UI {
       $('stat-rows').innerHTML = rowsHtml(resultRows(data, RANK.time[0][0]));
       $('rank-line').innerHTML =
         stampHtml(data.rank) +
-        `<span class="said">${data.replay ? (data.pay ? `<b>${data.pay}</b>` : '') : `<b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>`}${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
+        `<span class="said">${data.replay ? (data.pay ? `<b>${data.pay}</b>` : '') : `<b>${data.gain > 0 ? `${data.gain}\u00a0salvage paid` : 'No new salvage'}</b>`}${data.record && data.record.rank !== data.rank ? `Your best here is ${data.record.rank}. ` : ''}${data.advice ? escHtml(data.advice) : ''}${data.race ? `<i class="race">${escHtml(data.race)}</i>` : ''}${data.marks?.length ? `<i class="won">${data.marks.map((m) => `<u class="mark on">${escHtml(m)}</u>`).join('')}</i>` : ''}</span>` +
         (data.lean ? `<span class="lean"><b>LEAN</b>${data.lean.items} supplies in all</span>` : '');
       const till = !data.replay || !!data.pay; // (a level played again without a campaign has no Locker to go to)
       $('locker-box').hidden = !till;

@@ -47,7 +47,8 @@ import { Castaway } from './castaway.js';
 import { Lineway } from './freightview.js';
 import { gullEvent, gullFrame, makeLife } from './harbourlife.js';
 import { WORKS } from './quayworks.js';
-import { dressKept } from './keptview.js';
+import { makeKept } from './keptview.js';
+import { GhostView } from './ghostview.js';
 import { cellSolid } from '../engine/simcore.js';
 import { groundAt } from '../engine/terrain.js';
 import * as THREE from 'three';
@@ -127,6 +128,8 @@ const ENEMY_MODELS = Object.fromEntries(
 
 /** the creatures with the three deaths and the reel (deathpose.js) */
 const DIES = new Set(['tollbearer', 'bellhand', 'gaunt', 'chorister', 'sexton', 'marksman', 'zealot', 'acolyte', 'mender']);
+/** what falls out of it when it dies: [joint, radius, does it ring]. The kept body has its own (the gun you died with) */
+const dropOf = (v, kind) => v.drop ?? BELL_DROP.joint[kind];
 const ENEMIES_KIND = (w, id) => w.enemies.find((q) => q.id === id)?.kind;
 
 const NEAR = 0.1,
@@ -659,6 +662,21 @@ export class GameView {
     markEntity(v.root, { hostile: true });
     return v;
   }
+  /** the player's own body, hidden until its pod opens (keptview.js, podview.js) */
+  bodyOfYours(gun) {
+    const v = makeKept(this.tex, gun);
+    v.gun = gun;
+    v.root.visible = false;
+    markEntity(v.root, { hostile: true });
+    this.scene.add(v.root);
+    return v;
+  }
+  takeKept(gun) {
+    const v = this.keptBody?.gun === gun ? this.keptBody : this.bodyOfYours(gun);
+    if (v === this.keptBody) this.keptBody = null;
+    v.root.visible = true;
+    return v;
+  }
   dropEnemy(id, v) {
     this.enemyViews.delete(id);
     this.prev.enemies.delete(id);
@@ -739,6 +757,15 @@ export class GameView {
     this.adsFov = fov * (VIEW.adsFov / VIEW.fov); // aiming keeps the same zoom ratio at any field of view
   }
 
+  /** a level played again: `run` = the film of your best run of it (game/ghost.js), null = nobody */
+  race(run) {
+    if (run && this.ghost?.run !== run) {
+      this.ghost?.dispose();
+      this.ghost = new GhostView(run, this.tex);
+      this.ghost.prepare(this.renderer, this.cam, this.post.rt);
+    }
+    if (this.ghost) this.ghost.on = !!run;
+  }
   /*
    * a dev map may list `lookZones: [{ rect: [x0, z0, x1, z1], look, sky?, fog?, fogDensity? }]` (cells): the room the player stands in is lit and
    * graded by that look and wears its sky and fog; elsewhere the map's own
@@ -1386,6 +1413,7 @@ export class GameView {
       this.cam.fov = fovNow;
       this.cam.updateProjectionMatrix();
     }
+    this.ghost?.update(w.time + (alpha - 1) * TICK, this.cam.position, dt, !!this.cine);
     this.sky.position.copy(this.cam.position);
     this.skyBelow?.position.copy(this.cam.position);
     if (this.map.lookZones) this.applyZone(this.map.lookZones, w.player); // a dev map's rooms are lit by their own look
@@ -1455,9 +1483,9 @@ export class GameView {
       seen.add(e.id);
       let v = this.enemyViews.get(e.id);
       if (!v) {
-        v = outOfPod(this, e) ?? ENEMY_MODELS[e.kind](this.tex, this.map); // (one that was already to be seen in its pod is that one)
-        if (e.variant && VARIANTS[e.variant]) this.tintRig(v.root, e.variant);
-        if (e.kept) dressKept(v, e.kind, e.kept.gun);
+        // (one that was already to be seen in its pod is that one; your own body is nobody else's rig: keptview.js)
+        v = e.kept ? this.takeKept(e.kept.gun) : (outOfPod(this, e) ?? ENEMY_MODELS[e.kind](this.tex, this.map));
+        if (!e.kept && e.variant && VARIANTS[e.variant]) this.tintRig(v.root, e.variant);
         markEntity(v.root, { hostile: !ENEMIES[e.kind].peaceful });
         this.scene.add(v.root);
         this.enemyViews.set(e.id, v);
@@ -2434,7 +2462,11 @@ export class GameView {
     updateShown(this.scene);
     const wet = this.plug && (this.cine || this.sightOff || this.plug.inView(this.sight)); // (a scene's camera goes where the sight has not looked)
     this.plug?.reflect(this.renderer, this.scene, this.cam, wet ? this.mirrorSize() : null);
-    this.post.render(() => this.renderer.render(this.scene, this.cam), this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
+    const world = () => {
+      this.renderer.render(this.scene, this.cam);
+      this.ghost?.draw(this.renderer, this.cam, this.post.rt);
+    };
+    this.post.render(world, this.cine ? null : () => this.renderer.render(this.weaponScene, this.weaponCam));
     showAll(this);
   }
 
@@ -2524,7 +2556,7 @@ export class GameView {
     else p.addScaledVector(d.set((en.x - eye.x) / flat, 0, (en.z - eye.z) / flat), -skin); // (a blast, a blow at the edge of the eye: the middle of it)
     p.y = Math.max(y0 + 0.25, Math.min(y0 + h * 0.97, p.y));
     const n = woundCount(e.amount ?? 0, def.hp ?? 50),
-      bell = BELL_DROP.joint[e.kind],
+      bell = dropOf(v, e.kind),
       brass = bell && bell[2] !== 'silent' && !v.bell && p.y > y0 + h * WOUND.brass;
     if (brass) this.impacts.spurt(p.x, p.y, p.z, d.x, d.y, d.z, WOUND.sparks, n + 3, true);
     const wet = this.gore !== 'full' ? WOUND.dust : DECALS.human.includes(e.kind) ? WOUND.blood : WOUND.ichor;
@@ -2549,7 +2581,7 @@ export class GameView {
     v.reelT = null;
     v.fall = fallTurn(dx, dz, v.root.rotation.y);
     if (e.weapon && d < 30) this.killKick = Math.max(this.killKick, WOUND.kill);
-    const bell = BELL_DROP.joint[e.kind];
+    const bell = dropOf(v, e.kind);
     if (DIES.has(e.kind)) v.die = this.dieHow(e, d, dx, dz, v.root.rotation.y);
     if (bell && v.J?.[bell[0]] && !v.bell) {
       v.root.updateMatrixWorld(true);
@@ -2598,7 +2630,7 @@ export class GameView {
   opened(e, v, def, dx, dz) {
     if (this.gore !== 'full' || def.node || def.boss || def.peaceful || !DIES.has(e.kind)) return;
     const ichor = !DECALS.human.includes(e.kind),
-      neck = v.bell && v.J?.[BELL_DROP.joint[e.kind][0]],
+      neck = v.bell && !v.drop && v.J?.[BELL_DROP.joint[e.kind][0]], // (a gun that fell from a hand leaves no neck open)
       at = v.hitPAt === this.world.time ? v.hitP : null,
       turn = new THREE.Quaternion();
     if (!neck && !at) return;
@@ -2646,7 +2678,7 @@ export class GameView {
     v.die = null;
     if (v.bell) {
       this.impacts.takeBell(v.bell);
-      v.J[BELL_DROP.joint[ENEMIES_KIND(this.world, e.id)][0]].scale.setScalar(1);
+      v.J[dropOf(v, ENEMIES_KIND(this.world, e.id))[0]].scale.setScalar(1);
       v.bell = null;
     }
     if (!v.frozen) v.root.visible = true;
@@ -2723,6 +2755,7 @@ export class GameView {
     for (const m of this.tintCache?.values() ?? []) m.dispose();
     for (const o of this.own()) o.dispose();
     this.post.dispose();
+    this.ghost?.dispose();
     this.wake?.dispose();
     for (const v of [
       this.tells,
