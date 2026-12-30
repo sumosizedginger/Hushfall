@@ -855,13 +855,13 @@ export function makeAxe(tex, gunTex) {
       K: {
         // raised over the right shoulder, swung across and down: the cleave
         // (as the sledge is; its blade leads)
-        ready: { p: [-0.17, -0.2, -0.5], r: lay([0.88, 0.4, -0.26], [0.35, -0.9, -0.35]) },
+        ready: { p: [-0.17, -0.18, -0.5], r: lay([0.88, 0.4, -0.26], [-0.6, 0.5, -1]) },
         wind: { p: [0.08, -0.17, -0.5], r: lay([0.3, 0.92, 0.12], [0.1, 0, -1]) },
         hit: { p: [0.05, -0.215, -0.46], r: lay([-0.05, 0.325, -0.94], [0, -1, -0.3]) },
         through: { p: [0.1, -0.235, -0.47], r: lay([-0.42, -0.16, -0.9], [-0.35, -1, 0.2]) },
         slide: { ready: 0.42, wind: 0.32, hit: 0.13, through: 0.12, guard: 0.42 },
-        roll: { ready: 3.6, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 },
-        turn: { ready: 6.2, wind: 5.24, hit: 5.24, through: 5.24, guard: 5.6 }, // (the left hand stays as it is while the haft rolls in it)
+        roll: { ready: 2.7, wind: 2.2, hit: 0.5, through: 0.5, guard: 2.85 },
+        turn: { ready: 4.7, wind: 5.24, hit: 5.24, through: 5.24, guard: 5.6 }, // (the left hand stays as it is while the haft rolls in it)
         streak: { y: 0.66, z: -0.06, w: 0.035 },
         guard: { p: [-0.24, -0.07, -0.42], r: lay([0.98, 0.1, -0.3], [0, 0.2, -1]) },
         arc: [0.0, 0.06, 0.0],

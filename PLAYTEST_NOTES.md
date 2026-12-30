@@ -19,6 +19,7 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 Fifth try, stopped after 17 s to write this (F9 of 16:10):
 
 - "it should be held up like I'm going to swing it down across someone. So left hand should be on the left side of the body, the head laying flat with the right hand under the head ... imagine yourself swinging an ax Claude, does this make sense? Does this make sense as a sledge hammer?" and, of a picture of the block: "this is the shape, but move the hand up towards the head, and fix the fuckin' hands", "And make your swing like what a railroad worker might do." MAJOR, FIXED-IN-CODE for the sledge and the fire axe: carried across the body, the right hand under the head; up over the right shoulder; straight down through the crosshair, the right hand sliding down the haft to the left one. The hands were a pistol's grip with its thumb up; they are a fist shut round the wood now.
+- Of the pictures: "Turn the ax head towards the front. hammer swing looks good, but I'll have to try it in game." FIXED-IN-CODE: the axe is carried with its blade leading.
 - "Hammer doesn't hurt the cars?" / "Same with shock gun" MAJOR, FIXED-IN-CODE. Only bullets and blasts asked for a car. Every melee swing and the arc lamp do now: two blows of the hammer.
 
 ## 2026-12-29: level 6 (C1E1M06), third play, Easy (map version 8)

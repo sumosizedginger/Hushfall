@@ -288,6 +288,9 @@ test('the sledge and the axe are swung as a railroad worker drives a spike: acro
         assert.ok(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `${id} ${name}: a hand is out of the picture (${p.x.toFixed(2)}, ${p.y.toFixed(2)})`);
     for (const gl of lands.rig.gloves) assert.equal(gl.userData.hand, 'haft', id + ': a fist shut round the haft, not a pistol grip');
   }
+  // (the owner, of the axe at rest: "Turn the ax head towards the front")
+  const edge = new THREE.Vector3(0, 0, -1).applyQuaternion(posed('axe', swingPhase('axe', -1)).hold.quaternion);
+  assert.ok(edge.z < -0.6, 'the axe is carried with its blade to the front (' + edge.z.toFixed(2) + ')');
   const [rear, front] = MELEE_MAKERS.boathook(null).hands;
   assert.ok(front.at[1] > rear.at[1], 'the boat hook is thrust like a spear: the right hand drives it from behind');
 });
