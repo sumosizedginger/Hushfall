@@ -1,6 +1,13 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-31, morning: **THE WHOLE CAST IS SCULPTED: ALL TWENTY-EIGHT (PT-155, PT-156).** The end of the night's job ("work until these are our characters at the best quality we can get them"). EXACT NEXT TASK: the owner looks at the before-and-after page; then the beautiful version of level 8 (`design/LEVEL_8_DESIGN.md`).
+  - PT-155: Chorister, Acolyte, Zealot, Weeping Mother. PT-156: the seven small ones (Bell Node, Reed, Feeder, Vat, Seal, Root Anchor, Vael) and the seven great ones (Resonant, Sub-Cantor, Hive Cantor, Graft-Mother, Grand Cantor, Gate Warden, Root Bell). A file each, `src/render/cast_<kind>.js`; `models_choir.js` is now only the list, and `models_great.js`, `models_kept.js` and `models_hive.js` are gone.
+  - Speed, health, hit areas and attack times are as they were: nothing under `src/engine` changed, and `tests/hit-volume-fair.test.js` measures every new body against the old hit area.
+  - Changed poses, small ones: the Root Bell leans a little less forward when it walks and settles lower when it dies; the Grand Cantor sinks a little lower when he dies.
+  - Found on the way: turned things (bells, collars, pipes) had their paint stretched, now it is laid by the metre; ropes and roots were open at the ends like gutters, now they are closed.
+  - The great ones cost more than the others (up to 41,000 triangles near, 21,000 far): there is one of each in a level, never a crowd.
+  - LEARNED: the hit area is judged by where the drawn corners lie, so finely cut hands on long arms make a creature "wide". Cut the hands coarser, not the hit area. The Root Bell has to be right both standing and hanging.
 - 2026-12-31, early morning: **FIVE MORE SCULPTED: BULWARK, MARKSMAN, GILL, MENDER, CANTOR; ALL TWENTY-EIGHT SHEETS PAINTED ANEW (PT-154).** The same night's job ("work until these are our characters at the best quality we can get them"). EXACT NEXT TASK: the rest of the cast, one by one, then the beautiful version of level 8.
   - A file each: `src/render/cast_<kind>.js`. Parts of a body that everybody has (hands with fingers, feet, shoes, faces, feathers) are in `src/render/anatomy.js`; how two hands hold one thing is in `grasp.js`.
   - THE WRUNG TUBE, an old fault: every rope, tentacle and hose turned a quarter round itself wherever it went straight up, for its ring was worked out anew at each step. Now the ring is carried along (`tubeGeom` in `choir_kit.js`). The paint on a bent tube was squeezed up to six times; `alongTube` in `tiles.js` lays it along the tube.

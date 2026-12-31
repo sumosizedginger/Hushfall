@@ -15,6 +15,7 @@ import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.
 import { loadMapFile } from '../src/engine/harness.js';
 import { trimCorpses } from '../src/engine/corpses.js';
 import { CORPSES, TICK } from '../src/engine/defs.js';
+import * as THREE from 'three';
 import { kept, shareTexture } from '../src/render/free.js';
 import { GameView } from '../src/render/view.js';
 import { texProxy, stubRenderer, canvasContext } from './stubs.js';
@@ -141,6 +142,8 @@ for (const kind of ['resonant', 'gaunt'])
       let freed = 0,
         own = 0;
       const shared = doomed.map(() => new Set());
+      // (nothing of a sculpted one is its own any more, so each is given something that is: a hat nobody shares)
+      for (const d of doomed) d.root.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), d.mat));
       // (both cuts: one that dies far off wears the light one, and whatever is its own in the near one would be forgotten)
       for (const near of [true, false])
         for (const [i, d] of doomed.entries()) {
@@ -164,7 +167,7 @@ for (const kind of ['resonant', 'gaunt'])
       for (const e of born.slice(0, 6)) assert.ok(!v.enemyViews.has(e.id), 'its view entry is gone');
       for (const e of born.slice(6)) assert.ok(v.enemyViews.has(e.id), 'the others still draw');
       assert.ok(freed >= own, `what was its own was freed: ${freed} of ${own}`);
-      assert.equal(own > 0, kind === 'resonant', 'a sculpted one has no shape of its own, the older ones have nothing else');
+      assert.equal(own, 2 * 6, 'nothing but the hat is its own (counted once for each cut)');
       assert.equal(
         new Set(shared.flatMap((s) => [...s])).size,
         Math.max(...shared.map((s) => s.size)),

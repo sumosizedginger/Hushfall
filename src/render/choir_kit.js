@@ -220,9 +220,9 @@ export function churchBell(h, rLip, { crown = 0.46, waist = 0.6 } = {}) {
 
 /**
  * a tapered curved tube through `pts` ([x,y,z] each) with a radius per point: tendons, ropes, tendrils, necks, curved limbs. Ends are closed by a
- * radius of ~0.
+ * radius of ~0, or `capped`: rounded over, so that nobody looks into the tube.
  */
-export function tubeGeom(pts, radii, seg = 6) {
+export function tubeGeom(pts, radii, seg = 6, capped = false) {
   const P = pts.map((p) => new THREE.Vector3(...p)),
     n = P.length,
     rad = Array.isArray(radii) ? radii : P.map((_, i) => radii * (1 - (0.55 * i) / (n - 1)));
@@ -252,6 +252,24 @@ export function tubeGeom(pts, radii, seg = 6) {
       const a = i * (seg + 1) + s,
         b = a + seg + 1;
       idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  if (capped)
+    for (const [i, j, way] of [
+      [0, 1, -1],
+      [n - 1, n - 2, 1],
+    ]) {
+      if (rad[i] < 0.012) continue;
+      const tip = P[i].clone().add(
+          P[i]
+            .clone()
+            .sub(P[j])
+            .normalize()
+            .multiplyScalar(rad[i] * 0.45),
+        ),
+        c = pos.length / 3;
+      pos.push(tip.x, tip.y, tip.z);
+      uv.push(0.5, i / (n - 1));
+      for (let s = 0, a = i * (seg + 1); s < seg; s++, a++) idx.push(...(way > 0 ? [a, c, a + 1] : [a, a + 1, c]));
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -423,7 +441,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     },
     /** a tapered curved tube through points; radii: a number (tapers) or an array per point */
     tube(parent, pts, radii, seg, cell, o) {
-      const g = tubeGeom(pts, radii, R.round(seg));
+      const g = tubeGeom(pts, radii, R.round(seg), !!opts.sculpted && !R.light);
       return R.prim(parent, opts.sculpted ? alongTube(g, pts, radii) : g, cell, o);
     },
     /** a lumpy ball */

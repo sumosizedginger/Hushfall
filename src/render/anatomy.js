@@ -170,7 +170,8 @@ export const blade = ({ len, w, bend = 0, torn = 0.12, cup = 0.15, blunt = 0.25,
   thick: 0.007,
 });
 /** a bent line through `pts` with `n` pieces, soft at the corners, for R.tube: a vessel, a nerve, a rope that hangs. Take the radii the same way: `along(r, n)` */
-export const soft = (pts, n = 8) => {
+export const soft = (pts, m = 8) => {
+  const n = Math.max(2, m);
   const at = (i, k) => pts[Math.max(0, Math.min(pts.length - 1, i))][k];
   return Array.from({ length: n + 1 }, (_, j) => {
     const t = (j / n) * (pts.length - 1),
@@ -187,3 +188,48 @@ export const along = (r, n = 8) =>
     r.map((v) => [v]),
     n,
   ).map(([v]) => Math.max(0.002, v));
+
+// ---------------------------------------------------------------------------------------------------------------------------------- what they stand on
+/** a drum of stone that has been knocked about: `r` wide, `h` high, two steps, chips out of its edges */
+export const plinth = (r, h, seed = 1) => {
+  const chips = Array.from({ length: 9 }, (_, i) => {
+    const a = i * 0.698 + S(seed * 3.1 + i * 7.7) * 0.4;
+    return [S(a) * r * 1.09, h * (0.75 + 0.35 * S(i * 5.3 + seed)), K(a) * r * 1.09, r * (0.11 + 0.07 * S(i * 3.7 + seed * 2))];
+  });
+  return (x, y, z) => {
+    const q = Math.hypot(x, z),
+      a = Math.atan2(x, z),
+      w = 0.012 * S(a * 9 + seed) + 0.01 * S(a * 17 + y * 21);
+    let d = Math.max(q - r * 1.08 - w, y - h * 0.5, -y);
+    d = Math.min(d, Math.max(q - r * 0.94 - w, y - h + 0.012 * S(x * 13 + seed) * S(z * 11), -y));
+    for (const [cx, cy, cz, cr] of chips) d = carve(d, ball(x, y, z, [cx, cy, cz], cr), 0.02);
+    const crack = Math.abs(a - 0.9 - 0.25 * S(q * 9)) * q;
+    return d + 0.03 * smooth(0.022, 0.0, crack) * smooth(r * 0.15, r * 0.4, q);
+  };
+};
+
+/**
+ * a great hand planted on the floor, its fingers forward (+z), the wrist at the middle: `s` its size, `n` fingers, `spread` between two of them, `long` the longest,
+ * `thumb` which side (0: none), `claw` how sharp it ends, `arch` how high the knuckles stand
+ */
+export const paw = ({ s = 1, n = 4, spread = 0.36, long = 0.32, thumb = 1, claw = 1, arch = 1, fat = 1 } = {}) => {
+  const way = (a, r, y) => [S(a) * r, y, K(a) * r + 0.02],
+    list = Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * spread, long * (1 - 0.13 * Math.abs(i - (n - 1) / 2 + 0.3 * thumb)), 1]);
+  if (thumb) list.push([thumb * 1.25, long * 0.62, 1.12]);
+  return (X, Y, Z) => {
+    const [x, y, z] = [X / s, Y / s, Z / s];
+    let d = rod(x, y, z, [0, 0.13, -0.03], [0, 0.03, 0.03], 0.058, 0.062);
+    d = melt(d, egg(x, y, z, [0, 0.02, 0.085], [0.105, 0.045, 0.1]), 0.035);
+    for (const [a, l, f] of list) {
+      const q = 0.15,
+        up = 0.085 * arch,
+        w = f * fat;
+      d = melt(d, rod(x, y, z, way(a, 0.05, 0.035), way(a, q, 0.05 * arch), 0.034 * w, 0.037 * w), 0.02);
+      d = melt(d, ball(x, y, z, way(a, q, 0.055 * arch), 0.041 * w), 0.01);
+      d = melt(d, rod(x, y, z, way(a, q, 0.052 * arch), way(a, q + l * 0.48, up), 0.032 * w, 0.028 * w), 0.01);
+      d = melt(d, ball(x, y, z, way(a, q + l * 0.48, up), 0.0335 * w), 0.008);
+      d = melt(d, rod(x, y, z, way(a, q + l * 0.48, up), way(a, q + l, -0.02), 0.0275 * w, (0.02 - 0.012 * claw) * w), 0.008);
+    }
+    return Math.max(d * s, -Y - 0.045 * s);
+  };
+};

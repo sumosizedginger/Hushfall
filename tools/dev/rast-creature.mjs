@@ -125,7 +125,7 @@ function render(kind, view) {
     if (!m.isMesh) return;
     for (let o = m; o; o = o.parent) if (o.visible === false) return;
     const mat = m.material;
-    if (mat.transparent && mat.opacity < 0.5) return;
+    if (mat.transparent && mat.opacity < 0.95) return;
     const g = m.geometry,
       pos = g.attributes.position,
       uv = g.attributes.uv,

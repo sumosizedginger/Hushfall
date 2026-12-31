@@ -72,7 +72,7 @@ Their words: maps that are not done are "setup as "Being refined and reworked, t
 - **Line endings are mixed.** Do not run prettier over `src/render` as a whole, and do not use `sed -i` on documents.
 - **Leave alone:** `GAMEPLAY.MD` and the `.mp4` in the root. They are the owner's, and are not to be committed.
 - After any change in `src/render`, `src/game` or `src/audio`: `node --test tests/frame-loop.test.js`.
-- The monsters live in four files: `models_choir.js` (the everyday ones and the list `FACTORIES`), `models_kept.js` (Marksman, Bulwark, Zealot, Acolyte, Mender, Weeping Mother), `models_great.js` (Resonant, Sub-Cantor and the bosses), `models_hive.js` (the root anchor only). Seven of the thirteen newest were rebuilt a second time on 2026-12-23 (one big shape that explains the fight); their first versions are in `565f29e`, the bodies before that in `3c8fe63`.
+- The monsters live in a file each, `src/render/cast_<kind>.js`; `models_choir.js` is only the list (`FACTORIES`). All twenty-eight are sculpted since 2026-12-31 (PT-152 to PT-156 in `PRODUCTION_LOG.md`).
 
 ## Which file answers what
 

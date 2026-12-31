@@ -53,3 +53,16 @@ export function flatten(J, name, pitch = 0) {
   Q1.setFromRotationMatrix(within(J[name].parent, J.rig, M1)).invert();
   J[name].quaternion.copy(Q1.multiply(Q2.setFromAxisAngle(AX, pitch)));
 }
+/** undo every turn above joint `o` up to `top`: it hangs true */
+export function hangTrue(o, top) {
+  Q0.identity();
+  for (let q = o.parent; q && q !== top; q = q.parent) Q0.premultiply(Q2.setFromEuler(q.rotation));
+  o.quaternion.copy(Q0.invert());
+}
+/** a point on the rig's own floor, for reachFor */
+export const FLOOR = { floor: true };
+/** joint `name` lies level with the ground, its toes lifted by `pitch` */
+export function level(J, name, pitch) {
+  hangTrue(J[name], J.rig);
+  J[name].quaternion.multiply(Q2.setFromAxisAngle(AX, pitch));
+}

@@ -280,10 +280,10 @@ export function bellhand(tex) {
       R.joint('hb', 'armAM', [0, -0.32, 0]);
       R.cyl('hb', 0.018, 0.024, 0.16, 9, C.bone, { pos: [0, 0.0, 0] });
       R.tor('hb', 0.024, 0.01, 6, 12, C.bronze, { pos: [0, -0.055, 0], rot: [PI / 2, 0, 0] });
-      const shape = castBell(0.31, 0.19, { steps: R.light ? 9 : 17 }),
+      const shape = castBell(0.31, 0.19, { steps: R.light ? 9 : 13 }),
         hbell = R.prim(
           'hb',
-          worn(shape, R.round(24), { dent: 0.0025, tone: (a, t) => times([1.05, 1.02, 1], 0.78 + 0.3 * t + 0.1 * S(a * 3 + 1)) }),
+          worn(shape, R.round(18), { dent: 0.0025, tone: (a, t) => times([1.05, 1.02, 1], 0.78 + 0.3 * t + 0.1 * S(a * 3 + 1)) }),
           C.bronze,
           { pos: [0, -0.37, 0], name: 'hbellMesh' },
         );
@@ -323,10 +323,10 @@ export function bellhand(tex) {
         wears: C.skin,
         tone: waxen(0.8),
       });
-      for (const [n, y] of [
+      for (const [n, y] of /** @type {any[]} */ ([
         ['armA', -0.29],
         ['armB', -0.33],
-      ])
+      ]))
         R.tor(n, 0.056, 0.009, 5, 12, C.bronze, { pos: [0, +y, 0], rot: [PI / 2, 0, 0] });
       // the head
       R.joint('neck', 'spine', [0, 0.67, 0.03]);

@@ -74,7 +74,6 @@ const BIG = {
   'src/audio/foundry/second.js': 1658,
   'src/engine/bot.js': 1546,
   'src/render/props_quay.js': 1528,
-  'src/render/models_great.js': 1450,
   'src/engine/enemies.js': 1364,
   'src/audio/score.js': 1387,
   'src/engine/weapons.js': 1357,
@@ -130,7 +129,7 @@ test('K5: the type checker passes over the simulation', () => {
 
 // K7 (2026-12-30): outside src/engine the type checker complains about 1,089 places. Four fifths are noise (a field hung on an object, TS2339 and TS2353); of the rest
 // (a wrong number of arguments, a text where a number is meant) there may only be fewer.
-const COMPLAINTS = { 'src/audio': 16, 'src/game': 26, 'src/render': 130 };
+const COMPLAINTS = { 'src/audio': 16, 'src/game': 26, 'src/render': 80 };
 const complaints = (out) => {
   const n = Object.fromEntries(Object.keys(COMPLAINTS).map((d) => [d, 0]));
   for (const [, d, code] of out.matchAll(/^(src\/\w+)\/.*?error (TS\d+)/gm)) if (d in n && code !== 'TS2339' && code !== 'TS2353') n[d]++;

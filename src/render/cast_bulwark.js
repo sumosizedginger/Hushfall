@@ -37,7 +37,7 @@ const between = (l, t) => {
   return mix(l[i - 1][1], l[i][1], smooth(l[i - 1][0], l[i][0], t));
 };
 /** the crack: how far it reaches to the right and to the left of the middle (radians), by the share of the height */
-const RIGHT = [[-1, 0.24], [0.1, 0.22], [0.17, 0.42], [0.3, 0.46], [0.38, 0.68], [0.46, 0.5], [0.58, 0.46], [0.7, 0.24], [0.86, 0.16], [0.93, -0.02], [2, -0.3]], // prettier-ignore
+const RIGHT = [[-1, 0.24], [0.1, 0.22], [0.17, 0.42], [0.3, 0.46], [0.38, 0.68], [0.46, 0.5], [0.58, 0.46], [0.7, 0.24], [0.86, 0.16], [0.93, -0.02], [2, -0.3]],
   LEFT = [[-1, 0.42], [0.08, 0.4], [0.15, 0.2], [0.3, 0.25], [0.44, 0.16], [0.54, 0.02], [0.6, -0.12], [2, -0.3]]; // prettier-ignore
 /** how far (radians) a place of the bell lies from the edge of the crack: less than nothing = in it */
 const toCrack = (a, f) => (a >= 0 ? a - between(RIGHT, f) : -a - between(LEFT, f)) - 0.035 * S(f * 61) - 0.02 * S(f * 113 + 2);

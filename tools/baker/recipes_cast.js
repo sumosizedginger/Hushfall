@@ -147,8 +147,8 @@ const CAST = {
     seed: 5309,
     cells: {
       skin: M.skin('#8f836f', { bruise: '#5c4462' }),
-      wrapA: M.woven('#a2702f', { step: 3, stain: '#4a2c10', wet: 5 }),
-      wrapB: M.woven('#916027', { step: 3, stain: '#4a2c10', wet: 5 }),
+      wrapA: M.woven('#a89a80', { step: 3, stain: '#4a2c10', wet: 5 }),
+      wrapB: M.woven('#94866c', { step: 3, stain: '#4a2c10', wet: 5 }),
       wrapDk: M.woven('#412a15', { step: 3 }),
       bone: BONE,
       bronze: BRONZE,
@@ -439,8 +439,8 @@ const CAST = {
       bronze: M.bronze('#93642d', { green: 7 }),
       bronzeDk: BRONZE_DK,
       verd: VERD,
-      root: M.root('#332a20'),
-      rootDk: M.root('#1a1510'),
+      root: M.root('#66503a'),
+      rootDk: M.root('#40301f'),
       chain: M.iron('#27282f', { rust: 8 }),
       heart: M.ember('#f5be72'),
       crack: M.ember('#8a4014'),
@@ -451,8 +451,8 @@ const CAST = {
   rootanchor: {
     seed: 5328,
     cells: {
-      root: M.root('#332a20'),
-      rootDk: M.root('#1a1510'),
+      root: M.root('#66503a'),
+      rootDk: M.root('#40301f'),
       stone: M.stone('#5f5d52', { lichen: ['#7c7c4a'] }),
       bronze: BRONZE,
       bronzeDk: BRONZE_DK,
