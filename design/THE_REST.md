@@ -72,10 +72,11 @@ The 45 laws of `design/LEVEL_REQUIREMENTS.md`, checked by machine. So: monsters 
 
 #### C1E1M08 Bell Tower of St. Orrin
 - **The one thing:** the climb. The Cantor hangs over your head from the first step, and you go round him all the way up.
-- **Big fight** `drop`: six bells hang over the ringing floor. Break one while he is under it and it comes down on him. Which bell, and can you get him to stand there?
-- **Steps forward:** Bell node and Cantor (boss). ★ He calls a pod down on you, and the heart you shoot out of it falls on him.
+- **Drawn 2026-12-30** (`design/LEVEL_8_DESIGN.md`), waits for the owner's yes.
+- **Big fight** `choir`: six bells on the stair sing his song after him. Silence them on the way up, one fight each, or leave them: against you, and up your sleeve?
+- **Steps forward:** Bell node and Cantor (boss).
 - **Road:** nothing. **Secret prize:** Rime for the flare cannon, in Warden Calder's cupboard at the foot of the stair, with his note: keep the bells cold.
-- **Layout:** rework (a gallery round the courtyard).
+- **Layout:** redraw (four flights of stair round one deep well).
 
 ## 4. Episode 2: the Salt Works
 

@@ -1,6 +1,7 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-30, night: **LEVEL 8, BELL TOWER OF ST. ORRIN, IS DRAWN** (`design/LEVEL_8_DESIGN.md`; nothing built, no game code changed). The owner wants campaign 1 finished first; the engine question is answered in `design/ENGINE_PROJECT.md` section 0 and will come back. EXACT NEXT TASK: their yes to the drawing, its three rules and a tune, then build it with the `level` recipe. Level 7's second play on Easy is still theirs, in their own time; it holds nothing up.
 - 2026-12-30, evening: **THE FACTORY (PT-149), at the owner's yes to a plan.** They brought a prompt that asks for a "software factory"; about half of it fitted. No level, sound or picture changed. EXACT NEXT TASK stays: the owner plays level 7 again on Easy.
   - GUARDS (`tools/dev/guard.mjs`, called by `.claude/settings.json`): before a command, after an edit, at the end of a turn, before a commit. Each was fed its mistake (`tests/guard.test.js`).
   - THE CARD COMES BEFORE THE BAKE (`tools/dev/card-stamp.mjs`): a full light bake does not start on a level that changed since its last level card.
