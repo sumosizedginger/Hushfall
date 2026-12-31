@@ -117,7 +117,7 @@ test('a long stall on a vat map stays bounded: 400 creatures born and killed lea
   assert.ok(w.enemies.length < n0 + 100, 'the world did not grow with every birth: ' + w.enemies.length);
 });
 
-for (const kind of ['chorister', 'gaunt'])
+for (const kind of ['resonant', 'gaunt'])
   test(`the scene frees the rig of a ${kind} the sim dropped, and its view entry goes`, () => {
     canvasDoc();
     try {
@@ -164,7 +164,7 @@ for (const kind of ['chorister', 'gaunt'])
       for (const e of born.slice(0, 6)) assert.ok(!v.enemyViews.has(e.id), 'its view entry is gone');
       for (const e of born.slice(6)) assert.ok(v.enemyViews.has(e.id), 'the others still draw');
       assert.ok(freed >= own, `what was its own was freed: ${freed} of ${own}`);
-      assert.equal(own > 0, kind === 'chorister', 'a sculpted one has no shape of its own, the older ones have nothing else');
+      assert.equal(own > 0, kind === 'resonant', 'a sculpted one has no shape of its own, the older ones have nothing else');
       assert.equal(
         new Set(shared.flatMap((s) => [...s])).size,
         Math.max(...shared.map((s) => s.size)),

@@ -55,7 +55,7 @@ The view builds once per level (`new GameView(renderer, textures, map, world)`) 
 | System | Simulation | Drawn / heard | Where |
 |---|---|---|---|
 | The bell and its pods: it tolls every ten seconds and its light makes shut pods glow, and weak, for a moment (`litK`); when it RINGS (a key, a new gun, a shot at it), the nearest pods open. A pod with `waits: '<key>'` opens when that key is taken, wherever the player stands; pods with `strung` hang on one cord and shake their neighbours open | `podbell.js` (the rule, `LAW`), `pods.js` (what hangs in them, and what is wrong with a map's pods), `bells.js` | `quaybell.js`, `podmodels.js` (`podCords`), `podview.js`, `bellring.js` | Marrow Quay, Customs Hall |
-| The Heavy of a finished level: in a sealed pod (`makeHeavy`), runs through what breaks, is stuck open when he meets a wall | `heavy.js` (`HEAVY`), `chargeStep` in `enemies.js` | `heavyview.js`, `bulwark` in `models_kept.js` | Customs Hall |
+| The Heavy of a finished level: in a sealed pod (`makeHeavy`), runs through what breaks, is stuck open when he meets a wall | `heavy.js` (`HEAVY`), `chargeStep` in `enemies.js` | `heavyview.js`, `bulwark` in `cast_bulwark.js` | Customs Hall |
 | The Gaunt minds your eyes: slinks when looked at, runs when not | `prowl.js`, `gaze.js` (what is in the player's picture) | nothing of its own | maps with `smash: true` |
 | Which windows are broken, and so what the player can know of a room | `glass.js` (state `w.broken`, saved), `automap.js` | `mapmarks.js` (creatures and pods on both maps) | maps with `windows`; the marks on every map |
 | The Kept: your body hangs in a pod on the next try (memory only, never saved) | `podbell.js` `bodyOf`, `hangBody` | `keptview.js` | Marrow Quay |

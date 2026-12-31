@@ -12,7 +12,7 @@
 // lip), not a funnel; flat card-like panels read as labels; teal is light (eyes, clappers, rings, tells), never paint; a prop worn by the body is
 // hung from a joint so the motion can be the instrument.
 import * as THREE from 'three';
-import { makeCreature, humanoidPose, ease, clamp01 } from './choir_kit.js';
+import { makeCreature, ease, clamp01 } from './choir_kit.js';
 import { cellsOf } from './choir_cells.js';
 import { tollbearer } from './cast_tollbearer.js'; // (sculpted, 2026-12-30)
 import { gaunt } from './cast_gaunt.js';
@@ -24,8 +24,11 @@ import { marksman } from './cast_marksman.js';
 import { gill } from './cast_gill.js';
 import { mender } from './cast_mender.js';
 import { cantor } from './cast_cantor.js';
-export { cantor, mender, gill, marksman, bulwark, tollbearer, sexton, wardengraft, gaunt, bellhand };
-import { zealot, acolyte, weeping } from './models_kept.js'; // the second cast (2026-12-23)
+import { chorister } from './cast_chorister.js';
+import { acolyte } from './cast_acolyte.js';
+import { zealot } from './cast_zealot.js';
+import { weeping } from './cast_weeping.js';
+export { weeping, zealot, acolyte, chorister, cantor, mender, gill, marksman, bulwark, tollbearer, sexton, wardengraft, gaunt, bellhand };
 import { rootanchor } from './models_hive.js'; // the anchor of Act D
 import { resonant, hivecantor, rootbell, subcantor, graftmother, grandcantor, gatewarden } from './models_great.js'; // the bosses (2026-12-23)
 
@@ -33,17 +36,6 @@ const S = Math.sin,
   K = Math.cos,
   PI = Math.PI,
   V2 = (pts) => pts.map(([r, y]) => new THREE.Vector2(r, y));
-const legs = (R, hipsName, x, spec, footCell) => {
-  for (const [n, s] of [
-    ['legA', -1],
-    ['legB', 1],
-  ]) {
-    R.limb(hipsName, n, [s * x, 0, 0], spec);
-    const F = n + 'F'; // the ankle: humanoidPose lays the sole on the floor
-    R.joint(F, n + 'M', [0, -spec.b + 0.06, 0]);
-    R.box(F, spec.fw ?? 0.13, spec.fh ?? 0.08, spec.fl ?? 0.3, footCell, { pos: [0, -0.05, 0.06] });
-  }
-};
 
 // ------------------------------------------------------------------------------------------------------------------ BELL NODE (RESONATOR: a tuning
 // fork struck into the ground, a bell floating between the tines)
@@ -196,146 +188,6 @@ export function feeder(tex) {
       J.hd.rotation.x = 0.55 + 0.05 * S(t * 1.3);
       R.ring(J.sacEchoes, d > 0 ? 0 : Math.max(0, S(t * 2.2) - 0.7) * 3 + (p.flash || 0));
       J.rig.rotation.z = d * 0.1;
-    },
-  );
-}
-
-// ------------------------------------------------------------------------------------------------------------------ CHORISTER (the choirboy: four
-// horns where its head was; the one that fires in BURSTS)
-/**
- * They needed the throat, not the face. Four horns stand out of its collar like a battery of guns, one for each note of its burst, and each lights
- * before it fires. The boy never grew and his legs did. It carries its own head in front of it, open like a hymn book, and the head is mouthing the words.
- */
-export function chorister(tex) {
-  const C = cellsOf('chorister');
-  // where each horn's mouth points: x, y, z of its end from the collar, its size
-  const HORNS = [
-    [-0.33, 0.34, 0.2, 0.17],
-    [0.1, 0.48, 0.12, 0.2],
-    [0.38, 0.24, 0.24, 0.155],
-    [-0.05, 0.2, 0.4, 0.145],
-  ];
-  return makeCreature(
-    tex,
-    (R) => {
-      R.joint('hips', null, [0, 1.0, 0]);
-      legs(R, 'hips', 0.1, { a: 0.49, b: 0.48, r0: 0.07, r1: 0.05, r2: 0.04, cellA: C.robeDk, cellB: C.chitinDk }, C.chitinDk);
-      R.pleat(
-        'hips',
-        V2([
-          [0.16, 0.2],
-          [0.18, 0.0],
-          [0.21, -0.14],
-          [0.24, -0.27],
-        ]),
-        14,
-        7,
-        0.09,
-        C.robeDk,
-        { scale: [1, 1, 0.85] },
-      ); // the cassock
-      R.joint('spine', 'hips', [0, -0.05, 0]);
-      R.pleat(
-        'spine',
-        V2([
-          [0.1, 0.66],
-          [0.2, 0.59],
-          [0.22, 0.42],
-          [0.25, 0.18],
-          [0.31, -0.06],
-        ]),
-        14,
-        7,
-        0.08,
-        C.robe,
-        { scale: [1, 1, 0.8] },
-      ); // the short white surplice over it
-      R.cyl('spine', 0.06, 0.07, 0.46, 6, C.stole, { pos: [0, 0.32, 0.17], rot: [-0.1, 0, 0], scale: [1, 1, 0.22] });
-      // the ruff it was cut off at
-      R.lathe(
-        'spine',
-        V2([
-          [0.06, 0.66],
-          [0.24, 0.72],
-          [0.26, 0.68],
-          [0.12, 0.6],
-        ]),
-        12,
-        C.bone,
-      );
-      // THE HORNS
-      R.joint('neck', 'spine', [0, 0.64, 0]);
-      HORNS.forEach(([x, y, z, r], i) => {
-        const n = 'horn' + i,
-          dir = new THREE.Vector3(x * 0.8, 0.1 + y * 0.35, 0.75).normalize(),
-          e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir)),
-          flare = V2([
-            [r * 0.24, 0],
-            [r * 0.34, 0.09],
-            [r * 0.6, 0.17],
-            [r, 0.23],
-          ]);
-        R.tube(
-          'neck',
-          [
-            [x * 0.12, -0.04, -0.02],
-            [x * 0.55, y * 0.62, -0.09],
-            [x * 0.92, y * 0.97, z * 0.3 - 0.06],
-            [x, y, z],
-          ],
-          [0.05, 0.045, 0.04, r * 0.24],
-          6,
-          i % 2 ? C.skin : C.horn,
-        );
-        R.joint(n, 'neck', [x, y, z], [e.x, e.y, e.z]);
-        R.lathe(n, flare, 10, C.horn);
-        R.lathe(n, V2(flare.map((q) => [Math.max(0.001, q.x - 0.012), q.y - 0.002])), 10, C.hornDk, { inside: true });
-        R.tor(n, r, 0.018, 3, 10, C.chitinDk, { pos: [0, 0.23, 0], rot: [PI / 2, 0, 0] });
-        R.sph(n, r * 0.42, 6, 4, 'glow', { pos: [0, 0.13, 0], name: 'note' + i });
-      });
-      for (const [n, s] of [
-        ['armA', -1],
-        ['armB', 1],
-      ]) {
-        R.limb('spine', n, [s * 0.23, 0.56, 0], { a: 0.32, b: 0.34, r0: 0.085, r1: 0.075, r2: 0.045, cellA: C.robe, cellB: C.skin });
-        R.cone(n, 0.15, 0.3, 7, C.robe, { pos: [0, -0.24, 0] }); // a choirboy's wide sleeve
-        for (const d of [-1, 0, 1]) R.cone(n + 'M', 0.022, 0.18, 4, C.skin, { pos: [d * 0.035, -0.41, 0], rot: [PI, 0, 0] });
-      }
-      // ITS HEAD, in its hands
-      R.joint('head', 'spine', [0, 0.24, 0.42]);
-      R.lump('head', 0.15, 1, 0.08, 3, C.skin, { pos: [0, 0.04, 0], scale: [0.88, 1.15, 0.95] });
-      for (const s of [-1, 1]) {
-        R.sph('head', 0.04, 5, 3, C.iron, { pos: [s * 0.055, 0.07, 0.115] });
-        R.sph('head', 0.024, 4, 3, 'glow', { pos: [s * 0.055, 0.07, 0.143] });
-      }
-      R.cyl('head', 0.07, 0.05, 0.05, 6, C.mouth, { pos: [0, -0.14, -0.02] }); // the cut
-      R.joint('jaw', 'head', [0, -0.03, 0.05]);
-      R.box('jaw', 0.13, 0.07, 0.12, C.skin, { pos: [0, -0.06, 0.05] });
-      R.box('jaw', 0.09, 0.045, 0.02, C.mouth, { pos: [0, -0.015, 0.1] });
-    },
-    (p, J) => {
-      const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.05, lean: -0.1, headX: -0.05, jawOpen: 0.05, hipY: 1.0, leg: 0.96 }),
-        a = p.attack > 0 ? 1 - h.rec : 0,
-        d = ease(clamp01(p.dead)),
-        read = p.awake ? 1 : 0.15; // the hold: both hands round it, held out at the chest; on the burst it is lifted to you
-      J.legA.rotation.z = -0.13;
-      J.legB.rotation.z = 0.13;
-      const up = h.raise * a;
-      J.armA.rotation.set(-0.62 - 0.35 * up + 0.4 * d, 0, 0.12 - 0.5 * d);
-      J.armB.rotation.set(-0.62 - 0.35 * up + 0.4 * d, 0, -0.12 + 0.5 * d);
-      J.armAM.rotation.set(-1.05 + 0.25 * up, 0, 0.3);
-      J.armBM.rotation.set(-1.05 + 0.25 * up, 0, -0.3);
-      J.head.position.set(0, 0.24 + 0.1 * up + 0.012 * S(t * 1.7) - 0.25 * d, 0.42 + 0.04 * up - 0.2 * d);
-      J.jaw.rotation.x = 0.08 + read * (0.22 + 0.22 * S(t * 7) * S(t * 2.3)) + 0.45 * up; // it knows all the words
-      J.neck.rotation.set(-0.06 + 0.05 * S(t * 1.1) - 0.12 * up - 0.75 * d, 0.1 * S(t * 0.7) * (1 - a), 0.1 + 0.04 * S(t * 0.9));
-      for (let i = 0; i < 4; i++) {
-        // the notes light in the order they are fired
-        const lit = up * ease(clamp01((h.raise - 0.18 * i) * 3)),
-          idle = 0.35 + 0.12 * read * Math.max(0, S(t * 2.6 - i * 1.5));
-        J['note' + i].scale.setScalar(idle + 1.5 * lit * (0.85 + 0.15 * S(t * 40 + i)));
-        J['horn' + i].scale.setScalar(1 + 0.22 * lit);
-      }
     },
   );
 }

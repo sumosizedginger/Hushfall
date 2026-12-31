@@ -3,7 +3,7 @@
 import { HEAVY } from '../engine/heavy.js';
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
-/** what his body is told (models_kept.js `bulwark`): `ram` 0..1 while he lowers the bell, 2 while he runs; `stuck` 0..1; `worn` 0..1 */
+/** what his body is told (cast_bulwark.js `bulwark`): `ram` 0..1 while he lowers the bell, 2 while he runs; `stuck` 0..1; `worn` 0..1 */
 export function heavyPose(e) {
   const C = HEAVY.charge,
     t = e.chargeT ?? -1,

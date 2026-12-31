@@ -8,7 +8,7 @@
 // - a creature has ONE or TWO materials plus teal glow, because view.js merges a sleeping enemy into one mesh PER MATERIAL (mergeStatic keeps only
 // position/normal/uv: vertex colour would be lost)
 //   - ring/echo shells are never switched with `visible` (a merge would bake them in): they go to a vanishing scale when idle
-import { alongTube, partOnSheet } from './tiles.js';
+import { alongTube, evenly, partOnSheet } from './tiles.js';
 import { jobPose } from './jobs.js';
 import { deathPose, knocked, reelPose } from './deathpose.js';
 import * as THREE from 'three';
@@ -398,6 +398,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
      */
     lathe(parent, profile, seg, cell, o) {
       const g = new THREE.LatheGeometry(ascending(profile), R.round(seg));
+      if (opts.sculpted) evenly(g, profile.length);
       if (o?.inside) insideOut(g);
       const m = R.prim(parent, g, cell, o);
       m.userData.profile = profile;

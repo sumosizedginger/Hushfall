@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { sculpt, sheet, smooth } from './figurekit.js';
 import { keep } from './free.js';
-import { METRES, laid, onSheet } from './tiles.js';
+import { METRES, evenly, laid, onSheet } from './tiles.js';
 
 const cut = new Map();
 const WHITE = [1, 1, 1];
@@ -129,6 +129,7 @@ export function worn(pts, seg, { dent = 0.004, tone = null } = {}) {
     P.setXYZ(i, x + N.getX(i) * d * dent, y, z + N.getZ(i) * d * dent);
     col.push(...(tone?.(a, y / top) ?? WHITE));
   }
+  evenly(g, pts.length);
   g.computeVertexNormals();
   // (the first and the last ring of corners are one place)
   const M = g.attributes.normal,

@@ -1,4 +1,4 @@
-// THE GREAT ONES (2026-12-23): the Resonant, the lesser conductors and the bosses, each rebuilt on one image. Same contract as models_kept.js.
+// THE GREAT ONES (2026-12-23): the Resonant, the lesser conductors and the bosses, each rebuilt on one image. Same contract as models_choir.js.
 // Pose inputs beyond the shipped ones: `beat` (0..1, the Hive light), `sweep` / `aim` (the Gate Warden's eye), `lift` (metres a hung body is above its
 // floor), `tiltX` / `tiltZ` (a pendulum's lean in the rig's own axes), `last` (the Last Note).
 import * as THREE from 'three';

@@ -1,4 +1,4 @@
-// HANDS THAT REALLY HOLD THINGS (carved out of models_kept.js, 2026-12-31): an arm of two bones reaches for a place on another joint, a hand is laid flat on the ground.
+// HANDS THAT REALLY HOLD THINGS (2026-12-31): an arm of two bones reaches for a place on another joint, a hand is laid flat on the ground.
 import * as THREE from 'three';
 
 const PI = Math.PI,

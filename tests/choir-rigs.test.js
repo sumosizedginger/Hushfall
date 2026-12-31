@@ -212,8 +212,8 @@ test("the Tollbearer's EARLY graft (Episode 1) keeps the shipped hit volume: dra
 
 test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): static parts of a joint are merged, the cost stays near the shipped rigs', () => {
   const CEIL = { graftmother: 56, weeping: 46, grandcantor: 40, gatewarden: 40 },
-    FINE = { bulwark: 21000, marksman: 20000, cantor: 29000 }, // (one or two to a fight, never a crowd)
-    TRIS = { grandcantor: 4800, gatewarden: 4100, bulwark: 9600, marksman: 8000, cantor: 13600, mender: 7000 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
+    FINE = { bulwark: 21000, marksman: 20000, cantor: 29000, weeping: 31000, zealot: 21000, acolyte: 21000, chorister: 19000 }, // (one or two to a fight, never a crowd)
+    TRIS = { grandcantor: 4800, gatewarden: 4100, bulwark: 9600, marksman: 8000, cantor: 13600, weeping: 14500, zealot: 8600, acolyte: 9600, chorister: 8000, mender: 7000 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
   for (const kind of CHOIR_KINDS) {
     const v = FACTORIES[kind](null);
     // a sculpted one has two cuts (nearfar.js): one for the crowd, one worn within a few steps of you.

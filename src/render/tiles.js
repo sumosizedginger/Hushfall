@@ -50,6 +50,14 @@ export function alongTube(geom, pts, radii) {
   geom.userData.repeats = true;
   return geom;
 }
+/** a turned thing wears its paint by the length of its outline: three.js gives every step of it the same share, so one long step had it stretched six times */
+export function evenly(geom, steps) {
+  const { position: P, uv } = geom.attributes,
+    far = [0];
+  for (let j = 1; j < steps; j++) far.push(far[j - 1] + Math.hypot(...[0, 1, 2].map((k) => P.getComponent(j, k) - P.getComponent(j - 1, k))));
+  for (let i = 0; i < uv.count; i++) uv.setY(i, far[i % steps] / (far[steps - 1] || 1));
+  return geom;
+}
 /** a simple part (a bolt, a horn, a bell) wears as much of the material as it is big: its 0..1 to the sheet. What is more than a repeat round or long is cut into its triangles */
 export function partOnSheet(geom, cell) {
   if (geom.userData.repeats) return cutUp(geom, cell, (a, b) => [a, b]); // (it brings its own, in repeats of the material)
