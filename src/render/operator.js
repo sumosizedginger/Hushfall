@@ -91,6 +91,23 @@ const paintHair = (x, y, z, n, shut) => {
   const s = strands(x, y, z);
   return mixc(mixc(C.hair, C.shine, 0.85 * smooth(0.2, 1.2, s)), C.dark, Math.min(1, 0.75 * smooth(-0.3, -1.3, s) + 0.55 * shut));
 };
+/**
+ * The nose is DRAWN, because the light no longer digs it out (lightFace), and big enough to hold at five pixels wide: light down the bridge and on the
+ * tip, shade down the side away from her lamp (it hangs to her right), a shadow under the tip with the nostrils in it
+ */
+function paintNose(c, x, y) {
+  const X = Math.abs(x),
+    along = smooth(0.066, 0.074, y) * smooth(0.122, 0.106, y),
+    wide = 0.0085 + 0.0095 * smooth(0.1, 0.074, y), // half its width: narrow between the eyes, broad at the wings
+    side = smooth(wide - 0.005, wide - 0.001, X) * smooth(wide + 0.006, wide + 0.002, X) * along,
+    ridge = smooth(0.0065, 0.003, X) * along,
+    tip = smooth(0.0095, 0.004, Math.hypot(x, (y - 0.0775) * 1.2)),
+    below = smooth(0.0565, 0.0595, y) * smooth(0.0695, 0.0665, y) * smooth(0.0205, 0.016, X),
+    nostril = smooth(0.0062, 0.003, Math.hypot(X - 0.0088, (y - 0.0655) * 1.5));
+  c = mixc(c, C.pale, 0.6 * Math.max(ridge, tip));
+  c = mixc(c, C.deep, (x > 0 ? 0.9 : 0.42) * side);
+  return mixc(mixc(c, C.deep, 0.92 * below), C.lash, 0.75 * nostril);
+}
 function paintFace(x, y, z, n, shut) {
   const X = Math.abs(x);
   let c = mixc(
@@ -126,14 +143,7 @@ function paintFace(x, y, z, n, shut) {
       k = Math.max(k, 0.36 * smooth(0.0016, 0.0004, Math.abs(y - h - 0.0022 * Math.sin(X * 90))) * smooth(0.042, 0.03, X));
     c = mixc(c, C.deep, Math.max(k, 0.4 * crease([0.031, 0.036], [0.029, 0.022], 0.002)));
   }
-  // the nose is drawn, softly: its wings and the shadow under its tip (the light no longer digs it out)
-  if (z > 0.07)
-    c = mixc(
-      c,
-      C.deep,
-      0.34 * smooth(0.0075, 0.003, Math.abs(y - 0.0648)) * smooth(0.019, 0.012, X) +
-        0.2 * smooth(0.0045, 0.0015, Math.abs(Math.hypot(X, y - 0.076) - 0.0185)) * smooth(0.007, 0.013, X),
-    );
+  if (z > 0.055) c = paintNose(c, x, y);
   const under = 1 - 0.85 * smooth(0.03, 0.014, Math.hypot(x, y - 0.07, z - 0.093));
   c = mixc(c, C.deep, Math.min(1, (0.6 * shut + 0.22 * smooth(-0.2, -0.9, n[1])) * under + 0.4 * smooth(-0.02, -0.09, y)));
   return c.map((q) => q * (0.96 + 0.08 * speck(x, y, z)));

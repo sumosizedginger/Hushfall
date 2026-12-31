@@ -11,7 +11,7 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 ## 2026-12-30: Signal House (C1E1M07) and Ferry Terminal (C1E1M06), Easy, five F9 notes (PT-148): FIXED-IN-CODE, awaiting the owner
 
 They played levels 1 to 7 in one go, all on Easy, all finished.
-- Later, in chat, with a crop of her head through the window: "Look at the eyes and nose Claude, I haven't even played yet." She was a skull. FIXED-IN-CODE, awaiting the owner (`tests/listening.test.js`, shown to fail on the old face).
+- Later, in chat, with a crop of her head through the window: "Look at the eyes and nose Claude, I haven't even played yet." She was a skull. Then, of the first repair: "But now you can't see her nose at all xD". It is painted now (`paintNose`). FIXED-IN-CODE, awaiting the owner (`tests/listening.test.js`, shown to fail on both faces).
 - 13:03, level 7, BLOCKER: "And here I am stuck, unable to move forward." At the loft's shut door with both fuses in hand and none in the board; nothing said so. The door says it now, and the goal comes back.
 - 13:01, level 7: "We may need to change the mender to give a shield that takes 2 hits to kill what would normally kill in one or something, because as it is it didn't do shit." Built as they said it: a glass shell that takes the killing blow.
 - 12:53 and 12:58, level 6: "I keep getting different melee weapons without picking them up or having a clue where they come from. they should be found just like everything else, not just given to the player." / "Just like when did I pick this up? I don't remember picking this up." They were scooped up by running over them. Now they stand stuck in a block and are taken by hand.

@@ -138,6 +138,22 @@ test('from the hall she has a face and not a skull: the lamp over her leaves no 
     const k = light(e.ball, [0, 0, 0.009], 0.008) / brow;
     assert.ok(k > 0.5, `an eye takes ${k.toFixed(2)} of the light on her brow`);
   }
+  // and "now you can't see her nose at all": what the light no longer digs out is painted, dark enough to hold when it is five pixels wide
+  const { position: P, color: C } = head.geometry.attributes,
+    paint = (x0, x1, y0, y1) => {
+      const got = [];
+      for (let i = 0; i < P.count; i++) {
+        const [x, y, z] = [P.getX(i), P.getY(i), P.getZ(i)];
+        if (z > 0.06 && x > x0 && x < x1 && y > y0 && y < y1) got.push(0.3 * C.getX(i) + 0.6 * C.getY(i) + 0.1 * C.getZ(i));
+      }
+      assert.ok(got.length > 3, `${got.length} corners`);
+      return got.reduce((a, b) => a + b) / got.length;
+    },
+    bridge = paint(-0.004, 0.004, 0.076, 0.104);
+  for (const [what, patch] of Object.entries({ 'under its tip': [-0.012, 0.012, 0.059, 0.067], 'its side away from the lamp': [0.0115, 0.018, 0.074, 0.09] })) {
+    const k = paint(...patch) / bridge;
+    assert.ok(k < 0.5, `her nose does not show: ${what} is ${k.toFixed(2)} as light as its bridge`);
+  }
   o.root.traverse((m) => {
     if (!m.isMesh) return;
     const shader = { uniforms: {}, fragmentShader: '#include <common>\n#include <opaque_fragment>' };
