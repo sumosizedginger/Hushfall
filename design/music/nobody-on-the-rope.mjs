@@ -1,7 +1,7 @@
 // NOBODY ON THE ROPE, for the Bell Tower of St. Orrin (level 8). The owner heard both on 2026-12-30: "Both tunes are fantastic btw". Not in the game yet.
 const barsOf = (m) => (s) => s.split('|').map((b) => { const w = b.trim().split(/\s+/), o = []; for (let i = 0; i < w.length; i += 2) o.push([w[i] === '-' ? null : w[i], Number(w[i + 1])]); const t = o.reduce((a, x) => a + x[1], 0); if (Math.abs(t - m) > 1e-6) throw new Error('bar of ' + t + ': ' + b); return o; });
 const bars = barsOf(4), tune = (s) => bars(s).flat(), chords = (s) => s.split('|').map((c) => c.trim().split(/\s+/));
-const up = (s, k = 1) => s.replace(/([A-G][b#]?)(\d)/g, (_, n, o) => n + (+o + k)), some = (s, a, b) => s.split('|').slice(a, b).join('|');
+const some = (s, a, b) => s.split('|').slice(a, b).join('|');
 
 // NOBODY ON THE ROPE: G minor. Six bells come down the scale, one after another, as ringers have always rung them (D C Bb A G F#), and the men sing over them.
 const SIX = 'D3 .5 C3 .5 Bb2 .5 A2 .5 G2 .5 F#2 .5 G2 1', SIXE = 'D3 .5 C3 .5 Bb2 .5 A2 .5 G2 .5 F2 .5 Eb2 1', SIXC = 'Eb3 .5 D3 .5 C3 .5 Bb2 .5 A2 .5 G2 .5 F2 1', SIXD = 'D3 .5 C3 .5 Bb2 .5 A2 .5 F#2 .5 E2 .5 D2 1';
