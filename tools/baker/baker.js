@@ -26,14 +26,15 @@ try {
         brush.noiseSeed(r.seed); // REQUIRED in ESM instance mode: the p5 randomSeed hook does not reach brush's RNG (it seeds from Math.random)
         p.background(bgColor);
         r.draw(p, brush, r.width, r.height);
+        const made = r.finish ? r.finish(p.canvas) : p.canvas; // (a sheet of repeating materials is cut from a larger painting)
         window.__BAKE_RESULT__ = {
           id,
           bg: bgColor,
           transparent: !!r.transparent,
           seed: r.seed,
-          width: r.width,
-          height: r.height,
-          dataUrl: p.canvas.toDataURL('image/png'),
+          width: made.width,
+          height: made.height,
+          dataUrl: made.toDataURL('image/png'),
         };
         window.__BAKE_ENV__ = { p5: p5.VERSION, ua: navigator.userAgent };
         window.__BAKE_DONE__ = true;

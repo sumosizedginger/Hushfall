@@ -48,6 +48,15 @@ export function walkLegs({ phase, pace = 0.29, a, b, lift, bird = false, squat =
   return { A: [...reach(a, b, A.z, A.up - hip, bird), A.pitch], B: [...reach(a, b, B.z, B.up - hip, bird), B.pitch], drop: a + b - hip };
 }
 /**
+ * standing: nobody waits with his feet side by side. `fore`, `aft` = how far before and behind him the feet are, `sink` how far his knees give. [hip, knee, foot] for the two
+ * legs and how far the hips come down, as `walkLegs`
+ */
+export function standLegs({ a, b, fore, aft, sink = 0 }) {
+  const long = (a + b) * 0.995 - sink,
+    hip = Math.sqrt(long * long - Math.max(fore * fore, aft * aft));
+  return { A: [...reach(a, b, fore, -hip), 0], B: [...reach(a, b, aft, -hip), 0], hip, drop: a + b - hip };
+}
+/**
  * one stroke of a limb in a bound, where for a moment nothing touches the ground: it lands `half` metres before its joint, pulls the ground back for `down` of the
  * phase, and comes round again. Gives how far before the joint it is, and how far it is off the ground (0 to 1).
  */

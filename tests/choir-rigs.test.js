@@ -9,8 +9,10 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { FACTORIES, tollbearer } from '../src/render/models_choir.js';
 import { makeCreature, KIT } from '../src/render/choir_kit.js';
-import { CHOIR_CELLS, CHOIR_KINDS, choirAtlasName } from '../src/render/choir_cells.js';
-import { recipesChoir } from '../tools/baker/recipes_choir.js';
+import { CHOIR_CELLS, CHOIR_KINDS, TILED, choirAtlasName } from '../src/render/choir_cells.js';
+import { recipesChoir as swatches } from '../tools/baker/recipes_choir.js';
+import { recipesCast } from '../tools/baker/recipes_cast.js';
+import { PERIOD } from '../src/render/tiles.js';
 import { mergeStatic } from '../src/render/merge.js';
 import { ENEMIES, PLAYER } from '../src/engine/defs.js';
 import { hitCylinder } from '../src/engine/hitvolume.js';
@@ -44,14 +46,17 @@ const stats = (v) => {
   return { meshes, tris };
 };
 
+const recipesChoir = { ...swatches, ...recipesCast };
 test('the atlas contract: every kind has a cell list of at most 16 distinct names and a baker recipe that paints exactly those', () => {
   assert.deepEqual(Object.keys(FACTORIES).sort(), [...CHOIR_KINDS].sort(), 'a rig for every kind, and only those');
   for (const kind of CHOIR_KINDS) {
     const names = CHOIR_CELLS[kind];
     assert.ok(names.length <= 16 && new Set(names).size === names.length, `${kind}: <= 16 distinct cell names`);
     assert.ok(recipesChoir[choirAtlasName(kind)], `${kind}: no baker recipe ${choirAtlasName(kind)}`);
-    assert.equal(recipesChoir[choirAtlasName(kind)].width, 256);
-    assert.equal(recipesChoir[choirAtlasName(kind)].height, 256);
+    assert.equal(!!recipesCast[choirAtlasName(kind)], TILED.has(kind), `${kind}: painted as repeating materials and worn as such, or neither`);
+    const wide = TILED.has(kind) ? 4 * (PERIOD + 96) : 256; // (the tiled ones are painted large and cut to 512)
+    assert.equal(recipesChoir[choirAtlasName(kind)].width, wide);
+    assert.equal(recipesChoir[choirAtlasName(kind)].height, wide);
   }
 });
 
@@ -214,15 +219,16 @@ test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): sta
     const v = FACTORIES[kind](null);
     // a sculpted one has two cuts (nearfar.js): one for the crowd, one worn within a few steps of you.
     // 5,000 for the crowd's (2026-12-30; it was 3,200, a guess from the days of cones and boxes: held to that, the boots were shoeboxes again and the lit eye sank into
-    // the head). What it costs is measured in the running game, PRODUCTION_LOG PT-152
+    // the head). Measured in the running game (tools/dev/probe-crowd.mjs, PT-153): twenty-four of them, near and far as they stood, 1.8 ms of the card's time. So a face
+    // and a fist may have what they need: 16,000 and 5,600
     if (v.detail) {
       const fine = stats(v).tris;
-      assert.ok(fine <= 14000, `${kind}: ${fine} triangles close up`);
+      assert.ok(fine <= 16000, `${kind}: ${fine} triangles close up`);
       v.detail(false);
     }
     const { meshes, tris } = stats(v);
     assert.ok(meshes <= (CEIL[kind] ?? 32), `${kind}: ${meshes} meshes awake`);
-    assert.ok(tris <= (TRIS[kind] ?? (v.detail ? 5000 : 3200)), `${kind}: ${tris} triangles`);
+    assert.ok(tris <= (TRIS[kind] ?? (v.detail ? 5600 : 3200)), `${kind}: ${tris} triangles`);
   }
 });
 

@@ -1,51 +1,69 @@
 // THE CAST, SCULPTED (the owner, 2026-12-30: "I want to give you a job to polish models"). Until now a creature was put together from cones, boxes and lumps: a good
 // outline, a shoebox for a foot, a pipe for an arm with a gap at the elbow. Ines was sculpted (figurekit.js), and next to her it showed. This lays the same sculpting over a
 // creature's joints, and unlike hers it still wears the creature's own painted sheet:
-//   flesh(R, joint, key, { field, lo, hi, grid, wears, tone, wrap })   a shape written as a distance, one skin over all of it
+//   flesh(R, joint, key, { field, lo, hi, grid, wears, tone, scale })   a shape written as a distance, one skin over all of it
 //   cloth(R, joint, key, { at, nu, nv, wears, tone, ... })             a coat, a rag: a surface written as a function
 // `wears` says which cell of the sheet a place is painted with (a number, or a function of the place), `tone` what the paint is multiplied by there: creases go dark by
-// themselves, mud, wear and bruises are the creature's own. `patch` = [u0, v0, u1, v1] uses a part of the cell only (a face wants no brush stroke across the eye).
+// themselves, mud, wear and bruises are the creature's own. `scale` 0.5 = the material worn at half its size (a face, a hand).
 // A shape is cut once for all the creatures that wear it (`key`), and never freed.
 import * as THREE from 'three';
 import { sculpt, sheet, smooth } from './figurekit.js';
 import { keep } from './free.js';
+import { METRES, laid, onSheet } from './tiles.js';
 
-const cut = new Map(),
-  PAD = 0.035; // (a cell's rim belongs to its neighbours as soon as the picture is made small)
+const cut = new Map();
 const WHITE = [1, 1, 1];
 
-/** one shape in as many pieces as it wears cells: [[cell, geometry], ...] */
-function pieces(g, { wears, wrap, patch = [0, 0, 1, 1] }) {
+/** one shape in as many pieces as it wears materials: [[cell, geometry], ...]. The paint is laid on at its real size (tiles.js) */
+function pieces(g, { wears, axis, lo, hi, scale = 1, hard = false }) {
   const P = g.attributes.position,
     N = g.attributes.normal,
     C = g.attributes.color,
-    U = g.attributes.uv,
+    U = g.attributes.uv, // (a cloth brings its own, in repeats of the material)
     ix = g.index.array,
-    out = new Map();
+    out = new Map(),
+    at = (b, i) => [b.getX(i), b.getY(i), b.getZ(i)],
+    mid = axis ?? (lo ? [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2] : [0, 0]);
+  let r = 0;
+  for (let i = 0; i < P.count; i++) r += Math.hypot(P.getX(i) - mid[0], P.getZ(i) - mid[1]) / P.count;
   for (let q = 0; q < ix.length; q += 3) {
     const t = [ix[q], ix[q + 1], ix[q + 2]],
-      m = [0, 0, 0];
-    for (const v of t) for (let a = 0; a < 3; a++) m[a] += P.getComponent(v, a) / 3;
-    const cell = typeof wears === 'function' ? wears(...m, N.getX(t[0]), N.getY(t[0]), N.getZ(t[0])) : wears;
+      p = t.map((v) => at(P, v)),
+      n = t.map((v) => at(N, v)),
+      m = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3);
+    const cell = typeof wears === 'function' ? wears(...m, ...n[0]) : wears;
     if (cell === null) continue; // (a hole in it)
     let o = out.get(cell);
     if (!o) out.set(cell, (o = { position: [], normal: [], color: [], uv: [] }));
-    for (const v of t) {
-      const [x, y, z] = [P.getX(v), P.getY(v), P.getZ(v)],
-        [a, b] = U ? [U.getX(v), U.getY(v)] : wrap(x, y, z);
-      o.position.push(x, y, z);
-      o.normal.push(N.getX(v), N.getY(v), N.getZ(v));
-      o.color.push(C.getX(v), C.getY(v), C.getZ(v));
-      const u = PAD + (1 - 2 * PAD) * Math.min(1, Math.max(0, patch[0] + (patch[2] - patch[0]) * a)),
-        w = PAD + (1 - 2 * PAD) * Math.min(1, Math.max(0, patch[1] + (patch[3] - patch[1]) * b));
-      o.uv.push(((cell % 4) + u) / 4, 1 - (Math.floor(cell / 4) + 1 - w) / 4);
-    }
+    // (`hard`: stone breaks in flat faces, each catches the light by itself)
+    const face = hard && new THREE.Triangle(...p.map((v) => new THREE.Vector3(...v))).getNormal(new THREE.Vector3()).toArray();
+    const uv = onSheet(U ? t.map((v) => [U.getX(v) / scale, U.getY(v) / scale]) : laid(p, n[0], { mid, r, scale }), cell);
+    t.forEach((v, k) => {
+      o.position.push(...p[k]);
+      o.normal.push(...(face || n[k]));
+      o.color.push(...at(C, v));
+      o.uv.push(...uv[k]);
+    });
   }
   return [...out].map(([cell, o]) => {
     const p = new THREE.BufferGeometry();
     for (const [k, l] of Object.entries(o)) p.setAttribute(k, new THREE.Float32BufferAttribute(l, k === 'uv' ? 2 : 3));
     return [cell, keep(p)];
   });
+}
+/** how many repeats of the material a cloth is wide and long: measured along it; one that closes round a body gets whole ones, and meets itself */
+function repeats({ at, round }) {
+  const long = (f) => {
+    let l = 0;
+    for (let i = 0, a = f(0); i < 12; i++) {
+      const b = f((i + 1) / 12);
+      l += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      a = b;
+    }
+    return l / METRES;
+  };
+  const w = long((t) => at(t, 0.5));
+  return [round && w > 0.6 ? Math.round(w) : w, long((t) => at(0.5, t))];
 }
 const LIGHT = 1.9; // (how much coarser the chisel is for the cut that is worn far away, nearfar.js)
 const lay = (R, joint, name, o, make) => {
@@ -66,11 +84,8 @@ export const times = (c, k) => c.map((v) => v * k);
 
 export function flesh(R, joint, key, o) {
   const { lo, hi } = o,
-    cell = R.light ? Math.min(o.most ?? 0.09, o.grid * LIGHT) : o.grid,
-    [cx, cz] = o.axis ?? [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2],
-    // round it from the front to the back, the same on both sides: no seam to hide
-    wrap = o.wrap ?? ((x, y, z) => [Math.abs(Math.atan2(x - cx, z - cz)) / Math.PI, (y - lo[1]) / (hi[1] - lo[1])]);
-  return lay(R, joint, key, { ...o, wrap }, () =>
+    cell = R.light ? Math.min(o.most ?? 0.09, o.grid * LIGHT) : o.grid;
+  return lay(R, joint, key, o, () =>
     sculpt({
       field: R.light ? (x, y, z) => o.field(x, y, z) - 0.14 * cell : o.field, // (a coarse chisel cuts every corner short: it is given a little more to cut)
       lo,
@@ -86,12 +101,13 @@ export function flesh(R, joint, key, o) {
 export function cloth(R, joint, key, o) {
   return lay(R, joint, key, o, () => {
     const uv = [],
+      [ku, kv] = repeats(o),
       g = sheet({
         ...o,
         nu: R.light ? Math.ceil(o.nu / LIGHT) : o.nu,
         nv: R.light ? Math.ceil(o.nv / LIGHT) : o.nv,
         paint: (u, v, inside, p) => {
-          uv.push(u, v);
+          uv.push(u * ku, v * kv);
           return times(o.tone?.(u, v, inside, p) ?? WHITE, inside ? 0.45 : 1);
         },
       });

@@ -10,7 +10,6 @@ import { bound, reach } from './gait.js';
 const S = Math.sin,
   PI = Math.PI,
   C = cellsOf('gaunt'),
-  CLEAN = [0.93, 0.1, 1, 0.95], // (a part of the skin with no stitch in it)
   SHANK = 0.6, // from the knee to the toes
   SPLAY = 2.52; // the upper arm goes UP and out; the forearm comes straight down from there
 
@@ -136,7 +135,6 @@ export function gaunt(tex) {
         hi: [0.26, 0.2, 0.18],
         grid: 0.0507,
         wears: C.skin,
-        patch: CLEAN,
         tone: tallow(0.6),
       });
       for (const s of [-1, 1]) {
@@ -150,7 +148,6 @@ export function gaunt(tex) {
           hi: [0.09, 0.08, 0.31],
           grid: 0.0313,
           wears: C.skinDk,
-          patch: [0.7, 0, 0.88, 0.8],
           tone: dirty(-0.2, -0.42),
         });
         for (const d of [-1, 1]) R.cone(n + 'M', 0.017, 0.1, 6, C.claw, { pos: [d * 0.041, -0.427, 0.315], rot: [PI / 2 + 0.12, 0, -d * 0.12] });
@@ -220,7 +217,6 @@ export function gaunt(tex) {
           hi: [0.1, -0.92, 0.13],
           grid: 0.0225,
           wears: C.skinDk,
-          patch: [0.7, 0, 0.88, 0.5],
           tone: dirty(-0.85, -1.15),
         });
         // the elbow has come through
@@ -230,7 +226,6 @@ export function gaunt(tex) {
           hi: [0.08, 0.1, 0.07],
           grid: 0.0307,
           wears: C.bone,
-          patch: [0.75, 0.4, 0.9, 0.95],
           tone: (x, y) => lerp([1.1, 1.08, 1.05], [0.7, 0.3, 0.28], smooth(-0.005, -0.04, y)),
         });
         for (const d of [-1, 0, 1]) {
@@ -261,7 +256,6 @@ export function gaunt(tex) {
         hi: [0.12, 0.22, 0.25],
         grid: 0.0378,
         wears: C.skin,
-        patch: CLEAN,
         tone: tallow(0.8),
       });
       R.joint('head', 'neck', [0, 0.14, 0.2]);
@@ -272,7 +266,6 @@ export function gaunt(tex) {
         grid: 0.0225,
         axis: [0, -0.02],
         wears: C.skin,
-        patch: CLEAN,
         tone: face,
       });
       for (const s of [-1, 1]) R.sph('head', 0.026, 9, 7, 'glow', { pos: [s * EYE[0], EYE[1], EYE[2] + 0.004] });
@@ -285,7 +278,6 @@ export function gaunt(tex) {
         hi: [0.11, 0.06, 0.19],
         grid: 0.0215,
         wears: C.skin,
-        patch: CLEAN,
         tone: (x, y, z, n, shut) => lerp(tallow(0.7)(x, y, z, n, shut), GUM, smooth(0.1, 0.6, n[1]) * smooth(0.09, 0.07, Math.hypot(x, z - 0.05))),
       });
       for (const x of [-0.045, -0.024, -0.003, 0.02, 0.043])

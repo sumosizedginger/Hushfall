@@ -211,7 +211,6 @@ export function tollbearer(tex, o = {}) {
           hi: [0.15, 0.12, 0.15],
           grid: 0.052,
           wears: C.trou,
-          patch: [0, 0.1, 0.3, 0.9],
           tone: mud(-0.345),
         });
         R.joint('leg' + (s < 0 ? 'A' : 'B') + 'F', n + 'M', [0, -0.345, 0]); // the ankle (choir_kit.js: the sole lies on the floor)
@@ -221,7 +220,6 @@ export function tollbearer(tex, o = {}) {
           hi: [0.13, 0.12, 0.29],
           grid: 0.049,
           wears: C.trou,
-          patch: [0, 0.1, 0.3, 0.4],
           tone: mud(0),
         });
       }
@@ -246,7 +244,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.32, 0.8, 0.26],
         grid: 0.059,
         wears: C.skin,
-        patch: [0.8, 0.1, 1, 0.95],
         tone: skinTone(0.5),
         hidden: (x, y, z) => z < -0.05 && y < 0.6,
       });
@@ -256,7 +253,6 @@ export function tollbearer(tex, o = {}) {
         nv: 8,
         thick: 0.016,
         wears: C.coat,
-        patch: [0, 0, 1, 0.86],
         tone: (u, v, inside, p) =>
           lerp(
             times([1.05, 1, 1], 0.72 + 0.5 * smooth(-0.03, 0.03, S((OPEN + u * (PI * 2 - 2 * OPEN)) * 8 + 1.2 * S(p[1] * 5)) * 0.04)),
@@ -306,7 +302,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.12, 0.12, 0.12],
         grid: 0.0543,
         wears: C.coat,
-        patch: [0, 0, 0.5, 1],
         tone: (x, y, z) => times([1, 1, 1], dirt(x, y, z)),
       });
       flesh(R, 'armAM', 'toll-foreA', {
@@ -315,7 +310,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.09, 0.07, 0.1],
         grid: 0.0319,
         wears: C.skin,
-        patch: [0.75, 0, 1, 1],
         tone: (x, y, z, n, shut) => lerp(skinTone(0.5)(x, y, z, n, shut), [0.8, 0.62, 0.6], 0.5 * smooth(-0.36, -0.44, y)),
       });
       // the arm that works: a shoulder like a sack of coal, a rope-bound forearm, a cargo hook
@@ -335,7 +329,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.2, 0.17, 0.2],
         grid: 0.0484,
         wears: C.skin,
-        patch: [0.78, 0.1, 0.98, 0.9],
         tone: (x, y, z, n, shut) => lerp(skinTone(0.7)(x, y, z, n, shut), [0.92, 0.55, 0.52], 0.75 * smooth(-0.36, -0.5, y)),
       });
       for (const y of [-0.13, -0.265])
@@ -369,7 +362,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.13, 0.22, 0.1],
         grid: 0.0472,
         wears: C.skin,
-        patch: [0.75, 0, 1, 1],
         tone: skinTone(0.5),
       });
       R.joint('head', 'neck', [0, 0.12, 0]);
@@ -380,7 +372,6 @@ export function tollbearer(tex, o = {}) {
         grid: 0.0225,
         axis: [0, -0.02],
         tone: face,
-        patch: [0, 0.1, 0.1, 0.95],
         wears: (x, y, z) => (hair(x, y, z) < bare(x, y, z) ? C.trou : C.skin),
       });
       flesh(R, 'head', 'toll-lids', {
@@ -389,7 +380,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.1, 0.155, 0.155],
         grid: 0.0145,
         wears: C.skin,
-        patch: [0.2, 0.5, 0.3, 0.9],
         tone: () => [0.78, 0.62, 0.66],
       });
       R.joint('jaw', 'head', [0, -0.05, 0.033]);
@@ -399,7 +389,6 @@ export function tollbearer(tex, o = {}) {
         hi: [0.13, 0.08, 0.14],
         grid: 0.021,
         wears: C.skin,
-        patch: [0, 0.1, 0.1, 0.95],
         tone: (x, y, z, n, shut) => lerp(skinTone(0.7)(x, y, z, n, shut), GUM, smooth(0.2, 0.7, n[1]) * smooth(0.075, 0.06, Math.hypot(x, z - 0.03))),
       });
       for (const x of R.light ? [-0.03, 0.011] : [-0.034, -0.012, 0.011, 0.033])
@@ -472,20 +461,24 @@ export function tollbearer(tex, o = {}) {
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.36, lean: 0.08, headX: -0.3, headZ: -0.14, jawOpen: 0.35, hipY: 0.8, bob: 0.06, leg: 0.8, squat: 0.03 }),
+        h = humanoidPose(p, J, {
+          stoop: 0.36,
+          lean: 0.08,
+          headX: -0.3,
+          headZ: -0.14,
+          jawOpen: 0.35,
+          hipY: 0.8,
+          bob: 0.06,
+          leg: 0.8,
+          squat: 0.03,
+          stand: { fore: 0.09, aft: -0.07, shift: -0.03, twist: 0 },
+        }),
         ring = h.raise * (1 - h.rec),
         coil = h.raise * (1 - h.slam),
         hit = h.slam * (1 - h.rec);
-      // the knees never straighten under that weight
-      const bent = 0.2 * (1 - p.walk);
-      for (const n of ['legA', 'legB']) {
-        J[n].rotation.x -= bent;
-        J[n + 'M'].rotation.x += bent * 1.5;
-        J[n + 'F'].rotation.x -= bent * 0.5;
-      }
       J.spine.rotation.x += 0.12 * hit;
-      J.legA.rotation.z = -0.11; // a wide, braced stance
-      J.legB.rotation.z = 0.11;
+      J.legA.rotation.z -= 0.16; // a wide, braced stance
+      J.legB.rotation.z += 0.16;
       J.legAM.rotation.z = 0.08;
       J.legBM.rotation.z = -0.08;
       // the thin arm stays on the strap

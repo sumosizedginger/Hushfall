@@ -138,7 +138,7 @@ const beard = (x, y, z) => {
   return carve(d + 0.006 * S(a * 13 + S(y * 22) * 1.4), egg(x, y, z, [0, 0.0, 0.112], [0.036, 0.022, 0.05]), 0.01);
 };
 const GUM = [0.16, 0.03, 0.04],
-  tan = (x, y, z, n, shut) => times([0.92, 0.88, 0.84], dirt(x * 2, y * 2, z * 2) * (1 - 0.25 * shut));
+  tan = (x, y, z, n, shut) => times([1.15, 1.06, 1.0], dirt(x * 2, y * 2, z * 2) * (1 - 0.25 * shut));
 const mien = (x, y, z, n, shut) => {
   let c = tan(x, y, z, n, shut);
   if (z > 0.03) {
@@ -165,11 +165,12 @@ const hat = (u, v) => {
     f = q - i,
     r = P[i][0] + (P[i + 1][0] - P[i][0]) * f,
     y = P[i][1] + (P[i + 1][1] - P[i][1]) * f,
-    out = smooth(0.12, 0.28, r);
+    out = smooth(0.12, 0.28, r),
+    front = Math.max(0, K(a)) ** 1.5; // (turned up over the brow, or nobody would ever see his face)
   return [
     S(a) * r * (1 + 0.05 * out * S(a * 3)),
-    y - out * (0.035 + 0.035 * S(a * 2 + 0.7) + 0.02 * S(a * 5)) - 0.02 * smooth(0.06, 0, r),
-    K(a) * r * (0.96 + 0.04 * S(a * 2)),
+    y - out * (0.035 + 0.035 * S(a * 2 + 0.7) + 0.02 * S(a * 5) - 0.13 * front) - 0.02 * smooth(0.06, 0, r),
+    K(a) * r * (0.96 + 0.04 * S(a * 2)) * (1 - 0.3 * front * out),
   ];
 };
 
@@ -202,11 +203,12 @@ const board = (x0, x1, thick, seed, light = false) => {
     u = g.attributes.uv,
     col = [];
   for (let i = 0; i < u.count; i++) {
-    u.setXY(i, clamp01(q.getY(i) / H), clamp01(0.5 + q.getX(i) / 0.62)); // (the grain runs along the board)
+    u.setXY(i, q.getX(i) / 0.8 + seed * 0.37, q.getY(i) / 0.8 + seed * 0.61); // (in repeats of the wood, tiles.js; every board from another place)
     const k = (0.72 + 0.2 * S(seed * 2.4)) * (0.82 + 0.25 * smooth(0, 0.5, q.getY(i) / H));
     col.push(k * 0.92, k * 0.84, k * 0.8);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.userData.repeats = true;
   return g;
 };
 const mirror = (g) => {
@@ -243,7 +245,7 @@ export function sexton(tex) {
   return makeCreature(
     tex,
     (R) => {
-      const skin = { wears: C.skin, patch: [0.72, 0.05, 0.86, 0.95] },
+      const skin = { wears: C.skin },
         rust = (g) => {
           const n = g.attributes.position.count;
           g.setAttribute(
@@ -294,12 +296,11 @@ export function sexton(tex) {
         thick: 0.012,
         round: true,
         wears: C.robe,
-        patch: [0.62, 0, 1, 0.9],
         tone: (u, v, inside, p) =>
           lerp(
-            times([0.92, 0.9, 0.86], 0.78 + 0.26 * S(u * PI * 16 + 0.8 * S(p[1] * 9))),
+            times([1.25, 1.24, 1.2], 0.78 + 0.26 * S(u * PI * 16 + 0.8 * S(p[1] * 9))),
             CLAY,
-            0.92 * smooth(0.5, 0.05, v + 0.12 * S(u * 31) + 0.06 * S(u * 67)),
+            0.85 * smooth(0.36, 0.05, v + 0.12 * S(u * 31) + 0.06 * S(u * 67)),
           ),
       }); // the surplice, torn off above the knee: he digs in it
       R.joint('spine', 'hips', [0, 0.16, -0.1]);
@@ -310,10 +311,9 @@ export function sexton(tex) {
         thick: 0.01,
         round: true,
         wears: C.robe,
-        patch: [0.62, 0.05, 1, 1],
         tone: (u, v, inside, p) =>
           lerp(
-            times([0.95, 0.92, 0.88], dirt(...p) * (0.86 + 0.16 * S(u * PI * 14))),
+            times([1.25, 1.24, 1.2], dirt(...p) * (0.86 + 0.16 * S(u * PI * 14))),
             CLAY,
             0.45 * smooth(0.3, 0, v) + 0.35 * smooth(0.75, 1, S(u * 19 + p[1] * 13)),
           ),
@@ -326,7 +326,6 @@ export function sexton(tex) {
         thick: 0.013,
         round: true,
         wears: C.trou,
-        patch: [0.3, 0.05, 0.6, 1],
         tone: (u, v) => lerp([0.8, 0.8, 0.85], times(CLAY, 2.2), 0.5 * smooth(0.25, 0, v + 0.1 * S(u * 40))),
       });
       for (const s of [-1, 1])
@@ -367,7 +366,7 @@ export function sexton(tex) {
             [-1, 0.1, 0.29, 4],
           ]) {
         const g = board(a, b, 0.022, k, far);
-        R.prim('box', s < 0 ? mirror(g) : g, C.bronzeDk, { pos: [0, 0, -0.17] });
+        R.prim('box', s < 0 ? mirror(g) : g, C.wood, { pos: [0, 0, -0.17] });
       }
       R.prim('box', plain(0.02, 0.86), 'glow', { pos: [0, 0, -0.13], name: 'inside' });
       for (const s of [-1, 1]) {
@@ -375,7 +374,7 @@ export function sexton(tex) {
           const [x0, y0] = EDGE[i],
             [x1, y1] = EDGE[i + 1],
             len = Math.hypot(x1 - x0, (y1 - y0) * H);
-          R.box('box', 0.03, len + 0.02, 0.2, C.bronzeDk, {
+          R.box('box', 0.03, len + 0.02, 0.2, C.wood, {
             pos: [(s * (x0 + x1)) / 2, ((y0 + y1) / 2) * H, -0.07],
             rot: [0, 0, s * Math.atan2(x1 - x0, (y0 - y1) * H)],
           });
@@ -408,7 +407,7 @@ export function sexton(tex) {
                 [0.2, 0.29, 9],
               ]) {
           const g = board(a, b, 0.022, k, far);
-          R.prim(n, s < 0 ? mirror(g) : g, C.bronze, { pos: [-s * 0.29, 0, 0] });
+          R.prim(n, s < 0 ? mirror(g) : g, C.wood, { pos: [-s * 0.29, 0, 0] });
         }
         for (const y of [0.33, 1.0]) {
           R.prim(n, rust(new THREE.BoxGeometry(0.21, 0.04, 0.014)), C.iron, { pos: [-s * 0.115, y, 0.034], rot: [0, 0, s * 0.02] });
@@ -429,7 +428,7 @@ export function sexton(tex) {
       }
       R.lump('box', 0.12, 1, 0.1, 9, C.mouth, { pos: [0, 1.0, -0.09], scale: [0.85, 1.25, 0.5] }); // its head and shoulders, black against the light
       R.lump('box', 0.21, 1, 0.1, 5, C.mouth, { pos: [0, 0.62, -0.1], scale: [1, 1.25, 0.3] });
-      R.box('box', 0.36, 0.03, 0.2, C.bronzeDk, { pos: [0, H, -0.07] });
+      R.box('box', 0.36, 0.03, 0.2, C.wood, { pos: [0, H, -0.07] });
       for (const [x, z, h] of [
         [-0.09, -0.05, 0.1],
         [0.0, -0.1, 0.06],
@@ -476,8 +475,7 @@ export function sexton(tex) {
           hi: [0.15, 0.12, 0.15],
           grid: 0.052,
           wears: C.robe,
-          patch: [0.62, 0, 1, 1],
-          tone: (x, y, z) => lerp(times([0.95, 0.92, 0.88], dirt(x, y, z)), CLAY, 0.75 * smooth(-0.3, -0.41, y + 0.03 * S(x * 40))),
+          tone: (x, y, z) => lerp(times([1.25, 1.24, 1.2], dirt(x, y, z)), CLAY, 0.75 * smooth(-0.3, -0.41, y + 0.03 * S(x * 40))),
         });
         flesh(R, n + 'M', 'sexton-fore' + s, {
           field: (x, y, z) => fore(x * s, y, z),
@@ -500,7 +498,7 @@ export function sexton(tex) {
         ],
         [0.022, 0.024, 0.024, 0.03],
         7,
-        C.bone,
+        C.wood,
       );
       R.tube(
         'spade',
@@ -573,7 +571,6 @@ export function sexton(tex) {
         hi: [0.11, 0.16, 0.1],
         grid: 0.042,
         wears: (x, y) => (y < 0.045 ? C.trou : C.skin),
-        patch: [0.7, 0, 0.9, 1],
       });
       R.joint('head', 'neck', [0, 0.1, 0]);
       flesh(R, 'head', 'sexton-face', {
@@ -582,7 +579,6 @@ export function sexton(tex) {
         hi: [0.14, 0.28, 0.21],
         grid: 0.0225,
         wears: C.skin,
-        patch: [0.72, 0.1, 0.84, 0.95],
         tone: mien,
         hidden: (x, y) => y > 0.2,
       });
@@ -595,9 +591,8 @@ export function sexton(tex) {
         grid: 0.027,
         most: 0.043,
         wears: C.robeDk,
-        patch: [0.02, 0.1, 0.18, 0.9],
         tone: (x, y, z) =>
-          lerp(times([1.75, 1.95, 2.35], 0.7 + 0.45 * (0.5 + 0.5 * S(Math.atan2(x, z + 0.02) * 13 + S(y * 22) * 1.4))), CLAY, 0.6 * smooth(-0.22, -0.34, y)),
+          lerp(times([2.7, 2.95, 3.5], 0.7 + 0.45 * (0.5 + 0.5 * S(Math.atan2(x, z + 0.02) * 13 + S(y * 22) * 1.4))), CLAY, 0.6 * smooth(-0.22, -0.34, y)),
       });
       cloth(R, 'head', 'sexton-hat', {
         at: hat,
@@ -608,14 +603,13 @@ export function sexton(tex) {
         pos: [0, 0.172, -0.005],
         rot: [-0.1, 0, 0.07],
         wears: C.trou,
-        patch: [0.3, 0.05, 0.6, 1],
         tone: (u, v) => lerp([0.72, 0.7, 0.75], [1.5, 1.35, 1.2], 0.5 * smooth(0.1, 0, v)),
       });
       R.tor('head', 0.123, 0.012, 5, 18, C.stole, { pos: [0, 0.212, -0.002], rot: [PI / 2 - 0.1, 0.07, 0] });
     },
     (p, J) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.32, headX: -0.14, jawOpen: 0.25, hipY: 0.78, leg: 0.76, bob: 0.03 }),
+        h = humanoidPose(p, J, { stoop: 0.32, headX: -0.32, jawOpen: 0.25, hipY: 0.78, leg: 0.76, bob: 0.03 }),
         call = p.attack > 0 ? h.raise * (1 - h.slam) * (1 - h.rec) : 0;
       for (const n of ['legA', 'legB']) {
         J[n].rotation.x -= 0.1 * (1 - p.walk);

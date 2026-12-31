@@ -226,6 +226,7 @@
     "src/render/late.js",
     "src/render/wardrobe.js",
     "src/render/nearfar.js",
+    "src/render/tiles.js",
     "src/render/fire.js",
     "src/render/fittings.js",
     "src/render/flareround.js",

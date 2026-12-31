@@ -124,25 +124,23 @@ const clutch = (x, y, z) => {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------- shoulders and arms
 /** the rocks it stood on */
-const FACES = Array.from({ length: 22 }, (_, i) => {
-  const h = 1 - (2 * i + 1) / 22,
-    a = i * 2.4 + 0.5 * S(i * 7.7),
+const FACES = Array.from({ length: 15 }, (_, i) => {
+  const h = 1 - (2 * i + 1) / 15,
+    a = i * 2.4 + 0.9 * S(i * 7.7),
     r = Math.sqrt(1 - h * h);
-  return [r * S(a), h, r * K(a), 0.86 + 0.13 * S(i * 12.9)];
+  return [r * S(a), h, r * K(a), 0.8 + 0.2 * S(i * 12.9)];
 });
 const chunk = (x, y, z, c, r) => {
   let d = -9;
   for (const [a, b, e, k] of FACES) d = Math.max(d, a * ((x - c[0]) / r[0]) + b * ((y - c[1]) / r[1]) + e * ((z - c[2]) / r[2]) - k);
   return d * Math.min(...r);
 };
-const rock = (x, y, z) => {
-  const d = Math.min(
-    chunk(x, y, z, [0, 0, 0], [0.34, 0.25, 0.32]),
-    chunk(z + 0.1, x - 0.07, -y, [0, 0.0, -0.19], [0.17, 0.16, 0.16]),
-    chunk(-z, y, x, [-0.12, -0.04, 0.2], [0.17, 0.15, 0.16]),
+const rock = (x, y, z) =>
+  Math.min(
+    chunk(x, y, z, [0, -0.02, 0], [0.31, 0.23, 0.3]),
+    chunk(-z, y, x, [0.05, 0.19, 0.06], [0.16, 0.17, 0.15]), // the one that sits on top
+    chunk(y, -x, z, [-0.05, -0.24, 0.12], [0.16, 0.14, 0.17]),
   );
-  return d + 0.006 * S(x * 37 + y * 23) * S(z * 41 - y * 17);
-};
 const upper = (x, y, z) => {
   const d = rod(x, y, z, [0, 0.02, 0], [0, -0.48, 0], 0.155, 0.13);
   return melt(d, egg(x, y, z, [0.01, -0.2, 0.03], [0.165, 0.17, 0.155]), 0.06) + fold(x, y, z);
@@ -152,22 +150,32 @@ const fore = (x, y, z) => {
   let d = rod(x, y, z, [0, 0.02, 0], [0, -0.38, 0], 0.118, 0.12);
   d = melt(d, egg(x, y, z, [0, -0.14, 0], [0.145, 0.17, 0.14]), 0.05);
   d = melt(d, rod(x, y, z, [0.09, -0.06, 0.1], [-0.02, -0.4, 0.13], 0.015, 0.014), 0.025);
-  d = melt(d, egg(x, y, z, [0, -0.51, -0.015], [0.155, 0.125, 0.14]), 0.05);
+  return melt(d, egg(x, y, z, [0, -0.51, -0.015], [0.13, 0.11, 0.12]), 0.05);
+};
+/** four fingers shut round it, the thumb over them, every knuckle its own */
+const fist = (x, y, z) => {
+  let d = egg(x, y, z, [0, -0.51, -0.015], [0.155, 0.125, 0.14]);
   for (let k = 0; k < 4; k++) {
-    const q = -0.435 - k * 0.057,
+    const q = -0.42 - k * 0.062,
       f = 0.012 * (1 - Math.abs(k - 1.3));
-    d = melt(d, rod(x, y, z, [-0.135, q, 0.06], [-0.06, q - 0.004, 0.165 + f], 0.04, 0.041), 0.012);
-    d = melt(d, rod(x, y, z, [-0.06, q - 0.004, 0.165 + f], [0.085, q, 0.135 + f], 0.04, 0.033), 0.012);
+    d = melt(d, rod(x, y, z, [-0.135, q, 0.06], [-0.06, q - 0.004, 0.17 + f], 0.032, 0.035), 0.007);
+    d = melt(d, rod(x, y, z, [-0.06, q - 0.004, 0.165 + f], [0.085, q, 0.135 + f], 0.034, 0.027), 0.007);
   }
   return melt(d, rod(x, y, z, [0.135, -0.43, 0.02], [0.06, -0.45, 0.17], 0.045, 0.035), 0.014);
 };
 const SKIN = (x, y, z, n, shut) => lerp(times([1.02, 0.98, 0.95], dirt(x, y, z)), [0.8, 0.5, 0.5], 0.55 * shut);
-/** weed: a ribbon with a wave in it, torn at the end */
+/** kelp: a blade that turns as it hangs */
 const weed = (i) => (u, v) => {
   const d = 1 - v,
-    len = 0.34 + 0.11 * ((i * 5) % 3),
-    w = 0.036 * (1 - 0.7 * d) * (1 + 0.3 * S(d * 11 + i));
-  return [(u - 0.5) * 2 * w + 0.035 * d * S(d * 8 + i * 2), -d * len, 0.025 * S(d * 9 + i) + 0.012 * S(u * 9)];
+    a = (u - 0.5) * 2,
+    len = 0.36 + 0.13 * ((i * 5) % 3),
+    w = 0.058 * Math.sqrt(Math.max(0, 1 - d * d)) * (0.5 + 0.5 * smooth(0, 0.25, d)) + 0.004,
+    curl = 1.5 * S(d * 5 + i * 1.7);
+  return [
+    a * w * K(curl) + 0.05 * d * S(d * 6 + i * 2),
+    -d * len,
+    a * w * S(curl) + 0.05 * d * S(d * 7 + i) + 0.022 * Math.abs(a) * S(d * 26 + i + a * 2), // (it curls over, its edges ruffle)
+  ];
 };
 const barnacles = (R, joint, list) => {
   for (const [x, y, z, r, rx, rz] of list) R.cyl(joint, r * 0.55, r, r * 0.9, 7, C.bone, { pos: [x, y, z], rot: [rx, 0, rz] });
@@ -216,8 +224,7 @@ export function wardengraft(tex) {
           grid: 0.08,
           most: 0.14,
           wears: C.ironDk,
-          patch: [0.3, 0.2, 0.9, 0.85],
-          tone: (x, y, z) => times(rusty(x, y, z), 1.25),
+          tone: (x, y, z) => times(rusty(x, y, z), 1.7),
         });
         if (!far)
           for (const y of [-0.06, -0.33])
@@ -229,7 +236,6 @@ export function wardengraft(tex) {
           grid: 0.07,
           most: 0.13,
           wears: (x, y) => (y < -0.058 ? C.iron : C.ironDk),
-          patch: [0.2, 0.2, 0.9, 0.85],
           tone: (x, y, z) => (y < -0.058 ? times([1.5, 1.45, 1.35], dirt(x, y, z)) : times(rusty(x, y, z), 1.2)),
         });
       }
@@ -243,16 +249,15 @@ export function wardengraft(tex) {
         round: true,
         wears: (x, y, z) => {
           const q = stone((Math.atan2(x, z / 0.92) / (PI * 2) + 1) % 1, clamp01((y - H0) / TALL));
-          return q.gone ? null : (q.row >> 1) % 2 ? C.leather : C.bone;
+          return q.gone ? null : (q.row >> 1) % 2 ? C.red : C.drumskin;
         },
-        patch: [0.78, 0.1, 0.94, 0.3],
         tone: (u, v) => {
           const { row, n, gone, fu, fv } = stone(Math.min(u, 0.9999), Math.min(v, 0.9999)),
             joint = far ? 0 : Math.max(smooth(0.1, 0, Math.min(fu, 1 - fu)), smooth(0.2, 0, Math.min(fv, 1 - fv)));
           if (gone) return [0.3, 0.2, 0.2];
           const run = smooth(0.55, 1, 0.5 + 0.5 * S(u * 44 + S(v * 9))) * smooth(0.1, 0.8, v), // what the rain has carried down from the gallery
             own = 0.86 + 0.16 * S(row * 7.3 + n * 4.1);
-          return lerp(times(lerp([0.98, 0.95, 0.92], [0.72, 0.5, 0.34], 0.6 * run), own * (0.72 + 0.28 * smooth(0, 0.35, v))), [0.2, 0.17, 0.16], 0.75 * joint);
+          return lerp(times(lerp([1.3, 1.28, 1.25], [0.85, 0.6, 0.42], 0.5 * run), own * (0.72 + 0.28 * smooth(0, 0.35, v))), [0.2, 0.17, 0.16], 0.75 * joint);
         },
       });
       cloth(R, 'spine', 'ward-meat', {
@@ -305,7 +310,8 @@ export function wardengraft(tex) {
                 bevelSegments: 1,
               }),
               q = g.attributes.position;
-            for (let i = 0; i < q.count; i++) g.attributes.uv.setXY(i, 0.2 + clamp01(q.getX(i) + 0.22) * 1.4, 0.2 + clamp01(q.getY(i) / 0.75) * 0.6);
+            for (let i = 0; i < q.count; i++) g.attributes.uv.setXY(i, q.getX(i) / 0.8, q.getY(i) / 0.8);
+            g.userData.repeats = true;
             return paint(g, c);
           };
         R.prim('spine', cut(door, 0.06, [1.2, 1.05, 0.98], true), C.iron, { pos: [0, -0.03, 0.4] });
@@ -314,10 +320,10 @@ export function wardengraft(tex) {
           cut(
             arch(0.15, 0.27, () => {}),
             0.01,
-            [0.5, 0.5, 0.5],
+            [3.4, 2.5, 1.1], // (his lamp is still lit: across a yard you see the window, and a head in it)
             false,
           ),
-          C.mouth,
+          C.bone,
           { pos: [0, 0.24, 0.372] },
         );
         for (const [x, y] of [
@@ -340,7 +346,6 @@ export function wardengraft(tex) {
           most: 0.05,
           pos: [0, 0.465, 0.392],
           wears: C.skin,
-          patch: [0.86, 0.1, 0.98, 0.9],
           hidden: (x, y, z) => z < -0.01,
           tone: (x, y, z, n, shut) => {
             const e = Math.hypot((Math.abs(x) - EYE[0]) / 0.028, (y - EYE[1]) / 0.025);
@@ -359,7 +364,6 @@ export function wardengraft(tex) {
             most: 0.038,
             pos: [s * 0.078, 0.33, 0.464],
             wears: C.skin,
-            patch: [0.86, 0.1, 0.98, 0.9],
             tone: SKIN,
           });
         }
@@ -368,15 +372,15 @@ export function wardengraft(tex) {
       for (const s of [-1, 1]) {
         flesh(R, 'spine', 'ward-rock' + s, {
           field: (x, y, z) => rock(x * s, y, z),
-          lo: [-0.42, -0.3, -0.38],
-          hi: [0.42, 0.4, 0.38],
-          grid: 0.092,
+          lo: [-0.52, -0.42, -0.48],
+          hi: [0.52, 0.5, 0.48],
+          grid: 0.105,
           most: 0.17,
           pos: [s * 0.42, 0.88, -0.02],
           wears: C.ironDk,
-          patch: [0.3, 0.3, 0.9, 0.9],
-          dark: 0.75,
-          tone: (x, y, z, n) => lerp(times([1.15, 1.2, 1.22], dirt(x, y, z)), [1.7, 1.75, 1.35], 0.4 * smooth(0.4, 0.95, n[1])), // (salt and droppings on top)
+          hard: true,
+          dark: 0.3,
+          tone: (x, y, z, n) => lerp(times([1.7, 1.75, 1.8], dirt(x, y, z)), [2.6, 2.7, 2.2], 0.4 * smooth(0.4, 0.95, n[1])), // (salt and droppings on top)
         });
         barnacles(
           R,
@@ -396,13 +400,13 @@ export function wardengraft(tex) {
         for (const i of far ? [0, 1, 3, 4] : [0, 1, 2, 3, 4])
           cloth(R, w, 'ward-weed' + i, {
             at: weed(i),
-            nu: 1,
-            nv: 6,
-            thick: 0.008,
-            wears: C.rope,
+            nu: 2,
+            nv: 9,
+            thick: 0.006,
+            wears: C.kelp,
             pos: [s * (0.02 + 0.2 * S(i * 0.8 - 0.8)), 0.02 * i - 0.04, 0.17 * K(i * 0.8 - 0.8) + 0.02],
             rot: [0, s * (i * 0.5 - 0.5), 0],
-            tone: (u, v) => lerp([0.42, 0.5, 0.3], [0.8, 0.85, 0.5], v * 0.6),
+            tone: (u, v) => times([1, 1, 1], (0.75 + 0.5 * v) * (Math.abs(u - 0.5) < 0.1 ? 0.7 : 1.1)),
           });
       }
       // the gallery
@@ -538,11 +542,21 @@ export function wardengraft(tex) {
           field: (x, y, z) => fore(x * s, y, z),
           lo: [-0.21, -0.67, -0.2],
           hi: [0.21, 0.16, 0.24],
-          grid: 0.066,
-          most: 0.115,
+          grid: 0.085,
+          most: 0.13,
           wears: C.skin,
-          patch: [0.86, 0.1, 0.98, 0.9],
-          tone: (x, y, z, m, shut) => lerp(SKIN(x, y, z, m, shut), [0.85, 0.52, 0.5], 0.6 * smooth(0.1, 0.19, z) * smooth(-0.38, -0.44, y)),
+          tone: SKIN,
+        });
+        flesh(R, n + 'M', 'ward-fist' + s, {
+          field: (x, y, z) => fist(x * s, y, z),
+          lo: [-0.21, -0.68, -0.2],
+          hi: [0.21, -0.33, 0.26],
+          grid: 0.04,
+          most: 0.09,
+          scale: 0.7,
+          wears: C.skin,
+          dark: 0.8,
+          tone: (x, y, z, m, shut) => lerp(SKIN(x, y, z, m, shut), [0.85, 0.52, 0.5], 0.7 * smooth(0.12, 0.2, z)), // (raw knuckles)
         });
         for (const y of [-0.27, -0.335])
           R.prim(n + 'M', paint(new THREE.TorusGeometry(0.142, 0.026, 4, far ? 8 : 14), [1.35, 1.05, 0.85]), C.iron, {
@@ -591,7 +605,6 @@ export function wardengraft(tex) {
           pos: [s * 0.355, -0.56, 0],
           rot: [0, PI / 2, 0],
           wears: C.iron,
-          patch: [0.2, 0.2, 0.9, 0.85],
           tone: (x, y, z) => times(rusty(x, y, z), 1.2),
         });
       // its chain, twice round his arm
@@ -615,16 +628,22 @@ export function wardengraft(tex) {
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.13, lean: -0.13, headX: 0, hipY: 1.06, leg: 1.02, bob: 0.07 }),
+        h = humanoidPose(p, J, {
+          stoop: 0.13,
+          lean: -0.13,
+          headX: 0,
+          hipY: 1.06,
+          leg: 1.02,
+          bob: 0.07,
+          stand: { fore: 0.2, aft: -0.15, shift: 0.03, twist: 0.1 },
+        }),
         coming = p.attack > 0 && !p.dur ? clamp01(p.attack / 0.4) : 0, // the charge's windup holds the pose: the beam stops
         on = p.awake && !(p.dead > 0) ? 1 : 0;
-      J.legA.rotation.z = -0.2;
-      J.legB.rotation.z = 0.2;
-      J.legA.rotation.x -= 0.3 * (1 - p.walk); // braced, one foot forward, when it stands
-      J.legB.rotation.x += 0.22 * (1 - p.walk);
+      J.legA.rotation.z -= 0.2;
+      J.legB.rotation.z += 0.2;
       J.spine.rotation.x += 0.3 * coming;
-      J.armA.rotation.z = -0.1;
-      J.armB.rotation.z = 0.06;
+      J.armA.rotation.z = -0.03;
+      J.armB.rotation.z = 0;
       J.armAM.rotation.x = -0.45;
       // the anchor hangs from the fist and drags; the blow swings it over
       const swing = p.dur ? h.raise * (1 - h.rec) : 0;
@@ -635,7 +654,7 @@ export function wardengraft(tex) {
       J.beam.rotation.set(0.1 + 0.05 * coming, (coming > 0.05 ? look : t * 1.5) % (PI * 2), 0);
       J.beamF.scale.setScalar(on ? 0.7 + 0.75 * coming : 0.0001);
       J.beamB.scale.setScalar(on && coming < 0.05 ? 0.7 : 0.0001);
-      R.echoMat.opacity = 0.14 + 0.4 * coming + 0.02 * S(t * 11);
+      R.echoMat.opacity = 0.08 + 0.15 * coming + 0.015 * S(t * 11);
       J.lens.scale.set(1 + 0.45 * coming, 1, 1 + 0.45 * coming);
     },
     {

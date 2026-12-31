@@ -8,6 +8,7 @@
 // - a creature has ONE or TWO materials plus teal glow, because view.js merges a sleeping enemy into one mesh PER MATERIAL (mergeStatic keeps only
 // position/normal/uv: vertex colour would be lost)
 //   - ring/echo shells are never switched with `visible` (a merge would bake them in): they go to a vanishing scale when idle
+import { partOnSheet } from './tiles.js';
 import { jobPose } from './jobs.js';
 import { deathPose, knocked, reelPose } from './deathpose.js';
 import * as THREE from 'three';
@@ -15,7 +16,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { atlas, makeRigGrounder } from './models.js';
 import { hitTint } from './hitflash.js';
 import { keep as keepShape } from './free.js';
-import { walkLegs } from './gait.js';
+import { standLegs, walkLegs } from './gait.js';
 import { makeLate } from './late.js';
 import { wearable } from './wardrobe.js';
 import { makeDetail } from './nearfar.js';
@@ -365,7 +366,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     prim(parent, geom, cell, o = {}) {
       const m = fit(
         new THREE.Mesh(
-          lit(cell) ? geom : opts.sculpted ? whiten(atlas(geom, cell)) : atlas(geom, cell),
+          lit(cell) ? geom : opts.sculpted ? whiten(partOnSheet(geom, cell)) : atlas(geom, cell),
           cell === 'glow' ? glow : cell === 'amber' ? amber : (o.m ?? mat),
         ),
         o,
@@ -571,9 +572,22 @@ export function humanoidPose(p, J, k = {}) {
   }
   J.hips.position.y = hipY - 0.02 - (G ? G.drop * w : 0) - (k.bob ?? 0.02) * land;
   J.hips.position.x = -0.025 * Math.cos(ph) * w; // over the leg that stands (A is on -x)
+  const st = k.stand && standLegs({ ...k.stand, a: th, b: J.legAF ? -J.legAF.position.y : leg - th }),
+    rest = (1 - w) * (1 - ease(clamp01((p.dead ?? 0) * 3))),
+    over = st ? k.stand.shift * (0.75 + 0.45 * Math.sin(t * 0.5)) * rest : 0; // (his weight, now on one leg and now less so)
+  if (st) {
+    for (const n of ['A', 'B']) {
+      const L = J['leg' + n];
+      ['', 'M'].forEach((q, i) => (J['leg' + n + q].rotation.x += (st[n][i] - J['leg' + n + q].rotation.x) * rest));
+      if (J['leg' + n + 'F']) J['leg' + n + 'F'].rotation.x = (G ? G[n][2] * w : 0) - L.rotation.x - J['leg' + n + 'M'].rotation.x;
+      L.rotation.z = -over / st.hip; // (the feet stay where they are)
+    }
+    J.hips.position.y -= (st.drop - 0.02) * rest;
+    J.hips.position.x += over;
+  }
   J.spine.rotation.x = stoop + 0.08 * w + Math.sin(t * 1.3) * 0.02;
-  J.spine.rotation.z = (k.lean ?? 0) + (own?.lean ?? 0) + Math.sin(ph) * 0.06 * w + Math.sin(t * 0.9) * 0.015;
-  J.spine.rotation.y = -Math.sin(ph) * 0.12 * w;
+  J.spine.rotation.z = (k.lean ?? 0) + (own?.lean ?? 0) + Math.sin(ph) * 0.06 * w + Math.sin(t * 0.9) * 0.015 + 1.6 * over;
+  J.spine.rotation.y = -Math.sin(ph) * 0.12 * w + (k.stand?.twist ?? 0) * rest;
   J.armA.rotation.x = -Math.sin(ph) * 0.4 * w + Math.sin(t * 1.1) * 0.05;
   J.armA.rotation.z = -0.08;
   J.armB.rotation.x = Math.sin(ph) * 0.4 * w + Math.sin(t * 1.3 + 1) * 0.05;

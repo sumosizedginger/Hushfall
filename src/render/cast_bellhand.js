@@ -11,7 +11,6 @@ const S = Math.sin,
   K = Math.cos,
   PI = Math.PI,
   C = cellsOf('bellhand'),
-  CLEAN = [0.9, 0.05, 1, 0.95],
   V = (l) => l.map(([x, y]) => new THREE.Vector2(x, y));
 const dirt = (x, y, z) => 0.88 + 0.24 * (0.5 + 0.5 * S(x * 21 + S(y * 15) * 2 + z * 27)),
   fold = (x, y, z) => 0.0045 * (S(y * 42 + x * 23 + S(z * 25) * 1.5) + S(y * 19 - z * 31 + 1));
@@ -168,7 +167,6 @@ export function bellhand(tex) {
           grid: 0.041,
           most: 0.068,
           wears: C.trou,
-          patch: [0, 0.1, 0.08, 0.95],
           tone: (x, y) => (y > -0.088 ? [1.9, 1.5, 1.1] : [1.0, 0.95, 0.95]),
         });
         R.joint(n.slice(0, 4) + 'F', n + 'M', [0, -0.42, 0]); // the ankle (choir_kit.js: the sole lies on the floor)
@@ -179,7 +177,6 @@ export function bellhand(tex) {
           grid: 0.037,
           most: 0.058,
           wears: C.trou,
-          patch: [0, 0.1, 0.08, 0.6],
           tone: (x, y, z) => lerp([1.0, 0.95, 0.95], [2.2, 1.7, 1.15], 0.75 * smooth(0.02, -0.05, y + 0.02 * S(z * 40 + x * 30))),
         });
       }
@@ -190,7 +187,6 @@ export function bellhand(tex) {
         hi: [0.28, 0.72, 0.18],
         grid: 0.0348,
         wears: C.coat,
-        patch: [0, 0, 0.4, 1],
         tone: cloths(1.05),
       });
       flesh(R, 'spine', 'crier-shirt', {
@@ -199,7 +195,6 @@ export function bellhand(tex) {
         hi: [0.13, 0.69, 0.16],
         grid: 0.0432,
         wears: C.bone,
-        patch: [0.75, 0.3, 0.95, 1],
         tone: (x, y) => times([1.05, 1.03, 1], 0.7 + 0.35 * smooth(0.3, 0.5, y)),
       });
       flesh(R, 'spine', 'crier-ruffle', {
@@ -208,7 +203,6 @@ export function bellhand(tex) {
         hi: [0.08, 0.09, 0.06],
         grid: 0.0264,
         wears: C.bone,
-        patch: [0.75, 0.3, 0.95, 1],
         tone: () => [1.1, 1.1, 1.12],
         pos: [0, 0.6, 0.115],
       });
@@ -272,7 +266,6 @@ export function bellhand(tex) {
         grid: 0.039,
         most: 0.064,
         wears: C.coat,
-        patch: [0, 0, 0.4, 1],
         tone: cloths(),
       });
       flesh(R, 'armAM', 'crier-foreA', {
@@ -282,7 +275,6 @@ export function bellhand(tex) {
         grid: 0.0252,
         most: 0.046,
         wears: C.skin,
-        patch: CLEAN,
         tone: waxen(0.8),
       });
       R.joint('hb', 'armAM', [0, -0.32, 0]);
@@ -320,7 +312,6 @@ export function bellhand(tex) {
         grid: 0.039,
         most: 0.064,
         wears: C.coat,
-        patch: [0, 0, 0.4, 1],
         tone: cloths(),
       });
       flesh(R, 'armBM', 'crier-foreB', {
@@ -330,7 +321,6 @@ export function bellhand(tex) {
         grid: 0.0252,
         most: 0.046,
         wears: C.skin,
-        patch: CLEAN,
         tone: waxen(0.8),
       });
       for (const [n, y] of [
@@ -352,7 +342,6 @@ export function bellhand(tex) {
         grid: 0.036,
         most: 0.045,
         wears: C.skin,
-        patch: CLEAN,
         tone: waxen(0.8),
       });
       R.joint('head', 'neck', [0, 0.11, 0]);
@@ -364,7 +353,6 @@ export function bellhand(tex) {
         most: 0.036,
         axis: [0, -0.02],
         wears: C.skin,
-        patch: CLEAN,
         tone: face,
       });
       for (const s of [-1, 1]) {
@@ -393,7 +381,6 @@ export function bellhand(tex) {
         grid: 0.0204,
         most: 0.036,
         wears: C.skin,
-        patch: CLEAN,
         tone: (x, y, z, n, shut) => lerp(waxen(0.6)(x, y, z, n, shut), GUM, smooth(0.2, 0.7, n[1]) * smooth(0.062, 0.05, Math.hypot(x, z - 0.025))),
       });
       for (const x of [-0.018, 0.001, 0.02]) R.cone('jaw', 0.0068, 0.02, 5, C.bone, { pos: [x, -0.01, 0.07 - x * x * 14], rot: [0, 0, -x * 5] });
@@ -457,7 +444,6 @@ export function bellhand(tex) {
         nv: 7,
         thick: 0.007,
         wears: C.bone,
-        patch: [0.78, 0.2, 0.95, 1],
         tone: (u, v) => lerp([1.15, 1.15, 1.15], [0.35, 0.35, 0.4], smooth(0.72, 0.8, v)),
         pos: [-0.126, 0.02, -0.02],
         rot: [0, 0, 0.22],

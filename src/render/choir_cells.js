@@ -8,8 +8,8 @@ export const CHOIR_CELLS = {
   tollbearer: ['skin', 'flesh', 'coat', 'coatDk', 'trou', 'bone', 'bronze', 'bronzeDk', 'rope', 'verd', 'iron', 'mouth'],
   gaunt: ['skin', 'skinDk', 'flesh', 'bone', 'claw', 'throat', 'mouth', 'iron'],
   bellhand: ['skin', 'flesh', 'coat', 'coatDk', 'trou', 'bone', 'bronze', 'bronzeDk', 'rope', 'hat', 'iron', 'mouth'],
-  sexton: ['skin', 'robe', 'robeDk', 'stole', 'trou', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'flesh', 'verd'],
-  wardengraft: ['skin', 'flesh', 'leather', 'leatherDk', 'iron', 'ironDk', 'bronze', 'bronzeDk', 'drumskin', 'bone', 'rope', 'mouth'],
+  sexton: ['skin', 'robe', 'robeDk', 'stole', 'trou', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'flesh', 'verd', 'wood'],
+  wardengraft: ['skin', 'flesh', 'leather', 'leatherDk', 'iron', 'ironDk', 'bronze', 'bronzeDk', 'drumskin', 'bone', 'rope', 'mouth', 'kelp', 'red'],
   cantor: ['skin', 'flesh', 'robe', 'robeDk', 'bone', 'bronze', 'bronzeDk', 'iron', 'mouth', 'verd', 'trim'],
   bellnode: ['iron', 'ironDk', 'bone', 'boneDk', 'bronze', 'bronzeDk', 'verd', 'stone'],
   gill: ['dome', 'domeDk', 'under', 'fringeA', 'fringeB', 'sac', 'heart', 'bone', 'tendril'],
@@ -60,6 +60,8 @@ export const CHOIR_CELLS = {
   rootbell: ['bronze', 'bronzeDk', 'verd', 'root', 'rootDk', 'chain', 'heart', 'crack', 'bone', 'iron'],
   rootanchor: ['root', 'rootDk', 'stone', 'bronze', 'bronzeDk', 'bone', 'verd', 'heart'], // one of the four root anchors that pin the clapper's chain
 };
+/** the ones whose sheet is sixteen repeating materials (tiles.js), painted by tools/baker/recipes_cast.js */
+export const TILED = new Set(['tollbearer', 'gaunt', 'bellhand', 'sexton', 'wardengraft']);
 export const CHOIR_KINDS = Object.keys(CHOIR_CELLS);
 /** the baked texture name of a kind's atlas */
 export const choirAtlasName = (kind) => 'choir_' + kind;

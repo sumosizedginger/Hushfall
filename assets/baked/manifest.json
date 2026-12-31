@@ -342,44 +342,44 @@
       "bytes": 116955
     },
     "choir_tollbearer": {
-      "seed": 2301,
-      "width": 256,
-      "height": 256,
+      "seed": 5301,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "93f6079e8d5d7a4bac47f1eb7a38de7430b6248cdbf80cfaa80e94f963f278d2",
-      "bytes": 30778
+      "sha256": "375ce8a87abaaf16062b6c38f5b7c2bf63a26faf85ccc942a61ccdcd9113dbef",
+      "bytes": 237513
     },
     "choir_gaunt": {
-      "seed": 2302,
-      "width": 256,
-      "height": 256,
+      "seed": 5302,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "dd60fc3d58a2156267aa683ec9eaf7c7c4ed55610466407919efe290a04a898a",
-      "bytes": 21493
+      "sha256": "59ae7b714fef11b83ec6653cbac5b646e6202f7a234b7d999235559283801bde",
+      "bytes": 163357
     },
     "choir_bellhand": {
-      "seed": 2303,
-      "width": 256,
-      "height": 256,
+      "seed": 5303,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "69930f711fb286c04e833aea1513080c41ef274814291a12f8a91ca88f65fac0",
-      "bytes": 30739
+      "sha256": "add00d0dc50c3315bf0d3a98c1eea9879e2e2c2931f529fa804ec5f7bc139be5",
+      "bytes": 248860
     },
     "choir_sexton": {
-      "seed": 2304,
-      "width": 256,
-      "height": 256,
+      "seed": 5304,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "0352047d6746f4a22d7f14c64056ae7e65ce1861f30d138d68adc32577ed9024",
-      "bytes": 30939
+      "sha256": "49f8e63bba5148ba3188436fda5e6e46982d40b7fb47cb146ff2f7c708b19661",
+      "bytes": 284251
     },
     "choir_wardengraft": {
-      "seed": 2305,
-      "width": 256,
-      "height": 256,
+      "seed": 5305,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "d12a084ed38f864c9d329d9145549870975a52cd817a91afcaa036b4cee96b25",
-      "bytes": 35534
+      "sha256": "996a37c35e7fb64a13786ee56b4475f90da18e21ce04cc3a68913a4a9f62b830",
+      "bytes": 288656
     },
     "choir_cantor": {
       "seed": 2306,
