@@ -159,7 +159,7 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - Steel shows a horizon, brass is warm, wood has its grain along the length.
 - A reload: a hand touches what it moves; what goes falls out of the picture, what comes comes up from the belt; the gun has weight and answers every push; the number seen going in is the number loaded. Rounds left is quick, empty is longer and has one more step. Variations never change the time.
 
-### The bodies of the cast (2026-12-31; held by `tests/tiles.test.js`, `tests/choir-rigs.test.js`, `tests/silhouettes.test.js`)
+### The bodies of the cast (2026-12-31; held by `tests/paint-size.test.js`, `tests/choir-rigs.test.js`, `tests/silhouettes.test.js`)
 - Paint has ONE size on a body, from hat to boots: 120 texels to a metre. Stretched paint is what makes a model look cheap, and nobody can say why.
 - A body is made of materials one could name with the eyes shut: wet oilskin, twill, cracked bone, green bronze, wood with a grain. No two next to each other with the same finish.
 - A face must read at the distance of the fight (7 to 15 m), not in the portrait: turn the brim up, make the beard pale, light the window from behind.

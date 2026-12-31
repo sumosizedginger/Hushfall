@@ -14,7 +14,7 @@ paths:
 - No box-shaped models and no flat stand-ins for people or machines. Sculpt it, look at each piece close up, then show it.
 - Turn a fist toward the elbow, not the shoulder. Ask how a person holds the thing before drawing how it moves.
 - A creature's planted foot stands still. Its walk comes out of `gait.js`; nothing turns a leg joint afterwards while it walks (`tests/feet.test.js`, the ruler `tools/dev/foot-slide.mjs`). For a year every walker slid its standing foot FORWARD, and nobody could name it.
-- Paint has one size on a body: a creature's sheet is sixteen repeating materials (`tools/baker/materials.js`, `recipes_cast.js`) worn at 120 texels to a metre (`tiles.js`, `tests/tiles.test.js`). Stretched paint looks cheap and nobody can say why.
+- Paint has one size on a body: a creature's sheet is sixteen repeating materials (`tools/baker/materials.js`, `recipes_cast.js`) worn at 120 texels to a metre (`tiles.js`, `tests/paint-size.test.js`). Stretched paint looks cheap and nobody can say why.
 - Ten of one kind are ten people: a creature that comes in crowds says what may vary in it (`varies`), and its coats and skins (`wardrobe.js`). A little lighter and darker looks like copies; another colour of coat looks like a crowd.
 - What a pose moves (`J.x.position`) is modelled round its own zero. The seal on the Sexton's lid floated three metres up; the hit-volume test saw it, the pictures did not.
 - A see-through figure is drawn alone first and then laid over the picture as light; see-through parts make an X-ray.
