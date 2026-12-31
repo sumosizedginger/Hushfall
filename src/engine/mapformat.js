@@ -49,8 +49,7 @@ export const MAP_FORMAT = 1;
 // One char per cell. Several chars can share a kind: they differ only in how they are drawn (skins).
 //   walls:   # bulkhead (slate)   B warm brick
 //   floors:  . interior planks    : cobble (open air)    p pier planks (open air)
-//   water:   ~ blocks walking, but not sight or projectiles
-//   D door   S secret panel (drawn as wall until opened)
+//   water:   ~ blocks walking, but not sight or projectiles · D door   S secret panel (drawn as wall until opened)
 // Gate 2 skins: walls W timber, P plaster, C concrete, I iron plate, R Vael resin, T tower stone; floors t tile, g grating, c carpet, f flagstone, n
 // silt (indoor), m silt, s slate (outdoor)
 //   X = a trigger-only panel (a closet door drawn as wall); listed in `closets`
@@ -275,6 +274,7 @@ export class MapData {
     this.lift = src.lift ?? null; // the pod that carries you (lift.js)
     this.peak = src.peak ?? 0; // how much higher than elsewhere the music's top lies (audio/intensity.js)
     this.edges = src.edges === true; // who goes over an edge falls, and it hurts (tumble.js)
+    this.leaps = src.leaps === true; // a leap over a drop may land as high as it began (terrain.js tooHigh)
     this.noFloorMarks = src.floorMarks === false; // a map may say `floorMarks: false` and keep its floors clean (view data)
     this.decals = src.decals || []; // marks the map starts with: view data, the simulation never reads it
     this.messages = (src.messages || []).map((m) => ({ ...m, x: (m.at[0] + 0.5) * this.cell, z: (m.at[1] + 0.5) * this.cell, r: (m.radius ?? 2) * this.cell }));

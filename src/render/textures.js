@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FIT, plasterWall } from './plaster.js';
+import { withoutScratches } from './stonework.js';
 import { shareTexture } from './free.js';
 import { WALL_SKINS, FLOOR_SKINS } from '../engine/defs.js';
 import { CHOIR_KINDS, choirAtlasName } from './choir_cells.js';
@@ -68,6 +70,19 @@ function seamless(img) {
     return img;
   }
 }
+/** what `how` makes of a picture's bytes, as a canvas; null where there is none to draw on */
+function drawn(img, how) {
+  try {
+    const { width, height, data } = how(pixelsOf(img)),
+      c = document.createElement('canvas');
+    c.width = width;
+    c.height = height;
+    c.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+    return c;
+  } catch {
+    return null;
+  }
+}
 /** a picture's bytes: { width, height, data } */
 function pixelsOf(img) {
   const c = document.createElement('canvas');
@@ -108,13 +123,16 @@ function make(name) {
   t.generateMipmaps = !paper;
   t.anisotropy = 4;
   if (!ATLASES.has(name) && name !== 'ui_title_art' && name !== 'door_hatch_a') t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  // the wainscot is at the bottom of the tile and plain plaster above it: it must not repeat up a tall wall
-  if (name === 'wall_plaster_a') t.wrapT = THREE.ClampToEdgeWrapping;
+  // the wainscot is at the bottom of the tile and plain plaster above it: it must not repeat up a tall wall (plaster.js: four panels wide, two high)
+  const wall = name === 'wall_plaster_a';
+  if (wall) t.wrapT = THREE.ClampToEdgeWrapping;
   if (!paper) t.colorSpace = THREE.SRGBColorSpace;
   return {
     value: t,
     fill: (img) => {
-      t.image = sky ? seamless(img) : img;
+      const wide = wall && drawn(img, plasterWall);
+      if (wide) t.repeat.set(...FIT);
+      t.image = sky ? seamless(img) : wide || (name === 'tower_stone_a' && drawn(img, withoutScratches)) || img;
       t.needsUpdate = true;
     },
   };

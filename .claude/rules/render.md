@@ -28,6 +28,9 @@ paths:
 - An arm reaches (`reachFor`) only after the thing it reaches for has been moved.
 - Hit areas are judged by where the drawn corners lie: finely cut hands on long arms make a creature 'wide'. Cut the hands coarser.
 
+- A painted tile with ONE mark in it is wallpaper: the eye counts the mark. Make several panels of it (`plaster.js`) or paint it without.
+- The picture tool must ask the game's own rules, how a texture repeats too: `rast-scene.mjs` showed a wainscot to the ceiling that the game never drew. The way out is a flat cream board in it; in the game one looks into a passage (`passage.js`).
+
 ## What is where
 - The cast, sculpted (PT-152 to PT-156): all twenty-eight, `cast_<kind>.js`, a file each, made with `flesh.js` (a skin over a joint, wearing the creature's own painted sheet; cloth) and `figurekit.js`. `anatomy.js` hands, feet, shoes, faces, feathers; `grasp.js` two hands on one thing, a hand or foot flat on the floor; `boards.js` flat work cut to an outline; `gait.js` how two legs walk, `late.js` what hangs arrives late, `individual.js` + `wardrobe.js` no two alike, `nearfar.js` a fine cut within nine metres and a light one beyond (16,000 and 5,600 triangles at most, twenty-four of them cost the card 1.8 ms, held by `tests/choir-rigs.test.js`). The others are still in `models_choir.js`, `models_kept.js`, `models_great.js`, built of cones and boxes.
 - The last boss (PT-157): `cast_lastbell.js`, the bell of level 1 as a flower with an eye; in no level yet, kept apart from the cast (`APART` in `choir_cells.js`); `tests/lastbell.test.js`. Pictures: `rast-creature.mjs` views asleep, stir, shut, parting, open, fallen.

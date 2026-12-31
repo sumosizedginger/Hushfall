@@ -506,7 +506,7 @@ export function quayLantern(ceil = 3.6, crook = false) {
     hook.add('plain', new THREE.CylinderGeometry(0.1, 0.16, 0.1, 8), IRON, [0, 0.05, 0.85]);
     for (const t of [0.9, 1.7]) hook.add('plain', new THREE.TorusGeometry(0.04, 0.016, 5, 10), 0x8a6a34, [0, t, 0.85], [Math.PI / 2, 0, 0]);
   } else {
-    hook.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], 0.018, IRON);
+    hook.bar('plain', [0, ceil, 0], [0, y + 0.42, 0], ceil > 16 ? 0.054 : 0.018, IRON); // (a long thin one, seen from afar, was a dotted line)
     hook.add('plain', new THREE.CylinderGeometry(0.06, 0.1, 0.04, 8), IRON, [0, ceil - 0.02, 0]);
   }
   k.add('plain', new THREE.TorusGeometry(0.1, 0.011, 4, 12, Math.PI), IRON, [0, y + 0.32, 0]);

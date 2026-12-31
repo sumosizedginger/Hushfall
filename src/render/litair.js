@@ -25,8 +25,20 @@ export function air(windows, sun, uniforms) {
   for (const w of windows) {
     const len = ((w.p[1] - (w.foot ?? 0) + w.h / 2) / -w.dir[1]) * 0.98,
       at = (u, v, d) => [0, 1, 2].map((k) => w.p[k] + w.t[k] * u * w.w + (k === 1 ? v * w.h : 0) + w.dir[k] * d);
+    // (`soft`: a slit has one sheet and no glass to cut it: it swells out of nothing at its top and its foot, or it stands across the stair like a grey board)
+    if (w.soft) {
+      const rows = [-0.5, -0.2, 0.2, 0.5],
+        steps = [0.03, 0.12, 0.35, 0.62].map((q, i) => [i ? q * len : q, [0.5, 1, 0.5, 0][i]]),
+        b = pos.length / 3;
+      for (const [d, much] of steps)
+        for (const [j, v] of rows.entries()) {
+          pos.push(...at(0, v, d));
+          for (let q = 0; q < 3; q++) col.push(c[q] * 0.045 * much * (j % 3 ? 1 : 0));
+        }
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) idx.push(...[0, 1, 5, 0, 5, 4].map((q) => b + i * 4 + j + q));
+    }
     // thin sheets between the glazing bars, brightest at the glass, gone before the floor
-    for (let i = 0; i < w.bars[0]; i++) {
+    for (let i = 0; !w.soft && i < w.bars[0]; i++) {
       const u = (i + 0.5) / w.bars[0] - 0.5,
         b = pos.length / 3;
       pos.push(...at(u, -0.5, 0.03), ...at(u, 0.5, 0.03), ...at(u, 0.5, len), ...at(u, -0.5, len * 0.42));

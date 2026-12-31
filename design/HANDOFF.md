@@ -12,6 +12,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
+- **Newest (2026-12-31): level 8, the Bell Tower, is built in full (PT-158) and waits for the owner's first Easy play of the beautiful version.** The whole cast and the last boss are sculpted (PT-152 to PT-157). After it: the rest of campaign 1, one level at a time, each drawn and its tune heard before it is built.
+
 - **Newest (2026-12-30): level 7, Signal House, is built, played once on Easy and mended after it (PT-148); it waits for their second play. The factory stands (PT-149): guards, rules by part in `.claude/rules/`, recipes in `.claude/skills/`, the line between engine and game.** Not using Claude Code? Run `node tools/dev/guard.mjs` by hand (AGENTS.md, "The guards") and read the rules page of the part you touch. Pushing `quay-bell` is allowed when a piece is finished; `main` never without the owner's word.
 
 - **Newest (2026-12-29, evening): melee is a way to play, blocking is taught in the fight, and a brute out of a pod is no longer three rounds (PT-139).** Next: the owner's Easy play of levels 5 and 6 with the hammer.

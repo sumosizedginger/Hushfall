@@ -49,6 +49,7 @@ function state(w) {
   const M = w.map.choir,
     S = w.map.cell,
     at = (b) => w.enemies.find((e) => ENEMIES[e.kind].node && Math.floor(e.x / S) === b.at[0] && Math.floor(e.z / S) === b.at[1]);
+  if (!hungOne(w)) return null; // (a test's world with nobody in it)
   w.choir = { bells: M.bells.map((b) => ({ id: at(b).id, t: 0, hush: 0 })), heard: 0, due: [] };
   const he = hungOne(w);
   he.hang = he.y = M.hang;
@@ -149,8 +150,9 @@ function sing(w, b, e, M, k, dt) {
 export function updateChoir(w, by) {
   const M = w.map.choir,
     C = state(w),
-    he = hungOne(w),
+    he = C && hungOne(w),
     here = flightAt(w.map, w.player.x, w.player.z);
+  if (!C) return;
   if (C.cut === undefined && w.switchState[M.cut]?.used) {
     C.cut = w.tick;
     emit(w, 'choir_cut', { x: he.x, y: he.y, z: he.z });

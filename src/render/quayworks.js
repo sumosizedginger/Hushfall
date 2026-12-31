@@ -9,14 +9,8 @@ import { chance, Kit, quayGround, quayDock, quayStack } from './props_quay.js';
 import { picture, pictureCells } from './pictures.js';
 import { ticketStrip } from './tickets.js';
 import { pierCells, trimSteps } from './trim.js';
-import { CUSTOMS, customsPieces } from './works_customs.js';
-import { FERRY, ferryPieces } from './works_ferry.js';
-import { SIGNAL, signalPieces } from './works_signal.js';
-import { MARKET, marketPieces } from './works_market.js';
-import { CHANDLERY, chandleryPieces } from './works_chandlery.js';
-import { HILL, hillPieces } from './works_hill.js';
+import { DRESSED, levelPieces } from './works_list.js';
 import { roofsOf, streetPlan } from './street.js';
-import { CELLAR, cellarPieces } from './works_cellar.js';
 import { air } from './litair.js';
 import { RIPPLE_FRAG, RIPPLE_HEAD, SHIVER_FRAG, SHIVER_HEAD, SHIVER_VERT, shiverAt } from './bellring.js';
 
@@ -29,13 +23,7 @@ const DUSK = {
   east: [-0.88, -0.44, 0.16],
 };
 export const WORKS = Object.freeze({
-  C1E1M02: CUSTOMS, // (works_customs.js)
-  C1E1M03: MARKET, // (works_market.js)
-  C1E1M04: CHANDLERY, // (works_chandlery.js)
-  C1E1M05: HILL, // (works_hill.js)
-  C1E1M06: FERRY, // (works_ferry.js)
-  C1E1M07: SIGNAL, // (works_signal.js)
-  C1E1S01: CELLAR, // (works_cellar.js)
+  ...DRESSED, // (each in a file of its own: works_list.js)
   C1E1M01: {
     // [the wall's cell, the way into the room, which light]
     windows: [
@@ -256,6 +244,8 @@ export function windowsOf(map) {
       bars: own?.bars ?? WINDOW.bars,
       far: own?.far ?? 16,
       ...(own?.inner ? { inner: true } : {}),
+      ...(own?.bare ? { bare: true } : {}),
+      ...(own?.soft ? { soft: true } : {}), // (litair.js)
       ...(own?.front ? { front: own.front } : {}), // the same window in the building's front, before this one
       ...(own?.foot ? { foot: own.foot } : {}), // the floor its shaft of light ends on, where that is not the ground
       dir: d.map((v) => v / l),
@@ -802,6 +792,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
   const glazing = [];
   for (const [nth, w] of windows.entries()) {
     yield;
+    if (w.bare) continue; // (a hole in the stone, its own frame round it: towerkit.js)
     const g = new THREE.Group(),
       F = WINDOW.frame,
       P = WINDOW.proud;
@@ -917,13 +908,7 @@ export function* worksSteps(map, T, { fade = true } = {}) {
     still.add(picture(P));
   }
   if (W.trim) yield* trimSteps(W.trim, map, still, W.pictures);
-  if (W === CUSTOMS) customsPieces(W, map, M, slab, still);
-  if (W === MARKET) marketPieces(W, map, still, T, fronts);
-  if (W === CHANDLERY) chandleryPieces(W, map, still, T);
-  if (W === HILL) hillPieces(W, map, still, T, fronts);
-  if (W === CELLAR) cellarPieces(W, map, still, T);
-  if (W === FERRY) ferryPieces(W, map, still, T);
-  if (W === SIGNAL) signalPieces(W, map, still, T);
+  levelPieces(W, map, still, T, fronts, { M, slab });
   yield;
   const ropes = [];
   for (const [i, [p, n, L]] of (W.ropes ?? []).entries()) {

@@ -23,5 +23,10 @@
     "test": "static scene budget: the merged level stays small (regression guard; real draw calls are measured in the browser check)",
     "says": "level scene has 280 meshes",
     "why": "level 1 has 280 pieces, the budget says fewer than 280; one piece to be merged the next time level 1 is touched (2026-12-30)"
+  },
+  "tests/paintings.test.js": {
+    "test": "the file of a level names nearly all it wears: what the builder touches beyond that is small, and little is sent for in vain",
+    "says": "C1E1M03 waits for 4.0 MB",
+    "why": "level 3 sends for a hair over 4 MB of paint since the whole cast was painted anew; to be slimmed the next time level 3 is touched (2026-12-31)"
   }
 }

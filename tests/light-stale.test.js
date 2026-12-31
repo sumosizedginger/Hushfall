@@ -20,7 +20,7 @@ for (const id of FINISHED) {
   test(`${id}: monsters, words, objectives and what sets a thing off do not make the light stale (it was twenty minutes of work for one sentence)`, () => {
     const same = after((m) => {
       // two change places, one is somebody else, and one is not there
-      const who = m.entities.filter((e) => e.type === 'enemy' && !e.group);
+      const who = m.entities.filter((e) => e.type === 'enemy' && !e.group && e.kind !== 'bellnode'); // (his bells on level 8 are hung in fixed places)
       [who[0].at, who[1].at] = [who[1].at, who[0].at];
       who[0].kind = 'gaunt';
       m.entities.splice(m.entities.indexOf(who[2]), 1);
@@ -32,7 +32,7 @@ for (const id of FINISHED) {
         m.entities.find((e) => e.hatch === 'gaunt'),
         { n: 2 },
       );
-      m.triggers = m.triggers.filter((t) => t.id === 'start' || t.do.some((d) => d.open)); // (a door nothing opens is refused)
+      m.triggers = m.triggers.filter((t) => t.id === 'start' || t.do.some((d) => d.open || d.exit)); // (a door or a way out that nothing opens is refused)
     });
     assert.equal(same, now);
   });
@@ -47,12 +47,14 @@ for (const id of FINISHED) {
           x = [...m.grid[z]].findIndex((_, i) => deep(i, z));
         m.grid[z] = m.grid[z].slice(0, x + 1) + m.grid[z][x] + m.grid[z].slice(x + 2);
       };
+    assert.ok(prop(read(id), 'lamp') || prop(read(id), 'lantern'), id + ': no lamp to change');
     for (const change of [
       (m) => (prop(m, 'crate').at[0] += 0.5),
       // (every lamp: one that hangs on a fuse is dark as the level begins and not in the baked light, level 7)
-      (m) => m.entities.forEach((e) => e.kind === 'lamp' && (e.tint = e.tint === 'cool' ? 'warm' : 'cool')),
+      ...(prop(read(id), 'lamp') ? [(m) => m.entities.forEach((e) => e.kind === 'lamp' && (e.tint = e.tint === 'cool' ? 'warm' : 'cool'))] : []),
+      ...(prop(read(id), 'lantern') ? [(m) => (prop(m, 'lantern').at[0] += 0.5)] : []),
       wall,
-      (m) => m.scenery.pop(),
+      ...(read(id).scenery?.length ? [(m) => m.scenery.pop()] : []),
     ])
       assert.notEqual(after(change), now, String(change));
     // of its own set pieces: a roof (level 4 has none: it is all under the town), and a light that is only in the picture

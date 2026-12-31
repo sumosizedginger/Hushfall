@@ -190,7 +190,9 @@ test('on every finished level two things (on a secret one, which is one fight, o
     const piles = rowsOf(m).filter((r) => r.kind === 'casks' && m.edges);
     // (level 7 is a house full of racks: two ends of the hall and four in the loft. They are one thing here, however many stand over somebody: who is under each is asked below)
     const racks = m.wings ? rowsOf(m).filter((r) => r.kind === 'stack') : [];
-    assert.equal(loads.length + nets.length + piles.length + Math.min(1, racks.length), /S\d\d$/.test(m.id) ? 1 : 2, m.id);
+    // (level 8: a bell, a clapper and a wheel, one over each of three flights. One of them is seen at a time: they count as two, and somebody is under EACH, below)
+    const hungUp = m.choir ? hungOf(m).filter((h) => h.kind === 'bones') : [];
+    assert.equal(loads.length + nets.length + piles.length + Math.min(1, racks.length) + Math.min(2, hungUp.length), /S\d\d$/.test(m.id) ? 1 : 2, m.id);
     for (const r of [...piles, ...racks])
       assert.ok(
         m.props.some((p) => p.hatch && Object.keys(r.ways).some((d) => inStrip(r, +d, 0, r.ways[d].room, p, 4))),
@@ -202,7 +204,7 @@ test('on every finished level two things (on a secret one, which is one fight, o
           m.props.some((p) => p.hatch && Math.abs(p.x - at[0]) < half[0] && Math.abs(p.z - at[2]) < half[1]),
         `${m.id} net ${id}: nobody under it`,
       );
-    for (const h of loads) {
+    for (const h of [...loads, ...hungUp]) {
       let best = Infinity,
         ground = true;
       for (w.tick = 0; w.tick < 60 / TICK; w.tick += 15) {

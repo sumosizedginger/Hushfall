@@ -9,7 +9,7 @@ import { Decor } from './decor.js';
 import { Sinking } from './sinking.js';
 import { MotorView } from './motorview.js';
 import { ShipWake } from './shipwake.js';
-import { SignalView } from './signalview.js';
+import { LevelViews } from './levelviews.js';
 import { comfortFor } from './comfort.js'; // what the comfort settings calm
 import { makeSpringSea } from './springsea.js';
 import { ToppleView } from './toppleview.js';
@@ -17,7 +17,6 @@ import { FallsView } from './fallsview.js';
 import { MARKET_EVENTS, MarketView } from './marketview.js';
 import { PLUG_EVENTS, PlugView } from './plugview.js';
 import { swingLeaves } from './cellarrooms.js';
-import { HillView } from './hillview.js';
 import { GreatLamp } from './greatlamp.js';
 import { LiftView } from './liftview.js';
 import { makeDawn } from './works_hill.js';
@@ -360,7 +359,7 @@ export class GameView {
     this.market = map.market ? new MarketView(scene, map, { impacts: this.impacts, rnd: () => this.rnd() }) : null; // nets, fish, sea, clock (engine/market.js)
     // the plug of a cistern, its water that is a mirror, what floats on it (engine/plug.js)
     this.plug = WORKS[map.id]?.plug ? new PlugView(scene, map, WORKS[map.id].plug, tex, { impacts: this.impacts, rnd: () => this.rnd() }) : null;
-    this.hill = map.hill && WORKS[map.id]?.beacon ? new HillView(scene, map, WORKS[map.id], lvl, { tex, impacts: this.impacts, rnd: () => this.rnd() }) : null; // (engine/hill.js)
+    this.levelOwn = new LevelViews(scene, map, lvl, { tex, impacts: this.impacts, rnd: () => this.rnd() }); // what only this level has
     this.great = WORKS[map.id]?.great ? new GreatLamp(scene, lvl, map, WORKS[map.id].great) : null; // the lighthouse's own lamp
     this.shaken = 99; // how far the bell's ring has come this time: what it passes sheds its dust once
     this.sinking = lvl.sinkers?.length
@@ -374,7 +373,6 @@ export class GameView {
         )
       : null;
     this.motors = lvl.motors?.length ? new MotorView(scene, lvl.motors, { impacts: this.impacts, marks: this.marks, rnd: () => this.rnd() }) : null;
-    this.signal = map.wings && WORKS[map.id]?.switches ? new SignalView(scene, map, WORKS[map.id], lvl) : null; // (engine/wings.js)
     this.wake = WORKS[map.id]?.wake ? new ShipWake(scene, WORKS[map.id].ship, WORKS[map.id].wake.winch) : null;
     this.line = map.freight ? new Lineway(this) : null; // the row of pods you leave in (engine/freight.js)
     this.lift = map.lift ? new LiftView(scene, map, { tex, impacts: this.impacts, shake: (k) => (this.shakeAmp = this.shakeT = k) }) : null; // (engine/lift.js)
@@ -1434,8 +1432,7 @@ export class GameView {
       }
       this.lvl.tally?.update(w, dt, alpha);
       this.lvl.papers?.update(w.messagesSeen, (q) => q.id != null && !!this.marks.gone?.has(q.id));
-      this.hill?.update(w, alpha);
-      this.signal?.update(w, dt, alpha, this.calm);
+      this.levelOwn.update(w, dt, alpha, this.calm);
       this.great?.update(w, w.time + alpha * TICK);
       for (const g of this.lvl.glows)
         g.m.color.setScalar(breath + (bell?.soft ? 1.2 : 2.5) * (R.k > 0 ? answer(lit, Math.hypot(g.x - hung.x, g.z - hung.z, hung.y)) : 0));
@@ -2694,8 +2691,7 @@ export class GameView {
       this.motors,
       this.tideView,
       this.plug,
-      this.hill,
-      this.signal,
+      this.levelOwn,
       this.chimeView,
       this.beamView,
       this.sweepView,

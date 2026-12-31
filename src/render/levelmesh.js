@@ -15,17 +15,14 @@ import { buildGrowth } from './growth.js';
 import { patchSurface, wetColours } from './surface.js';
 import { secretPanel } from './secretdoor.js';
 import { crumbleWall } from './crumble.js';
-import { lampDoor, lampRoom, strokeDoor, watchRoom } from './hillrooms.js';
-import { HATCH, exciseQuay, frontOf, hookRoom, letterRoom, rollingGrille } from './deadletters.js';
-import { shopRoom, shopShutter } from './marketrooms.js';
-import { formPapers, steelDoor } from './formdoor.js';
+import { HATCH, exciseQuay, frontOf } from './deadletters.js';
+import { ROOMS, formPapers } from './rooms_list.js';
 import { ferryMotors } from './works_ferry.js';
 import { winchWall } from './shipwake.js';
-import { bedAt, signalSwitch } from './works_signal.js';
+import { bedAt } from './works_signal.js';
+import { ownSwitch } from './works_list.js';
 import { darken } from './signalview.js';
 import { hungLights } from './hunglights.js';
-import { drainBars, drainRoom, ticketRoom, ticketWindow } from './ferryrooms.js';
-import { pourHatch, pourRoom, waxDoors, waxRoom } from './cellarrooms.js';
 import { thickTops } from './thickwalls.js';
 import { makeDavit, makeHut } from './quayhut.js';
 import { hutAt } from '../engine/huts.js';
@@ -234,18 +231,6 @@ function faceOpen(q, S, cx, cz, dx, dz, y0, y1, vBase, sh, band, holes) {
     if (S / 2 - from > 1e-4) quad(from, S / 2, ya, yb);
   }
 }
-/** the doors one sees (a secret's `look`): the door, and what stands in the room behind it */
-const ROOMS = {
-  grille: [rollingGrille, letterRoom],
-  forms: [steelDoor, hookRoom],
-  shop: [shopShutter, shopRoom],
-  wax: [waxDoors, waxRoom],
-  pour: [pourHatch, pourRoom],
-  lamplit: [lampDoor, lampRoom],
-  strokes: [strokeDoor, watchRoom],
-  ticket: [ticketWindow, ticketRoom],
-  drain: [drainBars, drainRoom],
-};
 /** the wall round a door that anybody can see (deadletters.js): both its faces with the opening in them, and the opening's own sides and top */
 function openWall(q, S, s, { w, h }, y0, y1, sh) {
   const [cx, cz] = s.panel,
@@ -523,6 +508,7 @@ export function* levelSteps(map, tex, opts = {}) {
 
   const thick = thickTops(map, wallTop);
   yield;
+  const hull = WORKS[map.id]?.hull;
   const openings = new Map(windowsOf(map).map((w) => [w.cell.join(), w])); // the walls with a window in them
   for (let cz = 0; cz < map.h; cz++)
     for (let cx = 0; cx < map.w; cx++) {
@@ -542,6 +528,8 @@ export function* levelSteps(map, tex, opts = {}) {
             const q = bucket(walls, WALL_SKINS[skin] ? skin : '#'),
               win = openings.get(cx + ',' + cz);
             if (!(next > -Infinity && next < top - 0.05)) continue;
+            // (`hull`: outside this ring of walls the building has a front of its own, and from inside one would look at the back of these through every slit)
+            if (hull && ((dx < 0 && cx === hull[0]) || (dx > 0 && cx === hull[2]) || (dz < 0 && cz === hull[1]) || (dz > 0 && cz === hull[3]))) continue;
             if (win?.front && dx === -win.n[0] && dz === -win.n[2])
               faceOpen(q, S, cx, cz, dx, dz, next - 0.6, top, next, null, 0, [[-win.w / 2, win.w / 2, win.p[1] - win.h / 2, win.p[1] + win.h / 2]]);
             else face(q, S, cx, cz, dx, dz, next - 0.6, top, next, 0);
@@ -991,7 +979,7 @@ export function* levelSteps(map, tex, opts = {}) {
   // wall switches: an iron panel with a lamp (red = waiting, green = used)
   yield;
   for (const sw of map.switches) {
-    const r = WORKS[map.id]?.wake?.winch === sw.id ? winchWall() : (signalSwitch(WORKS[map.id], sw) ?? makeSwitchPanel());
+    const r = WORKS[map.id]?.wake?.winch === sw.id ? winchWall() : (ownSwitch(WORKS[map.id], map, sw) ?? makeSwitchPanel());
     const dir = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] }[sw.wallDir] || [0, -1];
     r.group.position.set(sw.px, sw.fy + 1.35, sw.pz);
     r.group.rotation.y = Math.atan2(-dir[0], -dir[1]); // faces away from the wall (local +z)

@@ -166,6 +166,7 @@ function build(lv) {
     ...(lv.smash ? { smash: true } : {}), // things break (src/engine/smash.js)
     ...(lv.hill ? { hill: lv.hill } : {}), // the lamps and the beacon (hill.js)
     ...(lv.lift ? { lift: lv.lift } : {}), // the pod that carries you (lift.js)
+    ...(lv.leaps ? { leaps: true } : {}), // (terrain.js tooHigh)
     ...(lv.edges ? { edges: true } : {}), // who is pushed over an edge falls (src/engine/tumble.js)
     ...(lv.peak ? { peak: lv.peak } : {}), // how much higher the music's top lies here (src/audio/intensity.js)
     ...(lv.bell ? { bell: lv.bell } : {}), // the law of the bell (podbell.js), the bell itself, the windows a shot goes through, the way out

@@ -1,6 +1,59 @@
 {
   "about": "What a level cannot say about itself (tools/dev/level-laws.mjs checks each line against the map). questions: what every fight of five or more is about, { at: a cell of its room, trick: a name from TRICKS, ask: the choice in the player's words }. forward: the creature the level before did not have. high: the place you may climb or leave. signature: the field of the map file that no other level has. excused: { row: why }, toy rows only.",
-  "C1E1M08": { "draft": "rough: it plays, and has no look, no light, no tune and no secrets yet (2026-12-30). This line goes when it is brought to the card" },
+  "C1E1M08": {
+    "rooms": [
+      [16, 33, 44, 54],
+      [15, 28, 39, 32],
+      [15, 13, 19, 27],
+      [15, 8, 34, 12],
+      [35, 8, 39, 27],
+      [20, 13, 34, 27]
+    ],
+    "questions": [
+      {
+        "at": [34, 46],
+        "trick": "tar",
+        "ask": "Two barrels of tar by the two who scrub. Now, or when the pods have opened and more of them stand there?"
+      },
+      {
+        "at": [30, 30],
+        "trick": "choir",
+        "ask": "The first of his bells sings along the stair. Wait it out behind stone, or spend your shots on it while they come?"
+      },
+      {
+        "at": [16, 21],
+        "trick": "choir",
+        "ask": "It opens only as it rears up to sing. Do you stand in its way for that one shot, with two who throw behind you?"
+      },
+      {
+        "at": [33, 10],
+        "trick": "raise",
+        "ask": "He digs up what you put down, at the far end of the flight, and the bells sing in between. Through all of them to him, or put them over the edge where he cannot reach?"
+      },
+      {
+        "at": [38, 12],
+        "trick": "plate",
+        "ask": "A plate that charges, a drop at your elbow and two bells out of step. How near to the edge do you dare to wait for him?"
+      },
+      {
+        "at": [27, 18],
+        "trick": "choir",
+        "ask": "Did you silence his bells on the way up? Then he calls others. Did you leave them? They sing after him, and each one you break now tears a piece out of him."
+      }
+    ],
+    "forward": "cantor",
+    "high": {
+      "at": [22, 15]
+    },
+    "signature": {
+      "field": "choir",
+      "what": "He hangs asleep over the floor you walk in on, tied to six bells on the stair round him: you climb all the way up, cut him down, and jump after him."
+    },
+    "excused": {
+      "2": "Nothing to take here is a key or a new gun. That it tolls and opens is held by tests/choir.test.js and quay-bell.",
+      "3": "There is no key in this level: what opens the way is the root he hangs by."
+    }
+  },
   "C1E1M01": {
     "questions": [
       {

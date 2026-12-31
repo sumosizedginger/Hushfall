@@ -263,7 +263,7 @@ export class FallsView {
       }
       if (!l.rope) {
         l.rope = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.022, 0.022, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5),
+          new THREE.CylinderGeometry(0.036, 0.036, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5),
           new THREE.MeshLambertMaterial({ color: 0xb09868 }),
         );
         l.rope.frustumCulled = false;

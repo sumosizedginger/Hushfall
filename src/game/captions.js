@@ -91,6 +91,7 @@ export const CAPTIONS = {
   choir_cut: T('The root is cut', { where: true }),
   choir_band: T('One of his bands crashes down', { where: true }),
   choir_down: T('He falls', { where: true }),
+  choir_call: T('Iron tears open, all round the floor', { where: true }),
   choir_torn: T('A root tears out of him', { where: true }),
   seal_shatter: T('A seal shatters', { where: true }),
   prop_lit: T('Burning tar hisses', { where: true, danger: true }),

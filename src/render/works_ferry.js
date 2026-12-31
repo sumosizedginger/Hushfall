@@ -55,7 +55,7 @@ export const FERRY = {
     // under the gallery, along the whole of the queue: what the line promised
     ...POSTERS.map(([kind, x]) => ({ kind, at: [x, 3.95, 26], n: [0, 1], w: 1.5, lamp: 26 })),
     ...[['light', 21], ['orrin', 24], ['home', 40]].map(([kind, x]) => ({ kind, at: [x, 4.5, 70], n: [0, -1], w: 1.6, lamp: 26 })), // prettier-ignore
-    { kind: 'ghost', at: [28, 7.05, 79], n: [1, 0], w: 9, text: 'UNCLAIMED', lamp: 0, color: 0xe8dcc0, seed: 9 },
+    { kind: 'ghost', at: [28, 6.85, 79], n: [1, 0], w: 9, text: 'UNCLAIMED', lamp: 0, color: 0xe8dcc0, seed: 50 },
     { kind: 'storm', at: [6, 4.2, 58], n: [1, 0], w: 4.6, lamp: 26 },
     { kind: 'ghost', at: [56, 7.6, 36.2], n: [1, 0], w: 7.5, text: 'ORRIN', lamp: 0, color: 0xf0e2c4, seed: 3 }, // painted on the hall for whoever came in from the sea
   ],

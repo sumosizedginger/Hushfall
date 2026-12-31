@@ -2,6 +2,7 @@
 // in and takes the recipes back. Two rules, both from the owner's ears: weight before brightness, and no bell that would be tiresome the tenth time.
 import { shellSfx } from './synth_shell.js';
 import { signalSfx } from './synth_signal.js';
+import { towerSfx } from './synth_tower.js';
 
 const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
   /** the ferry's own horn, ten seconds before the water: reeds in brass, as low as they go, and the harbour giving it back. Its low note is the key of the level's tune */
@@ -271,4 +272,4 @@ const marketSfx = ({ tone, noise, bell, thump, crack, drive }) => ({
 });
 
 /** what the levels with sounds of their own add to synth.js */
-export const levelSfx = (kit) => ({ ...marketSfx(kit), ...signalSfx(kit), ...shellSfx(kit) });
+export const levelSfx = (kit) => ({ ...marketSfx(kit), ...signalSfx(kit), ...towerSfx(kit), ...shellSfx(kit) });

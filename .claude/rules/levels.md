@@ -21,6 +21,9 @@ paths:
 - What is said in two places (a tower and its target) drifts apart in silence: a test compares the two.
 - No waves, no last stands, nobody in closets; most monsters wait in pods; a secret is found fairly easily and shows its prize.
 
+- A flag of a map that changes a rule (`leaps`, `edges`) is tested both ways: with it, and that every other map is as it was.
+- `tower.hull` (works file): the outer faces of that ring of walls are not drawn, for a level whose outside is modelled on its own.
+
 ## Commands
 - `npm run map -- <ID> [--browser]` the per-map loop (compile, plan, evidence, verify-map, validate -> one verdict); `npm run map -- --list`; `npm run map:new -- <ID>`
 - `npm run verify-map -- <ID>` regenerate `validation/maps/<ID>.json` (routes x 3 difficulties, viability, gate-skip, ammo slack, robustness, source hashes)

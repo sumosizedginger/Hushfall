@@ -315,6 +315,15 @@ export const TRICKS = {
   // the house without current (wings.js)
   dark: { works: 'dark', there: (c, room) => Object.keys(c.map.wings?.by ?? {}).some((id) => inRoom(c, room, (x, z) => wingAt(c.map, x, z) === id)) }, // they do not see you, and you do not see them: whose dark is it?
   breaker: { works: 'current', there: (c, room) => !!c.map.wings?.live && inRoom(c, room, (x, z) => liveAt({ map: c.map }, x, z)) }, // who stands in the water when it goes in
+  // the bell tower (choir.js)
+  choir: {
+    works: 'choir',
+    there: (c, room) =>
+      !!c.map.choir &&
+      c.map.entities.some(
+        (e) => (e.group === c.map.choir.group || e.kind === 'bellnode') && inRoom(c, room, (x, z) => cellOf(c.map, { x, z }).join() === e.at.join()),
+      ),
+  }, // what you silenced on the way up brings others; what you left sings against you, and tears a piece out of him when it goes
   mend: { works: 'mend', there: podded((p) => p.hatch === 'mender') }, // she undoes what you do to the others: first her, or first them
   clock: { works: 'wait', there: (c, room) => !!c.map.market?.lot && c.room(c.map.market.lot.hall[0] - 4, c.map.market.lot.hall[2]) === room }, // hold out till it falls, or bring it down
 };
@@ -708,7 +717,7 @@ export const LAWS = [
           ...(up - Math.min(...round) >= 1.5 ? [] : [`only ${(up - Math.min(...round)).toFixed(1)} m over the floor round it`]),
           ...(road >= 2.5 ? [] : ['the road goes over it: that is not a choice']),
           ...(gift.length ? [] : ['nothing is up there']),
-          ...(c.reach.has(at.join()) ? [] : ['nobody can get up there']),
+          ...(c.reach.has(at.join()) || leapt(c, at) ? [] : ['nobody can get up there']),
         ],
       };
     },
@@ -922,6 +931,10 @@ function listen(w, seconds, use = false) {
   return heard;
 }
 const roomAt = (c, at) => c.room((at[0] + 0.5) * c.map.cell, (at[1] + 0.5) * c.map.cell);
+/** on a map with `leaps`: ground one can get to with a running leap, over a gap of two cells at most, from a place no lower than half a metre under it */
+const leapt = ({ map, reach: r }, [x, z]) =>
+  map.leaps &&
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => r.has(`${x + 3 * a},${z + 3 * b}`) && map.floor(x + 3 * a, z + 3 * b) >= map.floor(x, z) - 0.5 && [1, 2].every((n) => !SHUT.includes(map.kind(x + n * a, z + n * b)))); // prettier-ignore
 const near4 = (reached, [x, z]) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => reached.has(`${x + a},${z + b}`)); // prettier-ignore
 /** windows with a room behind them that are not open both ways (panes.js); one that looks out over the roof of a low room has the sky behind it */
 /** windows nobody can look through: painted on a wall, or cut in one that is two walls thick */
@@ -938,6 +951,7 @@ const painted = (map) =>
     .map((w) => w.cell.join());
 
 /** the four nearest you can see within twenty-two metres (further off, across a harbour, a shot at them is a long shot and they are nobody's fight), out of their pods and after you; nobody else is there. Returns how many */
+const fixed = (w, e) => !!w.map.choir && (e.group === w.map.choir.group || !!ENEMIES[e.kind].node);
 export function crowd(c, w) {
   const p = w.player,
     { map } = c,
@@ -947,7 +961,8 @@ export function crowd(c, w) {
       .filter((b) => !map.tide?.plug || ENEMIES[b.kind].flying || !deepAt(w, Math.floor(b.x / map.cell), Math.floor(b.z / map.cell))) // (who is under the black water is nobody's yet)
       .sort((a, b) => a.d - b.d)
       .slice(0, 4);
-  w.enemies.length = 0;
+  // (he who hangs and his bells are part of the place: choir.js)
+  w.enemies.splice(0, w.enemies.length, ...w.enemies.filter((e) => fixed(w, e)));
   for (const b of seen) {
     const e = spawnEnemy(w, b.kind, b.x, b.z);
     stepOutOfProp(w, e); // (as podbell.js does: nobody comes out inside the stalk his pod hung from)
@@ -988,11 +1003,11 @@ export function safeSpots(c, every = 3) {
     for (let i = 0; i < 40 * 60 && !w.stats.damageTaken && (i < 20 * 60 || near > 2.5); i++) {
       if (i % 60 === 0) {
         noise(w, p.x, p.z, 30);
-        if (w.enemies.some((e) => e.state !== 'dead' && hasLOS(w, p.x, p.z, e.x, e.z))) target++;
+        if (w.enemies.some((e) => e.state !== 'dead' && !fixed(w, e) && hasLOS(w, p.x, p.z, e.x, e.z))) target++;
       }
       step(w, { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false });
       drainEvents(w);
-      for (const e of w.enemies) if (e.state !== 'dead') near = Math.min(near, Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y));
+      for (const e of w.enemies) if (e.state !== 'dead' && !fixed(w, e)) near = Math.min(near, Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y));
     }
     if (w.status === 'playing' && !w.stats.damageTaken && near > 2.5 && target > 5)
       faults.push(

@@ -523,7 +523,7 @@ function endSlide(p) {
 }
 function startHop(w, p) {
   const J = MOVE.jump;
-  p.air = { vy: J.vy, g: J.g, bx: 0, bz: 0, sx: 0, sz: 0, t: 0, low: p.y - 0.4, jump: true };
+  p.air = { vy: J.vy, g: J.g, bx: 0, bz: 0, sx: 0, sz: 0, t: 0, low: p.y - 0.4, jump: true, ...(w.map.leaps ? { from: p.y } : {}) };
   if (p.slide) endSlide(p);
   p.jumpBuf = 0;
   emit(w, 'jump', { x: p.x, z: p.z });

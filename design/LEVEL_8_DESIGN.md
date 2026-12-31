@@ -48,10 +48,13 @@ None of them works like one of level 7's (drop, current, mend, dark). That is wh
 ## Its story, in things
 From the yard and through the slits of the outer wall one sees where one has been: the quay and its bell, the hill with the lamps one lit, the ferry terminal, one lit window at Signal House. At the end nothing rings, for the first time. SIGNAL HOUSE: "The tower has stopped, Calder. So why can I still hear a bell?" Only words: the bell of the quay does not sound (the bell you hear is pods opening). It is the last boss (`design/THE_LAST_BELL.md`).
 
-## Music, not in the game yet
+## Music
 The owner: "Both tunes are fantastic btw". Nobody on the Rope is for this level (`design/music/nobody-on-the-rope.mjs`); The Count is kept for a later one (`design/music/the-count.mjs`).
 
 **Nobody on the Rope** (G minor, 100 / 148): six bells down the scale as ringers ring them, low on a piano, the men over it; in the fight the six notes are the riff. **The Count** (C minor, 104 / 152): a climb, every bar begins a step higher.
+
+## As built (PT-158)
+`src/render/works_tower.js` (what stands where), `towerkit.js` (the pieces), `towerview.js` (him in his bud, the six bronze flowers, the roots, the fallen bands), `towerrooms.js` (the three places). Tests: `choir`, `tower-look`, `tower-places`. The way out opens on his death. The boards in the ringers' room: "SIX BELLS / 5040 CHANGES / THREE HOURS", "STORM OF 1871 / NINE HOURS / NOBODY SAT", "THE LONG PEAL / SIX RANG / SIX WALKED HOME", "NEXT SUNDAY / AS EVER".
 
 ## Where it is weakest, and what would prove it
 1. **Four corridors.** Failure = a picture of one flight taken for another. Each gets its own stone, light and dressing.

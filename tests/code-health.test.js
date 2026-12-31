@@ -67,10 +67,10 @@ test('K2: no function of the simulation is over 150 lines but the few named here
 const ROOMY = 1000;
 const BIG = {
   'src/game/main.js': 2906,
-  'src/render/view.js': 2725,
+  'src/render/view.js': 2722,
   'src/engine/defs.js': 2299,
   'src/audio/synth.js': 2117,
-  'src/render/levelmesh.js': 1635,
+  'src/render/levelmesh.js': 1624,
   'src/audio/foundry/second.js': 1658,
   'src/engine/bot.js': 1546,
   'src/render/props_quay.js': 1528,
@@ -83,7 +83,7 @@ const BIG = {
   'src/audio/foundry/work.js': 1184,
   'src/render/ines.js': 1173,
   'src/audio/themes_e1.js': 1105,
-  'src/render/quayworks.js': 1088,
+  'src/render/quayworks.js': 1026,
   'src/audio/foundry/fifth.js': 1084,
 };
 const tooBig = (sizes) =>

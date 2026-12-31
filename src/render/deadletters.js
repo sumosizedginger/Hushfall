@@ -18,6 +18,8 @@ export const HATCH = Object.freeze({
   strokes: { w: 1.3, h: 2.2, deep: 0.12 },
   ticket: { w: 1.6, h: 2.3, deep: 0.3 }, // (ferryrooms.js)
   drain: { w: 1.5, h: 2, deep: 0.46 },
+  cold: { w: 1.4, h: 2.15, deep: 0.16 }, // (towerrooms.js)
+  ringers: { w: 1.4, h: 2.2, deep: 0.16 },
 });
 const STEEL = 0x8a909c,
   DARK = 0x24262e,

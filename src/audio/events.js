@@ -236,6 +236,11 @@ export function soundsForEvent(e) {
     case 'drums_bounce':
       return [{ id: 'drum_boom', pos: at(e) }];
     case 'hung_land':
+      if (e.key === 'bones:bell')
+        return [
+          { id: 'bell_dead', pos: at(e) },
+          { id: 'cargo_crash', pos: at(e), gain: 0.6 },
+        ]; // (a bell falls once)
       return [{ id: ['cargo', 'drums', 'stack', 'casks', 'cases', 'bones'].includes(e.kind) ? 'cargo_crash' : 'glass_burst', pos: at(e) }];
     // the lamp's lightning: the fire event carries its sound; in water it is another thing altogether
     case 'arc':
@@ -407,14 +412,19 @@ export function soundsForEvent(e) {
         { id: 'chime_1', pos: at(e), gain: 1.1 },
         { id: 'chime_3', pos: at(e), gain: 0.8, delay: 0.12 },
       ]; // the Sub-Cantor's lost note, struck on a fork (a fifth, the tree's own chimes)
-    case 'choir_cut': // (the tower: the root he hangs by is cut, his bands snap, he lands; choir.js)
-    case 'choir_torn':
-      return [{ id: 'wire_snap', pos: at(e) }];
+    // the tower (choir.js, synth_tower.js): the root he hangs by is cut, his bands let go and stand on the floor, he lands; a bell breaks; a root comes out of him; he calls
+    case 'choir_cut':
+      return [{ id: 'root_cut', pos: at(e) }];
     case 'choir_band':
-    case 'choir_bell':
-      return [{ id: 'bell_slam', pos: at(e) }];
+      return [{ id: 'band_off', pos: at(e) }];
     case 'choir_down':
-      return [{ id: 'cargo_crash', pos: at(e) }];
+      return [{ id: 'he_lands', pos: at(e) }];
+    case 'choir_bell':
+      return [{ id: 'bell_dead', pos: at(e) }];
+    case 'choir_torn':
+      return [{ id: 'root_torn', pos: at(e) }];
+    case 'choir_call':
+      return [{ id: 'iron_wrench', pos: at(e) }];
     case 'song_broken':
       return [{ id: 'node_sever', pos: at(e), gain: 1.2 }]; // the Cantor's song breaks off
     case 'node_severed':

@@ -39,6 +39,8 @@ export const DECOR = Object.freeze({
   coat: { hp: 9, family: 'soft' },
   tube: { hp: 18, family: 'metal' },
   bell: { hp: 22, family: 'metal' },
+  clapper: { hp: 27, family: 'metal' }, // its tongue, and the wheel its rope went round (the bell tower)
+  spokes: { hp: 27, family: 'wood' },
   bunting: { hp: 5, family: 'soft' }, // a string of flags
   litter: { hp: 5, family: 'soft' }, // a hat, a boot, a basket on the ground
   counter: { hp: 24, family: 'metal' }, // a brass box that counts people

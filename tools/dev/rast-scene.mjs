@@ -8,6 +8,8 @@
 // [--map=<file> another file than the level's own] [--air=0..1 the light of the sky] [--extra=<module> see below]
 // [--power=hall,dorm,loft,bell the wings of the Signal House that have their fuse] [--live=1 its breaker is in]
 // --shoot="gun:x,z,h;..." fires from the eye (or --from=x,z) at those points first (the real rules, the real boards and holes); --after=s later
+import { FIT, plasterWall } from '../../src/render/plaster.js';
+import { withoutScratches } from '../../src/render/stonework.js';
 import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
@@ -31,6 +33,7 @@ import { ToppleView } from '../../src/render/toppleview.js';
 import { MarketView } from '../../src/render/marketview.js';
 import { HillView } from '../../src/render/hillview.js';
 import { SignalView } from '../../src/render/signalview.js';
+import { TowerView } from '../../src/render/towerview.js';
 import { GreatLamp } from '../../src/render/greatlamp.js';
 import { makeDawn } from '../../src/render/works_hill.js';
 import { WORKS } from '../../src/render/quayworks.js';
@@ -95,12 +98,25 @@ const pngs = {},
           t[n] = new THREE.Texture();
           t[n].name = n;
           t[n].wrapS = t[n].wrapT = THREE.RepeatWrapping;
+          if (n === 'wall_plaster_a') {
+            t[n].wrapT = THREE.ClampToEdgeWrapping; // (as textures.js does)
+            t[n].repeat.set(...FIT);
+          }
         }
         return t[n];
       },
     },
   ),
-  pngOf = (n) => (pngs[n] ??= PNG.sync.read(fs.readFileSync(`assets/baked/${n}.png`)));
+  pngOf = (n) => {
+    if (!pngs[n]) {
+      pngs[n] = PNG.sync.read(fs.readFileSync(`assets/baked/${n}.png`));
+      if (n === 'wall_plaster_a') pngs[n] = plasterWall(pngs[n]);
+      if (n === 'tower_stone_a') pngs[n] = withoutScratches(pngs[n]);
+    }
+    return pngs[n];
+  },
+  // how high in the picture: a wall's wainscot does not repeat
+  high = (map, v) => (map.wrapT === THREE.ClampToEdgeWrapping ? Math.min(0.9999, Math.max(0, v)) : fract(v));
 const map = loadMapFile(flag.map ?? `maps/${id}.json`),
   S = map.cell,
   look = lookOf(map.atmosphere),
@@ -307,6 +323,29 @@ if (flag.shoot) {
   }
   scene.updateMatrixWorld(true);
   console.log('broken', w.smash?.gone.length ?? 0, 'holes', holes.next, 'boards in the air', smash.flying.length);
+}
+// the tower (level 8): --broken=0,3 those bells are broken, --cut=<seconds since he was cut down>
+if (map.choir && WORKS[id]?.tower) {
+  const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
+    v = new TowerView(scene, map, lvl, { tex, impacts: hush }),
+    idle = { move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, map: false },
+    run = (n) => {
+      for (let i = 0; i < n; i++) (step(w, idle), drainEvents(w), v.update(w, 1 / 60));
+    };
+  Object.assign(w.player, { x: cam.position.x, z: cam.position.z, y: cam.position.y - 1.6, hp: 1e6 });
+  run(2);
+  for (const i of (flag.broken ?? '').split(',').filter(Boolean)) {
+    const e = w.enemies.find((q) => q.id === w.choir.bells[i].id);
+    e.state = 'dead';
+    e.hp = 0;
+  }
+  run(150);
+  if (flag.cut) {
+    w.switchState[map.choir.cut].used = true;
+    run(Math.round(flag.cut * 60));
+  }
+  for (const s of w.sectors) lvl.sectorViews[w.sectors.indexOf(s)].position.y = s.h;
+  scene.updateMatrixWorld(true);
 }
 // --extra=<module>: things that are only being thought about, stood in the level to be looked at (its default export gets { scene, lvl, map, flag, tex })
 if (flag.extra) {
@@ -558,7 +597,7 @@ for (const o of solids) {
         crest = smooth(0.55, 1.3, wv) * k * SHIVER.crest;
       }
       if (png) {
-        const i = (Math.floor((1 - fract(a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4;
+        const i = (Math.floor((1 - high(m.map, a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4;
         c = c.map((v, k) => v * LIN[png.data[i + k]]);
       }
       if (m.alphaTest && m.map?.isDataTexture) {
@@ -584,7 +623,7 @@ for (const o of solids) {
       const B = baked(a, m);
       if (B && png) {
         // the paint calms to its broad colour where it is dark
-        const i = (Math.floor((1 - fract(a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4,
+        const i = (Math.floor((1 - high(m.map, a[7] * rep.y)) * 0.9999 * png.height) * png.width + Math.floor(fract(a[6] * rep.x) * png.width)) * 4,
           mean = meanOf(t);
         c = c.map((v, k) => (v * (mean[k] * (1 - B.keep) + LIN[png.data[i + k]] * B.keep + 0.004)) / (LIN[png.data[i + k]] + 0.004));
       }
