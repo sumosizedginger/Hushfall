@@ -15,9 +15,39 @@ The owner (2026-10-20): "I would want to keep these" (code-posed rigs, art and s
 
 This file is the plan. Nothing in it is started. It is read by the next session after the road R17 to R27 of `design/ROADMAP.md` 0.13 is empty and the owner has played the game.
 
+## 0. The next question: a third-person action game (asked 2026-12-30; the owner WILL ask again, so start here)
+
+The owner: "how easy is it going to be to pull the engine from this and use it for 3rd person Arpg game like God of War or Space Marines Warhammer 40k? I want to be able to build more games on top of what we have already established, and make it so others can use it as well. Simply and easily." And, to the test room below: "No, not now, instead update the engine plan, know that I will be asking about this again, and lets finish out the first campaign".
+
+**The verdict of that day:** not easy, very doable. Another first-person shooter is close (E1 and little more). A small third-person brawler in our own style is realistic and is the best candidate for game 2 (E10). Heavy blows, gun and hammer, big crowds suit us better than duels that live in hundreds of hand-tuned animations. The looks and the size of either example are out of reach; style is where we win. Its world, names and creatures are our own.
+
+**What was measured (2026-12-30, commit 4a8b566):**
+- The rules carry a crowd: Tollbearers all chasing on level 6, median time of one step in node: 25: 0.6 ms, 50: 1.0, 100: 2.5, 200: 5.8 (a whole frame has 16.7). One simple creature, one map, one run. DRAWING a crowd is not measured.
+- There already: block, parry, stagger, charged blows, creatures that dodge and circle; Ines whole, walking, running, swinging (`src/render/ines.js`, made to be a ghost and an enemy).
+
+**What is missing, in the order it hurts:**
+
+| # | Gap | Where it sits | Pillar |
+|---|---|---|---|
+| T1 | Camera and body are one: `p.yaw` turns the look, the body, the shots and the blows | `player.js` (look, move, guard), `weapons.js` (shots, swings), `view.js` | E3, new E15 |
+| T2 | A camera that follows, keeps out of walls and shows whom you fight | none | E15 |
+| T3 | Lock-on, a chain of blows, a dodge with a safe moment, blows that carry the body forward | none for the player | E3 |
+| T4 | A heroine to look at for ten hours: blending, feet on the ground, weight, more triangles near | `ines.js` `stance()` | E5 |
+| T5 | Stacked floors | `design/STACKED_FLOORS_PLAN.md` | E8a |
+| T6 | Gear with numbers, a skill tree, quests, talk | only the Locker and the gun upgrades | content kit, last |
+| T7 | A stranger's way in: clean package, sample game, 20-minute guide | none | E11 |
+
+**The order when the owner says go:** (1) a THROWAWAY TEST ROOM on a branch of its own: Ines from behind, a hammer, lock-on, a dodge, ten Tollbearers. Is it fun, and where does the engine fight back? (2) split `defs.js` with what the room taught; (3) stacked floors, the clean package, then the small game itself. If it needs no change in the engine, the engine is real.
+
+**Open, the owner's to decide then:** may strangers bring their own models and sounds? Never for the owner's own games ("I want 100% code generated assets"); for a public engine a closed door may keep most people out.
+
+**The trap:** a year on an engine and no game. Every piece of engine is something the next game needs.
+
+**What to do about it while Hushfall is being finished:** nothing extra. The line test (`tests/engine-line.test.js`) holds; new creatures and mechanics speak through data; a new rule asks where the BODY faces and where the player LOOKS as two questions when that costs nothing.
+
 ## 1. What the engine is for
 
-A single-player engine for stylised first-person games on a deterministic grid, **operated by AI agents with a human director**: maps, rules, art and sound are written as text and code; every step has a command-line form and a machine-readable result; automated bots and audits judge the work; the human plays and decides. Procedural art, procedural sound and code-posed rigs are the identity, not a stop-gap. Not in scope: multiplayer, a GUI editor, a UI toolkit, importing art or audio files, consoles.
+A single-player engine for stylised first-person games (third person is the next question, section 0) on a deterministic grid, **operated by AI agents with a human director**: maps, rules, art and sound are written as text and code; every step has a command-line form and a machine-readable result; automated bots and audits judge the work; the human plays and decides. Procedural art, procedural sound and code-posed rigs are the identity, not a stop-gap. Not in scope: multiplayer, a GUI editor, a UI toolkit, importing art or audio files, consoles.
 
 ## 2. What exists today
 
@@ -59,6 +89,7 @@ A single-player engine for stylised first-person games on a deterministic grid, 
 | E12 | ENCOUNTERS (built in Hushfall) | Creatures that wait, and wake by room, by sight and by a signal; a way to say what each big fight asks. The mechanism is engine (`podroom.js`, `podsight.js`, `pods.js`); the pods' looks and the bell stay Hushfall's | M, mostly moving |
 | E13 | RUNS (built in Hushfall) | The film of a run, the ghost that races you, a level played again with what you own; a replay that shows a bug | M |
 | E14 | A GAME THAT LIVES ON THE WEB (built in Hushfall) | Levels let out one by one (`release.js`), anonymous play numbers (`observatory/`, already an SDK of its own), saves that survive a new version, fast first load | M |
+| E15 | A CAMERA THAT IS NOT THE BODY (section 0) | Look and body turn apart; a camera that follows and keeps out of walls; aiming from it. First person stays one setting of it | L, the first thing the test room proves |
 | E11 | THE FRONT DOOR | What a stranger meets: a one-page \"make your first level in 20 minutes\", a guide written for their AI, the sample game playable in the browser, a list of what the engine will never do. Tested by giving it to somebody (or an AI) who has never seen the project | M |
 
 Order: E1, then E8a (stacked floors), E2 as it grows, E3, E4, E5 and E6, E7, E8b only if needed, E9, E10, E11. The second game's concept is chosen before E3, because it decides which gaps matter.
