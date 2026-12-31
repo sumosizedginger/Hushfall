@@ -100,6 +100,8 @@ async function main() {
     jobs = Number(process.argv.find((a) => a.startsWith('--jobs='))?.slice(7) ?? 8),
     t0 = Date.now();
   if (!WORKS[id]) throw new Error('no set pieces (and so no windows) for ' + id);
+  // (the level card comes before the bake: tools/dev/card-stamp.mjs)
+  if (!quick && !process.argv.includes('--pack') && process.env.CARD_SEEN !== id) throw new Error(`a full bake goes through tools/dev/bake-box.mjs ${id}`);
   if (process.argv.includes('--pack')) {
     // the picture there is, written again: nothing is worked out
     const f = `assets/baked/light_${id}.png`,

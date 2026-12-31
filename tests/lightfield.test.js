@@ -29,7 +29,7 @@ const ids = Object.keys(WORKS),
     return new Proxy(t, { get: (o, k) => (k === 'light_' + id ? raw : o[k]) });
   };
 
-test('every level with set pieces has its light, baked at full quality from the map as it is now (else: node tools/bake-light.mjs <ID>)', () => {
+test('every level with set pieces has its light, baked at full quality from the map as it is now (else: the card, then node tools/dev/bake-box.mjs <ID>)', () => {
   const rec = JSON.parse(fs.readFileSync('assets/baked/light.json', 'utf8'));
   for (const id of ids) {
     assert.equal(rec[id]?.quick, false, id + ': a trial bake is in the repo');

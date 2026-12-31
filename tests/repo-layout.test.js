@@ -14,6 +14,7 @@ const ROOT_ALLOWED = new Set([
   '.github',
   'README.md',
   '.prettierrc.json',
+  '.prettierignore',
   'eslint.config.mjs',
   'tsconfig.json',
   '.gitignore',

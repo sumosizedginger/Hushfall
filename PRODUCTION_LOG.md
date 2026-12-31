@@ -1,6 +1,12 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-30, evening: **THE FACTORY (PT-149), at the owner's yes to a plan.** They brought a prompt that asks for a "software factory"; about half of it fitted. No level, sound or picture changed. EXACT NEXT TASK stays: the owner plays level 7 again on Easy.
+  - GUARDS (`tools/dev/guard.mjs`, called by `.claude/settings.json`): before a command, after an edit, at the end of a turn, before a commit. Each was fed its mistake (`tests/guard.test.js`).
+  - THE CARD COMES BEFORE THE BAKE (`tools/dev/card-stamp.mjs`): a full light bake does not start on a level that changed since its last level card.
+  - `AGENTS.md` went from 40 KB to 16; what one part needs lies in `.claude/rules/`, every line moved whole. Five recipes in `.claude/skills/`. `tools/dev/look-at.mjs` draws one thing from near and far in one picture.
+  - THE LINE BETWEEN ENGINE AND GAME: `design/engine-map.json`, 291 ties, only fewer from now on. `design/ENGINE_PROJECT.md` is up to date. K7 in `tests/code-health.test.js` does the same for the type checker's complaints.
+  - WEAKEST: a guard catches what can be described. Whether a level is fun or a face is creepy is still the owner's to see.
 - 2026-12-30, afternoon: **THE OWNER PLAYED LEVEL 7 (EASY) AND LEFT FIVE NOTES; ALL BUILT (PT-148).** Branch `quay-bell`. EXACT NEXT TASK: the owner plays level 7 again on Easy. Level 8 is not started and needs their word, drawings and music first.
   - STUCK AT THE LOFT'S DOOR with both fuses in hand: the door said "Opened from elsewhere" and the goal had faded. A door that is opened from elsewhere now says what it wants (`doorrules.js`, `says` in the map), and the goal comes back for 12 s when a door refuses (`src/game/goal.js`).
   - THE MENDER puts a shell of glass petals round the others: it takes the blow that would have killed (`shell.js`, look `shellfx.js`, sound `synth_shell.js`). It holds on every level that has a Mender, not only here.

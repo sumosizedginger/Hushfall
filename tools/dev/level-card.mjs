@@ -6,6 +6,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { Case, LAWS, verdict } from './level-laws.mjs';
+import { levelPrint, stamp } from './card-stamp.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..'),
   [id] = process.argv.slice(2).filter((a) => !a.startsWith('--')),
@@ -37,6 +38,8 @@ if (all) {
   await Promise.all([next(), next(), next(), next()]);
 }
 const c = new Case(id),
+  failed = [],
+  print = all ? levelPrint(id) : null, // (as it was when the questions were asked)
   sum = { pass: 0, FAIL: 0, excused: 0, EYES: 0, 'not asked': 0 };
 console.log(`${id} ${c.src.name}${c.src.smash ? '' : ' (not rebuilt yet)'}\n`);
 for (const l of LAWS) {
@@ -68,6 +71,7 @@ for (const l of LAWS) {
   if (!l.check && !all && files.length) [state, why] = ['not asked', ['--all asks ' + files.join(', ')]];
   if (l.eyes && state === 'pass') [state, why] = ['EYES', [l.probe ?? '']];
   sum[state]++;
+  if (state === 'FAIL') failed.push(l.n);
   console.log(
     `${String(l.n).padStart(3)}  ${state.padEnd(9)}  ${l.title}${why.filter(Boolean).length ? '\n                  ' + why.filter(Boolean).join('\n                  ') : ''}`,
   );
@@ -78,4 +82,5 @@ const ready = all && !sum.FAIL;
 console.log(
   ready ? 'READY TO SHOW: every question was asked' : `NOT READY TO SHOW${all ? '' : `: ${sum['not asked']} questions were not asked, run it with --all`}`,
 );
+if (all) console.log(stamp(id, failed, print) ? 'its light may be baked' : 'its light may not be baked yet: mend the level first (card-stamp.mjs)');
 process.exitCode = sum.FAIL ? 1 : 0;

@@ -12,6 +12,8 @@ You are taking over HUSHFALL, a browser FPS in D:\Doom, on branch quay-bell. Rea
 
 ## Where it stands
 
+- **Newest (2026-12-30): level 7, Signal House, is built, played once on Easy and mended after it (PT-148); it waits for their second play. The factory stands (PT-149): guards, rules by part in `.claude/rules/`, recipes in `.claude/skills/`, the line between engine and game.** Not using Claude Code? Run `node tools/dev/guard.mjs` by hand (AGENTS.md, "The guards") and read the rules page of the part you touch. Pushing `quay-bell` is allowed when a piece is finished; `main` never without the owner's word.
+
 - **Newest (2026-12-29, evening): melee is a way to play, blocking is taught in the fight, and a brute out of a pod is no longer three rounds (PT-139).** Next: the owner's Easy play of levels 5 and 6 with the hammer.
 - **Before that (2026-12-29, afternoon): level 6, Ferry Terminal, was played twice on Easy and reworked after both** (`PLAYTEST_NOTES.md`, PT-137 and PT-138 in `PRODUCTION_LOG.md`); it waits for a third play. Run `level-card.mjs <ID> --all` before the owner sees a level.
 - **Before that (2026-12-29): the owner on levels 1 to 5: "First five levels feel fun as hell!"** They asked for a plan for all the others: `design/THE_REST.md`, a drawing, nothing of it built. Their word: "Go one level at a time, so work on ferry terminal." It is drawn (`design/LEVEL_6_DESIGN.md`, the page `review/ferry/ferry-terminal.html`) and has two tunes to choose from. Next: their yes to the drawing and their pick of the tune; only then is it built.

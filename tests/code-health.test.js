@@ -129,3 +129,19 @@ test('K5: the type checker passes over the simulation', () => {
     r = spawnSync(process.execPath, [tsc, '-p', 'tsconfig.json'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(r.status, 0, (r.stdout + r.stderr).slice(0, 2000));
 });
+
+// K7 (2026-12-30): outside src/engine the type checker complains about 1,089 places. Four fifths are noise (a field hung on an object, TS2339 and TS2353); of the rest
+// (a wrong number of arguments, a text where a number is meant) there may only be fewer.
+const COMPLAINTS = { 'src/audio': 16, 'src/game': 26, 'src/render': 190 };
+const complaints = (out) => {
+  const n = Object.fromEntries(Object.keys(COMPLAINTS).map((d) => [d, 0]));
+  for (const [, d, code] of out.matchAll(/^(src\/\w+)\/.*?error (TS\d+)/gm)) if (d in n && code !== 'TS2339' && code !== 'TS2353') n[d]++;
+  return n;
+};
+test('K7: the type checker finds nothing new to say about the picture, the sound and the menus', () => {
+  const tsc = path.join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc'),
+    r = spawnSync(process.execPath, [tsc, '-p', 'tools/tsconfig.game.json', '--pretty', 'false'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }),
+    hint = 'more: `node node_modules/typescript/bin/tsc -p tools/tsconfig.game.json` says where; fewer: write the new number down here';
+  assert.deepEqual(complaints(r.stdout), COMPLAINTS, hint);
+  assert.equal(complaints('src/game/x.js(1,2): error TS2554: Expected 0\nsrc/game/x.js(3,2): error TS2339: no')['src/game'], 1);
+});
