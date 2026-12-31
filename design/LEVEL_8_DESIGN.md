@@ -5,6 +5,16 @@
 ## The idea in one breath
 You walk in at the bottom and the boss hangs asleep over your head. **You climb all the way round him, wake him from the top, and jump down after him.** One room, seen from below, from every side, from above, and then fought in.
 
+## The second look, the same night (where this and the drawing below disagree, this wins)
+The owner: "do you think this does that? Is this fuck me vigorously quality?" The answer was: not yet. What changes:
+1. **Every flight teaches one thing about the song**, instead of four borrowed tricks. South: stand behind stone. West: hit a bell as it rears up and its song breaks. North: the same while a Sexton raises the dead. East: two bells out of step, beside the drop. The Cantor then asks for all of it. So an awake bell sings on the climb too.
+2. **The tower answers.** A broken bell: its root goes slack, its light dies, he sags lower. From any step one sees what one has done.
+3. **He knows you are there.** His shape turns in the pod to follow you.
+4. **His four gold bands crash down and stay standing: the only cover on that floor.** The floor in the drawing was empty, which was a mistake: his song had nothing to be hidden from behind.
+5. **The end is silence first**, and you walk in it before anybody speaks.
+
+**The order of building.** (a) Rough and ugly, but it plays. (b) A robot fights him with all six bells broken, with none, and with three; and the cost of a picture is measured, because nearly the whole level is in sight at once. If one way always wins, the idea is drawn again. (c) Only then the beautiful version. **Waits for the owner's word to begin.**
+
 ## Three rules the owner is asked about first
 1. **A bell that still stands repeats his song** from its own flight, a moment after him.
 2. **A bell is shut (bronze, a shot clanks) until the player stands on its flight, or he sings.** From the floor all six are in line of sight: without this the climb can be skipped.
@@ -38,8 +48,10 @@ None of them works like one of level 7's (drop, current, mend, dark). That is wh
 ## Its story, in things
 From the yard and through the slits of the outer wall one sees where one has been: the quay and its bell, the hill with the lamps one lit, the ferry terminal, one lit window at Signal House. At the end nothing rings, for the first time. SIGNAL HOUSE: "The tower has stopped, Calder. So why can I still hear a bell?" Only words: the bell of the quay does not sound (the bell you hear is pods opening). It is the last boss (`design/THE_LAST_BELL.md`).
 
-## Music, neither in the game
-**Nobody on the Rope** (G minor, 100 / 148): six bells down the scale as ringers ring them, low on a piano, the men over it; in the fight the six notes are the riff. My pick. **The Count** (C minor, 104 / 152): a climb, every bar begins a step higher.
+## Music, not in the game yet
+The owner: "Both tunes are fantastic btw". Nobody on the Rope is for this level (`design/music/nobody-on-the-rope.mjs`); The Count is kept for a later one (`design/music/the-count.mjs`).
+
+**Nobody on the Rope** (G minor, 100 / 148): six bells down the scale as ringers ring them, low on a piano, the men over it; in the fight the six notes are the riff. **The Count** (C minor, 104 / 152): a climb, every bar begins a step higher.
 
 ## Where it is weakest, and what would prove it
 1. **Four corridors.** Failure = a picture of one flight taken for another. Each gets its own stone, light and dressing.
