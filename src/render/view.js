@@ -1,5 +1,4 @@
-// GameView: read-only projection of sim state into a Three.js scene (+ weapon overlay + painterly post pass).
-// It never mutates the world. Effects (explosions, muzzle flash) are driven by drained sim events.
+// GameView: read-only projection of sim state into a Three.js scene (+ weapon overlay + painterly post pass). Effects are driven by drained sim events.
 import { paletteOf } from './palette.js';
 import { ImpactFx } from './impactfx.js';
 import { makeFlareRound, stepFlareRound } from './flareround.js';
@@ -72,12 +71,13 @@ import { MELEE_MAKERS } from './models_melee.js';
 import { handsBusy } from './reload-anim.js';
 import { clipOf } from '../engine/clips.js';
 import { weaponPose, meleePose, swingPhase, swingCamera, SwingClock, HIP_SCALE } from './weapon-pose.js';
+import { individual } from './individual.js';
 import { FACTORIES as CHOIR } from './models_choir.js';
 import { choirAtlasName } from './choir_cells.js';
 import { markEntity, setHostile, RIM } from './entityflag.js';
 import { buildLevel, WATER_Y } from './levelmesh.js';
 import { RING, answer, flashAt, ringAt, ringLife } from './bellring.js';
-import { mergeStatic } from './merge.js';
+import { atRest, settle } from './nearfar.js';
 import { debrisFloor, spawnGround } from './debris.js';
 import { PostPass, SEP_ON } from './post.js';
 import { lightWeights } from './lightbudget.js';
@@ -195,7 +195,6 @@ function lyingOval(body, y) {
 
 /** a body that has finished moving and may be frozen; the Root Bell is still being drawn up its chain for 3.5 s after it dies (rootbell.js) */
 export const fallen = (e) => e.state === 'dead' && e.dead >= 1 && !(e.rb?.mode === 'rise' && e.rb.rt < 3.5);
-/** a frozen body whose floor has taken it somewhere else since (a lift, the ferry under way): it must be drawn live again */
 /** a leap through a window (vault.js): the crouch before it, then the body laid out flat to pass between sill and head */
 const leapAt = (e, def) => {
   const V = def.vault,
@@ -204,7 +203,6 @@ const leapAt = (e, def) => {
   const u = Math.min(1, Math.max(0, (t - V.crouch) / V.fly));
   return { lunge: t < V.crouch ? -(t / V.crouch) : 1, lean: 0.95 * Math.sin(Math.PI * u) };
 };
-const carried = (v, e) => Math.abs(e.x - v.frozenAt[0]) + Math.abs((e.y ?? 0) - v.frozenAt[1]) + Math.abs(e.z - v.frozenAt[2]) > 1e-3;
 
 export class GameView {
   /** `built`: the level's mesh, when it was built ahead (game/prebuild.js) */
@@ -1457,7 +1455,7 @@ export class GameView {
       let v = this.enemyViews.get(e.id);
       if (!v) {
         // (one that was already to be seen in its pod is that one; your own body is nobody else's rig: keptview.js)
-        v = e.kept ? this.takeKept(e.kept.gun) : (outOfPod(this, e) ?? ENEMY_MODELS[e.kind](this.tex, this.map));
+        v = e.kept ? this.takeKept(e.kept.gun) : individual(outOfPod(this, e) ?? ENEMY_MODELS[e.kind](this.tex, this.map), e);
         if (!e.kept && e.variant && VARIANTS[e.variant]) this.tintRig(v.root, e.variant);
         markEntity(v.root, { hostile: !ENEMIES[e.kind].peaceful });
         this.scene.add(v.root);
@@ -1470,7 +1468,7 @@ export class GameView {
       }
       // a sleeper that is already frozen into its merged mesh needs nothing: no pose, no grounding (which walks every vertex of the rig), and its
       // invisible rig is out of the scene graph (three.js recomputed the matrices of all fifty nodes of every sleeper on every frame)
-      if (v.frozen && ((e.state === 'idle' && !gaze) || fallen(e)) && !carried(v, e)) continue;
+      if (atRest(v, e, (e.state === 'idle' && !gaze) || fallen(e), this.cam.position)) continue;
       const s = this.prev.enemies.get(e.id) || e;
       // WORLD placement: the view owns v.root (x, z, yaw, and y = the sim's ground for this actor). v.pose() animates inside v.rig and must never
       // write the root (ground-contract.js)
@@ -1569,6 +1567,7 @@ export class GameView {
         ...(e.job && e.state === 'idle' && !gaze ? { job: e.job } : {}),
         walk: Math.max(e.walk, 0.6 * mv.turn),
         phase: e.phase + mv.ph,
+        pace: def.gait ? def.speed / def.gait : undefined,
         look,
         leanF: mv.lf + hitF - stag + leapAt(e, def).lean + (over ? 1.25 * Math.sin(t * 6.1 + e.id) : 0),
         leanS: mv.ls + hitS + (over ? 1.1 * Math.cos(t * 4.7 + e.id) : 0),
@@ -1594,47 +1593,8 @@ export class GameView {
         ...(e.lift != null ? { lift: e.lift } : {}),
         ...(e.rb ? bellPose(e, v.root.rotation.y) : {}),
       }); // awake: 'idle' is asleep (a sleeper is frozen into one mesh below); the Bellhand's hand-bell rings only while awake
-      // performance: an enemy that is still asleep stands perfectly still, so draw it as ONE merged mesh (~35 draw calls -> 1); swap the rig back in
-      // the moment it wakes or dies
-      // A sleeper on a MOVING floor is not frozen: the merge bakes the world height, so a floor that keeps moving would leave it buried or hovering.
-      // It freezes once its ground is steady.
-      // a body that has finished falling is as still as a sleeper, so it is frozen the same way (it stays; a Sexton that raises it thaws it)
-      const steady = Math.abs((e.y ?? 0) - (s.y ?? e.y ?? 0)) + Math.abs(e.x - s.x) + Math.abs(e.z - s.z) < 1e-4,
-        still = (e.state === 'idle' && !gaze && !e.job) || fallen(e);
-      if (v.gibbed) {
-        v.root.visible = false;
-        if (v.frozen) {
-          this.scene.remove(v.frozen);
-          v.frozen.traverse((o) => o.isMesh && o.geometry.dispose());
-          v.frozen = null;
-          this.scene.add(v.root);
-        }
-      } else if (still && !v.frozen && steady) {
-        v.root.updateMatrixWorld(true);
-        const f = v.root.clone(true),
-          spare = []; // (what is hidden stays out of it: the hands she has for other weapons hung in the air over her body)
-        for (const c of f.children) c.traverse((o) => o.visible || spare.push(o));
-        for (const o of spare) o.removeFromParent();
-        this.scene.add(f);
-        f.updateMatrixWorld(true);
-        mergeStatic(f, { disposeSources: false, cull: true });
-        f.position.set(0, 0, 0);
-        f.rotation.set(0, 0, 0);
-        f.updateMatrixWorld(true);
-        f.traverse((o) => {
-          o.matrixAutoUpdate = false;
-        });
-        v.frozen = f;
-        v.frozenAt = [e.x, e.y ?? 0, e.z];
-        v.root.visible = false;
-        this.scene.remove(v.root);
-      } else if (v.frozen && (!still || carried(v, e))) {
-        this.scene.remove(v.frozen);
-        v.frozen.traverse((o) => o.isMesh && o.geometry.dispose());
-        v.frozen = null;
-        v.root.visible = true;
-        this.scene.add(v.root);
-      }
+      const still = (e.state === 'idle' && !gaze && !e.job) || fallen(e);
+      settle(this.scene, v, e, { still, was: s, eye: this.cam.position }); // (nearfar.js: at rest it costs one draw call, or none of the work)
     }
     this.tells.end();
     for (const [id, v] of this.enemyViews) if (!seen.has(id)) this.dropEnemy(id, v); // (born corpses beyond the cap)
@@ -1652,9 +1612,9 @@ export class GameView {
       for (const e of w.enemies) {
         const v = e.state === 'dead' && this.enemyViews.get(e.id);
         if (!v) continue;
-        if (!v.frozen || v.gibbed) v.lay = null;
+        if (!(v.frozen || v.rest) || v.gibbed) v.lay = null;
         else {
-          v.lay ??= lyingOval(v.frozen, e.y ?? 0);
+          v.lay ??= lyingOval(v.frozen ?? v.root, e.y ?? 0);
           if (close(e.x, e.z)) discs.push({ ...v.lay, y: v.root.position.y });
         }
       }

@@ -7,6 +7,8 @@ export const shareTexture = (t) => (paintings.add(t), t);
 /** a shape or a material that many short-lived things wear: it stays when one of them goes, and its owner frees it */
 export const keep = (o) => (stays.add(o), o);
 
+export const kept = (o) => stays.has(o);
+
 /** a material and the pictures that are its own */
 export function freeMaterial(m) {
   for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap']) if (m[k] && !paintings.has(m[k])) m[k].dispose();

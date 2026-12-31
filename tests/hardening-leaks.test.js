@@ -15,17 +15,17 @@ import { createWorld, step, drainEvents, spawnEnemy } from '../src/engine/world.
 import { loadMapFile } from '../src/engine/harness.js';
 import { trimCorpses } from '../src/engine/corpses.js';
 import { CORPSES, TICK } from '../src/engine/defs.js';
-import { shareTexture } from '../src/render/free.js';
+import { kept, shareTexture } from '../src/render/free.js';
 import { GameView } from '../src/render/view.js';
 import { texProxy, stubRenderer, canvasContext } from './stubs.js';
 import { ROOT, flatSource } from './helpers.js';
 
 const idle = (o = {}) => ({ move: [0, 0], yaw: 0, pitch: 0, fire: false, aim: false, sprint: false, use: false, weapon: null, weaponStep: 0, ...o });
 const shipped = (id) => loadMapFile(path.join(ROOT, 'maps', id + '.json'));
-const bore = (w, n, { dead = true } = {}) => {
+const bore = (w, n, { dead = true, kind = 'gaunt' } = {}) => {
   const out = [];
   for (let i = 0; i < n; i++) {
-    const e = spawnEnemy(w, 'gaunt', 3 + (i % 5), 3 + Math.floor(i / 5));
+    const e = spawnEnemy(w, kind, 3 + (i % 5), 3 + Math.floor(i / 5));
     e.summoned = true;
     if (dead) {
       e.state = 'dead';
@@ -117,48 +117,64 @@ test('a long stall on a vat map stays bounded: 400 creatures born and killed lea
   assert.ok(w.enemies.length < n0 + 100, 'the world did not grow with every birth: ' + w.enemies.length);
 });
 
-test('the scene frees the rig of a creature the sim dropped, and its view entry goes', () => {
-  canvasDoc();
-  try {
-    const map = shipped('C1E1M01'),
-      w = createWorld(map, { seed: 1, difficulty: 'normal' }),
-      v = view(map, w);
-    const born = bore(w, CORPSES.cap + 6, { dead: false });
-    step(w, idle());
-    drainEvents(w);
-    v.render(w, 0, TICK);
-    for (const e of born) {
-      e.state = 'dead';
-      e.dead = 1;
-    }
-    const doomed = born
-      .slice(0, 6)
-      .map((e) => v.enemyViews.get(e.id))
-      .filter(Boolean);
-    assert.equal(doomed.length, 6, 'the views existed');
-    let freed = 0;
-    for (const d of doomed)
-      d.root.traverse((o) => {
-        if (o.isMesh && o.geometry) {
-          const real = o.geometry.dispose.bind(o.geometry);
-          o.geometry.dispose = () => {
-            freed++;
-            real();
-          };
+for (const kind of ['chorister', 'gaunt'])
+  test(`the scene frees the rig of a ${kind} the sim dropped, and its view entry goes`, () => {
+    canvasDoc();
+    try {
+      const map = shipped('C1E1M01'),
+        w = createWorld(map, { seed: 1, difficulty: 'normal' }),
+        v = view(map, w);
+      const born = bore(w, CORPSES.cap + 6, { dead: false, kind });
+      step(w, idle());
+      drainEvents(w);
+      v.render(w, 0, TICK);
+      for (const e of born) {
+        e.state = 'dead';
+        e.dead = 1;
+      }
+      const doomed = born
+        .slice(0, 6)
+        .map((e) => v.enemyViews.get(e.id))
+        .filter(Boolean);
+      assert.equal(doomed.length, 6, 'the views existed');
+      // a sculpted creature wears shapes that all of its kind share (flesh.js, nearfar.js): those stay, and six of them may not have more than one has. What is its own is freed.
+      let freed = 0,
+        own = 0;
+      const shared = doomed.map(() => new Set());
+      // (both cuts: one that dies far off wears the light one, and whatever is its own in the near one would be forgotten)
+      for (const near of [true, false])
+        for (const [i, d] of doomed.entries()) {
+          d.detail?.(near);
+          d.root.traverse((o) => {
+            if (o.isMesh && o.geometry && kept(o.geometry)) shared[i].add(o.geometry);
+            else if (o.isMesh && o.geometry) {
+              own++;
+              const real = o.geometry.dispose.bind(o.geometry);
+              o.geometry.dispose = () => {
+                freed++;
+                real();
+              };
+            }
+          });
         }
-      });
-    trimCorpses(w);
-    step(w, idle());
-    drainEvents(w);
-    v.render(w, 0, TICK);
-    for (const e of born.slice(0, 6)) assert.ok(!v.enemyViews.has(e.id), 'its view entry is gone');
-    for (const e of born.slice(6)) assert.ok(v.enemyViews.has(e.id), 'the others still draw');
-    assert.ok(freed > 0, 'its geometry was disposed: ' + freed);
-    v.dispose();
-  } finally {
-    globalThis.document = prevDoc;
-  }
-});
+      trimCorpses(w);
+      step(w, idle());
+      drainEvents(w);
+      v.render(w, 0, TICK);
+      for (const e of born.slice(0, 6)) assert.ok(!v.enemyViews.has(e.id), 'its view entry is gone');
+      for (const e of born.slice(6)) assert.ok(v.enemyViews.has(e.id), 'the others still draw');
+      assert.ok(freed >= own, `what was its own was freed: ${freed} of ${own}`);
+      assert.equal(own > 0, kind === 'chorister', 'a sculpted one has no shape of its own, the older ones have nothing else');
+      assert.equal(
+        new Set(shared.flatMap((s) => [...s])).size,
+        Math.max(...shared.map((s) => s.size)),
+        'the six share their shapes: none has a copy of its own that stays',
+      );
+      v.dispose();
+    } finally {
+      globalThis.document = prevDoc;
+    }
+  });
 
 test('GameView.dispose() frees the textures the chime view and the tide view own, and calls the beam and sweep views', () => {
   canvasDoc();

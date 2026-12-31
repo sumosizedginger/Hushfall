@@ -24,11 +24,11 @@ test('markEntity flags every opaque material of every enemy rig and patches its 
     assert.ok(ms.length > 0, kind + ' has opaque materials');
     for (const m of ms) {
       assert.equal(m.userData.entity, true, `${kind}: a material is not flagged`);
-      const shader = { fragmentShader: 'void main() {\n#include <opaque_fragment>\n}' };
+      const shader = { uniforms: {}, vertexShader: '', fragmentShader: 'void main() {\n#include <opaque_fragment>\n}' };
       m.onBeforeCompile(shader, null);
       assert.ok(shader.fragmentShader.includes('gl_FragColor.a = 0.0'), `${kind}: the fragment shader does not write alpha 0`);
-      // (look polish 6: 'entity-rim', 'entity-peace-rim')
-      assert.match(m.customProgramCacheKey(), /^entity/, `${kind}: flagged materials need their own program`);
+      // (look polish 6: 'entity-rim', 'entity-peace-rim'; what was changed before it stands in front: 'wear|entity-rim')
+      assert.match(m.customProgramCacheKey(), /(^|\|)entity/, `${kind}: flagged materials need their own program`);
     }
   }
 });
@@ -42,7 +42,7 @@ test('blended effects keep their real alpha; a clone (the frozen sleeper) shares
   markEntity(g);
   assert.ok(!glass.userData.entity, 'a transparent material (a shield, a sleeve) is not an entity pixel');
   assert.ok(solid.userData.entity);
-  const shader = { fragmentShader: '#include <opaque_fragment>' };
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <opaque_fragment>' };
   solid.onBeforeCompile(shader, null);
   assert.equal(shader.fragmentShader.split('gl_FragColor.a = 0.0').length - 1, 1, 'one patch, however often it was marked');
   const clone = g.clone(true);

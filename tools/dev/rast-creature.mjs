@@ -5,7 +5,7 @@
 // should, does the silhouette read, are the proportions right, what colour is each part), never for the final look. Made for PT-026 (the Chorister)
 // when the owner's mouse rule forbids a Chrome job for every look at a rig.
 // node tools/dev/rast-creature.mjs <out.png> <kind[,kind...]> [--views=front,three,side,sing,walk,dead] [--atlas=<dir>] [--w=300] [--dist=5.2]
-// [--cy=1.15]
+// [--cy=1.15] [--far: the light cut a sculpted one wears from eleven metres on]
 // views: front (facing the camera), three (a three-quarter turn), side, back, sing (the attack pose, front: 0.6 through the arm-raise tell), walk
 // (mid-stride, three-quarter), fear (running, afraid: the frill folded), calm (a slow step, the frill open), dead (the topple, three-quarter).
 // (the player's own body out of the pod is not one of these rigs: tools/dev/rast-ines.mjs --kept=flare)
@@ -13,6 +13,8 @@ import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
 import { FACTORIES } from '../../src/render/models_choir.js';
+import { squareOf } from '../../src/render/wardrobe.js';
+import { individual } from '../../src/render/individual.js';
 import { RIM_EDGE } from '../../src/render/entityflag.js';
 import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 
@@ -41,6 +43,8 @@ const POSES = {
   back: { yaw: Math.PI, p: {} },
   sing: { yaw: 0.35, p: { attack: 0.6 } },
   walk: { yaw: 0.75, p: { walk: 1, phase: 1.1 } },
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((n) => ['step' + n, { yaw: Math.PI / 2, p: { awake: true, walk: 1, phase: (n * Math.PI) / 4 } }])), // one whole step, from the side
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((id) => ['one' + id, { id, yaw: 0.35, p: { awake: true, t: 0.7 + id * 1.7 } }])), // number id of its kind (individual.js)
   fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
   calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
   dead: { yaw: 0.75, p: { dead: 1 } },
@@ -86,11 +90,14 @@ const sample = (png, u, v) => {
 
 function render(kind, view) {
   const spec = POSES[view],
-    c = FACTORIES[kind](null, flags.stage ? { stage: Number(flags.stage) } : undefined); // --stage=0: the early graft of Episode 1
+    c = FACTORIES[kind](null, flags.stage ? { stage: Number(flags.stage) } : undefined); // prettier-ignore
+  // --stage=0: the early graft of Episode 1
+  if (process.argv.includes('--far')) c.detail?.(false); // --far: the light cut a crowd wears
+  if (spec.id) individual(c, spec);
   c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
   const body = new Set(); // the creature's own painted parts; what the kept body wears is plain colour
   c.root.traverse((m) => m.isMesh && body.add(m.material));
-  const tint = new THREE.Color(1, 1, 1);
+  const tint = (spec.id && c.mat?.color) || new THREE.Color(1, 1, 1);
   if (spec.p.die) for (const j of ['bell', 'hb']) c.J[j]?.scale.setScalar(0.0001); // the bell is off him by then (feel.js BELL_DROP)
   if (spec.p.die) c.pose({ t: 0.7, walk: 0, phase: 0, attack: -1, lunge: 0, dead: 0, flash: 0, ...spec.p });
   c.root.rotation.y = spec.yaw;
@@ -133,15 +140,20 @@ function render(kind, view) {
         n: new THREE.Vector3().fromBufferAttribute(nrm, i).applyMatrix3(nm).normalize(),
         u: uv ? uv.getX(i) : 0,
         v: uv ? uv.getY(i) : 0,
+        c: g.attributes.color ? [g.attributes.color.getX(i), g.attributes.color.getY(i), g.attributes.color.getZ(i)] : [1, 1, 1],
       });
     const count = idx ? idx.count : pos.count;
     for (let i = 0; i < count; i += 3) tris.push({ t: [0, 1, 2].map((k) => verts[idx ? idx.getX(i + k) : i + k]), mat });
   });
   const png = atlasOf(kind),
     tanH = Math.tan((FOV * Math.PI) / 360);
-  const shade = (mat, n, u, v) => {
+  const shade = (mat, n, u, v, c) => {
     if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b];
-    const tex = body.has(mat) ? srgbToLin(sample(png, u, v)).map((x, q) => x * [tint.r, tint.g, tint.b][q]) : [mat.color.r, mat.color.g, mat.color.b],
+    const tex = body.has(mat)
+        ? srgbToLin(sample(png, u, v)).map(
+            (x, q) => x * [tint.r, tint.g, tint.b][q] * (mat.vertexColors ? c[q] : 1) * (mat.userData.wear?.[squareOf(u, v)].getComponent(q) ?? 1),
+          )
+        : [mat.color.r, mat.color.g, mat.color.b],
       up = 0.5 + 0.5 * n.y,
       hemi = [SKY.r * up + GND.r * (1 - up), SKY.g * up + GND.g * (1 - up), SKY.b * up + GND.b * (1 - up)].map((x) => x * 1.6),
       k = Math.max(0, n.dot(KEY)) * 1.7;
@@ -154,7 +166,7 @@ function render(kind, view) {
   const sx = (x, z) => (0.5 + 0.5 * (x / (-z * tanH * (W / H)))) * W,
     sy = (y, z) => (0.5 - 0.5 * (y / (-z * tanH))) * H;
   for (const { t, mat } of tris) {
-    const poly = t.map((q) => ({ c: q.p.clone().applyMatrix4(cam.matrixWorldInverse), n: q.n, u: q.u, v: q.v }));
+    const poly = t.map((q) => ({ c: q.p.clone().applyMatrix4(cam.matrixWorldInverse), n: q.n, u: q.u, v: q.v, tone: q.c }));
     if (poly.some((q) => q.c.z > -NEAR)) continue;
     const pts = poly.map((s) => ({ x: sx(s.c.x, s.c.z), y: sy(s.c.y, s.c.z), iw: 1 / -s.c.z, s })),
       [p0, p1, p2] = pts,
@@ -181,7 +193,13 @@ function render(kind, view) {
           u = b0 * p0.s.u + b1 * p1.s.u + b2 * p2.s.u,
           v = b0 * p0.s.v + b1 * p1.s.v + b2 * p2.s.v,
           n = p0.s.n.clone().multiplyScalar(b0).addScaledVector(p1.s.n, b1).addScaledVector(p2.s.n, b2).normalize();
-        const col = shade(mat, n, u, v),
+        const col = shade(
+            mat,
+            n,
+            u,
+            v,
+            [0, 1, 2].map((q) => b0 * p0.s.tone[q] + b1 * p1.s.tone[q] + b2 * p2.s.tone[q]),
+          ),
           o = (y * W + x) * 4;
         zbuf[y * W + x] = z;
         img.data[o] = linToSrgb(col[0]) * 255;

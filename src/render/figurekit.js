@@ -56,8 +56,9 @@ const finish = (pos, nor, col, idx) => {
  * a shape becomes a surface. `field(x, y, z)` = metres to it (inside is less than nothing), `paint(x, y, z, n, shut)` = its colour there (`shut` 0..1: how closed
  * in the place is), `lo` `hi` the box it lies in, `cell` the grid, `hidden(x, y, z)` = nobody ever sees this place: no surface is made there
  */
-/** `soft` = [x, y, z, k]: the light sees it k of the way toward a round thing about that middle (paint and creases stay as they were cut) */
-export function sculpt({ field, paint, lo, hi, cell, hidden = null, soft = null }) {
+/** `eye`: how near the creases are looked for (a coarse cut asks for those of the fine one).
+ * `soft` = [x, y, z, k]: the light sees it k of the way toward a round thing about that middle (paint and creases stay as they were cut) */
+export function sculpt({ field, paint, lo, hi, cell, hidden = null, soft = null, eye = cell }) {
   const B = 5,
     nb = lo.map((v, c) => Math.ceil((hi[c] - v) / (cell * B))),
     n = nb.map((v) => v * B + 1),
@@ -148,7 +149,7 @@ export function sculpt({ field, paint, lo, hi, cell, hidden = null, soft = null 
   }
   const nor = [],
     col = [],
-    E = cell * 0.4;
+    E = eye * 0.4;
   for (let v = 0; v < pos.length; v += 3) {
     const [x, y, z] = [pos[v], pos[v + 1], pos[v + 2]],
       d = field(x, y, z),
@@ -156,7 +157,7 @@ export function sculpt({ field, paint, lo, hi, cell, hidden = null, soft = null 
       l = Math.hypot(...N) || 1,
       m = N.map((q) => q / l);
     let shut = 0;
-    for (const h of [cell * 1.6, cell * 4]) shut += Math.min(1, Math.max(0, (h - field(x + m[0] * h, y + m[1] * h, z + m[2] * h)) / h)) * 0.5;
+    for (const h of [eye * 1.6, eye * 4]) shut += Math.min(1, Math.max(0, (h - field(x + m[0] * h, y + m[1] * h, z + m[2] * h)) / h)) * 0.5;
     if (soft) {
       const o = [x - soft[0], y - soft[1], z - soft[2]],
         r = Math.hypot(...o) || 1,

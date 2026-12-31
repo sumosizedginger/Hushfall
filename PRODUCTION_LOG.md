@@ -1,6 +1,17 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-30, night: **FIVE MONSTERS SCULPTED, AND EVERYBODY WALKS PROPERLY (PT-152).** The owner, going to bed: "I want to give you a job to polish models". EXACT NEXT TASK: the beautiful version of level 8 (`design/LEVEL_8_DESIGN.md`).
+  - NEW BODIES, a file each: Tollbearer, Gaunt, Bellhand (nearly everybody one meets on levels 1 to 8), the Sexton and the Warden-Graft (each the big one of his room). Same skeletons, same poses, same outlines, same baked sheets; nothing under `src/engine` changed. The pattern is `src/render/flesh.js`.
+  - THE MOONWALK. `tools/dev/foot-slide.mjs` measures how fast a foot slides that should stand still, against the walker's own speed: Tollbearer 1.83 before, 0.21 now; Bellhand 2.06 and 0.19; Gaunt 0.99 and 0.67; Sexton 1.29 and 0.24; Warden-Graft 1.74 and 0.35; Marksman 1.19 and 0.04; Cantor, Chorister, Acolyte, Vaelfolk and Zealot likewise. The knee was bent at the wrong half of the step. Now the foot is placed first and the knee follows (`gait.js`).
+  - NO TWO ALIKE: five coats and five skins on the Tollbearer, four and four on the Bellhand, five skins on the Gaunt; build, tilt, stoop, lost rags. Chosen by the creature's number, so a level looks the same each time.
+  - WHAT HANGS ARRIVES LATE (`late.js`): coat tails, straps, bell, censer, weed, jaw.
+  - NEAR AND FAR: at most 14,000 triangles within nine metres and 5,000 beyond; it changes over between 9 and 11.5 m so nothing flickers.
+  - SEEN in the running game (drawn by the processor, `shoot-beasts.mjs`): Tollbearer, Sexton, Warden-Graft (coming only). NOT YET: Gaunt, Bellhand, a crowd, and what a crowd costs the graphics card (`probe-crowd.mjs`).
+  - A LEAK, found by the slow checks and closed: one that died far off in its light cut left the near one's last shapes on the card. Both cuts now belong to the kind. `tests/hardening-leaks.test.js` holds it for a sculpted and for an old creature; the first version of that test let the planted fault through.
+  - LEARNED: the tests saw what the pictures did not. The seal on the Sexton's lid floated three metres up, outside every picture I had taken; the hit-volume test found it.
+  - STILL OF BOXES on these levels: Bulwark, Gill, Marksman, Mender, Cantor.
+  - WEAKEST: the Warden-Graft's shoulders (smooth black lumps, not yet rock), and the Gaunt's feet, which still slide the most of the five.
 - 2026-12-30, evening: **THE OWNER PLAYED LEVEL 7 AND THE ROUGH LEVEL 8 ON EASY; FIVE NOTES BUILT (PT-151).** EXACT NEXT TASK: the beautiful version of level 8 (`design/LEVEL_8_DESIGN.md`).
   - HER WINDOW OVER THE PORCH (`src/render/porchwindow.js`): a room, not a cut-out. There is one Operator in the level; she stands up there until the player is in the house, then at the glass of the hall. Drawn a quarter larger than life, for one looks up at it from fourteen metres.
   - A `solid` or `post` in a map may have a `body`: [[x0, z0, x1, z1], ...] in metres, inside its cell (`gapTo` in `simcore.js`). Without one it is the round thing of its kind, 1.8 m across.

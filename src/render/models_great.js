@@ -171,8 +171,8 @@ export function resonant(tex) {
         land = Math.abs(S(ph)) * w;
       J.legA.rotation.set(sw - 0.2 - 0.12 * slam, 0, -0.24);
       J.legB.rotation.set(-sw - 0.2 - 0.12 * slam, 0, 0.24);
-      J.legAM.rotation.x = 0.34 + Math.max(0, K(ph)) * 0.6 * w;
-      J.legBM.rotation.x = 0.34 + Math.max(0, -K(ph)) * 0.6 * w;
+      J.legAM.rotation.x = 0.34 + Math.max(0, -K(ph)) * 0.6 * w; // (the foot that swings forward is the one that is lifted: gait.js)
+      J.legBM.rotation.x = 0.34 + Math.max(0, K(ph)) * 0.6 * w;
       J.hips.position.y = 0.84 - 0.05 * land - 0.06 * coil - 0.08 * slam;
       J.hips.rotation.z = 0.07 * S(ph) * w;
       J.spine.rotation.set(

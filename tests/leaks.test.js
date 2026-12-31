@@ -138,6 +138,8 @@ test('rockets, bombs, pickups, broken things: the hundredth costs the card no mo
     play(view, w, 400);
     return held();
   };
+  // (three rounds to warm up: some creatures come within sight for the first time in the third. After it the number stands still, looked at for ten more, 2026-12-30)
+  round();
   round();
   round();
   const a = round();

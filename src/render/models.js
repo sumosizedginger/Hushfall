@@ -83,8 +83,27 @@ function cornersOf(g) {
     seen.add(key);
     out.push(x, y, z);
   }
-  CORNERS.set(g, (c = new Float32Array(out)));
+  CORNERS.set(g, (c = new Float32Array(out.length > 3 * MANY ? outermost(out) : out)));
   return c;
+}
+/** a sculpted skin has thousands of corners and only an outermost one can touch the floor: the farthest corner in each of 600 directions spread over a ball */
+const MANY = 600;
+function outermost(a) {
+  const pick = new Set();
+  for (let i = 0; i < MANY; i++) {
+    const y = 1 - (2 * (i + 0.5)) / MANY,
+      r = Math.sqrt(1 - y * y),
+      x = Math.cos(i * 2.39996) * r,
+      z = Math.sin(i * 2.39996) * r;
+    let best = -Infinity,
+      at = 0;
+    for (let k = 0; k < a.length; k += 3) {
+      const d = a[k] * x + a[k + 1] * y + a[k + 2] * z;
+      if (d > best) [best, at] = [d, k];
+    }
+    pick.add(at);
+  }
+  return [...pick].flatMap((k) => [a[k], a[k + 1], a[k + 2]]);
 }
 
 // ---------------------------------------------------------------- Tollbearer

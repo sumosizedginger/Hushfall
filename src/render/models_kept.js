@@ -3,6 +3,7 @@
 // and the time of every warning are the simulation's and did not change.
 import * as THREE from 'three';
 import { makeCreature, humanoidPose, churchBell, blowPhases, ease, clamp01 } from './choir_kit.js';
+import { walkLegs } from './gait.js';
 import { cellsOf } from './choir_cells.js';
 
 const S = Math.sin,
@@ -200,19 +201,16 @@ export function marksman(tex) {
         b = blowPhases(p),
         d = ease(clamp01(p.dead)),
         doze = 1 - up;
-      // the walk of a wader: the knee comes up high, the foot folds, it is placed
-      for (const [n, q] of [
-        ['legA', S(ph)],
-        ['legB', -S(ph)],
-      ]) {
-        const c = n === 'legA' ? K(ph) : -K(ph),
-          lift = Math.max(0, c) * w,
-          perch = n === 'legB' ? doze * (1 - d) : 0; // it sleeps on one leg
-        J[n].rotation.set(0.42 - 0.45 * q * w - 0.75 * lift - 0.95 * perch, 0, (n === 'legA' ? -0.07 : 0.07) - (n === 'legA' ? -0.09 : 0) * doze);
-        J[n + 'M'].rotation.x = -0.78 + 0.95 * lift + 2.05 * perch;
-        J[n + 'F'].rotation.x = -(J[n].rotation.x + J[n + 'M'].rotation.x) + 0.5 * lift + 0.9 * perch;
+      // the walk of a wader: the knee goes backward, the foot folds as it comes up, and is placed (gait.js)
+      const G = walkLegs({ phase: ph, pace: p.pace, a: A, b: B, lift: 0.24, bird: true });
+      for (const n of ['A', 'B']) {
+        const perch = n === 'B' ? doze * (1 - d) : 0, // it sleeps on one leg
+          leg = J['leg' + n];
+        leg.rotation.set(mix(0.42 - 0.95 * perch, G[n][0], w), 0, n === 'A' ? -0.07 + 0.09 * doze : 0.07);
+        J['leg' + n + 'M'].rotation.x = mix(-0.78 + 2.05 * perch, G[n][1], w);
+        J['leg' + n + 'F'].rotation.x = -(leg.rotation.x + J['leg' + n + 'M'].rotation.x) + G[n][2] * w + 0.9 * perch;
       }
-      J.hips.position.y = HIP - 0.05 * Math.abs(S(ph)) * w - 0.1 * aim;
+      J.hips.position.y = mix(HIP, A + B - G.drop + 0.01, w) - 0.1 * aim;
       J.hips.position.x = 0.06 * doze + 0.03 * K(ph) * w;
       const peck = b.slam * (1 - b.rec),
         cock = b.coil;
@@ -561,7 +559,7 @@ export function zealot(tex) {
         cr = Math.max(0, -p.lunge),
         ex = Math.max(0, p.lunge),
         on = p.awake || p.walk > 0.05 || p.attack > 0 || p.lunge ? 1 : 0,
-        h = humanoidPose(p, J, { stoop: 0.18, lean: 0.03, headX: 0.12, headZ: 0.04, jawOpen: 0.1, hipY: 0.92, leg: 0.92, stride: 0.5, bob: 0.03 }),
+        h = humanoidPose(p, J, { stoop: 0.18, lean: 0.03, headX: 0.12, headZ: 0.04, jawOpen: 0.1, hipY: 0.92, leg: 0.92, bob: 0.03 }),
         b = blowPhases(p),
         d = h.d;
       // he never stands up straight: the knees stay bent under the weight
@@ -693,7 +691,7 @@ export function acolyte(tex) {
     },
     (p, J, R) => {
       const t = p.t,
-        h = humanoidPose(p, J, { stoop: 0.03, headX: -0.1, jawOpen: 0, hipY: 1.04, leg: 1.04, stride: 0.42, bob: 0.03 }),
+        h = humanoidPose(p, J, { stoop: 0.03, headX: -0.1, jawOpen: 0, hipY: 1.04, leg: 1.04, bob: 0.03 }),
         b = blowPhases(p),
         up = p.attack > 0 ? h.raise * (1 - h.rec) : 0,
         slam = h.slam * (1 - h.rec),
@@ -701,9 +699,9 @@ export function acolyte(tex) {
         on = d > 0.1 ? 0 : 1;
       J.legA.rotation.z = -0.06;
       J.legB.rotation.z = 0.06;
-      J.legA.rotation.x -= 0.08; // knock-kneed: he grew too fast
-      J.legB.rotation.x -= 0.02;
-      J.legAM.rotation.x += 0.1;
+      J.legA.rotation.x -= 0.08 * (1 - p.walk); // knock-kneed: he grew too fast
+      J.legB.rotation.x -= 0.02 * (1 - p.walk);
+      J.legAM.rotation.x += 0.1 * (1 - p.walk);
       J.legAM.rotation.z = 0.05;
       J.legBM.rotation.z = -0.05;
       J.spine.rotation.x += -0.16 * b.coil + 0.12 * slam - 0.2 * h.slam * (1 - h.rec);

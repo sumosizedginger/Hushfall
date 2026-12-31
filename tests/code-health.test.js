@@ -67,10 +67,10 @@ test('K2: no function of the simulation is over 150 lines but the few named here
 const ROOMY = 1000;
 const BIG = {
   'src/game/main.js': 2906,
-  'src/render/view.js': 2765,
+  'src/render/view.js': 2725,
   'src/engine/defs.js': 2299,
   'src/audio/synth.js': 2117,
-  'src/render/models_choir.js': 1829,
+  'src/render/models_choir.js': 1062,
   'src/render/levelmesh.js': 1635,
   'src/audio/foundry/second.js': 1658,
   'src/engine/bot.js': 1546,
@@ -132,7 +132,7 @@ test('K5: the type checker passes over the simulation', () => {
 
 // K7 (2026-12-30): outside src/engine the type checker complains about 1,089 places. Four fifths are noise (a field hung on an object, TS2339 and TS2353); of the rest
 // (a wrong number of arguments, a text where a number is meant) there may only be fewer.
-const COMPLAINTS = { 'src/audio': 16, 'src/game': 26, 'src/render': 190 };
+const COMPLAINTS = { 'src/audio': 16, 'src/game': 26, 'src/render': 178 };
 const complaints = (out) => {
   const n = Object.fromEntries(Object.keys(COMPLAINTS).map((d) => [d, 0]));
   for (const [, d, code] of out.matchAll(/^(src\/\w+)\/.*?error (TS\d+)/gm)) if (d in n && code !== 'TS2339' && code !== 'TS2353') n[d]++;

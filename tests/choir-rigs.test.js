@@ -211,9 +211,18 @@ test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): sta
   const CEIL = { graftmother: 56, weeping: 46, grandcantor: 40, gatewarden: 40 },
     TRIS = { grandcantor: 4800, gatewarden: 4100 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
   for (const kind of CHOIR_KINDS) {
-    const { meshes, tris } = stats(FACTORIES[kind](null));
+    const v = FACTORIES[kind](null);
+    // a sculpted one has two cuts (nearfar.js): one for the crowd, one worn within a few steps of you.
+    // 5,000 for the crowd's (2026-12-30; it was 3,200, a guess from the days of cones and boxes: held to that, the boots were shoeboxes again and the lit eye sank into
+    // the head). What it costs is measured in the running game, PRODUCTION_LOG PT-152
+    if (v.detail) {
+      const fine = stats(v).tris;
+      assert.ok(fine <= 14000, `${kind}: ${fine} triangles close up`);
+      v.detail(false);
+    }
+    const { meshes, tris } = stats(v);
     assert.ok(meshes <= (CEIL[kind] ?? 32), `${kind}: ${meshes} meshes awake`);
-    assert.ok(tris <= (TRIS[kind] ?? 3200), `${kind}: ${tris} triangles`);
+    assert.ok(tris <= (TRIS[kind] ?? (v.detail ? 5000 : 3200)), `${kind}: ${tris} triangles`);
   }
 });
 

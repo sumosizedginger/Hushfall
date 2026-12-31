@@ -76,14 +76,15 @@ export function markEntity(root, { hostile = true, rim = true } = {}) {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
       if (!m || m.transparent || m.userData.entity) continue;
-      const prev = m.onBeforeCompile;
+      const prev = m.onBeforeCompile,
+        was = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey() + '|' : ''; // (two materials with other changes underneath are two shaders)
       m.userData.entity = true;
       const ink = hostile ? (m.userData.ink = { value: 0 }) : null;
       m.onBeforeCompile = (shader, renderer) => {
         prev?.call(m, shader, renderer);
         patchEntityFragment(shader, { alpha, rim, ink });
       };
-      m.customProgramCacheKey = () => 'entity' + (hostile ? '' : '-peace') + (rim ? '-rim' : '');
+      m.customProgramCacheKey = () => was + 'entity' + (hostile ? '' : '-peace') + (rim ? '-rim' : '');
       m.needsUpdate = true;
     }
   });

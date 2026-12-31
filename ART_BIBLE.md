@@ -136,6 +136,8 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 
 ### The pods, and what stands beside the way (2026-12-27; held by `tests/pod-open.test.js` and `tests/beside.test.js`)
 - One silhouette for one monster (`design/PODS.md`): told apart by shape from across a yard, before colour.
+- A monster is a person something was done to, and you can tell what he did for a living: the Sexton is a priest who digs, the Warden-Graft a keeper looking out of his own door. Wear goes where life put it: mud on the hem and the knees, rust below a bolt, soot at the mouth of a bell.
+- The face is the last place to save. It is the one thing looked at when he is close enough to hit you.
 - An opening has three beats: it warns (sags, winds up, swells, peels), it breaks in a way no other pod does, and what it was lies there afterwards. Nothing of it stays between a knee and the top of a man's head, where the player shoots.
 - A bare wall off the route gets something somebody did there, or something that grew there. No two levels lean on the same thing: arches in the Customs House, nets in the market, ropes in the cellars, roots on the hill. It never covers a window, a sign, a picture or a secret.
 - Ferns under drain holes were tried and thrown out: at this resolution they are sunflowers.

@@ -14,6 +14,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { atlas, makeRigGrounder } from './models.js';
 import { hitTint } from './hitflash.js';
+import { keep as keepShape } from './free.js';
+import { walkLegs } from './gait.js';
+import { makeLate } from './late.js';
+import { wearable } from './wardrobe.js';
+import { makeDetail } from './nearfar.js';
 
 /**
  * LatheGeometry faces OUTWARD only for a profile that ASCENDS in y (a crown-first profile built an inside-out shell: the first bells looked like
@@ -42,7 +47,7 @@ const ascending = (profile) => (profile[0].y > profile[profile.length - 1].y ? [
  * Named parts (J[name], which a pose animates) and the echo shells stay as they are; everything else under the same parent joint keeps its place
  * because each geometry is baked into that joint's local space.
  */
-function mergeParts(rig, J, echoes) {
+function mergeParts(rig, J, echoes, same = null) {
   const keep = new Set(echoes);
   for (const v of Object.values(J)) if (v?.isMesh) keep.add(v);
   const parents = [];
@@ -50,7 +55,8 @@ function mergeParts(rig, J, echoes) {
     if (!o.isMesh) parents.push(o);
   });
   let before = 0,
-    after = 0;
+    after = 0,
+    nth = 0;
   for (const g of parents) {
     const buckets = new Map();
     for (const c of g.children)
@@ -62,14 +68,26 @@ function mergeParts(rig, J, echoes) {
     for (const [material, meshes] of buckets) {
       before += meshes.length;
       if (meshes.length < 2) {
+        if (same) meshes[0].geometry = same[nth] ??= keepShape(meshes[0].geometry);
+        nth++;
         after += meshes.length;
+        continue;
+      }
+      // (`same`: what was merged for the first one of its kind is worn by all the others: nothing is worked out again when a pod opens in a fight)
+      const known = same?.[nth];
+      nth++;
+      if (known) {
+        for (const c of meshes) g.remove(c);
+        g.add(new THREE.Mesh(known, material));
+        after += 1;
         continue;
       }
       const geoms = meshes.map((c) => {
         c.updateMatrix();
         const gg = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
         gg.applyMatrix4(c.matrix);
-        for (const a of Object.keys(gg.attributes)) if (a !== 'position' && a !== 'normal' && a !== 'uv') gg.deleteAttribute(a);
+        for (const a of Object.keys(gg.attributes))
+          if (a !== 'position' && a !== 'normal' && a !== 'uv' && !(a === 'color' && material.vertexColors)) gg.deleteAttribute(a);
         return gg;
       });
       const merged = mergeGeometries(geoms, false);
@@ -77,11 +95,8 @@ function mergeParts(rig, J, echoes) {
         after += meshes.length;
         continue;
       }
-      for (const c of meshes) {
-        g.remove(c);
-        c.geometry.dispose();
-      }
-      geoms.forEach((x) => x.dispose());
+      for (const c of meshes) g.remove(c); // (none of them was ever on the graphics card)
+      if (same) same[nth - 1] = keepShape(merged);
       g.add(new THREE.Mesh(merged, material));
       after += 1;
     }
@@ -93,6 +108,19 @@ function mergeParts(rig, J, echoes) {
 export const KIT = { merge: true };
 
 export const ease = (t) => t * t * (3 - 2 * t);
+/** a part cut from a simple shape, on a creature whose other parts are shaded corner by corner: white, or it would be black */
+function whiten(g) {
+  if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+  return g;
+}
+const ONCE = new Map(); // `opts.sculpted` (a name for exactly this build) -> its merged shapes
+const TWIN = new Map(); // ... -> the shapes of its light cut
+const sameAs = (o) => {
+  const k = o.sculpted + (o.light ? '~' : '');
+  if (!ONCE.has(k)) ONCE.set(k, []);
+  return ONCE.get(k);
+};
+const lit = (cell) => cell === 'glow' || cell === 'amber';
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -294,7 +322,8 @@ export function ragGeom(w, len, bend = 0.06, taper = 0.55, thick = 0.02) {
  * opts.afterGround(p, J, R) runs after the grounder (a flyer adds its hover here, exactly like models_e2.js)
  */
 export function makeCreature(atlasTex, build, pose, opts = {}) {
-  const mat = new THREE.MeshLambertMaterial({ map: atlasTex });
+  const mat = new THREE.MeshLambertMaterial({ map: atlasTex, vertexColors: !!opts.sculpted }); // (sculpted: flesh.js)
+  if (opts.sculpted) wearable(mat);
   const glow = new THREE.MeshBasicMaterial({ color: 0x3fffe0 }),
     amber = new THREE.MeshBasicMaterial({ color: 0xffa23a }); // teal is the Hush's light; amber is the Hive's and the Root Bell's own
   const echoMat = new THREE.MeshBasicMaterial({ color: 0x3fffe0, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.BackSide });
@@ -320,6 +349,9 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     rig,
     root,
     echoes,
+    /** the light cut of a sculpted one: everything round has fewer sides */
+    light: !!opts.light,
+    round: (n) => (opts.light ? Math.max(4, Math.round(n * 0.55)) : n),
     /** a named joint (a Group) under `parent` (a joint name, or null = the rig) */
     joint(name, parent, pos = [0, 0, 0], rot) {
       const g = new THREE.Group();
@@ -332,7 +364,10 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     /** any geometry on the atlas (cell) or on glow (cell = 'glow'); o: {pos, rot, scale, name} */
     prim(parent, geom, cell, o = {}) {
       const m = fit(
-        new THREE.Mesh(cell === 'glow' || cell === 'amber' ? geom : atlas(geom, cell), cell === 'glow' ? glow : cell === 'amber' ? amber : (o.m ?? mat)),
+        new THREE.Mesh(
+          lit(cell) ? geom : opts.sculpted ? whiten(atlas(geom, cell)) : atlas(geom, cell),
+          cell === 'glow' ? glow : cell === 'amber' ? amber : (o.m ?? mat),
+        ),
         o,
       );
       (parent ? J[parent] : rig).add(m);
@@ -340,10 +375,10 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
       return m;
     },
     cyl(parent, rt, rb, h, seg, cell, o) {
-      return R.prim(parent, new THREE.CylinderGeometry(rt, rb, h, seg), cell, o);
+      return R.prim(parent, new THREE.CylinderGeometry(rt, rb, h, R.round(seg)), cell, o);
     },
     cone(parent, r, h, seg, cell, o) {
-      return R.prim(parent, new THREE.ConeGeometry(r, h, seg), cell, o);
+      return R.prim(parent, new THREE.ConeGeometry(r, h, R.round(seg)), cell, o);
     },
     box(parent, w, h, d, cell, o) {
       return R.prim(parent, new THREE.BoxGeometry(w, h, d), cell, o);
@@ -352,14 +387,14 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
       return R.prim(parent, new THREE.IcosahedronGeometry(r, detail), cell, o);
     },
     sph(parent, r, ws, hs, cell, o) {
-      return R.prim(parent, new THREE.SphereGeometry(r, ws, hs), cell, o);
+      return R.prim(parent, new THREE.SphereGeometry(r, R.round(ws), R.round(hs)), cell, o);
     },
     /**
      * a lathe; a profile written crown-first (top to bottom) gets its v flipped so the TOP of the atlas cell is the top of the part (paint dirt at
      * the bottom of a cell)
      */
     lathe(parent, profile, seg, cell, o) {
-      const g = new THREE.LatheGeometry(ascending(profile), seg);
+      const g = new THREE.LatheGeometry(ascending(profile), R.round(seg));
       if (o?.inside) insideOut(g);
       const m = R.prim(parent, g, cell, o);
       m.userData.profile = profile;
@@ -384,7 +419,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     },
     /** a tapered curved tube through points; radii: a number (tapers) or an array per point */
     tube(parent, pts, radii, seg, cell, o) {
-      return R.prim(parent, tubeGeom(pts, radii, seg), cell, o);
+      return R.prim(parent, tubeGeom(pts, radii, R.round(seg)), cell, o);
     },
     /** a lumpy ball */
     lump(parent, r, detail, amp, seed, cell, o) {
@@ -395,7 +430,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
       return R.prim(parent, ragGeom(w, len, bend, taper), cell, o);
     },
     tor(parent, r, tube, rs, ts, cell, o) {
-      return R.prim(parent, new THREE.TorusGeometry(r, tube, rs, ts), cell, o);
+      return R.prim(parent, new THREE.TorusGeometry(r, tube, R.round(rs), R.round(ts)), cell, o);
     },
     /** a two-segment limb hanging down from `name` (a joint at `pos` under `parent`): joint `name` (the hip/shoulder) and `name`+'M' (knee/elbow) */
     limb(parent, name, pos, { a, b, r0, r1, r2, cellA, cellB, seg = 7 }) {
@@ -435,16 +470,18 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     },
   };
   build(R);
-  const merged = KIT.merge ? mergeParts(rig, J, echoes) : null;
+  const merged = KIT.merge ? mergeParts(rig, J, echoes, opts.sculpted ? sameAs(opts) : null) : null;
   root.traverse((o) => {
     if (o.isMesh) o.frustumCulled = true;
   });
   rig.rotation.order = 'YXZ';
   const ground = makeRigGrounder(root, rig, opts.maxLift ?? 3),
-    smooth = inertializer(J);
+    smooth = inertializer(J),
+    late = opts.late ? makeLate(J, root, opts.late) : null; // coat tails, ropes, a bell on a strap
   let lean = null,
     died = false;
   function posed(p) {
+    late?.off();
     if (lean) {
       rig.rotation.x = lean[0];
       rig.rotation.z = lean[1];
@@ -463,6 +500,7 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
       died = true;
     } else if (p.reel > 0) reelPose(p.reel, J);
     smooth(p.cut ? NaN : p.t);
+    late?.on(p.cut || p.dead > 0 ? NaN : p.t);
     if (p.fall)
       rig.rotation.y = p.fall * ease(clamp01((p.dead ?? 0) * (p.die ? 3 : 1))); // a body falls away from the blow that killed it (a topple is about the rig's own x: y after x)
     else if (rig.rotation.y) rig.rotation.y = 0;
@@ -476,7 +514,11 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     opts.afterGround?.(p, J, R);
     mat.emissive.setRGB(...hitTint(p.flash));
   }
-  return { root, rig, pose: posed, mat, glow, amber, echoes, J, merged };
+  // near and far (nearfar.js): the first one of its kind makes the light twin, all the others wear the same
+  const detail =
+    opts.sculpted && merged && !opts.light ? makeDetail(rig, TWIN.get(opts.sculpted) ?? makeCreature(null, build, pose, { ...opts, light: true }).rig) : null;
+  if (detail) TWIN.set(opts.sculpted, detail.cuts);
+  return { root, rig, pose: posed, mat, glow, amber, echoes, J, merged, detail, varies: opts.varies };
 }
 
 /**
@@ -514,24 +556,23 @@ export function humanoidPose(p, J, k = {}) {
   const w = p.walk,
     ph = p.phase,
     t = p.t,
-    stoop = k.stoop ?? 0.2,
+    own = J.own, // (what makes it this one and not another: individual.js)
+    stoop = (k.stoop ?? 0.2) + (own?.stoop ?? 0),
     hipY = k.hipY ?? 0.96,
-    stride = k.stride ?? 0.65;
-  const swing = Math.sin(ph) * stride * w;
-  J.legA.rotation.x = swing;
-  J.legB.rotation.x = -swing;
-  // the hips SINK when a foot lands (legs apart: |sin| at its peak) and rise as the legs pass (it was the other way round: a body that floated up at
-  // each footfall);
-  // the knees give a little at the landing, and the hips shift over the standing leg. `k.bob` is how heavy the creature walks on top of that.
-  // (PLANTED FEET: a leg swung out by `swing` reaches (1 - cos swing) of its length less far down, so the hips drop by exactly that and both feet
-  // stay on the floor; `k.leg` is the leg's length)
-  const land = Math.abs(Math.sin(ph)) * w;
-  J.legAM.rotation.x = 0.12 + Math.max(0, Math.cos(ph)) * 0.8 * w + 0.05 * land;
-  J.legBM.rotation.x = 0.12 + Math.max(0, -Math.cos(ph)) * 0.8 * w + 0.05 * land;
-  J.hips.position.y = hipY - 0.02 - (k.leg ?? 0.88) * (1 - Math.cos(swing)) - (k.bob ?? 0.02) * land;
-  J.hips.position.x = 0.025 * Math.cos(ph) * w;
+    leg = k.leg ?? 0.88;
+  // the foot that carries it stands where it stands, and hip, knee and height follow from that (gait.js). `k.leg` is the leg's length, `k.bob` how heavily it walks
+  const land = Math.abs(Math.sin(ph)) * w,
+    th = -J.legAM.position.y,
+    G = w > 0 && walkLegs({ phase: ph, pace: p.pace, a: th, b: J.legAF ? -J.legAF.position.y : leg - th, lift: k.lift, squat: k.squat });
+  for (const n of ['A', 'B']) {
+    J['leg' + n].rotation.x = G ? G[n][0] * w : 0;
+    J['leg' + n + 'M'].rotation.x = 0.12 + (G ? (G[n][1] - 0.12) * w : 0);
+    if (J['leg' + n + 'F']) J['leg' + n + 'F'].rotation.x = (G ? G[n][2] * w : 0) - J['leg' + n].rotation.x - J['leg' + n + 'M'].rotation.x; // an ankle: the sole lies on the floor
+  }
+  J.hips.position.y = hipY - 0.02 - (G ? G.drop * w : 0) - (k.bob ?? 0.02) * land;
+  J.hips.position.x = -0.025 * Math.cos(ph) * w; // over the leg that stands (A is on -x)
   J.spine.rotation.x = stoop + 0.08 * w + Math.sin(t * 1.3) * 0.02;
-  J.spine.rotation.z = (k.lean ?? 0) + Math.sin(ph) * 0.06 * w + Math.sin(t * 0.9) * 0.015;
+  J.spine.rotation.z = (k.lean ?? 0) + (own?.lean ?? 0) + Math.sin(ph) * 0.06 * w + Math.sin(t * 0.9) * 0.015;
   J.spine.rotation.y = -Math.sin(ph) * 0.12 * w;
   J.armA.rotation.x = -Math.sin(ph) * 0.4 * w + Math.sin(t * 1.1) * 0.05;
   J.armA.rotation.z = -0.08;
@@ -563,7 +604,7 @@ export function humanoidPose(p, J, k = {}) {
   }
   if (J.head) {
     J.head.rotation.x = (k.headX ?? 0.35) + Math.sin(t * 0.8) * 0.04;
-    J.head.rotation.z = (k.headZ ?? 0) + Math.sin(t * 0.6) * 0.05;
+    J.head.rotation.z = (k.headZ ?? 0) + (own?.tilt ?? 0) + Math.sin(t * 0.6) * 0.05;
     const L = p.look ?? 0,
       // the head follows you a little before the body turns (and lets go when you are behind it)
       gain = p.awake === false ? 0 : Math.abs(L) < 1.2 ? 1 : Math.max(0, 1 - (Math.abs(L) - 1.2) / 0.6);
