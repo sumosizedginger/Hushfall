@@ -1,6 +1,12 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
+- 2026-12-31: **THE LAST BOSS HAS A BODY (PT-157).** The owner: "And our last boss? Did you do that model as well? The bell from the beginning as we had planned?", then "Hell yes, lets do it." EXACT NEXT TASK: the owner looks at the pictures of its states; then the beautiful version of level 8.
+  - `src/render/cast_lastbell.js`: the bell in the tower on Marrow Quay. Asleep it has the outline of the bell of level 1; it tips up, shut behind nine bronze petals with teeth over them and light in the seams; opens as a flower whose clapper is a pupil that follows the player; shot down it lies in the yard with its light out. The pose takes `wake`, `open`, `look`, `toll`, `dead`, `throw`.
+  - It is NOT in any level and NOT in the list of creatures (`APART` in `choir_cells.js`), so no level loads its sheet. No fight is built: that belongs to the last level.
+  - Seen only in pictures drawn by node (`rast-creature.mjs` alone, `rast-scene.mjs --extra` in its tower), never in the running game. Its sheet was baked once by a hidden browser.
+  - `tests/lastbell.test.js`: outline and hidden petals asleep, the eye covered when shut and free when open, the pupil follows, the wreck lies on the ground. Every one was seen to fail on its fault.
+  - LEARNED: a thing that hides in another must be measured, not looked at: from the front the petals seemed to be inside, and 297 of their corners stood out of the bronze.
 - 2026-12-31, morning: **THE WHOLE CAST IS SCULPTED: ALL TWENTY-EIGHT (PT-155, PT-156).** The end of the night's job ("work until these are our characters at the best quality we can get them"). EXACT NEXT TASK: the owner looks at the before-and-after page; then the beautiful version of level 8 (`design/LEVEL_8_DESIGN.md`).
   - PT-155: Chorister, Acolyte, Zealot, Weeping Mother. PT-156: the seven small ones (Bell Node, Reed, Feeder, Vat, Seal, Root Anchor, Vael) and the seven great ones (Resonant, Sub-Cantor, Hive Cantor, Graft-Mother, Grand Cantor, Gate Warden, Root Bell). A file each, `src/render/cast_<kind>.js`; `models_choir.js` is now only the list, and `models_great.js`, `models_kept.js` and `models_hive.js` are gone.
   - Speed, health, hit areas and attack times are as they were: nothing under `src/engine` changed, and `tests/hit-volume-fair.test.js` measures every new body against the old hit area.

@@ -2,7 +2,7 @@
 
 The owner, 2026-12-24: "we need to tie the story back around to the bell on the first level being the last boss, so you have to shoot it down to win! (Should we make it into a monster?)" And earlier, of the same bell: "you can shoot it, but it doesn't do anything but release mobs right now as it will be the last boss."
 
-**Status: decided, nothing of the fight is built.** It is the last level, and levels are built in order. What later levels must plant on the way is in section 4.
+**Status: its body is sculpted (2026-12-31, `src/render/cast_lastbell.js`: asleep, waking, shut, open, shot down) and stands in no level yet; nothing of the fight is built.** It is the last level, and levels are built in order. What later levels must plant on the way is in section 4.
 
 ## 1. The one idea
 **The Root Bell is a root. The bell on Marrow Quay is its flower.** One living thing with two ends: the root hangs at the bottom of Anselm-Nine (C2M29), the flower opened on a pier in Port Marrow. The pods are its fruit, which is why its toll ripens them. The husk that takes Ines at the end of a level is the same plant picking up what it dropped.

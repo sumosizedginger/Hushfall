@@ -61,9 +61,13 @@ export const CHOIR_CELLS = {
   rootanchor: ['root', 'rootDk', 'stone', 'bronze', 'bronzeDk', 'bone', 'verd', 'heart'], // one of the four root anchors that pin the clapper's chain
 };
 /** the ones whose sheet is sixteen repeating materials (tiles.js), painted by tools/baker/recipes_cast.js */
+/** made, but in no level yet: painted by the same baker, loaded by nobody (cast_lastbell.js) */
+export const APART = {
+  lastbell: ['bronze', 'bronzeLt', 'verd', 'root', 'rootDk', 'petal', 'petalDk', 'leaf', 'throat', 'bone', 'iron', 'pupil'],
+};
 export const CHOIR_KINDS = Object.keys(CHOIR_CELLS);
 export const TILED = new Set(CHOIR_KINDS);
 /** the baked texture name of a kind's atlas */
 export const choirAtlasName = (kind) => 'choir_' + kind;
 /** { name: cell index } for a kind: the rig's `C.coat` */
-export const cellsOf = (kind) => Object.fromEntries(CHOIR_CELLS[kind].map((n, i) => [n, i]));
+export const cellsOf = (kind) => Object.fromEntries((CHOIR_CELLS[kind] ?? APART[kind]).map((n, i) => [n, i]));

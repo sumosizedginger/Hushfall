@@ -3,7 +3,7 @@
 // Each material is painted on a place of its own with room all round it; `finish` then cuts the sheet: 128 to a square, the 96 that repeat and a rim that goes on repeating.
 import { R } from './recipes.js';
 import { painter, MATERIAL as M } from './materials.js';
-import { CHOIR_CELLS } from '../../src/render/choir_cells.js';
+import { APART, CHOIR_CELLS } from '../../src/render/choir_cells.js';
 import { SQUARE, RIM, PERIOD } from '../../src/render/tiles.js';
 
 const BRONZE = M.bronze('#a2692f'),
@@ -448,6 +448,23 @@ const CAST = {
       iron: IRON,
     },
   },
+  lastbell: {
+    seed: 5329,
+    cells: {
+      bronze: M.bronze('#96652c', { green: 9 }),
+      bronzeLt: M.bronze('#c08a45'),
+      verd: VERD,
+      root: M.root('#66503a'),
+      rootDk: M.root('#40301f'),
+      petal: M.membrane('#9a4bb0', { vein: '#e08ad0' }),
+      petalDk: M.membrane('#4c2560', { vein: '#7e4a94' }),
+      leaf: M.membrane('#9c6034', { vein: '#5a2c1a' }),
+      throat: M.gullet('#2c0f24'),
+      bone: BONE,
+      iron: IRON,
+      pupil: M.iron('#15131c', { rust: 1 }),
+    },
+  },
   rootanchor: {
     seed: 5328,
     cells: {
@@ -485,7 +502,7 @@ function finish(canvas) {
 
 export const recipesCast = Object.fromEntries(
   Object.entries(CAST).map(([kind, { seed, cells }]) => {
-    const names = CHOIR_CELLS[kind];
+    const names = CHOIR_CELLS[kind] ?? APART[kind];
     for (const n of new Set([...names, ...Object.keys(cells)]))
       if (!cells[n] || !names.includes(n)) throw new Error(`choir_${kind}: '${n}' is not both painted and in the contract`);
     return [

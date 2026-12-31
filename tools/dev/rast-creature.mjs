@@ -12,13 +12,15 @@
 import * as THREE from 'three';
 import fs from 'node:fs';
 import { PNG } from 'pngjs';
-import { FACTORIES } from '../../src/render/models_choir.js';
+import { FACTORIES as CAST } from '../../src/render/models_choir.js';
+import { lastbell } from '../../src/render/cast_lastbell.js';
 import { squareOf } from '../../src/render/wardrobe.js';
 import { individual } from '../../src/render/individual.js';
 import { RIM_EDGE } from '../../src/render/entityflag.js';
 import { GLINT, glintAt } from '../../src/render/glint.js'; // (--glint=0: without the metal's glint)
 
-const args = process.argv.slice(2),
+const FACTORIES = { ...CAST, lastbell },
+  args = process.argv.slice(2),
   outFile = args[0],
   kinds = (args[1] ?? 'chorister').split(',');
 const flags = Object.fromEntries(
@@ -36,40 +38,55 @@ const VIEWS = (flags.views ?? 'front,three,side,sing').split(','),
   CY = Number(flags.cy ?? 1.15),
   FOV = 34,
   NEAR = 0.1;
-const POSES = {
-  front: { yaw: 0, p: {} },
-  three: { yaw: 0.75, p: {} },
-  side: { yaw: Math.PI / 2, p: {} },
-  back: { yaw: Math.PI, p: {} },
-  sing: { yaw: 0.35, p: { attack: 0.6 } },
-  walk: { yaw: 0.75, p: { walk: 1, phase: 1.1 } },
-  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((n) => ['step' + n, { yaw: Math.PI / 2, p: { awake: true, walk: 1, phase: (n * Math.PI) / 4 } }])), // one whole step, from the side
-  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((id) => ['one' + id, { id, yaw: 0.35, p: { awake: true, t: 0.7 + id * 1.7 } }])), // number id of its kind (individual.js)
-  fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
-  calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
-  dead: { yaw: 0.75, p: { dead: 1 } },
-  deadback: { yaw: Math.PI, p: { dead: 1 } }, // (a body seen from behind: the side nobody draws)
-  // the three deaths by their moment (deathpose.js): thrown20 = 0.20 of the way through
-  ...Object.fromEntries(
-    ['thrown', 'crumple', 'topple'].flatMap((style) =>
-      [15, 30, 45, 70, 100].map((n) => [style + n, { yaw: 0.9, p: { dead: n / 100, die: { style, side: 1, dist: 0.9, lx: 0, lz: -1 } } }]),
+const LAST = {
+    asleep: {},
+    stir: { wake: 0.55 },
+    shut: { wake: 1 },
+    parting: { wake: 1, open: 0.45 },
+    open: { wake: 1, open: 1 },
+    fallen: { wake: 1, open: 1, dead: 1 },
+  }, // the last bell
+  POSES = {
+    ...Object.fromEntries(
+      Object.entries(LAST).flatMap(([n, p]) => [
+        [n, { yaw: 0, p }],
+        [n + '3', { yaw: 0.7, p }],
+        [n + 'S', { yaw: Math.PI / 2, p }],
+      ]),
     ),
-  ),
-  reel: { yaw: 0.9, p: { reel: 1, leanF: -0.3 } },
-  gaze: { yaw: 0.75, p: { gaze: 1 } }, // looking up at the great bell
-  awake: { yaw: 0.75, p: { awake: true } },
-  snipe: { yaw: 0.75, p: { awake: true, snipe: 0.9 } }, // the shot about to go (Marksman)
-  snipe0: { yaw: 0.12, p: { awake: true, snipe: 0.9 } }, // ... as you see it from the wrong end
-  raise: { yaw: 0.75, p: { awake: true, attack: 0.36, strike: 0.427, dur: 1.5 } }, // the top of the warning
-  lunge: { yaw: 0.75, p: { awake: true, lunge: 1 } },
-  heal: { yaw: 0.75, p: { awake: true, heal: 1 } },
-  // Big Bell Guy (src/engine/heavy.js): about to run, running, stuck after a wall, and nearly done for
-  ram: { yaw: 0.6, p: { awake: true, ram: 1 } },
-  run: { yaw: 0.6, p: { awake: true, ram: 2, walk: 1, phase: 1.1 } },
-  stuck: { yaw: 0.6, p: { awake: true, stuck: 1, worn: 0.5 } },
-  worn: { yaw: 0.4, p: { awake: true, worn: 0.9 } },
-  hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
-};
+    front: { yaw: 0, p: {} },
+    three: { yaw: 0.75, p: {} },
+    side: { yaw: Math.PI / 2, p: {} },
+    back: { yaw: Math.PI, p: {} },
+    sing: { yaw: 0.35, p: { attack: 0.6 } },
+    walk: { yaw: 0.75, p: { walk: 1, phase: 1.1 } },
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((n) => ['step' + n, { yaw: Math.PI / 2, p: { awake: true, walk: 1, phase: (n * Math.PI) / 4 } }])), // one whole step, from the side
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((id) => ['one' + id, { id, yaw: 0.35, p: { awake: true, t: 0.7 + id * 1.7 } }])), // number id of its kind (individual.js)
+    fear: { yaw: 0.75, p: { walk: 1, phase: 1.1, afraid: true } },
+    calm: { yaw: 0.35, p: { walk: 0.3, phase: 0.6 } },
+    dead: { yaw: 0.75, p: { dead: 1 } },
+    deadback: { yaw: Math.PI, p: { dead: 1 } }, // (a body seen from behind: the side nobody draws)
+    // the three deaths by their moment (deathpose.js): thrown20 = 0.20 of the way through
+    ...Object.fromEntries(
+      ['thrown', 'crumple', 'topple'].flatMap((style) =>
+        [15, 30, 45, 70, 100].map((n) => [style + n, { yaw: 0.9, p: { dead: n / 100, die: { style, side: 1, dist: 0.9, lx: 0, lz: -1 } } }]),
+      ),
+    ),
+    reel: { yaw: 0.9, p: { reel: 1, leanF: -0.3 } },
+    gaze: { yaw: 0.75, p: { gaze: 1 } }, // looking up at the great bell
+    awake: { yaw: 0.75, p: { awake: true } },
+    snipe: { yaw: 0.75, p: { awake: true, snipe: 0.9 } }, // the shot about to go (Marksman)
+    snipe0: { yaw: 0.12, p: { awake: true, snipe: 0.9 } }, // ... as you see it from the wrong end
+    raise: { yaw: 0.75, p: { awake: true, attack: 0.36, strike: 0.427, dur: 1.5 } }, // the top of the warning
+    lunge: { yaw: 0.75, p: { awake: true, lunge: 1 } },
+    heal: { yaw: 0.75, p: { awake: true, heal: 1 } },
+    // Big Bell Guy (src/engine/heavy.js): about to run, running, stuck after a wall, and nearly done for
+    ram: { yaw: 0.6, p: { awake: true, ram: 1 } },
+    run: { yaw: 0.6, p: { awake: true, ram: 2, walk: 1, phase: 1.1 } },
+    stuck: { yaw: 0.6, p: { awake: true, stuck: 1, worn: 0.5 } },
+    worn: { yaw: 0.4, p: { awake: true, worn: 0.9 } },
+    hit: { yaw: 0.75, p: { attack: 0.45, strike: 0.427, dur: 1.5 } }, // the blow landing
+  };
 const srgbToLin = (c) => c.map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)),
   linToSrgb = (x) => (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055);
 const KEY = new THREE.Vector3(-1, 1.4, 1.2).normalize(),
@@ -103,8 +120,8 @@ function render(kind, view) {
   c.root.rotation.y = spec.yaw;
   c.root.updateMatrixWorld(true);
   const cam = new THREE.PerspectiveCamera(FOV, W / H, NEAR, 100);
-  cam.position.set(0, CY, DIST);
-  cam.lookAt(0, CY, 0);
+  cam.position.set(0, Number(flags.ey ?? CY), DIST); // (--ey: the height of the eye, where it is not the middle of the picture)
+  cam.lookAt(0, CY, Number(flags.cz ?? 0));
   cam.updateMatrixWorld(true);
   const img = new PNG({ width: W, height: H }),
     zbuf = new Float32Array(W * H).fill(Infinity);
@@ -148,7 +165,7 @@ function render(kind, view) {
   const png = atlasOf(kind),
     tanH = Math.tan((FOV * Math.PI) / 360);
   const shade = (mat, n, u, v, c) => {
-    if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b];
+    if (mat.isMeshBasicMaterial) return [mat.color.r, mat.color.g, mat.color.b].map((x, q) => Math.min(1, x * (mat.vertexColors ? c[q] : 1)));
     const tex = body.has(mat)
         ? srgbToLin(sample(png, u, v)).map(
             (x, q) => x * [tint.r, tint.g, tint.b][q] * (mat.vertexColors ? c[q] : 1) * (mat.userData.wear?.[squareOf(u, v)].getComponent(q) ?? 1),

@@ -359,6 +359,7 @@
     "src/render/models_choir.js",
     "src/render/boards.js",
     "src/render/cast_bellhand.js",
+    "src/render/cast_lastbell.js",
     "src/render/cast_rootbell.js",
     "src/render/cast_gatewarden.js",
     "src/render/cast_grandcantor.js",
