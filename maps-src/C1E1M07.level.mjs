@@ -127,7 +127,9 @@ pick('health_small', 10, 27);
 pick('health_large', 22, 22);
 pick('health_large', 26, 17); // under the board's end: for the last fuse
 
-for (const z of [8, 9]) prop('solid', 16, z); // her camp bed
+// (`body`, in metres: what stops you is as big as what you see, tests/bodies.test.js)
+prop('solid', 16, 8, { body: [[32.6, 17.1, 33.62, 18]] }); // her camp bed
+prop('solid', 16, 9, { body: [[32.6, 18, 33.62, 19.5]] });
 
 // THE CELLAR. The dynamo still turns, and stands in the water; the breaker is at the far end, and so is the fuse
 for (const x of [7, 8]) prop('solid', x, 10);
@@ -217,7 +219,7 @@ pick('health_small', 51, 24);
 pick('health_large', 46, 13);
 
 // the two secrets
-for (const x of [30, 31, 32]) prop('solid', x, 18); // her workbench
+for (const x of [30, 31, 32]) prop('solid', x, 18, { body: [[Math.max(x * 2, 61.25), 36, Math.min(x * 2 + 2, 64.75), 36.64]] }); // her workbench
 pick('mod_longchain', 31, 19);
 pick('ammo_cell', 30, 19);
 pick('ammo_cell', 32, 19);

@@ -33,7 +33,7 @@ import { swingHook, updatePlug } from './plug.js';
 import { updateSpring } from './springtide.js';
 import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
 import { choirBlow, severed } from './choir.js';
-import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
+import { cellSolid, clamp, doorAtCell, emit, forwardVec, gapTo, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
 import { waterAt } from './tide.js';
@@ -682,7 +682,7 @@ function fireBolt(w, def, cone) {
             qz = e.z + f[2] * s;
           walled =
             cellSolid(w, Math.floor(qx / map.cell), Math.floor(qz / map.cell)) ||
-            standing(w).some((pr) => PROPS[pr.kind].radius > 0 && Math.hypot(qx - pr.x, qz - pr.z) < PROPS[pr.kind].radius);
+            standing(w).some((pr) => PROPS[pr.kind].radius > 0 && gapTo(pr, qx, qz) < 0);
         }
         if (walled) {
           e.stunT = Math.max(e.stunT || 0, pin.t);

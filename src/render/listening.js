@@ -203,7 +203,7 @@ export function wireless(k) {
 }
 
 /** the key she sends with: a brass lever on a slab of slate, its black button */
-function morse(k) {
+export function morse(k) {
   k.box('plain', 0.2, 0.024, 0.11, 0x3a3c48, [0, 0.012, 0]);
   for (const z of [-0.022, 0.022]) lathe(k, 'plain', [[0, 0], [0.013, 0], [0.011, 0.045], [0.006, 0.055], [0, 0.056]], BRASS, [-0.02, 0.024, z], [0, 0, 0], 12); // prettier-ignore
   k.bar('plain', [-0.09, 0.056, 0], [0.085, 0.066, 0], 0.013, 0xf0c870);
@@ -211,7 +211,7 @@ function morse(k) {
   lathe(k, 'plain', [[0, 0], [0.012, 0], [0.012, 0.014], [0.031, 0.02], [0.033, 0.029], [0.02, 0.036], [0, 0.037]], EBONITE, [0.085, 0.062, 0], [0, 0, 0], 16); // prettier-ignore
 }
 /** a microphone on a stalk: a ring, the capsule hung in it on four springs */
-function mike(k) {
+export function mike(k) {
   lathe(k, 'plain', [[0, 0], [0.075, 0], [0.075, 0.014], [0.05, 0.026], [0.016, 0.034], [0.012, 0.2], [0.018, 0.215], [0, 0.22]], BRASS, [0, 0, 0]); // prettier-ignore
   ring(k, 0.068, 0.008, 0xf0c870, [0, 0.288, 0]);
   disc(k, 'plain', 0.039, 0.036, 0x30303a, [0, 0.288, 0]);
@@ -220,11 +220,52 @@ function mike(k) {
     k.bar('plain', [Math.cos(a) * 0.036, 0.288 + Math.sin(a) * 0.036, 0], [Math.cos(a) * 0.065, 0.288 + Math.sin(a) * 0.065, 0], 0.005, 0xc0c4cc);
 }
 /** the lamp over her: a green shade on a cord, white inside */
-function lamp(k, [x, y, z]) {
-  k.tube('plain', [[x, POST.top, z], [x + 0.01, (POST.top + y) / 2, z], [x, y + 0.14, z]], 0.008, 0x2a2024, 6, 5); // prettier-ignore
+export function lamp(k, [x, y, z], top = +POST.top) {
+  k.tube('plain', [[x, top, z], [x + 0.01, (top + y) / 2, z], [x, y + 0.14, z]], 0.008, 0x2a2024, 6, 5); // prettier-ignore
   lathe(k, 'plain', [[0.018, 0.15], [0.035, 0.12], [0.06, 0.1], [0.14, 0.055], [0.2, 0]], 0x2c7a54, [x, y, z]); // prettier-ignore
   lathe(k, 'glow', [[0.195, 0.001], [0.135, 0.05], [0.055, 0.092], [0, 0.1]], (px, py) => lit(0xffdca0, 0.7 + 5 * py), [x, y, z]); // prettier-ignore
   k.ball('glow', 0.034, [2.2, 1.7, 1], [x, y + 0.03, z], [1, 1.2, 1], 12);
+}
+
+/** her tea, going cold: the pot and a cup */
+export function tea(k) {
+  lathe(
+    k,
+    'plain',
+    [
+      [0, 0],
+      [0.095, 0],
+      [0.13, 0.045],
+      [0.125, 0.1],
+      [0.075, 0.15],
+      [0.045, 0.158],
+      [0, 0.16],
+    ],
+    (x, y) => lit(0x9a4a30, 0.75 + 3 * y),
+    [0, 0, 0],
+  );
+  k.ball('plain', 0.018, EBONITE, [0, 0.172, 0], [1, 1, 1], 8);
+  k.tube('plain', [[0.11, 0.05, 0], [0.18, 0.08, 0], [0.21, 0.145, 0]], (t) => 0.024 - 0.01 * t, 0x9a4a30, 8, 8); // prettier-ignore
+  k.add('plain', new THREE.TorusGeometry(0.1, 0.009, 6, 18, Math.PI), IRON, [0, 0.13, 0]);
+  lathe(
+    k,
+    'plain',
+    [
+      [0, 0.004],
+      [0.026, 0.004],
+      [0.036, 0.02],
+      [0.04, 0.085],
+      [0.036, 0.085],
+      [0.03, 0.02],
+      [0, 0.016],
+    ],
+    0xe8e0cc,
+    [0.32, 0, 0.03],
+    [0, 0, 0],
+    16,
+  );
+  k.add('plain', new THREE.TorusGeometry(0.022, 0.006, 6, 12), 0xe8e0cc, [0.365, 0.045, 0.03]);
+  disc(k, 'plain', 0.035, 0.004, 0x5a2c16, [0.32, 0.068, 0.03], [0, 0, 0], 14);
 }
 
 /** everything that stands still in the alcove, and the frame of the glass on the hall's side */
@@ -281,45 +322,9 @@ export function listeningPost(k) {
   morse(k);
   k.place([35.95, desk, z1 - 0.17], [0, 2.9, 0]);
   mike(k);
-  // tea, going cold; the log she writes, a pencil across it; what she has written already
   k.place([33.35, desk, z1 - 0.2]);
-  lathe(
-    k,
-    'plain',
-    [
-      [0, 0],
-      [0.095, 0],
-      [0.13, 0.045],
-      [0.125, 0.1],
-      [0.075, 0.15],
-      [0.045, 0.158],
-      [0, 0.16],
-    ],
-    (x, y) => lit(0x9a4a30, 0.75 + 3 * y),
-    [0, 0, 0],
-  );
-  k.ball('plain', 0.018, EBONITE, [0, 0.172, 0], [1, 1, 1], 8);
-  k.tube('plain', [[0.11, 0.05, 0], [0.18, 0.08, 0], [0.21, 0.145, 0]], (t) => 0.024 - 0.01 * t, 0x9a4a30, 8, 8); // prettier-ignore
-  k.add('plain', new THREE.TorusGeometry(0.1, 0.009, 6, 18, Math.PI), IRON, [0, 0.13, 0]);
-  lathe(
-    k,
-    'plain',
-    [
-      [0, 0.004],
-      [0.026, 0.004],
-      [0.036, 0.02],
-      [0.04, 0.085],
-      [0.036, 0.085],
-      [0.03, 0.02],
-      [0, 0.016],
-    ],
-    0xe8e0cc,
-    [0.32, 0, 0.03],
-    [0, 0, 0],
-    16,
-  );
-  k.add('plain', new THREE.TorusGeometry(0.022, 0.006, 6, 12), 0xe8e0cc, [0.365, 0.045, 0.03]);
-  disc(k, 'plain', 0.035, 0.004, 0x5a2c16, [0.32, 0.068, 0.03], [0, 0, 0], 14);
+  tea(k);
+  // the log she writes, a pencil across it
   k.place([34.42, desk, z1 - 0.24], [0, 0.16, 0]);
   for (const s of [-1, 1]) {
     k.sheet('plain', 8, 1, (u, v) => [s * u * 0.17, 0.008 + 0.022 * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** 0.7, (0.5 - v) * 0.24 * s], PAPER);
@@ -341,11 +346,11 @@ function frame(k, arch) {
     }),
     [l, r] = [x - w / 2, x + w / 2];
   k.tube('plain', [[l, sill, z + 0.08], [l, sill + 0.9, z + 0.08], ...rim, [r, sill + 0.9, z + 0.08], [r, sill, z + 0.08]], 0.075, IRON, 60, 8); // prettier-ignore
-  k.box('plain', w + 0.5, 0.14, 0.36, 0x6a6470, [x, sill - 0.06, z + 0.12]);
+  k.box('plain', w + 0.5, 0.14, 0.24, 0x6a6470, [x, sill - 0.06, z + 0.1]);
   for (const q of [x - 1.28, x + 1.02]) k.bar('plain', [q, sill, z + 0.03], [q, arch(q), z + 0.03], 0.045, IRON);
   k.bar('plain', [l, sill + 1.84, z + 0.03], [r, sill + 1.84, z + 0.03], 0.045, IRON);
   // rivets, and the brass hatch in the corner that she pushes things through
-  for (let i = 0; i < 9; i++) k.ball('plain', 0.02, 0x5a5e68, [x + (i / 8 - 0.5) * (w + 0.3), sill - 0.05, z + 0.305], [1, 1, 0.6], 7);
+  for (let i = 0; i < 9; i++) k.ball('plain', 0.02, 0x5a5e68, [x + (i / 8 - 0.5) * (w + 0.3), sill - 0.05, z + 0.205], [1, 1, 0.6], 7);
   k.box('plain', 0.46, 0.24, 0.05, WORN, [l + 0.34, sill + 0.13, z + 0.03]);
   k.box('plain', 0.36, 0.15, 0.03, 0x15131a, [l + 0.34, sill + 0.12, z + 0.05]);
   k.box('plain', 0.4, 0.03, 0.1, BRASS, [l + 0.34, sill + 0.225, z + 0.07]);

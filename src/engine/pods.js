@@ -104,7 +104,8 @@ export function podRules(src, err) {
     if (p.hatch != null && p.torn) err(`${tag}: a torn pod is empty`);
     if (p.was != null && !(p.torn && POD_LOOK[p.was])) err(`${tag}: was says whose a torn pod was`);
     if (p.n != null && !(Number.isInteger(p.n) && p.n >= 1 && p.n <= 4)) err(`${tag}: n must be a whole number from 1 to 4`);
-    const signal = (p.waits === 'signal' && src.wings?.answer) || src.choir?.flights?.[p.waits]; // (the last fuse, wings.js; a flight's bell, choir.js)
+    // (the last fuse, wings.js; a flight's bell and his call, choir.js)
+    const signal = (p.waits === 'signal' && src.wings?.answer) || src.choir?.flights?.[p.waits] || src.choir?.calls?.some((c) => c.waits === p.waits);
     if (p.waits != null && !signal && !(src.entities || []).some((e) => e.type === 'pickup' && (e.kind === 'key_' + p.waits || e.kind === 'weapon_' + p.waits)))
       err(`${tag}: it waits for the ${p.waits} (a key or a weapon), and there is none`);
     if (p.guards && p.waits == null) err(`${tag}: it guards the door of a key: say which (waits)`);

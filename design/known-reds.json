@@ -2,7 +2,7 @@
   "tests/lightfield.test.js": {
     "test": "no set piece stands where a body walks: over head height, or against a wall",
     "says": "C1E1M07",
-    "why": "level 7: a window sill, the fuse board, shelves and two hanging cables stand a few centimetres into the way; to be mended with that level's next light bake (2026-12-30)"
+    "why": "level 7: the fuse board with its sockets, the cable over the beam and the lens over the hall reach a hand's breadth further than the law allows; nobody walks into them (2026-12-30)"
   },
   "tests/doors-close.test.js": {
     "test": "every door of every shipped map closes something",

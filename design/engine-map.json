@@ -371,6 +371,7 @@
     "src/render/plugview.js",
     "src/render/podmodels.js",
     "src/render/podopen.js",
+    "src/render/porchwindow.js",
     "src/render/props_chandlery.js",
     "src/render/props_customs.js",
     "src/render/props_hill.js",

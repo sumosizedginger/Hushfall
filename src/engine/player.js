@@ -575,7 +575,7 @@ function unstickFromProps(w, p) {
       bd = Infinity;
     for (const q of standing(w)) {
       const pr = PROPS[q.kind].radius;
-      if (!(pr > 0)) continue;
+      if (!(pr > 0) || q.body) continue; // (a `body` is never hopped on)
       const d = Math.hypot(p.x - q.x, p.z - q.z);
       if (d < r + pr && d < bd) {
         bd = d;

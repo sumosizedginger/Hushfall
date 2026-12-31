@@ -8,6 +8,14 @@ Format: `PT-NNN` id · map · severity (BLOCKER/MAJOR/MINOR, my classification) 
 
 **What this file carries** (`AGENTS.md`, "Who carries what"): the gameplay logs and F9 system collect new evidence, and playtesting challenges assumptions that automated tests cannot. F9 in the game writes a note, a picture and the state of the run to `D:\Doom_bugs`; a folder ending in `-play` is the record of a whole run. Read `secretsFound` and `doors` in them, not only the note.
 
+## 2026-12-30, evening: Signal House (C1E1M07) and the rough Bell Tower (C1E1M08), Easy, five F9 notes (PT-151): FIXED-IN-CODE, awaiting the owner
+
+Both finished, no deaths. Level 7: 380 s, 63 damage, lowest 75, both secrets. Level 8, rough: 196 s, 67 damage, lowest 58.
+- 19:48:03, level 7, MAJOR: "Updated one of the models for the radio, but not the other...." In the hall she and her set were sculpted; in the window over the porch they were still black paper on a lit sheet. There is a room behind that window now, with the same set, the same tea and the same woman.
+- 19:48:54, level 7, at her workbench: "Why can I not walk all the way to the wall?" MAJOR: a bench 60 cm deep stopped a body 1.9 m from its wall. Six more such places on levels 5, 7 and the secret level, found by the test.
+- 19:57:47, 19:58:00, 19:58:09, level 8: "You need to fix this door, lol" / "Fuckin' hillarious" / "Last side." The way out stood alone in the open. It stands in the wall now.
+- Their run of level 8: all six bells broken on the way up, and he then hit them once, for 5. I read that as a tame boss. The owner, asked nothing: "So, the only reason I took so little damage was standing behind the pillar. If I had stood in the open I would have taken a lot more." So he is not too weak. I offered to let his song break the bands. The owner: "No, not at all, I want this to be something a good player can outsmart, if anything add a few more mobs to chase you around as you fight him, those flushed me out more than anything." The bands stay whole. FIXED-IN-CODE, awaiting the owner: eight chasers in six pods bound in iron round his floor. Found on the way: he called his Gaunts only when he SAW the player, so the pillar kept those out too.
+
 ## 2026-12-30: Signal House (C1E1M07) and Ferry Terminal (C1E1M06), Easy, five F9 notes (PT-148): FIXED-IN-CODE, awaiting the owner
 
 They played levels 1 to 7 in one go, all on Easy, all finished.

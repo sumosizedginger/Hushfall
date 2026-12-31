@@ -561,8 +561,9 @@ export const LAWS = [
     check: (c) => {
       const avg = (l) => l.reduce((n, r) => n + r.damage, 0) / l.length;
       let mean = avg(c.runs);
-      // (four robots are few: the same level said 67 and 98 on 2026-12-28. When they say it is too much, twelve more are asked, and the limit stays what it is)
-      if (mean > EASY.high) mean = avg([...c.runs, ...Array.from({ length: 12 }, (_, i) => oneRun(c.map, c.route, i + 5))]);
+      // (four robots are few: the same level said 67 and 98 on 2026-12-28. When they say it is too much or too little, twelve more are asked, and the
+      // limits stay what they are: four robots lost 7 in the Lighthouse Cellar where thirty-two lose 19, 2026-12-30)
+      if (mean > EASY.high || mean < EASY.low) mean = avg([...c.runs, ...Array.from({ length: 12 }, (_, i) => oneRun(c.map, c.route, i + 5))]);
       return {
         seen: c.runs.length,
         faults: [

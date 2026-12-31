@@ -145,7 +145,7 @@ for (const [x, z] of [
   [45, 9],
   [45, 10],
 ])
-  prop('solid', x, z); // the watchman's hut; the winch
+  prop('solid', x, z, z === 57 ? { body: x === 8 ? [[16.25, 114, 18, 115.05], [16.25, 115, 16.4, 116]] : [[18, 114, 19.75, 115.05], [19.6, 115, 19.75, 116]] } : {}); // the watchman's hut, open in front: its walls and what stands in it; the winch
 for (const [x, z] of [
   [41, 33],
   [47, 39],

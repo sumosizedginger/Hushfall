@@ -22,7 +22,9 @@ const src = (more = {}) => ({
   version: 1,
   name: 'a small tower',
   ceilingHeight: 12,
-  grid: Array.from({ length: H }, (_, z) => (z === 0 || z === H - 1 ? '#'.repeat(W) : '#' + '.'.repeat(W - 2) + '#')).map((r, z) => (z === 5 ? r.slice(0, 23) + '#' + r.slice(24) : r)),
+  grid: Array.from({ length: H }, (_, z) => (z === 0 || z === H - 1 ? '#'.repeat(W) : '#' + '.'.repeat(W - 2) + '#')).map((r, z) =>
+    z === 5 ? r.slice(0, 23) + '#' + r.slice(24) : r,
+  ),
   sectors: [{ id: 'b1', cells: [[6, 4]], low: 0, high: 3, speed: 12, start: 'low' }, { id: 'b2', cells: [[6, 11]], low: 0, high: 3, speed: 12, start: 'low' }], // prettier-ignore
   choir: { group: 'him', hang: 10, cut: 'root', bands: ['b1', 'b2'], flights: { stair: [[19, 1, 28, 14]] }, bells: [{ at: [26, 5], flight: 'stair' }, { at: [26, 12], flight: 'stair' }] }, // prettier-ignore
   entities: [
@@ -177,10 +179,22 @@ test('a map that promises what is not there is told so', () => {
     f(s);
     return choirRules(s).length;
   };
-  assert.equal(bad((s) => (s.choir.cut = 'nothing')), 1);
-  assert.equal(bad((s) => s.choir.bands.push('b9')), 1);
-  assert.equal(bad((s) => (s.choir.bells[0].at = [25, 5])), 1);
-  assert.equal(bad((s) => (s.choir.bells[0].flight = 'roof')), 1);
+  assert.equal(
+    bad((s) => (s.choir.cut = 'nothing')),
+    1,
+  );
+  assert.equal(
+    bad((s) => s.choir.bands.push('b9')),
+    1,
+  );
+  assert.equal(
+    bad((s) => (s.choir.bells[0].at = [25, 5])),
+    1,
+  );
+  assert.equal(
+    bad((s) => (s.choir.bells[0].flight = 'roof')),
+    1,
+  );
 });
 
 test('down, he never loses her: out of his sight behind stone, he comes', () => {
@@ -228,10 +242,82 @@ test("on the real tower: he starts at his height, and a flight's own pods open w
       stand(w, 27, 30);
       run(w, 0.05);
       assert.ok(Math.abs(hungOne(w).y - map.choir.hang) < 0.01, `he hangs at ${hungOne(w).y}`);
-      if (blow) damageEnemy(w, w.enemies.find((e) => e.id === w.choir.bells[0].id), 999);
+      if (blow)
+        damageEnemy(
+          w,
+          w.enemies.find((e) => e.id === w.choir.bells[0].id),
+          999,
+        );
       run(w, 1.5);
       return podsOf(w).filter((q) => q.waits === 'south' && !w.pods?.[q.key]).length;
     };
   assert.equal(shut(true), 0);
   assert.ok(shut(false) >= 3, 'and not by themselves');
+});
+
+/** the real tower, he is down, so many of his bells are broken, and she stands behind one of his bands, out of his sight */
+const fallen = (gone) => {
+  const w = createWorld(shippedMap('C1E1M08'), { seed: 1, difficulty: 'easy' });
+  stand(w, 33, 23);
+  run(w, 0.05);
+  for (const b of w.choir.bells.slice(0, gone)) Object.assign(w.enemies.find((e) => e.id === b.id), { state: 'dead', hp: 0 }); // prettier-ignore
+  run(w, 0.05);
+  cut(w);
+  return w;
+};
+const hid = (w) => {
+  const he = hungOne(w),
+    [x, z] = [61, 49],
+    d = Math.hypot(x - he.x, z - he.z) || 1;
+  Object.assign(w.player, { x: x + ((x - he.x) / d) * 2.4, z: z + ((z - he.z) / d) * 2.4 });
+};
+const shutOf = (w, waits) => podsOf(w).filter((q) => q.waits === waits && !w.pods?.[q.key]).length;
+
+test('she may hide from him for ever and his songs never find her, but those he calls do: out of his sight, one call after the other, and each once', () => {
+  const w = fallen(6),
+    calls = [];
+  let byHim = 0,
+    was = 0,
+    chased = false;
+  for (let i = 0; i < 60; i++)
+    calls.push(
+      ...of(
+        run(w, 1, () => {
+          if (w.choir.down === undefined) return;
+          hid(w);
+          hungOne(w).summonCd = 9; // (his Gaunts are another matter: them he calls when he sees her)
+          if (w.enemies.some((e) => e.state !== 'dead' && !ENEMIES[e.kind].boss && !ENEMIES[e.kind].node && Math.hypot(e.x - w.player.x, e.z - w.player.z) < 4))
+            chased = true;
+          if (w.stats.damageTaken > was && !w.enemies.some((e) => e.state !== 'dead' && !ENEMIES[e.kind].boss && !ENEMIES[e.kind].node)) byHim++;
+          was = w.stats.damageTaken;
+        }),
+        'choir_call',
+      ),
+    );
+  assert.deepEqual(calls.map((c) => c.i), [0, 1, 2]); // prettier-ignore
+  assert.equal(shutOf(w, 'landed') + shutOf(w, 'hurt') + shutOf(w, 'dying'), 0);
+  assert.ok(chased, 'nobody came for her behind the band');
+  assert.equal(byHim, 0, 'the band no longer keeps his song out');
+});
+
+test('as long as his bells sing for him he calls nobody; each call wants its share of them broken', () => {
+  const heard = (gone) => {
+    const w = fallen(gone);
+    return of(run(w, 55), 'choir_call').length;
+  };
+  assert.deepEqual([0, 1, 2, 4, 6].map(heard), [0, 0, 1, 2, 3]);
+});
+
+test('hurt early he calls early, a save remembers who was called, and a call without pods in iron is refused', () => {
+  const w = fallen(6);
+  run(w, 7);
+  assert.equal(w.choir.called?.length, 1);
+  hungOne(w).hp *= 0.3;
+  run(w, 0.1);
+  assert.equal(w.choir.called.length, 3);
+  const back = loadWorld(parseSave(JSON.stringify(makeSave(w, 'mid-level'))).save, () => w.map);
+  assert.deepEqual(back.world?.choir.called, w.choir.called);
+  const s = src();
+  s.choir.calls = [{ waits: 'nobody', broken: 0, life: 1, secs: 0 }];
+  assert.match(choirRules(s).join(), /no pod bound in iron/);
 });

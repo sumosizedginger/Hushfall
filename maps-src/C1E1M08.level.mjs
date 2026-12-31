@@ -1,4 +1,4 @@
-// C1E1M08 BELL TOWER OF ST. ORRIN (version 5, 2026-12-30, design/LEVEL_8_DESIGN.md): the end of Port Marrow. One deep well with a stair round it. He hangs asleep over
+// C1E1M08 BELL TOWER OF ST. ORRIN (version 6, 2026-12-30, design/LEVEL_8_DESIGN.md): the end of Port Marrow. One deep well with a stair round it. He hangs asleep over
 // the floor you walk in on; six bells on the stair sing for him (src/engine/choir.js). You climb all the way round him, cut him down, and jump after him.
 // Route: yard -> passage -> the ringing floor -> south, west, north, east flight (0 to 12 m) -> the root -> the leap -> him -> the crypt door.
 // Heights in half metres.
@@ -101,7 +101,14 @@ prop('crate', 39, 26, { supply: true });
 
 // THE RINGING FLOOR: one of them still scrubs it, under him
 man('tollbearer', 25, 22, { job: 'scrub', facing: 'east' });
+// bound in iron, all round the floor, from the moment you walk in: his own. He tears them open as he fights (the owner: "add a few more mobs to chase you around as you
+// fight him, those flushed me out more than anything"). Two sides each time, so that no stone is safe from both
+const his = (waits, list) => list.forEach(([hatch, x, z, n]) => pod(hatch, x, z, n, { iron: true, waits }));
+his('landed', [['gaunt', 20, 17, 2], ['tollbearer', 34, 21, 1]]); // prettier-ignore
+his('hurt', [['tollbearer', 24, 13, 2], ['gaunt', 29, 27, 1]]); // prettier-ignore
+his('dying', [['bellhand', 34, 25, 1], ['tollbearer', 20, 25, 1]]); // prettier-ignore
 for (const [x, z] of [[20, 13], [34, 13], [20, 27], [34, 23]]) pick('health_large', x, z); // prettier-ignore
+pick('armor_vest', 27, 26);
 for (const [x, z] of [[27, 13], [20, 20], [34, 18]]) prop('crate', x, z, { supply: true }); // prettier-ignore
 
 for (const [x, z] of [[36, 41], [39, 34], [33, 32], [15, 29], [15, 12], [19, 8], [39, 8], [39, 27], [20, 23], [34, 16]]) if (L.g[z][x] !== 'T') prop('lantern', x, z, { tint: 'warm' }); // prettier-ignore
@@ -113,7 +120,7 @@ const BANDS = [[24, 17], [30, 17], [24, 24], [30, 24]]; // prettier-ignore
 const MAP = {
   id: 'C1E1M08',
   name: 'Bell Tower of St. Orrin',
-  version: 5,
+  version: 6,
   smash: true,
   edges: true,
   bell: { first: [33, 48] },
@@ -122,6 +129,7 @@ const MAP = {
     hang: 13,
     cut: 'root',
     bands: BANDS.map((_, i) => 'band' + (i + 1)),
+    calls: [{ waits: 'landed', broken: 2, life: 1, secs: 0 }, { waits: 'hurt', broken: 4, life: 0.65, secs: 20 }, { waits: 'dying', broken: 6, life: 0.35, secs: 20 }], // prettier-ignore
     flights: FLIGHTS,
     bells: BELLS.map(([x, z, flight]) => ({ at: [x, z], flight })),
   },

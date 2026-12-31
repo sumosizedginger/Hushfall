@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { Kit, chance } from './props_quay.js';
 import { wordBoard } from './works_market.js';
 import { THROUGH, listeningPost, pane } from './listening.js';
-import { aerial, board, bed, dynamo, herWindow, insulators, knifeSwitch, lens, socket, yardWall } from './signalkit.js';
+import { holeAt, porchWindow } from './porchwindow.js';
+import { aerial, board, bed, dynamo, insulators, knifeSwitch, lens, socket, yardWall } from './signalkit.js';
 
 const NIGHT = { w: 1.3, h: 1.2, sill: 2.5, bars: [2, 2], far: 12 },
   LOFTY = { w: 1.6, h: 2.6, sill: 5.2, bars: [2, 4], far: 22 },
@@ -30,8 +31,9 @@ export const SIGNAL = {
   sun: { color: [0.44, 0.6, 1], power: 4.6, sky: [0.3, 0.4, 0.7], glow: 1.5 }, // the moon
   braces: [],
   roofs: [
-    // behind the front with her window (its gable end is that front): the hall; the cellar; the beds; her own; the passage; the bench; the loft, which stands over them all
-    { box: [16.7, 33.8, 58.4, 60.4], y: 5.4, loft: true, rise: 3.6, axis: 'x', over: 0.05 },
+    // behind the front with her window (its gable end is that front, and her room there is in between: porchwindow.js):
+    // the hall; the cellar; the beds; her own; the passage; the bench; the loft, which stands over them all
+    { box: [17.8, 33.8, 58.4, 60.4], y: 5.4, loft: true, rise: 3.6, axis: 'x', over: 0.05 },
     { box: [3.7, 9.7, 26.3, 33.8], y: 5.4, loft: true, rise: 2.4, axis: 'z', chimney: [9, 14], over: 0.3 },
     { box: [15.7, 60.4, 60.4, 82.3], y: 5.4, loft: true, rise: 3, axis: 'x', chimney: [50, 78], over: 0.3 },
     { box: [29.7, 11.7, 58.3, 33.8], y: 5.4, loft: true, rise: 2.4, axis: 'x', chimney: [40.6, 13.6], over: 0.3 },
@@ -109,7 +111,6 @@ export const SIGNAL = {
     x: 16.04,
     z: 47,
     y: 3.9,
-    window: 0.95,
     from: 4,
     wall: 4.2,
     walls: [
@@ -131,7 +132,10 @@ function front(k, P) {
   for (let i = 0; i < 26; i++) {
     const u = (i - 12.5) * 0.52,
       h = over(u);
-    k.box('wood', 0.5, h - P.y, 0.14, [0.5 + 0.12 * chance(i), 0.5 + 0.1 * chance(i, 2), 0.56], [u, (P.y + h) / 2, -0.1]);
+    // (where her window is, a board stops at the sill and goes on over the arch)
+    const paint = [0.5 + 0.12 * chance(i), 0.5 + 0.1 * chance(i, 2), 0.56],
+      gap = holeAt(u);
+    for (const [a, b] of gap ? [[P.y, P.y + gap[0]], [P.y + gap[1], h]] : [[P.y, h]]) k.box('wood', 0.5, b - a, 0.14, paint, [u, (a + b) / 2, -0.1]); // prettier-ignore
   }
   for (const s of [-1, 1])
     for (let i = 0; i < 12; i++) {
@@ -140,8 +144,8 @@ function front(k, P) {
     }
   k.place();
   for (const [z, n] of P.walls) yardWall(k, P.from, P.x, z, n, P.wall);
-  k.place([P.x - 0.1, P.y + P.window, P.z], [0, -Math.PI / 2, 0]);
-  herWindow(k);
+  k.place([P.x - 0.1, P.y, P.z], [0, -Math.PI / 2, 0]);
+  porchWindow(k);
   // the mast: three legs, laced; five wires away over the roofs
   k.place([P.x + 3, P.y + 3.5, P.z - 1.2]);
   const H = 15,
@@ -252,11 +256,11 @@ function cable(k) {
 /** the valve store behind the loft's wall: shelves of spare valves, every one of them warm. And her workbench behind the crack in the passage: a long chain, half made */
 function stores(k) {
   for (let j = 0; j < 4; j++) {
-    k.box('wood', 5.7, 0.05, 0.34, [0.55, 0.4, 0.28], [101, 3.7 + j * 0.62, 14.2]);
-    for (const x of [98.5, 100.2, 101.9, 103.6]) k.bar('plain', [x, 3.67 + j * 0.62, 14.34], [x, 3.4 + j * 0.62, 14.06], 0.035, IRON);
+    k.box('wood', 5.7, 0.05, 0.24, [0.55, 0.4, 0.28], [101, 3.7 + j * 0.62, 14.11]);
+    for (const x of [98.5, 100.2, 101.9, 103.6]) k.bar('plain', [x, 3.67 + j * 0.62, 14.2], [x, 3.4 + j * 0.62, 14.06], 0.035, IRON);
     for (let i = 0; i < 22; i++) {
       const c = chance(i, j * 5),
-        p = [98.4 + i * 0.247, 3.73 + j * 0.62, 14.22];
+        p = [98.4 + i * 0.247, 3.73 + j * 0.62, 14.1];
       if (c < 0.12) continue;
       k.add('plain', new THREE.CylinderGeometry(0.06, 0.06, 0.06, 8), DARK, [p[0], p[1] + 0.03, p[2]]);
       const g = new THREE.LatheGeometry([[0.05, 0.05], [0.08, 0.16], [0.055, 0.3], [0.015, 0.36]].map((q) => new THREE.Vector2(...q)), 8); // prettier-ignore

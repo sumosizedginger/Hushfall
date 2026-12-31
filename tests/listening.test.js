@@ -95,9 +95,11 @@ test('she comes when somebody is in the hall, is there while the big one lives, 
     view = () => new SignalView(new THREE.Scene(), map, WORKS.C1E1M07, lvl),
     v = view();
   w.player.x = 6;
-  assert.equal(at(v, w), false, 'she is upstairs');
+  at(v, w);
+  assert.ok(v.her.root.position.y > 3, 'she is upstairs');
   w.player.x = 24;
   assert.equal(at(v, w), true);
+  assert.equal(v.her.root.position.y, 0);
   w.switchState['fuse-bell'].used = true;
   for (let i = 0; i < 600; i++) w.tick++;
   assert.equal(at(v, w), true, 'the set is alive and she is still behind her glass: "I am not opening this door with him out there"');

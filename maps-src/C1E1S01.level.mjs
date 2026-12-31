@@ -52,8 +52,9 @@ L.door(21, 22, { key: 'brass' });
 L.put(15, 23, '@');
 // ================================================================ the cellar: somebody lived here
 for (const x of [11, 19]) prop('shelf', x, 18);
-for (const x of [13, 17]) prop('solid', x, 21, { tall: 3 }); // two posts under the great beam (works_cellar.js)
-for (const z of [19, 20, 21]) prop('solid', 9, z, { tall: z === 21 ? 1 : 0.7 }); // his bunk and his stove (works_cellar.js)
+for (const x of [13, 17]) prop('solid', x, 21, { tall: 3, body: [[x * 2 + 0.73, 42.73, x * 2 + 1.27, 43.27]] }); // two posts under the great beam (works_cellar.js)
+for (const [z, body] of [[19, [18, 39.4, 18.95, 40]], [20, [18, 40, 19.1, 42]], [21, [18.25, 42, 19.13, 42.5]]]) prop('solid', 9, z, { tall: z === 21 ? 1 : 0.7, body: [body] }); // prettier-ignore
+// (his bunk and his stove (works_cellar.js)
 prop('table', 12, 22);
 prop('table', 18, 24);
 prop('crate', 9, 24, { supply: true });

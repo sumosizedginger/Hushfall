@@ -126,11 +126,19 @@ export function makePassage() {
   };
 }
 
-/** where the gate of an exit stands: flush against the nearest wall within four cells, its face to the room; { x, z, rot } */
+/** metres a floor has to stand over the way out for its side to carry the gate */
+export const GATE_WALL = 3.2;
+/**
+ * where the gate of an exit stands: flush against the nearest wall within four cells, its face to the room; { x, z, rot }. The side of a floor that stands
+ * higher than the gate is a wall like any other: in the well of the Bell Tower there is nothing else, and the door stood alone in the open ("You need to fix
+ * this door, lol", the owner, 2026-12-30)
+ */
 export function gateAt(map, e) {
   const S = map.cell,
     cx = Math.floor(e.at[0]),
-    cz = Math.floor(e.at[1]);
+    cz = Math.floor(e.at[1]),
+    foot = map.floor(cx, cz),
+    wall = (x, z) => map.kind(x, z) === 'wall' || map.floor(x, z) - foot >= GATE_WALL;
   let best = null;
   for (const [dx, dz, rot] of [
     [1, 0, 0],
@@ -139,7 +147,7 @@ export function gateAt(map, e) {
     [0, -1, Math.PI / 2],
   ])
     for (let n = 1; n <= 4; n++)
-      if (map.kind(cx + dx * n, cz + dz * n) === 'wall') {
+      if (wall(cx + dx * n, cz + dz * n)) {
         if (!best || n < best.n) best = { n, dx, dz, rot };
         break;
       }

@@ -1,6 +1,7 @@
 // HOW THE SIGNAL HOUSE LOOKS WHEN IT WAKES (src/render/signalview.js, signalkit.js): dead until its fuse is in, then brighter wing by wing; the glow round a valve is bigger
 // than its glass; whoever sits in the window is there, and is gone when the set is alive. The rules themselves are tests/wings.test.js.
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { loadMapFile } from '../src/engine/harness.js';
@@ -8,6 +9,7 @@ import { createWorld } from '../src/engine/world.js';
 import { buildLevel } from '../src/render/levelmesh.js';
 import { WORKS } from '../src/render/quayworks.js';
 import { SignalView, STRIKE, strike } from '../src/render/signalview.js';
+import { POST } from '../src/render/listening.js';
 import { dialsOf, rack, valvesOf } from '../src/render/signalkit.js';
 
 const map = loadMapFile('maps/C1E1M07.json'),
@@ -69,14 +71,20 @@ test('a rack stays cheap: under 9,000 triangles', () => {
   }
 });
 
-test('somebody sits in the window over the porch until you are inside, then she is at the glass (when she leaves it: listening.test.js)', () => {
+test('she stands at the window over the porch until you are inside, then at the glass of the hall (when she leaves it: listening.test.js): the same woman, and the same set', () => {
   const v = new SignalView(new THREE.Scene(), map, WORKS.C1E1M07, lvl),
     w = at({ tick: 0 });
   v.update(w, 0.016);
-  assert.ok(v.above.visible && !v.her.root.visible, 'one woman, in one place');
+  const P = WORKS.C1E1M07.porch,
+    pos = v.her.root.position;
+  assert.ok(v.her.root.visible && pos.x > P.x && pos.x < P.x + 1 && Math.abs(pos.z - P.z) < 1 && Math.abs(pos.y - P.y) < 0.2, 'over the porch, behind its glass');
+  const out = new THREE.Vector3(0, 0, 1).transformDirection(v.her.root.matrixWorld);
+  assert.ok(out.x < -0.99, 'she looks down the path');
   w.player.x = WORKS.C1E1M07.porch.x + 6;
   v.update(w, 0.016);
-  assert.ok(!v.above.visible && v.her.root.visible);
+  assert.ok(v.her.root.visible && Math.abs(pos.x - POST.her[0]) < 0.01 && Math.abs(pos.z - POST.her[2]) < 0.01);
+  // ("Updated one of the models for the radio, but not the other", the owner, 2026-12-30: whatever is drawn twice is one drawing)
+  for (const f of ['porchwindow.js', 'listening.js']) assert.match(fs.readFileSync('src/render/' + f, 'utf8'), /^ {2}wireless\(k\);$/m, f);
 });
 
 test('the breaker: the water is full of blue fire while it is live, and dark after', () => {

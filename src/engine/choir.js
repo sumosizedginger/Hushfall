@@ -6,7 +6,13 @@
 //   THE FALL  the thick root he hangs by is cut (`cut`, a switch at the top): his bands crash down one by one and stay standing (they are the only cover there), then he.
 //   THE CHOIR every bell that still stands sings his song after him, from where it stands. One broken while he is awake tears a piece of his life out
 //             and staggers him.
-// A map says `choir: { group, hang, cut, bands: [sector, ...], flights: { name: [[x0, z0, x1, z1], ...] }, bells: [{ at: [cx, cz], flight }, ...] }`: `group` is who
+//   HE CALLS  whoever is bound in iron round his floor (`calls`): when he lands, and as his life goes, or when that takes too long, whether he sees her or not. Stone keeps
+//             his song out and always will ("I want this to be something a good player can outsmart", the owner, 2026-12-30); it does not keep these out. Each call comes once,
+//             and only when so many of his bells are broken: as long as they sing for him he needs nobody. Whoever
+//             leaves them meets the bells, and whoever breaks them the crowd.
+// A map says `choir: { group, hang, cut, bands: [sector, ...], flights: { name: [[x0, z0, x1, z1], ...] }, bells: [{ at: [cx, cz], flight }, ...],
+// calls?: [{ waits, broken, life, secs }] }` (pods that wait for `waits` open when so many bells are broken, below that share of his life, or so many
+// seconds after the call before): `group` is who
 // hangs, `hang` his feet's height in metres, a bell is a creature that is a node (defs.js), at that cell. It names no creature: the map does.
 // Plain data: w.choir = { bells: [{ id, t, hush, gone? }], cut?: tick, down?: tick, heard: id of his last ring, due: [[tick, bell], ...] }. No RNG.
 import { DIFFICULTY, ENEMIES, TICK } from './defs.js';
@@ -181,6 +187,14 @@ export function updateChoir(w, by) {
     sing(w, b, e, M, k, TICK);
   });
   if (C.down === undefined || he.state === 'dead') return void (C.due.length = 0);
+  const n = C.called?.length ?? 0,
+    call = M.calls?.[n],
+    whole = ENEMIES[he.kind].hp * DIFFICULTY[w.difficulty].enemyHp;
+  if (call && broken(w) >= call.broken && (he.hp <= call.life * whole || secs(w, n ? C.called[n - 1] : C.down) >= call.secs)) {
+    (C.called ??= []).push(w.tick);
+    emit(w, 'choir_call', { i: n, id: he.id, x: he.x, y: he.y, z: he.z });
+    by.toll(call.waits);
+  }
   // his song, and the others after him
   const his = 'enemy:' + he.kind;
   for (const q of w.pulses)
@@ -207,11 +221,23 @@ export function choirRules(src) {
     ents = src.entities ?? [],
     bad = [];
   if (M === undefined) return bad;
-  if (!M || typeof M.flights !== 'object' || !Array.isArray(M.bells) || !Array.isArray(M.bands) || !(M.hang > 0) || !Object.values(M.flights).every((l) => l.every(rect)))
+  if (
+    !M ||
+    typeof M.flights !== 'object' ||
+    !Array.isArray(M.bells) ||
+    !Array.isArray(M.bands) ||
+    !(M.hang > 0) ||
+    !Object.values(M.flights).every((l) => l.every(rect))
+  )
     return ['choir: { group, hang, cut, bands: [sector], flights: { name: [[x0, z0, x1, z1]] }, bells: [{ at, flight }] }'];
   if (ents.filter((e) => e.type === 'enemy' && e.group === M.group).length !== 1) bad.push(`choir: '${M.group}' must be one creature`);
   if (!ents.some((e) => e.type === 'switch' && e.id === M.cut && e.once !== false)) bad.push(`choir: cut: '${M.cut}' must be a switch that works once`);
   for (const id of M.bands) if (!(src.sectors ?? []).some((s) => s.id === id)) bad.push(`choir: band '${id}' is no sector`);
+  for (const c of M.calls ?? []) {
+    if (!(c.life > 0 && c.life <= 1 && c.secs >= 0 && c.broken >= 0 && c.broken <= M.bells.length))
+      bad.push(`choir: a call needs a life from 0 to 1, its secs, and how many bells are broken`);
+    if (!ents.some((e) => e.kind === 'pod' && e.iron && e.waits === c.waits)) bad.push(`choir: he calls '${c.waits}', and no pod bound in iron waits for it`);
+  }
   for (const b of M.bells) {
     if (!M.flights[b.flight]) bad.push(`choir: the bell at ${b.at} stands on no flight`);
     if (!ents.some((e) => e.type === 'enemy' && ENEMIES[e.kind]?.node && e.at.join() === b.at?.join())) bad.push(`choir: no bell stands at ${b.at}`);
@@ -230,6 +256,8 @@ export function choirErrors(map, s, tick) {
       s.bells.every((b) => b && Number.isInteger(b.id) && num(b.t) && num(b.hush) && when(b.gone)) &&
       when(s.cut) &&
       when(s.down) &&
+      (s.called === undefined ||
+        (Array.isArray(s.called) && s.called.length <= (map.choir.calls?.length ?? 0) && s.called.every((t) => t !== undefined && when(t)))) &&
       (s.down === undefined || s.cut !== undefined) &&
       num(s.heard) &&
       Array.isArray(s.due) &&

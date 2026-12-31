@@ -11,7 +11,8 @@ import { liveFor, tripped, wingAt } from '../engine/wings.js';
 import { Kit, chance } from './props_quay.js';
 import { POST } from './listening.js';
 import { Operator } from './operator.js';
-import { SHAFT, aerialWire, brushfire, dialsOf, filament, herShape, rotor, valvesOf } from './signalkit.js';
+import { PORCH } from './porchwindow.js';
+import { SHAFT, aerialWire, brushfire, dialsOf, filament, rotor, valvesOf } from './signalkit.js';
 
 /** seconds: a lamp stutters this long before it holds, the next one is this much later; how much of a lamp comes back off the walls, and
  * how far that reaches; a lamp here is `power` times a common one (it has a whole dark hall to fill) */
@@ -147,12 +148,13 @@ export class SignalView {
     this.blue = [light(0x80e0ff, 14, [10, 1.1, 24]), light(0x80e0ff, 14, [20, 1.1, 21])];
     // her, in the window over the porch and behind the glass
     const P = W.porch;
-    this.above = made((k) => herShape(k), [P.x - 0.1, P.y + P.window, P.z], [0, -Math.PI / 2, 0]);
     this.her = new Operator(); // (she has got up and come to the glass: operator.js)
-    this.her.root.position.set(...POST.her);
+    this.porch = new THREE.Vector3(P.x - 0.1 - PORCH.her[2], P.y + PORCH.her[1], P.z + PORCH.her[0]);
+    this.porchLamp = new THREE.Vector3(P.x + 0.02, P.y + 2.55, P.z + 0.25);
     this.her.root.traverse((o) => (o.userData.keep = o.userData.dressing = true));
     g.add(this.her.root);
     this.desk = light(0xffc070, 7, [POST.lamp[0], POST.lamp[1] - 0.06, POST.lamp[2] + 0.1]);
+    this.deskLamp = this.desk.position.clone();
     this.wire = made(aerialWire, W.aerial);
     this.hot = new THREE.MeshBasicMaterial({ color: 0x5a2c18 });
     this.wire.traverse((o) => o.isMesh && (o.material = this.hot));
@@ -224,11 +226,17 @@ export class SignalView {
       out = left > 0 && left < LEAVES;
     this.first = false;
     this.met ||= w.player.x > this.W.porch.x + 2 || !!w.wings?.on;
-    this.above.visible = !this.met;
-    this.her.root.visible = this.met && left < LEAVES / 2 && Math.hypot(w.player.x - POST.her[0], w.player.z - POST.her[2]) < SEES; // (no wing but the hall looks on her)
+    // (one woman, in one place: at the window over the porch until you are in the house, then at the glass of the hall)
+    if (this.met) this.her.root.position.set(...POST.her);
+    else this.her.root.position.copy(this.porch);
+    this.her.root.scale.setScalar(this.met ? 1 : PORCH.big);
+    this.her.root.rotation.y = this.met ? 0 : -Math.PI / 2;
+    this.desk.position.copy(this.met ? this.deskLamp : this.porchLamp); // (her lamp is where she is)
+    const near = Math.hypot(w.player.x - POST.her[0], w.player.z - POST.her[2]) < SEES; // (no wing but the hall looks on her)
+    this.her.root.visible = !this.met || (left < LEAVES / 2 && near);
+    this.her.root.updateMatrixWorld();
     if (this.her.root.visible) this.her.update(t, dt, [w.player.x, w.player.y + PLAYER.eye, w.player.z], still);
-    this.desk.userData.base = 58 * (out && !still ? (Math.floor(left * 18) % 3 === 0 ? 0.5 : 0) : 1);
-    this.above.rotation.z = 0.012 * Math.sin(t * 0.9) + 0.006 * Math.sin(t * 7) * (Math.sin(t * 0.7) > 0.3 ? 1 : 0);
+    this.desk.userData.base = (this.met ? 58 : 11) * (out && !still ? (Math.floor(left * 18) % 3 === 0 ? 0.5 : 0) : 1);
     // the aerial talks: long, short, long
     const talk = bell > 0.8 ? (MORSE[Math.floor(t * 7) % MORSE.length] === 'x' ? 1 : 0.35) : 0;
     this.hot.color.setRGB(0.2 + 1.5 * talk, 0.09 + 0.62 * talk, 0.05 + 0.22 * talk);

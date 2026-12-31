@@ -75,7 +75,7 @@ function propGrid(map) {
     if (pr > 0) {
       if (!solid.has(k)) solid.set(k, []);
       solid.get(k).push(p);
-      maxSolid = Math.max(maxSolid, pr);
+      maxSolid = Math.max(maxSolid, pr, p.body ? S / 2 : 0);
     }
     if (PROPS[p.kind].blocksSight) {
       if (!sight.has(k)) sight.set(k, []);
@@ -139,7 +139,7 @@ export function blockedCircle(w, x, z, r, self = null) {
     anyPropNear(w, 'solid', x, z, r, (p) => {
       const def = PROPS[p.kind],
         pr = def.radius;
-      if ((x - p.x) ** 2 + (z - p.z) ** 2 >= (r + pr) ** 2) return false;
+      if (p.body ? gapTo(p, x, z) >= r : (x - p.x) ** 2 + (z - p.z) ** 2 >= (r + pr) ** 2) return false;
       // a hop passes over a low prop (a crate, a table) while the feet are above its top
       return !(def.hop && self === w.player && self.y >= groundAt(w, p.x, p.z, 0) + def.hop - 0.02);
     })
@@ -216,7 +216,7 @@ function postAt(w, x, z, r) {
   let best = null,
     near = Infinity;
   anyPropNear(w, 'solid', x, z, r, (p) => {
-    const d = Math.hypot(x - p.x, z - p.z) - PROPS[p.kind].radius;
+    const d = gapTo(p, x, z);
     if (d < r + 0.02 && d < near && !(w.smash && isGone(w, p))) {
       near = d;
       best = p;
@@ -273,7 +273,7 @@ export function tryMove(w, o, dx, dz, r) {
 /** a creature called up on a cell that holds a post or a pew stands beside it, not inside it (it could never move again: every step was blocked) */
 export function stepOutOfProp(w, e) {
   const def = ENEMIES[e.kind],
-    inside = def.flying ? null : standing(w).find((q) => PROPS[q.kind].radius > 0 && Math.hypot(e.x - q.x, e.z - q.z) < PROPS[q.kind].radius + def.radius);
+    inside = def.flying ? null : standing(w).find((q) => PROPS[q.kind].radius > 0 && gapTo(q, e.x, e.z) < def.radius);
   if (!inside) return;
   for (let k = 1; k <= 3; k++)
     for (let i = 0; i < 8; i++) {
@@ -307,6 +307,21 @@ export function flowPush(w, o, r, dt) {
     }
   } // a clocked belt pushes by its own speed, signed by its clock, and not at all while it stands still
   tryMove(w, o, f[0] * FLOW.push * dt, f[1] * FLOW.push * dt, r);
+}
+
+/**
+ * metres from (x, z) to what prop `p` stops you with, on the plan; under 0 = inside it. A round thing has its kind's radius; one with a `body` of its own in
+ * the map ([[x0, z0, x1, z1], ...] in metres, inside its cell) is those squares: a bench along a wall kept you 1.3 m from the wall (the owner, 2026-12-30)
+ */
+export function gapTo(p, x, z) {
+  if (!p.body) return Math.hypot(x - p.x, z - p.z) - PROPS[p.kind].radius;
+  let near = Infinity;
+  for (const [x0, z0, x1, z1] of p.body) {
+    const dx = Math.max(x0 - x, x - x1),
+      dz = Math.max(z0 - z, z - z1);
+    near = Math.min(near, dx > 0 && dz > 0 ? Math.hypot(dx, dz) : Math.max(dx, dz));
+  }
+  return near;
 }
 
 /** does (x, z) lie inside the box of prop `p` on the plan? A shelf stands along x or along z, by its `yaw` (a bullet asks the same: smash.js inProp) */

@@ -12,8 +12,7 @@ const IRON = 0x3c4350,
   CREAM = 0xe6dcc0,
   GLASS = 0xa8e8d0,
   RED = 0xa8322a,
-  DARK = 0x241c22,
-  INK = 0x1a0f10;
+  DARK = 0x241c22;
 /** the colours of the three fuses, by their key */
 export const FUSE = Object.freeze({ brass: BRASS, iron: 0x9fb4d0, bell: 0x60f0d8 });
 /** how high the dynamo's shaft lies, and metres from one socket of the board to the next */
@@ -500,119 +499,6 @@ export function fuse(k, c) {
   cyl(k, 0.1, 0.62, 0xf0e4c4, [0, 0, 0.27]);
   for (const y of [-0.34, 0.34]) cyl(k, 0.115, 0.13, c, [0, y, 0.27]);
   cyl(k, 0.103, 0.1, c, [0, 0, 0.27], undefined, 14, 'glow');
-}
-const flat = (pts) => {
-  const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-  return new THREE.ShapeGeometry(s);
-};
-const smoothClosed = (pts, n = 80) =>
-  new THREE.CatmullRomCurve3(
-    pts.map(([x, y]) => new THREE.Vector3(x, y, 0)),
-    true,
-    'centripetal',
-  )
-    .getPoints(n)
-    .map((p) => [p.x, p.y]);
-
-/** her window: `w` wide, its sill at 0, `h` high, seen from +z: lamplight, a table, a set with its valves, a kettle. Who sits there: herShape */
-export function herWindow(k, { w = 3.4, h = 2.3, arch = 0.5, faces = 1 } = {}) {
-  const top = (x) => h - arch + arch * Math.sqrt(Math.max(0, 1 - (x / (w / 2)) ** 2)),
-    N = 28;
-  k.sheet(
-    'glow',
-    N,
-    10,
-    (u, v) => {
-      const x = (u - 0.5) * w;
-      return [x, v * top(x), 0];
-    },
-    (u, v) => T(0xffb648, 0.55 + 0.9 * Math.exp(-(((u - 0.42) * 2.6) ** 2 + ((v - 0.62) * 2.2) ** 2))),
-  );
-  const ink = INK,
-    at = (g, z = 0.03) => k.add('plain', g, ink, [0, 0, z], undefined, [faces, 1, 1]);
-  // the table, the key, the set with its valves, a kettle with steam, a cup
-  k.add('plain', new THREE.BoxGeometry(2.05, 0.09, 0.05), ink, [faces * 0.62, 0.42, 0.04]);
-  k.add('plain', new THREE.BoxGeometry(0.2, 0.06, 0.05), ink, [faces * 0.72, 0.49, 0.045]);
-  k.add('plain', new THREE.BoxGeometry(0.52, 0.72, 0.05), ink, [faces * 1.28, 0.82, 0.04]);
-  for (const [x, y] of [
-    [1.14, 1.0],
-    [1.3, 1.0],
-    [1.44, 1.0],
-  ])
-    k.ball('glow', 0.035, 0xffe8a0, [faces * x, y, 0.075], [1, 1.4, 0.4], 8);
-  ring(k, 0.1, 0.012, 0xffd070, [faces * 1.28, 0.72, 0.075], undefined, 20, 'glow');
-  at(
-    flat(
-      smoothClosed(
-        [
-          [-1.34, 0.42],
-          [-1.36, 0.6],
-          [-1.22, 0.74],
-          [-1.06, 0.6],
-          [-0.96, 0.7],
-          [-0.99, 0.56],
-          [-1.05, 0.42],
-        ],
-        40,
-      ),
-    ),
-  );
-  k.add('plain', new THREE.BoxGeometry(0.62, 0.05, 0.04), ink, [faces * -1.2, 0.41, 0.035]);
-  k.add('plain', new THREE.BoxGeometry(0.06, 0.42, 0.04), ink, [faces * -1.2, 0.2, 0.035]);
-  // frame and bars of iron, wire in the glass
-  const rim = Array.from({ length: 25 }, (_, i) => {
-    const x = (i / 24 - 0.5) * w;
-    return [x, top(x), 0.08];
-  });
-  k.tube('plain', [[-w / 2, 0, 0.08], [-w / 2, 0.9, 0.08], ...rim, [w / 2, 0.9, 0.08], [w / 2, 0, 0.08]], 0.085, IRON, 60, 8);
-  k.box('plain', w + 0.5, 0.14, 0.36, 0x6a6470, [0, -0.06, 0.12]);
-  for (const x of [-w / 6, w / 6]) k.bar('plain', [x * 1.75, 0, 0.1], [x * 1.75, top(x * 1.75), 0.1], 0.05, IRON);
-  k.bar('plain', [-w / 2, h - arch - 0.02, 0.1], [w / 2, h - arch - 0.02, 0.1], 0.05, IRON);
-}
-
-/** somebody at the key, with headphones on: a black shape against that light */
-export function herShape(k, faces = 1) {
-  const ink = INK,
-    at = (g, z = 0.03) => k.add('plain', g, ink, [0, 0, z], undefined, [faces, 1, 1]);
-  // the person: back, bun, headphones, brow, nose, chin, a hand on the key
-  at(
-    flat(
-      smoothClosed([
-        [-0.62, 0],
-        [-0.6, 0.45],
-        [-0.46, 0.86],
-        [-0.28, 1.04],
-        [-0.17, 1.12],
-        [-0.19, 1.2],
-        [-0.3, 1.24],
-        [-0.38, 1.36],
-        [-0.33, 1.5],
-        [-0.2, 1.53],
-        [-0.1, 1.6],
-        [0.03, 1.62],
-        [0.13, 1.55],
-        [0.165, 1.44],
-        [0.17, 1.38],
-        [0.225, 1.29],
-        [0.175, 1.265],
-        [0.175, 1.21],
-        [0.15, 1.15],
-        [0.05, 1.11],
-        [0.03, 1.03],
-        [0.16, 0.93],
-        [0.24, 0.7],
-        [0.42, 0.54],
-        [0.66, 0.6],
-        [0.73, 0.55],
-        [0.66, 0.5],
-        [0.44, 0.43],
-        [0.26, 0.4],
-        [0.25, 0],
-      ]),
-    ),
-  );
-  ring(k, 0.2, 0.022, ink, [faces * -0.045, 1.42, 0.05], [0, Math.PI / 2.6, 0], 18);
-  cyl(k, 0.085, 0.05, 0x54302a, [faces * -0.03, 1.37, 0.06], [Math.PI / 2, 0, 0], 16);
 }
 
 /** the aerial: a coil on an eight-sided frame, 3.6 m, hung by its top (y = 0 there); and its wire, which glows when the set is alive */

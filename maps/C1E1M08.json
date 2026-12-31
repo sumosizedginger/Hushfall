@@ -1,7 +1,7 @@
 {
  "format": 1,
  "id": "C1E1M08",
- "version": 6,
+ "version": 7,
  "name": "Bell Tower of St. Orrin",
  "ceilingHeight": 5.5,
  "atmosphere": {
@@ -631,6 +631,56 @@
    "facing": "east"
   },
   {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 17],
+   "hatch": "gaunt",
+   "n": 2,
+   "iron": true,
+   "waits": "landed"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [34, 21],
+   "hatch": "tollbearer",
+   "iron": true,
+   "waits": "landed"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [24, 13],
+   "hatch": "tollbearer",
+   "n": 2,
+   "iron": true,
+   "waits": "hurt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [29, 27],
+   "hatch": "gaunt",
+   "iron": true,
+   "waits": "hurt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [34, 25],
+   "hatch": "bellhand",
+   "iron": true,
+   "waits": "dying"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 25],
+   "hatch": "tollbearer",
+   "iron": true,
+   "waits": "dying"
+  },
+  {
    "type": "pickup",
    "kind": "health_large",
    "at": [20, 13]
@@ -649,6 +699,11 @@
    "type": "pickup",
    "kind": "health_large",
    "at": [34, 23]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [27, 26]
   },
   {
    "type": "prop",
@@ -807,6 +862,26 @@
    "band2",
    "band3",
    "band4"
+  ],
+  "calls": [
+   {
+    "waits": "landed",
+    "broken": 2,
+    "life": 1,
+    "secs": 0
+   },
+   {
+    "waits": "hurt",
+    "broken": 4,
+    "life": 0.65,
+    "secs": 20
+   },
+   {
+    "waits": "dying",
+    "broken": 6,
+    "life": 0.35,
+    "secs": 20
+   }
   ],
   "flights": {
    "south": [

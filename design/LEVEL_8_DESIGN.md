@@ -10,7 +10,7 @@ The owner: "do you think this does that? Is this fuck me vigorously quality?" Th
 1. **Every flight teaches one thing about the song**, instead of four borrowed tricks. South: stand behind stone. West: hit a bell as it rears up and its song breaks. North: the same while a Sexton raises the dead. East: two bells out of step, beside the drop. The Cantor then asks for all of it. So an awake bell sings on the climb too.
 2. **The tower answers.** A broken bell: its root goes slack, its light dies, he sags lower. From any step one sees what one has done.
 3. **He knows you are there.** His shape turns in the pod to follow you.
-4. **His four gold bands crash down and stay standing: the only cover on that floor.** The floor in the drawing was empty, which was a mistake: his song had nothing to be hidden from behind.
+4. **His four gold bands crash down and stay standing, whatever he sings: the only cover on that floor.** (Settled by the owner, 2026-12-30: "something a good player can outsmart". What drives the player out from behind them is whoever he calls out of the iron pods, never his song.) The floor in the drawing was empty, which was a mistake: his song had nothing to be hidden from behind.
 5. **The end is silence first**, and you walk in it before anybody speaks.
 
 **The order of building.** (a) Rough and ugly, but it plays. (b) A robot fights him with all six bells broken, with none, and with three; and the cost of a picture is measured, because nearly the whole level is in sight at once. If one way always wins, the idea is drawn again. (c) Only then the beautiful version. **(a) and (b) are done, the numbers stand at the top of `PRODUCTION_LOG.md`.** **Waits for the owner's word to begin.**

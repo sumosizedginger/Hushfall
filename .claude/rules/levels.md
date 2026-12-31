@@ -12,6 +12,7 @@ paths:
 # Levels
 
 ## Learned here (each cost us something once)
+- What stops you is as big as what you see: give a `solid` or `post` its `body` ([[x0, z0, x1, z1]] in metres) when the piece does not fill its cell (`tests/bodies.test.js`).
 - One level at a time: the drawing and the music first, the owner's yes, then building (the `level` skill). The layouts of levels 1 to 5 and 7 are liked: no wall of theirs moves.
 - THE CARD COMES BEFORE THE BAKE: `level-card.mjs <ID> --all`, and only then the light (`bake-box.mjs` refuses otherwise). After ANY change, one barrel too.
 - A robot hides a door that explains nothing, because it is told the way. A shut thing says what it wants.
