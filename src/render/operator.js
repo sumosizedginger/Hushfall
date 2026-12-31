@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ball, carve, egg, lin, melt, mixc, rod, sculpt, sheet, smooth, speck } from './figurekit.js';
 import { keep } from './free.js';
 import { bodyPaint } from './handshop.js';
+import { markEntity } from './entityflag.js';
 import { bare, dye } from './ines.js';
 
 export const GLASS = 0.575;
@@ -36,7 +37,7 @@ const TAU = Math.PI * 2,
     brassLo: lin(120, 80, 32),
     black: lin(30, 27, 32),
     pad: lin(94, 56, 36),
-    white: lin(246, 238, 224).map((q) => q * 1.35), // (they lie in the shade of her brow, and are what one looks at)
+    white: lin(246, 238, 224).map((q) => q * 1.15), // (they are what one looks at)
     iris: lin(168, 104, 46),
     pencil: lin(222, 160, 44),
     red: lin(170, 44, 34),
@@ -100,7 +101,7 @@ function paintFace(x, y, z, n, shut) {
   c = mixc(c, C.deep, 0.2 * smooth(0.025, 0.014, Math.hypot(X - EYE[0], y - 0.097, z - 0.077)));
   if (z > 0.045) {
     const q = Math.min(1, X / 0.0255),
-      line = 0.0412 + 0.0016 * q * q - 0.0008 * smooth(0.006, 0, X), // (the corners go up a little: she is glad to see you)
+      line = 0.0408 + 0.0036 * q * q - 0.0008 * smooth(0.006, 0, X), // (the corners go up a little: she is glad to see you)
       over = y - line,
       upper = 0.0058 * (1 - q * q) ** 0.8,
       lower = 0.0078 * (1 - Math.min(1, X / 0.0225) ** 2) ** 0.7;
@@ -125,25 +126,57 @@ function paintFace(x, y, z, n, shut) {
       k = Math.max(k, 0.36 * smooth(0.0016, 0.0004, Math.abs(y - h - 0.0022 * Math.sin(X * 90))) * smooth(0.042, 0.03, X));
     c = mixc(c, C.deep, Math.max(k, 0.4 * crease([0.031, 0.036], [0.029, 0.022], 0.002)));
   }
+  // the nose is drawn, softly: its wings and the shadow under its tip (the light no longer digs it out)
+  if (z > 0.07)
+    c = mixc(
+      c,
+      C.deep,
+      0.34 * smooth(0.0075, 0.003, Math.abs(y - 0.0648)) * smooth(0.019, 0.012, X) +
+        0.2 * smooth(0.0045, 0.0015, Math.abs(Math.hypot(X, y - 0.076) - 0.0185)) * smooth(0.007, 0.013, X),
+    );
   const under = 1 - 0.85 * smooth(0.03, 0.014, Math.hypot(x, y - 0.07, z - 0.093));
   c = mixc(c, C.deep, Math.min(1, (0.6 * shut + 0.22 * smooth(-0.2, -0.9, n[1])) * under + 0.4 * smooth(-0.02, -0.09, y)));
   return c.map((q) => q * (0.96 + 0.08 * speck(x, y, z)));
 }
+/**
+ * A FACE IS LIT AS A PAINTER LIGHTS IT. Her lamp hangs over her head, so what truly faces down or in (the pits of the eyes, the underside of the nose) went
+ * black, and from the hall she was a skull (the owner, 2026-12-30: "Look at the eyes and nose"). So the light is told of a simpler face than the one she
+ * has: across the middle of it every corner is turned most of the way toward a smooth mask that looks forward and a little up.
+ */
+export const MASK = Object.freeze({ at: [0, 0.088], full: 0.052, none: 0.088, k: 0.72 });
+export function lightFace(g, off = [0, 0, 0], all = false) {
+  const P = g.attributes.position,
+    N = g.attributes.normal,
+    n = new THREE.Vector3(),
+    m = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) {
+    const [x, y, z] = [P.getX(i) + off[0], P.getY(i) + off[1], P.getZ(i) + off[2]],
+      k = MASK.k * (all ? 1 : smooth(MASK.none, MASK.full, Math.hypot(x * 1.1, y - MASK.at[1])) * smooth(0.02, 0.05, z));
+    if (k <= 0) continue;
+    m.set(x * 7, 0.42 + (y - MASK.at[1]) * 3, 1).normalize();
+    n.fromBufferAttribute(N, i);
+    n.lerp(m, k + (1 - MASK.k) * (k / MASK.k) * Math.max(0, -n.y)).normalize(); // (what looks straight down goes all the way)
+    N.setXYZ(i, n.x, n.y, n.z);
+  }
+  return g;
+}
 const headOf = () =>
   mergeGeometries(
     [
-      sculpt({
-        lo: [-0.095, -0.13, -0.1],
-        hi: [0.095, 0.24, 0.12],
-        cell: 0.0038,
-        field: (x, y, z) => {
-          const X = Math.abs(x);
-          let d = melt(skull(x, y, z), neck(x, y, z), 0.022);
-          return (d = Math.min(d, melt(egg(X, y, z, [0.0775, 0.098, -0.009], [0.0085, 0.022, 0.0175]), ball(X, y, z, [0.075, 0.071, -0.001], 0.008), 0.014)));
-        },
-        hidden: (x, y, z) => hair(x, y, z) < -0.009 || y < -0.115,
-        paint: paintFace,
-      }),
+      lightFace(
+        sculpt({
+          lo: [-0.095, -0.13, -0.1],
+          hi: [0.095, 0.24, 0.12],
+          cell: 0.0038,
+          field: (x, y, z) => {
+            const X = Math.abs(x);
+            let d = melt(skull(x, y, z), neck(x, y, z), 0.022);
+            return (d = Math.min(d, melt(egg(X, y, z, [0.0775, 0.098, -0.009], [0.0085, 0.022, 0.0175]), ball(X, y, z, [0.075, 0.071, -0.001], 0.008), 0.014)));
+          },
+          hidden: (x, y, z) => hair(x, y, z) < -0.009 || y < -0.115,
+          paint: paintFace,
+        }),
+      ),
       sculpt({
         lo: [-0.1, -0.02, -0.135],
         hi: [0.1, 0.3, 0.1],
@@ -449,9 +482,9 @@ const shapes = () =>
       body: mergeGeometries([bodyOf(), ...ARMS.map(armOf)].map(bare)),
       palm: handOf(1, 0.75),
       rest: handOf(-1, 0.2),
-      eye: eyeball(),
-      upper: lid(true),
-      lower: lid(false),
+      eye: lightFace(eyeball(), [0, EYE[1], EYE[2]], true),
+      upper: lightFace(lid(true), [0, EYE[1], EYE[2]], true),
+      lower: lightFace(lid(false), [0, EYE[1], EYE[2]], true),
     }).map(([k, g]) => [k, keep(g)]),
   ));
 
@@ -478,8 +511,8 @@ export class Operator {
     mesh(this.head, G.head);
     this.eyes = [1, -1].map((s) => {
       const at = [s * EYE[0], EYE[1], EYE[2]];
-      mesh(this.head, G.lower, at, [0, 0, s * 0.06]);
-      return { ball: mesh(this.head, G.eye, at), lid: mesh(this.head, G.upper, at, [0, 0, s * 0.06]) };
+      mesh(this.head, G.lower, at, [0, 0, s * -0.05]); // (the outer corner a little lower: the other way round she glared)
+      return { ball: mesh(this.head, G.eye, at), lid: mesh(this.head, G.upper, at, [0, 0, s * -0.09]) };
     });
     // (the hands do not sway with her: one is on the glass, one on the desk)
     mesh(root, G.palm, [0.244, 1.335, GLASS - 0.008], [0, 0, -0.1]);
@@ -498,6 +531,7 @@ export class Operator {
     );
     mesh(root, bare(dye(new THREE.TubeGeometry(wire, 48, 0.0048, 5), C.black)));
     this.gaze = [0, 0];
+    markEntity(root, { hostile: false, rim: false }); // a person's ink, not a wall's: the corner lines filled her eyes (post.js)
   }
   /** `at` = where the player's eyes are, in the world; `still` = somebody who has asked for less movement */
   update(t, dt, at, still = false) {

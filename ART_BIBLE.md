@@ -129,6 +129,7 @@ The measure: in a quiet moment you see next to nothing but the world, in a fight
 - Health and ammunition are enamel numbers on chipped harbour gauge plates in the two lower corners. At 25 health the plate cracks and goes red. Armour, a load, the oil and the log are not there until there is something to say.
 - The guns are flat tin shapes traced from their own 3D models (`tools/dev/gun-shapes.mjs` writes `src/game/gunshapes.js`; run it again when a gun changes). They come for 2.6 s when you change hands or find one. The wheel wears the same shapes.
 - A voice on the radio is a torn strip of telegraph tape that types itself out. A note is a sheet of paper. Ines writes with a pen and has no box.
+- A person's face is never lit by the plain sum of the lamps: a lamp overhead makes a skull of it. Light it as a smooth mask, paint the nose and the lids, give it a person's ink (`markEntity`, peaceful), and judge it at 15 to 45 pixels, not close up (`operator.js`, Signal House).
 - The goal is a tarred tag: 12 s when it is new, then 7 s in every 100.
 - A secret is a stamp: which one, of how many.
 - The corner map is a chart: walked ground is old paper, walls are ink, and what nobody has drawn is the dark board under it. Creatures red, pods purple, an opened secret ochre.

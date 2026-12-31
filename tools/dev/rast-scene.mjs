@@ -46,6 +46,7 @@ import { choirAtlasName } from '../../src/render/choir_cells.js';
 import { makeHatchPod } from '../../src/render/podmodels.js';
 import { podFrom } from '../../src/engine/pods.js';
 import { shoulder } from '../../src/render/tonecurve.js';
+import { turnInk } from '../../src/render/creases.js';
 import { AIR, KEEP, fieldAt, swingAt } from '../../src/render/lightfield.js';
 import { RING, SHIVER, ringAt, ringPaint, shiverAt } from '../../src/render/bellring.js';
 import { buildTree, gather, meanOf, tracer } from './raytrace.mjs';
@@ -445,6 +446,7 @@ if (map.wings) {
   const w = createWorld(map, { seed: 1, difficulty: 'easy' }),
     on = (flag.power ?? '').split(',').filter(Boolean),
     v = new SignalView(scene, map, WORKS[id], lvl);
+  v.her.root.traverse((o) => o.isMesh && people.add(o)); // (she wears a person's ink)
   w.tick = 6000;
   w.player.x = cam.position.x;
   w.wings =
@@ -615,7 +617,13 @@ for (let y = 1; y < H - 1; y++)
       ink[o] = smooth(0.1, 0.3, sum / c) * 0.94; // (post.js, `ent`)
       continue;
     }
-    ink[o] = Math.max(smooth(0.05, 0.16, e / c), smooth((0.0007 * 480) / W, (0.0014 * 480) / W, e)) * 0.85;
+    // post.js, the level's own ink: a step in depth, or a corner where the two planes really turn (creases.js)
+    const [l, r, u, d] = [o - 1, o + 1, o - W, o + W].map((k) => 1 / zb[k]),
+      step = (Math.abs(l + r - 2 * c) + Math.abs(u + d - 2 * c)) / c,
+      half = [(Math.tan((FOV * Math.PI) / 360) * W) / H, Math.tan((FOV * Math.PI) / 360)],
+      at = [(((x + 0.5) / W) * 2 - 1) * half[0], (1 - ((y + 0.5) / H) * 2) * half[1]],
+      corner = smooth((0.0007 * 480) / W, (0.0014 * 480) / W, e) * turnInk(c, l, r, u, d, at, [(2 * half[0]) / W, (2 * half[1]) / H]);
+    ink[o] = flag.ink === '0' ? 0 : Math.max(smooth(0.06, 0.22, step), corner) * 0.85;
   }
 for (const o of clears) {
   const m = o.material;

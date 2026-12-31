@@ -107,3 +107,41 @@ test('she comes when somebody is in the hall, is there while the big one lives, 
   assert.equal(at(v, w), false);
   assert.equal(at(view(), w), false, 'loaded');
 });
+test('from the hall she has a face and not a skull: the lamp over her leaves no black pits, and no wall ink is drawn across her', () => {
+  // the owner, 2026-12-30: "Look at the eyes and nose". The lamp hangs over her head, and the level's corner lines filled what was left between her eyes
+  const o = new Operator();
+  o.root.position.set(...POST.her);
+  o.root.updateMatrixWorld(true);
+  const lamp = new THREE.Vector3(...POST.lamp),
+    n = new THREE.Vector3(),
+    p = new THREE.Vector3(),
+    /** how much of the lamp the paint in this patch of her face takes, on average */
+    light = (mesh, [x, y, r], front = 0.05) => {
+      const { position: P, normal: N } = mesh.geometry.attributes,
+        got = [];
+      for (let i = 0; i < P.count; i++) {
+        if (P.getZ(i) < front || Math.hypot(Math.abs(P.getX(i)) - x, P.getY(i) - y) > r) continue;
+        p.fromBufferAttribute(P, i).applyMatrix4(mesh.matrixWorld);
+        n.fromBufferAttribute(N, i).transformDirection(mesh.matrixWorld);
+        got.push(Math.max(0, n.dot(p.subVectors(lamp, p).normalize())));
+      }
+      assert.ok(got.length > 8, `${got.length} corners`);
+      return got.reduce((a, b) => a + b) / got.length;
+    },
+    head = o.head.children[0],
+    brow = light(head, [0, 0.145, 0.015]);
+  for (const [what, at] of Object.entries({ 'the pit of an eye': [0.0325, 0.087, 0.008], 'under her nose': [0, 0.064, 0.007] })) {
+    const k = light(head, at) / brow;
+    assert.ok(k > 0.5, `${what} takes ${k.toFixed(2)} of the light on her brow`);
+  }
+  for (const e of o.eyes) {
+    const k = light(e.ball, [0, 0, 0.009], 0.008) / brow;
+    assert.ok(k > 0.5, `an eye takes ${k.toFixed(2)} of the light on her brow`);
+  }
+  o.root.traverse((m) => {
+    if (!m.isMesh) return;
+    const shader = { uniforms: {}, fragmentShader: '#include <common>\n#include <opaque_fragment>' };
+    m.material.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader, /gl_FragColor\.a = 0\.30/, 'a person is inked as a person (entityflag.js)');
+  });
+});
