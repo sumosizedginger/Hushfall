@@ -65,6 +65,7 @@ export function checkDist(dir = dist) {
     if (ext === 'js')
       for (const m of fs.readFileSync(f, 'utf8').matchAll(MEDIA)) {
         const u = m[1];
+        if (u.startsWith('../../assets/baked/') && m.input[m.index + m[0].length] === ':') continue; // a label in vite's list of pictures; what it stands for is checked by its own name
         if (!fs.existsSync(path.resolve(path.dirname(f), u)) && !fs.existsSync(path.resolve(dir, u)))
           problems.push(`${rel(f)} names the file ${u}, which is not in dist`);
       }

@@ -87,3 +87,12 @@ test('a link a person follows and the canonical address load nothing; an outside
   assert.equal(bad.length, 2, bad.join('; '));
   assert.ok(bad.every((p) => p.includes('outside address')));
 });
+
+// 2026-12-31: the list of pictures carries each one's old address as a LABEL ("../../assets/baked/a.png": thePicture). The check took it for a file and passed only
+// because dist/ lies beside the real art; a build made anywhere else failed. The label is no file, what it stands for is.
+test('a label in the picture list is no missing file, and a missing picture behind it still is', () => {
+  const app = 'const t={"../../assets/baked/wall_a.png":"./wall_a-Ab12Cd34.png"}';
+  assert.deepEqual(problemsOf({ 'index.html': index, 'assets/style.css': '', 'assets/app.js': app, 'assets/wall_a-Ab12Cd34.png': 'x' }), []);
+  assert.match(problemsOf({ 'index.html': index, 'assets/style.css': '', 'assets/app.js': app }).join(), /wall_a-Ab12Cd34\.png, which is not in dist/);
+  assert.match(problemsOf({ 'index.html': index, 'assets/style.css': '', 'assets/app.js': 'load("../../assets/baked/lost.png")' }).join(), /lost\.png, which is not in dist/);
+});
