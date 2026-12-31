@@ -60,7 +60,10 @@ test('asleep it is the bell of level 1: the same outline, the same beam, and not
 
 test('shut, its petals cover the eye; open, nothing hangs before it', () => {
   put({ wake: 1 });
-  const shut = covered(/^(p\d\d|t\d)$/, 0.75);
+  // (a mouth, since the owner asked for the one in the drawing: what shows between its teeth is a band of light, and never the pupil)
+  const shut = covered(/^(p\d\d|t\d|seam)$/, 0.75);
+  const at = bell.J.bell.worldToLocal(bell.J.ball.getWorldPosition(new THREE.Vector3()));
+  assert.ok(at.y - 0.27 > -1.7, 'its pupil waits inside the bell');
   assert.ok(shut > 0.85, `shut over ${Math.round(shut * 100)}% of the eye`);
   put({ wake: 1, open: 1 });
   const open = covered(PETALS, 0.7);

@@ -167,6 +167,25 @@ const WAY = { asleep: [212, 24], shut: [122, 29], open: [4, -13] },
 /** from asleep to awake and shut (`wake`), from shut to open (`open`) */
 const way = (T, wake, open) => T.asleep.map((v, i) => mix(mix(v, T.shut[i], wake), T.open[i], open));
 
+/**
+ * Shut it is a mouth, not a shutter: five petals come down and four come up and meet at `GAP`, a little under the middle. Each petal: [its turn on the hinge
+ * so that it hangs straight, how big, how wide, fold at the hinge, fold at each further plate]
+ */
+const GAP = -0.12,
+  LID = Array.from({ length: N }, (_, i) => {
+    const a = (i / N) * 360,
+      b = a > 180 ? a - 360 : a,
+      u = Math.abs(b),
+      s = Math.sign(b);
+    if (u < 10) return [0, 0.8, 1.35, 116, 30];
+    if (u < 50) return [s * 30, 0.74, 1.35, 118, 28];
+    if (u < 90) return [s * 30, 0.44, 1.3, 124, 24];
+    if (u < 130) return [s * -46, 0.5, 1.4, 124, 26];
+    return [s * -9, 0.55, 1.6, 118, 34];
+  }),
+  /** the teeth at that slit, a pair each: [x, hanging (1) or standing (-1)] */
+  BITE = [[0.2, 1], [0.6, 1], [0.7, -1], [0.36, -1], [0, -1], [-0.36, -1], [-0.7, -1], [-0.6, 1], [-0.2, 1]]; // prettier-ignore
+
 const NECK = 11;
 /** the four roots it holds its tower with: over the lintel, round the post, down the stone */
 const GRIP = [
@@ -273,7 +292,7 @@ export function lastbell(tex) {
               x = s * 0.125;
             // prettier-ignore
             R.tube('t' + i, soft([[x, 0.02, -0.04], [x, 0, l * 0.4], [x * 0.9, -0.05, l * 0.72],
-              [x * 0.55, -0.19, l]], 6), along([0.062, 0.066, 0.05, 0.005], 6), 9, C.bone);
+              [x * 0.55, -0.19, l]], 6), along([0.066, 0.068, 0.042, 0.004], 6), 9, C.bone);
             R.tor('t' + i, 0.064, 0.018, 6, 12, C.bronzeLt, { pos: [x, 0, 0.05] });
             R.box('t' + i, 0.05, 0.03, 0.045, C.throat, { pos: [x, -0.05, 0.14] }); // the mouth of the pipe
           }
@@ -287,13 +306,10 @@ export function lastbell(tex) {
           R.tube('stamen', [[S(a) * 0.8, 0, K(a) * 0.8], [S(a) * 0.78, -l * 0.6, K(a) * 0.78], tip], [0.022, 0.016, 0.01], 5, C.petal); // prettier-ignore
           R.sph('stamen', 0.034, 7, 6, 'glow', { pos: tip, scale: [1, 1.5, 1] });
         }
-        // shut, its light stands in the seams
+        // shut, its light stands between its teeth
         R.joint('seam', 'bell', [0, -TALL, 0]);
-        for (let i = 0; i < N; i++) {
-          const a = ((i + 0.5) / N) * 2 * PI,
-            line = [[0.9, 0.0], [0.7, -0.27], [0.4, -0.44], [0.02, -0.46]].map(([r, y]) => [S(a) * r, y + 0.03, K(a) * r]); // prettier-ignore
-          R.tube('seam', soft(line, 7), along([0.03, 0.045, 0.04, 0.02], 7), 6, 'glow');
-        }
+        const slit = [-0.94, -0.72, -0.4, 0, 0.4, 0.72, 0.94].map((x) => [x, -0.46 * Math.sqrt(1 - x * x) - 0.02, GAP - 0.02 + 0.14 * x * x]);
+        R.tube('seam', soft(slit, 16), along([0.01, 0.08, 0.125, 0.14, 0.125, 0.08, 0.01], 16), 8, 'glow');
         // the eye and its pupil
         R.joint('eye', 'bell', [0, -1.36, 0]);
         R.J.eye.add(new THREE.Mesh(iris(R.light), eyeMat));
@@ -396,25 +412,33 @@ function pose(p, J) {
   const P = way(WAY, wake, open),
     F = way(FRILL, wake, open),
     T = mix(mix(TOOTH.asleep, TOOTH.shut, wake), TOOTH.open, open);
+  const bite = smooth(0.35, 1, wake) * (1 - open) * live; // how much of a mouth it is
   for (let i = 0; i < N; i++) {
-    const a = (i / N) * 2 * PI + 0.35,
+    const L = LID[i],
+      [bx, up] = BITE[i],
+      a = (i / N) * 2 * PI + 0.35,
       c = K(a),
       // fallen: the ones on top hang over its mouth like a lid, the ones under it lie flat before it, the others droop
       limp = (c > 0 ? 112 : 91) * c * c + 40 * (1 - c * c),
       breath = (3.2 * S(t * 1.6 + i * 0.7) * open + 1.2 * S(t * 2.3 + i * 2.1) * (1 - open)) * wake * live,
-      h = mix(P[0] + breath + (i % 2 ? 2.5 : -2.5) * wake - 26 * toll * open, limp, d),
-      q = mix(P[1] + breath * 0.6, c > 0 ? 9 : 2, d) + open * live * 5 * S(i * 2.4);
-    J['p' + i + 0].rotation.set(h * RAD, 0, (0.15 * (1 - open) + 0.1 * S(i * 1.7) * open) * wake);
+      h = mix(mix(P[0], L[3], bite) + breath + (i % 2 ? 2.5 : -2.5) * wake * open - 26 * toll * open, limp, d),
+      q = mix(mix(P[1], L[4], bite) + breath * 0.6, c > 0 ? 9 : 2, d) + open * live * 5 * S(i * 2.4);
+    J['p' + i + 0].rotation.set(h * RAD, L[0] * RAD * bite, (0.15 * (1 - open) * (1 - bite) + 0.1 * S(i * 1.7) * open) * wake);
     J['p' + i + 1].rotation.set(q * RAD, 0, 0);
     J['p' + i + 2].rotation.set(q * 1.15 * RAD, 0, 0);
     // asleep they are small and folded away; shut, narrow enough to leave a seam of light; open, as wide as they will go
-    const small = mix(0.36, 1 + 0.07 * S(i * 3.1) * open, smooth(0.05, 0.6, wake)),
-      w = [0.62, 0.62, 0.62].map((v) => mix(mix(v * mix(0.6, 1, wake), 1, open), 1, d));
+    const small = mix(mix(0.36, 1 + 0.07 * S(i * 3.1) * open, smooth(0.05, 0.6, wake)), L[1], bite),
+      w = [0.62, 0.62, 0.62].map((v) => mix(mix(mix(v * mix(0.6, 1, wake), 1, open), L[2], bite), 1, d));
     for (let k = 0; k < 3; k++) J['p' + i + k].scale.set((k ? 1 : small) * w[k], k ? 1 : small, k ? 1 : small);
-    J['t' + i].scale.setScalar(mix(0.45, 1, smooth(0.1, 0.7, wake)));
+    J['t' + i].scale.setScalar(mix(mix(0.45, 1, smooth(0.1, 0.7, wake)), up > 0 ? 0.78 : 0.6, bite));
     const b = a + PI / N,
       tc = K(b);
-    J['t' + i].rotation.set(mix(T + 2.5 * S(t * 2 + i) * wake, tc > 0 ? 100 : 72, d) * RAD, 0, 0);
+    const home = up > 0 ? (a - 0.35 > PI ? 2 * PI : 0) : PI,
+      at = J['ta' + i];
+    at.rotation.y = mix(a - 0.35 + PI / N, home, bite);
+    at.position.set(bx * bite, -TALL + 0.02 - 0.53 * Math.sqrt(1 - bx * bx) * bite, GAP * bite);
+    J['t' + i].position.z = mix(0.83, up > 0 ? 0.3 : 0.2, bite);
+    J['t' + i].rotation.set(mix(mix(T + 2.5 * S(t * 2 + i) * wake, up > 0 ? 160 : 158, bite), tc > 0 ? 100 : 72, d) * RAD, 0, 0);
   }
   for (let i = 0; i < M; i++) {
     const c = K(((i + 0.5) / M) * 2 * PI + 0.35),
@@ -431,7 +455,7 @@ function pose(p, J) {
   J.eye.scale.set(0.8 * seen * beat, mix(0.78, 0.3, wake), 0.8 * seen * beat);
   // the pupil comes up out of the light as it wakes, and goes where you go
   J.clap.rotation.set(-0.17 * ly * wake * live + 0.1 * d, 0, 0.17 * lx * wake * live + 0.16 * d);
-  J.ball.position.y = mix(-1.18, -1.53, smooth(0.25, 0.8, wake));
+  J.ball.position.y = mix(-1.18, mix(-1.53, -1.05, bite), smooth(0.25, 0.8, wake));
 
   // the stalk, laid from the roof to the crown
   const torn = smooth(0.02, 0.2, p.dead ?? 0);

@@ -1,8 +1,8 @@
 # PRODUCTION LOG
 
 ## CURRENT STATE (read first)
-- 2026-12-31: **THE LAST BOSS HAS A BODY (PT-157).** The owner: "And our last boss? Did you do that model as well? The bell from the beginning as we had planned?", then "Hell yes, lets do it." EXACT NEXT TASK: the owner looks at the pictures of its states; then the beautiful version of level 8.
-  - `src/render/cast_lastbell.js`: the bell in the tower on Marrow Quay. Asleep it has the outline of the bell of level 1; it tips up, shut behind nine bronze petals with teeth over them and light in the seams; opens as a flower whose clapper is a pupil that follows the player; shot down it lies in the yard with its light out. The pose takes `wake`, `open`, `look`, `toll`, `dead`, `throw`.
+- 2026-12-31: **THE LAST BOSS HAS A BODY (PT-157).** The owner: "And our last boss? Did you do that model as well? The bell from the beginning as we had planned?", then "Hell yes, lets do it." EXACT NEXT TASK: the beautiful version of level 8.
+  - `src/render/cast_lastbell.js`: the bell in the tower on Marrow Quay. Asleep it has the outline of the bell of level 1; it tips up, shut it is a mouth, as in the drawing the owner approved: five petals come down and four come up, fangs stand along the slit with light behind them (the first try was a round shutter and looked like a clock; asked, the owner said: "Go ahead and update teh model"); opens as a flower whose clapper is a pupil that follows the player; shot down it lies in the yard with its light out. The pose takes `wake`, `open`, `look`, `toll`, `dead`, `throw`.
   - It is NOT in any level and NOT in the list of creatures (`APART` in `choir_cells.js`), so no level loads its sheet. No fight is built: that belongs to the last level.
   - Seen only in pictures drawn by node (`rast-creature.mjs` alone, `rast-scene.mjs --extra` in its tower), never in the running game. Its sheet was baked once by a hidden browser.
   - `tests/lastbell.test.js`: outline and hidden petals asleep, the eye covered when shut and free when open, the pupil follows, the wreck lies on the ground. Every one was seen to fail on its fault.
