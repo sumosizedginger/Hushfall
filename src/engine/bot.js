@@ -10,6 +10,7 @@ import { gateRemaining, sporeState } from './breath.js';
 import { platformReady } from './platforms.js';
 import { lockBusy } from './airlock.js'; // a lock's second door waits for the air: the bot stands and waits, as it does at a sound-lock
 import { loadState, loadAtCell } from './loads.js';
+import { barred } from './choir.js';
 import { hungOf } from './falls.js'; // the cut op: what hangs, and what is piled, beside a wall it opens
 import { rowsOf } from './topple.js';
 import { doorAtCell } from './simcore.js';
@@ -199,7 +200,7 @@ export class Bot {
       choirG = conductor ? ENEMIES[conductor.kind].unison.group : null;
     for (const e of w.enemies) {
       // (a singer of a living conductor's choir is a target even asleep:)
-      if (e.fork) continue; // a fork is struck on purpose (bossTick), never fought
+      if (e.fork || (w.map.choir && barred(w, e))) continue; // a fork is struck on purpose (bossTick), never fought; what is shut, not at all
       if (e.state === 'dead' || ENEMIES[e.kind].peaceful || (e.state === 'idle' && !ENEMIES[e.kind].node && !(choirG && e.group === choirG))) continue;
       if (ringUp && ENEMIES[e.kind].boss) continue; // shielded: cut the ring first
       // a conductor whose choir still sings takes a twentieth of a hit: the singers first

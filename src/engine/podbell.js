@@ -431,12 +431,13 @@ export function burstPods(w, hit) {
  * THE HOUSE ANSWERS (wings.js, the last fuse of level 7): the one ring that opens pods in every room, because the whole house hears it: she has put the station on the air.
  * None of its doors is locked by then. The nearest first, two a beat, so that they come as a crowd and not as a wall
  */
-export function wakeHouse(w) {
+export function wakeHouse(w, only = null) {
   const p = w.player,
     b = state(w),
     t = w.map.targets[0],
     far = (q) => Math.hypot(q.x - p.x, q.z - p.z),
-    all = podsOf(w).filter((q) => still(w, q) && !sunk(w, q));
+    all = podsOf(w).filter((q) => still(w, q) && !sunk(w, q) && (!only || q.waits === only)); // (`only`: a broken bell wakes those of its flight, choir.js)
+  if (!all.length) return;
   all.sort((a, c) => far(a) - far(c) || (a.key < c.key ? -1 : 1));
   b.last = b.rang = w.time;
   b.dull = false;

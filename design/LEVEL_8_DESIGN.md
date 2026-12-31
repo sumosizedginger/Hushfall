@@ -13,7 +13,7 @@ The owner: "do you think this does that? Is this fuck me vigorously quality?" Th
 4. **His four gold bands crash down and stay standing: the only cover on that floor.** The floor in the drawing was empty, which was a mistake: his song had nothing to be hidden from behind.
 5. **The end is silence first**, and you walk in it before anybody speaks.
 
-**The order of building.** (a) Rough and ugly, but it plays. (b) A robot fights him with all six bells broken, with none, and with three; and the cost of a picture is measured, because nearly the whole level is in sight at once. If one way always wins, the idea is drawn again. (c) Only then the beautiful version. **Waits for the owner's word to begin.**
+**The order of building.** (a) Rough and ugly, but it plays. (b) A robot fights him with all six bells broken, with none, and with three; and the cost of a picture is measured, because nearly the whole level is in sight at once. If one way always wins, the idea is drawn again. (c) Only then the beautiful version. **(a) and (b) are done, the numbers stand at the top of `PRODUCTION_LOG.md`.** **Waits for the owner's word to begin.**
 
 ## Three rules the owner is asked about first
 1. **A bell that still stands repeats his song** from its own flight, a moment after him.
@@ -35,7 +35,7 @@ Yard x 16-44 z 40-54, open. A passage at x 37-38. The **well** x 20-34 z 13-27, 
 
 None of them works like one of level 7's (drop, current, mend, dark). That is why the old plan's bells that fall on him are gone (the lens did it), and the pod he throws (scope).
 
-**The bells.** Six Bellflowers (pod 16) on the arches: one south, one west, two north, two east. Each is tied to him by a root. Broken on the way up: its toll opens the pods of that flight, once. Broken while he is awake: he staggers (built already), 1.5 times the damage. Standing: rule 1.
+**The bells.** Six Bellflowers (pod 16) on the arches: one south, one west, two north, two east. Each is tied to him by a root. Broken on the way up: its toll opens the pods of that flight, once. Broken while he is awake: he staggers, and 6% of his life is torn out with the root. Standing: rule 1.
 
 **Him.** The Chrysalis (pod 22) in the middle of the well, four gold bands. At the top of the stair the thick root he hangs by: cut it and he falls; the bands snap one by one, from the top, which is the time to pick your ground. The rest is the Cantor as he is.
 

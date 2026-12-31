@@ -28,6 +28,7 @@ import { springRules } from './springtide.js';
 import { motorRules } from './motors.js';
 import { hillRules } from './hill.js';
 import { wingRules } from './wings.js';
+import { choirRules } from './choir.js';
 import { liftRules } from './lift.js';
 import { ROLL, laneOf, onBoard, rollerErrors, rollersOf, underWheels } from './rollers.js';
 import { rowRules, updateRows, groundOf } from './topple.js';
@@ -321,7 +322,7 @@ export function toyErrors(src) {
     if (!q?.id || !Array.isArray(q.at) || q.at.length !== 3 || !q.at.every(Number.isFinite) || !(q.long > 0) || !src.smash)
       bad.push(`bones ${q?.id}: { id, at: [x, y, z], long } on a map with smash`);
   bad.push(...rollerErrors(src), ...rowRules(src), ...marketRules(src), ...plugRules(src), ...springRules(src), ...motorRules(src), ...hillRules(src), ...liftRules(src));
-  bad.push(...wingRules(src));
+  bad.push(...wingRules(src), ...choirRules(src));
   return bad;
 }
 /** what a sleeper is still doing, as its body remembers it (render/jobs.js): drawn only, it stops the moment it wakes. 'bell' = a thing that passes for a

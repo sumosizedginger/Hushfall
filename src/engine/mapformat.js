@@ -261,8 +261,7 @@ export class MapData {
     this.forms = src.forms ?? null; // the documents a steel door asks for (forms.js)
     this.motors = src.motors ?? []; // the motor cars a shot can set off (motors.js)
     this.targets = (src.targets || []).map((t) => ({ ...t, x: (t.at[0] + 0.5) * this.cell, z: (t.at[1] + 0.5) * this.cell })); // landmarks (bells.js)
-    // { first: [cx, cz], more?: { normal: 1 } (pods a ring opens beyond the law's) }: this level is under the law of the bell (podbell.js)
-    this.bell = src.bell ?? null;
+    this.bell = src.bell ?? null; // { first: [cx, cz], more?: { normal: 1 } (pods beyond the law's) }: under the law of the bell (podbell.js)
     this.growth = src.growth || []; // where the Vael's growth started: view data, the simulation never reads it
     if (src.rollers) this.rollers = src.rollers; // what rolls down the hall when it is shot off its wall (rollers.js)
     if (src.bones) this.bones = src.bones; // a skeleton on its wires, to be shot down (falls.js)
@@ -271,7 +270,8 @@ export class MapData {
     if (src.market) this.market = src.market; // the machine of the fish market: its nets, its rail, its sluice, its clock (market.js)
     this.smash = !!src.smash; // the wooden props can be shot to pieces (smash.js)
     this.hill = src.hill ?? null; // the lamps of the hill, and its beacon (hill.js)
-    this.wings = src.wings ?? null; // a house without current: which rooms a fuse lights (wings.js)
+    this.wings = src.wings ?? null; // a house without current (wings.js)
+    this.choir = src.choir ?? null; // he who hangs, and his bells (choir.js)
     this.lift = src.lift ?? null; // the pod that carries you (lift.js)
     this.peak = src.peak ?? 0; // how much higher than elsewhere the music's top lies (audio/intensity.js)
     this.edges = src.edges === true; // who goes over an edge falls, and it hurts (tumble.js)
@@ -1154,7 +1154,7 @@ function validateKit(src, { w, h, tile, walkable, err, ents, msgIds }) {
     for (const a of actionsOf(t.do)) checkAction(tag, a);
   }
   const cycling = new Set((src.sectors || []).filter((s) => s.cycle).map((s) => s.id));
-  for (const id of sectorIds) if (!drivenSectors.has(id) && !cycling.has(id) && src.tide?.turn?.stage !== id) err(`sector '${id}' is never moved by any switch or trigger`);
+  for (const id of sectorIds) if (!drivenSectors.has(id) && !cycling.has(id) && src.tide?.turn?.stage !== id && !src.choir?.bands?.includes(id)) err(`sector '${id}' is never moved by any switch or trigger`);
   for (const id of cycling) if (drivenSectors.has(id)) err(`sector '${id}' has a cycle (it moves on a clock): no switch or trigger may move it too`);
   if (src.quality != null && (typeof src.quality !== 'object' || Array.isArray(src.quality))) err('quality must be an object');
   for (const d of src.doors || []) if (d.remote && !d.open && !opened.has(d.at.join(','))) err(`remote door ${d.at} is never opened by any switch or trigger`);

@@ -126,7 +126,8 @@ test('the hall can be left: its shutter asks for the key, and the key is there',
 for (const id of fs
   .readdirSync('maps')
   .map((f) => f.slice(0, -5))
-  .filter((f) => f !== 'C1E1M01' && JSON.parse(fs.readFileSync(`maps/${f}.json`, 'utf8')).bell))
+  .filter((f) => f !== 'C1E1M01' && JSON.parse(fs.readFileSync(`maps/${f}.json`, 'utf8')).bell)
+  .filter((f) => !loadMapFile(`maps/${f}.json`).choir)) // (the tower has no key: the bells of its stair open its pods, tests/choir.test.js)
   test(`${id}: each key lets something out, even for somebody who has emptied everything on the way`, () => {
     const m = loadMapFile(`maps/${id}.json`),
       keys = [...new Set(createWorld(m, { seed: 1, difficulty: 'easy' }).pickups.map((q) => q.kind))].filter((k) => k.startsWith('key_'));

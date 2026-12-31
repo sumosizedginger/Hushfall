@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
-import { judge } from './guard-rules.mjs';
+import { judge, shares } from './guard-rules.mjs';
 import { isKnown } from './guard-reds.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..'),
@@ -59,10 +59,10 @@ const io = {
 
 // ---------------------------------------------------------------------------------------------------------------------------------- the checks
 const running = new Set();
-function run(argv) {
+function run(argv, env = {}) {
   return new Promise((done) => {
     let out = '';
-    const p = spawn(process.execPath, argv, { cwd: ROOT, windowsHide: true });
+    const p = spawn(process.execPath, argv, { cwd: ROOT, windowsHide: true, env: { ...process.env, ...env } });
     running.add(p);
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
@@ -100,6 +100,14 @@ function testsFor(files) {
       .map(([f]) => f);
   return [...mine, ...near];
 }
+/** one test file; the one that plays every level, in eight parts side by side (one after the other it took 45 minutes) */
+async function inParts(f) {
+  const ask = (env) => run(['--test', '--test-reporter=tap', f], env);
+  if (f !== 'tests/maps.test.js') return ask({});
+  const ids = fs.readdirSync(path.join(ROOT, 'maps')).filter((m) => m.endsWith('.json')).map((m) => m.slice(0, -5)), // prettier-ignore
+    got = await Promise.all(shares(ids, 8).map((some) => ask({ MAPS: some.join(',') })));
+  return { code: got.find((r) => r.code)?.code ?? 0, out: got.map((r) => r.out).join('\n') };
+}
 /** `until` = the clock at which what still runs is dropped (it has not failed, it has not been asked) */
 async function tests(files, until = Infinity) {
   const took = recall('took'),
@@ -125,7 +133,7 @@ async function tests(files, until = Infinity) {
         continue;
       }
       const t = Date.now(),
-        r = await run(['--test', '--test-reporter=tap', f]);
+        r = await inParts(f);
       if (over) {
         skipped.push(f);
         took[f] = Math.max(took[f] ?? 0, Date.now() - t);

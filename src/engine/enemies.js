@@ -1,7 +1,7 @@
 // The creatures: waking, moving, attacking, the elites and the bosses, and what they throw.
 // Part of the deterministic simulation (world.js holds the order of a tick): nothing here touches DOM, Three, the clock or Math.random.
 import { brainStep, startStrafe } from './brain.js';
-import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, LAMP_HOLDS, NOISE, PLAYER, SUPPRESS, TICK, duckAim } from './defs.js';
+import { DIFFICULTY, ECHO, ENEMIES, ENEMY_STRIKE, NOISE, PLAYER, SUPPRESS, TICK, duckAim } from './defs.js';
 import { folkHears, folkStep } from './folk.js';
 import { physAt } from './gravity.js';
 import { hitCylinder, insideFuse } from './hitvolume.js';
@@ -16,6 +16,8 @@ import { atGlass, inPane, stopsShot } from './panes.js';
 import { phaseOf } from './phases.js';
 import { updateCars, updateLoads, updateSpores } from './place.js';
 import { hurtPlayer, sightIn, strikePlayer } from './player.js';
+import { pushPulse, updatePulses } from './pulses.js';
+import { hangStep } from './choir.js';
 import { muffled, quarry } from './wings.js';
 import { holdUpkeep } from './range.js';
 import { resonatorsHear, updateResonators } from './resonator.js';
@@ -59,7 +61,7 @@ export function wakeEnemy(w, e, loud, scripted = false) {
   if (loud) emit(w, 'enemy_alert', { id: e.id, kind: e.kind, x: e.x, z: e.z });
   if (!scripted)
     for (const o of w.enemies)
-      if (o.state === 'idle' && o.job !== 'bell' && Math.hypot(o.x - e.x, o.z - e.z) < 12 && hasLOS(w, e.x, e.z, o.x, o.z)) {
+      if (o.state === 'idle' && o.job !== 'bell' && o.hang === undefined && Math.hypot(o.x - e.x, o.z - e.z) < 12 && hasLOS(w, e.x, e.z, o.x, o.z)) {
         o.state = 'chase';
         o.lost = 0;
         o.lastX = w.player.x;
@@ -78,7 +80,7 @@ export function noise(w, x, z, radius) {
       folkHears(w, e, x, z, radius);
       continue;
     } // a peaceful creature runs from it instead of waking
-    if (e.state !== 'idle' || e.job === 'bell' || muffled(w, x, z, e.x, e.z)) continue; // (one that passes for a bell sleeps till the map or a blow wakes it)
+    if (e.state !== 'idle' || e.job === 'bell' || e.hang !== undefined || muffled(w, x, z, e.x, e.z)) continue; // (who passes for a bell sleeps till the map or a blow wakes it)
     const d = Math.hypot(e.x - x, e.z - z);
     if (d < radius && (d < NOISE.closeRange || hasLOS(w, x, z, e.x, e.z))) wakeEnemy(w, e, false);
   }
@@ -526,7 +528,8 @@ function bossStep(w, e, def, diff, dt, sees, dist) {
       }
     e.summonCd = S.every * (enraged ? 0.7 : 1);
   }
-  if ((enraged || def.shots?.always) && def.shots && sees && e.shotCd <= 0 && dist > 4) {
+  // (`up`: whoever stands so many metres above him is out of reach of his ring, and is shot at from the start)
+  if ((enraged || def.shots?.always || p.y - e.y > (def.shots?.up ?? Infinity)) && def.shots && sees && e.shotCd <= 0 && dist > 4) {
     const Sh = def.shots,
       ox = e.x + DM.sin(e.yaw) * 0.8,
       oz = e.z + DM.cos(e.yaw) * 0.8,
@@ -860,35 +863,6 @@ function updateTears(w, dt) {
 }
 
 /*
- * a map that says `lampHolds` has a lit lantern cut a ring's damage to `plain` (or to `own` with Ines's eternal lamp): the lamp is the counter-tone
- * (Campaign 1's first secret)
- */
-function lampHold(w, dmg) {
-  const H = w.map.lampHolds,
-    L = w.player.lamp;
-  return H && L?.on ? Math.round(dmg * (L.eternal ? (H.own ?? LAMP_HOLDS.own) : (H.plain ?? LAMP_HOLDS.plain))) : dmg;
-}
-
-/** a ring on the floor from a spec { speed, width, maxR, damage (before the difficulty), reflectAt?, h? } */
-function pushPulse(w, diff, x, z, y, S, src = 'other:unknown') {
-  w.pulses.push({
-    id: w.nextId++,
-    x,
-    z,
-    y,
-    r: 0.6,
-    speed: S.speed,
-    dmg: Math.round(S.damage * diff.enemyDamage),
-    width: S.width,
-    maxR: S.maxR,
-    hit: false,
-    src,
-    ...(S.reflectAt ? { reflectAt: S.reflectAt } : {}),
-    ...(S.h ? { h: S.h } : {}),
-  });
-}
-
-/*
  * the Resonant: on every beat, a ring whose damage grows with the company it keeps (awake, living, hostile creatures within `ring.near` m); alone it
  * is only a slow brute
  */
@@ -906,29 +880,6 @@ function resonantRing(w, e, def, diff) {
   if (n === 0) return;
   pushPulse(w, diff, e.x, e.z, e.y, { speed: R.speed, width: R.width, maxR: R.maxR, damage: Math.min(R.cap, R.base * (1 + n)) }, 'enemy:' + e.kind);
   emit(w, 'resonant_ring', { id: e.id, x: e.x, z: e.z, n });
-}
-
-function updatePulses(w, dt) {
-  const p = w.player;
-  for (let i = w.pulses.length - 1; i >= 0; i--) {
-    const q = w.pulses[i];
-    q.r += q.speed * dt;
-    if (q.reflectAt && !q.back && q.r >= q.reflectAt) {
-      q.back = true;
-      q.speed = -Math.abs(q.speed);
-      q.hit = false;
-      emit(w, 'pulse_back', { x: q.x, z: q.z, r: q.r });
-    } // the Sub-Cantor's ring turns at the wall and comes home: it can hurt a second time
-    if (!q.hit && p.hp > 0) {
-      const d = Math.hypot(p.x - q.x, p.z - q.z);
-      if (Math.abs(d - q.r) < q.width / 2 + PLAYER.radius && Math.abs(p.y - q.y) < (q.h ?? 1.0) && hasLOS(w, q.x, q.z, p.x, p.z)) {
-        q.hit = true;
-        hurtPlayer(w, lampHold(w, q.dmg), q);
-        emit(w, 'pulse_hit', { held: w.map.lampHolds && p.lamp?.on ? 1 : 0 });
-      } // cover breaks the line; standing a metre above the floor clears the ring
-    }
-    if (q.back ? q.r <= 0.6 : q.r > q.maxR) w.pulses.splice(i, 1);
-  }
 }
 
 /**
@@ -1053,6 +1004,7 @@ function updateEnemy(w, e, diff, dt) {
   e.flash = Math.max(0, e.flash - dt * 4);
   slowTick(e, dt);
   if (e.intCd > 0) e.intCd = Math.max(0, e.intCd - dt);
+  if (e.hang !== undefined) return hangStep(w, e, dt); // (choir.js: he hangs over the floor, shut)
   if (e.hold) holdUpkeep(w, e, dt, emit); // a range target: heal when left alone, stand up again after a kill (range.js)
   if (
     (e.vault && vaultTick(w, e, def, dt, () => strikePlayer(w, e, Math.round(def.attack.damage * diff.enemyDamage)))) ||

@@ -31,7 +31,7 @@ export function emittedEvents() {
 // the frozen list: a new event in src/engine fails the first test until it is added here (and its sound and caption are decided)
 const CATALOGUE = `
 air_land alarm arc armor_hit beacon_lit beat_off bell_beat bell_clank bell_crush bell_fall bell_last bell_slam bell_strike bell_toll block boat_sink bolt
-brood_birth brood_swell burn car_arrive car_depart charge_full charge_start chime_note chime_play chime_played chime_seq choice cinematic crushed cue dmg
+brood_birth brood_swell burn car_arrive car_depart charge_full charge_start chime_note chime_play chime_played chime_seq choice choir_band choir_bell choir_cut choir_down choir_torn cinematic crushed cue dmg
 door_breath door_close door_cycling door_listen door_locked door_open door_remote door_unsold drop drums_bounce dry dry_feed enemy_alert enemy_call
 enemy_call_windup enemy_cower enemy_died enemy_dodge enemy_hit enemy_lunge enemy_lurch enemy_revived enemy_shot enemy_spawn enemy_strike enemy_windup
 exit_lock exit_locked exit_unlock explode fell ferry_adrift fire flap folk_fear fork_struck form freight_cut freight_up graft grav_catch grav_drop grav_grab

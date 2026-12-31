@@ -87,7 +87,11 @@ export const CAPTIONS = {
   shell_break: T((e) => (e.all ? 'Every shell breaks' : 'A shell breaks'), { where: true }),
   node_severed: T('A node breaks', { where: true }),
   fork_struck: T('A fork rings its note: the conductor stops to listen', { where: true }),
-  song_broken: T('The song breaks off: the Cantor staggers', { where: true }),
+  song_broken: T('The song breaks off', { where: true }),
+  choir_cut: T('The root is cut', { where: true }),
+  choir_band: T('One of his bands crashes down', { where: true }),
+  choir_down: T('He falls', { where: true }),
+  choir_torn: T('A root tears out of him', { where: true }),
   seal_shatter: T('A seal shatters', { where: true }),
   prop_lit: T('Burning tar hisses', { where: true, danger: true }),
   motor_lit: T('A fuel tank hisses', { where: true, danger: true }),
@@ -159,6 +163,7 @@ export const CAPTIONS = {
 
 /** every other event the audio layer knows, and why it has no caption */
 export const NO_CAPTION = {
+  'said already by the event beside it (node_severed: "A node breaks")': ['choir_bell'],
   "the player's own action or feedback (the screen, the gun and the HUD already show it)": [
     'fire',
     'arc',

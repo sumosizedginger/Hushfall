@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { judge } from '../tools/dev/guard-rules.mjs';
+import { judge, shares } from '../tools/dev/guard-rules.mjs';
 import { ROOT } from './helpers.js';
 
 const read = (f) => {
@@ -166,4 +166,12 @@ test('Claude Code is told to ask the guards at three moments, through node alone
     assert.equal(g.hooks[0].command, 'node');
     assert.deepEqual(g.hooks[0].args, ['${CLAUDE_PROJECT_DIR}/tools/dev/guard.mjs', what, '--hook']);
   }
+});
+
+test('the test of every level is dealt out over eight hands: each level once, none left out', () => {
+  const ids = Array.from({ length: 68 }, (_, i) => 'L' + i),
+    hands = shares(ids, 8);
+  assert.equal(hands.length, 8);
+  assert.deepEqual(hands.flat().sort(), [...ids].sort());
+  assert.ok(shares(['a', 'b'], 8).every((h) => h.length === 1), 'an empty hand would ask for every level');
 });

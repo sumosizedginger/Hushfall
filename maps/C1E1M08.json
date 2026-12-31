@@ -3,7 +3,7 @@
  "id": "C1E1M08",
  "version": 6,
  "name": "Bell Tower of St. Orrin",
- "ceilingHeight": 4.2,
+ "ceilingHeight": 5.5,
  "atmosphere": {
   "fog": "#1a1428",
   "fogDensity": 0.01,
@@ -11,184 +11,243 @@
   "look": "moon"
  },
  "grid": [
-  "######################################################",
-  "######################################################",
-  "######################################################",
-  "######################################################",
-  "######################################################",
-  "######################################################",
-  "##########BBfffBBBfffBBBfffBBBfffBBBfffBBBgggBB#######",
-  "##########BffffffffffffffffffffffffffffffgggggB#######",
-  "##########BffffffffffffffffffffffffffffffgggggB#######",
-  "##########Bffffffffffffffffffffffffffffffgggggg#######",
-  "##########fffffffffffffffffffffffffffffffgggggg#######",
-  "#######ff#fffffffffffffffffffffffffffffffgggggg#######",
-  "#######ffSftttttBBBBBBBBBBBBBBBBBBBBBBBBBgggggB#######",
-  "#######ff#BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppDgggggg#######",
-  "##########ttttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBpppppppppppppppppppppppBgggggB#######",
-  "##########BtttttBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB#######",
-  "##########BfffffffffffffffffffffffffffffffffffB#######",
-  "##########BfffffffffffffffffffffffffffffffffffBBBB####",
-  "##########BfffffffffffffffffffffffffffffffffffBffB####",
-  "##########BfffffffffffffffffffffffffffffffffffSffB####",
-  "##########BfffffffffffffffffffffffffffffffffffBffB####",
-  "##########BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBDBBBBB####",
-  "###################BB:::::::::::::::::::::::::::BB####",
-  "###################B:::::::::::::::::::::::::::::B####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################B:::::::::::::::::::::::::::::B####",
-  "###################B:::::::::::::::::::::::::::::B####",
-  "###################B:::::::::::::::::::::::::::::B####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################:::::::::::::::::::::::::::::::####",
-  "###################B:::::::::::::::::::::::::::::B####",
-  "###################BB:::::::::::::::::::::::::::BB####",
-  "###################BBBBB:::BBB:::BBB:::BBB:::BBBBB####",
-  "########################:::###:::###:::###:::#########",
-  "######################################################",
-  "######################################################"
+  "########################################################",
+  "########################################################",
+  "########################################################",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffffffTTTTT###########",
+  "##########TTTTTttttfffffffffffffffTfffffTTTTT###########",
+  "##########TTTTTttttffTfffffTffffffffffffTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffffffTTTTT###########",
+  "##########TTTTTttttTfffffffTfffffffTggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggTgTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttTffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffgTggTTTTT###########",
+  "##########TTTTTttTtfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTtTttTfffffffffffffffTggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttfffffffffffffffffggggTTTTT###########",
+  "##########TTTTTttttTfffffffTfffTfffTTTTTTTTTT###########",
+  "##########TTTTTfffffffffffffffffffffffffTTTTT###########",
+  "##########TTTTTffffffffffTffffffffffffffTTTTT###########",
+  "##########TTTTTfffffffffffffTfffffffffffTTTTT###########",
+  "##########TTTTTfffffffffffffffffffffffffTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTppTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTppTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTppTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTppTTTTTT###########",
+  "##########TTTTTTTTTTTTTTTTTTTTTTTTTTTppTTTTTT###########",
+  "#####################################pp#################",
+  "###############BBBBBBBBBBBBBBBBBBBBBBppBBBBBBB##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############B:::::::::::::::::::::::::::::B##########",
+  "###############BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB##########",
+  "########################################################",
+  "########################################################"
  ],
  "heights": [
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "............ccc...ddd...eee...ggg...hhh...iii.........",
-  "...........cccddddddeeeeeefffffgggggghhhhiiiii........",
-  "...........cccddddddeeeeeefffffgggggghhhhiiiii........",
-  "...........cccddddddeeeeeefffffgggggghhhhiiiiij.......",
-  "..........ccccddddddeeeeeefffffgggggghhhhjjjjjj.......",
-  ".......cc.ccccddddddeeeeeefffffgggggghhhhjjjjjj.......",
-  ".......ccccbbbbb.........................jjjjj........",
-  ".......cc..bbbbb.ooooooooooooooooooooooo.jjjjj........",
-  "...........bbbbb.orrrrqpooooooooopqrrrro.jjjjj........",
-  "...........aaaaa.orrrrqpooooooooopqrrrro.kkkkkk.......",
-  "..........aaaaaa.orrrrqpooooooooopqrrrro.kkkkkk.......",
-  "..........aaaaaa.ooooooooooooooooooooooo.kkkkkk.......",
-  "..........aaaaaa.ooooooooooooooooooooooo.kkkkk........",
-  "...........aaaaa.ooooooooooooooooooooooo.kkkkk........",
-  "...........99999.ooooooooooooooooooooooo.lllll........",
-  "...........99999.ooooooooooooooooooooooo.llllll.......",
-  "..........999999.ooooooooooooooooooooooo.llllll.......",
-  "..........999999.ooooooooooooooooooooooo.llllll.......",
-  "..........999999.ooooooooooooooooooooooo.lllll........",
-  "...........99999.ooooooooooooooooooooooo.mmmmm........",
-  "...........88888.ooooooooooooooooooooooo.mmmmm........",
-  "...........88888.ooooooooooooooooooooooo.mmmmmm.......",
-  "..........888888.ooooooooooooooooooooooo.mmmmmm.......",
-  "..........888888.ooooooooooooooooooooooo.mmmmmm.......",
-  "..........888888.ooooooooooooooooooooooo.nnnnn........",
-  "...........77777.ooooooooooooooooooooooo.nnnnn........",
-  "...........77777.ooooooooooooooooooooooo.nnnnn........",
-  "...........77777.ooooooooooooooooooooooo.nnnnnn.......",
-  "..........777777.orrrrqpooooooooopqrrrro.nnnnnn.......",
-  "..........777777.orrrrqpooooooooopqrrrrooooooon.......",
-  "..........766666.orrrrqpooooooooopqrrrro.ooooo........",
-  "...........66666.ooooooooooooooooooooooo.ooooo........",
-  "...........66666......................................",
-  "...........66655555544444433333222222111111...........",
-  "...........66655555544444433333222222111111...........",
-  "...........66655555544444433333222222111111...........",
-  "...........66655555544444433333222222111111...........",
-  "...........66655555544444433333222222111111...........",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................",
-  "......................................................"
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "...............ccccccdddeeeffggghhhiiiii................",
+  "...............ccccccdddeeeffggghhhiiiii................",
+  "...............ccccccdddeeeffggghhhiiiii................",
+  "...............ccccccdddeeeffggghhhiiiii................",
+  "...............cccc.cdddeee.fggghhh.iiii................",
+  "...............ccccc...............jjjjj................",
+  "...............ccccc...............jjjjj................",
+  "...............bbbbb...............kkkkk................",
+  "...............bbbb................kkkkk................",
+  "...............aaaaa...............lllll................",
+  "...............aaaaa...............lllll................",
+  "...............aaaaa...............mmmmm................",
+  "...............99999...............mmmmm................",
+  "...............99999...............nnnnn................",
+  "...............88888...............nnnnn................",
+  "...............88888...............ooooo................",
+  "...............8888.................oooo................",
+  "...............77777...............ooooo................",
+  "...............77777...............ooooo................",
+  "...............66666...............ooooo................",
+  "...............6666.6554433.211.........................",
+  "...............6666665544332211.........................",
+  "...............6666665544332211.........................",
+  "...............6666665544332211.........................",
+  "...............6666665544332211.........................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................"
  ],
- "doors": [
-  {
-   "at": [40, 35],
-   "key": "bell"
-  },
-  {
-   "at": [44, 44]
-  }
+ "ceilings": [
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "...............nnnnnnooopppqqrrrsssttttt................",
+  "...............nnnnnnooopppqqrrrsssttttt................",
+  "...............nnnnnnooopppqqrrrsssttttt................",
+  "...............nnnnnnooopppqqrrrsssttttt................",
+  "...............nnnn.lmmmnnn.opppqqq.tttt................",
+  "...............nnnnlMMMMMMMMMMMMMMMsuuuu................",
+  "...............nnnnlMMMMMMMMMMMMMMMsuuuu................",
+  "...............mmmmkMMMMMMMMMMMMMMMtvvvv................",
+  "...............mmmm.MMMMMMMMMMMMMMMtvvvv................",
+  "...............lllljMMMMMMMMMMMMMMMuwwww................",
+  "...............lllljMMMMMMMMMMMMMMMuwwww................",
+  "...............lllljMMMMMMMMMMMMMMMvxxxx................",
+  "...............kkkkiMMMMMMMMMMMMMMMvxxxx................",
+  "...............kkkkiMMMMMMMMMMMMMMMwyyyy................",
+  "...............jjjjhMMMMMMMMMMMMMMMwyyyy................",
+  "...............jjjjhMMMMMMMMMMMMMMMxzzzz................",
+  "...............jjjj.MMMMMMMMMMMMMMM.zzzz................",
+  "...............iiiigMMMMMMMMMMMMMMMxzzzz................",
+  "...............iiiigMMMMMMMMMMMMMMMxzzzz................",
+  "...............hhhhfMMMMMMMMMMMMMMMxzzzz................",
+  "...............hhhh.feeddcc.baa.999.....................",
+  "...............hhhhhhggffeeddccbbbbbbbbb................",
+  "...............hhhhhhggffeeddccbbbbbbbbb................",
+  "...............hhhhhhggffeeddccbbbbbbbbb................",
+  "...............hhhhhhggffeeddccbbbbbbbbb................",
+  ".....................................88.................",
+  ".....................................88.................",
+  ".....................................88.................",
+  ".....................................88.................",
+  ".....................................88.................",
+  ".....................................88.................",
+  ".....................................88.................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................",
+  "........................................................"
  ],
- "secrets": [
+ "doors": [],
+ "secrets": [],
+ "sectors": [
   {
-   "id": "vestry-chest",
-   "panel": [46, 42],
+   "id": "band1",
    "cells": [
-    [47, 42],
-    [48, 42]
+    [24, 17]
    ],
-   "open": "shoot"
+   "low": 0,
+   "high": 3,
+   "speed": 12,
+   "start": "low"
   },
   {
-   "id": "ringers-cupboard",
-   "panel": [9, 12],
+   "id": "band2",
    "cells": [
-    [8, 12],
-    [7, 12]
-   ]
+    [30, 17]
+   ],
+   "low": 0,
+   "high": 3,
+   "speed": 12,
+   "start": "low"
+  },
+  {
+   "id": "band3",
+   "cells": [
+    [24, 24]
+   ],
+   "low": 0,
+   "high": 3,
+   "speed": 12,
+   "start": "low"
+  },
+  {
+   "id": "band4",
+   "cells": [
+    [30, 24]
+   ],
+   "low": 0,
+   "high": 3,
+   "speed": 12,
+   "start": "low"
   }
  ],
  "triggers": [
   {
-   "id": "sealed",
+   "id": "in",
    "when": "enter",
-   "at": [37, 33],
+   "at": [31, 25],
    "radius": 3,
    "do": [
     {
-     "seal": [40, 35]
-    },
-    {
-     "message": "chamber"
-    },
-    {
-     "objective": "Kill the Cantor: hit it as it rears to sing. A broken bell staggers it"
-    },
-    {
-     "shake": 1.2
+     "objective": "Up the stair, all the way round him"
     }
    ]
   },
   {
-   "id": "cantor-dead",
+   "id": "dead",
    "when": "dead:cantor",
    "do": [
     {
@@ -197,948 +256,502 @@
      }
     },
     {
-     "unseal": [40, 35]
-    },
-    {
-     "message": "quiet"
-    },
-    {
-     "objective": "The Cantor falls. The belfry hatch is open, north side of the chamber"
+     "objective": "The door in the wall is open"
     },
     {
      "shake": 2
+    }
+   ]
+  },
+  {
+   "id": "said",
+   "when": [
+    "enter",
+    "dead:cantor"
+   ],
+   "at": [30, 14],
+   "radius": 2.4,
+   "do": [
+    {
+     "message": "quiet"
     }
    ]
   }
  ],
  "entities": [
   {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [18, 7]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [24, 7]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [40, 7]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [14, 8]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [26, 8]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [32, 8],
-   "facing": -0.043
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [13, 9],
-   "facing": 0.354
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [20, 9],
-   "facing": 0.214
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [22, 9]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [28, 9],
-   "facing": 0.043
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [30, 9]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [34, 9]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [36, 9],
-   "facing": -0.13
-  },
-  {
-   "type": "enemy",
-   "kind": "sexton",
-   "at": [41, 9],
-   "facing": -0.235
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [44, 9],
-   "facing": -0.295
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [16, 10]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [24, 10],
-   "facing": 0.133
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [38, 10]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [7, 11]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [30, 11]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [42, 11]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [7, 12]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [15, 12]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [41, 12]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [42, 12]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [13, 13]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [45, 13]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [19, 14]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [26, 14]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [37, 14]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [12, 15]
-  },
-  {
-   "type": "enemy",
-   "kind": "wardengraft",
-   "at": [43, 15],
-   "facing": -0.314
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [13, 17],
-   "facing": 0.421
+   "type": "player",
+   "at": [30, 51],
+   "facing": "north"
   },
   {
    "type": "enemy",
    "kind": "bellnode",
-   "at": [28, 18],
-   "facing": 0.054
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [44, 18]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [14, 19]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [38, 19]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [18, 20]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [42, 20]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [14, 21],
-   "facing": 0.44
+   "at": [22, 28],
+   "facing": 0.335
   },
   {
    "type": "enemy",
    "kind": "bellnode",
-   "at": [22, 21],
-   "facing": 0.231
+   "at": [19, 18],
+   "facing": 0.322
   },
   {
    "type": "enemy",
    "kind": "bellnode",
-   "at": [34, 21],
-   "facing": -0.117
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [38, 21]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [11, 22]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [18, 22]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [25, 22]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [28, 22]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [31, 22]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [38, 23]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [43, 23],
-   "facing": -0.386
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [11, 24]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [18, 24]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [44, 24]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [13, 25],
-   "facing": 0.516
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [19, 25]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [24, 25]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [32, 25]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [37, 25]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [38, 25]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [18, 26]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [41, 26]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [14, 27]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [19, 27]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [38, 27]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [44, 27],
-   "facing": -0.464
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [18, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [25, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [28, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [31, 28]
-  },
-  {
-   "type": "prop",
-   "kind": "pillar",
-   "at": [42, 28]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [12, 29],
-   "facing": 0.606
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [13, 29]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellnode",
-   "at": [22, 29],
-   "facing": 0.298
-  },
-  {
-   "type": "enemy",
-   "kind": "bellnode",
-   "at": [34, 29],
-   "facing": -0.153
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [38, 29]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [18, 30]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [43, 30]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [45, 30]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [12, 31]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [19, 31]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [37, 31]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [38, 31]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [42, 31],
-   "facing": -0.464
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [18, 32]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellnode",
-   "at": [28, 32],
-   "facing": 0.087
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [13, 33],
-   "facing": 0.658
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [38, 33]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [41, 33]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [15, 34]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [44, 34],
-   "facing": -0.588
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [11, 35]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [38, 35]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [45, 35]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [19, 36]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [30, 36]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [37, 36]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [43, 36],
-   "facing": -0.6
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [41, 37]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [44, 37]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [14, 39]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [27, 39]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [38, 39]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [15, 40]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [22, 40],
-   "facing": 0.49
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [26, 40],
-   "facing": 0.261
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [34, 40],
-   "facing": -0.261
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [44, 40]
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [12, 41],
-   "facing": 0.91
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [19, 41]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [31, 41]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [40, 41],
-   "facing": -0.62
-  },
-  {
-   "type": "pickup",
-   "kind": "health_large",
-   "at": [48, 41]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [16, 42],
-   "facing": 0.822
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [28, 42],
+   "at": [24, 12],
    "facing": 0.153
   },
   {
    "type": "enemy",
-   "kind": "gaunt",
-   "at": [36, 42],
-   "facing": -0.432
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_flare",
-   "at": [48, 42]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [20, 43]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [24, 43]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [33, 43]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [42, 43]
-  },
-  {
-   "type": "pickup",
-   "kind": "armor_vest",
-   "at": [48, 43]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [22, 46]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [46, 46]
+   "kind": "bellnode",
+   "at": [32, 12],
+   "facing": -0.051
   },
   {
    "type": "enemy",
-   "kind": "tollbearer",
-   "at": [32, 47],
-   "facing": -0.245
+   "kind": "bellnode",
+   "at": [35, 18],
+   "facing": -0.15
   },
   {
    "type": "enemy",
-   "kind": "bellhand",
-   "at": [22, 48],
-   "facing": 0.852
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
-   "at": [30, 48]
-  },
-  {
-   "type": "prop",
-   "kind": "barrel",
-   "at": [40, 48]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [26, 50]
-  },
-  {
-   "type": "prop",
-   "kind": "crate",
-   "at": [27, 50]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [34, 50]
-  },
-  {
-   "type": "prop",
-   "kind": "crate",
-   "at": [35, 50]
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [42, 50],
-   "facing": -1.176,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [26, 52],
-   "facing": 0.927
-  },
-  {
-   "type": "enemy",
-   "kind": "tollbearer",
-   "at": [38, 52],
-   "facing": -1.212
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [42, 52]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_shell",
-   "at": [30, 53]
-  },
-  {
-   "type": "prop",
-   "kind": "crate2",
-   "at": [24, 54]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [28, 54],
-   "facing": 1.107
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [34, 54]
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [40, 54],
-   "facing": -1.471
-  },
-  {
-   "type": "player",
-   "at": [30, 55]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [22, 56]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [24, 56]
-  },
-  {
-   "type": "pickup",
-   "kind": "ammo_rivet",
-   "at": [36, 56]
-  },
-  {
-   "type": "pickup",
-   "kind": "health_small",
-   "at": [44, 56]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [46, 56]
-  },
-  {
-   "type": "exit",
-   "at": [28, 15],
-   "locked": true,
-   "dest": "next"
+   "kind": "bellnode",
+   "at": [35, 23],
+   "facing": -0.177
   },
   {
    "type": "enemy",
    "kind": "cantor",
-   "at": [28, 25],
+   "at": [27, 20],
    "group": "cantor",
-   "facing": "east",
+   "facing": "south",
    "summons": [
-    [19, 20],
-    [37, 20],
-    [19, 30],
-    [37, 30]
+    [21, 14],
+    [33, 14],
+    [21, 26],
+    [33, 26]
    ]
   },
   {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [10, 11]
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [27, 46],
+   "job": "scrub",
+   "facing": "north"
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [35, 45],
+   "job": "haul",
+   "facing": "west"
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [10, 17]
+   "kind": "pod",
+   "at": [33, 48],
+   "hatch": "tollbearer"
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [10, 29]
+   "kind": "pod",
+   "at": [25, 49],
+   "hatch": "gaunt",
+   "n": 2
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [46, 10]
+   "kind": "pod",
+   "at": [39, 44],
+   "hatch": "tollbearer",
+   "n": 2
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [46, 16]
+   "kind": "barrel",
+   "at": [34, 44],
+   "volatile": true
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [46, 22]
+   "kind": "barrel",
+   "at": [40, 43],
+   "volatile": true
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [46, 28]
+   "kind": "crate",
+   "at": [20, 52],
+   "supply": true
   },
   {
    "type": "prop",
-   "kind": "lantern",
-   "at": [46, 34]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [13, 6]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [19, 6]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [31, 6]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [37, 6]
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [43, 6]
+   "kind": "crate",
+   "at": [42, 52],
+   "supply": true
   },
   {
    "type": "pickup",
-   "kind": "ammo_round",
-   "at": [30, 42]
+   "kind": "health_small",
+   "at": [18, 42]
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [30, 30],
+   "hatch": "gaunt",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [24, 32],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [27, 29],
+   "hatch": "tollbearer",
+   "waits": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [22, 31],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [19, 30],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "south"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 31],
+   "hatch": "tollbearer",
+   "waits": "south"
   },
   {
    "type": "pickup",
-   "kind": "ammo_round",
-   "at": [33, 10]
+   "kind": "health_small",
+   "at": [23, 30]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [16, 32],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [16, 18],
+   "hatch": "bellhand"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [18, 25],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [15, 20],
+   "hatch": "bellhand",
+   "waits": "west"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [17, 22],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "west"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [16, 15],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "west"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [15, 26],
+   "hatch": "bellhand",
+   "waits": "west"
   },
   {
    "type": "pickup",
-   "kind": "ammo_round",
-   "at": [23, 29]
+   "kind": "health_large",
+   "at": [16, 19]
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [17, 11]
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [20, 11],
+   "hatch": "tollbearer",
+   "n": 2
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [34, 11],
+   "hatch": "sexton"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [28, 9],
+   "hatch": "tollbearer"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [25, 9],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [33, 10],
+   "hatch": "bellhand",
+   "waits": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [22, 10],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "north"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [30, 9],
+   "hatch": "tollbearer",
+   "waits": "north"
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [24, 9]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [15, 8],
+   "supply": true
+  },
+  {
+   "type": "pickup",
+   "kind": "armor_vest",
+   "at": [32, 9]
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [38, 11],
+   "hatch": "wardengraft"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [39, 17],
+   "hatch": "gaunt"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [37, 21],
+   "hatch": "tollbearer",
+   "n": 2,
+   "waits": "east"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [39, 22],
+   "hatch": "gaunt",
+   "n": 2,
+   "waits": "east"
+  },
+  {
+   "type": "prop",
+   "kind": "pod",
+   "at": [38, 25],
+   "hatch": "bellhand",
+   "waits": "east"
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [36, 10]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [38, 18]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [38, 27]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [39, 26],
+   "supply": true
+  },
+  {
+   "type": "enemy",
+   "kind": "tollbearer",
+   "at": [25, 22],
+   "job": "scrub",
+   "facing": "east"
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [20, 13]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [34, 13]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [20, 27]
+  },
+  {
+   "type": "pickup",
+   "kind": "health_large",
+   "at": [34, 23]
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [27, 13],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [20, 20],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "crate",
+   "at": [34, 18],
+   "supply": true
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [36, 41],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [33, 32],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [15, 29],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [15, 12],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [19, 8],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [39, 8],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [39, 27],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [20, 23],
+   "tint": "warm"
+  },
+  {
+   "type": "prop",
+   "kind": "lantern",
+   "at": [34, 16],
+   "tint": "warm"
+  },
+  {
+   "type": "exit",
+   "at": [30, 13],
+   "locked": true,
+   "dest": "next"
+  },
+  {
+   "type": "switch",
+   "id": "root",
+   "at": [37, 27],
+   "wall": "south",
+   "once": true,
+   "do": [
+    {
+     "shake": 1
+    },
+    {
+     "objective": "He is falling. Jump down after him"
+    }
+   ]
   },
   {
    "type": "prop",
    "kind": "lamppost",
    "at": [27, 53],
    "tint": "amber"
-  },
-  {
-   "type": "pickup",
-   "kind": "key_bell",
-   "at": [42, 6],
-   "extra": true
-  },
-  {
-   "type": "prop",
-   "kind": "lantern",
-   "at": [20, 53],
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [24, 46],
-   "facing": 1.736,
-   "extra": true,
-   "skill": "hard"
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [13, 36],
-   "facing": 0.165,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "bellhand",
-   "at": [11, 13],
-   "facing": 0.785,
-   "extra": true
-  },
-  {
-   "type": "enemy",
-   "kind": "gaunt",
-   "at": [34, 7],
-   "facing": 0.644,
-   "extra": true
-  }
- ],
- "scenery": [
-  {
-   "kind": "tower",
-   "at": [28, -1],
-   "y": 6,
-   "scale": 2.1
   }
  ],
  "par": {
-  "time": 1100
+  "time": 700
  },
  "intro": {
   "title": "BELL TOWER OF ST. ORRIN",
@@ -1151,164 +764,152 @@
  "messages": [
   {
    "id": "start",
-   "at": [30, 55],
+   "at": [30, 51],
    "radius": 3,
    "speaker": "SIGNAL HOUSE",
-   "text": "Calder, the bell has rung since the transmission, and the signal goes up through it. The tower is one long spiral stair. Something at the top is ringing it."
+   "text": "That is the one that has rung for three days, Calder. Nobody I know is pulling the rope."
   },
   {
-   "id": "door",
-   "at": [44, 42],
-   "radius": 3,
+   "id": "floor",
+   "at": [31, 25],
+   "radius": 2.5,
    "speaker": "INES",
-   "text": "The stairs keep turning. I can't see the top."
+   "text": "It is asleep. Shut, up there. All those bells are tied to it. The stair goes round."
   },
   {
-   "id": "warden",
-   "at": [43, 12],
-   "radius": 4,
+   "id": "song",
+   "at": [29, 30],
+   "radius": 2.5,
    "speaker": "INES",
-   "text": "Another plate-bearer, and the pillars are in the corridor again."
+   "text": "That bell sings along the stair. Stone stops it. Or hit it hard as it rears up."
   },
   {
-   "id": "sexton",
-   "at": [38, 9],
-   "radius": 4,
+   "id": "top",
+   "at": [37, 24],
+   "radius": 2.5,
    "speaker": "INES",
-   "text": "The bell-carrier at the end of the corridor. It will raise anything you leave on the floor. Reach it first."
-  },
-  {
-   "id": "chamber",
-   "at": [38, 35],
-   "radius": 3,
-   "speaker": "INES",
-   "text": "Six bells in a ring, and the Cantor in the middle of them. The whole tower is ringing off it."
-  },
-  {
-   "id": "cantor-rule",
-   "at": [38, 35],
-   "radius": 3,
-   "speaker": "HULL",
-   "text": "The Cantor's tone does not pass stone: the pillars are cover. When it rears back to sing, it is open: hit it hard then and the song breaks. A bell that breaks staggers it too."
-  },
-  {
-   "id": "ring",
-   "at": [28, 18],
-   "radius": 2,
-   "speaker": "INES",
-   "text": "One bell down, and the Cantor staggered when it broke. Save the others for when you need it still.",
-   "unless": [
-    "msg:quiet"
-   ]
+   "text": "The root it hangs by. Every bell I left standing will sing with it."
   },
   {
    "id": "quiet",
-   "at": [28, 17],
-   "radius": 3,
+   "at": [0, 0],
+   "radius": 0.1,
    "speaker": "SIGNAL HOUSE",
-   "text": "The tower is silent, Calder, and the signal didn't stop. It was only a machine. I have its bearing: the Salt Works. The hatch is open."
-  },
-  {
-   "id": "vestry-chest",
-   "at": [47, 42],
-   "radius": 2,
-   "speaker": "INES",
-   "text": "The vestry chest. Robes, a sexton's medicine and a box of flares. He kept them from the bell."
-  },
-  {
-   "id": "ringers-cupboard",
-   "at": [8, 12],
-   "radius": 2,
-   "speaker": "INES",
-   "text": "The bell-ringers' cupboard. Ropes, gloves, and a flask still half full."
-  },
-  {
-   "id": "keyhunt",
-   "at": [42, 6],
-   "radius": 3,
-   "speaker": "INES",
-   "text": "The sexton's key to the tower stair. It is warm."
+   "text": "The tower has stopped, Calder. So why can I still hear a bell?"
   }
  ],
- "decals": [
-  {
-   "kind": "bloodpool",
-   "at": [40, 48],
-   "size": 1.3
+ "choir": {
+  "group": "cantor",
+  "hang": 13,
+  "cut": "root",
+  "bands": [
+   "band1",
+   "band2",
+   "band3",
+   "band4"
+  ],
+  "flights": {
+   "south": [
+    [
+     15,
+     28,
+     32,
+     32
+    ]
+   ],
+   "west": [
+    [
+     15,
+     13,
+     19,
+     27
+    ]
+   ],
+   "north": [
+    [
+     15,
+     8,
+     34,
+     12
+    ]
+   ],
+   "east": [
+    [
+     35,
+     8,
+     39,
+     27
+    ]
+   ]
   },
-  {
-   "kind": "smear",
-   "at": [33, 41],
-   "rot": 0,
-   "size": 2.6,
-   "h": 1
-  },
-  {
-   "kind": "scrape",
-   "at": [25, 43],
-   "wall": "south",
-   "y": 1.1,
-   "size": 1.4
-  },
-  {
-   "kind": "scorch",
-   "at": [28, 25],
-   "size": 1.6
-  },
-  {
-   "kind": "scrape",
-   "at": [10, 11],
-   "wall": "west",
-   "y": 1,
-   "size": 1
-  }
- ],
- "growth": [
-  {
-   "at": [28, 25],
-   "r": 22,
-   "power": 0.8
-  }
- ],
- "objective": "Enter the tower (south-east door) and climb",
+  "bells": [
+   {
+    "at": [22, 28],
+    "flight": "south"
+   },
+   {
+    "at": [19, 18],
+    "flight": "west"
+   },
+   {
+    "at": [24, 12],
+    "flight": "north"
+   },
+   {
+    "at": [32, 12],
+    "flight": "north"
+   },
+   {
+    "at": [35, 18],
+    "flight": "east"
+   },
+   {
+    "at": [35, 23],
+    "flight": "east"
+   }
+  ]
+ },
+ "objective": "Into the tower, by the door in the corner",
  "entryLoadout": {
   "hp": 100,
   "armor": 0,
   "ammo": {
-   "flare": 8,
-   "shell": 12,
-   "rivet": 80
+   "flare": 14,
+   "shell": 18,
+   "rivet": 75,
+   "cell": 20,
+   "bolt": 5,
+   "round": 45
   },
   "weapons": [
    "flare",
    "scattergun",
-   "rivet"
+   "rivet",
+   "harpoon",
+   "boathook",
+   "arc",
+   "carbine",
+   "marlinspike",
+   "mallet"
   ]
  },
  "quality": {
-  "enemies": [40, 70],
-  "botSeconds": [120, 720],
+  "enemies": [10, 90],
+  "botSeconds": [90, 720],
   "mechanics": [
    "heights",
+   "switches",
    "triggers"
   ],
-  "skins": 6,
-  "enemyKinds": {
-   "cantor": 1,
-   "bellnode": 6,
-   "wardengraft": 1,
-   "sexton": 1
-  }
+  "skins": 6
+ },
+ "smash": true,
+ "edges": true,
+ "bell": {
+  "first": [33, 48]
  },
  "drops": {
-  "scale": 1.3,
-  "keep": [
-   [
-    0,
-    0,
-    999,
-    999
-   ]
-  ]
+  "scale": 1.5,
+  "hard": 1.7
  }
 }

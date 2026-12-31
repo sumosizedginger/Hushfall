@@ -26,6 +26,7 @@ import { damageEnemy } from './weapons.js';
 import { wakeEnemy } from './enemies.js';
 import { world as handsOf } from './market.js';
 import { updateWings } from './wings.js';
+import { updateChoir } from './choir.js';
 
 /* * trace the beams again; a receiver that becomes lit or dark says so (the view and the audio read the events, a trigger reads `w.beams.lit`) */
 export function updateBeams(w, silent = false) {
@@ -315,6 +316,7 @@ export function updateScripts(w, dt) {
     const wake = (e) => wakeEnemy(w, e, false, true);
     updateWings(w, { wake, shock, her: (...a) => handsOf(w).her(...a), burst: (hit) => burstPods(w, hit), house: () => wakeHouse(w) });
   } // (a house without current)
+  if (map.choir) updateChoir(w, { toll: (id) => wakeHouse(w, id) }); // (he who hangs, and his bells)
   updateTriggers(w);
   updateBell(w); // the bell and the pods it opens (podbell.js; nothing on a map without one)
   if (map.range) {

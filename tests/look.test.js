@@ -176,9 +176,9 @@ test('a shaded look bakes brightness into the level mesh; the default look leave
     });
     return { min, max, n };
   };
-  const cellar = shade('C1E1M08'); // (a level without baked light)
+  const cellar = shade('C1E2M01'); // (a level without baked light)
   assert.ok(cellar.n > 1000 && cellar.min < 0.62 && cellar.max > 0.99, JSON.stringify(cellar));
-  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', 'C1E1M08.json'), 'utf8'));
+  const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', 'C1E2M01.json'), 'utf8'));
   src.atmosphere = { ...src.atmosphere, look: 'harbour' };
   const lv = buildLevel(parseMap(src), tex, { lampBake: false }); // the shading alone: the lamps are baked on top of it (lampbake.js, its own test)
   let dim = 0;

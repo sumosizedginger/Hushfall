@@ -35,11 +35,14 @@ export const setTile = (src, cx, cz, ch) => {
 // the level that actually ships
 export const shippedSrc = (id = 'C1E1M01') => JSON.parse(fs.readFileSync(path.join(ROOT, 'maps', id + '.json'), 'utf8'));
 export const shippedMap = (id = 'C1E1M01') => parseMap(shippedSrc(id));
-/** the levels rebuilt to the standard of the first two: `smash: true` in the map. Whatever those two taught is asked of each of them (finished-levels.test.js) */
+/** the levels rebuilt to the standard of the first two: `smash: true` in the map, and no `draft` in design/level-sheets.json (rough, still being built; no
+ * draft can be released: release.test.js wants every open level on this list). Whatever those two taught is asked of each of them (finished-levels.test.js) */
+const DRAFTS = JSON.parse(fs.readFileSync(path.join(ROOT, 'design/level-sheets.json'), 'utf8')),
+  draft = (id) => !!DRAFTS[id]?.draft;
 const rebuilt = () =>
   fs
     .readdirSync(path.join(ROOT, 'maps'))
-    .filter((f) => /^C\dE?\d?[MS]\d\d\.json$/.test(f) && shippedSrc(f.slice(0, -5)).smash)
+    .filter((f) => /^C\dE?\d?[MS]\d\d\.json$/.test(f) && shippedSrc(f.slice(0, -5)).smash && !draft(f.slice(0, -5)))
     .map((f) => f.slice(0, -5));
 // (LAW_LEVEL=C1E1M03 asks one level only, rebuilt or not: tools/dev/level-card.mjs)
 export const FINISHED = process.env.LAW_LEVEL ? [process.env.LAW_LEVEL] : rebuilt();

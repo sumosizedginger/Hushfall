@@ -1539,7 +1539,7 @@ ENEMIES.bellnode = {
 ENEMIES.cantor = {
   name: 'Cantor',
   poise: 8,
-  hp: 720,
+  hp: 1500, // (720 until 2026-12-30: he was dead in 14 s)
   speed: 1.3,
   gait: 4.5,
   radius: 0.65,
@@ -1549,11 +1549,11 @@ ENEMIES.cantor = {
   turnRate: 2,
   attack: { range: 3.0, reach: 3.6, windup: 0.8, duration: 1.6, cooldown: 2.4, damage: 28 },
   boss: true,
-  open: { mult: 2.5, break: 40 },
+  open: { mult: 2.5, break: 220 }, // (40 until 2026-12-30: any one shot broke every song, and he never sang)
   enrageAt: 0.4,
   pulse: { cooldown: 5.6, windup: 1.2, speed: 9.5, damage: 22, width: 1.3, maxR: 40, hitHeight: 1.0 },
   enragedPulseCooldown: 3.6,
-  shots: { count: 3, spread: 0.26, speed: 9, damage: 15, cooldown: 3.2, aimHeight: 1.2 },
+  shots: { count: 3, spread: 0.26, speed: 9, damage: 15, cooldown: 3.2, aimHeight: 1.2, up: 2.5 },
   summon: { kind: 'gaunt', count: 3, every: 18, max: 8 },
   stagger: 3.0,
 };

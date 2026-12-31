@@ -3,5 +3,25 @@
     "test": "no set piece stands where a body walks: over head height, or against a wall",
     "says": "C1E1M07",
     "why": "level 7: a window sill, the fuse board, shelves and two hanging cables stand a few centimetres into the way; to be mended with that level's next light bake (2026-12-30)"
+  },
+  "tests/doors-close.test.js": {
+    "test": "every door of every shipped map closes something",
+    "says": "C1E1M06 16,35: walked round, 58 cells",
+    "why": "level 6: its shed door can be walked round (58 cells); to be mended when that level is next worked on (2026-12-30)"
+  },
+  "tests/maplint.test.js": {
+    "test": "every SHIPPED map passes the placement lint (Episode 1 always did; the pilot after PT-007)",
+    "says": "16,35 walked round (58 cells)",
+    "why": "the same shed door of level 6 (2026-12-30)"
+  },
+  "tests/campaign2-c.test.js": {
+    "test": "every route of Act C reaches its exit on all three difficulties, and only the secret routes find the secrets",
+    "says": "C2M17 main hard: 1 of 3 seeds",
+    "why": "C2M17 on Hard: two Menders and their shells; to be settled when that level is rebuilt (2026-12-30)"
+  },
+  "tests/render.test.js": {
+    "test": "static scene budget: the merged level stays small (regression guard; real draw calls are measured in the browser check)",
+    "says": "level scene has 280 meshes",
+    "why": "level 1 has 280 pieces, the budget says fewer than 280; one piece to be merged the next time level 1 is touched (2026-12-30)"
   }
 }

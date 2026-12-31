@@ -206,3 +206,6 @@ export function judge(line, io, { power = false, depth = 0 } = {}) {
   }
   return ask ?? { say: 'ok' };
 }
+
+/** a list dealt out like cards over `n` hands: everything once, no hand empty */
+export const shares = (list, n) => Array.from({ length: Math.min(n, list.length) }, (_, k) => list.filter((_x, i) => i % n === k));

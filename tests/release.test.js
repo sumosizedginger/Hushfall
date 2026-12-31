@@ -22,6 +22,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'),
 test('only a rebuilt level can be out, they open in the order of the story, and the first is always out', () => {
   const mains = CAMPAIGN.maps.filter((m) => m.kind === 'main').map((m) => m.id);
   assert.ok(OUT.length > 0 && OUT.every((id) => FINISHED.includes(id)), 'a level that nobody finished is out');
+  assert.ok(!FINISHED.includes('C1E1M08') || !JSON.parse(read('design/level-sheets.json')).C1E1M08?.draft, 'a draft counts as finished');
   const open = OUT.filter((id) => mains.includes(id));
   assert.deepEqual(open, mains.slice(0, open.length), 'no gap: Next would lead a player into a locked one');
   assert.ok(out('TRAINING') && out('C1E1M01') && !out('C2M30'));

@@ -32,6 +32,7 @@ import { updateMarket, world as handsOf } from './market.js';
 import { swingHook, updatePlug } from './plug.js';
 import { updateSpring } from './springtide.js';
 import { kindle, updateHill, wickAhead, wickAt } from './hill.js';
+import { choirBlow, severed } from './choir.js';
 import { cellSolid, clamp, doorAtCell, emit, forwardVec, hidden, inWater, isMelee, lerp, rand, tryMove } from './simcore.js';
 import { shove } from './tumble.js';
 import { ceilingAt, floorAt, fxAt } from './terrain.js';
@@ -82,6 +83,7 @@ function slam(w, hit) {
 export function damageEnemy(w, e, dmg, opts = {}) {
   const def = ENEMIES[e.kind];
   if (e.fork) return (ringFork(w, e, dmg, opts), false);
+  if (w.map.choir && !(dmg = choirBlow(w, e, dmg))) return false; // (shut: choir.js)
   let plated = false; // did the plate turn this blow? (the penetrator load doubles what a plated creature takes)
   if (def.armor && !opts.splash && !opts.pierceArmor && !(def.armor.opens && e.attackT >= 0)) {
     // (a Bulwark Shell's carapace is open while it bashes,) plate on the front arc: only the shooter's side counts, splash and a harpoon bolt ignore
@@ -198,15 +200,7 @@ export function damageEnemy(w, e, dmg, opts = {}) {
     if (e.kept) keptFell(w, e);
     else maybeDrop(w, e);
     dropShells(w, e);
-    if (def.node) {
-      emit(w, 'node_severed', { id: e.id, kind: e.kind, x: e.x, z: e.z });
-      for (const c of w.enemies)
-        if (!def.spawner && ENEMIES[c.kind].boss && (ENEMIES[c.kind].shield || ENEMIES[c.kind].echoReeds || ENEMIES[c.kind].open) && c.state !== 'dead') {
-          c.stunT = ENEMIES[c.kind].stagger ?? 2;
-          c.pulseT = -1;
-          c.pulseCd = Math.max(c.pulseCd, 2.5);
-        }
-    }
+    if (def.node) severed(w, e, def);
     return true;
   }
   if (dealt) emit(w, 'dmg', { ...dealt, killed: false });

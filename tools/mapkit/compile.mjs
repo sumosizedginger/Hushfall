@@ -151,6 +151,7 @@ function build(lv) {
     ...(lv.tide ? { tide: lv.tide } : {}),
     ...(lv.motors ? { motors: lv.motors } : {}),
     ...(lv.wings ? { wings: lv.wings } : {}), // the house without current (src/engine/wings.js)
+    ...(lv.choir ? { choir: lv.choir } : {}), // he who hangs, and his bells (src/engine/choir.js)
     ...(lv.vacuum ? { vacuum: lv.vacuum } : {}),
     ...(lv.objective ? { objective: lv.objective } : {}),
     ...(lv.entryLoadout ? { entryLoadout: lv.entryLoadout } : {}),

@@ -407,6 +407,14 @@ export function soundsForEvent(e) {
         { id: 'chime_1', pos: at(e), gain: 1.1 },
         { id: 'chime_3', pos: at(e), gain: 0.8, delay: 0.12 },
       ]; // the Sub-Cantor's lost note, struck on a fork (a fifth, the tree's own chimes)
+    case 'choir_cut': // (the tower: the root he hangs by is cut, his bands snap, he lands; choir.js)
+    case 'choir_torn':
+      return [{ id: 'wire_snap', pos: at(e) }];
+    case 'choir_band':
+    case 'choir_bell':
+      return [{ id: 'bell_slam', pos: at(e) }];
+    case 'choir_down':
+      return [{ id: 'cargo_crash', pos: at(e) }];
     case 'song_broken':
       return [{ id: 'node_sever', pos: at(e), gain: 1.2 }]; // the Cantor's song breaks off
     case 'node_severed':

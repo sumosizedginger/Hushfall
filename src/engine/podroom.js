@@ -35,10 +35,14 @@ export function doorwaysOf(m) {
   return out;
 }
 
+/** which part of an open place a cell belongs to: a stair round a well is one room to the eye, and each flight of it a room of its own to a pod (choir.js) */
+const partOf = (m, x, z) => (m.choir ? (Object.keys(m.choir.flights).find((k) => m.choir.flights[k].some((r) => x >= r[0] && z >= r[1] && x <= r[2] && z <= r[3])) ?? '') : '');
+
 /** the room round a cell: 1 for every cell of it, its doorways included */
 export function roomAt(m, cx, cz) {
   const door = doorwaysOf(m),
     room = new Uint8Array(m.w * m.h),
+    part = partOf(m, cx, cz),
     todo = [[cx, cz]];
   if (walled(m, cx, cz)) return room;
   room[cz * m.w + cx] = 1;
@@ -51,7 +55,7 @@ export function roomAt(m, cx, cz) {
       [x, z + 1],
       [x, z - 1],
     ])
-      if (!walled(m, a, b) && !room[b * m.w + a]) {
+      if (!walled(m, a, b) && !room[b * m.w + a] && partOf(m, a, b) === part) {
         room[b * m.w + a] = 1;
         todo.push([a, b]);
       }
