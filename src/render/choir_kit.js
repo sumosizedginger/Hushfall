@@ -8,7 +8,7 @@
 // - a creature has ONE or TWO materials plus teal glow, because view.js merges a sleeping enemy into one mesh PER MATERIAL (mergeStatic keeps only
 // position/normal/uv: vertex colour would be lost)
 //   - ring/echo shells are never switched with `visible` (a merge would bake them in): they go to a vanishing scale when idle
-import { partOnSheet } from './tiles.js';
+import { alongTube, partOnSheet } from './tiles.js';
 import { jobPose } from './jobs.js';
 import { deathPose, knocked, reelPose } from './deathpose.js';
 import * as THREE from 'three';
@@ -229,14 +229,16 @@ export function tubeGeom(pts, radii, seg = 6) {
   const pos = [],
     uv = [],
     idx = [];
+  let N = null;
   for (let i = 0; i < n; i++) {
     const t = P[Math.min(n - 1, i + 1)]
       .clone()
       .sub(P[Math.max(0, i - 1)])
       .normalize();
-    const ref = Math.abs(t.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0),
-      N = new THREE.Vector3().crossVectors(ref, t).normalize(),
-      B = new THREE.Vector3().crossVectors(t, N);
+    // (the ring is carried along from the one before it: worked out afresh each time it turned a quarter wherever a tube went upright, and wrung the tube)
+    if (!N) N = new THREE.Vector3().crossVectors(Math.abs(t.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0), t);
+    N.addScaledVector(t, -N.dot(t)).normalize();
+    const B = new THREE.Vector3().crossVectors(t, N);
     for (let s = 0; s <= seg; s++) {
       const a = (s / seg) * Math.PI * 2,
         c = Math.cos(a),
@@ -420,7 +422,8 @@ export function makeCreature(atlasTex, build, pose, opts = {}) {
     },
     /** a tapered curved tube through points; radii: a number (tapers) or an array per point */
     tube(parent, pts, radii, seg, cell, o) {
-      return R.prim(parent, tubeGeom(pts, radii, R.round(seg)), cell, o);
+      const g = tubeGeom(pts, radii, R.round(seg));
+      return R.prim(parent, opts.sculpted ? alongTube(g, pts, radii) : g, cell, o);
     },
     /** a lumpy ball */
     lump(parent, r, detail, amp, seed, cell, o) {

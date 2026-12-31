@@ -402,4 +402,116 @@ const gullet = (base) => ({
     T.dots(20, ['#d89a9a'], 170);
   },
 });
-export const MATERIAL = { skin, raw, leather, oilskin, woven, brocade, rope, bone, stone, bronze, iron, verdigris, wood, kelp, gullet };
+// ---------------------------------------------------------------------------------------------------------------------------------------------- growths
+/** horn that grew in bands: a beetle's back, a shell, a claw. `gloss` how hard the light sits on it */
+const shell = (base, { gloss = 0.4, rib = 7, tint = '#6a4a6a' } = {}) => ({
+  base,
+  paint(T) {
+    T.pools(9, [dk(base, 0.4), lt(base, 0.2), mix(base, tint, 0.45)], [12, 28], 130, { sq: 0.7 });
+    for (let y = 0; y < 96; y += rib) T.cut(T.walk(0, y + T.r(-1, 1), 0, 96, 0.1, 6), dk(base, 0.6), lt(base, gloss), T.r(70, 150), T.r(1, 1.6)); // (a year, and another)
+    T.many(9, () => T.hair(T.walk(T.r(0, 96), T.r(0, 96), Math.PI / 2, T.r(10, 34), 0.3, 4), dk(base, 0.7), 130));
+    T.many(70, () => {
+      const [x, y] = [T.r(0, 96), T.r(0, 96)];
+      T.dot(x, y, dk(base, 0.65), T.r(60, 170));
+      T.dot(x, y + 1, lt(base, 0.4), T.r(30, 100));
+    });
+    T.many(12, () => T.draw(T.walk(T.r(0, 96), T.r(0, 96), T.r(-0.2, 0.2), T.r(6, 20), 0.1), lt(base, gloss + 0.2), 0.8));
+  },
+});
+/** a bag of something, held up to the light */
+const membrane = (base, { vein = dk(base, 0.55), glow = lt(base, 0.35) } = {}) => ({
+  base,
+  paint(T) {
+    T.pools(9, [glow, dk(base, 0.3), mix(base, vein, 0.4)], [10, 26], 150);
+    T.many(8, () => {
+      const trunk = T.walk(T.r(0, 96), T.r(0, 96), T.r(0, 6.28), T.r(40, 80), 0.5);
+      T.hair(trunk, vein, 170, 1.8);
+      for (const q of trunk.slice(1)) if (T.r(0, 1) < 0.5) T.hair(T.walk(...q, T.r(0, 6.28), T.r(8, 22), 0.7), vein, 110);
+    });
+    T.many(20, () => T.dot(T.r(0, 96), T.r(0, 96), lt(base, 0.75), T.r(100, 220), 1, 2));
+  },
+});
+/** black root: ropes of it grown into one another */
+const root = (base) => ({
+  base,
+  paint(T) {
+    T.pools(6, [dk(base, 0.5), lt(base, 0.14)], [10, 24], 140, { sq: 2 });
+    T.many(26, (i) =>
+      T.cut(T.walk((i / 26) * 96 + T.r(-2, 2), T.r(0, 96), Math.PI / 2, T.r(50, 100), 0.4, 5), dk(base, 0.8), lt(base, 0.32), T.r(110, 200), T.r(1, 2.2)),
+    );
+    T.many(9, () => T.pool(T.r(0, 96), T.r(0, 96), T.r(2, 4), dk(base, 0.8), 210, { layers: 2 }));
+    T.dots(70, [lt(base, 0.4), '#5a6a34'], 130);
+  },
+});
+/** feathers, wet and stuck together: each a quill and two sides */
+const plumage = (base) => ({
+  base,
+  paint(T) {
+    T.pools(6, [dk(base, 0.4), lt(base, 0.14)], [12, 26], 130);
+    for (let j = 0; j < 8; j++)
+      for (let i = 0; i < 6; i++) {
+        const [x, y, l] = [i * 16 + (j % 2) * 8 + T.r(-1.5, 1.5), j * 12 + T.r(-1.5, 1.5), T.r(15, 19)],
+          side = (s) => T.many(7, (k) => [x + s * 5.5 * Math.sin((k / 6) ** 0.7 * Math.PI), y + (l * k) / 6]);
+        for (const s of [-1, 1]) T.hair(side(s), dk(base, 0.65), 190, 1.2);
+        T.hair(
+          [
+            [x, y],
+            [x + T.r(-1, 1), y + l],
+          ],
+          lt(base, 0.4),
+          190,
+        );
+        T.many(5, (k) => {
+          const h = y + 4 + k * 2.4;
+          T.hair([[x, h], [x + 4, h + 3]], lt(base, 0.18), 100); // prettier-ignore
+          T.hair([[x, h], [x - 4, h + 3]], dk(base, 0.35), 100); // prettier-ignore
+        });
+      }
+  },
+});
+/** ice-blue stone with planes in it */
+const crystal = (base) => ({
+  base,
+  paint(T) {
+    T.pools(6, [lt(base, 0.4), dk(base, 0.35)], [12, 26], 130);
+    const tone = T.many(26, () => T.r(-1, 1));
+    T.cells(26, (x, y, low, high, who) => {
+      const k = tone[who % 26];
+      T.dot(x, y, k > 0 ? lt(base, 0.7) : dk(base, 0.6), Math.abs(k) * 60);
+      if (low) T.dot(x, y, dk(base, 0.5), 150);
+      else if (high) T.dot(x, y, '#ffffff', 170);
+    });
+  },
+});
+/** what still burns behind the cracks */
+const ember = (base) => ({
+  base,
+  paint(T) {
+    T.pools(9, [lt(base, 0.6), '#d8691c', lt(base, 0.3)], [10, 24], 150);
+    T.cells(20, (x, y, low) => low && T.dot(x, y, '#a83c10', 190));
+    T.dots(50, ['#fff6d8'], 220);
+  },
+});
+export const MATERIAL = {
+  skin,
+  raw,
+  leather,
+  oilskin,
+  woven,
+  brocade,
+  rope,
+  bone,
+  stone,
+  bronze,
+  iron,
+  verdigris,
+  wood,
+  kelp,
+  gullet,
+  shell,
+  membrane,
+  root,
+  plumage,
+  crystal,
+  ember,
+};

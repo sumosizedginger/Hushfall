@@ -40,6 +40,16 @@ function cutUp(geom, cell, where) {
     ).forEach((c, k) => q.setXY(i + k, ...c));
   return g;
 }
+/** a tube wears its material along itself and round itself, whichever way it winds (measured from the box round it, the paint of a rib was squeezed six times over) */
+export function alongTube(geom, pts, radii) {
+  const len = pts.slice(1).reduce((t, p, i) => t + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2]), 0),
+    thick = Array.isArray(radii) ? Math.max(...radii) : radii,
+    [round, long, from] = [(2 * Math.PI * thick) / METRES, len / METRES, (len * 37.7) % 1],
+    uv = geom.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, from + uv.getX(i) * round, from * 2.3 + uv.getY(i) * long);
+  geom.userData.repeats = true;
+  return geom;
+}
 /** a simple part (a bolt, a horn, a bell) wears as much of the material as it is big: its 0..1 to the sheet. What is more than a repeat round or long is cut into its triangles */
 export function partOnSheet(geom, cell) {
   if (geom.userData.repeats) return cutUp(geom, cell, (a, b) => [a, b]); // (it brings its own, in repeats of the material)

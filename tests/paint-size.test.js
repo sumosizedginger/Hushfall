@@ -36,14 +36,19 @@ function density(root, texels = 4 * SQUARE) {
 test('the paint of a sculpted creature has one size, from its hat to its boots', () => {
   const meant = PERIOD / METRES;
   for (const kind of TILED) {
+    if (!FACTORIES[kind](null).detail) continue; // (one still put together from cones and boxes)
     const [lo, mid, hi] = density(FACTORIES[kind](null).root);
     assert.ok(Math.abs(mid / meant - 1) < 0.25, `${kind}: ${mid.toFixed(0)} texels to a metre, meant ${meant}`);
     assert.ok(lo > meant * 0.45 && hi < meant * 2.2, `${kind}: from ${lo.toFixed(0)} to ${hi.toFixed(0)} texels to a metre`);
   }
 });
-test('it can fail: one of the old kind, whose paint is stretched to what wears it', () => {
-  const [lo, , hi] = density(FACTORIES.cantor(null).root, 256);
-  assert.ok(hi / lo > 5, `from ${lo.toFixed(0)} to ${hi.toFixed(0)}`);
+test('it can fail: a body whose coat was pulled to four times its size with the paint on it', () => {
+  const { root } = FACTORIES.tollbearer(null),
+    all = [];
+  root.traverse((o) => void (o.isMesh && all.push(o)));
+  for (const o of all.slice(0, all.length / 2)) o.geometry = o.geometry.clone().scale(4, 4, 4);
+  const [lo] = density(root);
+  assert.ok(lo < (PERIOD / METRES) * 0.45, `${lo.toFixed(0)} texels to a metre`);
 });
 test('a triangle over the edge of a material is moved whole, and never touches the square next door', () => {
   for (const cell of [0, 6, 15])

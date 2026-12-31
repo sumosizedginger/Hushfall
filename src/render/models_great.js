@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { makeCreature, churchBell, bellProfile, blowPhases, ease, clamp01 } from './choir_kit.js';
 import { cellsOf } from './choir_cells.js';
-import { reachFor } from './models_kept.js';
+import { reachFor } from './grasp.js';
 
 const S = Math.sin,
   K = Math.cos,

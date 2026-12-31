@@ -1,4 +1,4 @@
-// The atlas contract of the ten Tollbearer / Vael creatures (src/render/models_choir.js on the game side, tools/baker/recipes_choir.js on the baker
+// The atlas contract of the ten Tollbearer / Vael creatures (src/render/models_choir.js on the game side, tools/baker/recipes_cast.js on the baker
 // side).
 // Each kind has its OWN 256 px atlas, 4x4 cells of 64 px like every other atlas in the game (models.js atlas(): cell 0 = top-left), baked as
 // `choir_<kind>`. The NAMES below are the contract:
@@ -61,8 +61,8 @@ export const CHOIR_CELLS = {
   rootanchor: ['root', 'rootDk', 'stone', 'bronze', 'bronzeDk', 'bone', 'verd', 'heart'], // one of the four root anchors that pin the clapper's chain
 };
 /** the ones whose sheet is sixteen repeating materials (tiles.js), painted by tools/baker/recipes_cast.js */
-export const TILED = new Set(['tollbearer', 'gaunt', 'bellhand', 'sexton', 'wardengraft']);
 export const CHOIR_KINDS = Object.keys(CHOIR_CELLS);
+export const TILED = new Set(CHOIR_KINDS);
 /** the baked texture name of a kind's atlas */
 export const choirAtlasName = (kind) => 'choir_' + kind;
 /** { name: cell index } for a kind: the rig's `C.coat` */

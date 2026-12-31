@@ -382,188 +382,188 @@
       "bytes": 288656
     },
     "choir_cantor": {
-      "seed": 2306,
-      "width": 256,
-      "height": 256,
+      "seed": 5306,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "fcb20c0b3c9312309e46ebaf6d0b94d49a57b28b6ef1a53ecd1bc639cfbecc5b",
-      "bytes": 29963
+      "sha256": "c409fe0c94a4a6a65224818f313999f66c1d36725796fca73de135ff92e44a88",
+      "bytes": 233271
     },
     "choir_bellnode": {
-      "seed": 2307,
-      "width": 256,
-      "height": 256,
+      "seed": 5307,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "6a4c7171cf52c41cdc36490f688d85ce28e48f5928bdf014832cebab0936d612",
-      "bytes": 22597
+      "sha256": "8486c69cc90c06228f457f9128137fe2b9af375c4576c75bd88800c433e4cb62",
+      "bytes": 159135
     },
     "choir_gill": {
-      "seed": 2308,
-      "width": 256,
-      "height": 256,
+      "seed": 5308,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "84d98f97ac72d2f10f372b13f0c4bf005cf32afb51390e195066a5818d776f1b",
-      "bytes": 22722
+      "sha256": "32d4ecf13a39a3946a6f75022413ca534b05ac4af0b77c9b956a30e2a1479a37",
+      "bytes": 196613
     },
     "choir_feeder": {
-      "seed": 2309,
-      "width": 256,
-      "height": 256,
+      "seed": 5309,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "bab55970abb6b74bb5951f10d2c74ec72d7d269da161f2268c5de099ae574738",
-      "bytes": 28607
+      "sha256": "b9fe9da6d100721777110406bd3ecf099ef22600e94c9502541583991d49dc0f",
+      "bytes": 235521
     },
     "choir_chorister": {
-      "seed": 2311,
-      "width": 256,
-      "height": 256,
+      "seed": 5310,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "7cabd5f171fca42bbf9d8b2cee5a9fce9a6a4d22b08173c1baf41b26a216a3aa",
-      "bytes": 35346
+      "sha256": "060385f8a42f79b7da15003be85cb759d6c7492027150dad665c4b621446d753",
+      "bytes": 253601
     },
     "choir_bulwark": {
-      "seed": 2312,
-      "width": 256,
-      "height": 256,
+      "seed": 5311,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "db2b780e8ed97fde388f3fa9fa0223d4550e5c911870f99c37437702b4268183",
-      "bytes": 36629
+      "sha256": "a3212e74846598ca6f9cd229729dcbc08ab397f2d6925e3f90c47999478fe897",
+      "bytes": 243543
     },
     "choir_weeping": {
-      "seed": 2313,
-      "width": 256,
-      "height": 256,
+      "seed": 5312,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "e4f378bed3f9494f26f66a7af43eb15474e9ed8226c8b0b7c1a4f55b8f3a1dc8",
-      "bytes": 40642
+      "sha256": "3cd670c9bbe061e4df86465083fa958210632d6b55612abb95f82ec79337c594",
+      "bytes": 288714
     },
     "choir_acolyte": {
-      "seed": 2314,
-      "width": 256,
-      "height": 256,
+      "seed": 5313,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "87e2911b2d9b5dc368ee7dbbf4c8a1f26104aa157e5e33a782b953ce9ba4fc2c",
-      "bytes": 26404
+      "sha256": "507c7130d9001756bab4e2114d311956b6949119249e0794ec1b929be3a331c2",
+      "bytes": 209255
     },
     "choir_vat": {
-      "seed": 2315,
-      "width": 256,
-      "height": 256,
+      "seed": 5314,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "8b9129783b8d2b90ebd826fd254a0f90274e7a899e2559389de7e44fbba256c2",
-      "bytes": 29729
+      "sha256": "fb1b8943040d324195281977d52d2ee6e766684819657a4e89d1ce00c8ac9028",
+      "bytes": 198335
     },
     "choir_reed": {
-      "seed": 2316,
-      "width": 256,
-      "height": 256,
+      "seed": 5315,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "e7604575a3e2a5119539f13041c4b5d50e6482e30138a534c8db6d89320e74ca",
-      "bytes": 24814
+      "sha256": "62c2c7ae14725654c035f49deeb07e0e0a103e6f362cccd0d6815ee39b341e50",
+      "bytes": 174886
     },
     "choir_grandcantor": {
-      "seed": 2317,
-      "width": 256,
-      "height": 256,
+      "seed": 5316,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "0fd7dfa98eb03fb5b12ebcb60d5030287e28cdfd73dcda8936b94e505ab8f934",
-      "bytes": 45353
+      "sha256": "e13a59f679ca6c92e5c3b99a214f66bd6ef94ae384b0df2a411c7567361ac117",
+      "bytes": 339599
     },
     "choir_gatewarden": {
-      "seed": 2330,
-      "width": 256,
-      "height": 256,
+      "seed": 5317,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "bcc73e17f2cbc42e5ed9e15621c1cca385dc346c04e09eb333ebe47a5121de58",
-      "bytes": 37355
+      "sha256": "17f5e799c8fa81c53eac97da0276c11da6874a36bda45e125a128b56511afdcd",
+      "bytes": 256796
     },
     "choir_seal": {
-      "seed": 2331,
-      "width": 256,
-      "height": 256,
+      "seed": 5318,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "5d798e6a8875e3500a3cb8e799ba17c03eb4dd2fab5bf394a9f1106b576658ec",
-      "bytes": 21826
+      "sha256": "71a441a90e4668c7475a3849471e1806b8ecc8afb50295dfebe4e9424f250393",
+      "bytes": 152805
     },
     "choir_vaelfolk": {
-      "seed": 3701,
-      "width": 256,
-      "height": 256,
+      "seed": 5320,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "9a8ed335916aa4230a621820c75d0389d944df83c5cf978be8a4d060ec06e4a3",
-      "bytes": 26451
+      "sha256": "fa54e030c6baf1defa646c7d229ed0ef664000cfeaa7273928b8ceb73914d0bf",
+      "bytes": 170122
     },
     "choir_zealot": {
-      "seed": 3801,
-      "width": 256,
-      "height": 256,
+      "seed": 5321,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "82ef0aa84cbeffeff8d28395b30349e1641347f11b8a3b22226ff6bdf7c1849d",
-      "bytes": 33734
+      "sha256": "1fd7bded40f4703d51edff9d6c55415a2fe26ad97fda10238481847a13525932",
+      "bytes": 219560
     },
     "choir_marksman": {
-      "seed": 6001,
-      "width": 256,
-      "height": 256,
+      "seed": 5322,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "42b07c2eab6bf03f692f8becca752b46763d57018753f07292a8b275a0d1a011",
-      "bytes": 36250
+      "sha256": "7e048db1c781a4cc08f47178c18e6bdc5c6748a021e8994d83c6494eea9817c7",
+      "bytes": 228514
     },
     "choir_mender": {
-      "seed": 6002,
-      "width": 256,
-      "height": 256,
+      "seed": 5323,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "1ac994cdc808f06d80188472e5d66b66f2739354dc689953aae22032b6e2a944",
-      "bytes": 27134
+      "sha256": "7d70398c190b1d5ea1622dc70e392a8e0e245778ba1d81f8c4e2a3a8a8221ff0",
+      "bytes": 188654
     },
     "choir_subcantor": {
-      "seed": 3901,
-      "width": 256,
-      "height": 256,
+      "seed": 5324,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "1d46b73a646208102cdc8c3818c3cac2107b1dbf869c5594055040a42e6381cb",
-      "bytes": 37550
+      "sha256": "ad0b252e4eb2edda2fc5a1a98c8e9f2eed485834c64fbc608a66216faf651c5f",
+      "bytes": 240152
     },
     "choir_resonant": {
-      "seed": 4301,
-      "width": 256,
-      "height": 256,
+      "seed": 5325,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "a344dc86f9a53b0005b6b46118c66ca43936068de3053ac9f5ede846a79ffe6d",
-      "bytes": 35959
+      "sha256": "8624750bc7a86f7bae5e8bdc9ae69925cdfa92194cefcb667a819cbce1d05671",
+      "bytes": 269083
     },
     "choir_hivecantor": {
-      "seed": 4302,
-      "width": 256,
-      "height": 256,
+      "seed": 5326,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "76d77ee0a3b252b9aa68cf635e6e3c72230cb2cb5d82137127335ee005a2f2d0",
-      "bytes": 31997
+      "sha256": "580c0c300294534d7f48c40468a1b08a6af7b3c37809490c4e298954343a0850",
+      "bytes": 248899
     },
     "choir_rootbell": {
-      "seed": 4303,
-      "width": 256,
-      "height": 256,
+      "seed": 5327,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "11bad5c8b51e93f29dd8c4c17955dce73a35fbedcecd6f30b0eea6e76c0e43d0",
-      "bytes": 30452
+      "sha256": "8dfeb35b333ef3a67c3b6b69dcf86a6d83693c1f81218179fb85357d917ca052",
+      "bytes": 205698
     },
     "choir_rootanchor": {
-      "seed": 4304,
-      "width": 256,
-      "height": 256,
+      "seed": 5328,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "2cb7521a411180d9a0ff2c28644757e750ad47547e1384b9707a93c94397d02c",
-      "bytes": 21060
+      "sha256": "d1768075793bd528617b1477749f2cc0923994eae34f5a4c9ee180c6c289fb7f",
+      "bytes": 162630
     },
     "choir_graftmother": {
-      "seed": 2310,
-      "width": 256,
-      "height": 256,
+      "seed": 5319,
+      "width": 512,
+      "height": 512,
       "transparent": false,
-      "sha256": "121c17478782411cc520298a73419b944092e5980ec6972ddf1c2c7fc444c69c",
-      "bytes": 38262
+      "sha256": "9d587da0d5c93bc0ff29ca951bef3bd690a29bd0a666feb143dd65ca40fce1c8",
+      "bytes": 270601
     },
     "sky_bleach": {
       "seed": 8401,

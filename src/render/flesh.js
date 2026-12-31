@@ -72,7 +72,7 @@ const lay = (R, joint, name, o, make) => {
   return cut.get(key).map(([, g]) => {
     const m = new THREE.Mesh(g, R.mat);
     if (o.pos) m.position.set(...o.pos);
-    if (o.rot) m.rotation.set(...o.rot);
+    if (o.rot) o.rot.isEuler ? m.rotation.copy(o.rot) : m.rotation.set(...o.rot);
     (joint ? R.J[joint] : R.rig).add(m);
     return m;
   });

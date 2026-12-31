@@ -10,7 +10,6 @@ import * as THREE from 'three';
 import { FACTORIES, tollbearer } from '../src/render/models_choir.js';
 import { makeCreature, KIT } from '../src/render/choir_kit.js';
 import { CHOIR_CELLS, CHOIR_KINDS, TILED, choirAtlasName } from '../src/render/choir_cells.js';
-import { recipesChoir as swatches } from '../tools/baker/recipes_choir.js';
 import { recipesCast } from '../tools/baker/recipes_cast.js';
 import { PERIOD } from '../src/render/tiles.js';
 import { mergeStatic } from '../src/render/merge.js';
@@ -46,17 +45,16 @@ const stats = (v) => {
   return { meshes, tris };
 };
 
-const recipesChoir = { ...swatches, ...recipesCast };
 test('the atlas contract: every kind has a cell list of at most 16 distinct names and a baker recipe that paints exactly those', () => {
   assert.deepEqual(Object.keys(FACTORIES).sort(), [...CHOIR_KINDS].sort(), 'a rig for every kind, and only those');
   for (const kind of CHOIR_KINDS) {
     const names = CHOIR_CELLS[kind];
     assert.ok(names.length <= 16 && new Set(names).size === names.length, `${kind}: <= 16 distinct cell names`);
-    assert.ok(recipesChoir[choirAtlasName(kind)], `${kind}: no baker recipe ${choirAtlasName(kind)}`);
+    assert.ok(recipesCast[choirAtlasName(kind)], `${kind}: no baker recipe ${choirAtlasName(kind)}`);
     assert.equal(!!recipesCast[choirAtlasName(kind)], TILED.has(kind), `${kind}: painted as repeating materials and worn as such, or neither`);
     const wide = TILED.has(kind) ? 4 * (PERIOD + 96) : 256; // (the tiled ones are painted large and cut to 512)
-    assert.equal(recipesChoir[choirAtlasName(kind)].width, wide);
-    assert.equal(recipesChoir[choirAtlasName(kind)].height, wide);
+    assert.equal(recipesCast[choirAtlasName(kind)].width, wide);
+    assert.equal(recipesCast[choirAtlasName(kind)].height, wide);
   }
 });
 
@@ -214,7 +212,8 @@ test("the Tollbearer's EARLY graft (Episode 1) keeps the shipped hit volume: dra
 
 test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): static parts of a joint are merged, the cost stays near the shipped rigs', () => {
   const CEIL = { graftmother: 56, weeping: 46, grandcantor: 40, gatewarden: 40 },
-    TRIS = { grandcantor: 4800, gatewarden: 4100 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
+    FINE = { bulwark: 21000, marksman: 20000, cantor: 29000 }, // (one or two to a fight, never a crowd)
+    TRIS = { grandcantor: 4800, gatewarden: 4100, bulwark: 9600, marksman: 8000, cantor: 13600, mender: 7000 }; // two bosses, six and seven metres tall, one to a level: a little more shape than the crowd gets
   for (const kind of CHOIR_KINDS) {
     const v = FACTORIES[kind](null);
     // a sculpted one has two cuts (nearfar.js): one for the crowd, one worn within a few steps of you.
@@ -223,7 +222,7 @@ test('draw-call and triangle budget of an AWAKE creature (a mesh is a call): sta
     // and a fist may have what they need: 16,000 and 5,600
     if (v.detail) {
       const fine = stats(v).tris;
-      assert.ok(fine <= 16000, `${kind}: ${fine} triangles close up`);
+      assert.ok(fine <= (FINE[kind] ?? 16000), `${kind}: ${fine} triangles close up`);
       v.detail(false);
     }
     const { meshes, tris } = stats(v);

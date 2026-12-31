@@ -1,4 +1,4 @@
-// Painting helpers shared by the look studies (tools/look) and the creature atlases (tools/baker/recipes_choir.js): colour maths, engraving hatch,
+// Painting helpers shared by the look studies (tools/look) and the creature atlases (tools/baker/recipes_cast.js): colour maths, engraving hatch,
 // Chladni (nodal) figures.
 // Moved here verbatim from tools/look/recipes_look.js (the game's baker must not import from tools/look).
 export function pip(x, y, poly) {

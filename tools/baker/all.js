@@ -3,7 +3,6 @@ import { recipes3d } from './recipes3d.js';
 import { recipesG2 } from './recipes_g2.js';
 import { recipesE2 } from './recipes_e2.js';
 import { recipesE2b } from './recipes_e2b.js';
-import { recipesChoir } from './recipes_choir.js';
 import { recipesCast } from './recipes_cast.js';
 import { recipesPT21 } from './recipes_pt21.js';
 import { recipesE3 } from './recipes_e3.js';
@@ -27,7 +26,6 @@ export const recipes = {
   ...recipesG2,
   ...recipesE2,
   ...recipesE2b,
-  ...recipesChoir,
   ...recipesCast,
   ...recipesPT21,
   ...recipesE3,
